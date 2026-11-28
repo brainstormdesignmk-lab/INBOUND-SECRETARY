@@ -104,6 +104,31 @@ test('[20:16] the no-data line is ONE variant per turn, rotating', () => {
 });
 
 // ── 2. «ISTO VREME» — the day moves, the clock is reused ───────────────────
+// THE [22:33] FIELD CAPTURE (2026-11-28): the client had said «вторник во 5»
+// (17:00), was told 17:00 was busy, and answered «тогаш среда нека биде, во
+// исто време». applySlots stored that phrase AS-IS — a day, no clock — so the
+// route start parsed a day-only term, the calendar defaulted it to midday, and
+// Lina proposed «Среда: 12:00 и 13:00» to a man who had said 17:00 three times
+// (the third report of this defect). The merge now happens at the slot seam,
+// which is the one place the term is written.
+test('[22:33] a same-time phrase keeps the clock in the stored slot', async () => {
+  const { handler, sessions, db } = makeHandler();
+  const chatId = 'same-time-slot';
+  seeded(sessions, chatId, s => {
+    s.state = 'visit_scheduling';
+    s.slots.visitTime = 'вторник во 17:00';
+  });
+
+  await handler.handle('test', chatId, 'тогаш среда нека биде , во исто време');
+
+  const stored = sessions.get(chatId)!.slots.visitTime ?? '';
+  assert.match(stored, /среда/iu, `the DAY the client moved to must be kept, got: ${stored}`);
+  assert.match(stored, /17:00|17\b/u,
+    `the CLOCK on the table must be carried, not dropped to a day-only term, got: ${stored}`);
+
+  db.close();
+});
+
 test('[20:31] «isto vreme» reuses the clock on the table, in both scripts', () => {
   assert.equal(detectSameTimeReference('CETVRTOK ISTO VREME MOZE ?'), true);
   assert.equal(detectSameTimeReference('четврток исто време може?'), true);

@@ -360,3 +360,87 @@ test('provision routing: provision.ask → provision.ask.rent in rent funnel', a
 
   db.close();
 });
+
+// ── THE BARE COST-ITEM LIST (the [22:10] capture, field 2026-11-28) ───────────
+// The client asked who pays the commission, got the 0% answer, and then wrote
+// «advokat , notar danok». No «?» and no cost word, so COST_ITEM_ECHO_RE (which
+// needs one or the other) missed it, and the ext documents detector fires on
+// the bare stem «нотар» — the turn was answered with the PAPERWORK list.
+test('provision who: a bare list «advokat , notar danok» answers who pays, not the paperwork', async () => {
+  const { handler, sessions, db } = makeHandler();
+  const chatId = 'prov-bare-list';
+  const send = async (m: string) => { await handler.handle('test', chatId, m); return sessions.get(chatId)!; };
+
+  await send('ZDRAVO');
+  await send('SAKAM DA KUPAM STAN');
+  await send('VO VODNO');
+  await send('DO 90000 EVRA');
+  await send('2 SPALNI');
+  await send('KOJ PLAKJA PROVIZIJA ZA VAS ?');
+  await send('advokat , notar danok');
+
+  const s = sessions.get(chatId)!;
+  const lastReply = s.history[s.history.length - 1].text;
+  // CONTRACT: every cost the client named is answered.
+  for (const item of [/адвокат/i, /нотар/i, /данок/i]) {
+    assert.ok(item.test(lastReply),
+      `the answer must name every cost the client listed (${item}), got: ${lastReply.slice(0, 160)}`);
+  }
+  assert.doesNotMatch(lastReply, /преддоговор|лична карта|пасош|банкарска потврда/iu,
+    `must NOT be the documents lecture, got: ${lastReply.slice(0, 160)}`);
+
+  db.close();
+});
+
+// The three-item question (the [22:11] capture): the message named адвокатот,
+// нотарот AND данокот, and provisionWhoKey returned the NARROW tax key because
+// «данок» appeared — so the answer covered only the tax and the client had to
+// ask again for the two items he had already named.
+test('provision who: a three-item question covers all three, never just the tax', async () => {
+  const { handler, sessions, enrichment, db } = makeHandler();
+  const chatId = 'prov-three-items';
+  const send = async (m: string) => { await handler.handle('test', chatId, m); return sessions.get(chatId)!; };
+
+  await send('ZDRAVO');
+  await send('SAKAM DA KUPAM STAN');
+  await send('VO VODNO');
+  await send('DO 90000 EVRA');
+  await send('2 SPALNI');
+  await send('koj gi plakja advokatot notarot danokot ?');
+
+  const s = sessions.get(chatId)!;
+  const lastReply = s.history[s.history.length - 1].text;
+  for (const item of [/адвокат/i, /нотар/i, /данок/i]) {
+    assert.ok(item.test(lastReply),
+      `a three-item question must answer every item (${item}), got: ${lastReply.slice(0, 160)}`);
+  }
+  const record = enrichment.records.find(r => /ADVOKATOT NOTAROT/i.test(r.userMsg));
+  assert.ok(record, 'the three-item question should be logged to enrichment');
+  assert.equal(record!.bankKey, 'provision.who.buy',
+    'the narrow tax key must not answer a question that names the lawyer and notary too');
+
+  db.close();
+});
+
+// The sibling that must NOT move: a message that asks about PAPERWORK keeps the
+// documents lane even though it names the legal costs (the list rule is
+// structural — a cost list is the SUBJECT only when nothing asks for documents).
+test('provision who: an explicit paperwork ask keeps the documents lane', async () => {
+  const { handler, sessions, db } = makeHandler();
+  const chatId = 'prov-paperwork';
+  const send = async (m: string) => { await handler.handle('test', chatId, m); return sessions.get(chatId)!; };
+
+  await send('ZDRAVO');
+  await send('SAKAM DA KUPAM STAN');
+  await send('VO VODNO');
+  await send('DO 90000 EVRA');
+  await send('2 SPALNI');
+  await send('advokat i notar , koi dokumenti mi trebaat ?');
+
+  const s = sessions.get(chatId)!;
+  const lastReply = s.history[s.history.length - 1].text;
+  assert.match(lastReply, /документ|лична карта|пасош|преддоговор/iu,
+    `a paperwork question must get the documents answer, got: ${lastReply.slice(0, 160)}`);
+
+  db.close();
+});

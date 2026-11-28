@@ -29,7 +29,8 @@ import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
 import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
 import { hasClockHint, hasPeriodHint, extractDayWord, namesADay, outsideVisitWindow, parseVisitDateTime, formatVisitDate, formatDateOnly, formatVisitClock, weekdayName, pad2, isWeekendTerm,
-  isCompleteVisitTerm, missingTermPiece, sameVisitInstant } from '../visits/time';
+  isCompleteVisitTerm, missingTermPiece, sameVisitInstant,
+  detectSameTimeReference, mergeVisitTerm } from '../visits/time';
 import { buildCancelWhichAsk, buildCancelledByClient, buildCancelledByOwner } from '../visits/messages';
 import { dayStartOf, slotStartOf, isSlotTaken, freeHoursNear, buildSlotTakenLine, type CalendarInput } from '../visits/calendar';
 import { solveChain, type VisitPlanState } from '../visits/chain';
@@ -21706,6 +21707,20 @@ ${contactReminder}`;
     if (ev.visitTime) {
       const storedVt = session.slots.visitTime ?? '';
       const storedHasClock = storedVt.length > 0 && hasClockHint(storedVt);
+      // A SAME-TIME REFERENCE IS RESOLVED WHERE THE SLOT IS WRITTEN (the
+      // [22:33] capture, 2026-11-28): «тогаш среда нека биде, во исто време»
+      // names the DAY and reuses the hour on the table. Stored as-is the phrase
+      // carries a day and NO clock, so the route start parsed a day-only term,
+      // the calendar defaulted it to midday, and a client who had said 17:00
+      // three times was proposed «Среда: 12:00 и 13:00». The merge belongs HERE
+      // because this is the one place the slot is written: the owner/client
+      // terms are the donors, and a resolved phrase then walks the ordinary
+      // branches below with both halves. When nothing can be resolved the
+      // phrase comes back unchanged, so every existing shape keeps its exact
+      // behaviour.
+      const phrase = detectSameTimeReference(ev.visitTime)
+        ? mergeVisitTerm(ev.visitTime, [session.slots.ownerCounterTime, session.slots.ownerTime, storedVt])
+        : ev.visitTime;
       // A REPEATED BARE HOUR KEEPS THE STORED DAY (the [18:08] capture): the
       // client said «ZADUTRE POPLADNE» → asked for the clock → «OD 5» → asked
       // again → «5». The third answer REPLACED the whole slot (the stored term
@@ -21715,11 +21730,11 @@ ${contactReminder}`;
       // The [12:43] rule is preserved — the stored CLOCK is never resurrected,
       // only its DAY is carried.
       const relDay = /(задутре|zadutre|утре|utre|денес|денеска|denes|deneska)/iu.exec(storedVt)?.[0];
-      if (!hasDayWord(ev.visitTime) && storedHasClock && (extractDayWord(storedVt) || relDay)) {
+      if (!hasDayWord(phrase) && storedHasClock && (extractDayWord(storedVt) || relDay)) {
         const keep = extractDayWord(storedVt) ?? relDay!;
-        session.slots.visitTime = `${keep} ${ev.visitTime.trim()}`;
-      } else if (hasDayWord(ev.visitTime) || !hasDayWord(storedVt) || (storedHasClock && !detectVagueTime(storedVt))) {
-        session.slots.visitTime = ev.visitTime;
+        session.slots.visitTime = `${keep} ${phrase.trim()}`;
+      } else if (hasDayWord(phrase) || !hasDayWord(storedVt) || (storedHasClock && !detectVagueTime(storedVt))) {
+        session.slots.visitTime = phrase;
       } else if (storedHasClock) {
         // STORED DAY + VAGUE CLOCK ("MOZAM VO VTORNIK POSLE 5"): the precise
         // follow-up ("PA NEKA BIDE PET I POL" = 17:30) REFINES the same day
@@ -21728,13 +21743,13 @@ ${contactReminder}`;
         // [22:50] transcript asked the owner about НЕДЕЛА 05:30 instead of
         // ВТОРНИК 17:30.
         const storedDay = extractDayWord(storedVt);
-        session.slots.visitTime = storedDay ? `${storedDay} ${ev.visitTime.trim()}` : ev.visitTime;
+        session.slots.visitTime = storedDay ? `${storedDay} ${phrase.trim()}` : phrase;
       } else {
         // DAY-FIRST order (the [12:43] contract): hasClockHint's
         // day-trailing-hour arm reads "DAY … hour" — a clock-first
         // "6, VO PONEDELNIK MOZAM" is invisible to it and the owner ask
         // silently dropped the hour.
-        session.slots.visitTime = `${storedVt.trim()} ${ev.visitTime.trim()}`;
+        session.slots.visitTime = `${storedVt.trim()} ${phrase.trim()}`;
       }
     }
     if (ev.name) session.slots.name = ev.name;
@@ -23153,7 +23168,15 @@ function provisionWhoKey(slots: ChatSession['slots'], text: string): string {
       : slots.service === 'buy' ? 'provision.who.agency.buy'
       : 'provision.who.agency.both';
   }
+  // THE TAX IS NOT THE WHOLE ANSWER (the [22:11] capture): «koj gi plakja
+  // advokatot notarot danokot?» names THREE costs, and this rule — «данок is
+  // mentioned, serve the tax key» — answered only the tax. The client had to
+  // ask again for the two items he had already named. The tax key is the NARROW
+  // one; it is only the right answer when the tax is the only cost in the
+  // message. With the lawyer/notary named too, the full who.buy copy is the
+  // only answer that covers the question.
   const isDanok = /danok|danokot|данок|данокот/i.test(text);
-  if (isDanok && slots.service !== 'rent') return 'provision.who.danok.buy';
+  const alsoLegalCost = /адвокат|advokat|нотар|notar/i.test(text);
+  if (isDanok && !alsoLegalCost && slots.service !== 'rent') return 'provision.who.danok.buy';
   return slots.service === 'rent' ? 'provision.who.rent' : 'provision.who.buy';
 }

@@ -9404,6 +9404,36 @@ const COST_CONTEXT_NOTARY_OFFICE_RE =
   /(?:во|vo|na|на)\s+(?:зградата|zgrabata|зграда|zgrada|приземје|prizemje|кат|kat)/iu;
 const PROPERTY_CRITERIA_RE =
   /(?<![\p{L}])(?:стан|stan|куќ|kukj|квадрат|kvadrat|м2|m2|спалн|spaln|споби|sobi|соби|изнајм|iznajm|купув|kupuv|евра|evra|евро|evro)(?![\p{L}])/iu;
+
+// THE BARE COST-ITEM LIST (the [22:10] capture): «advokat , notar danok» —
+// the client keeps the MONEY thread going by naming the closing costs. No
+// «?» and no cost word, so COST_ITEM_ECHO_RE (which needs one or the other)
+// missed it, and the turn was answered with the PAPERWORK list («лична карта
+// или пасош, преддоговор…»): the ext documents detector fires on the bare stem
+// «нотар», so a list of costs read as a list of documents.
+// TWO OR MORE legal-cost items in one message is the message's SUBJECT, not a
+// coincidence — one bare noun stays ambiguous (a documents question), a list
+// of them is the who-pays question.
+// INFLECTED AND GROUPED, so «адвокатот / нотарот / данокот» are the same three
+// items as their nominatives and each counts ONCE.
+const LEGAL_COST_ITEM_RES: Array<[string, RegExp]> = [
+  ['advokat', /(?<![\p{L}\p{N}])(?:адвокат|advokat)\p{L}*(?![\p{L}\p{N}])/iu],
+  ['notar', /(?<![\p{L}\p{N}])(?:нотар|notar)\p{L}*(?![\p{L}\p{N}])/iu],
+  ['danok', /(?<![\p{L}\p{N}])(?:данок|danok)\p{L}*(?![\p{L}\p{N}])/iu],
+];
+
+/** The DISTINCT legal-cost items a message names (advokat / notar / danok). */
+export function legalCostItems(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const [key, re] of LEGAL_COST_ITEM_RES) if (re.test(text)) out.add(key);
+  return out;
+}
+
+/** An explicit PAPERWORK ask keeps the documents lane — the list rule below
+ *  only stands when the message asks nothing about documents. Bounded, so
+ *  «informacija» can never veto it (the documents lane's own lesson). */
+const PAPERWORK_ASK_RE =
+  /(?<![\p{L}])(?:документ\p{L}*|dokument\p{L}*|папир\p{L}*|papi\p{L}*|paper\p{L}*|forms?)(?![\p{L}])/iu;
 // THE QUESTION ABOUT THE AGENCY'S OWN MONEY (the [09:16] V16K11 transcript):
 //   klient: kako nemam provizija? koj ve plakja vas?
 //   LINA:   «сите обврски за адвокат, нотар и данок ги покрива самиот купувач»
@@ -9440,6 +9470,10 @@ export function detectProvisionWho(text: string): boolean {
   // A notary/inspector OFFICE inside the building is not a cost question, and a
   // message carrying the flat's own criteria is about the flat, not the fees.
   if (COST_CONTEXT_NOTARY_OFFICE_RE.test(text) || PROPERTY_CRITERIA_RE.test(text)) return false;
+  // A LIST OF COSTS IS THE WHO-PAYS QUESTION — see LEGAL_COST_ITEM_RES. The
+  // paperwork veto is structural: «advokat, notar — treba li dokumenti?» is a
+  // documents question with a cost list in it, not a who-pays question.
+  if (!PAPERWORK_ASK_RE.test(text) && legalCostItems(text).size >= 2) return true;
   return COST_ITEM_ECHO_RE.test(text);
 }
 
