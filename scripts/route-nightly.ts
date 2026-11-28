@@ -57,6 +57,12 @@ export interface NightlyResult {
 
 export interface NightlyOptions {
   dbPath: string;
+  /** Other ledgers whose rows join the training corpus. The model is ONE
+   *  artifact for the whole installation — the bot writes `data/lina.db` and
+   *  the TUI writes `data/tui.db` — so training on whichever database happens
+   *  to hold more rows would silently ignore the other half of the traffic,
+   *  and "more data later" would be a promise the loop could not keep. */
+  mergeFrom?: string[];
   modelPath: string;
   dryRun?: boolean;
   noTrain?: boolean;
@@ -89,7 +95,21 @@ export function runNightly(opts: NightlyOptions): NightlyResult {
     const link = linkOutcomes(db, ledger, { limit: 5_000 });
     const promoted = opts.dryRun ? 0 : routes.promoteEligible();
     const pruned = opts.dryRun ? { retired: 0, deleted: 0 } : routes.prune({ now });
-    const labelled = buildCorpus(ledger, { includeNegatives: true }).length;
+
+    // THE CORPUS IS THE UNION OF EVERY DATABASE'S LEDGER (see `mergeFrom`).
+    // Ledger rows are never pruned — only route rows are — so this is the whole
+    // accumulated history, and every retrain learns from ALL of it, not just
+    // the rows that arrived since the last pass.
+    const corpusOf = (dbPath: string): ReturnType<typeof buildCorpus> => {
+      if (path.resolve(dbPath) === path.resolve(opts.dbPath)) {
+        return buildCorpus(ledger, { includeNegatives: true });
+      }
+      const other = new Db(dbPath);
+      try { return buildCorpus(new ClassifyTurnStore(other), { includeNegatives: true }); }
+      finally { other.close(); }
+    };
+    const rows = [opts.dbPath, ...(opts.mergeFrom ?? [])].flatMap(corpusOf);
+    const labelled = rows.length;
 
     let retrain: RetrainOutcome = 'skipped';
     let note: string | undefined;
@@ -109,7 +129,6 @@ export function runNightly(opts: NightlyOptions): NightlyResult {
       note = 'dry run';
     } else {
       const corpusPath = path.join(os.tmpdir(), `lina-corpus-${now}-${process.pid}.jsonl`);
-      const rows = buildCorpus(ledger, { includeNegatives: true });
       fs.writeFileSync(corpusPath, rows.map(r => JSON.stringify(r)).join('\n') + '\n', 'utf8');
       const nextPath = `${opts.modelPath}.next`;
       const run = opts.train ?? spawnTrainer;
@@ -249,7 +268,10 @@ if (isMain) {
   if (noTrain) {
     console.log('[route:nightly] --no-train: no model pass');
   } else {
-    const r = runNightly({ dbPath: best.db, modelPath, dryRun });
+    const r = runNightly({
+      dbPath: best.db, modelPath, dryRun,
+      mergeFrom: passes.filter(p => p.db !== best.db).map(p => p.db),
+    });
     const label = r.retrain === 'passed'
       ? `PASSED — ${modelPath} replaced (${r.note})`
       : r.retrain === 'rejected'

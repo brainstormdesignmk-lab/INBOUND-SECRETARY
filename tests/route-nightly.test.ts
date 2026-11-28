@@ -125,6 +125,34 @@ test('nightly: below the trainer floor nothing is trained at all', () => {
   assert.equal(r.linked, RETRAIN_FLOOR - 5, 'the housekeeping still ran');
 });
 
+// MORE DATA LATER, FROM EVERY LEDGER: the bot writes data/lina.db and the TUI
+// writes data/tui.db, and the model is one artifact. Each database alone is
+// under the floor here; the union is over it — a loop that trained from "the
+// database with the most rows" would never see the other half.
+test('nightly: the corpus is the union of every database', () => {
+  const dir = tmpDir();
+  const primary = path.join(dir, 'lina.db');
+  const secondary = path.join(dir, 'tui.db');
+  const modelPath = path.join(dir, 'route-model.json');
+  seedVerdicts(primary, 20);
+  seedVerdicts(secondary, 25);
+
+  // The CLI links every database before it trains; do the same here so the
+  // secondary ledger has outcomes to teach from.
+  runNightly({ dbPath: secondary, modelPath: path.join(dir, 'unused.json'), noTrain: true });
+
+  const calls: string[] = [];
+  const r = runNightly({
+    dbPath: primary, modelPath, mergeFrom: [secondary],
+    train: (_corpus, out) => { calls.push(out); return 3; },
+  });
+
+  assert.equal(r.labelled, 45, `the corpus is the union of both ledgers, got ${r.labelled}`);
+  assert.equal(r.retrain, 'rejected',
+    `each ledger is below the floor alone and the union is not, got ${r.retrain} (${r.note})`);
+  assert.equal(calls.length, 1, 'the retrain attempt happened');
+});
+
 test('nightly: a passing gate replaces the model atomically and records what is live', () => {
   const dir = tmpDir();
   const dbPath = path.join(dir, 'lina.db');
