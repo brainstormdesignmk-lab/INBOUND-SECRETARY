@@ -207,6 +207,59 @@ a real TUI run.
 
 ---
 
+## 5b. The nightly loop (2026-11-28) — the loop runs itself
+
+```bash
+npx tsx scripts/route-nightly.ts                 # the pass
+npx tsx scripts/route-nightly.ts --dry-run       # report only
+npx tsx scripts/route-nightly.ts --no-train      # housekeeping only
+npx tsx scripts/route-nightly.ts --install-cron  # ONE marked line (# LINA_LEARN)
+npx tsx scripts/route-nightly.ts --remove-cron   # drop that one line
+```
+
+One pass per database (`--db`, `DB_PATH`, else `data/lina.db` + `data/tui.db`):
+
+1. **link** — every unlinked verdict gets its outcome (`linkOutcomes`);
+2. **promote** — staged routes with `PROMOTE_AFTER` shadow agreements and no
+   miss become active;
+3. **prune** — a staged row with no shadow evidence older than 30 days is
+   retired; retired rows are deleted after 90 days (their evidence is already in
+   `route_corrections`). **An active row is never aged out** — only a correction
+   removes a serving route;
+4. **retrain** — only when `labelled ≥ 30` (the trainer's own floor) **and**
+   `labelled − last-attempted ≥ 25`. The trainer writes `<model>.next`:
+   * exit 0 → `rename(.next → model)` — atomic, same directory; `meta` records
+     `local.model.{classes,rows,trainedAt}`;
+   * exit 3 → the servable file is **not touched** and
+     `<model>.next.rejected.json` is kept; `meta.local.train.result = 3`.
+
+Meta keys written: `local.train.{rows,at,result,db}` and, on a pass,
+`local.model.{classes,rows,trainedAt}`. `/status` renders the live model from the
+FILE (not from meta), so it reports what `serve` would actually load:
+
+```
+модел: 6 класи · 312 редови · трениран 28.11 14:07 · режим shadow
+модел: нема (off — LINA_LOCAL=off)
+```
+
+The cron line is installed by marker and by nothing else (`# LINA_LEARN`); the
+map policy in `scripts/cron-policy.ts` classifies it as an unrelated line and
+leaves it alone, and `--install-cron` REFUSES to write if `crontab -l` fails
+(writing an unreadable crontab would replace every other job on the machine).
+
+**Drift backfill** (`npm run route:backfill`) turns `data/route-drift-*.jsonl`
+into `data/route-drift-review.jsonl`: measured 2026-11-28 on this machine —
+36 files, 189 259 rows, **1 063 distinct (text, predicted→actual) identities**.
+It writes NO route rows: the drift log carries no state and no signature, so it
+cannot key `(norm, state, sigKey)`. Its label space is the ROUTER's intents, not
+the classifier's events, and it contains only failures — it is review / golden
+corpus / hard-negative material, **never** the local model's training set.
+
+Top of that file on the measured data: `FALLTHROUGH → FEE_AGREED_FIRST` on
+«da, se soglasuvam» (12 582 rows), `FALLTHROUGH → FEE_PUSH:FAST` on «NE SAKAM DA
+PLATAM» (4 029) — the money ladder was falling through 12k times on a plain
+yes. That is what the review file is for.
+
 ## 6. Decisions already made — do NOT re-ask these
 
 - **Order:** route table before local model. A table on ~40 shapes is memory; a

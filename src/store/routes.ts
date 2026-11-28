@@ -37,6 +37,12 @@ const PAYLOAD_EVENTS = new Set(['PROPERTY_ID_REQUESTED']);
 
 export type RouteLifecycle = 'staged' | 'active' | 'frozen' | 'retired';
 
+/** PRUNE WINDOWS (days). A staged guess the traffic never confirmed ages out;
+ *  a retired row is kept long enough to be read back, then deleted (its
+ *  evidence lives in `route_corrections`). An active row is never pruned. */
+const PRUNE_STAGED_DAYS = 30;
+const PRUNE_RETIRED_DAYS = 90;
+
 export interface RouteRow {
   id: number;
   norm: string;
@@ -201,6 +207,30 @@ export class RouteStore {
       SELECT id, norm, state, sig_key AS sigKey, served_event AS servedEvent,
              expected, reason, created_at AS createdAt
       FROM route_corrections ORDER BY id DESC LIMIT ?`).all(limit) as never;
+  }
+
+  /** PRUNING — the table must not grow forever. Two rules, both conservative:
+   *   • a STAGED row that never earned a shadow agreement ages out (it is a
+   *     guess the traffic never confirmed); a staged row WITH evidence never
+   *     does — it is about to be promoted;
+   *   • a RETIRED row is deleted after its retention window. Retirement already
+   *     filed the evidence in `route_corrections`, so the lesson survives the
+   *     row; keeping the corpse forever only bloats the store.
+   *  An ACTIVE row is never touched by a clock: a served route is removed by a
+   *  correction, never by ageing. Returns what it changed, so the nightly job
+   *  can report it and a second run can prove idempotence (0/0). */
+  prune(opts: { stagedDays?: number; retiredDays?: number; now?: number } = {}): { retired: number; deleted: number } {
+    const now = opts.now ?? Date.now();
+    const stagedBefore = now - (opts.stagedDays ?? PRUNE_STAGED_DAYS) * 86_400_000;
+    const retiredBefore = now - (opts.retiredDays ?? PRUNE_RETIRED_DAYS) * 86_400_000;
+    const retired = this.db.db.prepare(
+      `UPDATE route_table SET lifecycle = 'retired', note = COALESCE(note, 'pruned: staged with no evidence'), updated_at = ?
+       WHERE lifecycle = 'staged' AND shadow_hits = 0 AND shadow_misses = 0 AND created_at < ?`,
+    ).run(now, stagedBefore).changes;
+    const deleted = this.db.db.prepare(
+      `DELETE FROM route_table WHERE lifecycle = 'retired' AND updated_at < ?`,
+    ).run(retiredBefore).changes;
+    return { retired, deleted };
   }
 
   stats(): { total: number; active: number; staged: number; frozen: number; retired: number; hits: number } {

@@ -1,0 +1,153 @@
+// THE NIGHTLY LOOP (2026-11-28): link → promote → prune → gated retrain.
+//
+// The properties that matter, in the order they can hurt you:
+//   1. a gate FAILURE never touches the servable model (the file `serve` loads);
+//   2. a PASS replaces it atomically and records what is live in `meta`;
+//   3. below the trainer's floor nothing is trained at all;
+//   4. the pass is IDEMPOTENT — a second run links nothing, promotes nothing,
+//      prunes nothing (the runbook's Phase-3 gate);
+//   5. an ACTIVE route is never aged out; only a staged guess the traffic never
+//      confirmed is, and a retired row is kept for its retention window.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { Db } from '../src/store/db';
+import { ClassifyTurnStore } from '../src/store/classifyTurns';
+import { RouteStore } from '../src/store/routes';
+import { MetaStore } from '../src/store/meta';
+import { runNightly, RETRAIN_FLOOR } from '../scripts/route-nightly';
+
+const SIG = JSON.stringify({
+  negated: false, digit: false, moneyWord: false, propertyOnTable: false,
+  feeRung: false, awaiting: 'none', service: 'unknown',
+});
+
+function tmpDir(): string {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-'));
+}
+
+/** n unlinked verdicts, one per chat, so the linker has rows to work on. */
+function seedVerdicts(dbPath: string, n: number): void {
+  const db = new Db(dbPath);
+  const store = new ClassifyTurnStore(db);
+  for (let i = 0; i < n; i++) {
+    store.insert({
+      chatId: `c${i}`, state: 'discovery', text: `tekst ${i}`, norm: `tekst ${i}`,
+      sig: SIG, sigKey: 'k', event: 'STAY', tier: 'det',
+    });
+  }
+  db.close();
+}
+
+/** A staged row with evidence (must be promoted) and an old staged row with
+ *  none (must be pruned). */
+function seedRoutes(dbPath: string): { promotedId: number } {
+  const db = new Db(dbPath);
+  const routes = new RouteStore(db);
+  const ins = routes.upsertFromCorpus({
+    norm: 'proba', state: 'discovery', sig: SIG, sigKey: 'k2', event: 'STAY', source: 'test',
+  });
+  assert.equal(ins.action, 'inserted');
+  const promotedId = (ins as { action: 'inserted'; id: number }).id;
+  for (let i = 0; i < RouteStore.PROMOTE_AFTER; i++) routes.recordShadow(promotedId, true);
+
+  const old = Date.now() - 40 * 86_400_000;
+  db.db.prepare(
+    `INSERT INTO route_table (norm, state, sig, sig_key, event, source, lifecycle, created_at, updated_at)
+     VALUES (?,?,?,?,?,?,'staged',?,?)`,
+  ).run('star', 'discovery', SIG, 'k3', 'STAY', 'test', old, old);
+  db.close();
+  return { promotedId };
+}
+
+test('nightly: links, promotes, prunes, trains once, and is idempotent', () => {
+  const dir = tmpDir();
+  const dbPath = path.join(dir, 'lina.db');
+  const modelPath = path.join(dir, 'route-model.json');
+  seedVerdicts(dbPath, 40);
+  seedRoutes(dbPath);
+
+  // The pass deletes its temporary corpus when it finishes, so the stub reads
+  // it AT CALL TIME — the file's life is the trainer's life.
+  const calls: Array<{ out: string; lines: string[] }> = [];
+  const first = runNightly({
+    dbPath, modelPath,
+    // The real trainer would take seconds; this stub records the seam and
+    // FAILS the gate (3 = rejected), which is the case that must not touch the
+    // servable file.
+    train: (corpus, out) => {
+      calls.push({ out, lines: fs.readFileSync(corpus, 'utf8').split('\n').filter(Boolean) });
+      return 3;
+    },
+  });
+
+  assert.equal(first.linked, 40, `every unlinked verdict is linked, got ${first.linked}`);
+  assert.equal(first.promoted, 1, 'the staged row with evidence is promoted');
+  assert.equal(first.pruned.retired, 1, 'the unconfirmed old staged row is retired');
+  assert.equal(first.retrain, 'rejected', 'a failing gate is reported as rejected');
+  assert.equal(calls.length, 1, 'exactly one training attempt');
+  assert.equal(calls[0]!.lines.length, 40, 'the corpus carries every labelled row');
+  assert.ok((JSON.parse(calls[0]!.lines[0]!) as { sig?: string }).sig, 'and each row keeps its signature');
+  assert.equal(fs.existsSync(modelPath), false,
+    'A FAILED GATE MUST NEVER WRITE THE SERVABLE PATH');
+  assert.equal(calls[0]!.out, `${modelPath}.next`, 'the trainer writes beside the model, never over it');
+
+  const db = new Db(dbPath);
+  const meta = new MetaStore(db);
+  assert.equal(meta.get('local.train.result'), 3, 'the failed attempt is recorded');
+  assert.equal(meta.get('local.train.rows'), 40, '…with the row count it was judged on');
+  const promotedRow = new RouteStore(db).list('active')[0];
+  assert.ok(promotedRow, 'the promoted route is active');
+  db.close();
+
+  // SECOND PASS: nothing to link, nothing to promote, nothing to prune, and the
+  // attempt is not repeated on the same rows (no new labelled rows since).
+  const second = runNightly({ dbPath, modelPath, train: () => { throw new Error('must not train twice on the same rows'); } });
+  assert.equal(second.linked, 0, 'linking is idempotent');
+  assert.equal(second.promoted, 0, 'promotion is idempotent');
+  assert.equal(second.pruned.retired, 0, 'pruning is idempotent');
+  assert.equal(second.retrain, 'skipped', `no new labelled rows → no retrain, got ${second.retrain} (${second.note})`);
+});
+
+test('nightly: below the trainer floor nothing is trained at all', () => {
+  const dir = tmpDir();
+  const dbPath = path.join(dir, 'lina.db');
+  seedVerdicts(dbPath, RETRAIN_FLOOR - 5);
+
+  const r = runNightly({
+    dbPath, modelPath: path.join(dir, 'm.json'),
+    train: () => { throw new Error('must not train below the floor'); },
+  });
+
+  assert.equal(r.retrain, 'too-small', `got ${r.retrain} (${r.note})`);
+  assert.equal(r.linked, RETRAIN_FLOOR - 5, 'the housekeeping still ran');
+});
+
+test('nightly: a passing gate replaces the model atomically and records what is live', () => {
+  const dir = tmpDir();
+  const dbPath = path.join(dir, 'lina.db');
+  const modelPath = path.join(dir, 'route-model.json');
+  seedVerdicts(dbPath, 40);
+
+  const r = runNightly({
+    dbPath, modelPath,
+    train: (_corpus, out) => {
+      fs.writeFileSync(out, JSON.stringify({ classes: ['STAY', 'UNKNOWN'], trainedAt: Date.now(), trainedRows: 32 }), 'utf8');
+      return 0;
+    },
+  });
+
+  assert.equal(r.retrain, 'passed', `got ${r.retrain} (${r.note})`);
+  assert.ok(fs.existsSync(modelPath), 'the servable model exists after a pass');
+  assert.equal(fs.existsSync(`${modelPath}.next`), false, 'the staging file is gone');
+
+  const db = new Db(dbPath);
+  const meta = new MetaStore(db);
+  assert.equal(meta.get('local.model.classes'), 2);
+  assert.equal(meta.get('local.model.rows'), 32);
+  assert.ok(meta.get('local.model.trainedAt') > 0, 'the served model is timestamped');
+  assert.equal(meta.get('local.train.result'), 0);
+  db.close();
+});

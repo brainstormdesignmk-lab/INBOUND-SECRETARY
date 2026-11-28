@@ -643,6 +643,28 @@ export class TuiApp {
       const routeStats = new RouteStore(this.db).stats();
       const degradedToday = new ClassifyTurnStore(this.db).stats(Date.now() - 86_400_000).degraded;
       lines.push(`рути: активни=${routeStats.active} чекаат=${routeStats.staged} послужени=${routeStats.hits} · деградирани=${degradedToday}`);
+      // WHICH MODEL IS LIVE — the loop's other silent failure. A servable file
+      // nobody mentions is indistinguishable from no model at all, and the
+      // nightly job can replace it without the operator ever being told. One
+      // line, from the file itself (so it reports what `serve` would actually
+      // load, not what a database believes).
+      try {
+        const { readFileSync, existsSync } = await import('fs');
+        if (!existsSync(this.cfg.localModelPath)) {
+          lines.push(`модел: нема (${this.cfg.localMode} ${this.cfg.localMode === 'off' ? '— LINA_LOCAL=off' : '— датотеката е отсутна'})`);
+        } else {
+          const m = JSON.parse(readFileSync(this.cfg.localModelPath, 'utf8')) as {
+            classes?: unknown[]; trainedAt?: number; trainedRows?: number;
+          };
+          const at = m.trainedAt ? new Date(m.trainedAt) : undefined;
+          const stamp = at
+            ? `${String(at.getDate()).padStart(2, '0')}.${String(at.getMonth() + 1).padStart(2, '0')} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
+            : 'непознато';
+          lines.push(`модел: ${Array.isArray(m.classes) ? m.classes.length : 0} класи · ${m.trainedRows ?? 0} редови · трениран ${stamp} · режим ${this.cfg.localMode}`);
+        }
+      } catch {
+        lines.push(`модел: не може да се прочита ${this.cfg.localModelPath}`);
+      }
       const warn = this.detFallbackCount >= 10 ? '  ⚠ ВИСОКО — провери ги LLM клучите!' : '';
       lines.push(`детерминистички одговори оваа сесија: ${this.detFallbackCount}${warn}`);
       // Bank health — the perpetuum's proof: free-rate climbing = learning.

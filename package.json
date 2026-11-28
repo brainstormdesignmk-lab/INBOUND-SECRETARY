@@ -50,6 +50,8 @@
     "route:seed": "tsx scripts/route-seed.ts",
     "route:train": "tsx scripts/train-route-model.ts",
     "route:corpus": "tsx scripts/route-corpus.ts",
+    "route:nightly": "tsx scripts/route-nightly.ts",
+    "route:backfill": "tsx scripts/route-backfill.ts",
     "replay": "tsx scripts/transcript-replay.ts",
     "reply:sweep": "tsx scripts/lost-reply-sweep.ts",
     "link:geo": "node scripts/link-geo.js",
