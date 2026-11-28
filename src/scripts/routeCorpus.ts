@@ -25,6 +25,12 @@ export interface LinkStats {
 export interface CorpusRow {
   norm: string;
   state: string;
+  /** The context signature, AS JSON — the field the trainer's feature builder
+   *  parses (`parseRouteSig(row.sig)`). It was missing from this shape once, and
+   *  the emitted JSONL therefore carried no sig at all: the trainer skipped
+   *  EVERY row and reported «corpus too small (0 rows)» on a corpus that was
+   *  not empty. A corpus without its signature is not a training corpus. */
+  sig: string;
   sigKey: string;
   /** The recorded verdict event (kept for auditing). */
   event: string;
@@ -95,7 +101,7 @@ export function buildCorpus(
   return rows
     .filter(r => r.outcome !== null && (opts.includeNegatives || isTeachable(r.outcome as never)))
     .map(r => ({
-      norm: r.norm, state: r.state, sigKey: r.sigKey, event: r.event,
+      norm: r.norm, state: r.state, sig: r.sig, sigKey: r.sigKey, event: r.event,
       // A NEGATIVE is a turn that did not land: the router should have
       // abstained, so the label is UNKNOWN, never the event it guessed.
       label: isTeachable(r.outcome as never) ? r.event : 'UNKNOWN',
