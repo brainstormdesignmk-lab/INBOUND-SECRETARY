@@ -4952,6 +4952,39 @@ export class InboundHandler {
     const clauses = clean.split(/[.!?,;:]\s+/u).map(s => s.trim()).filter(Boolean);
     const tries: string[] = [...variants(clean)];
     for (let i = clauses.length - 1; i >= 1; i--) tries.push(...variants(clauses.slice(0, i).join(' ')));
+    // TWO PLACES JOINED BY A CONJUNCTION: THE ONE THE MAP KNOWS STILL COUNTS
+    // (the [22:00] capture — «sakam da kupam stance vo blizina na nunjakovec ili
+    // beveri hils» — and the same shape logged EVERY DAY since 2026-11-10 as
+    // «КАТОЛИЧКА И БЕВЕРЛИ ХИЛС» → refused «Беверли Хилс»). The extractor hands
+    // the whole phrase over, both as one tail and as the full sentence, so every
+    // candidate is a phrase the map has never heard; the turn then asks «во кој
+    // дел од градот?» although Буњаковец/Католичка is a place the map carries.
+    // Each side of the conjunction is a candidate OF ITS OWN, and every existing
+    // guard still signs it off (findPlace + poiNameCoversClientWords), so an
+    // unknown half can only stay unresolved — it can never bind a place the
+    // client did not name.
+    const parts = clean.split(/\s+(?:или|ili)\s+|\s+и\s+|\s+i\s+/u).map(s => s.trim()).filter(Boolean);
+    // The guard must be given the NAME THAT WAS TESTED (same rule as the
+    // spec-stripped forms below): comparing the FULL phrase against the map row
+    // would refuse «Буњаковец» because of the second half the client also said.
+    const partTried = new Set<string>();
+    for (const part of parts) {
+      if (part === clean) continue;
+      // The part is still a whole clause («sakam da kupam stance vo blizina na
+      // nunjakovec»), and a place is the LAST thing said in it. Every trailing
+      // tail of the part is a candidate, longest first; the coverage guard
+      // signs each one off, so «… stan vo blizina na nunjakovec» reaches
+      // «Буњаковец» while «stan» can never become a place.
+      const words = part.split(/\s+/u).filter(Boolean);
+      for (let n = words.length; n >= 1; n--) {
+        const cand = words.slice(words.length - n).join(' ');
+        for (const v of variants(cand)) {
+          if (tries.includes(v)) continue;
+          tries.push(v);
+          partTried.add(v);
+        }
+      }
+    }
     // DISTINCTIVE TOKEN — the first word of the first clause, when that clause
     // is a bare two-word reference ("BROZ KAFE"): it never matches the map's
     // "Broz Cafe" word-by-word (phonetic k/c across two scripts), while
@@ -5018,7 +5051,7 @@ export class InboundHandler {
       // («СЈО ТРОСОБЕН» → «СЈО»), so the words are the client's — comparing the
       // FULL phrase here would refuse the place he named because of a room count
       // that is not part of any place name.
-      if (hit && poiNameCoversClientWords(specStripped.has(t) ? t : clean, hit.name, hit.type)) return hit;
+      if (hit && poiNameCoversClientWords(specStripped.has(t) || partTried.has(t) ? t : clean, hit.name, hit.type)) return hit;
       if (hit && !refused) refused = hit.name;
     }
     // THE SECOND ROW THE SINGLE HIT HID (the [23:26] «ZELEZNICKA STANICA»
@@ -5050,6 +5083,16 @@ export class InboundHandler {
     // reaches «Шпаркасе», while «KAM»/«KAN» and any tie stay a MISS.
     const loose = this.landmarks.findPlaceLoose ? this.landmarks.findPlaceLoose(clean) : undefined;
     if (loose && !isCityLevelPlace(loose.type) && poiNameCoversClientWords(clean, loose.name, loose.type)) return loose;
+    // …AND THE TYPO PASS IS PER CANDIDATE (the same [22:00] capture: the client
+    // typed BOTH halves badly — «nunjakovec ili beveri hils» — so the whole
+    // phrase is two typos, not one place, and the single loose lookup above can
+    // only miss). Each side of the conjunction is offered to the same
+    // near-name reader with the same coverage guard, so «nunjakovec» reaches
+    // «Буњаковец» while an unrelated near-name is still refused.
+    for (const cand of partTried) {
+      const near = this.landmarks.findPlaceLoose ? this.landmarks.findPlaceLoose(cand) : undefined;
+      if (near && !isCityLevelPlace(near.type) && poiNameCoversClientWords(cand, near.name, near.type)) return near;
+    }
     // TELEMETRY (never throws, day-rotated JSONL): a place the client named and
     // the map could not accept. Read it weekly with scripts/place-misses.ts and
     // add the words that repeat — that is how the next CITY MOL is found before
@@ -16133,13 +16176,23 @@ export class InboundHandler {
       && (session.slots.propertyId !== undefined
         || session.slots.interestedPropertyId !== undefined
         || (session.slots.currentBatch?.length ?? 0) > 0);
+    // A LIVE TERM IS NOT A LOST PROPERTY (the [22:35] capture, 2026-11-28): the
+    // client was being offered terms for a route, answered «не ми одговара. 5»,
+    // and this funnel opened — «Евидентен број 56 — деловен простор, во Центар,
+    // 40 м², 500 евра. Дали ова е деловниот простор што го видовте?» about a
+    // flat he had never been shown. A rejection DURING a term negotiation
+    // belongs to the negotiation (the counter-proposal lane reads it); the
+    // seen-property search must never claim it, whatever detector fired.
+    const locateHandsOffToSchedule =
+      session.slots.visitPlan !== undefined
+      || ['visit_scheduling', 'owner_checking', 'time_confirm'].includes(session.state);
     // THE PAIR QUESTION IS NOT AN EMPTY SEARCH (computed once, used by the
     // empty-result lane and the brain fallthrough below): a fact question about
     // the flats on the table re-loads no pool, so the presentation branch used
     // to answer it «Моментално во системот нема станови». No side effects — a
     // pure read of the message and the table.
     const pairFrame = await this.pairFrameRows(session, text);
-    if (next === 'property_locate' && !locateHandsOffToVisit) {
+    if (next === 'property_locate' && !locateHandsOffToVisit && !locateHandsOffToSchedule) {
       const price = session.slots.budget ? Number(session.slots.budget.replace(/[^\d]/g, '')) : undefined;
       // ROOM COUNT rides with every locate serve (the [19:42] capture):
       // "PAMTAM SAMO DEKA CENATA MU BESE OKOLU 115 ILJADI I DEKA IMASE DVE

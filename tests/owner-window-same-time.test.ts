@@ -129,6 +129,34 @@ test('[22:33] a same-time phrase keeps the clock in the stored slot', async () =
   db.close();
 });
 
+// THE [22:35] FIELD CAPTURE: the client answered «не ми одговара. 5» while a
+// route was being negotiated and got «Евидентен број 56 — деловен простор, во
+// Центар, 40 м², 500 евра. Дали ова е деловниот простор што го видовте?» — a
+// card for a flat he had never been shown. A rejection during a term belongs to
+// the negotiation, never to the seen-property search.
+test('[22:35] a rejection during a term negotiation never opens the locate funnel', async () => {
+  const { handler, sessions, sent, db } = makeHandler();
+  const chatId = 'term-reject-locate';
+  seeded(sessions, chatId, s => {
+    s.state = 'time_confirm';
+    s.slots.visitTime = 'среда во 17:00';
+    s.slots.visitPlan = {
+      roundAt: Date.now(), dayMs: Date.now(), targetHour: 17,
+      term: 'среда во 17:00', stops: [{ eb: 78, status: 'pending' }],
+    } as unknown as NonNullable<typeof s.slots.visitPlan>;
+  });
+
+  await handler.handle('test', chatId, 'не ми одговара. 5');
+
+  const reply = sent[sent.length - 1] ?? '';
+  assert.doesNotMatch(reply, /што го видовте/u,
+    `a live term must not open the locate funnel, got: ${reply.slice(0, 200)}`);
+  assert.doesNotMatch(reply, /Евидентен број \d+ — /u,
+    `must not serve a property card for a flat he never saw, got: ${reply.slice(0, 200)}`);
+
+  db.close();
+});
+
 test('[20:31] «isto vreme» reuses the clock on the table, in both scripts', () => {
   assert.equal(detectSameTimeReference('CETVRTOK ISTO VREME MOZE ?'), true);
   assert.equal(detectSameTimeReference('четврток исто време може?'), true);

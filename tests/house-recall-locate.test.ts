@@ -323,9 +323,12 @@ const BIZ_AREA_ROWS: Property[] = [
   { eb: 405, id: 405, location: 'Скопје Север', price: 128000, service: 'buy', house: true, sqm: 150, size: '150 м²', address: 'Визбегово' },
 ] as any;
 
-function makePlaceHandler(rows: Property[] = PLACE_ROWS) {
+function makePlaceHandler(rows: Property[] = PLACE_ROWS, extraPois: unknown[] = []) {
   const dbPath = path.join(os.tmpdir(), `recall-place-${Date.now()}-${Math.random().toString(36).slice(2)}.db`);
-  writeMap(dbPath, [{ name: 'Олимпико', type: 'stadium', lat: 42.0009, lon: 21.4404, source: 'osm' }] as never, []);
+  writeMap(dbPath, [
+    { name: 'Олимпико', type: 'stadium', lat: 42.0009, lon: 21.4404, source: 'osm' },
+    ...extraPois,
+  ] as never, []);
   const offlineMap = new OfflineMapStore(dbPath);
   const db = new Db(':memory:');
   const cfg = loadConfig();
@@ -346,6 +349,37 @@ function makePlaceHandler(rows: Property[] = PLACE_ROWS) {
   } as never);
   return { handler, sessions, sent, offlineMap };
 }
+
+// THE CONJUNCTION MISS (logged EVERY day since 2026-11-10 in place-misses as
+// «КАТОЛИЧКА И БЕВЕРЛИ ХИЛС» → refused «Беверли Хилс»): the extractor hands the
+// whole phrase over, both halves are tried as one string, the unknown half
+// fails the lookup and the KNOWN half is thrown away with it — so the turn asks
+// «во кој дел од градот?» about a place the map carries.
+//
+// SCOPE: the half the map knows must bind here. The client's own misspelling of
+// that half («nunjakovec» for «bunjakovec», the [22:00] capture) is NOT this
+// repo's to fix — the typo reader lives behind the `src/geo` symlink and
+// deliberately refuses a slip in the FIRST letter („a slip at the start is a
+// different name“). That is a geo-project change, recorded as a limitation.
+test('[22:00] two places joined by «или», one unknown, keep the one the map knows', async () => {
+  const { handler, sent, offlineMap } = makePlaceHandler(PLACE_ROWS, [
+    { name: 'Буњаковец', type: 'suburb', lat: 42.0009, lon: 21.4404, source: 'osm' },
+  ]);
+
+  await handler.handle('test', chat, 'sakam da kupam stan vo blizina na bunjakovec ili beveri hils');
+  const r = sent[sent.length - 1] ?? '';
+
+  // THE PLACE WAS CONSUMED — that is the whole contract: the area question is
+  // GONE and the funnel advances to the next missing criterion. Before the fix
+  // this very turn got «Дали имате одредена локација во градот?» because the
+  // known half was discarded together with the unknown one.
+  assert.doesNotMatch(r, /омилена локација|одредена локација|во кој дел од градот/iu,
+    `the place he named must not be re-asked for, got: ${r.slice(0, 200)}`);
+  assert.match(r, /спални|цена/u,
+    `the funnel must move on to the next missing criterion, got: ${r.slice(0, 200)}`);
+
+  offlineMap.close();
+});
 
 test('[18:41] a landmark-anchored recall is served from the place, ordered by the remembered price', async () => {
   const { handler, sessions, sent, offlineMap } = makePlaceHandler();
