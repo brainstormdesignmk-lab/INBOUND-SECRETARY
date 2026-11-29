@@ -4627,9 +4627,20 @@ export class InboundHandler {
     places: Array<{ name: string; lat: number; lon: number }>,
     slots: SlotData,
   ): number[] {
-    const distTo = (p: Property, a: { lat: number; lon: number }): number => (
-      typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
-        ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY);
+    /** A FLAT ON THE PLACE THE CLIENT NAMED IS AT THAT PLACE (the ring's own
+     *  rule, and this queue's missing half): «Аеродром» is BOTH a feed AREA and
+     *  a map place, so the row filed under `location: 'Аеродром'` measured 3 km
+     *  from the Аеродром PIN and was filtered out of its own place's options.
+     *  The pair then answered a two-place ask («КАЈ БЕВЕРЛИ ХИЛС ИЛИ ВО
+     *  АЕРОДРОМ») with the single flat near the first place, and the follow-up
+     *  turn re-carved the two real Аеродром rows into an empty queue and claimed
+     *  the search was drained. The row's own address/location NAMING the place
+     *  is identity, not geometry (the [13:29] Буњаковец rule). */
+    const distTo = (p: Property, a: { name?: string; lat: number; lon: number }): number => {
+      if (a.name && textNamesPlace(`${p.address ?? ''} ${p.location ?? ''}`, a.name)) return 0;
+      return typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
+        ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+    };
     const remaining = new Map(pool.map(p => [p.id, p] as const));
     const queue: number[] = [];
     const anchorOf: Record<string, { name: string; lat: number; lon: number }> = {};
