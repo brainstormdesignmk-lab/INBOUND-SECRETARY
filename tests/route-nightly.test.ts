@@ -17,7 +17,7 @@ import { Db } from '../src/store/db';
 import { ClassifyTurnStore } from '../src/store/classifyTurns';
 import { RouteStore } from '../src/store/routes';
 import { MetaStore } from '../src/store/meta';
-import { runNightly, RETRAIN_FLOOR } from '../scripts/route-nightly';
+import { runNightly, publishModel, RETRAIN_FLOOR } from '../scripts/route-nightly';
 
 const SIG = JSON.stringify({
   negated: false, digit: false, moneyWord: false, propertyOnTable: false,
@@ -129,6 +129,42 @@ test('nightly: below the trainer floor nothing is trained at all', () => {
 // writes data/tui.db, and the model is one artifact. Each database alone is
 // under the floor here; the union is over it — a loop that trained from "the
 // database with the most rows" would never see the other half.
+// ── THE ON-DEMAND MASTER: merge atom ledgers, publish the live model ────────
+
+test('publish: writes the live model and a manifest, and refuses to publish less evidence', () => {
+  const dir = tmpDir();
+  const modelPath = path.join(dir, 'route-model.json');
+  fs.writeFileSync(modelPath, JSON.stringify({
+    classes: ['SEARCH_REQUESTED', 'STAY'], weights: [[1, 2, 3]], trainedRows: 40, trainedAt: '2026-11-29T04:17:00Z',
+  }));
+  const repo = path.join(dir, 'lina-model');
+
+  const first = publishModel({ modelPath, dir: repo });
+  assert.equal(first.ok, true, `the publish succeeds: ${first.note}`);
+  const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+  assert.equal(manifest.rows, 40);
+  assert.deepEqual(manifest.classes, ['SEARCH_REQUESTED', 'STAY']);
+  assert.equal(manifest.featureDim, 3, 'the manifest carries the feature width the atoms must match');
+  assert.equal(manifest.modelVersion, first.version, 'the manifest names the exact bytes published');
+  assert.equal(manifest.trainedAt, '2026-11-29T04:17:00Z');
+  // The published file IS the servable artifact, byte for byte.
+  assert.equal(fs.readFileSync(path.join(repo, 'route-model.json'), 'utf8'), fs.readFileSync(modelPath, 'utf8'));
+
+  // A smaller corpus arriving late never downgrades the published brain.
+  fs.writeFileSync(modelPath, JSON.stringify({ classes: ['STAY'], weights: [[1]], trainedRows: 10 }));
+  const second = publishModel({ modelPath, dir: repo });
+  assert.equal(second.ok, false);
+  assert.match(second.note ?? '', /refusing to publish 10 rows over the 40/);
+  const kept = JSON.parse(fs.readFileSync(path.join(repo, 'route-model.json'), 'utf8')) as { trainedRows?: number };
+  assert.equal(kept.trainedRows, 40, 'the published model is untouched by the refusal');
+});
+
+test('publish: a missing model is a refusal, not a crash', () => {
+  const r = publishModel({ modelPath: path.join(tmpDir(), 'nope.json'), dir: path.join(tmpDir(), 'repo') });
+  assert.equal(r.ok, false);
+  assert.match(r.note ?? '', /no model at/);
+});
+
 test('nightly: the corpus is the union of every database', () => {
   const dir = tmpDir();
   const primary = path.join(dir, 'lina.db');

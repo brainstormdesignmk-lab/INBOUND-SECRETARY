@@ -7,6 +7,17 @@
 //   npx tsx scripts/route-nightly.ts --install-cron   # one marked line, nothing else
 //   npx tsx scripts/route-nightly.ts --remove-cron    # drop that one line
 //
+// THE ON-DEMAND MASTER (V1 of the fleet, see docs/classifier-learning-federation.md):
+//   npx tsx scripts/route-nightly.ts --merge-from /tmp/atom-a.db --merge-from /tmp/atom-b.db
+//       # link the copies, train on the union, run the gate
+//   npx tsx scripts/route-nightly.ts --publish ~/lina-model --push
+//       # copy the LIVE model + manifest into a git working copy and push it
+//
+// Atoms are autonomous: each runs this same script on its own database and
+// trains its own model. The workstation is the master only because the operator
+// brings the atoms' ledgers back here on demand (`--merge-from`) and re-deploys
+// the resulting model. Nothing is pulled automatically.
+//
 // One pass, per database (DB_PATH, --db, or every existing data/*.db):
 //   1. LINK     — every unlinked verdict gets its outcome (what happened next);
 //   2. PROMOTE  — staged routes with shadow evidence and no miss become active;
@@ -27,6 +38,7 @@
 // route_corrections, classify_turns.outcome, meta and the model file.
 
 import { spawnSync } from 'child_process';
+import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -183,6 +195,86 @@ function cronLine(): string {
   return `17 4 * * * cd ${cwd} && npx tsx scripts/route-nightly.ts >> logs/route-nightly.log 2>&1 ${CRON_MARKER}`;
 }
 
+export interface PublishResult {
+  ok: boolean;
+  dir: string;
+  pushed: boolean;
+  version?: string;
+  rows?: number;
+  note?: string;
+}
+
+function gitIn(cwd: string, args: string[]): { ok: boolean; out: string } {
+  const res = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+  return { ok: res.status === 0, out: `${res.stdout ?? ''}${res.stderr ?? ''}`.trim() };
+}
+
+/** PUBLISH THE LIVE MODEL INTO A GIT WORKING COPY (the V1 backup/deploy path).
+ *
+ *  The model is the artifact the fleet runs, so it is published AS THE FILE the
+ *  appliance loads — byte for byte, with a manifest carrying its sha256, the row
+ *  count, the class list, the feature width and the code sha it was trained by.
+ *  `--push` commits and pushes that working copy; without it the files are only
+ *  written, so the operator can inspect the diff first.
+ *
+ *  ONE REFUSAL: a model trained on FEWER rows than the one already published is
+ *  never written over it. Publishing is how an atom gets its brain back; a
+ *  smaller corpus arriving late must not silently downgrade the fleet.
+ */
+export function publishModel(opts: { modelPath: string; dir: string; push?: boolean }): PublishResult {
+  const dir = path.resolve(opts.dir);
+  let raw: string;
+  try { raw = fs.readFileSync(opts.modelPath, 'utf8'); }
+  catch { return { ok: false, dir, pushed: false, note: `no model at ${opts.modelPath}` }; }
+  let model: { classes?: string[]; trainedRows?: number; trainedAt?: string; weights?: unknown };
+  try { model = JSON.parse(raw) as typeof model; }
+  catch { return { ok: false, dir, pushed: false, note: 'the model file is not JSON' }; }
+
+  const version = createHash('sha256').update(raw).digest('hex').slice(0, 16);
+  const rows = typeof model.trainedRows === 'number' ? model.trainedRows : 0;
+  const manifestPath = path.join(dir, 'manifest.json');
+  let prev: { rows?: number } = {};
+  try { prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as { rows?: number }; }
+  catch { /* first publish into this directory */ }
+  if (typeof prev.rows === 'number' && rows < prev.rows) {
+    return {
+      ok: false, dir, pushed: false, version, rows,
+      note: `refusing to publish ${rows} rows over the ${prev.rows} rows already published`,
+    };
+  }
+
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'route-model.json'), raw, 'utf8');
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
+  const manifest = {
+    schema: 1,
+    modelVersion: version,
+    rows,
+    classes: Array.isArray(model.classes) ? model.classes : [],
+    featureDim: Array.isArray(model.weights) && Array.isArray(model.weights[0])
+      ? (model.weights[0] as unknown[]).length : null,
+    trainedAt: model.trainedAt ?? null,
+    publishedAt: new Date().toISOString(),
+    publishedBy: os.hostname(),
+    codeSha: (head.stdout ?? '').trim() || null,
+  };
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+
+  let pushed = false;
+  if (opts.push) {
+    const add = gitIn(dir, ['add', '-A']);
+    if (!add.ok) return { ok: false, dir, pushed, version, rows, note: `git add failed: ${add.out}` };
+    const commit = gitIn(dir, ['commit', '-m', `model ${version} (${rows} rows)`]);
+    if (!commit.ok && !/nothing to commit|no changes added/i.test(commit.out)) {
+      return { ok: false, dir, pushed, version, rows, note: `git commit failed: ${commit.out}` };
+    }
+    const push = gitIn(dir, ['push']);
+    if (!push.ok) return { ok: false, dir, pushed, version, rows, note: `git push failed: ${push.out}` };
+    pushed = true;
+  }
+  return { ok: true, dir, pushed, version, rows };
+}
+
 /** Read the crontab, and SAY whether the read was trustworthy. An empty result
  *  means "no crontab yet" only when the command says so (`no crontab for …`);
  *  any other failure must ABORT — writing a crontab we could not read would
@@ -244,10 +336,20 @@ if (isMain) {
   const noTrain = args.includes('--no-train');
   const dbArg = args.indexOf('--db') !== -1 ? args[args.indexOf('--db') + 1] : undefined;
   const modelPath = process.env.LINA_LOCAL_MODEL || path.join(process.cwd(), 'data', 'route-model.json');
+  // ON-DEMAND MASTER ENRICHMENT: read-only copies of the atoms' ledgers join the
+  // corpus for this pass. They are linked here too (their own cron already does
+  // it, but a copy taken before the last link must not shrink the corpus).
+  const mergeFrom: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--merge-from' && args[i + 1]) mergeFrom.push(args[i + 1]!);
+  }
+  const publishDir = args.indexOf('--publish') !== -1 ? args[args.indexOf('--publish') + 1] : undefined;
+  const pushDir = args.includes('--push');
 
-  const candidates = dbArg ? [dbArg]
+  const base = dbArg ? [dbArg]
     : process.env.DB_PATH ? [process.env.DB_PATH]
     : ['data/lina.db', 'data/tui.db'].filter(f => fs.existsSync(f));
+  const candidates = [...new Set([...base, ...mergeFrom])];
   if (candidates.length === 0) {
     console.error('[route:nightly] no database found (looked for data/lina.db, data/tui.db)');
     process.exit(2);
@@ -279,5 +381,15 @@ if (isMain) {
         : `${r.retrain}${r.note ? ` (${r.note})` : ''}`;
     console.log(`[route:nightly] retrain from ${best.db}: ${label}`);
     if (r.retrain === 'passed') process.exitCode = 0;
+  }
+
+  // Phase 3 — the on-demand publish: the LIVE model, as the file the appliance
+  // loads, into a git working copy (and on to GitHub with --push).
+  if (publishDir) {
+    const pub = publishModel({ modelPath, dir: publishDir, push: pushDir });
+    console.log(pub.ok
+      ? `[route:nightly] published ${pub.version} (${pub.rows} rows) → ${pub.dir}${pub.pushed ? ' (pushed)' : ''}`
+      : `[route:nightly] publish REFUSED/FAILED: ${pub.note}`);
+    if (!pub.ok) process.exitCode = 1;
   }
 }
