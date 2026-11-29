@@ -5543,6 +5543,9 @@ export class InboundHandler {
   }
 
   handle(channel: string, chatId: string, text: string, opts: HandleOpts = {}): Promise<void> {
+    // A NEW MESSAGE IS A NEW TURN: no pool measured for the previous message
+    // may be read for this one (see `poolMemo`).
+    this.poolMemo = null;
     return new Promise(resolve => {
       this.enqueue(chatId, () => this.processMessage(channel, chatId, text, opts)).then(resolve);
     });
@@ -22470,7 +22473,47 @@ ${contactReminder}`;
       : morePool.slice(0, 2);
   }
 
+  /** ONE TURN = ONE POOL.
+   *
+   *  `loadProps` legitimately runs twice in a single turn: the serving call, and
+   *  then a lane that re-reads after a slot change. But the ring state it writes
+   *  at its tail (`poiTooFarAsk`, `poiNearestId`) belongs to the pool it
+   *  measured. When the second call re-ran over the SAME criteria it re-measured
+   *  an identical pool, cleared the ring ask the same turn had just armed, and
+   *  returned an empty batch — the [08:23] field capture: «Моментално во
+   *  системот нема трособни до 190.000 евра во Аеродром» while EB 75/82/88 sat
+   *  in that area under that budget.
+   *
+   *  The memo is keyed by the EFFECTIVE criteria (state + every slot the pool
+   *  reads + the exclusion set + the caller's flags), so a lane that genuinely
+   *  changed the search (a released area lock, a widened scope, a new budget)
+   *  still gets a fresh pool. It is dropped the moment a reply is sent, so no
+   *  turn can ever read another turn's pool. */
+  private poolMemo: { sig: string; props: Property[] } | null = null;
+
+  private poolSignature(session: ChatSession, areaRequested: boolean, seeOffers: boolean, ignoreShown: boolean): string {
+    const sl = session.slots;
+    return JSON.stringify([
+      session.state, areaRequested, seeOffers, ignoreShown,
+      sl.location, sl.poiArea, sl.poiAnchor, sl.poiWidenScope,
+      (sl.poiPlaces ?? []).map(p => p.name).join('>'),
+      sl.bedrooms, sl.bedroomsMin, sl.bedroomsMax, sl.budget, sl.buyBudget, sl.rentBudget,
+      sl.sqm, sl.service, sl.garsonjera, sl.plac, sl.yard, sl.house, sl.business,
+      sl.priceMin, sl.sqmRate, sl.anywhere, sl.dualService, sl.sizeWaived,
+      sl.propertyId, sl.soldEb, (sl.presentedIds ?? []).join(','),
+      sl.areaExhausted, sl.alternativesExhausted,
+    ]);
+  }
+
   private async loadProps(session: ChatSession, areaRequested = false, seeOffers = false, ignoreShown = false): Promise<Property[]> {
+    const sig = this.poolSignature(session, areaRequested, seeOffers, ignoreShown);
+    if (this.poolMemo && this.poolMemo.sig === sig) return [...this.poolMemo.props];
+    const props = await this.loadPropsUncached(session, areaRequested, seeOffers, ignoreShown);
+    this.poolMemo = { sig, props };
+    return [...props];
+  }
+
+  private async loadPropsUncached(session: ChatSession, areaRequested = false, seeOffers = false, ignoreShown = false): Promise<Property[]> {
     const s = session.state;
     if (s === 'property_query') {
       const id = session.slots.propertyId;

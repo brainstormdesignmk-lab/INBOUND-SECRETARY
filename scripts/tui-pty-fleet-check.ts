@@ -26,7 +26,20 @@ async function main(): Promise<void> {
     await pty.waitForScreen(t => t.text().includes('MASTER data/tui.db'), { timeoutMs: 5_000, label: 'return to master' });
     await pty.key('2');
     await pty.waitForScreen(t => t.text().includes('DYNAMIC ('), { timeoutMs: 5_000, label: 'dynamic tab visible' });
-    console.log('bank-fleet pty-check: selector, pending counts, master return, ENRICHMENT/DYNAMIC verified');
+    // COLUMN 5 — the classifier. The screen must show the REAL training-row
+    // count from the ledger and every action the CLI offers, or the operator
+    // cannot tell what he is about to train on.
+    await pty.key('5');
+    await pty.waitForScreen(t => t.text().includes('CLASSIFIER') && t.text().includes('TRAINING DATA'),
+      { timeoutMs: 10_000, label: 'classifier column' });
+    const clf = pty.screen();
+    if (!/training rows \d+/u.test(clf)) throw new Error(`classifier omitted the training-row count\n${pty.dump()}`);
+    for (const hint of ['T=train', 'M=atoms', 'P=publish', 'D=deploy', 'G=gate']) {
+      if (!clf.includes(hint)) throw new Error(`classifier omitted action «${hint}»\n${pty.dump()}`);
+    }
+    await pty.key('\x1b');
+    await pty.waitForScreen(t => t.text().includes('MASTER data/tui.db'), { timeoutMs: 5_000, label: 'return from classifier' });
+    console.log('bank-fleet pty-check: selector, pending counts, master return, ENRICHMENT/DYNAMIC, CLASSIFIER column verified');
   } finally {
     await pty.close();
   }

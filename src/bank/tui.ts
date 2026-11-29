@@ -42,6 +42,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { Db } from '../store/db';
 import { countSourceApprovals, examplesFromImportNote, sourceIdFromImportNote, fetchAtomSnapshot, FleetSource, buildFleetSources, parseAtomSources, saveDatedDatabaseSnapshot, saveDatedMasterSnapshot, stageMissingBankRows, markImportDecision, syncSharedBank, exportLinaDatabase, importSourceEnrichmentLog } from './fleet';
+import { ClassifierPanel, ClassifierRowView, ClassifierSummary } from './classifier';
 
 const LABEL: Record<ReviewCategory, string> = {
   enrichment: 'ENRICHMENT',
@@ -72,7 +73,7 @@ function wrap(text: string, width: number): string[] {
   return out;
 }
 
-type Mode = 'browse' | 'edit' | 'key' | 'fleet' | 'autos';
+type Mode = 'browse' | 'edit' | 'key' | 'fleet' | 'autos' | 'classifier';
 
 export interface BankTuiOptions { projectRoot?: string; atomConfigPath?: string; }
 
@@ -141,6 +142,15 @@ export class BankReviewTui {
   private autoBusy = false;
   private autoNotice = '';
   private autoLog: string[] = [];
+  /** COLUMN 5 — the classifier. Rows are the LINKED LEDGER (what the corpus is
+   *  built from), and every action calls the same runner the CLI does. */
+  private clf: ClassifierPanel | null = null;
+  private clfRows: ClassifierRowView[] = [];
+  private clfIdx = 0;
+  private clfBusy = false;
+  private clfNotice = '';
+  private clfLog: string[] = [];
+  private clfSummary: ClassifierSummary | null = null;
   /** Signature of the last rendered list: an unchanged DB causes NO repaint
    *  (a 2 s full-screen rewrite is exactly the flicker this screen avoids). */
   private lastDataSig = '';
@@ -322,6 +332,7 @@ export class BankReviewTui {
   }
 
   private renderAll(): void {
+    if (this.mode === 'classifier') { this.renderClassifier(); this.screen.render(); return; }
     if (this.mode === 'autos') { this.renderAutos(); this.screen.render(); return; }
     if (this.mode === 'fleet') {
       this.renderFleet();
@@ -349,8 +360,10 @@ export class BankReviewTui {
         ? `${i + 1} ${LABEL[c]}`
         : `${i + 1} ${LABEL[c]} (${counts[c]})`;
       // blessed's tag is {inverse} — {reverse} is printed verbatim.
-      return c === this.cat ? `{inverse} ${label} {/inverse}` : ` ${label} `;
+      return this.mode !== 'classifier' && c === this.cat ? `{inverse} ${label} {/inverse}` : ` ${label} `;
     }).join(' · ');
+    const clfLabel = `5 CLASSIFIER (${this.clfSummary?.training ?? 0})`;
+    const tabsWithClf = `${tabs} · ${this.mode === 'classifier' ? `{inverse} ${clfLabel} {/inverse}` : ` ${clfLabel} `}`;
     // Freshness is part of the header: which file, and when its state last
     // changed on screen. "live" means the poll is reading the same WAL the
     // writer uses — the operator never has to wonder if this is a copy.
@@ -363,8 +376,8 @@ export class BankReviewTui {
     const rel = path.relative(process.cwd(), this.dbLabel);
     const shown = rel && !rel.startsWith('..') ? rel : path.basename(this.dbLabel);
     this.header.setContent(`{bold}METROPOLIS · BANK REVIEW{/bold}  MASTER ${safe(shown)}`
-      + `  {green-fg}live · синхр. ${stamp}{/green-fg}\n${tabs}\n`
-      + '{gray-fg}1–4/Tab категории · M машини/merge · P автопасс+Loop B · ↑/↓·PgUp/PgDn · E/F9 уреди · K клуч · A одобри · X одбиј · R освежи · Ctrl-Q излез{/gray-fg}');
+      + `  {green-fg}live · синхр. ${stamp}{/green-fg}\n${tabsWithClf}\n`
+      + '{gray-fg}1–5/Tab категории · M машини/merge · P автопасс+Loop B · ↑/↓·PgUp/PgDn · E/F9 уреди · K клуч · A одобри · X одбиј · R освежи · Ctrl-Q излез{/gray-fg}');
   }
 
   private renderList(): void {
@@ -606,6 +619,8 @@ export class BankReviewTui {
 
     if (this.mode === 'fleet') { void this.onFleetKey(ch, key); return; }
     if (this.mode === 'autos') { void this.onAutosKey(ch, key); return; }
+    if (this.mode === 'classifier') { void this.onClassifierKey(ch, key); return; }
+    if (ch === '5') { this.openClassifier(); return; }
     if (name === 'q') { this.quit(); return; }
     if (name === 'm') { this.openFleet(); return; }
     if (name === 'p') { this.openAutos(); return; }
@@ -614,8 +629,13 @@ export class BankReviewTui {
       return;
     }
     if (name === 'tab') {
-      const i = REVIEW_CATEGORIES.indexOf(this.cat);
-      this.setCategory(REVIEW_CATEGORIES[(i + 1) % REVIEW_CATEGORIES.length]);
+      const order: Array<ReviewCategory | 'classifier'> = [...REVIEW_CATEGORIES, 'classifier'];
+      const cur = this.cat;
+      const nextTab = order[(order.indexOf(cur) + 1) % order.length]!;
+      if (nextTab === 'classifier') { this.openClassifier(); return; }
+      this.mode = 'browse';
+      if (nextTab === this.cat) { this.renderAll(); return; }
+      this.setCategory(nextTab);
       return;
     }
     if (name === 'up') this.move(-1);
@@ -1213,6 +1233,160 @@ export class BankReviewTui {
       this.fleetNotice = `Saved master: ${path.relative(this.projectRoot,backup)}. ` + (failures.length ? `Deployment incomplete: ${failures.join(' · ')}` : 'TUI and all configured atoms now share the master bank; local queues/history preserved.');
     } catch (e) { this.fleetNotice = `Deployment failed (master preserved): ${(e as Error).message}`; }
     this.fleetBusy = false; this.renderAll();
+  }
+
+  // ---------------- column 5: the classifier ----------------
+
+  /** The tab bar with the classifier tab appended: one place builds it, so the
+   *  browse header and the classifier header can never disagree about counts. */
+  private headerTabs(): string {
+    let counts: Record<ReviewCategory, number>;
+    try { counts = this.review.counts(); } catch { counts = { enrichment: 0, dynamic: 0, staged: 0, active: 0 }; }
+    const parts = REVIEW_CATEGORIES.map((c, i) => {
+      const label = c === 'dynamic' && counts[c] === 0
+        ? `${i + 1} ${LABEL[c]}`
+        : `${i + 1} ${LABEL[c]} (${counts[c]})`;
+      const on = this.mode !== 'classifier' && c === this.cat;
+      return on ? `{inverse} ${label} {/inverse}` : ` ${label} `;
+    });
+    const clfLabel = `5 CLASSIFIER (${this.clfSummary?.training ?? 0})`;
+    parts.push(this.mode === 'classifier' ? `{inverse} ${clfLabel} {/inverse}` : ` ${clfLabel} `);
+    return parts.join(' · ');
+  }
+
+  private openClassifier(): void {
+    if (!this.clf) {
+      this.clf = new ClassifierPanel({ dbPath: this.dbLabel, projectRoot: this.projectRoot });
+    }
+    this.mode = 'classifier';
+    this.loadClassifierRows();
+    this.clfNotice = 'T=train · M=atoms→merge→train · P=publish · U=publish+push · D=deploy · S=deploy dry-run · G=gate · R=reload';
+    this.renderAll();
+  }
+
+  private loadClassifierRows(): void {
+    if (!this.clf) return;
+    try {
+      this.clfSummary = this.clf.summary();
+      this.clfRows = this.clf.rows();
+      this.clfIdx = Math.min(this.clfIdx, Math.max(0, this.clfRows.length - 1));
+    } catch (e) {
+      this.clfRows = [];
+      this.clfSummary = null;
+      this.clfNotice = `DB error: ${(e as Error).message}`;
+    }
+  }
+
+  private async onClassifierKey(ch: string | undefined, key: any): Promise<void> {
+    if (this.clfBusy) return;
+    const name = key?.name;
+    if (name === 'escape' || name === 'q' || ch === '5') {
+      this.mode = 'browse'; this.clfNotice = ''; this.clfLog = []; this.reload(); return;
+    }
+    if (name === 'up') { this.clfIdx = Math.max(0, this.clfIdx - 1); this.renderAll(); return; }
+    if (name === 'down') { this.clfIdx = Math.min(Math.max(0, this.clfRows.length - 1), this.clfIdx + 1); this.renderAll(); return; }
+    if (name === 'pageup') { this.clfIdx = Math.max(0, this.clfIdx - 10); this.renderAll(); return; }
+    if (name === 'pagedown') { this.clfIdx = Math.min(Math.max(0, this.clfRows.length - 1), this.clfIdx + 10); this.renderAll(); return; }
+    if (name === 'r') { this.loadClassifierRows(); this.clfNotice = 'reloaded'; this.renderAll(); return; }
+    if (!this.clf) return;
+    if (name === 't') { await this.classifierRun('TRAIN', () => this.clf!.train()); return; }
+    if (name === 'm') { await this.classifierRun('MERGE ATOMS → TRAIN', () => this.clf!.mergeFromAtoms()); return; }
+    if (name === 'p') { await this.classifierRun('PUBLISH', () => this.clf!.publish(false)); return; }
+    if (ch === 'u') { await this.classifierRun('PUBLISH + PUSH', () => this.clf!.publish(true)); return; }
+    if (name === 'd') { await this.classifierRun('DEPLOY', () => this.clf!.deploy(false)); return; }
+    if (name === 's') { await this.classifierRun('DEPLOY DRY-RUN', () => this.clf!.deploy(true)); return; }
+    if (name === 'g') { await this.classifierRun('GATE', () => this.classifierGate()); return; }
+  }
+
+  /** The gate's last word, read from the same meta keys the nightly writes. */
+  private classifierGate(): { lines: string[] } {
+    this.loadClassifierRows();
+    const s = this.clfSummary;
+    if (!s) return { lines: ['no ledger could be read'] };
+    return {
+      lines: [
+        `model: ${s.modelPath}`,
+        `rows=${s.modelRows} classes=${s.modelClasses} trainedAt=${s.trainedAt ? new Date(s.trainedAt).toISOString() : '—'}`,
+        `last attempt: rows=${s.lastAttemptRows ?? '—'} at=${s.lastAttemptAt ? new Date(s.lastAttemptAt).toISOString() : '—'} result=${s.lastResult ?? '—'}`,
+        s.lastResult === 0 ? 'PASSED — the live model is the last trained one'
+          : s.lastResult === 3 ? `GATE REFUSED — live model untouched${s.rejectedFile ? ' (.next.rejected.json kept)' : ''}`
+            : s.lastResult === null ? 'no training attempt recorded yet'
+              : `TRAINER ERROR (exit ${s.lastResult}) — live model untouched`,
+        `floor=${s.floor} rows · training rows now=${s.training}`,
+      ],
+    };
+  }
+
+  private async classifierRun(label: string, fn: () => unknown | Promise<unknown>): Promise<void> {
+    if (this.clfBusy) return;
+    this.clfBusy = true;
+    this.clfNotice = `${label}: working…`;
+    this.renderAll();
+    try {
+      const r = await fn() as {
+        lines?: string[]; detail?: string; note?: string; ok?: boolean; outcome?: string;
+        version?: string; rows?: number; training?: number;
+      } | null;
+      const lines = r?.lines?.length ? r.lines
+        : r?.detail ? [r.detail]
+          : [[r?.ok === undefined ? '' : r.ok ? 'OK' : 'FAILED', r?.outcome ?? '', r?.note ?? '',
+            r?.version ? `version ${r.version}` : '', r?.rows !== undefined ? `${r.rows} rows` : '',
+            r?.training !== undefined ? `${r.training} training rows` : ''].filter(Boolean).join(' · ')];
+      this.clfLog = [`${label} · ${new Date().toTimeString().slice(0, 8)}`, ...lines];
+      this.clfNotice = lines[0] ?? label;
+      this.loadClassifierRows();
+    } catch (e) {
+      this.clfNotice = `${label} FAILED: ${(e as Error).message}`;
+      this.clfLog = [this.clfNotice];
+    }
+    this.clfBusy = false;
+    this.renderAll();
+  }
+
+  private renderClassifier(): void {
+    const rel = path.relative(process.cwd(), this.dbLabel);
+    const shown = rel && !rel.startsWith('..') ? rel : path.basename(this.dbLabel);
+    const s = this.clfSummary;
+    this.header.setContent(`{bold}METROPOLIS · CLASSIFIER{/bold}  LEDGER ${safe(shown)}`
+      + `  {green-fg}training rows ${s?.training ?? 0}{/green-fg}\n`
+      + `${this.headerTabs()}\n`
+      // SHORT on purpose: a hint longer than the terminal is clipped, and a
+      // clipped hint is a key the operator cannot find. The action legend is
+      // repeated, compactly, on the status line below.
+      + '{gray-fg}↑↓/PgUp/PgDn редови · R освежи · 5/Esc назад{/gray-fg}');
+    const width = Math.max(20, Math.floor((this.screen.width || 100) * 0.58) - 4);
+    this.list.setLabel(' TRAINING DATA — секој ред е класифициран turn ');
+    this.list.setItems(this.clfRows.length === 0
+      ? ['{gray-fg} (нема линкувани редови уште — T линкува и тренира) {/gray-fg}']
+      : this.clfRows.map((r, i) => {
+        const mark = r.trainable ? '✓ ' : r.vetoed ? '✗ ' : r.degraded ? '~ ' : '· ';
+        const padded = clip(`${mark}#${r.id} ${r.state}→${r.label} ${r.tier} · ${oneLine(r.text)}`, width).padEnd(width, ' ');
+        if (i === this.clfIdx) return `{inverse}${safe(padded)}{/inverse}`;
+        return r.trainable ? safe(padded) : `{gray-fg}${safe(padded)}{/gray-fg}`;
+      }));
+    this.list.select(Math.max(0, Math.min(this.clfIdx, Math.max(0, this.clfRows.length - 1))));
+    const row = this.clfRows[this.clfIdx];
+    const dw = Math.max(24, Math.floor((this.screen.width || 100) * 0.42) - 6);
+    const lines: string[] = [];
+    if (this.clfLog.length) lines.push('{cyan-fg}LAST ACTION{/cyan-fg}', ...this.clfLog.slice(-16).map(l => safe(l)), '');
+    if (!row) lines.push('  (нема ред — T линкува и тренира)')
+    else {
+      lines.push(`#${row.id}  ${row.state} · ${row.event} → ${row.label}`,
+        `outcome: ${row.outcome ?? '—'} · tier: ${row.tier}${row.degraded ? ' · DEGRADED' : ''}${row.vetoed ? ' · VETOED' : ''}`,
+        row.trainable ? '{green-fg}во корпусот за тренирање{/green-fg}' : '{red-fg}НЕ се учи (degraded/veto/negative){/red-fg}',
+        '', 'CLIENT TEXT:', ...wrap(row.text, dw).map(safe),
+        '', 'NORM:', ...wrap(row.norm, dw).map(safe),
+        '', 'SIG:', ...wrap(row.sig, dw).map(safe));
+    }
+    this.detail.setContent(lines.join('\n'));
+    this.detail.setScrollPerc(0);
+    const gate = s
+      ? `model ${s.modelRows} rows / ${s.modelClasses} classes · last ${s.lastResult === 0 ? 'PASSED' : s.lastResult === 3 ? 'GATE FAILED' : s.lastResult === null ? '—' : `exit ${s.lastResult}`} · floor ${s.floor} · unlinked ${s.unlinked}`
+      : 'no ledger read yet';
+    const legend = this.clfBusy
+      ? 'Working…'
+      : 'T=train · M=atoms→merge→train · P=publish · U=publish+push · D=deploy · S=deploy dry-run · G=gate';
+    this.status.setContent(`{gray-fg}${gate}{/gray-fg}\n${safe(this.clfNotice)}\n{gray-fg}${legend}{/gray-fg}`);
   }
 
   private quit(): void {
