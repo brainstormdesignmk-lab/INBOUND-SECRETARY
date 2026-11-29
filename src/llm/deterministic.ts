@@ -311,6 +311,37 @@ export function extractPoiWish(text: string, opts: { withCriteria?: boolean } = 
   return extractPoiWishCandidates(text, opts)[0];
 }
 
+// THE CRITERIA TAIL OF A LIST MEMBER (the [22:14] capture): «МИ ТРЕБА СТАН ВО
+// ДЕБАР МААЛО ИЛИ КАПИТОЛ ТРОСОБЕН СО ЦЕНА ДО 2000 ЕВРА ЗА ММ2» — the member
+// after «или» OPENS with the place and then runs straight into the
+// requirements. The proximity extractor needs an opener («кај/околу/близу»),
+// which the second member has not got, and the whole-piece reader vetoed the
+// member for its criteria, so the landmark HALF of the client's own sentence
+// was never a candidate. The pool stayed locked to the one area (zero feed
+// rows) and the serve announced «нема недвижности во Дебар Маало» while
+// stock 160 m from Капитол filled the very criteria he named.
+// A closed vocabulary, because the CUT is what tells the name from the wish: a
+// place name never contains a room adjective, a money noun or a size word.
+const LIST_CRITERIA_HEAD_RE = /^(?:\d|\p{L}*(?:soben|собен)\p{L}*|(?:спалн|spaln|соб[аи]|sob[ai]|соба|soba)\p{L}*|(?:стан(?:от|ови|овите|че)?|stan(?:ot|ovi|ovite|ce)?|куќ(?:а|и|ата|ите|ниот|ните)?|kukj(?:a|i|ata|ite|niot|nite)?|гарсоњер\p{L}*|garsonjer\p{L}*|студио|studio|деловн\p{L}*|delovn\p{L}*|дуќан\p{L}*|dukjan\p{L}*|локал(?:от|и|ни|ните|ен)?|lokal(?:ot|i|ni|nite|en)?|плац\p{L}*|plac\p{L}*)|(?:цена|цени|цената|ценовн|cena|ceni|cenata|cenovn|евр|evr|eur|€|денар|denar|буџет|budzet|кириј|kirij|месеч|mese[cč])\p{L}*|(?:квадрат|kvadrat|м{1,2}2|м{1,2}²|m2|m²|површин|povrsin|големин|golemin)\p{L}*|(?:спрат(?:от|ови)?|sprat(?:ot|ovi)?|кат(?:от|ови|ен)?|kat(?:ot|ovi|en)?|лифт(?:от)?|lift(?:ot)?|паркинг(?:от)?|parking(?:ot)?|греењ|greenj|реновир|renovir|новоградб|novogradb)|(?:со|so|with|за|za|од|od|до|do|над|nad|под|pod|околу|okolu))(?![\p{L}\p{N}])/iu;
+
+// Grammar that may LEAD a list member before the name it names («… ИЛИ САКАМ
+// КАПИТОЛ …»): trimming it is what keeps a wish verb from becoming the head of
+// a place candidate.
+const LIST_HEAD_FILLER = new Set([
+  ...FILLER_BRIDGE,
+  'ili', 'или', 'or', 'i', 'и', 'pa', 'па', 'ama', 'ама', 'plus', 'плус',
+  'sakam', 'сакам', 'sakame', 'сакаме', 'baram', 'барам', 'barame', 'бараме',
+  'treba', 'треба', 'mi', 'ми', 'da', 'да', 'kupuvam', 'купувам',
+  'iznajmuvam', 'изнајмувам', 'posakuvam', 'посакувам', 'moze', 'може',
+  'mozam', 'можам', 'bi', 'би', 'ne', 'не', 'isto', 'исто',
+]);
+
+function stripListHead(words: string[]): string[] {
+  let i = 0;
+  while (i < words.length - 1 && LIST_HEAD_FILLER.has(words[i].toLowerCase())) i++;
+  return words.slice(i);
+}
+
 /** EVERY place a single message names, in the order the client said them.
  *
  *  «SAKAM STANCE OKOLU UNIVERZALNA , BUNJAKOVEC» (the [18:48] capture) carried
@@ -319,46 +350,73 @@ export function extractPoiWish(text: string, opts: { withCriteria?: boolean } = 
  *  extractPoiWishCandidates never saw it and the pair could only come from
  *  Универзална. A LIST that continues a place clause is read as more places:
  *  commas, semicolons, slashes, and the conjunctions «i/и», «ili/или», «and».
- *  A piece with its own preposition is extracted normally; a piece without one
- *  only counts when it DIRECTLY follows a place piece and looks like a name
- *  (1–4 words, no digits) — the caller still verifies every candidate against
- *  the offline map, so grammar never becomes a place.
+ *  A piece with its own preposition is extracted normally. A piece without one
+ *  is read as a NAME when its shape says so:
+ *   • THE NAME LEADS and criteria follow («КАПИТОЛ ТРОСОБЕН СО ЦЕНА ДО 2000»)
+ *     — cut at the first criterion word, the run before it is the name (the
+ *     [22:14] capture);
+ *   • THE WHOLE PIECE IS A NAME (1–4 words, no digits, no criterion word) —
+ *     anything after a separator counts, not only a piece that directly
+ *     follows another place: an AREA named first («ДЕБАР МААЛО ИЛИ КАПИТОЛ
+ *     МОЛ») is a place to the client even though it is not a proximity tail;
+ *   • the FIRST piece counts too WHEN THE MESSAGE IS A LIST at all
+ *     («LEPTOKARIJA ILI CITY MALL», «КАПИТОЛ МОЛ, ТРОСОБЕН ДО 2000»): the
+ *     client's own order decides the anchor. Without a separator there is no
+ *     list, and the opener/bare readers keep their own lanes.
+ *  Every caller still verifies each candidate against the offline map (and
+ *  its coverage guard), so grammar never becomes a place.
  */
 export function extractPoiListCandidates(text: string): string[] {
   const pieces = text.split(/[,;\/&]|\s+(?:i|и|ili|или|and)\s+/iu).map(p => p.trim()).filter(Boolean);
   const out: string[] = [];
-  let afterPlace = false;
-  for (const piece of pieces) {
+  // THE SECOND PLACE OF A LIST KEEPS ITS QUESTION TAIL too (the [20:59]
+  // capture): «ОКОЛУ КАТОЛИЧКА И БЕВЕРЛИ ХИЛС МОЖЕ» split into «КАТОЛИЧКА» and
+  // «БЕВЕРЛИ ХИЛС МОЖЕ» — the bare path had no trailing-word trim, so the map
+  // got «Беверли Хилс Може», failed, and only ONE of the two places the client
+  // named could anchor the search.
+  // THE REMAINDER OF THE ASK IS NOT THE NAME (the [09:14] V16K11 capture):
+  // «SAKAM DA KUPAM STANCE KAJ BUNJAKOVEC ILI KAPITOL MOL — STO IMATE VO
+  // PONUDA» split into «… KAJ BUNJAKOVEC» and «KAPITOL MOL STO IMATE VO
+  // PONUDA»; the tail kept four question words, the ≤4-word veto rejected
+  // the whole piece, and only the FIRST landmark anchored the search — so a
+  // client who named two places was served a pair around one of them. The
+  // trailing ask is a closed phrase family (every form of «what do you
+  // have»), stripped whole; a place name never carries it.
+  const askTail = /\s+(?:(?:sto|што|shto)\s+(?:imate|имате|ima|има|imas|имаш|mozete|можете|nudite|нудите)[\s\S]*|(?:vo|во)\s+(?:ponuda|понуда)|(?:na|на)\s+(?:raspolaganje|располагање))$/iu;
+  const cleaned: string[][] = pieces.map(piece => {
+    const bparts = piece.replace(askTail, '').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    while (bparts.length > 1 && TRAILING_ASK_WORD.has(bparts[bparts.length - 1].toLowerCase())) bparts.pop();
+    return bparts;
+  });
+  const nameShaped = (words: string[]): boolean => {
+    const s = words.join(' ');
+    return words.length >= 1 && words.length <= 4 && s.length >= 4 && !/\d/.test(s);
+  };
+  for (let pi = 0; pi < pieces.length; pi++) {
+    const piece = pieces[pi];
     const own = extractPoiWishCandidates(piece, { withCriteria: true });
     if (own.length > 0) {
       out.push(own[0]);
-      afterPlace = true;
       continue;
     }
-    // THE SECOND PLACE OF A LIST KEEPS ITS QUESTION TAIL too (the [20:59]
-    // capture): «ОКОЛУ КАТОЛИЧКА И БЕВЕРЛИ ХИЛС МОЖЕ» split into «КАТОЛИЧКА» and
-    // «БЕВЕРЛИ ХИЛС МОЖЕ» — the bare path had no trailing-word trim, so the map
-    // got «Беверли Хилс Може», failed, and only ONE of the two places the client
-    // named could anchor the search.
-    // THE REMAINDER OF THE ASK IS NOT THE NAME (the [09:14] V16K11 capture):
-    // «SAKAM DA KUPAM STANCE KAJ BUNJAKOVEC ILI KAPITOL MOL — STO IMATE VO
-    // PONUDA» split into «… KAJ BUNJAKOVEC» and «KAPITOL MOL STO IMATE VO
-    // PONUDA»; the tail kept four question words, the ≤4-word veto rejected
-    // the whole piece, and only the FIRST landmark anchored the search — so a
-    // client who named two places was served a pair around one of them. The
-    // trailing ask is a closed phrase family (every form of «what do you
-    // have»), stripped whole; a place name never carries it.
-    const askTail = /\s+(?:(?:sto|што|shto)\s+(?:imate|имате|ima|има|imas|имаш|mozete|можете|nudite|нудите)[\s\S]*|(?:vo|во)\s+(?:ponuda|понуда)|(?:na|на)\s+(?:raspolaganje|располагање))$/iu;
-    const bparts = piece.replace(askTail, '').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-    while (bparts.length > 1 && TRAILING_ASK_WORD.has(bparts[bparts.length - 1].toLowerCase())) bparts.pop();
-    const bare = bparts.join(' ');
-    const words = bare.split(' ').filter(Boolean);
-    if (afterPlace && words.length >= 1 && words.length <= 4
-      && bare.length >= 4 && !/\d/.test(bare) && !isAreaNegated(text, bare)) {
-      out.push(bare);
+    // THE NAME MAY LEAD THE MEMBER (the [22:14] capture — see LIST_CRITERIA_HEAD_RE).
+    const words = stripListHead(cleaned[pi] ?? []);
+    const cut = words.findIndex(w => LIST_CRITERIA_HEAD_RE.test(w));
+    if (cut > 0) {
+      const head = words.slice(0, cut).join(' ');
+      if (nameShaped(words.slice(0, cut))) out.push(head);
       continue;
     }
-    afterPlace = false;
+    // THE WHOLE PIECE IS A NAME — any member of a list, the FIRST one
+    // included («LEPTOKARIJA ILI CITY MALL»): the client's own order decides
+    // the anchor, and the first piece used to be reachable only through the
+    // single-name fallback, so reading the list here would have anchored the
+    // SECOND mall while the first was still on the client's tongue. Without a
+    // separator there is no list and the opener/bare readers keep their own
+    // lanes.
+    if (cut === -1 && nameShaped(words) && (pi > 0 || pieces.length > 1)) {
+      out.push(words.join(' '));
+    }
   }
   // A LIST MEMBER NAMED INSIDE A DENIAL IS NOT A PLACE (the #1 field capture:
   // «… НЕ ВО СКОПЈЕ СЕВЕР, КИРИЈАТА …» split on the comma and handed the
@@ -3184,7 +3242,7 @@ const SQM_RATE_TAIL_RE = buildSqmRateMarkerSlot();
  *  ceiling at all (see detectSqmRate). The CAP WORD is required, so a question
  *  about a flat's 150.000 total («колку е цената за квадрат за станот од
  *  150.000») never becomes a rate. */
-const SQM_RATE_NP = '(?:квадрат\\p{L}*|кв\\.?\\s*м|м2|м²|m2|m²|kvm|kvadrat\\p{L}*)';
+const SQM_RATE_NP = '(?:квадрат\\p{L}*|кв\\.?\\s*м|м{1,2}2|м{1,2}²|m2|m²|kvm|kvadrat\\p{L}*)';
 const SQM_RATE_LEAD_RE = new RegExp(
   `(?<![\\p{L}\\p{N}])(?:цена\\p{L}*|cena\\p{L}*)\\s*(?:за|za|по|po|на|na)\\s*${SQM_RATE_NP}`
   + '[^.!?\\n]{0,20}?(?:до|do|под|pod|најмногу|najmnogu|max(?:imalno)?|околу|okolu)'
@@ -3259,7 +3317,7 @@ function collectMoneyMentions(text: string): MoneyMention[] {
   // passed with «0 М2» left as tail — the client who stated 2.000 €/m² was
   // answered «нема двособни до 200 евра». `(?!\d)` after the amount forbids
   // the partial match: every figure is read whole or not at all.
-  const re = /(?<![\p{L}\p{N}])((?:до|околу|под|do|okolu|oko|pod|za|за)\s+)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)(?!\d)\s*(илјади|хилјади|iljadi|hiljadi|[kкKК](?![\p{L}]))?\s*(еура|евра|евро|eura|evra|evro|eur|€|[eE](?!\s*[\p{L}\p{N}])|денари|денар|ден\.?|denari|denar|den\.?|мкд|mkd)?(?!\s*(?:м2|м²|m2|квадрат\p{L}*|kvadrat\p{L}*))/giu;
+  const re = /(?<![\p{L}\p{N}])((?:до|околу|под|do|okolu|oko|pod|za|за)\s+)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)(?!\d)\s*(илјади|хилјади|iljadi|hiljadi|[kкKК](?![\p{L}]))?\s*(еура|евра|евро|eura|evra|evro|eur|€|[eE](?!\s*[\p{L}\p{N}])|денари|денар|ден\.?|denari|denar|den\.?|мкд|mkd)?(?!\s*(?:м{1,2}2|м{1,2}²|m2|квадрат\p{L}*|kvadrat\p{L}*))/giu;
   const out: MoneyMention[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(cleaned)) !== null) {
@@ -5016,7 +5074,7 @@ export function detectHouse(text: string): boolean | undefined {
 
 /** Square meters for a commercial space: "40 м2", "40 квадрати", "150 kvadrata". */
 export function detectSqm(text: string): number | undefined {
-  const m = text.match(/(\d{2,4})\s*(м2|м²|m2|m²|кв\.?\s*м|квадрат(и)?|kvadrat(a|i)?)/i);
+  const m = text.match(/(\d{2,4})\s*(м{1,2}2|м{1,2}²|m2|m²|кв\.?\s*м|квадрат(и)?|kvadrat(a|i)?)/i);
   if (m) {
     const n = parseInt(m[1], 10);
     if (n >= 10 && n <= 5000) return n;

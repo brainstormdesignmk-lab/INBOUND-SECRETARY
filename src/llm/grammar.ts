@@ -541,7 +541,11 @@ export function buildSqmRateMarkerSlot(): RegExp {
     // one-slip budget every place-name reader in this codebase already allows;
     // the unit is a closed vocabulary, so the slips are listed, never guessed.
     'квдрат', 'квдрати', 'квдратот', 'kvdrat', 'kvdrati',
-    'метар квадратен', 'метри квадратни', 'm2', 'м2', 'm²', 'м²', 'kvm', 'kv.m', 'kv. m',
+    'метар квадратен', 'метри квадратни', 'm2', 'м2', 'm²', 'м²', // THE DOUBLED «М» IS THE SAME UNIT (the [22:14] capture): «СО ЦЕНА ДО 2000
+    // ЕВРА ЗА ММ2» doubles the м. The unit list is a closed vocabulary, so the
+    // spelling is listed, never guessed (same contract as «квдрат» above).
+    // Without it the 2.000 fell into the money scan as a TOTAL.
+    'мм2', 'мм²', 'kvm', 'kv.m', 'kv. m',
     'kvadrat', 'kvadrati', 'kvadraten metar', 'kvadratni metri', 'metar kvadraten',
     'metri kvadratni', 'кв.м', 'кв. м',
   ]);

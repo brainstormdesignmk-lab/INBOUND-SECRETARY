@@ -236,3 +236,62 @@ test('[21:32] «ВО ДЕБАР МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ»
   // …and the pair states the remainder, so «има уште?» never has to be asked.
   assert.match(reply, /Уште (?:еден стан|\d+ станови) одговара/u, `the remainder is stated: ${reply}`);
 });
+
+// THE [22:13–22:14] BURST (2026-11-29) — the client's OWN spelling of the unit,
+// and the landmark with no opener in front of it:
+//
+//   «здраво како иде»
+//   «МИ ТРЕБА СТАН ВО ДЕБАР МААЛО ИЛИ КАПИТОЛ ТРОСОБЕН СО ЦЕНА ДО 2000 ЕВРА ЗА ММ2»
+//   «ЗА КУПУВАЊЕ»
+//
+// The TUI answered «За жал, моментално мојата понуда во Дебар Маало не содржи
+// недвижности што одговараат на Вашите барања» — over the flats 160 m from the
+// landmark in the client's own sentence. Three defects, all pinned here:
+//
+//  1. «ММ2» — the doubled м was not in the unit vocabulary, so the 2.000 €/m²
+//     ceiling fell into the money scan as a 2.000 € TOTAL; nothing on the feed
+//     costs that, so the pool was empty by construction.
+//  2. «ИЛИ КАПИТОЛ» — no «во/кај» in front of the landmark (the extractor needs
+//     a proximity opener) and the member's own criteria tail («ТРОСОБЕН СО
+//     ЦЕНА ДО 2000 ЕВРА ЗА ММ2») vetoed the whole-piece read, so the second
+//     geography never existed and the pool kept the single-area lock.
+//  3. The serve then spoke of ONE area the feed files no rows under, and said
+//     «нема» over stock the search holds.
+
+test('[22:14] «ЗА ММ2» is the €/m² unit, never a 2.000 € total', () => {
+  const t = 'МИ ТРЕБА СТАН ВО ДЕБАР МААЛО ИЛИ КАПИТОЛ ТРОСОБЕН СО ЦЕНА ДО 2000 ЕВРА ЗА ММ2';
+  assert.equal(detectSqmRate(t), 2000, 'the doubled «М» is the same unit');
+  // The raw money scan DOES see the figure — here the unit follows the currency
+  // («2000 ЕВРА ЗА ММ2»), so the size lookahead cannot skip it. The RATE SEAM is
+  // what retires it from the budget (same contract as «ДО 2000 ЕВРА ЗА
+  // КВАДРАТ»), and that is what the slots assertion below pins.
+  assert.equal(detectBudget(t), '2000');
+  const slots = extractSlots(t);
+  assert.equal(slots.sqmRate, 2000);
+  assert.equal(slots.budget, undefined);
+  assert.equal(slots.sqm, undefined, 'nor a 2.000 м² flat');
+  // The sibling spellings keep their reading, and a genuine total keeps its own.
+  assert.equal(detectSqmRate('ЦЕНА ДО 2000 ЕВРА ЗА М²'), 2000);
+  assert.equal(detectSqmRate('DO 2000 EVRA ZA M2'), 2000);
+  assert.equal(detectSqmRate('ЦЕНА ДО 2000 ЕВРА ЗА КВАДРАТ'), 2000);
+  assert.equal(detectBudget('ДО 2000 ЕВРА'), '2000');
+});
+
+test('[22:14] «ВО <area> ИЛИ <landmark> <criteria>» binds the landmark and never says «нема» over stock', async () => {
+  const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'area-or-mall-bare');
+  await say('здраво како иде');
+  const reply = await say('МИ ТРЕБА СТАН ВО ДЕБАР МААЛО ИЛИ КАПИТОЛ ТРОСОБЕН СО ЦЕНА ДО 2000 ЕВРА ЗА ММ2');
+  const slots = sessions.get('area-or-mall-bare')!.slots;
+  assert.equal(slots.sqmRate, 2000, 'the ceiling is on file');
+  assert.equal(slots.budget, undefined, 'and not as a 2.000 € total');
+  assert.equal(slots.service, 'buy', 'a 2.000 €/m² ceiling is a purchase');
+  assert.match(slots.poiAnchor ?? '', /Капитол/u, 'the opener-less landmark after «или» is bound');
+  assert.equal(slots.areaAlternative, 'Дебар Маало', 'the area is the second geography');
+  assert.doesNotMatch(reply, /нема(?:м)? (?:недвижности|ништо)|не содржи недвижности/iu,
+    `the stock exists: ${reply}`);
+  const batch = slots.currentBatch ?? [];
+  assert.equal(batch.length, 2, `one card per geography: ${JSON.stringify(batch)}`);
+  const anchors = Object.values(slots.pairAnchorOf ?? {}).map(a => a.name);
+  assert.ok(anchors.some(n => /Капитол/u.test(n)), `a card stands at Капитол: ${JSON.stringify(anchors)}`);
+  assert.ok(anchors.some(n => /Дебар Маало/u.test(n)), `a card stands at Дебар Маало: ${JSON.stringify(anchors)}`);
+});
