@@ -84,6 +84,13 @@ export interface SlotData {
    *  applied at the send choke): a batch holding one category of the pair means
    *  the other has nothing left here under its own cap. */
   categoryDrainNote?: string;
+  /** THE STOCK THE SERVED BATCH LEFT ON THE SAME SEARCH (the [17:17] field
+   *  report): «САКАМ СТАН КАЈ КАПИТОЛ ИЛИ ДЕБАР МААЛО» got two cards and not a
+   *  word about the rest, so «дали има уште?» was the client's job. The count
+   *  is the ladder's own queue after the carve — never a second recount of a
+   *  different pool — and it is kept with the batch ids it belongs to, so a
+   *  later lane's card cannot inherit a stale number. */
+  batchRemainder?: { n: number; ids: number[]; noun: string; plural: string };
   /** The room categories this chat has actually SERVED a card of (the [03:45]
    *  contract): the difference between «Тоа е сè што имав» (he saw it and it ran
    *  out) and «Моментално во системот нема» (the category was never on the

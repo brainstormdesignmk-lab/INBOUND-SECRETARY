@@ -23408,6 +23408,22 @@ ${contactReminder}`;
       session.slots.ladderQueue = queue.filter(id => !batch.some(p => p.id === id));
       session.slots.presentedIds = [...shown, ...batch.map(p => p.id)];
       session.slots.currentBatch = batch.map(p => p.id);
+      // «УШТЕ N ОДГОВАРААТ» — the batch states its own size (the [17:17] field
+      // report). The number is the queue THIS carve left behind, i.e. exactly
+      // what «уште» serves next: a count taken from any other pool could promise
+      // rows the ladder will never hand over (a far row inside a place ring is
+      // the widen question's stock, not this search's). The copy is added at the
+      // send choke, where the batch is already on the table.
+      const head = batch[0];
+      const leftOnLadder = session.slots.ladderQueue.length;
+      session.slots.batchRemainder = head && leftOnLadder > 0
+        ? {
+          n: leftOnLadder,
+          ids: batch.map(p => p.id),
+          noun: head.plac ? 'плац' : head.house ? 'куќа' : head.business ? 'деловен простор' : 'стан',
+          plural: head.plac ? 'плацови' : head.house ? 'куќи' : head.business ? 'деловни простори' : 'станови',
+        }
+        : undefined;
       // PER-CATEGORY DRAIN NOTE (the [19:14] contract): a batch carrying ONE
       // category of the pair means the other is out of stock here under its own
       // cap. The sentence is decided HERE (where the pool is known) and applied
@@ -23501,6 +23517,21 @@ ${contactReminder}`;
     if (session.slots.placeCategoryNote && /Евидентен број/u.test(text)) {
       text = `${session.slots.placeCategoryNote}\n\n${text}`;
       session.slots.placeCategoryNote = undefined;
+    }
+    // «УШТЕ N ОДГОВАРААТ» — below the cards it counts, and only when this very
+    // message renders them and the notebook still holds the SAME batch. A card
+    // from another lane must never inherit a previous carve's number; the note
+    // is consumed either way, so a stale count cannot outlive its batch.
+    const rem = session.slots.batchRemainder;
+    if (rem) {
+      session.slots.batchRemainder = undefined;
+      const batchNow = session.slots.currentBatch ?? [];
+      if (/Евидентен број/u.test(text) && batchNow.length === rem.ids.length
+        && batchNow.every((id, i) => id === rem.ids[i])) {
+        text = `${text}\n\n${rem.n === 1
+          ? `Уште еден ${rem.noun} одговара на барањето — кажете „уште“ и го покажувам.`
+          : `Уште ${rem.n} ${rem.plural} одговараат на барањето — кажете „уште“ и ги покажувам.`}`;
+      }
     }
     // THE AUDIT HOLDS WHAT WAS SENT, NOT WHAT A LANE MEANT TO SEND: this is the
     // only function that hands bytes to the transport, so the record is appended

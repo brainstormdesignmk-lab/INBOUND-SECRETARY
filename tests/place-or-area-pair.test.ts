@@ -114,6 +114,23 @@ test('[10:20] the follow-up turn serves the remaining Аеродром stock, it
   assert.match(third, /Евидентен број/u, `the remaining flat is served: ${third}`);
 });
 
+test('[17:17] the pair states how many more match, the client never has to ask', async () => {
+  const { say, sessions } = makeHandler();
+  await say('САКАМ ДА КУПАМ СТАН КАЈ БЕВЕРЛИ ХИЛС ИЛИ ВО АЕРОДРОМ');
+  const reply = await say('ФАМИЛИЈАРЕН МИ ТРЕБА , ТРОСОБЕН ДО 190000');
+  assert.equal(sessions.get('or-pair')!.slots.currentBatch?.length, 2, 'a pair is served');
+  // THE REPORT: two cards and not a word about the rest. The batch must say how
+  // much stock the SAME search still holds, so «дали има уште?» is answered
+  // before it is asked.
+  assert.match(reply, /Уште (?:еден стан|\d+ станови) одговара/u,
+    `the remainder is stated with the cards: ${reply}`);
+  const next = await say('УШТЕ');
+  assert.match(next, /Евидентен број/u, `«уште» serves the remaining stock: ${next}`);
+  // …and the last card promises nothing it cannot deliver.
+  assert.doesNotMatch(next, /Уште (?:еден стан|\d+ станови) одговара/u,
+    `no remainder is promised when the queue is drained: ${next}`);
+});
+
 test('[10:20] the same ask as ONE three-line message: 190.000 € is a sale, Беверли survives, no «нема»', async () => {
   const { say, sessions } = makeHandler();
   const reply = await say(
