@@ -36,6 +36,7 @@ import { LlmClient } from '../src/llm/types';
 import { LandmarkService } from '../src/geo/landmarks';
 import { OfflineMapStore } from '../src/geo/offlineMap';
 import { BankStore } from '../src/store/bank';
+import { detectBudget, detectSqmRate, detectBedroomsRange, extractSlots } from '../src/llm/deterministic';
 
 const cfg = loadConfig();
 
@@ -53,24 +54,24 @@ const ROWS: Property[] = [
 ];
 
 class FakeProps extends PropertyService {
-  constructor() { super('http://fake-feed'); }
-  async getAll(): Promise<Property[]> { return ROWS; }
-  async getByEb(eb: number): Promise<Property | undefined> { return ROWS.find(r => r.eb === eb); }
+  constructor(private rows: Property[] = ROWS) { super('http://fake-feed'); }
+  async getAll(): Promise<Property[]> { return this.rows; }
+  async getByEb(eb: number): Promise<Property | undefined> { return this.rows.find(r => r.eb === eb); }
   async candidates(opts: { location?: string } = {}): Promise<Property[]> {
     return opts.location
-      ? ROWS.filter(r => r.location === opts.location)
-      : ROWS;
+      ? this.rows.filter(r => r.location === opts.location)
+      : this.rows;
   }
   get healthy(): boolean { return true; }
 }
 
-function makeHandler() {
+function makeHandler(rows: Property[] = ROWS, chatId = 'or-pair') {
   const db = new Db(':memory:');
   const sessions = new SessionStore(db);
   const channels = new ChannelRegistry();
   const sent: string[] = [];
   channels.register({ name: 'test', send: async (_c: string, text: string) => { sent.push(text); } });
-  const properties = new FakeProps();
+  const properties = new FakeProps(rows);
   const handler = new InboundHandler({
     cfg, db, sessions, bank: new BankStore(db),
     classifier: new Classifier(new FailingLlm(), cfg, properties),
@@ -82,7 +83,7 @@ function makeHandler() {
     enrichment: new EnrichmentStore(db),
   });
   const say = async (m: string): Promise<string> => {
-    await handler.handle('test', 'or-pair', m);
+    await handler.handle('test', chatId, m);
     return sent[sent.length - 1] ?? '';
   };
   return { say, sessions };
@@ -146,4 +147,92 @@ test('[10:20] the same ask as ONE three-line message: 190.000 € is a sale, Б�
     `the flats exist: ${reply}`);
   assert.match(reply, /Евидентен број/u, `it serves instead of asking: ${reply}`);
   assert.match(reply, /Беверли Хилс/u, `Беверли is not eliminated: ${reply}`);
+});
+
+// THE [21:32] BURST (2026-11-29) — the AREA first, the landmark after «или»:
+//
+//   «сакам ДА КУПАМ СТАН ВО ДЕБАР МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ»
+//   «ЦЕНА ЗА КВАДРАТ ДО 2000 М2»
+//   «ДВОСОБЕН ИЛИ ТРОСОБЕН»
+//
+// The client stated 2.000 €/m² and heard «Моментално во системот нема двособни
+// до 200 евра во Дебар Маало» — the 200-euro cap the report opened with. Four
+// defects, all pinned here:
+//
+//  1. THE FIGURE WAS TRUNCATED to make the size guard pass: «2000 м2» was
+//     rejected as a size, the money scan backtracked one digit and «200» became
+//     the budget.
+//  2. THE LEADING RATE NOUN was not read: «ЦЕНА ЗА КВАДРАТ ДО 2000» names its
+//     axis BEFORE the figure, and only a trailing «евра за квадрат» was
+//     accepted — so no €/m² ceiling existed at all.
+//  3. THE SAME FIGURE WAS ALSO AN AREA: «М2» after it made a 2.000 м² flat.
+//  4. THE PAIR WAS ONE GEOGRAPHY: the landmark after «или» stayed a wording
+//     anchor, so the single-area lock (Дебар Маало, where the feed files no
+//     rows) could report the search empty while Капитол held stock.
+
+test('[21:32] a €/m² ceiling is not a 200-euro sum and not a 2.000 м² flat', () => {
+  // The leading declaration reads as the rate…
+  assert.equal(detectSqmRate('ЦЕНА ЗА КВАДРАТ ДО 2000 М2'), 2000);
+  // …the figure is not a sum (the truncation bug)…
+  assert.equal(detectBudget('ЦЕНА ЗА КВАДРАТ ДО 2000 М2'), undefined,
+    'a 2.000 €/m² ceiling must never be read as a 200-euro cap');
+  // …and not a floor area either.
+  assert.equal(extractSlots('ЦЕНА ЗА КВАДРАТ ДО 2000 М2').sqm, undefined);
+  assert.equal(extractSlots('ЦЕНА ЗА КВАДРАТ ДО 2000 М2').sqmRate, 2000);
+  // The trailing shapes keep their reading, and a genuine total keeps its own.
+  assert.equal(extractSlots('ДО 2000 ЕВРА ЗА КВАДРАТ').sqmRate, 2000);
+  assert.equal(detectBudget('ДО 2000 ЕВРА'), '2000');
+  // A figure is never cut down: a size-tagged number is not money at all.
+  assert.equal(detectBudget('ДО 2000 М2'), undefined);
+
+  // «ДВОСОБЕН ИЛИ ТРОСОБЕН» is a BAND — both room types, not only the first.
+  assert.deepEqual(detectBedroomsRange('ДВОСОБЕН ИЛИ ТРОСОБЕН'), { min: 2, max: 3 });
+  assert.deepEqual(detectBedroomsRange('двособниот или трособниот'), { min: 2, max: 3 });
+  assert.deepEqual(detectBedroomsRange('DVOSOBEN ILI TROSOBEN'), { min: 2, max: 3 });
+});
+
+// The map's own pins: ТЦ Капитол (41.9861, 21.4667) and Дебар Маало as a
+// suburb (42.0016, 21.4201). The feed files NO row under Дебар Маало — exactly
+// the field's situation — so both sides of the pair ride their own geography.
+const AREA_OR_MALL_ROWS: Property[] = [
+  { eb: 66, id: 66, location: 'Центар', price: 137000, bedrooms: 2, sqm: 79, size: '79 м²', service: 'buy', lat: 42.0015, lon: 21.4200 },
+  { eb: 73, id: 73, location: 'Центар', price: 120000, bedrooms: 1, sqm: 61, size: '61 м²', service: 'buy', lat: 42.0020, lon: 21.4210 },
+  { eb: 53, id: 53, location: 'Аеродром', price: 55000, bedrooms: 1, sqm: 44, size: '44 м²', service: 'buy', lat: 41.9865, lon: 21.4665 },
+  { eb: 89, id: 89, location: 'Аеродром', price: 110000, bedrooms: 2, sqm: 70, size: '70 м²', service: 'buy', lat: 41.9870, lon: 21.4670 },
+];
+
+test('[21:32] «ВО ДЕБАР МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ» serves one flat per side, never «нема» over stock it holds', async () => {
+  const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'area-or-mall');
+  await say('САКАМ ДА КУПАМ СТАН ВО ДЕБАР МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ');
+  let slots = sessions.get('area-or-mall')!.slots;
+  assert.match(slots.poiAnchor ?? '', /Капитол/u, 'the landmark after «или» is bound');
+  assert.equal(slots.areaAlternative, 'Дебар Маало',
+    'the named area is the second geography, not the only one');
+
+  // The price answer must keep the pair alive and read as a ceiling.
+  await say('ЦЕНА ЗА КВАДРАТ ДО 2000 М2');
+  slots = sessions.get('area-or-mall')!.slots;
+  assert.equal(slots.sqmRate, 2000, 'the rate the client stated is on file');
+  assert.equal(slots.budget, undefined, 'and it is not also a 200-euro cap');
+  assert.equal(slots.sqm, undefined, 'nor a 2.000 м² flat');
+  assert.equal(slots.areaAlternative, 'Дебар Маало', 'a criterion turn does not dissolve the pair');
+
+  const reply = await say('ДВОСОБЕН ИЛИ ТРОСОБЕН');
+  slots = sessions.get('area-or-mall')!.slots;
+  assert.equal(slots.bedroomsMin, 2, 'двособен is the band floor');
+  assert.equal(slots.bedroomsMax, 3, 'трособен is the band ceiling');
+  assert.equal(slots.bedrooms, undefined, 'the pair is not collapsed to one category');
+
+  assert.doesNotMatch(reply, /до 200 евра/u, `the client's 2.000 €/m² is never a 200-euro cap: ${reply}`);
+  assert.doesNotMatch(reply, /Моментално во системот нема/iu, `the stock exists: ${reply}`);
+  const batch = slots.currentBatch ?? [];
+  assert.equal(batch.length, 2, `a pair, not one card: ${JSON.stringify(batch)}`);
+  // One card per geography: the landmark side and the area side.
+  const anchors = Object.values(slots.pairAnchorOf ?? {}).map(a => a.name);
+  assert.ok(anchors.some(n => /Капитол/u.test(n)), `a card stands at Капитол: ${JSON.stringify(anchors)}`);
+  assert.ok(anchors.some(n => /Дебар Маало/u.test(n)), `a card stands at Дебар Маало: ${JSON.stringify(anchors)}`);
+  assert.match(reply, /Капитол/u, `the client's landmark is named back: ${reply}`);
+  assert.match(reply, /Дебар Маало/u, `the client's area is named back: ${reply}`);
+  // …and the pair states the remainder, so «има уште?» never has to be asked.
+  assert.match(reply, /Уште (?:еден стан|\d+ станови) одговара/u, `the remainder is stated: ${reply}`);
 });

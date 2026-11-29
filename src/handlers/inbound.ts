@@ -14499,7 +14499,35 @@ export class InboundHandler {
       })();
       const areaAlternative = areaAfterOr && !areaIsEcho && wishPlace && namedArea
         && !placeIsTheArea(wishPlace) ? namedArea : undefined;
-      if (!wishPlace) session.slots.areaAlternative = undefined;
+      // …AND THE MIRROR SHAPE (the [21:32] capture, reported with the 200-euro
+      // wrong cap): «САКАМ ДА КУПАМ СТАН ВО ДЕБАР МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ»
+      // names the AREA first and the place as the alternative. `poiPlaces`
+      // stayed undefined, so the pool kept the single-area lock (Дебар Маало)
+      // and the landmark named after «или» was only a wording anchor — the
+      // flats near Капитол never entered the pool, and the serve could report
+      // the area empty while the other half of the client's own sentence held
+      // stock. A place offered as an ALTERNATIVE to a named area is the second
+      // geography, exactly like the area-after-«или» case above.
+      const placeAfterOr = ((): boolean => {
+        if (!wishPlace || !namedArea) return false;
+        const m = /(?:^|[^\p{L}])или(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
+        if (!m) return false;
+        return this.placesWish(m[1]).some(p => placeLooseKey(p.name) === placeLooseKey(wishPlace.name));
+      })();
+      const placeAlternative = placeAfterOr && wishPlace && namedArea && !areaIsEcho
+        && !placeIsTheArea(wishPlace) ? wishPlace : undefined;
+      const areaBesidePlace = areaAlternative ?? (placeAlternative ? namedArea : undefined);
+      // A TURN THAT NAMES NO GEOGRAPHY DOES NOT DISSOLVE THE PAIR (the [21:32]
+      // capture): the client answered the bedroom and price questions after
+      // naming «Дебар Маало ИЛИ Капитол Мол», and this line cleared the area
+      // alternative on the FIRST of those turns — the pair's second pin was
+      // gone before the serve, the anchor then read as stale ([04:14]) and the
+      // batch locked to an area the feed files no rows under. Only a DIFFERENT
+      // area (or a new place, below) replaces the alternative.
+      if (!wishPlace && namedArea && session.slots.areaAlternative
+        && !locMatches(namedArea, session.slots.areaAlternative)) {
+        session.slots.areaAlternative = undefined;
+      }
       if (wishPlace) {
         if (areaIsEcho) {
           // The district never existed: let the place's own geography decide.
@@ -14518,8 +14546,8 @@ export class InboundHandler {
         // it), and so does any new place set (its pair anchors are stale).
         // THE ALTERNATIVE KEEPS THE SINGLE PLACE ON FILE (its pin is the other
         // half of the pair): an area offered beside it is appended in loadProps.
-        session.slots.poiPlaces = (wishPlaces.length > 1 || areaAlternative) ? wishPlaces : undefined;
-        session.slots.areaAlternative = areaAlternative;
+        session.slots.poiPlaces = (wishPlaces.length > 1 || areaBesidePlace) ? wishPlaces : undefined;
+        session.slots.areaAlternative = areaBesidePlace;
         session.slots.pairAnchorOf = undefined;
         session.slots.pairAlsoNearOf = undefined;
         session.slots.pairEmpty = undefined;
@@ -21609,8 +21637,19 @@ ${contactReminder}`;
     // another area, the anchor, its ring and its pairs belong to a geography he
     // has left. The area the place gave (poiArea) is the reference — an anchor
     // with no area on file keeps its behaviour (nothing to compare).
+    // …UNLESS THE PAIR IS THE GEOGRAPHY (the [21:32] capture): «СТАН ВО ДЕБАР
+    // МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ» names the area AND the landmark as two sides
+    // of one ask, so the anchor is deliberately in another area than the named
+    // district — and this rule, reading that as a stale anchor, dropped the
+    // whole pair on the NEXT message (the price answer). The serve that
+    // followed had no anchor and no places, locked to Дебар Маало alone (which
+    // the feed does not file rows under), and the stock near Капитол never
+    // entered the pool. Two places (or a recorded area alternative) stand the
+    // rule down: the pair is not anchored to one district.
     if (session.slots.poiAnchor && session.slots.poiArea && session.slots.location
-      && !locMatches(session.slots.location, session.slots.poiArea)) {
+      && !locMatches(session.slots.location, session.slots.poiArea)
+      && (session.slots.poiPlaces?.length ?? 0) < 2
+      && !(session.slots.areaAlternative && (session.slots.poiPlaces?.length ?? 0) > 0)) {
       session.slots.poiAnchor = undefined;
       session.slots.poiArea = undefined;
       session.slots.poiPlaces = undefined;
@@ -21737,7 +21776,12 @@ ${contactReminder}`;
         session.slots.categoryDrainedTold = undefined;
       }
     }
-    if (ev.sqm) session.slots.sqm = ev.sqm;
+    // THE RATE'S OWN FIGURE IS NOT A FLOOR AREA (the [21:33] capture): «ЦЕНА ЗА
+    // КВАДРАТ ДО 2000 М2» names ONE number — the €/m² ceiling — and the
+    // classifier can hand it back on both axes (sqm 2000 beside sqmRate 2000).
+    // A 2.000 м² flat is not the request, and the two criteria together empty
+    // every pool while the copy blames the stock. The rate wins the figure.
+    if (ev.sqm && !(ev.sqmRate && ev.sqm === ev.sqmRate)) session.slots.sqm = ev.sqm;
     if (ev.business !== undefined) session.slots.business = ev.business;
     if (ev.house !== undefined) session.slots.house = ev.house;
     // EITHER RESIDENTIAL TYPE (the [23:49]/[23:50] capture): «за живеење» and
@@ -22674,13 +22718,24 @@ ${contactReminder}`;
         const areaRows = await this.deps.properties.candidates({ location: areaAltName });
         const located = areaRows.filter(r => typeof r.lat === 'number' && typeof r.lon === 'number'
           && r.lat !== 0 && r.lon !== 0);
+        const append = (lat: number, lon: number): void => {
+          session.slots.poiPlaces = [...session.slots.poiPlaces!, { name: areaAltName, lat, lon }];
+        };
         if (located.length > 0) {
-          const pin = {
-            name: areaAltName,
-            lat: located.reduce((s, r) => s + r.lat!, 0) / located.length,
-            lon: located.reduce((s, r) => s + r.lon!, 0) / located.length,
-          };
-          session.slots.poiPlaces = [...session.slots.poiPlaces!, pin];
+          append(
+            located.reduce((s, r) => s + r.lat!, 0) / located.length,
+            located.reduce((s, r) => s + r.lon!, 0) / located.length,
+          );
+        } else {
+          // A MICRO-AREA THE FEED NEVER FILES ROWS UNDER still has geography
+          // (the [21:32] Дебар Маало capture): the centroid of its stock does
+          // not exist, so the fallback is the MAP's own pin for the name — the
+          // same lookup the area lock uses (`areaRing`). Without it the pair
+          // kept one pin, `searchLocation` stayed the area, and the landmark
+          // the client named as its alternative was filtered out of its own
+          // batch.
+          const mapPin = this.landmarks?.findPlace(areaAltName);
+          if (mapPin) append(mapPin.lat, mapPin.lon);
         }
       }
       const searchLocation = (session.slots.poiPlaces?.length ?? 0) >= 2

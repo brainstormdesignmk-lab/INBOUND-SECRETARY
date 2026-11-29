@@ -2692,6 +2692,20 @@ function rangeEndToken(tok: string): number | undefined {
   return undefined;
 }
 
+/** A ROOM TYPE ADJECTIVE NAMES ITS ROOM COUNT — «двособен»/«двособниот» = 2
+ *  соби, «трособен» = 3, «еднособен» = 1, «четирисобен» = 4 — in both scripts
+ *  (Latin «dvosoben»/«trosoben» rides normalizeMc). The prefix is INFLECTED and
+ *  fused to the stem, so the read is prefix + «соб/sob», never a nominative. */
+function typeRoomCount(tok: string): number | undefined {
+  const t = tok.toLowerCase();
+  if (!/(?:соб|sob)/u.test(t)) return undefined;
+  if (/^(?:едно|edno)/u.test(t)) return 1;
+  if (/^(?:дво|dvo|две|dve|dva)/u.test(t)) return 2;
+  if (/^(?:тро|tros?o|tri|три)/u.test(t)) return 3;
+  if (/^(?:четири|chetiri|cetiri)/u.test(t)) return 4;
+  return undefined;
+}
+
 /** Flexible alternation markers: word-bounded "ili/или/и" ("edna ili dve",
  *  "и so edna и so dve" — Latin-only 'i' rides the dual-chance normalize),
  *  or a comma-coordinated "a/а" ("moze i so edna , a moze i so dve"). A
@@ -2753,6 +2767,21 @@ export function detectBedroomsRange(text: string): { min: number; max: number } 
     if (RANGE_NON_BEDS_RE.test(t)) return undefined;
     if (RANGE_MINIMUM_RE.test(t)) return undefined;
     const tokens = t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+    // A PAIR OF ROOM TYPES IS A BAND (the [21:33] capture): «ДВОСОБЕН ИЛИ
+    // ТРОСОБЕН» names two or three rooms, yet only the FIRST adjective was read
+    // (`bedrooms: 2`) — the funnel then offered двособни alone and the client's
+    // own alternative, the трособен, never entered the pool. Type adjectives
+    // are ROOM counts already (двособен = 2 соби), so this band takes no
+    // спални+1 convention; the connector must sit between the two, and a single
+    // adjective stays an exact count.
+    const typeEnds = tokens.map(typeRoomCount);
+    const typeIdx = typeEnds.map((n, i) => (n === undefined ? -1 : i)).filter(i => i >= 0);
+    if (typeIdx.length >= 2) {
+      const [a, b] = [typeIdx[0], typeIdx[1]];
+      const joined = tokens.slice(a + 1, b).some(w => /^(?:ili|или|и|i)$/u.test(w));
+      const na = typeEnds[a]!, nb = typeEnds[b]!;
+      if (joined && na !== nb) return { min: Math.min(na, nb), max: Math.max(na, nb) };
+    }
     // CONNECTOR PROXIMITY (the [10:11] field capture): a bare "и"/"i" is a
     // COORDINATOR only when it brushes a number end ("i so edna i so dve",
     // "dve i tri spalni"). In the multi-line client message the sentence-
@@ -3149,6 +3178,18 @@ const DENAR_UNIT_RE = /^(?:денари|denari|денар|denar|ден\.?|den\.?
 const EB_PRICE_ASSERT_SHAPE_RE =
   /(?:\b(?:евидентен\s*бро[јуjy]?(?:от)?|еvidenten\s*bro[јуjy]?(?:ot)?|ев\.?\s*бро[јуjy]?(?:от)?)?\s*)(?<![\p{L}\p{N}])(\d{1,4})\s*(?:\s|\b)?(?:му\s+е|mu\s+e|е|e|чини|cini|čini|цена(?:та)?\s+е|цена\s+e|cena(?:ta)?\s+е|cena(?:ta)?\s+e|коста|кошта|kosta|ko[šs]ta|изнесува|iznesuva)\s*(\d[\d\s.,]{2,})\s*(?:илјади|хилјади|hiljadi)?\s*(?:евра|евро|еуро|evra|evro|eur|€|денари|denari|ден|den|мкд|mkd)/iu;
 const SQM_RATE_TAIL_RE = buildSqmRateMarkerSlot();
+/** THE LEADING RATE DECLARATION — «цена за квадрат до 2000», «цена по м² до
+ *  2000», «цената за квадрат најмногу 2000». The tail marker above only reads a
+ *  per-m² phrase AFTER the figure; a client who states the axis first had no
+ *  ceiling at all (see detectSqmRate). The CAP WORD is required, so a question
+ *  about a flat's 150.000 total («колку е цената за квадрат за станот од
+ *  150.000») never becomes a rate. */
+const SQM_RATE_NP = '(?:квадрат\\p{L}*|кв\\.?\\s*м|м2|м²|m2|m²|kvm|kvadrat\\p{L}*)';
+const SQM_RATE_LEAD_RE = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:цена\\p{L}*|cena\\p{L}*)\\s*(?:за|za|по|po|на|na)\\s*${SQM_RATE_NP}`
+  + '[^.!?\\n]{0,20}?(?:до|do|под|pod|најмногу|najmnogu|max(?:imalno)?|околу|okolu)'
+  + '\\s*(\\d{1,3}(?:[.\\s]\\d{3})+|\\d{2,6}(?:[.,]\\d+)?)',
+  'giu');
 
 const EB_PRICE_SOURCE_RE = /(?:(?:евидентен\s*бро[ујј]?(?:от)?|еvidenten\s*bro[ујј]?(?:ot)?|ев\.?\s*бро[ујј]?(?:от)?)(?![\p{L}\p{N}])|kaj\s*vas|kaj\s*вас|во\s*ваша\s*стра\p{L}*|vo\s*vasha\s*stra\p{L}*|кај\s*вас|на\s*стра\p{L}*|na\s*stra\p{L}*|на\s*сајт\p{L}*|na\s*sajt\p{L}*|веv?\s*стра\p{L}*|web\s*stra\p{L}*|веv?\s*саjt\p{L}*|oglas|оглас|обиав|обиav|objav)/iu;
 
@@ -3211,7 +3252,14 @@ function collectMoneyMentions(text: string): MoneyMention[] {
   // (`isFeeFrame` already states this invariant for the price lanes), so a
   // figure carrying a denar unit is fee money: it is scanned here only so the
   // NEXT figure is not glued onto it, and then dropped.
-  const re = /(?<![\p{L}\p{N}])((?:до|околу|под|do|okolu|oko|pod|za|за)\s+)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)\s*(илјади|хилјади|iljadi|hiljadi|[kкKК](?![\p{L}]))?\s*(еура|евра|евро|eura|evra|evro|eur|€|[eE](?!\s*[\p{L}\p{N}])|денари|денар|ден\.?|denari|denar|den\.?|мкд|mkd)?(?!\s*(?:м2|м²|m2|квадрат\p{L}*|kvadrat\p{L}*))/giu;
+  // A FIGURE IS NEVER TRUNCATED TO MAKE THE SIZE GUARD PASS (the [21:33]
+  // capture): «ЦЕНА ЗА КВАДРАТ ДО 2000 М2» came back as a 200-euro cap. The
+  // amount group was greedy but not ANCHORED, so when the size lookahead
+  // rejected «2000 м2» the price alternative backtracked one digit and «200»
+  // passed with «0 М2» left as tail — the client who stated 2.000 €/m² was
+  // answered «нема двособни до 200 евра». `(?!\d)` after the amount forbids
+  // the partial match: every figure is read whole or not at all.
+  const re = /(?<![\p{L}\p{N}])((?:до|околу|под|do|okolu|oko|pod|za|за)\s+)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)(?!\d)\s*(илјади|хилјади|iljadi|hiljadi|[kкKК](?![\p{L}]))?\s*(еура|евра|евро|eura|evra|evro|eur|€|[eE](?!\s*[\p{L}\p{N}])|денари|денар|ден\.?|denari|denar|den\.?|мкд|mkd)?(?!\s*(?:м2|м²|m2|квадрат\p{L}*|kvadrat\p{L}*))/giu;
   const out: MoneyMention[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(cleaned)) !== null) {
@@ -3295,7 +3343,6 @@ export function detectSubjectPerM2Ask(text: string): boolean {
 
 export function detectSqmRate(text: string): number | undefined {
   const mentions = collectMoneyMentions(text);
-  if (mentions.length === 0) return undefined;
   // A BAND NAMES ITS CEILING (the [02:14] capture): «1500 1600 EVRA ZA
   // KVADRAT» is a RANGE, and a cap taken from the lower end would refuse the
   // very rows the client named. Every figure that carries the per-m² marker
@@ -3305,6 +3352,21 @@ export function detectSqmRate(text: string): number | undefined {
     const tail = text.slice(m.end, m.end + 24);
     if (!SQM_RATE_TAIL_RE.test(tail)) continue;
     if (best === undefined || m.amount > best) best = m.amount;
+  }
+  // THE RATE NOUN MAY LEAD THE FIGURE (the [21:33] capture): «ЦЕНА ЗА КВАДРАТ
+  // ДО 2000 М2». The marker read above only accepts a per-m² phrase AFTER the
+  // number («2000 евра за квадрат», «2000/м²»), so a client who states the
+  // axis first — «цена за квадрат до 2000», «цена по м² до 2000», «цената за
+  // квадрат најмногу 2000» — had no rate at all and the figure fell into the
+  // AREA reader (2.000 м²!) while the cap became a 200-euro sum. A LEADING
+  // price-word × per-m² noun × cap marker × figure is the same ceiling. The
+  // cap marker is required: «колку е цената за квадрат за станот од 150.000»
+  // asks about a flat whose total is 150.000 and stays a question.
+  let lm: RegExpExecArray | null;
+  while ((lm = SQM_RATE_LEAD_RE.exec(text)) !== null) {
+    const n = parseInt(lm[1].replace(/[\s.,]/g, ''), 10);
+    if (!Number.isFinite(n) || n <= 0) continue;
+    if (best === undefined || n > best) best = n;
   }
   return best;
 }
@@ -12030,6 +12092,12 @@ export function extractSlots(text: string): DetectedSlots {
     && !/(кириј|изнајм|kirij|iznajm|najm)/iu.test(text)) out.service = 'buy';
   if (rate && service !== 'rent') {
     out.sqmRate = rate;
+    // THE RATE'S OWN FIGURE IS NOT ALSO A FLOOR AREA (the [21:33] capture):
+    // «ЦЕНА ЗА КВАДРАТ ДО 2000 М2» holds ONE number, and detectSqm read the
+    // «М2» after it as a 2.000 м² flat while the rate arm read the same figure
+    // as the €/m² ceiling. Two criteria from one figure emptied every pool and
+    // the client heard «нема двособни» over the stock he had asked for.
+    if (out.sqm === rate) delete out.sqm;
     if (out.budget && Number(String(out.budget).replace(/[^\d]/g, '')) === rate) delete out.budget;
     if (out.countBudget && Number(String(out.countBudget.single).replace(/[^\d]/g, '')) === rate) delete out.countBudget;
   }
