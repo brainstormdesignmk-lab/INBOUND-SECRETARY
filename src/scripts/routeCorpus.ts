@@ -99,7 +99,19 @@ export function buildCorpus(
   const limit = opts.limit ?? 50_000;
   const rows = store.linkedSince(since, limit);
   return rows
-    .filter(r => r.outcome !== null && (opts.includeNegatives || isTeachable(r.outcome as never)))
+    // A DEGRADED CALL IS NOT A VERDICT (`routeOutcome` / `classifyTurns` both
+    // say so, and the corpus was the one place that did not check). A remote
+    // call that timed out returns STAY; if the chat then paused it was linked
+    // 'clean', and the row taught STAY as a real answer to whatever the client
+    // had said. The ledger's own contract — «the STAY it returns must never be
+    // read as a genuine stay» — is enforced here, at the only seam that turns a
+    // row into a label.
+    .filter(r => r.outcome !== null && !r.degraded
+      // THE OPERATOR'S VETO: a wrong answer may teach NOTHING — not the event,
+      // not UNKNOWN. It is excluded before the negative mapping so it can never
+      // become an abstain example either.
+      && r.outcome !== 'vetoed'
+      && (opts.includeNegatives || isTeachable(r.outcome as never)))
     .map(r => ({
       norm: r.norm, state: r.state, sig: r.sig, sigKey: r.sigKey, event: r.event,
       // A NEGATIVE is a turn that did not land: the router should have

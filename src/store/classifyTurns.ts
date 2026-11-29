@@ -45,8 +45,10 @@ export type ClassifyTurnRow = Omit<ClassifyTurnInput, 'provider' | 'degraded' | 
   latencyMs: number;
   attempts: number;
   provider: string | null;
-  /** Filled by the Phase-1 outcome linker: cleaned | corrected | reask |
-   *  regression | unknown. NULL means not linked yet. */
+  /** Filled by the Phase-1 outcome linker: clean | corrected | repeat |
+   *  moved | followup | unknown. `vetoed` is the OPERATOR's word: this turn's
+   *  answer was wrong, so it may teach nothing at all (see `veto`). NULL means
+   *  not linked yet. */
   outcome: string | null;
   outcomeAt: number | null;
   createdAt: number;
@@ -101,6 +103,36 @@ export class ClassifyTurnStore {
   markOutcome(id: number, outcome: string): boolean {
     return this.db.db.prepare('UPDATE classify_turns SET outcome = ?, outcome_at = ? WHERE id = ?')
       .run(outcome, Date.now(), id).changes > 0;
+  }
+
+  /** THE OPERATOR'S VETO — a wrong answer the pipeline must never learn from.
+   *
+   *  The corpus can only learn a ROUTE from a turn, never the sentence, so a
+   *  wrong sentence alone does not poison it. What poisons it is a wrong turn
+   *  that the outcome reader scored as landed: the client ignored the bad
+   *  answer and went quiet ('clean'), and the event is then taught as correct.
+   *  A human who saw the answer is the only signal that knows better, so the
+   *  veto is an outcome value, not a hint: `buildCorpus` drops the row
+   *  entirely — it teaches neither the event nor UNKNOWN.
+   *
+   *  A vetoed row leaves the linker's work queue (it has an outcome), and
+   *  `clearVeto` puts it back. Nothing is deleted; the ledger keeps the turn. */
+  veto(id: number, at = Date.now()): boolean {
+    return this.db.db.prepare("UPDATE classify_turns SET outcome = 'vetoed', outcome_at = ? WHERE id = ?")
+      .run(at, id).changes > 0;
+  }
+
+  /** Undo a veto: the row returns to the work queue and will be relinked on the
+   *  next pass (its true outcome may have simply been misread by the operator). */
+  clearVeto(id: number): boolean {
+    return this.db.db.prepare("UPDATE classify_turns SET outcome = NULL, outcome_at = NULL WHERE id = ? AND outcome = 'vetoed'")
+      .run(id).changes > 0;
+  }
+
+  /** The operator's veto list — what he has refused, newest first. */
+  vetoed(limit = 50): ClassifyTurnRow[] {
+    return this.db.db.prepare(`${SELECT} WHERE outcome = 'vetoed' ORDER BY id DESC LIMIT ?`)
+      .all(limit) as ClassifyTurnRow[];
   }
 
   /** The chat's NEXT verdict after `createdAt` (Phase-1 outcome linking). Same

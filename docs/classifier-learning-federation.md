@@ -56,6 +56,32 @@ Drift between refreshes is therefore acceptable *while it is small*, and the
 gate is what bounds it. If drift ever becomes visible in the answers, §8 is the
 upgrade.
 
+## 3b. A wrong answer, and what refuses it
+
+The corpus learns **routes, not sentences**. A `classify_turns` row carries the
+client's text, the state, the signature and the event — never the reply that was
+served. So a wrong sentence cannot be replayed by the model: fixing the ring
+that said «nothing near Beverly Hills» is a code fix, and the model needs to
+learn nothing from it (the turn's route, `SEARCH_REQUESTED`, was correct).
+
+What CAN be learned wrongly is a **route whose answer was bad but whose outcome
+read as landed**: the client ignored the answer and went quiet, the linker wrote
+`clean`, and the event is then taught as correct. Two refusals exist for that,
+and one of them was missing until 2026-11-29:
+
+1. **A degraded call is not a verdict.** A remote timeout returns `STAY`, and a
+   later quiet chat links it `clean`. The ledger already said this STAY must
+   never be read as a genuine stay; `buildCorpus` now enforces it (`!r.degraded`).
+2. **The operator's veto.** `npm run route:veto -- --list 20` shows what the
+   tiers decided, and `--id N --reason "…"` refuses a turn the operator read and
+   knows was wrong. The row is excluded from the corpus **entirely** — it teaches
+   neither the event nor `UNKNOWN` — and `--id N --clear` puts it back in the
+   linker's queue. Nothing is deleted: the ledger keeps the turn.
+
+Neither refusal is automatic: a bad route with a tolerant client still teaches.
+The gate (temporal split, cost per row) is what keeps such noise from reaching
+production alone; the veto is what removes what the gate cannot see.
+
 ## 4. Deploying to an atom (the whole procedure)
 
 1. copy the repo checkout (same commit as the workstation — the model's feature
