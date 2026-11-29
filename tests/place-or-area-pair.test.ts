@@ -1,21 +1,22 @@
 /**
  * TWO PLACES, ONE OF THEM ALSO A FEED AREA (the [10:20] field capture,
- * 2026-11-29).
+ * 2026-11-29 — reported four times).
  *
  *   «САКАМ ДА КУПАМ СТАН КАЈ БЕВЕРЛИ ХИЛС ИЛИ ВО АЕРОДРОМ»
  *   «ФАМИЛИЈАРЕН МИ ТРЕБА , ТРОСОБЕН ДО 190000»
  *
- * The answer served Аеродром only — «Имам опција што одговара на Вашите
- * критериуми во Аеродром» — and the next turn claimed everything was looked at,
- * while the flat 80 m from Беверли Хилс (EB 78, Капиштец) was never offered.
+ * The answer served Аеродром only and the next turn claimed everything was
+ * looked at, while the flat 80 m from Беверли Хилс (EB 78, Капиштец) was never
+ * offered. Three distinct defects are pinned here:
  *
- * Root: `placePairQueue` measured every row by raw geometry. «Аеродром» is BOTH
- * a feed AREA and a map place, so the rows filed under `location: 'Аеродром'`
- * sat 3 km from the Аеродром PIN and were filtered out of their OWN place's
- * options; the chunk then had one stocked place and one empty one, and the pair
- * collapsed to the single flat near the other place. The ring block already
- * knows the rule this queue was missing: a row whose own address/location NAMES
- * the place IS at that place (§4b identity-over-geometry).
+ *  1. БЕВЕРЛИ ELIMINATED — «Аеродром» is BOTH a feed AREA and a map place, so
+ *     only ONE place was extracted: the pool locked to `location: 'Аеродром'`
+ *     and EB 78 never entered the candidate set. An area offered as an
+ *     ALTERNATIVE («или ВО <area>») must be a second geography beside the place.
+ *  2. A 190.000 € CAP IS A SALE — no rent on this market costs that much, so the
+ *     funnel must never ask «купување или изнајмување» after the figure.
+ *  3. NO FALSE ABSENCE — the stock exists; «нема слободна недвижност» over it is
+ *     the same false-«нема» class the appliance already refuses.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,6 +56,11 @@ class FakeProps extends PropertyService {
   constructor() { super('http://fake-feed'); }
   async getAll(): Promise<Property[]> { return ROWS; }
   async getByEb(eb: number): Promise<Property | undefined> { return ROWS.find(r => r.eb === eb); }
+  async candidates(opts: { location?: string } = {}): Promise<Property[]> {
+    return opts.location
+      ? ROWS.filter(r => r.location === opts.location)
+      : ROWS;
+  }
   get healthy(): boolean { return true; }
 }
 
@@ -90,9 +96,7 @@ test('[10:20] «КАЈ БЕВЕРЛИ ХИЛС ИЛИ ВО АЕРОДРОМ» se
   // Both named places frame the pair…
   assert.match(reply, /Беверли Хилс/u, `the place he named is named back: ${reply}`);
   assert.match(reply, /Аеродром/u, `the area he named beside it is not dropped: ${reply}`);
-  // …and BOTH geographies carry a card: EB 78 is the only flat near Беверли
-  // Хилс, EB 75/82 are the Аеродром stock. Serving the pair from ONE place is
-  // exactly the reported defect.
+  // …and BOTH geographies carry a card.
   const batch = sessions.get('or-pair')!.slots.currentBatch ?? [];
   assert.equal(batch.length, 2, `a pair, not a single card: ${JSON.stringify(batch)}`);
   assert.ok(batch.includes(78), `the flat 80 m from Беверли Хилс is served: ${reply}`);
@@ -108,4 +112,21 @@ test('[10:20] the follow-up turn serves the remaining Аеродром stock, it
   assert.doesNotMatch(third, /ги погледнавме сите|веќе ги погледнавме/iu,
     `two fitting flats were still on the shelf: ${third}`);
   assert.match(third, /Евидентен број/u, `the remaining flat is served: ${third}`);
+});
+
+test('[10:20] the same ask as ONE three-line message: 190.000 € is a sale, Беверли survives, no «нема»', async () => {
+  const { say, sessions } = makeHandler();
+  const reply = await say(
+    'МИ ТРЕБА СТАН ФАМИЛИЈАРЕН КАЈ БЕВЕРЛИ ХИЛС ИЛИ ВО АЕРОДРОМ\nТРОСОБЕН ДО 190 000\nШТО БИ МИ ПОНУДИЛЕ ?',
+  );
+  // A purchase-sized cap answers «купување или изнајмување» by itself.
+  assert.doesNotMatch(reply, /купување или|за изнајмување|да изнајмите/iu,
+    `a 190.000 € cap is a sale, not a question: ${reply}`);
+  assert.equal(sessions.get('or-pair')!.slots.service, 'buy',
+    'the market is the client\'s own figure');
+  // The stock at both sides of the «или» is real — never a false absence.
+  assert.doesNotMatch(reply, /нема слободна недвижност|немам ништо/iu,
+    `the flats exist: ${reply}`);
+  assert.match(reply, /Евидентен број/u, `it serves instead of asking: ${reply}`);
+  assert.match(reply, /Беверли Хилс/u, `Беверли is not eliminated: ${reply}`);
 });

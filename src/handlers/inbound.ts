@@ -24,7 +24,7 @@ import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAd
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR } from '../llm/deterministic';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
 import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
@@ -14448,6 +14448,29 @@ export class InboundHandler {
         && (!wishPlaces[0] || placeIsTheArea(wishPlaces[0]))
         ? undefined
         : wishPlaces[0];
+      // THE AREA IS THE ALTERNATIVE, NOT THE ONLY GEOGRAPHY (the [10:20]
+      // capture, reported for the fourth time): «САКАМ ДА КУПАМ СТАН КАЈ
+      // БЕВЕРЛИ ХИЛС ИЛИ ВО АЕРОДРОМ» was read as anchor Беверли + area
+      // Аеродром. `poiPlaces` stayed undefined (only ONE place was extracted —
+      // Аеродром is also a feed AREA), so the pool locked to `location:
+      // Аеродром` and EB 78 — the flat 80 m from Беверли Хилс, 3 rooms, 185.000
+      // — never entered the candidate set. The ring then honestly found nothing
+      // near Беверли inside that filtered pool and the serve said «нема
+      // слободна недвижност околу Беверли Хилс». An AREA the client offers as
+      // an ALTERNATIVE (the «или» BEFORE the area words) is a second geography
+      // exactly like a second landmark: both sides of the «или» keep their own
+      // stock, and the place is never eliminated. The area stays in `location`
+      // for the wording; the pool stands down from the single-area lock and
+      // gets the area's own pin from its stock (see loadProps).
+      const areaAfterOr = ((): boolean => {
+        if (!namedArea) return false;
+        const m = /(?:^|[^\p{L}])или(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
+        if (!m) return false;
+        return textNamesPlace(m[1], namedArea);
+      })();
+      const areaAlternative = areaAfterOr && !areaIsEcho && wishPlace && namedArea
+        && !placeIsTheArea(wishPlace) ? namedArea : undefined;
+      if (!wishPlace) session.slots.areaAlternative = undefined;
       if (wishPlace) {
         if (areaIsEcho) {
           // The district never existed: let the place's own geography decide.
@@ -14464,7 +14487,10 @@ export class InboundHandler {
         // is kept, in order — the pair must answer all of them, not only the
         // first. A single place clears the list (that serve is two cards near
         // it), and so does any new place set (its pair anchors are stale).
-        session.slots.poiPlaces = wishPlaces.length > 1 ? wishPlaces : undefined;
+        // THE ALTERNATIVE KEEPS THE SINGLE PLACE ON FILE (its pin is the other
+        // half of the pair): an area offered beside it is appended in loadProps.
+        session.slots.poiPlaces = (wishPlaces.length > 1 || areaAlternative) ? wishPlaces : undefined;
+        session.slots.areaAlternative = areaAlternative;
         session.slots.pairAnchorOf = undefined;
         session.slots.pairAlsoNearOf = undefined;
         session.slots.pairEmpty = undefined;
@@ -21843,6 +21869,25 @@ ${contactReminder}`;
     // price, a real figure takes the release back.
     if (detectBudgetWaived(rawText)) session.slots.budgetWaived = true;
     if (ev.budget) session.slots.budgetWaived = undefined;
+    // A PURCHASE-SIZED CAP IS THE MARKET (the [10:20] capture): «МИ ТРЕБА СТАН
+    // ФАМИЛИЈАРЕН ... ТРОСОБЕН ДО 190 000» carries no buy verb, so the funnel
+    // asked «Дали барате опција за купување стан или планирате да изнајмите?»
+    // of a client who had just named a 190.000 € cap — a figure no rent on this
+    // market reaches. The client's own money answers the market question, and
+    // the answer is the client's OWN evidence (never `serviceInferred`, which
+    // means "pinned from a served row"). Guards: a DECLARED market always wins
+    // (a rent session answering «do 2000000 za stan» stays rent — the [12:33]
+    // dual-budget contract), a dual/both funnel keeps its pair, an explicit
+    // rent word in the turn wins, and the band is the canonical purchase
+    // constant (never a new number here).
+    if (!session.slots.service && !session.slots.dualService && !session.slots.bothServices
+      && !ev.service) {
+      const purchaseBand = Number(String(session.slots.budget ?? '').replace(/[^\d]/g, ''));
+      if (Number.isFinite(purchaseBand) && purchaseBand >= PURCHASE_MIN_PLAUSIBLE_EUR
+        && !/(кириј|изнајм|kirij|iznajm|najm)/iu.test(rawText || this.lastUserText || '')) {
+        session.slots.service = 'buy';
+      }
+    }
     // A MONEY ANSWER TO THE SIZE QUESTION WAIVES THE SIZE (the [23:51]
     // capture): «БИТНО Е ДА Е ДО 300 ЕВРА» replied to «колку спални соби?» with
     // the budget and no room count. He named what MATTERS and said nothing about
@@ -22573,6 +22618,28 @@ ${contactReminder}`;
       // place as empty when it simply never saw its rows. The places ARE the
       // lock: placePairQueue draws each card within LANDMARK_NEAR_M of its own
       // place. The area word stays for the wording, not for the filter.
+      // AN AREA OFFERED AS THE ALTERNATIVE IS A GEOGRAPHY TOO (the [10:20]
+      // capture): its stock is filed under `location`, not under a map pin, so
+      // the pair gets the centroid of the rows the feed files under that area —
+      // the honest point the client's own flats sit around — beside the named
+      // place. With two geographies the single-area lock stands down and
+      // placePairQueue draws one card per geography instead of collapsing to
+      // the place's only flat and claiming the area is empty.
+      const areaAltName = session.slots.areaAlternative;
+      if (areaAltName && (session.slots.poiPlaces?.length ?? 0) === 1
+        && !session.slots.poiPlaces!.some(p => placeLooseKey(p.name) === placeLooseKey(areaAltName))) {
+        const areaRows = await this.deps.properties.candidates({ location: areaAltName });
+        const located = areaRows.filter(r => typeof r.lat === 'number' && typeof r.lon === 'number'
+          && r.lat !== 0 && r.lon !== 0);
+        if (located.length > 0) {
+          const pin = {
+            name: areaAltName,
+            lat: located.reduce((s, r) => s + r.lat!, 0) / located.length,
+            lon: located.reduce((s, r) => s + r.lon!, 0) / located.length,
+          };
+          session.slots.poiPlaces = [...session.slots.poiPlaces!, pin];
+        }
+      }
       const searchLocation = (session.slots.poiPlaces?.length ?? 0) >= 2
         ? undefined : session.slots.location;
       // THE AREA'S OWN GEOMETRY (the [06:31] field capture): a micro-area the

@@ -446,6 +446,13 @@ export interface SlotData {
    *  (1/2, 3/1, 2/3 for three places). Absent or a single entry keeps the
    *  single-anchor serve (the two nearest to that place). */
   poiPlaces?: Array<{ name: string; lat: number; lon: number }>;
+  /** AN AREA THE CLIENT OFFERED AS AN ALTERNATIVE TO A PLACE («кај X ИЛИ ВО
+   *  Аеродром», the [10:20] capture): both sides of the «или» keep their stock.
+   *  The area stays in `location` for the wording, but it is ALSO a geography —
+   *  loadProps gives it a pin from the rows the feed files under it and appends
+   *  it to `poiPlaces`, so the single-area lock stands down and the pair draws
+   *  one card per side instead of eliminating the place. */
+  areaAlternative?: string;
   /** THE FLATS A SIDE-BY-SIDE COMPARISON WAS JUST MADE OF (the [09:15] V16K11
    *  capture): the table comparison names its rows, so a follow-up («а
    *  другиот?», «зошто тој е поевтин?») has the set the client is looking at
