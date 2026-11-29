@@ -1280,9 +1280,21 @@ export class BankReviewTui {
   private async onClassifierKey(ch: string | undefined, key: any): Promise<void> {
     if (this.clfBusy) return;
     const name = key?.name;
-    if (name === 'escape' || name === 'q' || ch === '5') {
+    if (name === 'escape' || name === 'q') {
       this.mode = 'browse'; this.clfNotice = ''; this.clfLog = []; this.reload(); return;
     }
+    // THE CATEGORY KEYS WORK FROM HERE TOO (operator report, 2026-11-29: «when
+    // the menu is in 5, pressing 4 3 2 1 does nothing»). Column 5 is a tab like
+    // any other: 1–4 switch straight to their category, and 5 is NOT an exit
+    // key (Esc is) — re-pressing 5 only re-reads the ledger, so a stray digit
+    // can never trap the operator on this screen.
+    if (ch === '1' || ch === '2' || ch === '3' || ch === '4') {
+      const target = REVIEW_CATEGORIES[Number(ch) - 1];
+      this.mode = 'browse';
+      if (target === this.cat) this.renderAll(); else this.setCategory(target);
+      return;
+    }
+    if (ch === '5') { this.loadClassifierRows(); this.renderAll(); return; }
     if (name === 'up') { this.clfIdx = Math.max(0, this.clfIdx - 1); this.renderAll(); return; }
     if (name === 'down') { this.clfIdx = Math.min(Math.max(0, this.clfRows.length - 1), this.clfIdx + 1); this.renderAll(); return; }
     if (name === 'pageup') { this.clfIdx = Math.max(0, this.clfIdx - 10); this.renderAll(); return; }
@@ -1353,7 +1365,7 @@ export class BankReviewTui {
       // SHORT on purpose: a hint longer than the terminal is clipped, and a
       // clipped hint is a key the operator cannot find. The action legend is
       // repeated, compactly, on the status line below.
-      + '{gray-fg}↑↓/PgUp/PgDn редови · R освежи · 5/Esc назад{/gray-fg}');
+      + '{gray-fg}↑↓/PgUp/PgDn редови · 1–4 категории · R освежи · Esc назад{/gray-fg}');
     const width = Math.max(20, Math.floor((this.screen.width || 100) * 0.58) - 4);
     this.list.setLabel(' TRAINING DATA — секој ред е класифициран turn ');
     this.list.setItems(this.clfRows.length === 0

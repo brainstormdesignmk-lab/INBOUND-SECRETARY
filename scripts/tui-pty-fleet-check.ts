@@ -37,6 +37,17 @@ async function main(): Promise<void> {
     for (const hint of ['T=train', 'M=atoms', 'P=publish', 'D=deploy', 'G=gate']) {
       if (!clf.includes(hint)) throw new Error(`classifier omitted action «${hint}»\n${pty.dump()}`);
     }
+    // THE CATEGORY KEYS FROM COLUMN 5 (the reported defect): 1–4 must leave the
+    // classifier and land on their own category; 5 must re-enter it, never act
+    // as the exit. Esc is the only way back.
+    for (const digit of ['4', '3', '2', '1']) {
+      await pty.key(digit);
+      await pty.waitForScreen(t => !t.text().includes('TRAINING DATA') && t.text().includes('MASTER data/tui.db'),
+        { timeoutMs: 5_000, label: `category ${digit} from the classifier` });
+      await pty.key('5');
+      await pty.waitForScreen(t => t.text().includes('TRAINING DATA'),
+        { timeoutMs: 5_000, label: 'back into the classifier with 5' });
+    }
     await pty.key('\x1b');
     await pty.waitForScreen(t => t.text().includes('MASTER data/tui.db'), { timeoutMs: 5_000, label: 'return from classifier' });
     console.log('bank-fleet pty-check: selector, pending counts, master return, ENRICHMENT/DYNAMIC, CLASSIFIER column verified');
