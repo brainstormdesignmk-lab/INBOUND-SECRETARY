@@ -1599,6 +1599,11 @@ function systemHoldsNothing(slots: ChatSession['slots']): boolean {
  * pinned one), widening the price (only when he gave one), and — never dropping
  * the lead — registering the criteria for when such a property appears.
  */
+/** SHAPES OF THE ABSENCE CLAIM — the one sentence family the transport guard
+ *  re-reads before it is sent. Narrow on purpose: the fee copy («немате никакви
+ *  трошоци»), the market lines and the visit text must pass untouched. */
+const ABSENCE_CLAIM_RE = /(?:Моментално во системот нема|немам недвижност во|немам (?:достапна )?понуда|нема\s+[\p{L}]+(?:\s+[\p{L}]+)?\s+до\s+[\d.,]+)/iu;
+
 function noStockLine(slots: ChatSession['slots'], fresh: boolean): string | undefined {
   if (!fresh) return undefined;
   // A dual rent+buy search names its empty LEG (dualEmptyLine), never one
@@ -5685,6 +5690,26 @@ export class InboundHandler {
     return `Во моментов немам недвижност во непосредна близина ${where || `на ${name}`} (до 1 km)`
       + `${nearestText ? ` — најблиску што имам е${nearestText}` : ''}.`
       + ` Сакате ли да Ви покажам нешто подалеку во истата населба, или да погледнеме во друга населба?`;
+  }
+
+  /** THE FLAT THE RING JUST MEASURED IS NEVER «NONE» (the [08:23] field
+   *  capture). One message carrying three lines («ЗА КУПУВАЊЕ…», «ТРОСОБЕН
+   *  КАЈ БЕВЕРЛИ ХИЛС ИЛИ АЕРОДРОМ», «ДО 190 000») left an EMPTY batch while
+   *  `poiNearestM` still held 76.5 m — the distance to EB 78 — and the turn
+   *  answered «Моментално во системот нема трособни до 190.000 евра во
+   *  Аеродром» over a three-room flat 76 m from the place the client named.
+   *
+   *  Whatever emptied the batch (an area filter, a stale ladder, an exclusion),
+   *  the appliance may not claim absence over a flat IT HAS MEASURED inside the
+   *  ring. This is the last check before the no-stock sentence, and it serves
+   *  that flat instead: the distance is facts the turn already had.
+   */
+  private async nearRingRow(session: ChatSession): Promise<Property | undefined> {
+    const id = session.slots.poiNearestId;
+    const m = session.slots.poiNearestM;
+    if (id === undefined || m === undefined || m > LANDMARK_NEAR_M) return undefined;
+    if (!session.slots.poiAnchor) return undefined;
+    return await this.deps.properties.getById(id).catch(() => undefined) ?? undefined;
   }
 
   /** THE RING IS A MEASUREMENT, NOT AN AREA MEMBERSHIP (the [06:58] field
@@ -18341,6 +18366,15 @@ ${contactReminder}`;
         next = 'discovery';
         reply = this.criteriaAsk(session) ?? await this.discoveryServe(session);
       } else if (props.length === 0) {
+        // THE RING QUESTION OWNS AN EMPTY ANCHORED SEARCH (the [08:23] capture):
+        // the pool was WITHHELD because nothing sits within 1 km of the place he
+        // named, and this branch then claimed «Моментално во системот нема
+        // трособни до 190.000 евра во Аеродром» — a false absence: the area HAD
+        // three-room flats under 190.000 (candidates=4: 75, 82, 85, 88); they
+        // were refused for DISTANCE from Беверли Хилс, not for absence. Whatever
+        // skipped the early ring ask on this turn, the armed question is the
+        // truth here, so it outranks every absence sentence below.
+        const ringOwns = !!(session.slots.poiTooFarAsk && session.slots.poiAnchor);
         // CRITERIA-DONE PIVOT (the [20:33] fix): the refined pool is empty
         // AFTER rows were already served and no EB anchor owns the turn —
         // the honest answer is "the matching choices are done" + the two
@@ -18353,7 +18387,11 @@ ${contactReminder}`;
           && session.slots.interestedPropertyId == null
           ? await this.criteriaDoneAsk(session)
           : undefined;
-        if (session.slots.dualService && session.slots.dualDrained) {
+        if (ringOwns) {
+          reply = this.poiWidenAskLine(session);
+          bankKey = 'poi.widen.ask';
+          this.turn.audit.bankKey = bankKey;
+        } else if (session.slots.dualService && session.slots.dualDrained) {
           // DUAL-DRAINED (see loadProps): both segments are exhausted — say so
           // once and pivot, never recycle the cards already on the table.
           session.slots.dualDrained = false;
@@ -18382,18 +18420,39 @@ ${contactReminder}`;
           // difference — cards of this search have been shown, so the honest
           // sentence is the drained one, never a claim about the system.
           const shownHere = (session.slots.presentedIds?.length ?? 0) > 0;
-          // The system claim needs all three notebooks empty — ONE reader
-          // (systemHoldsNothing), so this site and the drained lane can never
-          // drift apart again.
-          const noStock = noStockLine(session.slots, systemHoldsNothing(session.slots));
-          reply = !this.deps.properties.healthy
-            ? FEED_UNAVAILABLE_LINE
-            : (session.slots.propertyId != null
-              ? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId)
-              : noStock ?? (shownHere
-                ? exhaustedLine(session.slots.location, assistantTexts(session), this.searchPlaceLabel(session))
-                  ?? NO_MORE_ALTERNATIVES_LINE(session.slots.location)
-                : NO_MATCH_LINE(session.slots.location)));
+          // A MEASURED FLAT IS NOT «NONE» (see nearRingRow): before any absence
+          // claim, the flat the ring measured this search is served.
+          const nearRow = await this.nearRingRow(session);
+          if (nearRow) {
+            const anchorName = displayPlaceName(session.slots.poiAnchor as string);
+            const metres = session.slots.poiNearestM as number;
+            void metres; // the distance belongs to the ring's own sentence
+            session.slots.currentBatch = [nearRow.id];
+            session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), nearRow.id])];
+            // Stock WAS found, so the two exhaustion flags the empty carve set
+            // are false from now on — otherwise the next turn repeats the
+            // drained line over a card the client is looking at.
+            session.slots.areaExhausted = false;
+            session.slots.alternativesExhausted = false;
+            void anchorName;
+            reply = `Имам опција што одговара на Вашите критериуми:\n\n`
+              + buildPropertyCards([nearRow], 'presentation', session.history.length, assistantTexts(session));
+            bankKey = 'poi.near.row';
+            this.turn.audit.bankKey = bankKey;
+          } else {
+            // The system claim needs all three notebooks empty — ONE reader
+            // (systemHoldsNothing), so this site and the drained lane can never
+            // drift apart again.
+            const noStock = noStockLine(session.slots, systemHoldsNothing(session.slots));
+            reply = !this.deps.properties.healthy
+              ? FEED_UNAVAILABLE_LINE
+              : (session.slots.propertyId != null
+                ? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId)
+                : noStock ?? (shownHere
+                  ? exhaustedLine(session.slots.location, assistantTexts(session), this.searchPlaceLabel(session))
+                    ?? NO_MORE_ALTERNATIVES_LINE(session.slots.location)
+                  : NO_MATCH_LINE(session.slots.location)));
+          }
         }
       } else {
         // The 19:34 fix: the relaxed-intro is TYPE-AWARE. Garsonjera asks get
@@ -22515,6 +22574,12 @@ ${contactReminder}`;
         // widened search keeps the price-distance ladder contract.
         sortByPopularity: !!session.slots.anywhere && !session.slots.location,
       });
+      // FIELD DIAGNOSTIC, off unless asked for: a search that says «нема» while
+      // stock exists is only debuggable at the seams where the pool shrinks.
+      if (process.env.LINA_DEBUG_POOL) {
+        console.error(`[pool] candidates=${candidates.length} loc=${searchLocation ?? '-'} near=${areaNear ? 'ring' : '-'} `
+          + `ebs=${candidates.slice(0, 8).map(p => `${p.eb}@${p.location ?? '?'}`).join(',')}`);
+      }
       // MIXED-TYPES PAIRS (the [02:02] capture): the stretch ask sets BOTH the
       // studio category AND a rooms range ("Edna ili dve, a mozhe i garsonjera
       // ako e dobra" + budget). The studio filter alone collapses the pool to
@@ -22863,7 +22928,17 @@ ${contactReminder}`;
             const rest = withDist.filter(x => x.d === undefined).map(x => x.p);
             const nearest = known[0].d as number;
             session.slots.poiNearestM = nearest;
+            // THE NEAREST ROW IS REMEMBERED WHETHER OR NOT THE RING REFUSES IT
+            // (the [08:23] field capture): `poiNearestId` was written only on
+            // the far branch, so when a LATER carve emptied the batch the serve
+            // had no row to fall back on and said «нема» over a flat it had
+            // just measured 76 m from the anchor.
+            session.slots.poiNearestId = known[0].p.id;
             const nearRing = nearest <= LANDMARK_NEAR_M;
+            if (process.env.LINA_DEBUG_POOL) {
+              console.error(`[pool] ring nearest=${Math.round(nearest)}m near=${nearRing} known=${known.length} `
+                + `first=${known.slice(0, 4).map(x => `${x.p.eb}@${Math.round(x.d as number)}`).join(',')}`);
+            }
             // A CROSS-PLACE SEARCH IS NOT ONE RING: placePairQueue draws each
             // card inside ITS place's ring, so the single-place gate below
             // (ask, or filter to the ring) must not apply — it would measure
@@ -23163,6 +23238,9 @@ ${contactReminder}`;
       const batch = session.slots.countBudget
         ? fitCountBudgetPair(queuePool, session.slots.countBudget.pair)
         : blankServe ? onePerCategoryBatch(queuePool) : queuePool.slice(0, 2);
+      if (process.env.LINA_DEBUG_POOL) {
+        console.error(`[pool] ladder key=${ladderKey} queue=${queue.length} pool=${pool.length} batch=${batch.map(p => p.eb).join(',')}`);
+      }
       session.slots.ladderQueue = queue.filter(id => !batch.some(p => p.id === id));
       session.slots.presentedIds = [...shown, ...batch.map(p => p.id)];
       session.slots.currentBatch = batch.map(p => p.id);
@@ -23195,7 +23273,49 @@ ${contactReminder}`;
 
   // ---------------- outbound ----------------
 
+  /** «МОМЕНТАЛНО ВО СИСТЕМОТ НЕМА …» OVER A FLAT 76 m AWAY (the [08:23] field
+   *  capture). One message carrying three lines made `loadProps` run twice: the
+   *  first pass armed the ring question, the second cleared it and returned an
+   *  empty batch, and a third lane then printed the no-stock sentence — about an
+   *  area that had three-room flats under 190.000 the whole time.
+   *
+   *  Chasing every lane that can empty a batch is a losing game: the turn's own
+   *  notebook knows a flat was measured inside the ring, and the sentence is
+   *  either true or the flat is served. So the claim is withheld HERE, at the
+   *  transport, and the measured flat is shown instead. The copy names no
+   *  distance: the distance belongs to the ring's own sentence, and a stale
+   *  measurement must never be quoted as a fact.
+   */
+  private async withholdFalseAbsence(session: ChatSession, text: string): Promise<string> {
+    if (!ABSENCE_CLAIM_RE.test(text) || /Евидентен број/u.test(text)) return text;
+    const row = await this.nearRingRow(session);
+    if (!row) return text;
+    const area = row.location ? displayAreaName(row.location) : '';
+    session.slots.currentBatch = [row.id];
+    session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), row.id])];
+    session.slots.areaExhausted = false;
+    session.slots.alternativesExhausted = false;
+    console.error(`[turn] absence claim withheld: stock EB ${row.eb} was measured inside the ring`);
+    return `Имам опција што одговара на Вашите критериуми${area ? ` во ${area}` : ''}:\n\n`
+      + buildPropertyCards([row], 'presentation', session.history.length, assistantTexts(session));
+  }
+
   private async sendRaw(session: ChatSession, text: string, source = 'deterministic'): Promise<void> {
+    // THE ABSENCE CLAIM IS THE ONE SENTENCE THIS APPLIANCE MAY NEVER SEND over a
+    // flat it has measured inside the ring (the [08:23] capture). This is the
+    // only function that hands bytes to the transport, so the invariant lives
+    // here: no lane, however it emptied its batch, can say «нема» over stock the
+    // search itself measured.
+    const guarded = await this.withholdFalseAbsence(session, text);
+    if (guarded !== text) {
+      // THE HISTORY MUST MATCH THE SCREEN: every lane pushed its own text before
+      // calling here, and the next turn reads `assistantTexts(session)` — a
+      // history that still holds the withheld sentence would teach the funnel a
+      // line the client never received.
+      const last = [...(session.history ?? [])].reverse().find(h => h.role === 'assistant');
+      if (last && last.text === text) last.text = guarded;
+      text = guarded;
+    }
     if (!canSend(session)) {
       console.error(`[budget] ${session.channel} 100/hr per-chat limit reached for ${session.chatId} — send dropped`);
       return;
