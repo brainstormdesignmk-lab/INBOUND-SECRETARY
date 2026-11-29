@@ -24,7 +24,7 @@ import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAd
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
 import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
@@ -3734,18 +3734,47 @@ export class InboundHandler {
     if (verdict.status === 'ok' || verdict.status === 'available') {
       stop.status = 'ok';
       stop.hours = [stop.askedHour ?? plan.targetHour];
-    } else if (verdict.status === 'counter' && verdict.ownerTime) {
+    } else if (verdict.status === 'counter') {
       // THE MERGED TERM names the day he actually offered (his words were
       // completed with the day of the stop he was asked about).
-      const when = parseVisitDateTime(ownerTerm ?? verdict.ownerTime, new Date());
+      const phrase = (ownerTerm ?? verdict.ownerTime ?? '').trim();
+      // A CLOCK ALONE IS ABOUT THE DAY ON THE TABLE (he is answering that ask),
+      // so it is never dropped for an «another day» it never named — and a bare
+      // «vo 18:00» parses to NO date at all, which used to drop the stop of an
+      // owner who had just accepted the hour. The plan's own day completes it.
+      const dayNamed = /(?:утре|денес|денеска|utre|denes|dnes|\d{1,2}[./]\d{1,2}|понед|втор|сред|четврт|петок|сабот|недел|poned|vtor|sred|cetvrt|petok|sabot|nedel)/iu.test(phrase);
+      const clockM = /(?<!\d)(\d{1,2})(?::(\d{2}))?(?!\d)/u.exec(phrase);
+      const clockHour = clockM && (!clockM[2] || clockM[2] === '00')
+        ? (Number(clockM[1]) <= 12 ? Number(clockM[1]) + 12 : Number(clockM[1]))
+        : undefined;
+      // The plan's day is the fallback for EVERY shape that does not resolve a
+      // date of its own: «vo 18:00», «Вторник, 18:00», and any bare clock. Only
+      // a phrase that NAMES another day leaves this day's route.
+      let when = phrase ? parseVisitDateTime(phrase, new Date()) : undefined;
+      const planDayAt = (h: number): Date => new Date(new Date(plan.dayMs).setHours(h, 0, 0, 0));
+      if (!when && clockHour !== undefined) {
+        when = planDayAt(clockHour);
+      } else if (when && !dayNamed) {
+        when = planDayAt(clockHour ?? when.getHours());
+      }
       // A counter with a real clock ON THIS DAY is his own hour — a slot he
       // offered, so the solved route may place him there without a second ask.
       // ANOTHER DAY is not this route's slot (the owner's 2026-11-19 answer):
       // he leaves this day's route and is negotiated on his own day — never a
       // silent hour on the wrong date.
-      const sameDay = !!when && dayStartOf(when) === plan.dayMs;
-      stop.status = sameDay ? 'counter' : 'dropped';
-      if (when && sameDay) stop.hours = [when.getHours()];
+      const sameDay = !!when && (dayStartOf(when) === plan.dayMs || !dayNamed);
+      if (sameDay && when) {
+        stop.status = 'counter';
+        stop.hours = [when.getHours()];
+      } else {
+        // A COUNTER WITH NO HOUR WE CAN READ is either a bare refusal («NE
+        // MOZAM» — he leaves this day's route and is named) or another day (his
+        // own negotiation). Both are the drop the owner's brief defines; the
+        // [17:13] family itself is handled by the PARSER, which now reads the
+        // hour offered beside a refusal, so a man who says «6 АКО САКАТЕ» never
+        // reaches this branch with empty hands.
+        stop.status = 'dropped';
+      }
     } else {
       stop.status = 'dropped';
     }
@@ -19418,7 +19447,17 @@ ${contactReminder}`;
         }
       }
     }
-    const proposed = session.slots.visitTime ?? '';
+    // A ROUTE'S STOP IS ASKED ITS OWN HOUR (the [17:13] capture): on a chain
+    // the session's `visitTime` is the CLIENT's term (18:00), but this owner was
+    // asked 19:00. Handing the parser the client's hour made «6 АКО САКАТЕ»
+    // look like the term on the table (18 == 18), so it was discarded and the
+    // man who had just accepted the hour was filed as a bare refusal. The ask
+    // he is answering is the term.
+    const plan = session.slots.visitPlan;
+    const askedStop = plan?.stops.find(s => s.eb === liveEb && s.status === 'asked');
+    const proposed = plan && askedStop
+      ? this.chainTermFor(plan, askedStop.askedHour ?? plan.targetHour)
+      : (session.slots.visitTime ?? '');
     // A PROPOSAL IS A VERDICT («MOZE VO SABOTA ?»): the funnel owns the relay.
     const verdict = detectOwnerVerdict(text, proposed);
     if (verdict) {
@@ -21882,9 +21921,13 @@ ${contactReminder}`;
     // constant (never a new number here).
     if (!session.slots.service && !session.slots.dualService && !session.slots.bothServices
       && !ev.service) {
+      const turnText = rawText || this.lastUserText || '';
+      const rentWord = /(кириј|изнајм|kirij|iznajm|najm)/iu.test(turnText);
       const purchaseBand = Number(String(session.slots.budget ?? '').replace(/[^\d]/g, ''));
-      if (Number.isFinite(purchaseBand) && purchaseBand >= PURCHASE_MIN_PLAUSIBLE_EUR
-        && !/(кириј|изнајм|kirij|iznajm|najm)/iu.test(rawText || this.lastUserText || '')) {
+      const rateBand = session.slots.sqmRate;
+      const rateIsPurchase = rateBand !== undefined && rateBand >= PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM;
+      if (!rentWord && (rateIsPurchase
+        || (Number.isFinite(purchaseBand) && purchaseBand >= PURCHASE_MIN_PLAUSIBLE_EUR))) {
         session.slots.service = 'buy';
       }
     }

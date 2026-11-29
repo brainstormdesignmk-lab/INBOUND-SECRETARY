@@ -122,10 +122,15 @@ test('[02:09] e2e: the rate filters and ranks ACROSS TYPES, and never asks the t
   await say('DA KUPAM NORMALNO');
   const answer = await say('BILO KOLKU');
 
-  // The market question comes first (the client had not named it). Bank
-  // variants rotate («купување/изнајмување», «купите стан/стан под закуп») —
-  // the contract is that BOTH sides of the market are offered, not one wording.
-  assert.ok(/купув|купите|изнајм|закуп/iu.test(ask), `the market is owed first: ${ask}`);
+  // THE RATE ANSWERS THE MARKET (the owner's global rule after the [17:17]
+  // capture, the 5th report of one family): 1.500 €/m² is a PURCHASE price —
+  // no rent on this market comes near it — so the turn must NOT interrupt the
+  // client with «купување или изнајмување?». This expectation used to require
+  // that question; the rule is now the perpendicular one (see extractSlots,
+  // PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM), and the client still answers «DA
+  // KUPAM NORMALNO» below, so nothing about the rest of the flow changes.
+  assert.doesNotMatch(ask, /купув|купите|изнајм|закуп/iu,
+    `a purchase-priced rate must not be asked back: ${ask}`);
   // …the 1.250 €/m² flat is inside the ceiling, the 1.900 €/m² one is not.
   assert.match(answer, /Евидентен број 53/u, `the in-rate flat must serve: ${answer}`);
   assert.doesNotMatch(answer, /Евидентен број 65/u, `a 1.900 €/m² flat is NOT inside 1.500 €/m²: ${answer}`);

@@ -2583,7 +2583,14 @@ const NEED_NEGATION_RE = /(не|не)\s+(ми\s+треба|треба\s+ми|б�
 // the evening writes «DOBRO VECER» / «Добро вечер» — the whitelist knew only
 // the morning forms, so his courtesy fell through to «Не разбрав». Same family,
 // every hour.
-const _GREET_TOKENS = 'здраво|здр|доброутро|добро\\s*вечер|добро\\s*попладне|добро\\s*ноќ|добар\\s*вечер|добродојдо|добродојдовте|добар\\s*ден|како\\s*сте|еј|zdravo|zdr|dobro\\s*utro|dobro\\s*vece[r]?|dobro\\s*popladne|dobro\\s*nok|dobar\\s*vece[r]?|dobro|dobar\\s*den|kako\\s*ste|hello|hi|hey|ej|pozdrav|pozz|poz';
+// THE HOW-ARE-YOU FAMILY IS A GREETING IN EVERY SPELLING (the [17:08] capture):
+// «ЗДРАВО КАКО ИДЕ» is a hello, and the whitelist knew only «како сте». It fell
+// through to the dynamic lane, which spent a model call to answer a courtesy
+// and described itself instead of opening the funnel — the operator read it as
+// «why dynamic». Same for the bare «KAKO SI». A how-are-you token is a greeting
+// ONLY as the WHOLE message (the anchored regex below still guarantees that),
+// so «како да стигнам до Капитол» is untouched.
+const _GREET_TOKENS = 'здраво|здр|доброутро|добро\\s*вечер|добро\\s*попладне|добро\\s*ноќ|добар\\s*вечер|добродојдо|добродојдовте|добар\\s*ден|како\\s*сте|како\\s*си|како\\s*иде|како\\s*оди|како\\s*е|еј|zdravo|zdr|dobro\\s*utro|dobro\\s*vece[r]?|dobro\\s*popladne|dobro\\s*nok|dobar\\s*vece[r]?|dobro|dobar\\s*den|kako\\s*ste|kako\\s*si|kako\\s*ide|kako\\s*odi|kako\\s*e|hello|hi|hey|ej|pozdrav|pozz|poz';
 const _GREET_FILLER = "[\\s!.,?\\-:)('\"\\u00A0\\p{Extended_Pictographic}]";
 export const GREETING_ONLY_RE = new RegExp(`^(?:${_GREET_TOKENS}|${_GREET_FILLER})(?:${_GREET_FILLER}*(?:${_GREET_TOKENS}))?${_GREET_FILLER}*$`, 'iu');
 
@@ -3395,6 +3402,13 @@ export function detectArrangeClause(text: string): boolean {
  *     EARLIER turn).
  *  Pinned in `tests/price-answer-sweep.test.ts`. */
 export const PURCHASE_MIN_PLAUSIBLE_EUR = 10000;
+
+/** THE PER-M² PURCHASE FLOOR: a €/m² ceiling at or above this is a PURCHASE
+ *  price. No rent on this market reaches 400 €/m² (the feed's rents sit at
+ *  5–10 €/m²), so the client's own rate answers the market question exactly
+ *  like a purchase-sized total does. One constant, both readers (extractSlots
+ *  and the session-level inference in applySlots). */
+export const PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM = 400;
 // The marker may be GLUED to the digits («300EVRA», «120000evra» — both
 // captured), so only a LETTER to the left disqualifies it.
 const EURO_MARKER_RE =
@@ -6519,6 +6533,37 @@ export function detectOwnerConditions(text: string): string[] {
   return out;
 }
 
+/** THE HOUR AN OWNER OFFERS BESIDE A REFUSAL (the [17:13] capture):
+ *  «НЕ МОЖЕ ВО 7 . КАСНО МИЕ. 6 АКО САКАТЕ» refuses 19:00 and names 18:00 with
+ *  a permission marker. The generic reader saw only the refused clock, so the
+ *  verdict came back `counter` with NO time — and the chain filed a man who had
+ *  just said «6 is fine» as unavailable, killing the whole route with him. A
+ *  bare whole hour carrying a permission word is HIS hour, in any word order. */
+// BOUNDARY-GUARDED: every alternative is a whole word. «PETOK» ends in «OK», so
+// an unguarded `ok` read «PETOK VO 5» as «5 with a permission word» and turned
+// a Friday counter into an offer of 17:00 (the [18:52] suite caught it).
+const OWNER_PERMISSION_WORD = '(?<![\\p{L}])(?:samo|само|ako|ако|moze|може|ok|ок|mi\\s*e|ми\\s*е|sakate|сакате|sakas|сакаш|ti\\s*e|ти\\s*е|vazi|важи|e\\s*dobro|е\\s*добро)(?![\\p{L}])';
+/** A whole hour carrying a permission word EITHER SIDE of it, and never an
+ *  hour inside a negated modal («NE MOZE VO 16:00, SAMO VO 17:00» offers 17,
+ *  not 16). Scanned in text order so the FIRST real offer wins. */
+function ownerPermissionHour(text: string): number | undefined {
+  const num = /(?<!\d)(\d{1,2})(?::(\d{2}))?(?!\d)/gu;
+  const beforeRe = new RegExp(`${OWNER_PERMISSION_WORD}\\s*(?:vo|во)?\\s*[.,!]?\\s*$`, 'iu');
+  const afterRe = new RegExp(`^\\s*[.,!]?\\s*${OWNER_PERMISSION_WORD}(?![\\p{L}\\p{N}])`, 'iu');
+  const negatedRe = /(?:ne|не)\s*(?:moze|може)\s*(?:vo|во)?\s*[.,!]?\s*$/iu;
+  let m: RegExpExecArray | null;
+  while ((m = num.exec(text))) {
+    const h = Number(m[1]);
+    if (h < 1 || h > 23) continue;
+    if (m[2] && Number(m[2]) !== 0) continue; // a route slot is a whole hour
+    const before = text.slice(Math.max(0, m.index - 20), m.index);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 20);
+    if (negatedRe.test(before)) continue; // the hour he is REFUSING
+    if (beforeRe.test(before) || afterRe.test(after)) return visitClockHour(h);
+  }
+  return undefined;
+}
+
 export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVerdict | undefined {
   const t = text.toLowerCase();
   // A LONE HOUR IS AN ANSWER (the same [owner] capture family): the owner is
@@ -6594,6 +6639,13 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
     || (scoped !== text && scoped.length > 0
       ? new RegExp(OWNER_CLOCK_RE.source, OWNER_CLOCK_RE.flags.replace('g', '')).test(scoped)
       : OWNER_CLOCK_RE.test(text));
+  // THE HOUR HE OFFERS OUTRANKS THE ONE HE REFUSES (the [17:13] capture):
+  // «НЕ МОЖЕ ВО 7 … 6 АКО САКАТЕ» parsed 7 as the counter-proposal (a plain
+  // clock read finds the refused number first), so the owner who had just
+  // accepted 18:00 was filed against 19:00 — the hour he refused. A number
+  // carrying a permission word is his offer; it wins, whatever the refusal
+  // clause contains.
+  const offered = ownerPermissionHour(text);
   // A NEGATED availability NEVER agrees (the [09:57] sibling): the agreement
   // family matches the bare predicate, so «NE E DOSTAPNA» used to read as
   // «da, available» and lock a visit the owner had just refused.
@@ -6646,6 +6698,16 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
   // The owner often types Latin ("petok vo 11") — the relay reads Cyrillic.
   // A refusal with only the refused day ("денес нема да можам" — no clock, no
   // alternative) is a BARE counter, not a proposal of the refused day itself.
+  // A DIFFERENT HOUR HE OFFERS OUTRANKS THE ONE HE REFUSES. Equality with the
+  // term on the table falls through to the ordinary readers, so «MOZE VO
+  // 19:00» against 19:00 is still the agreement it is.
+  const proposedClock = proposedTime ? /(\d{1,2}):(\d{2})/u.exec(proposedTime) : null;
+  const proposedHour = proposedClock ? visitClockHour(Number(proposedClock[1])) : undefined;
+  if (offered !== undefined && (proposedHour === undefined || offered !== proposedHour)) {
+    // THE APP'S OWN SPELLING: a Latin «vo» does not survive the day-merge in
+    // the handler, which then stored the PROPOSED term as the owner's counter.
+    return withPrice({ status: 'counter', ownerTime: `во ${String(offered).padStart(2, '0')}:00` });
+  }
   if (time && (!disagree || hasClock)) {
     // THE SAME TERM IS NEVER A COUNTER: an owner who names exactly the hour on
     // the table («НЕКА БИДЕ 5» when 17:00 was asked) has AGREED. Treated as a
@@ -6682,8 +6744,12 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
   if (isWholeDay && timeStr && !refusedOwnDay) {
     return withPrice({ status: 'counter', ownerTime: normalizeTimePhrase(timeStr), canAcceptWholeDay: true });
   }
-  // Can't do the proposed time (no alternative given) → counter; the client
-  // proposes another time and the owner is asked again.
+  // Can't do the proposed time → counter. BEFORE falling back to the clock-less
+  // shape, read the hour he OFFERED beside the refusal.
+  // A HOUR OFFERED WITH A PERMISSION WORD IS AN ANSWER IN EITHER SHAPE — with
+  // a refusal («НЕ МОЖЕ ВО 7 … 6 АКО САКАТЕ») and on its own («6 АКО САКАТЕ»,
+  // «АКО САКАТЕ 6»). The clock-less counter is the LAST resort, never the
+  // first reading of a man who named an hour.
   if (disagree) return withPrice({ status: 'counter' });
   if (agree) return withPrice({ status: 'ok', ownerTime: proposedTime });
   return undefined;
@@ -11952,6 +12018,16 @@ export function extractSlots(text: string): DetectedSlots {
   // holding 1.250 €/m² rows. A rate is a BUY metric; on a rent search (or one
   // whose service is not yet known) the figure keeps its money reading.
   const rate = detectSqmRate(text);
+  // A PURCHASE-PRICED SQUARE METRE IS THE MARKET (the [17:17] capture): «SO CENA
+  // DO 2000 EVRA ZA M2» is a purchase ceiling — no rent on this market reaches
+  // 400 €/m² — yet the funnel asked «купување или изнајмување?» of a client who
+  // had just named one. THE RULE IS GLOBAL, not a case: any per-m² cap at or
+  // above the purchase band answers the market question, exactly like a
+  // purchase-sized total (see applySlots). A rent word, a declared rent market
+  // and a both-service funnel all win.
+  const rateIsPurchase = !!rate && rate >= PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM;
+  if (rateIsPurchase && !out.service && service !== 'rent' && !detectBothServices(text)
+    && !/(кириј|изнајм|kirij|iznajm|najm)/iu.test(text)) out.service = 'buy';
   if (rate && service !== 'rent') {
     out.sqmRate = rate;
     if (out.budget && Number(String(out.budget).replace(/[^\d]/g, '')) === rate) delete out.budget;
