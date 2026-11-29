@@ -69,6 +69,15 @@ const FAR_OTHER_AREA: Property = {
   service: 'buy', lat: 42.0001, lon: 21.4567,
 };
 
+// EB 78's shape in the [06:58] field capture: filed under КАПИШТЕЦ while the
+// anchor derives «Центар», and ~80 m north of the school. The locked pool never
+// saw it, so the client was told nothing stood within 1 km of a flat 80 m away —
+// then recalled it by number and got it described.
+const HIDDEN_NEAR: Property = {
+  eb: 904, id: 904, location: 'Капиштец', price: 95000, bedrooms: 3, sqm: 58, size: '58 м²',
+  service: 'buy', lat: 42.00085, lon: 21.41868,
+};
+
 // A rent row 300 m from the school: it never rides the buy search, but it is
 // what tells the map which naselba the place sits in (areaAtPlace reads the
 // feed's own rows around the pin), so the area lock the widen works against
@@ -126,6 +135,21 @@ test('nothing inside 1 km: the place, the measured distance and ONE binary quest
   assert.match(answer, /друга населба/ui, `the other-naselba option: ${answer}`);
   // Nothing was served — the whole point of the ask.
   assert.doesNotMatch(answer, /Евидентен број/u, `no card rides the ring question: ${answer}`);
+});
+
+test('a near flat filed under ANOTHER naselba is measured, never hidden by the area lock', async () => {
+  // The area lock is a GUESS made from the landmark's pin; the ring is a
+  // MEASUREMENT. A flat 80 m away must not be reported as «nothing within 1 km»
+  // because the feed filed it under a neighbouring naselba.
+  const { say, sessions, chatId } = makeHandler([AREA_ANCHOR_ROW, HIDDEN_NEAR, FAR_SAME_AREA], 'ring-hidden-near');
+  const answer = await intake(say);
+  const s = sessions.get(chatId)!;
+  assert.ok(!s.slots.poiTooFarAsk, `a flat ~80 m away exists, so no ring ask: ${answer}`);
+  assert.doesNotMatch(answer, /немам недвижност во непосредна близина/u,
+    `the client is never told a place is empty when he is 80 m from stock: ${answer}`);
+  assert.match(answer, /Евидентен број 904/u, `the near flat is served: ${answer}`);
+  assert.doesNotMatch(answer, /Евидентен број 902/u,
+    `the 1,8 km row stays out of a «близу до» answer: ${answer}`);
 });
 
 test('a card beyond 1 km never rides an anchored pair, even behind a near card', async () => {

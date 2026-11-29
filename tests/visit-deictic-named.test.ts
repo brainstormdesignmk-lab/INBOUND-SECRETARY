@@ -167,6 +167,23 @@ test('[11:18] with nothing named the visit is the PAIR on the table, not every c
   assert.deepEqual(plan.stops.map(st => st.eb), [84, 82], 'the table pair is the route');
 });
 
+test('[07:14] a pair NAMED by number is the visit set even when one left the batch', () => {
+  // The field capture: «А 78 ?» → «ДОГОВОРИ МИ ПОСЕТА ЗА 78 И 75» served «Посетата
+  // е за станот со Евидентен број 75» — ONE visit for a client who named two.
+  // 75 was still on the table, 78 had left the batch several turns earlier, and
+  // the named reader was shown only the screen. A number HE typed, about a flat
+  // the chat knows (`askedEbs`), belongs to the visit set.
+  const h = makeHandler();
+  const session = h.seed();
+  session.slots.currentBatch = [75];
+  session.slots.presentedIds = [75];
+  session.slots.askedEbs = [78, 75];
+  const ebs = (h.handler as unknown as {
+    multiVisitEbs: (s: typeof session, t: string) => number[];
+  }).multiVisitEbs(session, 'DOGOVORI MI POSETA ZA 78 I 75');
+  assert.deepEqual(ebs, [78, 75], `both named flats are the visit, in his order: ${JSON.stringify(ebs)}`);
+});
+
 test('[11:18] «сите што ми ги покажа» still means every card — the one phrase that says so', () => {
   const h = makeHandler();
   const session = h.seed();

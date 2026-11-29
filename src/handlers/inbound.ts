@@ -3278,7 +3278,15 @@ export class InboundHandler {
    *  is deictic, while the flats are still on screen. */
   private multiVisitEbs(session: ChatSession, text: string): number[] {
     const onScreen = this.onScreenEbs(session);
-    const named = namedVisitEbs(text, onScreen);
+    // A FLAT HE ASKED ABOUT BY NUMBER IS A FLAT HE KNOWS (the [07:09]/[07:14]
+    // field capture): «А 78 ?» → «ДОГОВОРИ МИ ПОСЕТА ЗА 78 И 75» named the
+    // pair, and the fee script kept ONE because 75 had left the batch and the
+    // named reader was shown only the CURRENT screen. `askedEbs` is the chat's
+    // own record of the numbers HE typed, so the reader sees it too — the
+    // digits still have to match a flat the chat knows, which is the guard that
+    // keeps prices, sizes, years and clocks out of the visit set.
+    const named = namedVisitEbs(text,
+      [...new Set([...onScreen, ...(session.slots.askedEbs ?? [])])]);
     if (named.length > 0) {
       session.slots.visitEbs = named.slice(0, 4); // his own order, his own set
       return session.slots.visitEbs;
@@ -5642,6 +5650,48 @@ export class InboundHandler {
     return `Во моментов немам недвижност во непосредна близина на ${name} (до 1 km)`
       + `${nearestText ? ` — најблиску што имам е${nearestText}` : ''}.`
       + ` Сакате ли да Ви покажам нешто подалеку во истата населба, или да погледнеме во друга населба?`;
+  }
+
+  /** THE RING IS A MEASUREMENT, NOT AN AREA MEMBERSHIP (the [06:58] field
+   *  capture). The pool is locked to the area the named landmark resolves to,
+   *  and a flat filed under ANOTHER naselba can sit metres from that landmark:
+   *  EB 78 (Капиштец) is ~80 m from Беверли Хилс while the locked pool held only
+   *  an Аеродром row 3,0 km away — so the client was told «немам недвижност во
+   *  непосредна близина» over the very flat he then named by number, and the
+   *  second place he named («ИЛИ ВО АЕРОДРОМ») never got a ring of its own.
+   *  When the locked pool misses, the same criteria are re-asked WITHOUT the
+   *  area lock and the metres decide: the area is a guess made from the pin,
+   *  the distance is the fact. Rows are kept only inside the ring, in the
+   *  client's own category and under his own ceiling — the lock being dropped
+   *  is the AREA, never the criteria he stated.
+   */
+  private async nearRingRescue(
+    session: ChatSession,
+    distToAny: (p: Property) => number | undefined,
+  ): Promise<Property[]> {
+    const price = session.slots.budget ? Number(session.slots.budget.replace(/[^\d]/g, '')) : undefined;
+    let rows: Property[];
+    try {
+      rows = await this.deps.properties.closestMatches({
+        price,
+        sqm: session.slots.sqm,
+        bedrooms: session.slots.bedrooms,
+        business: session.slots.business === true ? true : session.slots.business === false ? false : undefined,
+        house: session.slots.house === true ? true : session.slots.house === false ? false : undefined,
+        plac: session.slots.plac === true,
+        service: session.slots.service,
+        exclude: session.slots.presentedIds ?? [],
+      });
+    } catch { return []; }
+    return rows
+      .map(p => ({ p, d: distToAny(p) }))
+      .filter((x): x is { p: Property; d: number } => x.d !== undefined && x.d <= LANDMARK_NEAR_M)
+      .filter(x => session.slots.bedrooms === undefined || x.p.bedrooms === undefined
+        || x.p.bedrooms === session.slots.bedrooms)
+      .filter(x => withinBudgetCeiling(x.p.price, price))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2)
+      .map(x => x.p);
   }
 
   /** THE GEOGRAPHY OF THE TURN, IN ONE PLACE.
@@ -22798,7 +22848,34 @@ ${contactReminder}`;
             // Маџари served as if they were at the mall. The multi-place
             // exception is for the QUEUE (each card is drawn inside its own
             // place's ring), never for the opener.
-            if (!nearRing && !session.slots.poiWidenScope) {
+            // THE RING IS A MEASUREMENT, NOT AN AREA MEMBERSHIP (the [06:58]
+            // Beverly Hills capture): the pool is locked to the area the
+            // landmark resolves to, and a flat filed under ANOTHER naselba can
+            // sit metres from it — EB 78 (Капиштец) is ~80 m from Беверли Хилс
+            // while the locked pool held only an Аеродром row 3,0 km away, so
+            // the client was told «немам недвижност во непосредна близина»
+            // over the very flat he then recalled by number. When the locked
+            // pool misses, the same criteria are re-asked WITHOUT the area lock
+            // and the metres decide: the area is a guess made from the pin, the
+            // distance is the fact.
+            const rescued = !nearRing && !session.slots.poiWidenScope
+              ? await this.nearRingRescue(session, distToAny)
+              : [];
+            if (rescued.length > 0) {
+              pool.length = 0;
+              pool.push(...rescued);
+              // The old pool's measurements belong to rows that are no longer
+              // on the table; leaving them in `known`/`rest` would push the
+              // out-of-area rows back into the batch below.
+              known.length = 0;
+              rest.length = 0;
+              session.slots.poiNearestM = distToAny(rescued[0]!);
+              session.slots.poiTooFarAsk = undefined;
+              session.slots.poiTooFarAnchor = undefined;
+              session.slots.poiAnchorTooFar = undefined;
+              session.slots.ladderQueue = undefined;
+              session.slots.ladderKey = undefined;
+            } else if (!nearRing && !session.slots.poiWidenScope) {
               session.slots.poiTooFarAsk = true;
               session.slots.poiTooFarAnchor = session.slots.poiAnchor;
               // WHICH ROW the stated distance belongs to (the [04:05] capture):
