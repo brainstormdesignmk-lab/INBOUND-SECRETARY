@@ -31,6 +31,15 @@ Concretely, that means:
   for the TUI that is a real terminal (see §3), not a mock of one.
 - Report what did NOT work as a limitation. Never present an unrun or failed
   check as a pass.
+- **NEVER LEAVE A NAMED FIX FOR LATER (the owner, 2026-11-29, third time).**
+  When a defect has been diagnosed, fix it in the SAME pass — including the
+  sibling cases — or say plainly in the reply that it is OPEN, why it cannot be
+  fixed safely yet, and what the exact next step is. Offering the owner a
+  "suggestion" for work HE ALREADY ASKED FOR is not a delivered item: it reads
+  as a promise to do later what he was told to do now. Before starting a fix,
+  read this bullet; before declaring the work done, re-read the reply being
+  prepared and confirm that every item the owner named is either fixed and
+  verified or explicitly OPEN with a reason — never quietly deferred.
 
 ## 0a. The work order: "do it" means ALL of it
 

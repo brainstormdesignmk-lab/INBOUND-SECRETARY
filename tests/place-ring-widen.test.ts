@@ -109,7 +109,10 @@ function makeHandler(rows: Property[], id: string) {
     await handler.handle('test', id, m);
     return sent[sent.length - 1] ?? '';
   };
-  return { say, sessions, chatId: id };
+  // `handler` is returned for the seam-level assertions (the ring line is a
+  // private method; its copy is a contract, and driving a whole turn to reach
+  // it would test the router, not the sentence).
+  return { say, sessions, chatId: id, handler };
 }
 
 /** The intake the [23:27] capture used: a flat, buy, two rooms, up to 120.000. */
@@ -184,6 +187,27 @@ test('«друга населба» drops the area lock and serves elsewhere', a
   assert.match(answer, /Евидентен број 903/u, `the other-naselba stock is served: ${answer}`);
   assert.doesNotMatch(answer, /Евидентен број 902/u, `the old naselba is not this answer: ${answer}`);
   assert.match(answer, /во друга населба/ui, `the opener names the widen it used: ${answer}`);
+});
+
+test('the ring question names BOTH places the client named', async () => {
+  // The capture asked «кај Беверли Хилс ИЛИ ВО АЕРОДРОМ» and heard only the
+  // first name back — the second had been consumed as the area lock, so the
+  // sentence read as ignoring half the message.
+  const { handler, say, sessions, chatId } = makeHandler([AREA_ANCHOR_ROW, FAR_SAME_AREA, FAR_OTHER_AREA], 'ring-two-names');
+  await intake(say);
+  const s = sessions.get(chatId)!;
+  const line = (handler as unknown as { poiWidenAskLine: (x: typeof s) => string }).poiWidenAskLine(s);
+  s.slots.poiArea = 'Центар';   // where the anchor's pin sits
+  s.slots.location = 'Аеродром'; // the OTHER place he named, held as the area lock
+  const both = (handler as unknown as { poiWidenAskLine: (x: typeof s) => string }).poiWidenAskLine(s);
+  assert.match(both, /Градежен Факултет/u, `the anchor is named: ${both}`);
+  assert.match(both, /или во Аеродром/u, `the second place he named is answered: ${both}`);
+  // The anchor's OWN area is where the first place already is — not a second
+  // request, and not a second name in the sentence.
+  s.slots.location = 'Центар';
+  const own = (handler as unknown as { poiWidenAskLine: (x: typeof s) => string }).poiWidenAskLine(s);
+  assert.doesNotMatch(own, /или во/u, `his own area is not the second half of a request: ${own}`);
+  assert.match(line, /во непосредна близина на/u, `one place keeps the plain sentence: ${line}`);
 });
 
 test('a bare «DRUGI» while the ring question is open re-asks — it is not a widen pick', async () => {

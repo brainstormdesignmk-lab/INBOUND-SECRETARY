@@ -3331,6 +3331,20 @@ export class InboundHandler {
     return (onTable.length > 0 ? onTable : onScreen).slice(0, 4);
   }
 
+  /** A VIEWING REQUEST OVER TWO NAMED FLATS IS NEVER A STOCK ACK (the [07:15]
+   *  capture): «DVA STANA SAKAM DA VIDAM 75 I 78» was answered «Според
+   *  податокот од агенцијата, станот е достапен веднаш … дали да го контактирам
+   *  сопственикот» — one flat's availability for a client who asked to see TWO,
+   *  and the visit he asked for never entered the protocol. The availability
+   *  lanes own the QUESTION «is it still free»; a WISH TO VIEW, said over two
+   *  ЕВ numbers, belongs to the visit lane and its per-property fee. Every
+   *  availability ack stands down on this, whatever else the sentence carries. */
+  private namesViewingPair(session: ChatSession, text: string): boolean {
+    if (!detectVisitRequest(text)) return false;
+    const shown = [...new Set([...this.onScreenEbs(session), ...(session.slots.askedEbs ?? [])])];
+    return namedVisitEbs(text, shown).length >= 2;
+  }
+
   /** THE CONTACT ASK FOR THE VISIT(S) HE ASKED ABOUT — plural owners and the
    *  pair named when the visit covers several flats (the [09:41] capture: two
    *  flats named by number, «би сакал да ги погледнам лично», and the booking
@@ -5643,11 +5657,32 @@ export class InboundHandler {
    *  is what the [23:29] capture did three times in a row. */
   private poiWidenAskLine(session: ChatSession): string {
     const name = displayPlaceName(session.slots.poiAnchor as string);
+    // EVERY PLACE THE CLIENT NAMED IS NAMED BACK (the [06:58] capture): he asked
+    // «кај Беверли Хилс ИЛИ ВО АЕРОДРОМ», the search locked onto the second as
+    // its area, and the ring answered «немам недвижност во непосредна близина
+    // на Беверли Хилс» — the place he named second never appeared in the
+    // sentence, as if he had not said it, so the answer read as ignoring half
+    // his message. One place is measured from the anchor, the other is the area
+    // lock, and both are HIS words: the ring question names both.
+    const alsoNamed = (session.slots.poiPlaces ?? [])
+      .map(p => displayPlaceName(p.name))
+      .filter(n => !!n && n !== name);
+    const lockArea = session.slots.location ? displayPlaceName(session.slots.location) : '';
+    const anchorArea = session.slots.poiArea ? displayPlaceName(session.slots.poiArea) : '';
+    // The anchor's OWN area is not a second place — it is where the first place
+    // already is («кај Беверли Хилс» also locking Капиштец must not read as two
+    // requests). Only a DIFFERENT area is the other half of his sentence.
+    const areaIsTheAnchor = !!lockArea && !!anchorArea && placeLooseKey(lockArea) === placeLooseKey(anchorArea);
+    if (lockArea && !areaIsTheAnchor
+      && !alsoNamed.some(n => placeLooseKey(n) === placeLooseKey(lockArea))) alsoNamed.push(lockArea);
+    const where = name && alsoNamed.length > 0
+      ? `на ${name} или во ${alsoNamed.join(' или во ')}`
+      : name ? `на ${name}` : '';
     const m = session.slots.poiNearestM;
     const nearestText = m === undefined ? ''
       : m < 1000 ? ` на ${Math.max(10, Math.round(m / 10) * 10)} метри`
         : ` на ${(m / 1000).toFixed(1).replace('.', ',')} km`;
-    return `Во моментов немам недвижност во непосредна близина на ${name} (до 1 km)`
+    return `Во моментов немам недвижност во непосредна близина ${where || `на ${name}`} (до 1 km)`
       + `${nearestText ? ` — најблиску што имам е${nearestText}` : ''}.`
       + ` Сакате ли да Ви покажам нешто подалеку во истата населба, или да погледнеме во друга населба?`;
   }
@@ -12954,6 +12989,8 @@ export class InboundHandler {
       const pluralType = /(?<![\p{L}])(?:stanovi|станови|kuki|куќи|garsonjeri|гарсоњери|placa|плацеви|lokali|локали|prostori|простори|stanoviте|становите)(?![\p{L}])/iu.test(text);
       if (tableEbs.length > 0
           && detectAvailabilityAsk(text)
+          // A VIEWING WISH IS NOT A STOCK QUESTION (the [07:15] capture).
+          && !this.namesViewingPair(session, text)
           && !detectFeeWhy(text) && !detectFeeNag(text) && !detectFeeComplaint(text)
           && !detectFeeSurprise(text) && !detectProvisionAsk(text) && !detectProvisionWho(text)
           && inferPropertyId(text) === undefined
@@ -16291,6 +16328,8 @@ export class InboundHandler {
       // own lane: with a choice still open, WHICH one is the question.
       // A number in the text is the number funnel's (no guessing here).
       if (!reply && (detectAvailabilityAsk(text) || SALE_AVAIL_ORDER_RE.test(text))
+          // A VIEWING WISH IS NOT A STOCK QUESTION (the [07:15] capture).
+          && !this.namesViewingPair(session, text)
           && inferPropertyId(text) === undefined
           && (session.slots.currentBatch ?? []).length === 1) {
         const only = await this.deps.properties
