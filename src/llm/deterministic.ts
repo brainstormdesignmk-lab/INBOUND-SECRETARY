@@ -3451,6 +3451,22 @@ export function detectSqmRate(text: string): number | undefined {
     if (!Number.isFinite(n) || n <= 0) continue;
     if (best === undefined || n > best) best = n;
   }
+  // A RATE THAT LOOKS LIKE A YEAR (the [13:39] field capture): «НАЈДЕТЕ МИ
+  // НЕШТО ДО 1900Е ЗА КВАДРАТ ОКОЛУ ЛЕПТОКАРИЈА ИЛИ КАПИТОЛ» — 1.900 €/m² sits
+  // inside the money scan's construction-year window (1900..2100), so the
+  // figure was DROPPED before the per-m² marker was ever consulted and the
+  // whole turn read as no request at all (Lina greeted the client and asked
+  // buy-or-rent again). With an explicit per-m² marker after it the figure is
+  // a rate, never a year: the same marker the scan above uses decides.
+  const yearish = /(?<![\p{L}\p{N}])(\d{4})(?!\d)/gu;
+  let ym: RegExpExecArray | null;
+  while ((ym = yearish.exec(text)) !== null) {
+    const n = Number(ym[1]);
+    if (!Number.isFinite(n) || n < 1900 || n > 2100) continue;
+    const tail = text.slice(ym.index + ym[0].length, ym.index + ym[0].length + 24);
+    if (!SQM_RATE_TAIL_RE.test(tail)) continue;
+    if (best === undefined || n > best) best = n;
+  }
   return best;
 }
 

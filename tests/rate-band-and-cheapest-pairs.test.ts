@@ -190,3 +190,44 @@ test('[10:24] e2e: the €/m² band stays a criterion of the cheapest listing', 
   const perM2: Record<number, number> = Object.fromEntries(ROWS.map(p => [p.eb, (p.price as number) / (p.sqm as number)]));
   for (const eb of ebs) assert.ok(perM2[eb]! <= 1300, `EB ${eb} breaks the 1.300 €/m² ceiling`);
 });
+
+// ── THE [13:39] FIELD RUN ───────────────────────────────────────────────────
+// The client opened with ЗДРАВО, then «НАЈДЕТЕ МИ НЕШТО ДО 1900Е ЗА КВАДРАТ
+// ОКОЛУ ЛЕПТОКАРИЈА ИЛИ КАПИТОЛ» — and Lina greeted him again and asked
+// buy-or-rent, twice. The rate was the whole cause: 1.900 €/m² sits inside the
+// money scan's construction-year window (1900..2100), the unmarked figure was
+// dropped there, so the turn carried NO criterion at all and read as nothing.
+
+test('[13:39] «1900Е ЗА КВАДРАТ» is a €/m² ceiling — a rate is never a year', () => {
+  const text = 'НАЈДЕТЕ МИ НЕШТО ДО 1900Е ЗА КВАДРАТ ОКОЛУ ЛЕПТОКАРИЈА ИЛИ КАПИТОЛ';
+  assert.equal(detectSqmRate(text), 1900, 'the ceiling must be read');
+  assert.equal(detectSqmRate('NAJDETE MI NESTO DO 1900E ZA KVADRAT OKOLU KAPITOL'), 1900);
+  assert.equal(extractSlots(text).sqmRate, 1900, 'and it lands in the slot');
+  assert.equal(extractSlots(text).budget, undefined, 'a rate is never a total budget');
+  // THE GUARD STILL HOLDS WITHOUT A PER-M² MARKER: a construction year is a
+  // year, never a budget and never a rate.
+  for (const year of ['СТАН ОД 1998 ГОДИНА', 'НОВ СТАН ОД 2021', 'GRADEN 2005']) {
+    assert.equal(detectSqmRate(year), undefined, `no rate here: ${year}`);
+    assert.equal(extractSlots(year).sqmRate, undefined, `no rate slot here: ${year}`);
+  }
+});
+
+test('[13:39] e2e: the find-me message moves the funnel instead of greeting again', async () => {
+  const { say, sessions, chatId } = makeHandler();
+  sessions.set(freshSession('test', chatId));
+  await say('ЗДРАВО');
+  const first = await say('НАЈДЕТЕ МИ НЕШТО ДО 1900Е ЗА КВАДРАТ ОКОЛУ ЛЕПТОКАРИЈА ИЛИ КАПИТОЛ');
+  const s = sessions.get(chatId)!;
+  const MARKET_ASK = /купување или изнајмување|купување на недвижност или|изнајмување на недвижност/iu;
+  assert.equal(s.slots.sqmRate, 1900, `the rate must land: ${first}`);
+  assert.notEqual(s.state, 'idle', `the request must move the funnel: ${first}`);
+  assert.doesNotMatch(first, MARKET_ASK, `she must not greet the client again: ${first}`);
+  const served = await say('БРОЈОТ НА СПАЛНИ Е НЕБИТЕН');
+  assert.doesNotMatch(served, MARKET_ASK, `the market was read on the first turn: ${served}`);
+  // The size answer lands on the OFFER — the rows inside the rate (53 at 1.250
+  // €/m² fits 1.900) — or, when this harness resolves no geography/type at all,
+  // on the one question still open (kind, then area). It is never the market
+  // question again: that criterion was read on the «1900Е ЗА КВАДРАТ» turn.
+  assert.match(served, /Евидентен број|немам ништо|нема станов|исцрпивме|стан, куќа|населба|дел од градот/iu,
+    `the size answer must land on the offer or the open criterion: ${served}`);
+});
