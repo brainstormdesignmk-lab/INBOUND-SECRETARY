@@ -10,7 +10,7 @@ import { Db } from '../src/store/db';
 import { ClassifyTurnStore } from '../src/store/classifyTurns';
 import { classifyOutcome, isTeachable, OUTCOME_WINDOW_MS } from '../src/llm/routeOutcome';
 import { linkOutcomes, buildCorpus, corpusStats } from '../src/scripts/routeCorpus';
-import { normalizedKey } from '../src/store/capture';
+import { routeNorm } from '../src/llm/normalize';
 
 const T = 1_700_000_000_000;
 
@@ -78,10 +78,11 @@ function seed(store: ClassifyTurnStore, chatId: string, rows: Array<{ at: number
   for (const r of rows) {
     const id = store.insert({
       chatId, state: r.state ?? 'idle', text: r.text ?? 'T',
-      // The REAL seam stores normalizedKey(text) — the linker compares a
+      // The REAL seam stores routeNorm(text) — the identity that keeps word
+      // boundaries and folds both scripts (2026-11-30). The linker compares a
       // correction's question with this exact identity, so the fixture must
       // use the same fold or it tests a string that production never writes.
-      norm: normalizedKey(r.text ?? 'T'), sig: '{}', sigKey: 'k',
+      norm: routeNorm(r.text ?? 'T'), sig: '{}', sigKey: 'k',
       event: r.event, tier: 'remote', latencyMs: 10,
     });
     // The store stamps Date.now(); rewrite the timestamp so the window rules

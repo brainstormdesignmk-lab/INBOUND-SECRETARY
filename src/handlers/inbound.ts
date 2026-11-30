@@ -11,7 +11,7 @@ import { shouldLogForEnrichment, shouldRecordTurn } from '../llm/enrichPolicy';
 import { buildRouteSig, sigKey } from '../llm/routeSig';
 import { findRoute, routeVerdict, noteShadowAgreement } from '../llm/routeServe';
 import { localVerdict, localDecision, loadLocalModel } from '../llm/localClassify';
-import { normalizedKey } from '../store/capture';
+import { routeNorm } from '../llm/normalize';
 import { sessionPlaces, shouldTryDynamic, validateDynamicAnswer, typeEstablished } from '../llm/dynamicFallback';
 import { PLACE_PROMOTE_AFTER, PLACE_TEMPLATE_KEY, assertsStockAtPlace, placeTemplateFrom, renderPlaceTemplate } from '../llm/placeTemplate';
 import { detectPersonalAsk, personalReply } from '../llm/personal';
@@ -2024,7 +2024,7 @@ export class InboundHandler {
         chatId: session.chatId,
         state: session.state,
         text,
-        norm: normalizedKey(text),
+        norm: routeNorm(text),
         sig: JSON.stringify(sig),
         sigKey: sigKey(sig),
         event: c.event.type,
@@ -3334,6 +3334,34 @@ export class InboundHandler {
    *  FOUR owners (84, 82, 77, 53) for a two-flat visit that then never closed.
    *  The named set is therefore stored here and read back whenever the plural
    *  is deictic, while the flats are still on screen. */
+  /** THE FLATS A VISIT WISH NAMES, RESOLVED AGAINST THE FEED (the [19:04]
+   *  capture — bug A).
+   *
+   *  «САКАМ ДА ГИ ПОСЕТАМ 66 И 84» in a fresh chat named two flats that were on
+   *  NO screen: `multiVisitEbs` resolves names against `onScreen ∪ askedEbs`,
+   *  both empty on the first turn, so the set came back empty — the fee served
+   *  ONE flat, `visitWanted` was set over an empty set, and the second owner was
+   *  never asked. The numbers he types ARE the set (the plural-availability
+   *  lane's own rule), resolved against the FEED so a price, a size or a year
+   *  still cannot pass. One seam, before every lane, so the fee subject, the
+   *  per-property arithmetic, the contact ask and the chain all read the same
+   *  set — no lane has to remember to do it.
+   *
+   *  Cheap on every other turn: the visit words are checked first, then the
+   *  digit count, and only then is the feed read. */
+  private async rememberNamedVisitFlats(session: ChatSession, text: string): Promise<void> {
+    if (!(detectMultiVisitIntent(text) || detectVisitRequest(text) || detectVisitInterest(text))) return;
+    if ((text.match(/(?<![\p{L}\p{N}])\d{1,5}(?![\p{L}\p{N}])/gu) ?? []).length < 2) return;
+    const known = await this.deps.properties.getAllEbs().catch(() => undefined);
+    if (!known || known.size === 0) return;
+    const named = namedVisitEbs(text, [...known]);
+    if (named.length < 2) return;
+    session.slots.visitEbs = named.slice(0, 4);
+    session.slots.visitWanted = true;
+    // …and they are flats he asked about: the deictic plurals read this too.
+    session.slots.askedEbs = [...new Set([...(session.slots.askedEbs ?? []), ...named])].slice(-4);
+  }
+
   private multiVisitEbs(session: ChatSession, text: string): number[] {
     const onScreen = this.onScreenEbs(session);
     // A FLAT HE ASKED ABOUT BY NUMBER IS A FLAT HE KNOWS (the [07:09]/[07:14]
@@ -3509,9 +3537,28 @@ export class InboundHandler {
         return VISIT_DAY_CHOICE_ASK;
       }
       if (session.slots.visitDayChoice === 'split') return VISIT_SPLIT_ASK;
-      return pluralizeOwnerRefs(VISIT_TIME_QUESTION);
+      return this.termOnFileAsk(session) ?? pluralizeOwnerRefs(VISIT_TIME_QUESTION);
     }
-    return VISIT_TIME_QUESTION;
+    return this.termOnFileAsk(session) ?? VISIT_TIME_QUESTION;
+  }
+
+  /** A TERM HE ALREADY GAVE IS CONFIRMED, NEVER ASKED FOR AGAIN (bug A, the
+   *  [19:04] capture): «DOBRO, MOZE VO 6?» agreed to the fee AND named 18:00.
+   *  The term was stored (`slots.visitTime`), then the contact turn asked the
+   *  day shape, and the next turn asked «Кој термин би Ви одговарал?» — a
+   *  question the client had answered two turns earlier. When a term is on
+   *  file, the ask becomes a CONFIRMATION of that term: his yes is what starts
+   *  the route, on the hour he actually named. Absent (undefined) when no term
+   *  is stored, so every caller keeps the plain ask. */
+  private termOnFileAsk(session: ChatSession): string | undefined {
+    const onFile = (session.slots.visitTime ?? '').trim();
+    if (!onFile) return undefined;
+    // RENDERED AS A TERM, not echoed as his sentence: the slot holds what he
+    // typed («DOBRO, MOZE VO 6?»), and echoing that back reads as the appliance
+    // repeating him. The parsed instant is what he is being asked to confirm.
+    const at = parseVisitDateTime(onFile);
+    const when = at ? `${formatDateOnly(at)} во ${pad2(at.getHours())}:${pad2(at.getMinutes())}` : onFile;
+    return `Значи, посетата ја договарам за ${when}. Дали Ви одговара тој термин?`;
   }
 
   /** THE PROPERTIES THE BRAIN MUST ANSWER FOR, when the message is about a
@@ -6922,6 +6969,10 @@ export class InboundHandler {
     // capture) — see dropNegatedGeography.
     this.dropNegatedGeography(session, text);
 
+    // THE FLATS A VISIT WISH NAMES ARE THE SET THE PROTOCOL OWES — recorded
+    // before any lane reads it (see `rememberNamedVisitFlats`).
+    await this.rememberNamedVisitFlats(session, text);
+
     // THE OWNER'S TENANT QUESTION IS ANSWERED BY THE CLIENT, AND HIS ANSWER IS
     // FORWARDED (the #4 field request, 2026-11-12). The owner asked «КОЈ САКА
     // ДА ЈА ИЗНАЈМИ?»; Lina then asked the client «За кого би била изнајмена
@@ -8549,7 +8600,25 @@ export class InboundHandler {
           : await this.areaNamed(text);
       // A CITY ASK INHERITS NOTHING (the [17:34] pin): «цените во Скопје» must
       // not be narrowed by the area or the place the funnel happened to hold.
-      const areaRaw = cityAsk ? undefined : namedArea ?? session.slots.location;
+      const anchoredEb = session.slots.propertyId ?? session.slots.interestedPropertyId;
+      const anchoredProp = anchoredEb !== undefined
+        ? await this.deps.properties.getByEb(anchoredEb).catch(() => undefined)
+        : undefined;
+      // THE INHERITED AREA IS THE SUBJECT FLAT'S OWN (the [20:08] field capture,
+      // the 2026-11-30 queue item D): the client had searched Аеродром, then
+      // asked about EB 73 in Центар ("A OVOJ 73 ?") — and the next "КОЛКУ ОДАТ
+      // ЦЕНИТЕ ЗА СТАНОВИТЕ?" quoted "Во Аеродром… 1.500 евра за м²", a band of
+      // an area with nothing left on the table: `slots.location` still held the
+      // OLD search's area. When the message names no area, the flat under
+      // discussion owns the scope, and the copy names the area it measured
+      // (bandSentence), so the figures are traceable to where they came from.
+      const subjectArea = !cityAsk && namedArea === undefined && numbered.length === 0
+        ? (anchoredProp?.location ?? '').trim() || undefined
+        : undefined;
+      const subjectOverridesArea = !!subjectArea && !!session.slots.location
+        && placeLooseKey(subjectArea) !== placeLooseKey(session.slots.location);
+      const areaRaw = cityAsk ? undefined
+        : namedArea ?? (subjectOverridesArea ? subjectArea : session.slots.location);
       // THE PLACE HE NAMED IS THE SCOPE (the [12:31] capture): «КОЛКУОДАТ СЕГА
       // СТАНОВИТЕ ОКОЛУ БУНЈАКОВЕЦ ?» — Буњаковец is not one of the feed's
       // naselba values (the rows there are filed under «Центар»), so the only
@@ -8558,11 +8627,14 @@ export class InboundHandler {
       // inferred area when the message (or the chat, for the bare follow-up)
       // names one; an explicitly named AREA with no place keeps the old lane.
       const namedPlace = cityAsk ? undefined : this.placeWish(text);
+      // …AND THE PLACE THE CHAT HOLDS IS THE SAME STALE CONTEXT: when the
+      // subject flat moved the scope, an anchor from the previous search must
+      // not win the measurement — it belongs to an area no longer in play.
       const marketPlace = cityAsk ? undefined
-        : namedPlace ?? (!namedArea ? this.resolvePlace(session.slots.poiAnchor) : undefined);
+        : namedPlace ?? (!namedArea && !subjectOverridesArea
+          ? this.resolvePlace(session.slots.poiAnchor) : undefined);
       const placeLabel = marketPlace ? displayPlaceName(marketPlace.name) : undefined;
       const pluralType = hasMarketTypePlural(text);
-      const anchoredEb = session.slots.propertyId ?? session.slots.interestedPropertyId;
       // A RENT noun alone („колку му е киријата?“, „kolku mu e renta?“) is a
       // question about the flat on the table: it opens the band only when the
       // message NAMES an area or the category in the plural. Without this the
@@ -10688,6 +10760,14 @@ export class InboundHandler {
       session.slots.viewingFeeAgreed = true;
       session.slots.feeDisclosed = undefined;
       session.slots.ownerContactPending = false;
+      // THE HOUR HE NAMED WITH HIS YES IS STILL HIS PROPOSAL (the [19:04]
+      // capture): «DOBRO, MOZE VO 6?» agreed to the fee AND proposed a time in
+      // one breath. The agreement lane consumed the turn, the term was never
+      // stored, and the chat asked him for a time he had already given. Stored
+      // verbatim (the [00:49] contract): `renderVisitTerm` renders it, and
+      // visit_scheduling reads it when the route starts after the contact.
+      const agreedTerm = detectVisitTime(text);
+      if (agreedTerm !== undefined) session.slots.visitTime = agreedTerm;
       session.state = 'contact_collection';
       const needName = !session.slots.name;
       const needPhone = !session.slots.phone;
@@ -17788,6 +17868,25 @@ ${contactReminder}`;
       // burned; the funnel stays at the fee question.
       reply = pickVariant('fee.rule.hold', { recent: assistantTexts(session) }) ?? buildFeeRule();
       bankKey = 'fee.rule.hold';
+    } else if (next === 'visit_scheduling' && detectAgreement(text)
+        && this.termOnFileAsk(session) !== undefined) {
+      // «ДА» TO A CONFIRMED TERM STARTS THE ROUTE (bug A, the [19:04] capture):
+      // the yes answers the confirmation of the term HE gave while agreeing to
+      // the fee — a term acceptance, which the machine maps to owner_checking
+      // (`VISIT_TIME_PROVIDED`). The subject and the route starter are the same
+      // readers the owner_checking branch uses (`ownerCheckSubject`,
+      // `startChainIfNeeded`); only the acknowledgement is written here, because
+      // this arm is a reply branch of its own and cannot fall through.
+      next = 'owner_checking';
+      session.state = 'owner_checking';
+      const confirmed = this.ownerCheckSubject(session);
+      if (confirmed.t && this.startChainIfNeeded(session, confirmed.t, text)) {
+        reply = OWNER_CHECK_ACK;
+      } else {
+        reply = this.visitTermAsk(session, text);
+        next = 'visit_scheduling';
+        session.state = 'visit_scheduling';
+      }
     } else if (midFunnelFeeObjection(session, text)) {
       // THE FSM LEG of the same rule (see midFunnelFeeObjection). It has to run
       // BEFORE the REJECTED pivot: the classifier reads a money objection as a
@@ -17803,7 +17902,13 @@ ${contactReminder}`;
         // search he had already spelled out. Only a denial that names no
         // escorting ask may pivot; every concrete ask keeps its own lane.
         && !detectMoreOptions(text) && !detectMoreStockRequest(text)
-        && !detectProvisionResistance(text) && !detectFeeNag(text)) {
+        && !detectProvisionResistance(text) && !detectFeeNag(text)
+        // A VISIT ORDER IS A REQUEST, NOT A DENIAL (the [20:12] capture, the
+        // 2026-11-30 queue item C): «НЕ САКАМ ДЕТАЛИ, САКАМ ПОСЕТА» — the
+        // classifier reads the leading negation as REJECTED and the pivot asked
+        // him what he was looking for, seconds after he said it. The negation
+        // refuses the CARD; the visit is the ask.
+        && !detectVisitRequest(text) && !detectVisitInterest(text)) {
       // The client denies the current direction ("не барам стан", "нешто
       // друго") before anything was shown — pivot to what they DO want
       // instead of re-asking the same discovery question.
@@ -19243,6 +19348,11 @@ ${contactReminder}`;
           session, pairFrame ?? props, text, pairFrame ? { answerAll: true } : undefined);
         reply = pairFrame ? this.repairPairReply(r.text, pairFrame) : r.text;
         replySource = r.source;
+        // THE RESPONDER'S OWN KEY RIDES ALONG: its fee disclosure is a fee
+        // serve like any other, and the post-processing below (visit subject,
+        // per-property arithmetic, `feeDisclosed`) reads the key. Without this
+        // the [19:04] two-flat visit got the one-flat fee sentence.
+        if (r.bankKey && !bankKey) bankKey = r.bankKey;
       }
     }
 
@@ -20804,7 +20914,7 @@ ${contactReminder}`;
     if (this.deps.enrichment) { try { this.deps.enrichment.insert({ chatId: session.chatId, state: session.state, eventType: 'VISIT_CONFIRMED', userMsg: `[owner:${eb}] visit confirmed`, replyText: reply, replySource: 'owner-relay', bankKey: 'owner.relay:ok' }); } catch { /* ignore */ } }
 
     if (agent) this.dispatcher.recordVisit(agent.id, session.slots.service ?? 'buy');
-    const apptId = this.finalizeAppointment(session, recordTime, agentPhone);
+    const apptId = this.finalizeAppointment(session, eb, recordTime, agentPhone);
     // The visit is LOCKED IN (owner ok'd, client accepted) — the appointment is
     // finalized so the visit protocol's timed turns can schedule against it.
     this.deps.appointments.markFinalized(apptId, recordTime);
@@ -20844,9 +20954,17 @@ ${contactReminder}`;
 
   // ---------------- side-effect helpers ----------------
 
-  private finalizeAppointment(session: ChatSession, time?: string, agentPhone = ''): number {
+  /** THE ROW CARRIES THE FLAT THAT WAS CONFIRMED, never "the one on the table"
+   *  (the 2026-11-30 queue item E): the pane listed ЕБ 76 and 58 — flats that
+   *  were merely in a presented batch — instead of the visits that were actually
+   *  arranged. `confirmVisit` receives the `eb` whose owner said yes, and the
+   *  slots are a DIFFERENT thing: on a route `advanceChain` writes the stop it
+   *  asked FIRST into `interestedPropertyId`, and a presentation leaves the
+   *  last card there, so the store received a flat nobody had arranged. The
+   *  caller passes the confirmed id; there is no fallback to the slots, because
+   *  a booking with no flat is not a booking. */
+  private finalizeAppointment(session: ChatSession, propertyId: number, time?: string, agentPhone = ''): number {
     const fee = session.slots.service === 'rent' ? '300 MKD' : '500 MKD';
-    const propertyId = session.slots.interestedPropertyId ?? session.slots.propertyId ?? 0;
     // A FLAT IS OWED ONLY UNTIL IT IS BOOKED (the sibling of the route's own
     // clearing): a deferred flat arranged as an ordinary single visit stayed in
     // `visitEbs`/`soloEbs` forever, so a later plural term could re-chain a flat

@@ -177,4 +177,12 @@ test('lost-reply sweep: the candidate list is finite and reviewed', () => {
 // and cannot overwrite a lane that has already run. The sweep sees the closure
 // from the outside (its `return`s are not the turn's), which is why it reports
 // the neighbours; the count is the ratchet, not a verdict.
-const REVIEWED = 33;
+// 33rd read 2026-11-30: ONE pair joined the list with the five field bugs,
+// READ and benign: @19444→@19508. @19444 is the MONEY QUESTION + FEE lead
+// (`if (moneyProp?.price !== undefined)`) that PREFIXES the serving reply and
+// never runs on a turn without a price ask; @19508 is the plural-visit subject
+// (`if (multiWish && tripEbs.length >= 2)`) that rebuilds the fee.ask reply with
+// the per-property arithmetic — it CONSUMES the reply @19444 extended
+// (`extendFeeAskForCount(reply, …)`) and is gated on the same fee keys, so the
+// two are sequential edits of one answer, not a dropped message.
+const REVIEWED = 34;

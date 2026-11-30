@@ -1,0 +1,19 @@
+# [19:04] — the client asks to see TWO flats (66 and 84). The visit promise
+# (and the owner thread) was keyed to ONE propertyId, so the second flat's owner
+# was never asked and every later line named a single ЕБ.
+!feed embasada-pair
+!owner 66 Петре 070111222
+!owner 84 Стојан 070333444
+[19:03] ZDRAVO , SAKAM DA GI POSETAM 66 I 84
+[19:05] KOLKU E ZA POSETA ?
+[19:06] DOBRO , MOZE VO 6 ?
+[19:08] MARKO MARKOVSKI 070123456
+[19:09] VO IST DEN E VO RED
+[19:10] DA , TOJ TERMIN E VO RED
+# The visit is promised for BOTH flats, the term he confirmed is the term the
+# owners are asked about, and each flat's own owner gets his own question.
+# EXPECT first-mentions 66 и 84
+# EXPECT owner-asked 66 18:00
+# EXPECT owner-asked 84 19:00
+# EXPECT final-state owner_checking
+# EXPECT no-silence

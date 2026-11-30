@@ -93,6 +93,32 @@ export function normalizeMc(text: string): string {
   return out;
 }
 
+/** THE ROUTE IDENTITY — one phrase, one key, with its word boundaries kept.
+ *
+ *  `normalizedKey` (store/capture.ts) strips ALL whitespace and punctuation,
+ *  deliberately: capture dedupe must read «160 000» and «160000» as one phrase.
+ *  Used as the ROUTE identity, the same rule fuses across words, and the 2026-11-30
+ *  review found the case that makes it a defect: «за купување» (to buy) and
+ *  «закупување» (to lease) are the same key, so the two opposite intents shared
+ *  one route row and one training label.
+ *
+ *  This fold keeps the boundaries, folds both scripts to the classifier's own
+ *  Cyrillic canonical form, and absorbs the ONE fusing case that is about a
+ *  number rather than a word: a thousands group («160 000», «160.000»,
+ *  «160,000») is joined. Everything else that differs by a space is a different
+ *  phrase and stays a different identity.
+ *
+ *  Not memoized: it is called once per turn (the ledger/route lookup), not in
+ *  the detector stack, and the extra cache would only hold per-message strings. */
+export function routeNorm(text: string): string {
+  return normalizeMc(text)
+    // A thousands group, never a decimal: 1-3 digits, a space/dot/comma, three
+    // digits. «45 м²» is untouched (only two digits), «2.5» is untouched (one).
+    .replace(/(?<=\d)[\s.,\u00a0]+(?=\d{3}(?![\d]))/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
 // ---------------------------------------------------------------------------
 // Single-letter-typo fallback (edit distance ≤ 1 on long tokens).
 //

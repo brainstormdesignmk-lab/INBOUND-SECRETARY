@@ -240,7 +240,11 @@ test('the handler records the deterministic leg at the classify seam', async () 
   const row = rows[0]!;
   assert.equal(row.tier, 'det');
   assert.equal(row.state, 'idle');
-  assert.ok(row.norm.includes('sakam'), 'the row keeps the normalized identity');
+  // THE ROUTE IDENTITY IS THE FOLDED ONE (routeNorm, 2026-11-30): `norm` used
+  // to be the capture fold (Latin kept, whitespace fused); the route table keys
+  // on the script-folded spelling, so «SAKAM» arrives as «сакам» — same
+  // identity, one canonical script (see tests/route-norm.test.ts).
+  assert.ok(row.norm.includes('сакам'), 'the row keeps the normalized identity');
   assert.ok(row.sigKey.includes('a:'), 'the row keeps the signature');
   assert.equal(row.degraded, 0);
   assert.ok(sessions.get('ledger-det'));

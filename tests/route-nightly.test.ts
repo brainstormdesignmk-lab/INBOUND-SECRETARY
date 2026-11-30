@@ -35,7 +35,9 @@ function seedVerdicts(dbPath: string, n: number): void {
   for (let i = 0; i < n; i++) {
     store.insert({
       chatId: `c${i}`, state: 'discovery', text: `tekst ${i}`, norm: `tekst ${i}`,
-      sig: SIG, sigKey: 'k', event: 'STAY', tier: 'det',
+      // Remote tier: the corpus excludes det rows by design, and these
+      // fixtures are about linking/promoting/training mechanics.
+      sig: SIG, sigKey: 'k', event: 'STAY', tier: 'remote',
     });
   }
   db.close();

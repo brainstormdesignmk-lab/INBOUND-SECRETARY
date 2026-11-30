@@ -1,0 +1,16 @@
+# [20:12] — «НЕ САКАМ ДЕТАЛИ, САКАМ ПОСЕТА» is a VISIT ORDER with the card
+# refused in the same sentence. The describe family claimed «детали» and served
+# the description he had just turned down, and the leading negation was read as
+# REJECTED so the pivot asked what he wanted — twice ignoring the visit order.
+!feed liska
+[20:05] ZDRAVO , BARAM DA KUPAM DVOSOBEN STAN VO CENTAR
+[20:09] OVOJ 73 MI SE DOPAGA ZOSTO E BLISKU DO LISKA
+[20:12] NE SAKAM DETALI , SAKAM POSETA
+# THE VISIT IS THE ANSWER HE GETS: the flat he named, the fee disclosure as the
+# next step — never the card he refused, and never a pivot asking him what he
+# wants.
+# EXPECT last-mentions Евидентен број 73
+# EXPECT last-any-mentions посета|Посетата
+# EXPECT last-not-mentions Кажете ми што барате
+# EXPECT final-state closing
+# EXPECT no-silence

@@ -13,7 +13,7 @@ import { ChatSession } from '../fsm/session';
 import { Classified } from './classify';
 import { EventType } from '../fsm/machine';
 import { buildRouteSig, sigKey } from './routeSig';
-import { normalizedKey } from '../store/capture';
+import { routeNorm } from './normalize';
 import { LocalModel, predictLocal, validateModel, UNKNOWN } from './localModel';
 import { SAFE_EVENTS } from '../store/routes';
 
@@ -58,7 +58,7 @@ export function localDecision(
   session: ChatSession,
   text: string,
 ): LocalDecision | undefined {
-  const norm = normalizedKey(text);
+  const norm = routeNorm(text);
   if (!norm) return undefined;
   const pred = predictLocal(model, norm, buildRouteSig(session, text));
   // UNKNOWN is a TRAINED class, and it means "do not route this": the model
@@ -94,5 +94,5 @@ export function localVerdict(
 
 /** The identity the tier decided on, for the shadow bookkeeping. */
 export function localIdentity(session: ChatSession, text: string): { norm: string; sigKey: string } {
-  return { norm: normalizedKey(text), sigKey: sigKey(buildRouteSig(session, text)) };
+  return { norm: routeNorm(text), sigKey: sigKey(buildRouteSig(session, text)) };
 }

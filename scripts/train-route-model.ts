@@ -32,6 +32,8 @@ import { COMMITMENT_EVENTS } from '../src/store/routes';
 interface CorpusRow {
   norm: string; state: string; sig: string; sigKey: string;
   event: string; label?: string; outcome?: string; createdAt: number;
+  /** Which tier decided the turn. Absent on a pre-2026-11-30 export. */
+  tier?: string;
 }
 
 const args = process.argv.slice(2);
@@ -44,6 +46,11 @@ const outPath = argOf('--out', 'data/route-model.json')!;
 const holdState = argOf('--hold-state');
 const epochs = Number(argOf('--epochs', '20'));
 const minConfidence = Number(argOf('--floor', '0.72'));
+/** THE DET TIER IS NOT TRAINING DATA (see `corpusRefusal`): it runs BEFORE the
+ *  model, so a class learned from it describes a turn the model never sees.
+ *  A stale corpus file may still carry those rows; the trainer refuses them
+ *  here too, because a corpus is data and data outlives the rule that made it. */
+const includeDet = args.includes('--include-det');
 
 interface Row extends CorpusRow { sigObj: RouteSig; label: string }
 
@@ -65,7 +72,13 @@ function readCorpus(path: string): Row[] {
   return out;
 }
 
-const rows = readCorpus(corpusPath);
+const allRows = readCorpus(corpusPath);
+const detRows = includeDet ? 0 : allRows.filter(r => r.tier === 'det').length;
+const rows = includeDet ? allRows : allRows.filter(r => r.tier !== 'det');
+if (detRows > 0) {
+  console.log(`[route:train] dropped ${detRows} det-tier row(s) — the deterministic tier already answers them`);
+  console.log('[route:train] (--include-det keeps them; the model is then graded on traffic it never serves)');
+}
 if (rows.length < 30) {
   console.error(`[route:train] corpus too small (${rows.length} rows) — link and export first`);
   process.exit(2);
@@ -106,7 +119,11 @@ console.log(`  coverage=${pct(result.coverage)} accuracy=${pct(result.accuracy)}
 console.log(`  abstained: unknown=${result.unknownServed} below-floor=${result.total - result.served - result.unknownServed - 0}`);
 console.log(`  cost: ${result.cost.toFixed(1)} total · ${result.costPerServed.toFixed(2)}/served · ${result.costPerRow.toFixed(2)}/row`);
 console.log(`  majority baseline: "${majority.event}" accuracy=${pct(majority.accuracy)} cost=${majority.costPerRow.toFixed(2)}/row`);
-console.log(`  commitment events in test: ${evalRows.filter(r => COMMITMENT_EVENTS.has(r.event)).length}`);
+const commitmentInTest = evalRows.filter(r => COMMITMENT_EVENTS.has(r.event)).length;
+console.log(`  commitment events in test: ${commitmentInTest}`);
+if (commitmentInTest > 0) {
+  console.log('[route:train] WARNING — this corpus file predates the commitment ban; re-export it (a commitment event is never learned)');
+}
 
 // Compare the SAME denominator: cost per served turn against a baseline that
 // answered every turn would reward abstaining on the hard rows.

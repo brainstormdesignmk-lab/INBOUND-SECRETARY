@@ -52,6 +52,8 @@
     "route:corpus": "tsx scripts/route-corpus.ts",
     "route:nightly": "tsx scripts/route-nightly.ts",
     "route:backfill": "tsx scripts/route-backfill.ts",
+    "eval:turns": "tsx scripts/turn-eval.ts",
+    "eval:turns:build": "tsx scripts/build-turn-eval.ts",
     "route:veto": "tsx scripts/route-veto.ts",
     "replay": "tsx scripts/transcript-replay.ts",
     "reply:sweep": "tsx scripts/lost-reply-sweep.ts",

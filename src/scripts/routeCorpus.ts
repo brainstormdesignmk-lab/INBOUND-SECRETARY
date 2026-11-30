@@ -12,7 +12,8 @@
 import { Db } from '../store/db';
 import { ClassifyTurnStore, ClassifyTurnRow, ClassifyTier } from '../store/classifyTurns';
 import { classifyOutcome, isTeachable, OUTCOME_WINDOW_MS } from '../llm/routeOutcome';
-import { normalizedKey } from '../store/capture';
+import { COMMITMENT_EVENTS } from '../store/routes';
+import { routeNorm } from '../llm/normalize';
 
 export interface LinkStats {
   scanned: number;
@@ -72,7 +73,7 @@ export function linkOutcomes(
     const next = store.nextAfter(row.chatId, row.createdAt);
     const corrected = corrections.some(c =>
       c.created_at >= row.createdAt && c.created_at <= row.createdAt + windowMs
-      && normalizedKey(c.msg) === row.norm,
+      && routeNorm(c.msg) === row.norm,
     );
     const outcome = classifyOutcome(
       { event: row.event, state: row.state, createdAt: row.createdAt },
@@ -91,40 +92,110 @@ export function linkOutcomes(
 /** The teachable corpus: clean outcomes only, with the identity the route
  *  table keys on. Deterministic and remote rows are both included — the table
  *  must abstain on the former and replace the latter. */
-export function buildCorpus(
+export interface CorpusRules {
+  /** Keep the turns that did not land, labelled UNKNOWN (the abstain class). */
+  includeNegatives?: boolean;
+  /** Keep rows the DETERMINISTIC tier decided. OFF by default — see
+   *  `corpusRefusal`. */
+  includeDet?: boolean;
+  /** Keep rows whose verdict is a commitment event. OFF by default and there is
+   *  no production caller that needs it: it exists so a diagnostic can count
+   *  them. */
+  includeCommitment?: boolean;
+}
+
+/** Why a linked row may NOT teach a route. One predicate, because a second copy
+ *  of these rules is how the TUI came to label a row «trainable» that the corpus
+ *  builder had already dropped (and vice versa). */
+export type CorpusRefusal =
+  | 'unlinked'
+  | 'degraded'
+  | 'vetoed'
+  | 'commitment'
+  | 'det'
+  | 'not-teachable';
+
+/** THE ONE ELIGIBILITY PREDICATE. `undefined` = this row is in the corpus.
+ *
+ *  • `degraded` — a timed-out remote call returns STAY, and `routeOutcome` /
+ *    `classifyTurns` both say that STAY must never be read as a genuine stay.
+ *  • `vetoed` — the operator's word: a wrong answer teaches NOTHING, not even
+ *    the abstain class.
+ *  • `commitment` — FEE_AGREED / CONTACT_PROVIDED / TIME_ACCEPTED /
+ *    VISIT_TIME_PROVIDED advance the money ladder and the visit protocol; a
+ *    wrong one is a false consent. `RouteStore` refuses them at the door and the
+ *    build runbook says the model must never learn one — the corpus was the
+ *    seam that let them through, and the 2026-11-30 rejected artifact had
+ *    built a VISIT_TIME_PROVIDED class from eleven such rows.
+ *  • `det` — the deterministic tier runs BEFORE the route and local tiers
+ *    (`classify.ts` returns at the det seam), so a route row or a model class
+ *    learned from a det verdict describes a turn neither tier is ever asked
+ *    about. It inflates coverage with traffic the model cannot serve: 57 of the
+ *    72 ledger rows were det, which is why 43 rows looked like a corpus.
+ *  • `not-teachable` — repeat/followup/moved with negatives off. */
+export function corpusRefusal(
+  row: Pick<ClassifyTurnRow, 'outcome' | 'degraded' | 'event' | 'tier'>,
+  rules: CorpusRules = {},
+): CorpusRefusal | undefined {
+  if (row.outcome === null || row.outcome === undefined) return 'unlinked';
+  if (row.degraded) return 'degraded';
+  if (row.outcome === 'vetoed') return 'vetoed';
+  if (!rules.includeCommitment && COMMITMENT_EVENTS.has(row.event)) return 'commitment';
+  if (!rules.includeDet && row.tier === 'det') return 'det';
+  if (!rules.includeNegatives && !isTeachable(row.outcome as never)) return 'not-teachable';
+  return undefined;
+}
+
+/** The label a kept row trains with: its event when the turn landed, UNKNOWN
+ *  when it is a negative the caller asked to keep. */
+export function corpusLabel(
+  row: Pick<ClassifyTurnRow, 'outcome' | 'event'>,
+): string {
+  return isTeachable(row.outcome as never) ? row.event : 'UNKNOWN';
+}
+
+export interface CorpusSelection {
+  rows: CorpusRow[];
+  /** Rows that were linked but may not teach, by reason. Never silently lost. */
+  dropped: Record<CorpusRefusal, number>;
+}
+
+export function selectCorpus(
   store: ClassifyTurnStore,
-  opts: { sinceMs?: number; limit?: number; includeNegatives?: boolean } = {},
-): CorpusRow[] {
+  opts: { sinceMs?: number; limit?: number } & CorpusRules = {},
+): CorpusSelection {
   const since = opts.sinceMs ?? 0;
   const limit = opts.limit ?? 50_000;
-  const rows = store.linkedSince(since, limit);
-  return rows
-    // A DEGRADED CALL IS NOT A VERDICT (`routeOutcome` / `classifyTurns` both
-    // say so, and the corpus was the one place that did not check). A remote
-    // call that timed out returns STAY; if the chat then paused it was linked
-    // 'clean', and the row taught STAY as a real answer to whatever the client
-    // had said. The ledger's own contract — «the STAY it returns must never be
-    // read as a genuine stay» — is enforced here, at the only seam that turns a
-    // row into a label.
-    .filter(r => r.outcome !== null && !r.degraded
-      // THE OPERATOR'S VETO: a wrong answer may teach NOTHING — not the event,
-      // not UNKNOWN. It is excluded before the negative mapping so it can never
-      // become an abstain example either.
-      && r.outcome !== 'vetoed'
-      && (opts.includeNegatives || isTeachable(r.outcome as never)))
-    .map(r => ({
+  const dropped: Record<CorpusRefusal, number> = {
+    unlinked: 0, degraded: 0, vetoed: 0, commitment: 0, det: 0, 'not-teachable': 0,
+  };
+  const rows: CorpusRow[] = [];
+  for (const r of store.linkedSince(since, limit)) {
+    const refusal = corpusRefusal(r, opts);
+    if (refusal) { dropped[refusal]++; continue; }
+    rows.push({
       norm: r.norm, state: r.state, sig: r.sig, sigKey: r.sigKey, event: r.event,
       // A NEGATIVE is a turn that did not land: the router should have
       // abstained, so the label is UNKNOWN, never the event it guessed.
-      label: isTeachable(r.outcome as never) ? r.event : 'UNKNOWN',
+      label: corpusLabel(r),
       tier: r.tier, outcome: r.outcome as string, createdAt: r.createdAt,
-    }));
+    });
+  }
+  return { rows, dropped };
+}
+
+export function buildCorpus(
+  store: ClassifyTurnStore,
+  opts: { sinceMs?: number; limit?: number } & CorpusRules = {},
+): CorpusRow[] {
+  return selectCorpus(store, opts).rows;
 }
 
 export interface CorpusStats {
   total: number;
   byState: Record<string, number>;
   byEvent: Record<string, number>;
+  byTier: Record<string, number>;
   byWeek: Record<string, number>;
   /** Coverage the route table could reach: distinct identities in the corpus. */
   distinctIdentities: number;
@@ -136,11 +207,13 @@ export interface CorpusStats {
 export function corpusStats(rows: CorpusRow[]): CorpusStats {
   const byState: Record<string, number> = {};
   const byEvent: Record<string, number> = {};
+  const byTier: Record<string, number> = {};
   const byWeek: Record<string, number> = {};
   const identities = new Map<string, number>();
   for (const r of rows) {
     byState[r.state] = (byState[r.state] ?? 0) + 1;
     byEvent[r.event] = (byEvent[r.event] ?? 0) + 1;
+    byTier[r.tier] = (byTier[r.tier] ?? 0) + 1;
     const week = new Date(r.createdAt).toISOString().slice(0, 10);
     byWeek[week] = (byWeek[week] ?? 0) + 1;
     const id = `${r.norm}|${r.sigKey}`;
@@ -149,7 +222,7 @@ export function corpusStats(rows: CorpusRow[]): CorpusStats {
   let repeated = 0;
   for (const n of identities.values()) if (n > 1) repeated++;
   return {
-    total: rows.length, byState, byEvent, byWeek,
+    total: rows.length, byState, byEvent, byTier, byWeek,
     distinctIdentities: identities.size, repeatedIdentities: repeated,
   };
 }

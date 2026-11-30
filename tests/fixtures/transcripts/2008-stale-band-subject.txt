@@ -1,0 +1,17 @@
+# [20:08] — the market band followed a flat that was NO LONGER on the table.
+# The chat had searched Аеродром, then asked about EB 73 in Центар («A OVOJ
+# 73 ?» — the reply itself says «стан во Центар»). The follow-up «КОЛКУ ОДАТ
+# ЦЕНИТЕ ЗА СТАНОВИТЕ?» names no area, so it inherited `slots.location` — the
+# OLD search's Аеродром — and quoted Аеродром's band for a conversation that
+# had moved to Центар.
+!feed two-areas
+[20:00] ZDRAVO , SAKAM DA KUPAM STAN VO AERODROM
+[20:03] A KOLKU E CENATA ZA M2 VO AERODROM ?
+[20:06] A OVOJ 73 ?
+[20:08] KOLKU ODAT CENITE ZA STANOVITE ?
+# THE BAND MEASURES THE SUBJECT'S OWN AREA, and names it, so the figure is
+# traceable: 1.258 €/m² on EB 73's 78.000 / 62 м² row.
+# EXPECT last-mentions Центар
+# EXPECT last-not-mentions Аеродром
+# EXPECT last-any-mentions 1.258
+# EXPECT no-silence

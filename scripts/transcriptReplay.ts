@@ -26,9 +26,17 @@ import { OwnerStore } from '../src/store/owners';
 import { ChannelRegistry } from '../src/channels/types';
 import { InboundHandler } from '../src/handlers/inbound';
 import { LandmarkService } from '../src/geo/landmarks';
+import { OfflineMapStore } from '../src/geo/offlineMap';
 import { VisitScheduler } from '../src/visits/scheduler';
 
 export const FEED_URL = 'https://qkgioqotxjxffiaufgwd.supabase.co/functions/v1/public-properties?format=json';
+
+/** The offline POI map, opened once for the whole process (see runTranscript). */
+let _offlineMap: OfflineMapStore | undefined;
+function offlineMap(): OfflineMapStore {
+  if (!_offlineMap) _offlineMap = new OfflineMapStore(loadConfig().skopjePoisDb);
+  return _offlineMap;
+}
 
 /** Deterministic mode: no model, so a replay of a detection bug is exact. */
 export class NoLlm implements LlmClient {
@@ -71,6 +79,10 @@ export type TranscriptLine =
  *                                     bank rotates variants of one line)
  *   # EXPECT cancel <eb>               cancelled exactly that Евидентен број
  *   # EXPECT no-cancel                 nothing was cancelled
+ *   # EXPECT owner-asked <eb> [текст]  an owner of that ЕБ was asked (and his
+ *                                     ask says this) — a route asks ONE OWNER
+ *                                     PER STOP, so «the second owner was never
+ *                                     asked» is only visible here
  *   # EXPECT ask-which                 the which-visit question was asked
  *   # EXPECT final-state <state>
  */
@@ -160,8 +172,24 @@ export async function runTranscript(lines: TranscriptLine[], opts: ReplayOptions
   const handler = new InboundHandler({
     cfg, db, sessions, classifier: new Classifier(llm, cfg, props), responder: new Responder(llm, cfg),
     properties: props, appointments, escalations: new EscalationStore(db), meta: new MetaStore(db),
-    channels, landmarks: new LandmarkService(db, { osm: false }), visits: sched,
+    // THE OFFLINE MAP IS PART OF THE REPLAY, like the shipped entry point
+    // (src/tui/run.ts wires it the same way). Without it `findPlace` is always
+    // undefined, so every measurement lane fell through and a capture about a
+    // distance question was replayed as the landmark line it was answered
+    // with — the harness hid the very bug it was meant to reproduce.
+    // ONE STORE PER PROCESS (like production, and like `distance-question.test.ts`):
+    // opening the POI database per replay paid its schema work 23 times in the
+    // fixture suite, which is what pushed that file into its watchdog under load.
+    channels,
+    landmarks: new LandmarkService(db, { osm: false, offlineMap: offlineMap() }),
+    visits: sched,
   });
+  // THE OWNER'S INBOX IS PART OF THE REPLAY (the [19:04] capture): a route asks
+  // one owner per stop through the `onOwnerAsk` hook (a property, like the TUI
+  // sets it), and the harness only wired the scheduler's `notifyOwner` — so a
+  // capture about "the second owner was never asked" printed NO owner messages
+  // at all, whether one owner was asked or four. Both seams feed the transcript.
+  handler.onOwnerAsk = (_c: string, eb: number, text: string) => { ownerMsgs.push({ eb, text }); };
 
   const session = freshSession('replay', chatId);
   sessions.set(session);
@@ -290,6 +318,7 @@ export function checkExpectations(result: ReplayResult, expectations: string[]):
     // NO-SILENCE: a released chat that only resets is a chat that ignored the
     // client — every turn they wrote must have reached a phone.
     const noSilence = exp.match(/^no-silence$/i);
+    const ownerAsked = exp.match(/^owner-asked\s+(\d+)\s*(.*)$/i);
     const mentions = exp.match(/^last-mentions\s+(.+)$/i);
     const notMentions = exp.match(/^last-not-mentions\s+(.+)$/i);
     const firstMentions = exp.match(/^first-mentions\s+(.+)$/i);
@@ -305,6 +334,14 @@ export function checkExpectations(result: ReplayResult, expectations: string[]):
       if (!result.askedWhichVisit) failures.push('ask-which: the which-visit question was never sent');
     } else if (state) {
       if (result.finalState !== state[1]) failures.push(`final-state ${state[1]}: ended in ${result.finalState}`);
+    } else if (ownerAsked) {
+      const eb = Number(ownerAsked[1]);
+      const needle = ownerAsked[2]?.trim();
+      const asks = result.turns.flatMap(t => t.ownerMsgs).filter(m => m.eb === eb);
+      if (asks.length === 0) failures.push(`owner-asked ${eb}: no owner message carried that ЕБ`);
+      else if (needle && !asks.some(m => m.text.includes(needle))) {
+        failures.push(`owner-asked ${eb} «${needle}»: his ask was «${asks.map(m => m.text).join(' || ')}»`);
+      }
     } else if (noSilence) {
       const silent = result.turns.filter(t => t.clientMsgs.length === 0);
       if (silent.length > 0) {

@@ -32,7 +32,10 @@ function fresh(): ClassifyTurnStore {
   return new ClassifyTurnStore(new Db(path.join(dir, 'lina.db')));
 }
 
-function add(store: ClassifyTurnStore, text: string, event: string, tier: 'det' | 'remote', degraded = false): number {
+/** A teachable row is a REMOTE-tier one by default: the det tier is excluded
+ *  from the corpus on purpose (see the two tests at the end), so seeding these
+ *  fixtures as det would now test the exclusion instead of the rule in hand. */
+function add(store: ClassifyTurnStore, text: string, event: string, tier: 'det' | 'remote' = 'remote', degraded = false): number {
   return store.insert({
     chatId: 'c1', state: 'idle', text, norm: text, sig: SIG, sigKey: 'k',
     event, tier, degraded,
@@ -54,7 +57,7 @@ test('a degraded remote STAY is never a training label', () => {
 
 test('a vetoed turn teaches nothing at all, and clearing it returns it to the queue', () => {
   const store = fresh();
-  const id = add(store, 'sakam da kupam stan kaj beverli hils', 'SEARCH_REQUESTED', 'det');
+  const id = add(store, 'sakam da kupam stan kaj beverli hils', 'SEARCH_REQUESTED');
   store.markOutcome(id, 'clean');
   assert.equal(buildCorpus(store, { includeNegatives: true }).length, 1,
     'the landed turn is teachable before the veto');
@@ -73,9 +76,46 @@ test('a vetoed turn teaches nothing at all, and clearing it returns it to the qu
     'unlinked rows are not in the corpus until they are linked again');
 });
 
+test('a commitment event is never a training label — not even UNKNOWN', () => {
+  // THE 2026-11-30 REJECTED ARTIFACT built a VISIT_TIME_PROVIDED class from
+  // eleven commitment rows. The store refuses those events at its own door; the
+  // corpus is the seam that let them reach the trainer anyway.
+  const store = fresh();
+  const feeAgreed = add(store, 'DOBRO SE SOGLASUVAM', 'FEE_AGREED');
+  const visitTime = add(store, 'VO 6 KE DOJDAM', 'VISIT_TIME_PROVIDED');
+  const clean = add(store, 'BARAM TROSODEN', 'SEARCH_REQUESTED');
+  for (const id of [feeAgreed, visitTime, clean]) store.markOutcome(id, 'clean');
+
+  const corpus = buildCorpus(store, { includeNegatives: true });
+  assert.deepEqual(corpus.map(r => r.event), ['SEARCH_REQUESTED'],
+    'only the non-commitment turn may teach');
+
+  // …and a commitment turn that FAILED to land teaches nothing either: it is
+  // not an abstain example, because the abstain would be learned on the shape
+  // of a consent order.
+  const store2 = fresh();
+  const failed = add(store2, 'DOBRO SE SOGLASUVAM', 'FEE_AGREED');
+  store2.markOutcome(failed, 'repeat');
+  assert.equal(buildCorpus(store2, { includeNegatives: true }).length, 0,
+    'a commitment turn is dropped before the negative mapping');
+});
+
+test('the det tier never enters the learning corpus (it runs before the model)', () => {
+  const store = fresh();
+  const deterministic = add(store, 'ZDRAVO', 'STAY', 'det');
+  const remote = add(store, 'BARAM TROSODEN', 'SEARCH_REQUESTED', 'remote');
+  store.markOutcome(deterministic, 'clean');
+  store.markOutcome(remote, 'clean');
+
+  assert.deepEqual(buildCorpus(store, { includeNegatives: true }).map(r => r.norm), ['BARAM TROSODEN'],
+    'a det verdict describes a turn the route/model tiers are never asked about');
+  // A diagnostic may ask for them explicitly; the production callers never do.
+  assert.equal(buildCorpus(store, { includeNegatives: true, includeDet: true }).length, 2);
+});
+
 test('clearing a turn that was never vetoed changes nothing', () => {
   const store = fresh();
-  const id = add(store, 'zdravo', 'STAY', 'det');
+  const id = add(store, 'zdravo', 'STAY');
   store.markOutcome(id, 'clean');
   assert.equal(store.clearVeto(id), false);
   assert.equal(store.byId(id)!.outcome, 'clean', 'a linked outcome is not erased by a stray clear');

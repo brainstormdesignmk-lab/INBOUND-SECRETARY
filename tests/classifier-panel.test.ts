@@ -22,12 +22,29 @@ function seed(dbPath: string): void {
   const db = new Db(dbPath);
   try {
     const store = new ClassifyTurnStore(db);
+    // Remote tier: a det verdict is never corpus material (the det layer runs
+    // before the route/model tiers), so the teachable fixture must be one the
+    // model could actually be asked about.
     const clean = store.insert({
       chatId: 'c1', state: 'presentation', text: 'БАРАМ ТРОСОБЕН СТАН',
-      norm: 'baram trosuben stan', sig: '{"service":"buy"}', sigKey: 'k1',
-      event: 'SEARCH_REQUESTED', tier: 'det',
+      norm: 'барам трособен стан', sig: '{"service":"buy"}', sigKey: 'k1',
+      event: 'SEARCH_REQUESTED', tier: 'remote',
     });
     store.markOutcome(clean, 'clean');
+    // …and the two shapes that must stay out of the corpus even though they
+    // landed: a deterministic decision, and a commitment event.
+    const det = store.insert({
+      chatId: 'c4', state: 'presentation', text: 'ЗДРАВО',
+      norm: 'здраво', sig: '{}', sigKey: 'k4',
+      event: 'STAY', tier: 'det',
+    });
+    store.markOutcome(det, 'clean');
+    const commitment = store.insert({
+      chatId: 'c5', state: 'fee', text: 'ДОБРО СЕ СОГЛАСУВАМ',
+      norm: 'добро се согласувам', sig: '{"feeRung":true}', sigKey: 'k5',
+      event: 'FEE_AGREED', tier: 'remote',
+    });
+    store.markOutcome(commitment, 'clean');
     const repeat = store.insert({
       chatId: 'c2', state: 'presentation', text: 'КУЌА СО ДВОР',
       norm: 'kukja so dvor', sig: '{"house":true}', sigKey: 'k2',
@@ -57,10 +74,10 @@ test('the panel reports the corpus and marks each ledger row trainable or not', 
   assert.equal(s.unlinked, 0);
   assert.deepEqual(s.byOutcome, { clean: 1, repeat: 1 });
 
-  // The ledger view keeps the degraded row (the operator must SEE why it never
-  // trains); the corpus count above is what the trainer receives.
+  // The ledger view keeps every linked row (the operator must SEE why one
+  // never trains); the corpus count above is what the trainer receives.
   const rows = panel.rows();
-  assert.equal(rows.length, 3, 'every linked row stays visible, including the excluded ones');
+  assert.equal(rows.length, 5, 'every linked row stays visible, including the excluded ones');
   const byState = new Map(rows.map(r => [r.text, r]));
   assert.equal(byState.get('БАРАМ ТРОСОБЕН СТАН')?.trainable, true, 'a clean turn teaches its event');
   assert.equal(byState.get('КУЌА СО ДВОР')?.trainable, false, 'a repeat is a negative example');
@@ -68,6 +85,14 @@ test('the panel reports the corpus and marks each ledger row trainable or not', 
   const degradedRow = byState.get('ДВОСОБЕН');
   assert.equal(degradedRow?.trainable, false, 'a degraded call is not learnable at all');
   assert.equal(degradedRow?.degraded, true, 'the reason is visible on the row');
+
+  // The exclusions the screen used to hide behind one grey row.
+  const detRow = byState.get('ЗДРАВО');
+  assert.equal(detRow?.trainable, false, 'the deterministic tier already answered this turn');
+  assert.equal(detRow?.trainRefusal, 'det', 'and the reason is stated, not guessed');
+  const commitmentRow = byState.get('ДОБРО СЕ СОГЛАСУВАМ');
+  assert.equal(commitmentRow?.trainable, false, 'a commitment event is never learned');
+  assert.equal(commitmentRow?.trainRefusal, 'commitment');
 });
 
 test('TRAIN press runs the nightly pass (min-new released) and replaces the model on a gate pass', async () => {
@@ -78,6 +103,7 @@ test('TRAIN press runs the nightly pass (min-new released) and replaces the mode
   let trained = 0;
   const panel = new ClassifierPanel({
     dbPath, projectRoot: process.cwd(), modelPath, floor: 2,
+    // The fixture's corpus is 2 rows (one positive, one UNKNOWN negative).
     train: (_corpus, out) => {
       trained++;
       fs.writeFileSync(out, JSON.stringify({ trainedRows: 2, classes: ['SEARCH_REQUESTED', 'UNKNOWN'], trainedAt: new Date().toISOString() }), 'utf8');

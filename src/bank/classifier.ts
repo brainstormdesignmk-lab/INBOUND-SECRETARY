@@ -23,8 +23,7 @@ import { spawnSync } from 'child_process';
 import { Db } from '../store/db';
 import { ClassifyTurnRow, ClassifyTurnStore } from '../store/classifyTurns';
 import { MetaStore } from '../store/meta';
-import { isTeachable } from '../llm/routeOutcome';
-import { buildCorpus } from '../scripts/routeCorpus';
+import { buildCorpus, corpusLabel, corpusRefusal, CorpusRefusal } from '../scripts/routeCorpus';
 import { fetchAtomSnapshot, parseAtomSources } from './fleet';
 
 /** The trainer's floor, mirrored for DISPLAY only — scripts/route-nightly.ts is
@@ -67,6 +66,10 @@ export interface ClassifierRowView {
   degraded: boolean;
   vetoed: boolean;
   trainable: boolean;
+  /** WHY it is not in the corpus, when it is not. The screen used to say
+   *  «НЕ се учи (degraded/veto/negative)» for every excluded row — a guess, and
+   *  the wrong one for a det or commitment row. */
+  trainRefusal?: CorpusRefusal;
   createdAt: number;
   sig: string;
 }
@@ -209,14 +212,20 @@ export class ClassifierPanel {
       const store = new ClassifyTurnStore(db);
       const linked = store.linkedSince(0, 50_000);
       const out: ClassifierRowView[] = linked.map((r: ClassifyTurnRow) => {
-        const trainable = !r.degraded && r.outcome !== 'vetoed'
-          && isTeachable(r.outcome as never);
+        // THE SAME PREDICATE THE CORPUS BUILDER USES (`corpusRefusal`), not a
+        // copy of it: the screen said «trainable» for det and commitment rows
+        // the trainer never saw, which is how 57 det rows made a 43-row corpus
+        // look like learning data. Negatives stay as UNKNOWN examples here
+        // because the panel's own summary/train pass includes them.
+        const refusal = corpusRefusal(r);
         return {
           id: r.id, state: r.state, text: r.text, norm: r.norm, event: r.event,
-          label: trainable ? r.event : 'UNKNOWN',
+          label: corpusLabel(r),
           // SQLite hands back 0/1 for the flag column; the view is typed boolean.
           outcome: r.outcome, tier: r.tier, degraded: !!r.degraded,
-          vetoed: r.outcome === 'vetoed', trainable, createdAt: r.createdAt, sig: r.sig,
+          vetoed: r.outcome === 'vetoed', trainable: refusal === undefined,
+          ...(refusal ? { trainRefusal: refusal } : {}),
+          createdAt: r.createdAt, sig: r.sig,
         };
       });
       out.sort((a, b) => b.id - a.id);

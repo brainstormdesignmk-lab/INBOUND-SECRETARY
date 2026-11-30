@@ -281,6 +281,14 @@ export interface RespondResult {
   text: string;
   source: string;
   escalated?: boolean;
+  /** THE BANK KEY A DETERMINISTIC BRANCH SERVED FROM, when it served one.
+   *  The handler's central post-processing (the visit subject line, the
+   *  `feeDisclosed` memory, the enrichment log) keys on `bankKey`, and a reply
+   *  built HERE used to arrive with no key: the [19:04] capture's fee disclosure
+   *  for a two-flat visit came from this responder, so the handler could not
+   *  see that it was a fee turn and the subject stayed a single flat. Returning
+   *  the key keeps ONE record of what was served, whoever served it. */
+  bankKey?: string;
 }
 
 export class Responder {
@@ -616,7 +624,11 @@ export class Responder {
       const n = session.slots.contactAsks ?? 0;
       session.slots.contactAsks = n + 1;
       const base = buildContactAsk(session.slots, assistantTexts(session));
-      return { text: n === 0 ? `${LAST_INFO_PREFIX} ${base}` : base, source: 'deterministic' };
+      return {
+        text: n === 0 ? `${LAST_INFO_PREFIX} ${base}` : base,
+        source: 'deterministic',
+        bankKey: session.slots.name && session.slots.phone ? 'contact.ask' : 'contact.ask.name.phone',
+      };
     }
     // The fee disclosure is deterministic: the moment the client shows interest
     // in visiting (INTERESTED -> closing), the fee is asked CODE-BUILT — never
@@ -649,11 +661,11 @@ export class Responder {
       if (rejects === 0) {
         const key = service === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy';
         const line = pickVariant(key, { recent: assistantTexts(session) }) ?? buildFeeAsk(service);
-        return { text: guardText(session.state, line, this.cfg.publicSiteUrl, assistantTexts(session)), source: 'deterministic' };
+        return { text: guardText(session.state, line, this.cfg.publicSiteUrl, assistantTexts(session)), source: 'deterministic', bankKey: key };
       }
       const rung = feeLadder(service, rejects);
       const line = pickVariant(rung.key, { recent: assistantTexts(session) }) ?? rung.line;
-      return { text: guardText(session.state, line, this.cfg.publicSiteUrl, assistantTexts(session)), source: 'deterministic' };
+      return { text: guardText(session.state, line, this.cfg.publicSiteUrl, assistantTexts(session)), source: 'deterministic', bankKey: rung.key };
       } // end !isDigression — digressions fall through to the LLM below
     }
     // Digression (investment opinion / fee-why / conversational remark) in the

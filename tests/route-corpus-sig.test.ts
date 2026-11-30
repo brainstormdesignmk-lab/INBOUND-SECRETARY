@@ -39,7 +39,9 @@ test('route:corpus emits the context signature the trainer parses', () => {
       sig: SIG,
       sigKey: 'k',
       event: events[i % events.length]!,
-      tier: 'det',
+      // A remote-tier row: the det tier is excluded from the corpus (it runs
+      // before the model), and this fixture is about the emitted signature.
+      tier: 'remote',
       latencyMs: 1,
       attempts: 1,
     });

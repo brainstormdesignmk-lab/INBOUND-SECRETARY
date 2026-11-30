@@ -78,8 +78,27 @@ test('isDistanceQuestion: the [22:25] line and its spellings fire', () => {
     'na kolkavo rastojanie e stanot od ljuben lape',
     'КОЛКУ Е ДАЛЕКУ СТАНОТ ОД ЉУБЕН ЛАПЕ?',
     'НА КОЛКАВО РАСТОЈАНИЕ Е СТАНОТ ОД ЉУБЕН ЛАПЕ?',
+    // CLOSENESS ASKED AS A QUESTION IS THE SAME MEASUREMENT (the [19:41]
+    // capture, the 2026-11-30 queue item B): the client asked how CLOSE the
+    // flat is to a place he named. The cue list knew only the words for FAR,
+    // so the question never reached this lane — the location nag answered it
+    // with our own nearby landmark («Тоа се наоѓа во близина на Плоштад
+    // Македонија»), a sentence about a place he never asked about.
+    'OVOJ 73 DALI E BLISKO DO LISKA ?',
+    'ОВОЈ 73 ДАЛИ Е БЛИСКО ДО ЛИСКА?',
+    'DA NE E BLIZU DO PARKOT?',
+    'ОВА Е БЛИЗУ ДО ЦЕНТАР?',
   ]) {
     assert.ok(isDistanceQuestion(text), `must fire: ${text}`);
+  }
+});
+
+test('isDistanceQuestion: a RANKING and a REMARK are not measurements', () => {
+  for (const text of [
+    'KOJ E NAJBLISKU DO KAFICOT?', // which of the shown flats is nearest
+    'OVA BESE BLISKU',             // a remark about the batch, no place
+  ]) {
+    assert.equal(isDistanceQuestion(text), false, `must NOT fire: ${text}`);
   }
 });
 
@@ -124,6 +143,10 @@ test('the router mirror predicts DISTANCE for the [16:11] line', () => {
 
 test('the router mirror predicts DISTANCE for the capture line', () => {
   assert.equal(resolveIntent('KOLKU IMA OD STANOT DO BUNJAKOVEC TRGOVSKI?', 'idle'), 'DISTANCE');
+});
+
+test('the router mirror predicts DISTANCE for a CLOSENESS question (the [19:41] line)', () => {
+  assert.equal(resolveIntent('OVOJ 73 DALI E BLISKO DO LISKA ?', 'idle'), 'DISTANCE');
 });
 
 // ── 2. THE ANSWER, THROUGH THE REAL HANDLER ─────────────────────────────────

@@ -4233,7 +4233,23 @@ const VISIT_VIEWING_NOUN_RE =
 // «би + ја» shape slipped through and detectArrangeClause read it as a visit
 // request — the same over-read in detectVisitRequest, fixed for both. The
 // clitics stay optional and separate, so a plain «не посетам» still refuses.
-const VISIT_NEGATION_RE = /(не\s+(сакам|сакаме|би\s+сакал|би\s+сакала|посакувам|организира)|(?:не|ne)\s+(?:bi|би|ke|ке)?\s*(?:go|ja|ја|го)?\s*(?:poset|посет))/i;
+// THE NEGATION MUST GOVERN THE VISIT, NOT JUST FOLLOW IT (the [20:12] capture,
+// the 2026-11-30 queue item C): «НЕ САКАМ ДЕТАЛИ, САКАМ ПОСЕТА» is a VISIT
+// ORDER with the description refused in the same sentence, and the old family
+// vetoed on any «не сакам» — so the visit request was read as a refusal and the
+// turn pivoted («Кажете ми што барате — куќа, деловен простор…?») on a client
+// who had just said what he wanted.
+// The window after the negation stops at CLAUSE PUNCTUATION (a token with a
+// comma or a full stop ends it, so the refusal cannot reach across «,…») and
+// must contain a visit word within three words — «не сакам (да ја) видам»,
+// «не сакам да организирате посета», «не ми е потребна посета» still veto.
+const VISIT_NEGATION_RE = new RegExp(
+  '(?<![\\p{L}])(?:ne|не)\\s+'
+  + '(?:bi|би|ke|ке|mi|ми|ме|me)?\\s*'
+  + '(?:(?:go|ja|jas|gi|го|ја|ги)\\s+)?'
+  + '(?:[^\\s,.!?;]+\\s+){0,3}?'
+  + '(?:poset\\p{L}*|посет\\p{L}*|razgled\\p{L}*|разглед\\p{L}*|pogledn\\p{L}*|погледн\\p{L}*|vidam|видам|vidime|видиме|visit\\p{L}*|viewing)',
+  'iu');
 
 // Grammar-built slot regex — catches reversed word orders and missing person
 // forms ("кога може да се види?" — 3rd person, "да видам кога може?" —
@@ -7774,12 +7790,27 @@ const PROPERTY_INFO_OF_RE = new RegExp(
   '(?<![\\p{L}\\p{N}])' + INFO_NOUN_L + '\\p{L}*\\s+(?:на|за|na|za)\\s+'
   + PROPERTY_NOUN_L + '(?![\\p{L}\\p{N}])', 'iu');
 
+/** THE INFO NOUN REFUSED IS NOT A REQUEST FOR IT (the [20:12] capture, the
+ *  2026-11-30 queue item C): «НЕ САКАМ ДЕТАЛИ, САКАМ ПОСЕТА» — the client turned
+ *  the description DOWN and asked for the visit. The describe family read
+ *  «детали» as a request and served the card he had just refused, so the visit
+ *  order was never reached.
+ *  The negation is the governor of the noun (ne/не, nemam/немам, bez/без within
+ *  three words), in either script, with the inflections the family already
+ *  knows — ONE list, shared with the ask itself. */
+const INFO_REFUSAL_RE = new RegExp(
+  '(?<![\\p{L}])(?:ne|не|nemam|немам|nemame|немаме|bez|без)\\s+'
+  + '(?:[\\p{L}]+\\s+){0,3}?'
+  + '(?:информаци\\p{L}*|informaci\\p{L}*|инфо|info|податоци|podatoci|детал\\p{L}*|detal\\p{L}*|спецификаци\\p{L}*|specifikaci\\p{L}*|карактеристики|karakteristiki|описи|опиш\\p{L}*|opisi|opish\\p{L}*)(?![\\p{L}])',
+  'iu');
+
 /** True when the client asks for the DESCRIPTION of the flat(s) in play. The
  *  surroundings grammar keeps its own lane: «што има во близина?» is never a
  *  describe-ask about a property. */
 export function detectDescribeAsk(text: string): boolean {
   if (detectNearbyAsk(text)) return false;
   const normalized = normalizeMc(text);
+  if (INFO_REFUSAL_RE.test(normalized) || INFO_REFUSAL_RE.test(text)) return false;
   return DESCRIBE_ASK_RE.test(normalized) || TELL_ME_SCAFFOLD_RE.test(text)
     || REFERENT_INFO_ASK_RE.test(normalized) || PROPERTY_INFO_OF_RE.test(normalized);
 }
@@ -10622,7 +10653,16 @@ export function isDistanceQuestion(text: string): boolean {
   // that names distance (далеку / раздалечени / оддалечено / растојание) is a
   // measurement request whatever else it looks like; only the AMBIGUOUS arms
   // below (a bare «kolku…» + a unit) keep deferring to the price reader.
-  const explicitDistance = matchesBoth(new RegExp(`${W}(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|dalecina|далечина|rastojan\\p{L}*|растојан\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text);
+  // «ДАЛИ Е БЛИСКО ДО ЛИСКА?» ([19:41], the 2026-11-30 queue item B): CLOSENESS
+  // is the same measurement asked from the other side. The cue list knew every
+  // word for FAR (далеку/оддалечено/раздалечени) and no word for CLOSE, so the
+  // client's own phrasing — «дали е близок/блиску/близу до X» — fell out of the
+  // lane and was answered as a where-is (or by the funnel).
+  // …BUT THE SUPERLATIVE IS A RANKING, NOT A MEASUREMENT: «KOJ E NAJBLISKU DO
+  // KAFICOT?» asks WHICH of the shown flats is nearest, and that question owns
+  // the NEAREST_OF_SHOWN lane. The negative lookahead keeps «најблиску» out.
+  const explicitDistance = matchesBoth(new RegExp(`${W}(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|dalecina|далечина|rastojan\\p{L}*|растојан\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text)
+    || matchesBoth(new RegExp(`${W}(?![nн][aа][jј])(?:bli[sz]\\p{L}*|бли[сз]\\p{L}*)`, 'iu'), text);
   if (!explicitDistance && (detectPriceAsk(text) || detectBudget(text))) return false;
   if (explicitDistance) {
     // …but only as a QUESTION. A bare „da ne e daleku“ („it isn't far, is

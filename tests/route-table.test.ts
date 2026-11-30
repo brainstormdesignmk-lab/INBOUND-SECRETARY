@@ -12,7 +12,7 @@ import { ClassifyTurnStore } from '../src/store/classifyTurns';
 import { buildRouteSig, sigKey } from '../src/llm/routeSig';
 import { findRoute, routeVerdict, noteShadowAgreement, parseRouteMode } from '../src/llm/routeServe';
 import { freshSession } from '../src/fsm/session';
-import { normalizedKey } from '../src/store/capture';
+import { routeNorm } from '../src/llm/normalize';
 import { loadConfig } from '../src/config';
 import { SessionStore } from '../src/fsm/session';
 import { Responder } from '../src/llm/respond';
@@ -30,7 +30,9 @@ function identity(text: string, state = 'idle') {
   const session = freshSession('test', 'c');
   session.state = state as never;
   const sig = buildRouteSig(session, text);
-  return { norm: normalizedKey(text), state, sig: JSON.stringify(sig), sigKey: sigKey(sig) };
+  // The route identity is routeNorm (word boundaries kept, both scripts
+  // folded) — the lookup in routeServe uses the same fold.
+  return { norm: routeNorm(text), state, sig: JSON.stringify(sig), sigKey: sigKey(sig) };
 }
 
 // ── The commitment ban ──────────────────────────────────────────────────────

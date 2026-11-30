@@ -18,7 +18,7 @@ import { Classified } from './classify';
 import { EventType } from '../fsm/machine';
 import { ChatSession } from '../fsm/session';
 import { buildRouteSig, sigKey } from './routeSig';
-import { normalizedKey } from '../store/capture';
+import { routeNorm } from './normalize';
 import { RouteStore, RouteRow, SAFE_EVENTS } from '../store/routes';
 
 export type RouteMode = 'off' | 'shadow' | 'serve';
@@ -44,7 +44,7 @@ export function findRoute(
 ): RouteCandidate | undefined {
   const sig = buildRouteSig(session, text);
   const key = sigKey(sig);
-  const norm = normalizedKey(text);
+  const norm = routeNorm(text);
   if (!norm) return undefined;
   const route = store.findExact(norm, session.state, key);
   return route ? { route, norm, sigKey: key } : undefined;

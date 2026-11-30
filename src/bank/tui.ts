@@ -54,6 +54,17 @@ const LABEL: Record<ReviewCategory, string> = {
 const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const oneLine = (s: string): string => s.replace(/\s+/g, ' ').trim();
 const safe = (s: string): string => s.replace(/[{}]/g, '');
+
+/** WHY a ledger row is not corpus material — the operator's words, one line.
+ *  Mirrors `CorpusRefusal`; the pipeline's own comment says the long version. */
+const CLF_REFUSAL: Record<string, string> = {
+  unlinked: 'не е линкуван (нема исход уште)',
+  degraded: 'degraded — мртов LLM не е вердикт',
+  vetoed: 'вето од операторот',
+  commitment: 'commitment event — согласност никогаш не се учи',
+  det: 'детерминистичкиот слој одлучи сам (route/model не се прашуваат)',
+  'not-teachable': 'негативен исход (repeat/followup/moved)',
+};
 const clean = (s: unknown): string => String(s ?? '');
 const execFileAsync = promisify(execFile);
 
@@ -1372,7 +1383,11 @@ export class BankReviewTui {
       ? ['{gray-fg} (нема линкувани редови уште — T линкува и тренира) {/gray-fg}']
       : this.clfRows.map((r, i) => {
         const mark = r.trainable ? '✓ ' : r.vetoed ? '✗ ' : r.degraded ? '~ ' : '· ';
-        const padded = clip(`${mark}#${r.id} ${r.state}→${r.label} ${r.tier} · ${oneLine(r.text)}`, width).padEnd(width, ' ');
+        // EVENT → LABEL, not state → label: a grey row used to read
+        // «idle→UNKNOWN» as if the classifier had said UNKNOWN, when all it
+        // meant was that the row is not corpus material. The event is what the
+        // row actually decided; the state lives in the detail pane.
+        const padded = clip(`${mark}#${r.id} ${r.event}→${r.label} ${r.tier} · ${oneLine(r.text)}`, width).padEnd(width, ' ');
         if (i === this.clfIdx) return `{inverse}${safe(padded)}{/inverse}`;
         return r.trainable ? safe(padded) : `{gray-fg}${safe(padded)}{/gray-fg}`;
       }));
@@ -1385,7 +1400,9 @@ export class BankReviewTui {
     else {
       lines.push(`#${row.id}  ${row.state} · ${row.event} → ${row.label}`,
         `outcome: ${row.outcome ?? '—'} · tier: ${row.tier}${row.degraded ? ' · DEGRADED' : ''}${row.vetoed ? ' · VETOED' : ''}`,
-        row.trainable ? '{green-fg}во корпусот за тренирање{/green-fg}' : '{red-fg}НЕ се учи (degraded/veto/negative){/red-fg}',
+        row.trainable
+          ? '{green-fg}во корпусот за тренирање{/green-fg}'
+          : `{red-fg}НЕ се учи — ${CLF_REFUSAL[row.trainRefusal ?? 'not-teachable']}{/red-fg}`,
         '', 'CLIENT TEXT:', ...wrap(row.text, dw).map(safe),
         '', 'NORM:', ...wrap(row.norm, dw).map(safe),
         '', 'SIG:', ...wrap(row.sig, dw).map(safe));

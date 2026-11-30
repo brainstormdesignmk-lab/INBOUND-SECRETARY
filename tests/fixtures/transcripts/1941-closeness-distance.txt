@@ -1,0 +1,15 @@
+# [19:41] — «ОВОЈ 73 ДАЛИ Е БЛИСКО ДО ЛИСКА?» is a DISTANCE question from the
+# other side: the client asks how CLOSE EB 73 is to Лиска. The distance lane
+# knew the words for far (далеку/оддалечено/раздалечени) and none for close, so
+# the question was answered as a where-is (or by the funnel) instead of a
+# measurement.
+!feed liska
+!eb 73
+[19:41] OVOJ 73 DALI E BLISKO DO LISKA ?
+# CLOSENESS IS A MEASUREMENT, not a landmark line: the reply names the place he
+# asked about and gives a distance, instead of the nag's «во близина на <our own
+# landmark>» (which answers a question he did not ask).
+# EXPECT last-mentions Лиска
+# EXPECT last-any-mentions метри|километри
+# EXPECT last-not-mentions во близина на
+# EXPECT no-silence

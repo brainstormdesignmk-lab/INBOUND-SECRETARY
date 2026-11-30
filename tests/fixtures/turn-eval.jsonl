@@ -1,0 +1,78 @@
+{"text":"BUDJET DO 250 EVRA","expect":"FALLTHROUGH","count":4,"firstSeen":1793264945119,"lastSeen":1793286085812,"chat":"client-3"}
+{"text":"350 EVRA IMAM\n2 SPALNI PREPORACLIVO\nMOZE I EDNA AKO E DOBAR","expect":"FALLTHROUGH","count":1,"firstSeen":1793396519447,"lastSeen":1793396519447,"chat":"client-1"}
+{"text":"44 e 130000 evra kaj vas na stranicata","expect":"FALLTHROUGH","count":1,"firstSeen":1792787582896,"lastSeen":1792787582896,"chat":"client-1"}
+{"text":"ADVOKAT ?\nNOTAR ?","expect":"PROVISION_WHO","count":1,"firstSeen":1794428966361,"lastSeen":1794428966361,"chat":"client-1@junrh"}
+{"text":"AKO BAS MORA , TOGAS KE PLATAM","expect":"FALLTHROUGH","count":1,"firstSeen":1793647491284,"lastSeen":1793647491284,"chat":"client-1"}
+{"text":"AKO MORA TAKA TOGAS KE PLATAM","expect":"FALLTHROUGH","count":1,"firstSeen":1793292163356,"lastSeen":1793292163356,"chat":"client-1"}
+{"text":"AKO SI CELOSNO POSVETENA , TOGAS NAJDI MI GO NAJDOBRIOT DVOSOBEN STAN VO CENTAR","expect":"FALLTHROUGH","count":1,"firstSeen":1794027122338,"lastSeen":1794027122338,"chat":"client-1"}
+{"text":"DO 120000 EVRA DA NE E PRIZEMJE ILI POTKROVJE","expect":"FALLTHROUGH","count":1,"firstSeen":1793198190163,"lastSeen":1793198190163,"chat":"client-1"}
+{"text":"DOBRO AJDE DA NE ZAMARAM . DOGOVORI MI KE PLATAM 500","expect":"FALLTHROUGH","count":1,"firstSeen":1793921419589,"lastSeen":1793921419589,"chat":"client-1"}
+{"text":"DOBRO TOGAS KAZI MI STO IMA VO BLIZINA POZNATO ?","expect":"NEARBY_ASK","count":1,"firstSeen":1793989661630,"lastSeen":1793989661630,"chat":"client-1"}
+{"text":"DOGOVORENO\nJAVETE MI SE PRED DA DOJDETE ZA DA VE CEKAM","expect":"PROXY_CONTACT","count":1,"firstSeen":1793921666967,"lastSeen":1793921666967,"chat":"client-1"}
+{"text":"DVOSOBEN ILI TROSOBEN DO 190 000 EVRA","expect":"FALLTHROUGH","count":1,"firstSeen":1793220279179,"lastSeen":1793220279179,"chat":"client-1"}
+{"text":"IMATE NEKAKVA TAKSA ZA POSETA ?","expect":"FALLTHROUGH","count":1,"firstSeen":1792974225098,"lastSeen":1792974225098,"chat":"client-1"}
+{"text":"IMAVTE EDNA GARSONJERA TAMU SO KIRIJA OD 200 EVRA\nDALI E SLOBODNA VO MOMENTOV ?","expect":"FALLTHROUGH","count":1,"firstSeen":1793908061729,"lastSeen":1793908061729,"chat":"client-2"}
+{"text":"ke platam","expect":"FALLTHROUGH","count":1,"firstSeen":1792873795616,"lastSeen":1792873795616,"chat":"client-1"}
+{"text":"KOI TI SE NAJEFTINI DVOSOBNI STANOVI SO GI IMATE VO PONUDA ?","expect":"PRICE_EXTREME","count":1,"firstSeen":1794388833436,"lastSeen":1794388833436,"chat":"client-2@w0dhg"}
+{"text":"KOJ EV R E TOJ STAN ZA 2256 E","expect":"PRICE_EXTREME","count":1,"firstSeen":1793927076489,"lastSeen":1793927076489,"chat":"client-2"}
+{"text":"koj stan na vodno e po taa cena ?","expect":"FALLTHROUGH","count":1,"firstSeen":1792893468414,"lastSeen":1792893468414,"chat":"client-1"}
+{"text":"KOJ STAN TI E ZA 1250 E ZA M2","expect":"PRICE_EXTREME","count":1,"firstSeen":1793646889430,"lastSeen":1793646889430,"chat":"client-1"}
+{"text":"KOLKU DOAGJA PO KVADRAT CENATA NA 91 ?","expect":"FALLTHROUGH","count":1,"firstSeen":1793954867615,"lastSeen":1793954867615,"chat":"client-2"}
+{"text":"MI TREBA DUKJAN VO CENTAR\nMOZE DA GO IZNAJMAM , A AKO IMA DOBRA CENA MOZE I DA K","expect":"FALLTHROUGH","count":1,"firstSeen":1793398266849,"lastSeen":1793398266849,"chat":"client-1"}
+{"text":"MISLAM DEKA BESE VTORIOT , 117000EVRA\nSTO MOZES DA MI KAZES ZA NEGO ?","expect":"PRICE_EXTREME","count":1,"firstSeen":1793305257773,"lastSeen":1793305257773,"chat":"client-1"}
+{"text":"MNOGU DOBRA CENA IMA\nSTO MOZES DA MI KAZES ZA STANOV ?","expect":"FALLTHROUGH","count":1,"firstSeen":1793102956016,"lastSeen":1793102956016,"chat":"client-1"}
+{"text":"mnogu pari se toa za eden stan","expect":"FALLTHROUGH","count":1,"firstSeen":1792862800455,"lastSeen":1792862800455,"chat":"client-1"}
+{"text":"NAD 50 KVADRATI DA E\nDO 2000 EVRA KIRIJA","expect":"FALLTHROUGH","count":1,"firstSeen":1793831493259,"lastSeen":1793831493259,"chat":"client-2"}
+{"text":"NAD 50M2\nDO 250000 EVRA","expect":"FALLTHROUGH","count":1,"firstSeen":1793822574119,"lastSeen":1793822574119,"chat":"client-5"}
+{"text":"NAD 60M2\nDO 200 000 EVRA\nNA GLAVNA ULICA","expect":"FALLTHROUGH","count":1,"firstSeen":1793902163779,"lastSeen":1793902163779,"chat":"client-2"}
+{"text":"NAPLATA ZA POSETA\nOVA E NESTO NOVO ?","expect":"FALLTHROUGH","count":1,"firstSeen":1794031669508,"lastSeen":1794031669508,"chat":"client-1"}
+{"text":"NE","expect":"BYE","count":1,"firstSeen":1793236566646,"lastSeen":1793236566646,"chat":"client-1"}
+{"text":"ne sum odbral uste prasuvam vo koja naselba ima najeftini stanovi ?","expect":"PRICE_AVG_NASELBA","count":1,"firstSeen":1792893426563,"lastSeen":1792893426563,"chat":"client-1"}
+{"text":"NE SUM OGRANICEN SO CENA\nPOKAZI MI STO IMAS PA DA ODLUCAM","expect":"FALLTHROUGH","count":1,"firstSeen":1793954177798,"lastSeen":1793954177798,"chat":"client-1"}
+{"text":"NEBITNO KOLKU SPALNI\nBITNO E DA E DO 350 EVRA","expect":"FALLTHROUGH","count":1,"firstSeen":1793831706315,"lastSeen":1793831706315,"chat":"client-3"}
+{"text":"PA DA RECEME 1500 1600 EVRA ZA KVADRAT","expect":"FALLTHROUGH","count":1,"firstSeen":1794032127322,"lastSeen":1794032127322,"chat":"client-2"}
+{"text":"PAMTAM SAMO DEKA CENATA MU BESE OKOLU 115 ILJADI I DEKA IMASE DVE SPALNI","expect":"FALLTHROUGH","count":1,"firstSeen":1792953781413,"lastSeen":1792953781413,"chat":"client-1"}
+{"text":"PARI ZA POSETA\nNESTO NOVO A ?","expect":"FALLTHROUGH","count":1,"firstSeen":1794097867973,"lastSeen":1794097867973,"chat":"client-1"}
+{"text":"pari zemate za poseta\ntoa e nesto novo","expect":"FALLTHROUGH","count":1,"firstSeen":1792873595840,"lastSeen":1792873595840,"chat":"client-1"}
+{"text":"pokazi mi gi site sto g imas na lager","expect":"PRICE_EXTREME","count":1,"firstSeen":1792928077797,"lastSeen":1792928077797,"chat":"client-1"}
+{"text":"PRV PAT DO SEGA NEKOJ MI BAA PARI ZA VAKVO NESTO","expect":"FALLTHROUGH","count":1,"firstSeen":1793647234417,"lastSeen":1793647234417,"chat":"client-1"}
+{"text":"RAZMISLUVAM , SAMO PRV PAT SLUSAM ZA VAKVO NESTO","expect":"FEE_FIRST_TIME","count":1,"firstSeen":1793847724941,"lastSeen":1793847724941,"chat":"client-1"}
+{"text":"SAMO PARI SEGDE. SEGA I ZA GLEDANJE NA STAN","expect":"FALLTHROUGH","count":1,"firstSeen":1793921387166,"lastSeen":1793921387166,"chat":"client-1"}
+{"text":"SKORO 3000 EVRA . CENIVE NE SE NORMALNI","expect":"FALLTHROUGH","count":1,"firstSeen":1794030957828,"lastSeen":1794030957828,"chat":"client-1"}
+{"text":"sto uste ima vo blizina","expect":"NEARBY_ASK","count":1,"firstSeen":1792873168062,"lastSeen":1792873168062,"chat":"client-1"}
+{"text":"STO ZNACI TOA SUTEREN ?","expect":"GLOSSARY","count":1,"firstSeen":1794031941406,"lastSeen":1794031941406,"chat":"client-2"}
+{"text":"TOCNA ULICA I BROJ MI TREBA","expect":"EXACT_ADDRESS","count":1,"firstSeen":1793102888064,"lastSeen":1793102888064,"chat":"client-1"}
+{"text":"VIDI AKO MORA TAKA , TOGAS MORA.\nKE PLATAM , ZAKAZI","expect":"FALLTHROUGH","count":1,"firstSeen":1793847761669,"lastSeen":1793847761669,"chat":"client-1"}
+{"text":"VO KOJA NASELBA IMA ZA 1200 E","expect":"PRICE_EXTREME","count":1,"firstSeen":1794031899054,"lastSeen":1794031899054,"chat":"client-2"}
+{"text":"za kirija do 1000 evra\nza kupuvanje do 2000000","expect":"FALLTHROUGH","count":1,"firstSeen":1792928030913,"lastSeen":1792928030913,"chat":"client-1"}
+{"text":"ZAKAZI MI POSETA . KE PLATAM","expect":"FALLTHROUGH","count":1,"firstSeen":1793558624119,"lastSeen":1793558624119,"chat":"client-1"}
+{"text":"ZDRAVO\nIMAVTE EDNA KUKJA VO SKOPJE SEVER NA PRODAZBA\n130 000 NEKADE","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793493652960,"lastSeen":1793493652960,"chat":"client-1"}
+{"text":"ZDRAVO SAKAM DA IZNAJMAM STANCE KAJ KATOLICKA , DO 250 EVRA","expect":"FALLTHROUGH","count":1,"firstSeen":1793291906034,"lastSeen":1793291906034,"chat":"client-1"}
+{"text":"zdravo. imavte edna kukja vo skopje sever okolu 130 000 bese\ndali e aktivna seus","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793480144532,"lastSeen":1793480144532,"chat":"client-1"}
+{"text":"zdravo. imavte edna kukja vo skopje sever za 130.000\ndali se prodava seuste?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793476630230,"lastSeen":1793476630230,"chat":"client-1"}
+{"text":"zdravo. imavte edna kukja za 130000 vo skopje sever.\ndali e uste dostapno toa?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793473832415,"lastSeen":1793473832415,"chat":"client-1"}
+{"text":"ZNAM SAMO DEKA IMASE DVE SPALNI I CENA OKOLU 180 000\nBROJCETO NE GO ZAPISAV","expect":"FALLTHROUGH","count":1,"firstSeen":1793954629745,"lastSeen":1793954629745,"chat":"client-2"}
+{"text":"zosto pari za poseta ?","expect":"FALLTHROUGH","count":1,"firstSeen":1792845362444,"lastSeen":1792845362444,"chat":"client-1"}
+{"text":"А ЕДНА КУЌА ТУКА ИСТО ОКОЛУ УНИВЕРЗАЛНА БЕШЊ?\nНЕ И ГО ПАМТАМ БРОЈОТ , АМА ЗНАМ Д","expect":"FALLTHROUGH","count":1,"firstSeen":1794340290856,"lastSeen":1794340290856,"chat":"client-1"}
+{"text":"БИТНО Е ДА Е ДО 300 ЕВРА","expect":"FALLTHROUGH","count":1,"firstSeen":1794264679354,"lastSeen":1794264679354,"chat":"client-1"}
+{"text":"ГЛЕДАВ ЕДНА КУЌА КАЈ ВАС НА СТРАНИЦАТА , КАЈ ОЛИМПИКО СО МЕСЕЧНАА КИРИЈА ОКОЛУ 4","expect":"FALLTHROUGH","count":1,"firstSeen":1793003809299,"lastSeen":1793003809299,"chat":"client-1"}
+{"text":"ДОБАР ДЕН. ДАЛИ ИМАТЕ СЛОБОДНИ СТАНОВИ ЗА ИЗНАЈМУВАЊЕ ВО ЦЕНТАР\nДО 300 ЕВРА","expect":"FALLTHROUGH","count":1,"firstSeen":1794249929081,"lastSeen":1794249929081,"chat":"client-1"}
+{"text":"ДОБАР ДЕН. ПОНУДЕТЕ МИ ДУЌАН ВО ЦЕНТАР ЗА ИЗНАЈМУВАЊЕ ДО 1000 ЕВРА","expect":"FALLTHROUGH","count":1,"firstSeen":1794259429871,"lastSeen":1794259429871,"chat":"client-2"}
+{"text":"ЗА РЕНТАЊЕ СУМ ЗАИНТЕРЕСИРАН ОКОЛУ УНИВЕРЗАЛНА , КАТОЛИЧКА\nШТО ИМАТЕ ВО ТОЈ РЕОН","expect":"FALLTHROUGH","count":1,"firstSeen":1794264501604,"lastSeen":1794264501604,"chat":"client-1"}
+{"text":"ЗАКАЖИ , ШТОМ МОРА ДА СЕ ПЛАТИ ЌЕ ПЛАТАМ","expect":"FALLTHROUGH","count":1,"firstSeen":1794179344123,"lastSeen":1794179344123,"chat":"client-1"}
+{"text":"ЗДРАВО, ГЛЕДАВ ЕДНА КУЌА КАЈ ВАС НА СТРАНИЦАТА , КАЈ ОЛИМПИКО СО МЕСЕЧНА КИРИЈА","expect":"FALLTHROUGH","count":1,"firstSeen":1793003928066,"lastSeen":1793003928066,"chat":"client-1"}
+{"text":"ИМАВТЕ ЕДНА ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА СО ЕФТИНА ЦЕНА\nДАЛИ УШТЕ СЕ ПРОДАВ","expect":"FALLTHROUGH","count":1,"firstSeen":1794204026666,"lastSeen":1794204026666,"chat":"client-1"}
+{"text":"КАЖИ МИ , КОЈА МУ БЕШЕ ПОСЛЕДНАТА ЦЕНА?","expect":"FALLTHROUGH","count":1,"firstSeen":1794258695797,"lastSeen":1794258695797,"chat":"client-1"}
+{"text":"КАЖИ МИ ДАЛИ ИМАТЕ СТАН ЗА ИЗДАВАЊЕ ЗА 200 ЕВРА ОКОЛУ УНИВЕРЗАЛНА","expect":"PRICE_EXTREME","count":1,"firstSeen":1794340202631,"lastSeen":1794340202631,"chat":"client-1"}
+{"text":"КЕ МИ НАПЛАТИТЕ ЗА ДА ГО ВИДАМ ?","expect":"FALLTHROUGH","count":1,"firstSeen":1794215943851,"lastSeen":1794215943851,"chat":"client-1"}
+{"text":"КОЈ ГО ПЛАЌА НОТАРОТ , АДВОКАТОТ ?","expect":"PROVISION_WHO","count":1,"firstSeen":1794259617111,"lastSeen":1794259617111,"chat":"client-2"}
+{"text":"КОЛКУ Е ЦЕНАТА НА 47 ПО КВАДРАТ?","expect":"FALLTHROUGH","count":1,"firstSeen":1794258853739,"lastSeen":1794258853739,"chat":"client-1"}
+{"text":"МИ ТРЕБА ДА Е ДО 70 КВАДРАТИ\nСО ЦЕНА ДО 150000","expect":"FALLTHROUGH","count":1,"firstSeen":1794340980519,"lastSeen":1794340980519,"chat":"client-2"}
+{"text":"МИ ТРЕБА ТОЧНА УЛИЦА И БРОЈ","expect":"EXACT_ADDRESS","count":1,"firstSeen":1792977820722,"lastSeen":1792977820722,"chat":"client-1"}
+{"text":"НАПРАВИ МИ СПОРЕДБА НА ЦЕНА ПО КВАДРАТ ЗА ДВАТА СТАНА","expect":"FALLTHROUGH","count":1,"firstSeen":1794304906551,"lastSeen":1794304906551,"chat":"client-1"}
+{"text":"НЕ","expect":"BYE","count":1,"firstSeen":1794250613719,"lastSeen":1794250613719,"chat":"client-1"}
+{"text":"ПОЗДРАВ","expect":"BYE","count":1,"firstSeen":1794340036365,"lastSeen":1794340036365,"chat":"client-1"}
+{"text":"РАЗГЛЕДУВАВ СТАНОВИ ЗА КУПУВАЊЕ\nИМАШЕ ЕДЕН СТАН КЈ БИСЕР\nДВОСОБЕН СО ДОБРА ЦЕНА","expect":"FALLTHROUGH","count":1,"firstSeen":1794389327260,"lastSeen":1794389327260,"chat":"client-3@w0dhg"}
+{"text":"САКАМ ДА ИЗНАЈМАМ СТАНЧЕ КАЈ УНИВЕРЗАЛНА ДО 300 ЕВРА\nшТО ИМАТЕ ВО ПОНУДА?","expect":"FALLTHROUGH","count":1,"firstSeen":1794210847523,"lastSeen":1794210847523,"chat":"client-1"}
+{"text":"ТИ БАРАВ НАЈЕФТИНИ ДВОСОБНИ СТАНОВИ ВООПШТО","expect":"PRICE_EXTREME","count":1,"firstSeen":1794389092121,"lastSeen":1794389092121,"chat":"client-2@w0dhg"}
+{"text":"ЧАО","expect":"BYE","count":1,"firstSeen":1794250624606,"lastSeen":1794250624606,"chat":"client-1"}

@@ -12,7 +12,7 @@
 import { writeFileSync } from 'fs';
 import { Db } from '../src/store/db';
 import { ClassifyTurnStore } from '../src/store/classifyTurns';
-import { buildCorpus, corpusStats } from '../src/scripts/routeCorpus';
+import { selectCorpus, corpusStats } from '../src/scripts/routeCorpus';
 
 const args = process.argv.slice(2);
 const emitIdx = args.indexOf('--emit');
@@ -26,11 +26,17 @@ if (sinceIdx !== -1 && !Number.isFinite(sinceMs)) {
 
 const db = new Db(process.env.DB_PATH || 'data/lina.db');
 const store = new ClassifyTurnStore(db);
-const rows = buildCorpus(store, { sinceMs, includeNegatives: withNegatives });
+const includeDet = args.includes('--include-det');
+const { rows, dropped } = selectCorpus(store, { sinceMs, includeNegatives: withNegatives, includeDet });
 const stats = corpusStats(rows);
 
 console.log(`[route:corpus] teachable rows=${stats.total}`);
 console.log(`[route:corpus] identities=${stats.distinctIdentities} repeated=${stats.repeatedIdentities}`);
+// WHAT WAS LINKED BUT MAY NOT TEACH — printed, never silent: a corpus that
+// quietly drops 57 of 72 rows is why the row count looked like a mystery.
+const droppedLine = Object.entries(dropped).filter(([, n]) => n > 0)
+  .map(([why, n]) => `${why}=${n}`).join(' ');
+if (droppedLine) console.log(`[route:corpus] excluded: ${droppedLine}`);
 const show = (label: string, m: Record<string, number>): void => {
   const entries = Object.entries(m).sort((a, b) => b[1] - a[1]);
   if (entries.length === 0) return;
@@ -39,6 +45,7 @@ const show = (label: string, m: Record<string, number>): void => {
 };
 show('by state', stats.byState);
 show('by event', stats.byEvent);
+show('by tier', stats.byTier);
 show('by day', stats.byWeek);
 
 if (emitIdx !== -1) {

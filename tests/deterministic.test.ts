@@ -1038,6 +1038,16 @@ test('detectVisitInterest: "кога може да се погледне" / "д�
   // negation keeps rejection out
   assert.equal(detectVisitInterest('NE SAKAM DA JA VIDAM'), false);
   assert.equal(detectVisitInterest('не сакам да ја видам'), false);
+  // THE NEGATION MUST GOVERN THE VISIT (the [20:12] capture, 2026-11-30 item C):
+  // the client refused the CARD and ordered the visit in one sentence. The old
+  // negation vetoed on any «не сакам», so this was read as a refusal and the
+  // turn pivoted («Кажете ми што барате…») on a client who had just said it.
+  assert.equal(detectVisitInterest('NE SAKAM DETALI , SAKAM POSETA'), true);
+  assert.equal(detectVisitInterest('НЕ САКАМ ДЕТАЛИ, САКАМ ПОСЕТА'), true);
+  assert.equal(detectVisitInterest('не ми се допаѓа описот, сакам да ја видам'), true);
+  // …while a negation that DOES govern the visit still vetoes.
+  assert.equal(detectVisitInterest('NE SAKAM POSETA'), false);
+  assert.equal(detectVisitInterest('не сакам да организирате посета'), false);
   // unrelated chat is NOT visit interest
   assert.equal(detectVisitInterest('zdravo, kako si?'), false);
   assert.equal(detectVisitInterest('STO IMAS VO KARPOS ?'), false);

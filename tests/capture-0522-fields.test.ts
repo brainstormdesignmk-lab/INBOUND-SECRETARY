@@ -217,6 +217,13 @@ test('[04:52] «POVEKJE INFORMACII ZA NEJZE» is a describe-ask', () => {
   assert.equal(detectDescribeAsk('DALI IMATE POVEKJE INFORMACII ZA STANOT'), true);
   // A stock question is not one: «повеќе станови имате?» names no referent.
   assert.equal(detectDescribeAsk('POVEKJE STANOVI IMATE ?'), false);
+  // A REFUSED DESCRIPTION IS NOT A REQUEST FOR ONE (the [20:12] capture,
+  // 2026-11-30 item C): the negation governs the info noun, so «детали» is what
+  // he does NOT want — the visit is the ask.
+  assert.equal(detectDescribeAsk('NE SAKAM DETALI , SAKAM POSETA'), false);
+  assert.equal(detectDescribeAsk('НЕ САКАМ ДЕТАЛИ, САКАМ ПОСЕТА'), false);
+  assert.equal(detectDescribeAsk('NE MI TREBAAT DETALI'), false);
+  assert.equal(detectDescribeAsk('NE SAKAM INFO'), false);
 });
 
 test('[04:52] e2e: more info about the гapсоњера describes THAT flat, not the neighbourhood', async () => {

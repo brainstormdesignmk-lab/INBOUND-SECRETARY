@@ -27,7 +27,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { normalizedKey } from '../src/store/capture';
+import { routeNorm } from '../src/llm/normalize';
 
 interface DriftRow { at?: number; chatId?: string; text?: string; predicted?: string; actual?: string; kind?: string }
 interface Group {
@@ -66,7 +66,7 @@ for (const file of files) {
     const predicted = (row.predicted ?? '').trim().toUpperCase();
     const actual = (row.actual ?? '').trim().toUpperCase();
     if (!text || !predicted || !actual) continue;
-    const norm = normalizedKey(text);
+    const norm = routeNorm(text);
     const key = `${norm}\u0001${predicted}\u0001${actual}`;
     const at = Number(row.at) || 0;
     const g = groups.get(key);
