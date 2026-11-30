@@ -119,7 +119,13 @@ export class ClassifierPanel {
   private nightlyModule: Promise<NightlyModule> | null = null;
 
   private nightly(): Promise<NightlyModule> {
-    return (this.nightlyModule ??= import(NIGHTLY_SPEC) as unknown as Promise<NightlyModule>);
+    // LOADED WITH require, NOT import() (the compiled test gate): the spec is a
+    // COMPUTED path, so a bundle has to resolve it at runtime — and the native
+    // ESM loader refuses the .ts extension (`ERR_UNKNOWN_FILE_EXTENSION`) no
+    // matter which tsx hook is registered, while the CJS require hook that both
+    // tsx and the compiled runner install reads it fine. Same module, same one
+    // implementation of the loop.
+    return (this.nightlyModule ??= Promise.resolve(require(NIGHTLY_SPEC) as NightlyModule));
   }
 
   constructor(private readonly opts: {

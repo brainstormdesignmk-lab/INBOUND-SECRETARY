@@ -207,7 +207,15 @@ function runFile(file, bundleRuntime) {
   const t0 = Date.now();
   return new Promise(resolve => {
     const nodeArgs = [];
-    if (!bundleRuntime) nodeArgs.push('--import', 'tsx');
+    // ALWAYS (bundled too): a test may load a module by a RUNTIME path that
+    // esbuild cannot see — `src/bank/classifier.ts` loads the nightly loop as
+    // `require(path.join(root, 'scripts', 'route-nightly.ts'))` (scripts/ is
+    // outside the tsconfig rootDir, so the import must stay dynamic). Plain
+    // `node` refuses the .ts extension, and classifier-panel/classify-turns
+    // failed here while passing under `npm test` — the compiled runner must
+    // load the same tests, so the tsx hook (which covers require) is registered
+    // for every child.
+    nodeArgs.push('--import', 'tsx');
     nodeArgs.push('--test', '--test-reporter=tap');
     if (opts.match) nodeArgs.push(`--test-name-pattern=${opts.match}`);
     nodeArgs.push(bundleRuntime ? toBundle(file) : file);
