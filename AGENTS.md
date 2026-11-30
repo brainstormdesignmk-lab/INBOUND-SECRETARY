@@ -2767,6 +2767,26 @@ appliance actually meets:
   still never flows up on its own: `collect-atoms.sh` pulls it for review, and
   `--with-db` refuses to overwrite an atom that is ahead of the snapshot unless
   `--force-db` says so on purpose.
+- **THE APPLIANCE RUNS NODE 16 ON A 32-BIT ATOM — CODE FOR THAT, NOT FOR THIS
+  MACHINE.** The dev box and CI here are newer (18/64-bit), so a green
+  `npm test` proves nothing about the box that answers clients. `package.json`
+  keeps `engines.node >= 16.20.0`; never raise it to buy an API, and never add
+  a dependency without checking its own `engines` (a Node-18 package is not
+  installable on the appliance).
+  - No API newer than Node 16.20: `structuredClone` (17), global `fetch` (18),
+    `Array.prototype.findLast`/`findLastIndex` (18), `Object.hasOwn` and
+    `Error.cause` (16.9 — fine, but do not assume 16.0), `AbortSignal.timeout`
+    (17.3), `Array.fromAsync`. `Array.prototype.at`/`String.prototype.at` are
+    16.6+, so they are allowed — read the minor version before leaning on one.
+    When a helper is missing, write the plain loop; a polyfill added for one
+    call site is how a second dialect of the codebase starts.
+  - The 32-bit address space is the other half: 2 GB of heap, and a V8 heap
+    that dies at ~1.4–1.6 GB with real field data. Every feed read, sort and
+    batch must stay streaming or per-row — never materialise a second full copy
+    of the properties table (or of a day file) to sort/filter it.
+  - `tsc` targets what `target` says, not what Node can run: `--noEmit` passes
+    while the runtime still lacks the method. Verify a release on the box (or
+    with `npx -p node@16 node dist/index.js`) before calling it deployed.
 
 ## 4o. THE BATCH IS COMPARED, NEVER RE-SERVED (the [09:41]–[09:51] batch)
 

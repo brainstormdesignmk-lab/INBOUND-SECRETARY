@@ -1432,6 +1432,14 @@ export class Classifier {
       if (ev.anywhere === undefined && slots.anywhere) ev.anywhere = true;
       const det = buildEvent(session.state, {
         service: ev.service, location: ev.location, bedrooms: ev.bedrooms,
+        // THE BAND AND THE RATE ARE CRITERIA TOO (the [09:24] capture): this
+        // rebuild passed only the single-count fields, so «МОЖЕ ДВОСОБЕН ИЛИ
+        // ТРОСОБЕН» — a bedroom BAND and nothing else — reached buildEvent as
+        // an empty slots set and came back STAY. The handler then banked the
+        // band (its own extractSlots recovery) and answered «Во ред, ги
+        // забележав Вашите критериуми»: criteria complete, no property. The
+        // €/m² ceiling had the same hole («ДО 2000 ЕВРА ЗА КВАДРАТ» alone).
+        bedroomsMin: ev.bedroomsMin, bedroomsMax: ev.bedroomsMax, sqmRate: ev.sqmRate,
         sqm: ev.sqm, business: ev.business, house: ev.house, residential: ev.residential, budget: ev.budget,
         anywhere: ev.anywhere, need: slots.need, rejected: slots.rejected,
         sizeWaived: ev.sizeWaived || undefined, pricePriority: ev.pricePriority || undefined,
@@ -1475,6 +1483,9 @@ export class Classifier {
           house: ev.house ?? session.slots.house,
           residential: ev.residential ?? session.slots.residential,
           budget: ev.budget ?? session.slots.budget,
+          // The €/m² ceiling completes a search exactly like a sum (the same
+          // [02:09] contract buildEvent obeys) — the merged read has to see it.
+          sqmRate: ev.sqmRate ?? session.slots.sqmRate,
           anywhere: ev.anywhere || session.slots.anywhere || undefined,
           sizeWaived: ev.sizeWaived || session.slots.sizeWaived || undefined,
           pricePriority: ev.pricePriority || session.slots.pricePriority || undefined,

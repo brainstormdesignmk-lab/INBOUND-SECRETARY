@@ -277,6 +277,67 @@ test('[22:14] «ЗА ММ2» is the €/m² unit, never a 2.000 € total', () =
   assert.equal(detectBudget('ДО 2000 ЕВРА'), '2000');
 });
 
+// THE [09:23–09:24] TUI BURST (2026-11-30) — the MIRROR of the pair above:
+// the landmark comes FIRST behind «во близина на», the area is what follows
+// «или», and the last answer is a bedroom BAND:
+//
+//   «ЗДРАВО КАКО ОДИ ?»
+//   «САКАМ ДА ЗЕМАМ СТАН ДО 2000 ЕВРА ЗА М2 ВО БЛИЗИНА НА КАПИТОЛ ИЛИ ДЕБАР МААЛО»
+//   «МОЖЕ ДВОСОБЕН ИЛИ ТРОСОБЕН»
+//
+// She asked the bedrooms, the client answered — and heard «Во ред, ги
+// забележав Вашите критериуми»: no property, ever. Two causes, both pinned
+// here:
+//
+//  1. THE BAND WAS NOT A CRITERION TO THE CLASSIFIER (src/llm/classify.ts):
+//     the LLM-down rebuild handed buildEvent only the single-count fields, so
+//     a message carrying nothing but «двособен или трособен» arrived as an
+//     empty slots set and came back STAY. The handler banked the band anyway,
+//     the criteria were then complete, and the turn ended in the responder's
+//     zero-missing branch — the spec sheet. (The €/m² ceiling had the same
+//     hole and is covered by the same list.)
+//  2. THE AREA AFTER «или» WAS READ AS AN ECHO: «Дебар Маало» is a map POI as
+//     well as a feed area, so the echo guard saw the area's own twin in
+//     `placesWish` and dropped the area — the pair kept ONE geography.
+test('[09:23] a landmark first and the area after «или» keep both geographies', async () => {
+  const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'landmark-then-area');
+  await say('ЗДРАВО КАКО ОДИ ?');
+  const ask = await say('САКАМ ДА ЗЕМАМ СТАН ДО 2000 ЕВРА ЗА М2 ВО БЛИЗИНА НА КАПИТОЛ ИЛИ ДЕБАР МААЛО');
+  const slots = sessions.get('landmark-then-area')!.slots;
+  assert.equal(slots.sqmRate, 2000, 'the ceiling is the €/m² rate');
+  assert.equal(slots.budget, undefined, 'never a 2.000 € sum');
+  assert.equal(slots.service, 'buy', 'a 2.000 €/m² ceiling is a purchase');
+  assert.match(slots.poiAnchor ?? '', /Капитол/u, 'the landmark is the anchor');
+  assert.equal(slots.areaAlternative, 'Дебар Маало',
+    'the area after «или» is the second geography, not an echo of a POI');
+  // The funnel owes the rooms — a question, never a property claim.
+  assert.match(ask, /\?/u, `a question is owed, not a verdict: ${ask}`);
+  assert.doesNotMatch(ask, /ги забележав Вашите критериуми/iu, `still asking: ${ask}`);
+});
+
+test('[09:24] the bedroom band completes the criteria and is SERVED, never acknowledged', async () => {
+  const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'band-serve');
+  await say('ЗДРАВО КАКО ОДИ ?');
+  await say('САКАМ ДА ЗЕМАМ СТАН ДО 2000 ЕВРА ЗА М2 ВО БЛИЗИНА НА КАПИТОЛ ИЛИ ДЕБАР МААЛО');
+  const reply = await say('МОЖЕ ДВОСОБЕН ИЛИ ТРОСОБЕН');
+  const s = sessions.get('band-serve')!;
+  assert.equal(s.slots.bedroomsMin, 2, 'двособен is the band floor');
+  assert.equal(s.slots.bedroomsMax, 3, 'трособен is the band ceiling');
+  assert.equal(s.state, 'presentation', `the complete criteria are served: ${s.state}`);
+  // THE CAPTURE: this is the exact line the client heard with no property under it.
+  assert.doesNotMatch(reply, /ги забележав Вашите критериуми/iu,
+    `an acknowledgement is never the answer to a completed search: ${reply}`);
+  assert.match(reply, /Евидентен број/u, `a property is served: ${reply}`);
+  // Both sides of the client's own sentence are answered, one card each.
+  assert.match(reply, /Капитол/u, `the landmark is named back: ${reply}`);
+  assert.match(reply, /Дебар Маало/u, `the area is named back: ${reply}`);
+  const batch = s.slots.currentBatch ?? [];
+  assert.equal(batch.length, 2, `a pair, one card per geography: ${JSON.stringify(batch)}`);
+  const anchors = Object.values(s.slots.pairAnchorOf ?? {}).map(a => a.name);
+  assert.ok(anchors.some(n => /Капитол/u.test(n)), `a card stands at Капитол: ${JSON.stringify(anchors)}`);
+  assert.ok(anchors.some(n => /Дебар Маало/u.test(n)), `a card stands at Дебар Маало: ${JSON.stringify(anchors)}`);
+});
+
 test('[22:14] «ВО <area> ИЛИ <landmark> <criteria>» binds the landmark and never says «нема» over stock', async () => {
   const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'area-or-mall-bare');
   await say('здраво како иде');

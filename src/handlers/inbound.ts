@@ -14449,9 +14449,24 @@ export class InboundHandler {
         return !(await this.areaInFeed(namedArea));
       };
       const wishPlaces = wishScope && searchSignals ? this.placesWish(text) : [];
+      // THE AREA AFTER «или» IS A GEOGRAPHY, NEVER AN ECHO (the [09:24]
+      // capture): «СТАН … ВО БЛИЗИНА НА КАПИТОЛ ИЛИ ДЕБАР МААЛО». Both sides
+      // of the alternation reach `placesWish` — the map carries Дебар Маало as
+      // a POI too — and the echo guard below read the area's own twin as proof
+      // that the client meant the PLACE, so the area was dropped and only
+      // Капитол survived. The pair then had one geography. An area the client
+      // lists as an ALTERNATIVE is the second geography by construction; only
+      // an area that is merely the name inside a place («kaj vas vo Novo
+      // Lisice», no «или») can be its echo.
+      const areaAfterOr = ((): boolean => {
+        if (!namedArea) return false;
+        const m = /(?:^|[^\p{L}])или(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
+        if (!m) return false;
+        return textNamesPlace(m[1], namedArea);
+      })();
       // The echo can be any place of the message, not only the first: «ОКОЛУ
       // УНИВЕРЗАЛНА , ОПШТИНА БУТЕЛ» names the municipality building SECOND.
-      const areaIsEcho = areaRequested
+      const areaIsEcho = areaRequested && !areaAfterOr
         ? (await Promise.all(wishPlaces.map(pl => placeAreaEcho(pl)))).some(Boolean)
         : false;
       // A place named ALONGSIDE an area keeps the old reading ONLY when the
@@ -14491,12 +14506,6 @@ export class InboundHandler {
       // stock, and the place is never eliminated. The area stays in `location`
       // for the wording; the pool stands down from the single-area lock and
       // gets the area's own pin from its stock (see loadProps).
-      const areaAfterOr = ((): boolean => {
-        if (!namedArea) return false;
-        const m = /(?:^|[^\p{L}])или(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
-        if (!m) return false;
-        return textNamesPlace(m[1], namedArea);
-      })();
       const areaAlternative = areaAfterOr && !areaIsEcho && wishPlace && namedArea
         && !placeIsTheArea(wishPlace) ? namedArea : undefined;
       // …AND THE MIRROR SHAPE (the [21:32] capture, reported with the 200-euro
