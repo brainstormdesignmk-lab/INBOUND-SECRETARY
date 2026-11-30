@@ -6856,7 +6856,11 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
     // parsed term names the same hour AND carries a day, it is the answer.
     const dayHour = timeStr ? /(\d{1,2})(?::\d{2})?/u.exec(timeStr) : null;
     const dayHourValue = dayHour ? visitClockHour(Number(dayHour[1])) : undefined;
-    const sameHourWithDay = dayHourValue === offered && /\p{L}/u.test(timeStr ?? '');
+    // A DAY WORD, not just any letter: «МОЖЕ ВО 6» parses to «ВО 6», whose
+    // «ВО» is a letter but not a day — reading it as one relayed the raw
+    // shorthand instead of the app's «во 18:00».
+    const sameHourWithDay = dayHourValue === offered
+      && OWNER_DAY_RE.test(timeStr ?? '') && !/^\s*(?:vo|во)\b/iu.test(timeStr ?? '');
     // THE APP'S OWN SPELLING: a Latin «vo» does not survive the day-merge in
     // the handler, which then stored the PROPOSED term as the owner's counter.
     return withPrice({

@@ -125,7 +125,11 @@ const CASES: Case[] = [
   { text: 'DA KUPAM SAKAM DVOSOBEN', rooms: 2 },
   { text: 'TROSOBNI IMAS', rooms: 3 },
   { text: 'A TROSOBNI', rooms: 3 },
-  { text: 'DVOSOBEN ILI TROSOBEN DO 190 000 EVRA', rooms: 2 },
+  // TWO NAMED SIZES ARE A BAND, NOT ONE COUNT (the band model): the answer is
+  // «двособен или трособен», so the search must run on 2..3 rooms — pinning
+  // `bedrooms: 2` here asserted the legacy single figure the funnel no longer
+  // stores, and the ladder read it as a re-ask when the band was 2..3.
+  { text: 'DVOSOBEN ILI TROSOBEN DO 190 000 EVRA', range: [2, 3] },
   // ── flexibility: a RANGE, never a minimum ────────────────────────────────
   { text: 'EDNA ILI DVE', range: [2, 3] },
   { text: 'moze i so edna , a moze i so dve', range: [2, 3] },

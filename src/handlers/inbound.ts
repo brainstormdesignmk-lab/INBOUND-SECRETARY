@@ -15007,8 +15007,10 @@ export class InboundHandler {
       // restated «180 000 ODPRILIKA»; the same figure unlocked the area, the
       // re-search went city-wide and the offer carried a Центар distractor
       // (EB 66) beside the flat he had described (EB 91). Only a NEW figure
-      // abandons the pinned area.
-      && ev.budget !== budgetBeforeTurn) {
+      // abandons the pinned area — or an explicit ask for MORE (the drained
+      // house: «имаш ли уште куќи до 250 евра» names no area and repeats the
+      // budget, and the widen it asks for is city-wide).
+      && (ev.budget !== budgetBeforeTurn || InboundHandler.asksForMore(text))) {
       session.slots.location = undefined;
       session.slots.anywhere = true;
     }
@@ -22601,6 +22603,20 @@ ${contactReminder}`;
       : trend === 'smaller' ? `но има помали ${many} кои би можеле да Ви одговараат`
       : 'но има слични опции кои би можеле да Ви се допаднат';
     return `Во моментов нема ${one} со ${requestedLabel} во ${where} во Вашата цена, ${tail}. `;
+  }
+
+  /** DOES THE CLIENT ASK FOR MORE? A stock question with no area named —
+   *  «имаш ли уште куќи до 250 евра», «дали има уште?», a bare «уште» — is a
+   *  widen, not a correction: it repeats the budget on file but asks what else
+   *  exists, and the answer is city-wide. The budget-restatement guard in the
+   *  area-pivot clearing reads this so the two shapes part ways. */
+  private static asksForMore(text: string): boolean {
+    const more = /(?<!\p{L})(?:уште|uste)(?!\p{L})/iu;
+    if (!more.test(text)) return false;
+    // Bare «уште?» — the widen asked for in one word.
+    if (/^\s*уште\s*\??\s*$/iu.test(text)) return true;
+    // The stock question: «имаш ли уште…», «има ли уште…», «дали има уште…».
+    return /(?<!\p{L})(?:имаш|имате|има|дали|imas|imate|ima|dali)(?!\p{L})[\s\S]{0,40}(?<!\p{L})(?:уште|uste)(?!\p{L})/iu.test(text);
   }
 
   /** THE TURN ONLY RESTATES THE MARKET ALREADY ON FILE — the turn-level
