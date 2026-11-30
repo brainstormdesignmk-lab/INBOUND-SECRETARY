@@ -90,7 +90,27 @@ export interface SlotData {
    *  is the ladder's own queue after the carve — never a second recount of a
    *  different pool — and it is kept with the batch ids it belongs to, so a
    *  later lane's card cannot inherit a stale number. */
-  batchRemainder?: { n: number; ids: number[]; noun: string; plural: string };
+  batchRemainder?: {
+    n: number; ids: number[]; noun: string; plural: string;
+    /** «го»/«ја» for ONE card — «да го видите» / «да ја видите». Plural
+     *  offers always say «ги»; absent on sessions stored before the field. */
+    pronoun?: 'го' | 'ја';
+    /** THE ROWS THE NOTE PROMISES, in the ladder's own order: the ids the note
+     *  offers to show next. `n` alone can promise a number the next carve will
+     *  not hand over; these ids are what `moreOfferPending` serves. */
+    queue?: number[];
+  };
+  /** «ДАЛИ БИ САКАЛЕ ДА ВИ ГИ ПОКАЖАМ?» IS ANSWERABLE (the [16:44] field
+   *  capture): the remainder note offers the rest of the batch as a QUESTION,
+   *  so a «да» must serve exactly those rows — the same promise the old
+   *  «кажете „уште“» wording kept. Armed by the send that carries the note,
+   *  cleared by the next reply (sendRaw resets it), so a stale yes never
+   *  resurrects an offer two turns later. */
+  moreOfferPending?: number[];
+  /** The client message whose reply carried the offer (its `lastInboundAt`).
+   *  The promise is live only for the NEXT message: a reply sent on any later
+   *  inbound clears it (sendRaw), so a stale yes cannot revive it. */
+  moreOfferInbound?: number;
   /** The room categories this chat has actually SERVED a card of (the [03:45]
    *  contract): the difference between «Тоа е сè што имав» (he saw it and it ran
    *  out) and «Моментално во системот нема» (the category was never on the
@@ -257,6 +277,12 @@ export interface SlotData {
    *  flat it described one message ago («околу 130000 беше»); the mirror needs
    *  the same fact or it predicts FALLTHROUGH for that continuation. */
   mirrorLastTargetEb?: number;
+  /** MIRROR-ONLY MEMORY: the offer the turn boundary just consumed. The
+   *  executor reads `pendingOffer` into a local and clears the slot (so a
+   *  stale yes cannot revive it), which left the routing mirror blind to the
+   *  very fact the rate/show lanes are gated on — it predicted a lower row
+   *  for every answer to her own question. Never read by a serving path. */
+  mirrorPendingOffer?: { kind: 'compare' | 'show'; eb: number };
   /** THE FEE HAS BEEN TOLD ONCE (the [20:40] capture): the visit-fee figure
    *  (300/500 денари) was disclosed and the client has not answered yet. This
    *  is what makes the NEXT «да» the agreement — without it the funnel
@@ -271,7 +297,7 @@ export interface SlotData {
    *  owns is a broken promise, so the offer records itself here and the NEXT
    *  turn consumes it (the lane clears it on every turn either way: a promise
    *  lives for one reply, never for the rest of the chat). */
-  pendingOffer?: { kind: 'compare'; eb: number };
+  pendingOffer?: { kind: 'compare' | 'show'; eb: number };
   // v2 — visit sub-funnel
   visitTime?: string;           // client's proposed time (free text)
   ownerTime?: string;           // owner's counter-proposal (from OwnerAgent)
@@ -488,6 +514,15 @@ export interface SlotData {
    *  said plainly once each instead of silently dropping them from the pair. */
   pairEmpty?: string[];
   pairEmptySaid?: string[];
+  /** THE NEAREST STOCK AROUND AN EMPTY PLACE (the [16:44] field capture): the
+   *  pair said «околу ТЦ Лептокарија немам ништо што одговара на овие
+   *  критериуми» while a two-room flat stood 300 m from it. The ring rule says
+   *  a place is never described as empty without saying what IS there: this
+   *  records the nearest row outside the criteria (its own distance), and the
+   *  opener offers it. `pairNearMissSaid` keeps the sentence to once per fact,
+   *  like `pairEmptySaid`. */
+  pairNearMiss?: { name: string; eb: number; d: number; noun: string };
+  pairNearMissSaid?: boolean;
   /** THE (landmark, room category) CELLS that have nothing left under their own
    *  cap — the cross of the two criteria the client named in one breath
    *  («станови околу Буњаковец ИЛИ Капитол Мол: една спална до 150.000 или две
@@ -528,6 +563,13 @@ export interface SlotData {
    *  text, state and slots). Recording it when the line is pushed keeps ONE
    *  source, so the mirror can predict the lane the executor serves. */
   lastQuotedEb?: number;         // the flat her last line quoted a price for («… Евидентен број 69 чини …»)
+  /** THE ROWS BEHIND A PRICE BAND (the [16:58] field capture): «цените
+   *  варираат од 1.986 до 2.296 евра за м² околу ТЦ Лептокарија» states
+   *  figures FROM ROWS without naming them, so «кој ти е за 1.986?» had no
+   *  referent and answered the last card on the table — a flat 6,7 km away in
+   *  another naselba. The band's own rows are kept (ids, feed order), and the
+   *  per-m² lane resolves a figure the client quotes against THEM. */
+  lastBandRows?: number[];
   lastReplyNamedFloor?: boolean; // her last line named a кат/спрат — what makes a bare «POSLEDEN ?» a top-floor ask
   /** The OWNER's own strike counter — the same 3-strike insult protocol the
    *  client runs, kept SEPARATE: a rude owner must never ban the client's

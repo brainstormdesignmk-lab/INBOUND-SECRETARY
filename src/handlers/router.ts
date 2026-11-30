@@ -49,7 +49,7 @@ import {
   detectContactRequest, detectEyeCatch, detectPositiveEval, detectDescribeAsk,
   extractPriceExtremeQuery, detectPriceExtremeAsk, isFeeFrame,
   detectWidenIntent, detectExplicitWiden,
-  detectMoreStockRequest, detectVisitTime, proposesVisitTerm, detectPomaloAsk,
+  detectMoreStockRequest, detectShowRemaining, detectVisitTime, proposesVisitTerm, detectPomaloAsk,
   detectBudgetUpAsk, detectExplicitCancel,
   detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor,
   detectAgencyIdentityAsk, detectWhichPropertyAsk, detectPropertyChoice,
@@ -732,7 +732,14 @@ export const ROUTING_ORDER: RouteRule[] = [
   // lane because the executor's lane does: a yes with a referent is never a
   // fee agreement.
   { intent: 'RATE_COMPARE', note: 'the «да» that answers OUR OWN comparison offer (inbound.ts 8621): the subject\'s €/m² against the same category in the same area, never contact collection. The promise is `slots.pendingOffer` (one reply); money traffic, a visit request, a place question and a cheaper search keep their own lanes',
-    fires: (t, s, sl) => sl.pendingOffer?.kind === 'compare'
+    fires: (t, s, sl) => (sl.pendingOffer ?? sl.mirrorPendingOffer)?.kind === 'compare'
+      && detectAgreement(t)
+      && !detectNegatedAgreement(t) && !detectRejection(t) && !detectSoftRefusal(t)
+      && !detectVisitRequest(t) && !detectVisitInterest(t)
+      && !isFeeTraffic(t) && !detectFeeNag(t) && !detectProvisionResistance(t)
+      && !detectCheaperSearch(t) && !detectWhereIs(t) && !detectExactAddressAsk(t) },
+  { intent: 'SHOW_PENDING', note: 'the «да» that answers «Дали сакате да Ви го покажам?» about the nearest offer around a place that had no matching card (the owner\'s [16:44] note) — one card, introduced as the near-miss it is, never contact collection. `pendingOffer.kind === \'show\'`, so the yes has a referent; money/visit/place traffic keeps its own lane',
+    fires: (t, s, sl) => (sl.pendingOffer ?? sl.mirrorPendingOffer)?.kind === 'show'
       && detectAgreement(t)
       && !detectNegatedAgreement(t) && !detectRejection(t) && !detectSoftRefusal(t)
       && !detectVisitRequest(t) && !detectVisitInterest(t)
@@ -898,8 +905,14 @@ export const ROUTING_ORDER: RouteRule[] = [
     fires: (t, s, sl, ev) => ev?.slotTaken === true },
   { intent: 'LOCATE_REJECT_PLACE', note: '«не е таа» after the only flat at a NAMED place — the place lock holds and the next options come from THERE; other areas only after the ask ([10:36] capture). EVIDENCE: the rejected row stands at the locked place',
     fires: (t, s, sl, ev) => ev?.locateRejectPlace === true },
-  { intent: 'MORE_STOCK', note: 'a stock ask after a pair was served — the NEXT unshown pair from the same search, or the honest drained line; never the availability table, never the booking protocol, never a repeat of a flat already served ([12:41] capture)',
-    fires: (t, s, sl) => detectMoreStockRequest(t)
+  { intent: 'MORE_STOCK', note: 'a stock ask after a pair was served — the NEXT unshown pair from the same search, or the honest drained line; never the availability table, never the booking protocol, never a repeat of a flat already served ([12:41] capture). ALSO the answer to HER OWN remainder offer («Дали би сакале да Ви ги покажам?» → «ДА»/«ПОКАЖИ ГИ»), gated on `moreOfferPending` — the promise is the referent a bare yes lacks (the [16:44] field capture)',
+    fires: (t, s, sl) => {
+      // THE REMAINDER NOTE IS A QUESTION NOW (the owner's 2026-11-30 note), so
+      // its yes must reach this lane: a bare «да» or «покажи ги» is a stock ask
+      // ONLY while the offer it answers is armed for this one reply.
+      const offered = (sl.moreOfferPending?.length ?? 0) > 0
+        && (detectAgreement(t) || detectShowRemaining(t));
+      return (detectMoreStockRequest(t) || offered)
       && (sl.presentedIds?.length ?? 0) > 0
       // AN EITHER-OR BUDGET HAS ITS OWN DRAIN (the [20:08] capture): «еден до
       // 80.000 или два до 140.000» leaves `countBudget` in the notebook, and the
@@ -925,7 +938,7 @@ export const ROUTING_ORDER: RouteRule[] = [
       && !sl.viewingFeeAgreed
       && detectVisitTime(t) === undefined && !proposesVisitTerm(t)
       && !detectCheaperSearch(t) && !detectPomaloAsk(t) && !detectBudgetUpAsk(t)
-      && !detectAgreement(t) && !detectExplicitCancel(t) && !detectBye(t)
+      && (!detectAgreement(t) || offered) && !detectExplicitCancel(t) && !detectBye(t)
       && inferPropertyId(t) === undefined
       && (() => {
         const es = extractSlots(t);
@@ -933,7 +946,8 @@ export const ROUTING_ORDER: RouteRule[] = [
           && es.sqm === undefined && !es.budget && !es.priceMin && !es.location
           && es.house === undefined && !es.business && !es.plac && !es.garsonjera
           && !es.yard && !es.anywhere && !es.sizeWaived;
-      })() },
+      })();
+    } },
   // AN IDENTITY QUESTION ABOUT A FIGURE (defect #5 of the [05:20] capture):
   // «KOJ IMA 126 M2 ?» named a surface the served pair carried, and the turn
   // re-searched, reading the number as money. A figure an on-table row carries
@@ -1597,6 +1611,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   // each logs itself today and gets its mirror row with the router work.
   OWN_CLAIM_EXPLAIN: M('OWN_CLAIM_EXPLAIN', 'a challenge about our own earlier answer — explained from the turn record, never a fee/price script'),
   SUBJECT_PER_M2: M('SUBJECT_PER_M2', 'the €/m² of the flat on the table (price ÷ м²), never the neighbourhood band'),
+  SHOW_PENDING: M('SHOW_PENDING', 'the «да» that answers the near-miss offer (inbound.ts 10460) — the nearest offer around a place with no matching card, served as ONE card and named as the near-miss it is; slot-gated on `pendingOffer.kind === \'show\'`'),
   RATE_COMPARE: M('RATE_COMPARE', 'the «да» that answers her own comparison offer — the same category/area rates, never contact collection (inbound.ts 8621); slot-gated on `pendingOffer`, so the yes has a referent the text alone cannot show'),
 
   PROXY_CONTACT: M('PROXY_CONTACT', 'contact via the agency, never in closing (where the fee protocol owns the contact)'),

@@ -2400,6 +2400,28 @@ export class InboundHandler {
     return m ? Number(m[1]) : undefined;
   }
 
+  /** THE ROW A QUOTED €/М² FIGURE BELONGS TO (the [16:58] field capture).
+   *
+   *  Her own band answer states figures from rows without naming them
+   *  («цените варираат од 1.986 до 2.296 евра за м²»), so «кој ти е за 1.986
+   *  евра за м²?» had no referent and the per-м² lane answered the last card
+   *  on the table — a 1.944 €/м² flat in Ново Лисиче, 6,7 km from the place he
+   *  was asking about. `lastBandRows` is the band's own row set; a figure that
+   *  matches one of them names that row, and nothing else is searched (a
+   *  figure nobody quoted stays the ordinary focus question). */
+  private async subjectFromQuotedFigure(session: ChatSession, text: string): Promise<number | undefined> {
+    const figure = perM2FigureIn(text);
+    const ids = session.slots.lastBandRows ?? [];
+    if (figure === undefined || ids.length === 0) return undefined;
+    const rows = (await Promise.all(ids.map(id =>
+      this.deps.properties.getById(id).catch(() => undefined))))
+      .filter((p): p is Property => !!p);
+    const hit = rows.find(p => pricePerM2(p) === figure);
+    if (!hit) return undefined;
+    noteTurnFact(this.turn.audit, `perM2figure:${hit.eb}`, figure);
+    return hit.eb;
+  }
+
   private namedOnTableEb(session: ChatSession, ...texts: Array<string | undefined>): number | undefined {
     const onTable = new Set<number>([
       ...(session.slots.presentedIds ?? []),
@@ -4861,6 +4883,66 @@ export class InboundHandler {
     return queue;
   }
 
+  /** THE NEAREST STOCK AROUND A PLACE THAT HAS NO MATCHING CARD (the owner's
+   *  [16:44] field note).
+   *
+   *  The pair said «Околу ТЦ Лептокарија во моментов немам ништо што одговара
+   *  на овие критериуми» while EB 54 — a two-room flat, 300 m from the mall —
+   *  sat in the feed, outside the client's room band. The sentence was true and
+   *  still read as «we have nothing near Лептокарија», because nothing said
+   *  what DID stand there. The ring's rule is symmetric: the ring decides what
+   *  may be called «близу до X», it never justifies hiding the stock.
+   *
+   *  So the nearest in-ring row that the CRITERIA removed is recorded (its own
+   *  distance, its own type) and the opener offers it as a question — it is
+   *  never served as an answer, and it never claims to fit. The offer is a
+   *  one-turn promise (`pendingOffer.kind = 'show'`), exactly like the rate
+   *  comparison's.
+   */
+  private async notePairNearMiss(
+    session: ChatSession,
+    places: Array<{ name: string; lat: number; lon: number }>,
+    shown: number[],
+  ): Promise<void> {
+    const empty = session.slots.pairEmpty ?? [];
+    // A PICKED WIDEN HAS ITS OWN COPY: the client already chose a larger
+    // scope, so the near-miss line would answer a question he moved past.
+    if (empty.length === 0 || session.slots.poiWidenScope || session.slots.poiAutoArea) {
+      session.slots.pairNearMiss = undefined;
+      return;
+    }
+    const seen = new Set(shown);
+    // The criteria-free stock (the search's own TYPE lock still applies): the
+    // rows the funnel excluded, which are exactly the ones being hidden.
+    const rows = await this.deps.properties.candidates({}).catch(() => [] as Property[]);
+    for (const name of empty) {
+      const place = places.find(p => p.name === name);
+      if (!place) continue;
+      const near = rows
+        .filter(p => typeof p.lat === 'number' && typeof p.lon === 'number'
+          && p.lat !== 0 && p.lon !== 0 && !seen.has(p.id))
+        .map(p => ({ p, d: distM(place.lat, place.lon, p.lat as number, p.lon as number) }))
+        .filter(x => x.d <= LANDMARK_NEAR_M)
+        .sort((a, b) => a.d - b.d || a.p.eb - b.p.eb);
+      const hit = near[0];
+      if (!hit) continue;
+      if (session.slots.pairNearMiss?.eb === hit.p.eb
+        && session.slots.pairNearMiss?.name === name && session.slots.pairNearMissSaid) return;
+      session.slots.pairNearMiss = {
+        name,
+        eb: hit.p.eb,
+        d: Math.round(hit.d),
+        noun: ownerPropertyLabels(hit.p).type,
+      };
+      session.slots.pairNearMissSaid = false;
+      // The question the opener asks; the yes is answered by the SHOW_PENDING
+      // lane (one card, introduced as the near-miss it is).
+      session.slots.pendingOffer = { kind: 'show', eb: hit.p.eb };
+      return;
+    }
+    session.slots.pairNearMiss = undefined;
+  }
+
   /** The criteria the client ALREADY gave, as one short phrase («една или две
    *  спални и до 150.000 евра») — used when a later message moves the search to
    *  another place: the ask is «истите критериуми?», never the bedrooms/budget
@@ -6969,6 +7051,10 @@ export class InboundHandler {
         ...session.slots,
         mirrorPriorUserText: priorUserText,
         mirrorLastTargetEb: lastTargetEb,
+        // THE OFFER THE BOUNDARY JUST CONSUMED is still the referent of this
+        // message (see `promisedOffer`): the mirror must see it, or every
+        // answer to her own question is predicted as a lower row.
+        mirrorPendingOffer: promisedOffer,
       }, routeEvidence), 'predict');
     }
     if (outcome !== 'none') {
@@ -8265,6 +8351,13 @@ export class InboundHandler {
       // is still the only flat the client can mean, and without that precedence
       // the question fell through to MARKET_PRICE and answered a single 79 m²
       // flat with a city-wide band (the EB 66 capture).
+      // «КОЈ ТИ Е ЗА 1.986 ЕВРА ЗА М²?» — THE FIGURE NAMES ITS ROW (the [16:58]
+      // field capture): her own band had just quoted «1.986 до 2.296 евра за м²»
+      // around ТЦ Лептокарија, and the question about ONE of those figures was
+      // answered with the last card on the table — 1.944 €/m² in Ново Лисиче,
+      // a flat 6,7 km from the place the client was asking about. A €/м² figure
+      // the last band carried IS the identifier, and its row is the subject.
+      const figureEb = await this.subjectFromQuotedFigure(session, text);
       const focus = resolvePropertyFocus(text, session.slots);
       // …BUT AN ANCHORED FUNNEL HAS A SUBJECT EVEN WITH NO FLAT NAMED (the
       // [16:57] follow-up): inside an area the client already chose, «како е
@@ -8272,7 +8365,8 @@ export class InboundHandler {
       // with «за која недвижност?» is the amnesia the band lane exists to fix.
       // The clarify is for a turn with NO subject at all.
       const anchoredToArea = !!session.slots.location || !!session.slots.poiAnchor;
-      if (focus.certainty !== 'bound' && focus.candidates.length === 0 && !anchoredToArea) {
+      if (focus.certainty !== 'bound' && focus.candidates.length === 0 && !anchoredToArea
+        && figureEb === undefined) {
         // CERTAINTY IS THE CONTRACT: with no bound subject the €/m² figure has
         // nothing to be about, so the honest answer is the one-question ask —
         // never a market band served as if it were the flat's own rate (the
@@ -8286,7 +8380,7 @@ export class InboundHandler {
         await this.sendRaw(session, ask, 'deterministic');
         return;
       }
-      const subjectEb = focus.eb;
+      const subjectEb = figureEb ?? focus.eb;
       const subject = subjectEb !== undefined
         ? await this.deps.properties.getById(subjectEb).catch(() => undefined)
         : undefined;
@@ -8306,6 +8400,15 @@ export class InboundHandler {
         // the agreement fell to the drained-pool escape, which hands the client
         // to contact collection (name + phone) before any fee was ever told.
         session.slots.pendingOffer = { kind: 'compare', eb: subject.eb };
+        // A FIGURE RESOLVED TO A ROW IS THAT ROW'S TURN (the [16:58] capture):
+        // the client asked which flat carries 1.986 €/m², so that flat is what
+        // «на колкаво растојание е?» measures next — not the last card on the
+        // table. The pointer move is confined to the figure leg; a plain rate
+        // question keeps its old behaviour.
+        if (figureEb !== undefined) {
+          session.slots.propertyId = subject.eb;
+          session.slots.interestedPropertyId = subject.eb;
+        }
         // THE ARITHMETIC IS THE ANSWER, SO IT IS ALSO THE AUDIT: the two figures
         // the client can point at are recorded, and anyone asking later «зошто
         // ми кажа 1.734?» is answered from this record, not from a re-query.
@@ -8644,6 +8747,20 @@ export class InboundHandler {
         // rows must not strand the funnel on an empty anchor).
         if (marketPlace && marketPlace === namedPlace
           && bandOf(placeRows) !== undefined) session.slots.poiAnchor = marketPlace.name;
+        // THE FIGURES ARE TRACEABLE TO THEIR ROWS (the [16:58] field capture):
+        // «цените варираат од 1.986 до 2.296 евра за м²» states numbers taken
+        // FROM ROWS without naming them, and the follow-up «кој ти е за 1.986?»
+        // had no referent at all — it answered the last card on the table, a
+        // flat in another naselba 6,7 km away. The band's own rows are kept so
+        // the per-м² lane can resolve a quoted figure to the flat it belongs to.
+        const usedPlaceBand = !!marketPlace && bandOf(placeRows) !== undefined;
+        const bandSource = areaNames.length > 1
+          ? areaNames.flatMap(n => inArea(n))
+          : usedPlaceBand ? placeRows
+            : areaNames[0] ? inArea(areaNames[0]) : allRows;
+        const bandRows = bandSource
+          .filter(p => p.service === segment && pricePerM2(p) !== undefined);
+        if (bandRows.length > 0) session.slots.lastBandRows = bandRows.map(p => p.id);
         routeLog(chatId, text, 'MARKET_PRICE');
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
@@ -10400,6 +10517,33 @@ export class InboundHandler {
     // same message keeps its own lane — those are decisions, not answers to this
     // question — and anything that is not an agreement simply lets the promise
     // expire (it was cleared at the turn boundary).
+    // ── THE «ДА» THAT ANSWERS THE NEAR-MISS OFFER (the owner's [16:44] note) ──
+    // «Околу X немам ништо што одговара…, а најблиску што имам е двособен на
+    // 300 m. Дали сакате да Ви го покажам?» — the yes is one card, introduced
+    // as the near-miss it is (no claim that it fits). It is never served as a
+    // search answer: the client asked for THIS flat.
+    if (promisedOffer?.kind === 'show'
+      && detectAgreement(text)
+      && !detectNegatedAgreement(text) && !detectRejection(text) && !detectSoftRefusal(text)
+      && !detectVisitRequest(text) && !detectVisitInterest(text)
+      && !isFeeTraffic(text) && !detectFeeNag(text) && !detectProvisionResistance(text)
+      && !detectCheaperSearch(text) && !detectWhereIs(text) && !detectExactAddressAsk(text)) {
+      const row = await this.deps.properties.getByEb(promisedOffer.eb).catch(() => undefined);
+      if (row) {
+        const nearMiss = session.slots.pairNearMiss;
+        const where = nearMiss && nearMiss.eb === row.eb
+          ? ` на ${nearMiss.d < 1000
+            ? `${Math.max(10, Math.round(nearMiss.d / 10) * 10)} m`
+            : `${(nearMiss.d / 1000).toFixed(1).replace('.', ',')} km`} од ${displayPlaceName(nearMiss.name)}`
+          : '';
+        const intro = `Еве го ${ownerPropertyLabels(row).type}${row.location ? ` ${locPrep(row.location)} ${row.location}` : ''}${where} — не одговара на сите Ваши критериуми, но Ви го покажувам за да го видите сами.`;
+        session.slots.pairNearMissSaid = true;
+        routeLog(chatId, text, 'SHOW_PENDING');
+        await this.serveBatch(session, [row], intro, 'SHOW_PENDING', 'batch.more');
+        return;
+      }
+    }
+
     if (promisedOffer?.kind === 'compare'
       && detectAgreement(text)
       && !detectNegatedAgreement(text) && !detectRejection(text) && !detectSoftRefusal(text)
@@ -12936,9 +13080,28 @@ export class InboundHandler {
       // The own-pool carve stays for the states where `loadProps` means
       // something else entirely (closing/owner_checking answer about the picked
       // flat, not about the batch).
-      const moreBatch = session.state === 'presentation'
+      // THE PROMISED ROWS ARE THE ANSWER (the [16:44] field capture): the note
+      // said «има уште N» and asked whether to show them, so a carve that comes
+      // back EMPTY (a lane already measured a different pool this turn) must not
+      // turn the promise into «нема» — the armed ids are fetched and served.
+      const promisedIds = session.slots.moreOfferPending ?? [];
+      let moreBatch = session.state === 'presentation'
         ? await this.loadProps(session, false, false)
         : await this.moreStockBatch(session);
+      if (moreBatch.length === 0 && promisedIds.length > 0) {
+        moreBatch = (await Promise.all(promisedIds.map(id =>
+          this.deps.properties.getById(id).catch(() => undefined))))
+          .filter((p): p is Property => !!p);
+        if (moreBatch.length > 0) {
+          session.slots.currentBatch = moreBatch.map(p => p.id);
+          session.slots.presentedIds = [...new Set([
+            ...(session.slots.presentedIds ?? []), ...moreBatch.map(p => p.id),
+          ])];
+          await this.landmarks.enrich(moreBatch);
+        }
+      }
+      session.slots.moreOfferPending = undefined;
+      session.slots.moreOfferInbound = undefined;
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
       if (moreBatch.length > 0) {
         const intro = pickVariant('batch.more', { recent: assistantTexts(session) })
@@ -18695,8 +18858,13 @@ ${contactReminder}`;
             // drained line over a card the client is looking at.
             session.slots.areaExhausted = false;
             session.slots.alternativesExhausted = false;
-            void anchorName;
-            reply = `Имам опција што одговара на Вашите критериуми:\n\n`
+            // …AND IT CLAIMS NO MORE THAN IT KNOWS (the [16:44] field note):
+            // the row is served because it STANDS near the place, not because
+            // the criteria admitted it — the single-place search over EB 54
+            // (2 rooms, a 3-to-4-rooms ask) printed «Имам опција што одговара
+            // на Вашите критериуми», which was false. The card itself carries
+            // the facts; the sentence only introduces it.
+            reply = `${anchorName ? `Во близина на ${anchorName} имам` : 'Имам'} оваа понуда:\n\n`
               + buildPropertyCards([nearRow], 'presentation', session.history.length, assistantTexts(session));
             bankKey = 'poi.near.row';
             this.turn.audit.bankKey = bankKey;
@@ -23598,6 +23766,13 @@ ${contactReminder}`;
           // then 2/3 for three places; 1/2, 3/4, 1/2 for four), so every turn
           // widens the coverage instead of re-serving the same place.
           queue = this.placePairQueue(pool, multiPlaces, session.slots);
+          // A PLACE IS NEVER CALLED EMPTY WITHOUT SAYING WHAT IS THERE (the
+          // owner's [16:44] note): the ring's honesty runs both ways — no row
+          // may be called «близу до X» from beyond the ring, and a place may
+          // not be described as holding nothing while a flat stands inside it
+          // and simply misses the client's criteria. The nearest such row is
+          // recorded with its own distance and offered in the opener.
+          await this.notePairNearMiss(session, multiPlaces, shown);
         } else if (session.slots.dualService) {
           // DUAL-SERVICE LADDER (the [12:33] contract): the interleaved pool
           // is walked IN ORDER so every batch of 2 stays a PAIR — one rent
@@ -23759,6 +23934,12 @@ ${contactReminder}`;
           ids: batch.map(p => p.id),
           noun: head.plac ? 'плац' : head.house ? 'куќа' : head.business ? 'деловен простор' : 'стан',
           plural: head.plac ? 'плацови' : head.house ? 'куќи' : head.business ? 'деловни простори' : 'станови',
+          // THE CARD'S OWN GENDER, so the offer's question agrees with the noun:
+          // «да го видите» for стан/плац/простор, «да ја видите» for куќа.
+          pronoun: head.house ? 'ја' : 'го',
+          // …AND THE ROWS THE NOTE COUNTS: the ladder queue this carve left,
+          // i.e. exactly what the answer to the offer serves.
+          queue: [...session.slots.ladderQueue],
         }
         : undefined;
       // PER-CATEGORY DRAIN NOTE (the [19:14] contract): a batch carrying ONE
@@ -23813,11 +23994,24 @@ ${contactReminder}`;
     session.slots.areaExhausted = false;
     session.slots.alternativesExhausted = false;
     console.error(`[turn] absence claim withheld: stock EB ${row.eb} was measured inside the ring`);
-    return `Имам опција што одговара на Вашите критериуми${area ? ` во ${area}` : ''}:\n\n`
+    // NO «ОДГОВАРА НА ВАШИТЕ КРИТЕРИУМИ» HERE (the [16:44] field note): this
+    // guard exists because a measured row must never be denied — it does not
+    // know whether the row passed the criteria (EB 54, 2 rooms, was served
+    // under a 3-to-4-rooms ask with exactly that claim). Name the place, show
+    // the card, let its own figures speak.
+    const anchorName = session.slots.poiAnchor ? displayPlaceName(session.slots.poiAnchor) : '';
+    return `${anchorName ? `Во близина на ${anchorName} имам` : 'Имам'} оваа понуда${!anchorName && area ? ` во ${area}` : ''}:\n\n`
       + buildPropertyCards([row], 'presentation', session.history.length, assistantTexts(session));
   }
 
   private async sendRaw(session: ChatSession, text: string, source = 'deterministic'): Promise<void> {
+    // THE REMAINDER OFFER IS A ONE-TURN PROMISE: it was armed by the message
+    // that carried the question, so a reply on any LATER client message spends
+    // it (the bare «да» must never open rows two turns old).
+    if (session.slots.moreOfferPending && session.slots.moreOfferInbound !== session.lastInboundAt) {
+      session.slots.moreOfferPending = undefined;
+      session.slots.moreOfferInbound = undefined;
+    }
     // THE ABSENCE CLAIM IS THE ONE SENTENCE THIS APPLIANCE MAY NEVER SEND over a
     // flat it has measured inside the ring (the [08:23] capture). This is the
     // only function that hands bytes to the transport, so the invariant lives
@@ -23863,11 +24057,30 @@ ${contactReminder}`;
     if (rem) {
       session.slots.batchRemainder = undefined;
       const batchNow = session.slots.currentBatch ?? [];
-      if (/Евидентен број/u.test(text) && batchNow.length === rem.ids.length
+      // ONE QUESTION PER MESSAGE (the [16:44] field capture): the pair opener
+      // may already ask «Дали сакате да Ви го покажам?» about the nearest
+      // offer around a place with no matching card — a second offer in the
+      // same breath makes a bare «да» unanswerable (which of the two?). The
+      // rest stays reachable («уште», «покажи ги»), it is simply not offered
+      // twice.
+      const nearMissAsked = session.slots.pendingOffer?.kind === 'show'
+        && /а најблиску што имам/u.test(text);
+      if (nearMissAsked) {
+        // …the COUNT is still stated (the owner's rule: the client learns what
+        // else matches on the same turn), only without a second question.
+        if (/Евидентен број/u.test(text)) text = `${text}\n\n${remainderCountLine(rem)}`;
+      } else if (/Евидентен број/u.test(text) && batchNow.length === rem.ids.length
         && batchNow.every((id, i) => id === rem.ids[i])) {
-        text = `${text}\n\n${rem.n === 1
-          ? `Уште еден ${rem.noun} одговара на барањето — кажете „уште“ и го покажувам.`
-          : `Уште ${rem.n} ${rem.plural} одговараат на барањето — кажете „уште“ и ги покажувам.`}`;
+        text = `${text}\n\n${remainderOfferLine(rem)}`;
+        // THE OFFER IS A PROMISE (the owner's [16:44] note): the copy now ends
+        // with a QUESTION, so the client answers «да» / «покажи ги» / «не». The
+        // rows it named are armed for the next reply; a lane that serves cards
+        // for that answer takes these ids, never a fresh recount. SendRaw
+        // clears the arm on every later reply, so the promise lives one turn.
+        if ((rem.queue?.length ?? 0) > 0) {
+          session.slots.moreOfferPending = [...rem.queue!];
+          session.slots.moreOfferInbound = session.lastInboundAt;
+        }
       }
     }
     // THE AUDIT HOLDS WHAT WAS SENT, NOT WHAT A LANE MEANT TO SEND: this is the
@@ -23888,6 +24101,51 @@ ${contactReminder}`;
     this.deps.meta.increment('monthly_initiated');
     await this.deps.channels.send(session.channel, session.chatId, text, source);
   }
+}
+
+/**
+ * THE REMAINDER IS A QUESTION, NOT A COMMAND WORD (the owner's 2026-11-30
+ * field note on «Уште 2 станови одговараат на барањето — кажете „уште“ и ги
+ * покажувам»): the appliance asks whether he wants to see the rest, and the
+ * shapes rotate so a chat never reads like a script. Every variant is a plain
+ * yes/no question, and the yes is answerable by the MORE_STOCK lane through
+ * `moreOfferPending` — the note's own rows, never a fresh recount.
+ *
+ * The pronouns follow the card's own gender/number: «да го видите» for a стан,
+ * плац or деловен простор, «да ја видите» for a куќа, «да ги видите» for more
+ * than one.
+ */
+/** THE €/М² FIGURE THE CLIENT QUOTES («кој ти е за 1.986 евра за м²?»,
+ *  «KOJ TI E ZA 1986 E ZA M2 ?»): a number that carries the rate unit — a
+ *  bare figure is not enough, it could be a size, a year or money. Thousands
+ *  groups are read both ways («1.986» / «1,986»). Both scripts, no fold: the
+ *  unit words are listed in each.
+ */
+function perM2FigureIn(text: string): number | undefined {
+  const m = text.match(/(?<![\p{L}\p{N}])(\d{1,3}(?:[.,]\d{3})+|\d{2,5})(?![\p{L}\p{N}])[^.!?\n]{0,24}?(?:за|za|по|po)\s*(?:м2|м²|m2|квадрат\p{L}*|kvadrat\p{L}*)/iu);
+  if (!m) return undefined;
+  const v = Number(m[1].replace(/[.,]/gu, ''));
+  return Number.isFinite(v) && v >= 100 ? v : undefined;
+}
+
+const REMAINDER_OFFER_ASKS: Array<(pronoun: string) => string> = [
+  (p) => `Дали би сакале да ${p} видите за што се работи?`,
+  (p) => `Дали би сакале да Ви ${p} покажам?`,
+  () => 'Дали би сакале да продолжам со листата?',
+  (p) => `Дали да Ви ${p} презентирам?`,
+];
+
+function remainderCountLine(rem: NonNullable<ChatSession['slots']['batchRemainder']>): string {
+  return rem.n === 1
+    ? `Има уште еден ${rem.noun} кој одговара на Вашите барања.`
+    : `Има уште ${rem.n} ${rem.plural} кои одговараат на Вашите барања.`;
+}
+
+function remainderOfferLine(rem: NonNullable<ChatSession['slots']['batchRemainder']>): string {
+  const one = rem.n === 1;
+  const pronoun = one ? (rem.pronoun ?? 'го') : 'ги';
+  const ask = REMAINDER_OFFER_ASKS[Math.floor(Math.random() * REMAINDER_OFFER_ASKS.length)]!(pronoun);
+  return `${remainderCountLine(rem)} ${ask}`;
 }
 
 /**

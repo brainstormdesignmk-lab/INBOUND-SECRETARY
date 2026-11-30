@@ -7994,6 +7994,17 @@ export function detectMoreStockRequest(text: string): boolean {
   const otherObjectAsk = /(?<![\p{L}\p{N}])(?:имате|има|имаат)(?:\s+ли)?\s+(?:уште\s+)?(?:други(?:те|ве|от|а|о)?|нови(?:те|ве)?|дополнителни(?:те)?|друго|ново|опции(?:те)?|понуди(?:те)?|станови(?:те)?|куќи(?:те)?|недвижности(?:те)?|имоти(?:те)?|простори(?:те)?)(?![\p{L}\p{N}])/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:освен|покрај)\s+(?:[\p{L}\p{N}']+\s+){0,6}(?:овие|оваа|ова|тие|тоа|покаж|вид|даден|горенаведен|наведен)/iu.test(t);
   if (otherObjectAsk) return true;
+  // «ПОКАЖИ ГИ И ОСТАНАТИТЕ» — THE REST, NAMED WITH A SHOW VERB (the [16:44]
+  // field capture): the client answered her own «има уште два…» note with the
+  // promise's words, and NOTHING read them — the turn fell to the LLM, which
+  // invented «Во моментов тоа се сите достапни опции» over two rows still on
+  // the ladder. The remainder note now ASKS (no «кажете „уште“» instruction),
+  // so the shapes must include the plain show-the-rest family: a show/give/
+  // continue verb followed by the REST object («останатите», «сите», «другите»,
+  // «уште») — in both scripts and with the clitics in between.
+  const showRest = /(?<![\p{L}\p{N}])(?:покажи|покажете|прикажи|прикажете|pokazi|pokazete|prikazi|дај|дајте|daj|dajte)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,3}?(?<![\p{L}\p{N}])(?:ги|gi|ми|mi)?\s*(?:и|i)?\s*(?:останатите|останати|сите|другите|други|уште|ostanatite|ostanati|site|drugite|drugi|uste)(?![\p{L}\p{N}])/iu.test(t)
+    || /(?<![\p{L}\p{N}])(?:продолжи|продолжете|prodolzi|prodolzete)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,2}\s+(?:со\s+|so\s+)?(?:листата|listata)(?![\p{L}\p{N}])/iu.test(t);
+  if (showRest) return true;
   // «ГО ИМАТЕ УШТЕ ?» / «ДАЛИ ЈА ИМА УШТЕ ?» IS THE SAME VERB AND THE OTHER
   // QUESTION (the [07:06]/[04:14] captures): both ask whether ONE flat is
   // still available, and the availability lane owns them. The «има» family
@@ -8017,6 +8028,39 @@ export function detectMoreStockRequest(text: string): boolean {
     || /(?<![\p{L}\p{N}])(?:уште|усте|uste|повеќе|poveke)\s+(?:имате|има|imate|ima)(?![\p{L}\p{N}])/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:сака|saka|сакам|sakam|сакаме|sakame|дај|daj|покажи|pokazi|можеше|mozese)\s+(?:да\s+|da\s+)?(?:видам|vidam|видиме|vidime)\s+(?:уште|усте|uste|повеќе|poveke|други|drugi)(?![\p{L}\p{N}])/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:уште|усте|uste|повеќе|poveke)\s+да\s+(?:видам|vidam|видиме|vidime)(?![\p{L}\p{N}])/iu.test(t);
+}
+
+/** «ДА» / «ПОКАЖИ ГИ» AS THE ANSWER TO HER OWN REMAINDER OFFER (the owner's
+ *  2026-11-30 note). The note asks «Дали би сакале да Ви ги покажам?», so the
+ *  reply can be a bare yes or the show words — none of them a more-stock ask on
+ *  the TEXT alone (a bare «да» answers a dozen other questions), which is why
+ *  the router consults this ONLY while `slots.moreOfferPending` is armed: the
+ *  promise is the referent.
+ */
+// The answer words an offer's yes is built from. `normalizeMc` has already
+// transliterated Latin into Cyrillic, so the show verbs are matched by STEM
+// (`показ-` covers покажи/покази/показете — the Latin «pokazi» lands on
+// «покази», which a literal whitelist missed).
+const SHOW_ANSWER_WORDS = new Set([
+  'да', 'може', 'ајде', 'секако', 'ок', 'добро', 'уште',
+  'ги', 'ми', 'и', 'ве', 'ви', 'сите', 'останатите', 'останати', 'другите',
+  'со', 'листата',
+]);
+// з/ж both, because the correct spelling (покажи) and the transliteration
+// (pokazi → покази) differ exactly there.
+const SHOW_ANSWER_VERB = /^(?:пока[зж]|прика[зж]|продол[зж]|презентир|да[ји])/u;
+
+export function detectShowRemaining(text: string): boolean {
+  const t = normalizeMc(text).toLowerCase().trim();
+  if (!t) return false;
+  // THE ANSWER IS THE WHOLE MESSAGE: every word must BE the answer («да»,
+  // «може», «покажи ги», «продолжи со листата»…). A sentence that carries its
+  // own verb or object is a different turn — «SAKAM DA JA VIDAM» is the VISIT
+  // interest, and a whitelist cannot mistake it for «show me the rest» (the
+  // visit lane owns those words; the price-shy suite caught exactly this).
+  const words = t.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/u).filter(Boolean);
+  if (words.length === 0 || words.length > 5) return false;
+  return words.every(w => SHOW_ANSWER_WORDS.has(w) || SHOW_ANSWER_VERB.test(w));
 }
 
 /** The last assistant reply was an EXHAUSTED/WIDEN line — the area drained

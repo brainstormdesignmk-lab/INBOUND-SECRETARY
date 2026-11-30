@@ -2615,9 +2615,24 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
     lineParts.push(`Најблиску до ${near.map(x => x.label).join(' и ')} имам на ${distText(closest.d)}:`);
   }
   if (far.length > 0) {
+    // …AND THE PLACE IS NEVER CALLED EMPTY WITHOUT SAYING WHAT IS THERE (the
+    // owner's [16:44] note): when the ring holds a row the CRITERIA removed,
+    // the line names it with its own distance and offers it as a question —
+    // the client decides whether the near-miss is good enough, instead of
+    // hearing «nothing near X» over stock standing 300 m away.
+    const nearMiss = session.slots.pairNearMiss;
+    const nearMissName = nearMiss ? displayPlaceName(nearMiss.name) : undefined;
+    let saidNearMiss = false;
     lineParts.push(far
-      .map(n => `Околу ${n} во моментов немам ништо што одговара на овие критериуми.`)
+      .map(n => {
+        if (nearMiss && nearMissName === n && !session.slots.pairNearMissSaid) {
+          saidNearMiss = true;
+          return `Околу ${n} во моментов немам ништо што одговара на овие критериуми, а најблиску што имам е ${nearMiss.noun} на ${distText(nearMiss.d)}. Дали сакате да Ви го покажам?`;
+        }
+        return `Околу ${n} во моментов немам ништо што одговара на овие критериуми.`;
+      })
       .join(' '));
+    if (saidNearMiss) session.slots.pairNearMissSaid = true;
   }
   return {
     opener: !allAnswered ? undefined

@@ -123,12 +123,16 @@ test('[17:17] the pair states how many more match, the client never has to ask',
   // THE REPORT: two cards and not a word about the rest. The batch must say how
   // much stock the SAME search still holds, so «дали има уште?» is answered
   // before it is asked.
-  assert.match(reply, /Уште (?:еден стан|\d+ станови) одговара/u,
+  // THE OWNER'S 2026-11-30 WORDING: the remainder is a QUESTION («Дали би
+  // сакале…?»), never a command word the client has to repeat back.
+  assert.match(reply, /Има уште (?:еден стан кој одговара|\d+ станови кои одговараат) на Вашите барања\./u,
     `the remainder is stated with the cards: ${reply}`);
+  assert.match(reply, /Дали (?:би сакале|да Ви)/u,
+    `…and offered as a question, not as «кажете „уште“»: ${reply}`);
   const next = await say('УШТЕ');
   assert.match(next, /Евидентен број/u, `«уште» serves the remaining stock: ${next}`);
   // …and the last card promises nothing it cannot deliver.
-  assert.doesNotMatch(next, /Уште (?:еден стан|\d+ станови) одговара/u,
+  assert.doesNotMatch(next, /Има уште (?:еден стан кој одговара|\d+ станови кои одговараат) на Вашите барања/u,
     `no remainder is promised when the queue is drained: ${next}`);
 });
 
@@ -234,7 +238,8 @@ test('[21:32] «ВО ДЕБАР МААЛО ИЛИ КАЈ КАПИТОЛ МОЛ»
   assert.match(reply, /Капитол/u, `the client's landmark is named back: ${reply}`);
   assert.match(reply, /Дебар Маало/u, `the client's area is named back: ${reply}`);
   // …and the pair states the remainder, so «има уште?» never has to be asked.
-  assert.match(reply, /Уште (?:еден стан|\d+ станови) одговара/u, `the remainder is stated: ${reply}`);
+  assert.match(reply, /Има уште (?:еден стан кој одговара|\d+ станови кои одговараат) на Вашите барања/u,
+    `the remainder is stated: ${reply}`);
 });
 
 // THE [22:13–22:14] BURST (2026-11-29) — the client's OWN spelling of the unit,

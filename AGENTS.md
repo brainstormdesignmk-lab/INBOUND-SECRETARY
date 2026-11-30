@@ -794,6 +794,58 @@ KAPISTEC. IF THERE ARE MULTIPLE SHE SERVES A PAIR"*.
   other side's rows (`no cross-side fallback`), and the opener's own offer
   («можам да барам и во друга населба») is a live widen answer
   (`detectOtherAreaWiden`), not a subject change.
+- THE RING IS SYMMETRIC: it decides what may be CALLED «близу до X», and it
+  never justifies hiding stock. A place whose ring holds ONLY rows the
+  criteria removed is not called empty: the opener names the nearest such row
+  with its own measured distance («…немам ништо што одговара на овие
+  критериуми, а најблиску што имам е двособен стан на 340 m. Дали сакате да
+  Ви го покажам?»), arms it as a one-turn promise (`pendingOffer.kind =
+  'show'`, answered by the `SHOW_PENDING` lane) and serves it ONLY on that yes,
+  introduced as the near-miss it is. The single-place lane (a measured row
+  served by the last-resort guard) introduces the card without ever claiming
+  «одговара на Вашите критериуми». The [16:44] field note: «STAN 54 IS
+  DVOSOBEN … BUT SHE SAID SHE HAS NO PROPERTIES NEAR LEPTOKARIJA» — the ring
+  said «nothing near» over a flat 300 m from ТЦ Лептокарија.
+
+## 4c-quater. The remainder is a QUESTION, and the promise is the batch
+
+The owner's 2026-11-30 note on «Уште 2 станови одговараат на барањето —
+кажете „уште“ и ги покажувам»: *"I DONT LIKE THIS / IF THERE ARE MORE SHE
+SHOULD SAY: IMA USTE NEDVIZNOSTI KOI ODGOVARAAT NA VASITE BARANJA. DALI BI
+SAKALE DA VIDITE ZA STO SE RABOTI. VARIATIONS IF THERE ARE MANY … RANDOM FOR
+VARIATIONS"*.
+
+- The note states the REMAINDER (`Има уште N станови кои одговараат на Вашите
+  барања.`) and asks ONE of four rotating yes/no shapes (random, never a fixed
+  script): «Дали би сакале да го/ги видите за што се работи?», «Дали би
+  сакале да Ви го/ги покажам?», «Дали би сакале да продолжам со листата?»,
+  «Дали да Ви го/ги презентирам?». The pronoun follows the card (го/ја/ги).
+  Never a command word the client must repeat back.
+- THE PROMISE IS THE BATCH: `batchRemainder.queue` holds the ladder rows the
+  note counted, `moreOfferPending` arms them for exactly the next reply
+  (`moreOfferInbound` — a later reply clears it), and a bare «ДА», «ПОКАЖИ ГИ»,
+  «ДА, ПОКАЖИ» or «ПРОДОЛЖИ СО ЛИСТАТА» answers the offer (`detectShowRemaining`,
+  gated on the arm at the router; `detectMoreStockRequest` also knows
+  «покажи ги и останатите» without any state). The lane serves THOSE rows — a
+  carve that comes back empty must never turn the promise into «нема».
+- ONE OFFER PER MESSAGE: when the opener already asks the near-miss question,
+  the remainder is stated as a COUNT only (no second «Дали…?»).
+
+## 4c-quinquies. A quoted €/м² figure names its row
+
+The [16:58]–[17:00] field burst: «цените варираат од 1.986 до 2.296 евра за
+м²» around ТЦ Лептокарија, then «KOJ TI E ZA 1986 E ZA M2?» answered EB 73
+(1.944, Ново Лисиче) and «NA KOLKAVO RASTOJANIE E OD LEPTOKARIJA?» answered
+6,7 km — the operator's «SHE SHOULD GIVE NEAR LEPTOKARIJA NOT NOVO LISICE —
+NON SENCE».
+
+- A band states figures FROM ROWS without naming them, so the band's own rows
+  are kept (`slots.lastBandRows`) and a follow-up €/м² figure that matches one
+  of them names THAT row (`subjectFromQuotedFigure`) — never the last card on
+  the table. The resolved row becomes the subject (`propertyId`), so the next
+  distance question measures the flat the figure belongs to.
+- The figure must carry the rate unit (`за/по м²`, `за квадрат`, both scripts);
+  a bare number is not an identity.
 
 ## 4c-bis. A banked answer may never borrow a term
 
