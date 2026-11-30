@@ -769,6 +769,32 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
 - With `anywhere` true the location AND bedrooms questions are skipped and the
   presentation is city-wide, ordered from the most popular neighbourhoods.
 
+## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
+
+The owner's rule, verbatim: *"NEAR means until 1 km from the mentioned
+landmark — a property 1.5 km away is NOT near the landmark"* — **and** the
+field example: *"NEAR KAPITOL — AERODROM IS NASELBA IN QUESTION. BEVERLI HILS —
+KAPISTEC. IF THERE ARE MULTIPLE SHE SERVES A PAIR"*.
+
+- The ring (`LANDMARK_NEAR_M`, 1000 m) decides what may be CALLED «близу до
+  X». A card beyond it must never ride a «близу» opener or a «најблиските
+  опции до X» sentence.
+- Nothing inside the ring is not an empty answer: when the anchor's own
+  naselba still holds in-criteria rows farther out, the turn states
+  «немам недвижност во непосредна близина на X — најблиску што имам е на
+  2,0 km» and PROPOSES them (`slots.poiAutoArea` keeps the pool inside that
+  naselba), each card carrying its own measured distance; two or more ride as
+  the usual pair.
+- The binary question («подалеку во истата населба, или друга?») is only for
+  an anchor whose own naselba has NOTHING (`poiTooFarAsk`).
+- The naselba is the ANCHOR's, in the feed's vocabulary (`poiArea`, else
+  `areaAtPlace`) — never the search's area lock (`location`), which may be a
+  district the client named two turns ago.
+- A widen the client PICKS is named in the opener, so it may never serve the
+  other side's rows (`no cross-side fallback`), and the opener's own offer
+  («можам да барам и во друга населба») is a live widen answer
+  (`detectOtherAreaWiden`), not a subject change.
+
 ## 4c-bis. A banked answer may never borrow a term
 
 The learned bank stores sentences, and `retrieveDynamic()` is a fuzzy,
