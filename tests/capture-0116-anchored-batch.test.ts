@@ -167,26 +167,39 @@ test('[01:20] a place named beside an area anchors the pair, and the area stands
     'the area he stated himself is never overwritten by the place\'s derived one');
 });
 
-test('[01:21] a bare «да» spends the ring question instead of repeating it', async () => {
+test('[01:21] the 1,4 km Кисела Вода flat is proposed with its distance, not hidden behind a question', async () => {
+  // OWNER'S LANDMARK RULE: «KISELA VODA MOZE KAJ RAMPA» puts the anchor at
+  // тобако РАМПА; the only unshown dvosoben in THAT naselba is EB 90 at 1,4 km.
+  // It is not «близу до Рампа» (the 1 km ring stands), but it must not be
+  // withheld behind «сакате ли да Ви покажам подалеку?» either — the turn names
+  // the place, the measured distance and the flat.
   const { handler, sent, sessions, chatId } = makeHandler('capture-0116-widen');
   await handler.handle('test', chatId, 'SAKAM DA KUPAM DVOSOBEN STAN KAJ BISER ILI KAPITOL');
   await handler.handle('test', chatId, 'DO 1800E PO KVADRAT');
   await handler.handle('test', chatId, 'KISELA VODA MOZE KAJ RAMPA');
   await handler.handle('test', chatId, 'DA');
   const ringLine = sent[sent.length - 1] ?? '';
-  assert.match(ringLine, /до 1 km/u, `the ring statement comes first: ${ringLine}`);
+  assert.match(ringLine, /немам недвижност во непосредна близина на тобако РАМПА/u,
+    `the place is never claimed as having near stock: ${ringLine}`);
+  assert.match(ringLine, /најблиску што имам е на 1,4 km/u,
+    `the measured distance comes first: ${ringLine}`);
+  assert.match(ringLine, /Евидентен број 90/u, `the same-naselba flat is proposed: ${ringLine}`);
+  // Distance, price and м² are what the owner asked to be served.
+  assert.match(ringLine, /на 1,4 km од/u, `the distance to the named place: ${ringLine}`);
+  assert.match(ringLine, /м²/u, `the surface: ${ringLine}`);
+  assert.match(ringLine, /евра/u, `the price: ${ringLine}`);
+  // The proposal stays INSIDE his naselba, and it is not a widen he picked.
+  assert.match(ringLine, /Кисела Вода/u, `the proposal stays in his area: ${ringLine}`);
+  assert.equal(sessions.get(chatId)!.slots.poiWidenScope, undefined);
+
   await handler.handle('test', chatId, 'DA');
   const served = sent[sent.length - 1] ?? '';
   assert.notEqual(served, ringLine,
     'the identical paragraph must never be served twice — the yes was not read');
-  assert.match(served, /Евидентен број/u, `the widen answer is the pair: ${served}`);
-  // Distance, price and м² are what the owner asked to be served.
-  assert.match(served, /на 1,4 km од/u, `the distance to the named place: ${served}`);
-  assert.match(served, /м²/u, `the surface: ${served}`);
-  assert.match(served, /евра/u, `the price: ${served}`);
-  // The ring is released INSIDE his naselba, so the card is from Кисела Вода.
-  assert.match(served, /Кисела Вода/u, `the widen stays in his area: ${served}`);
-  assert.equal(sessions.get(chatId)!.slots.poiWidenScope, 'area');
+  // That «да» answers the closer (a viewing), so the funnel moves on to the
+  // contact details instead of re-serving the proposal.
+  assert.match(served, /телефон|контакт|име/iu,
+    `the yes moves the visit forward: ${served}`);
 });
 
 test('[01:20] the wrong-type card is never the answer to a dvosoben search', async () => {

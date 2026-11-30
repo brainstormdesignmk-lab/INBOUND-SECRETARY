@@ -428,6 +428,12 @@ export interface SlotData {
    *  longer blocks the serve (the client released it). Cleared when a NEW
    *  place becomes the anchor. */
   poiWidenScope?: 'area' | 'city';
+  /** THE AUTOMATIC PROPOSAL (the owner's landmark rule): the anchor's naselba
+   *  still has in-criteria stock, but only BEYOND the 1 km ring. The turn names
+   *  the place and the measured distance and serves those rows — this slot
+   *  carries the naselba it proposed in, so the pool stays inside it without
+   *  pretending the client picked a widen (that stays `poiWidenScope`). */
+  poiAutoArea?: string;
   /** The measured distance to the nearest in-criteria row on the last anchored
    *  load — the ask states it instead of saying «далеку». */
   poiNearestM?: number;

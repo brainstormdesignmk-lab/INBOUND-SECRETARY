@@ -157,25 +157,30 @@ test('YES serves a pair on the gone property\'s profile: rooms + area + price ba
   db.close();
 });
 
-test('the ladder continues with the NEXT pair, then offers the widen', async () => {
+test('the ladder drains the area honestly, then widens instead of serving a wrong room count', async () => {
+  // THE WRONG-TYPE GUARD OWNS THE DRAIN (the [01:20] capture): the only row
+  // left in Кисела Вода after the pair is EB 103 — a ТРИСОБЕН for a dvosoben
+  // profile. The old turn served it (the `>=` room relaxation fired because
+  // the exact rows were merely ALREADY SHOWN), which is exactly the «трисобен
+  // for a dvosoben search» defect the capture pinned. The honest turn is the
+  // drained line with its way out, and the NEXT rejection walks to another
+  // area — a dead end is never the answer either.
   const { handler, sessions, sent, chatId, db } = await goGone('продаден');
   await handler.handle('test', chatId, 'da');
   const firstPair = [...(sessions.get(chatId)!.slots.currentBatch ?? [])];
   assert.equal(firstPair.length, 2);
 
   await handler.handle('test', chatId, 'ne mi se dopagaat, daj drugi');
-  const s = sessions.get(chatId)!;
-  const secondPair = s.slots.currentBatch ?? [];
-  assert.ok(secondPair.length > 0, 'a rejection walks the ladder, never a dead end');
-  assert.ok(secondPair.every(id => !firstPair.includes(id)), `fresh rows only: ${JSON.stringify(secondPair)}`);
+  const drained = sent[sent.length - 1];
+  assert.ok(/(?:исцрпивме|разгледавме|прегледавме|сите[^.]{0,40}понуди|друга населба|друг дел од градот)/iu.test(drained), drained);
+  assert.ok(!/Евидентен број 103/u.test(drained), `a трисобен never answers the dvosoben profile: ${drained}`);
+  assert.ok(!/Евидентен број 10[12]/u.test(drained), `nothing is served twice: ${drained}`);
 
-  // The pool is small: one more rejection reaches the honest exhausted ask.
+  // The offer the drained line makes is live: the next rejection widens.
   await handler.handle('test', chatId, 'ne mi se dopagaat, daj drugi');
-  const last = sent[sent.length - 1];
-  // Bank-drawn family: the wording varies ("ги исцрпивме" / "ги разгледавме
-  // сите понуди" / "друга населба" / "друг дел од градот") — assert the family,
-  // not one phrasing.
-  assert.ok(/(?:исцрпивме|разгледавме|прегледавме|сите[^.]{0,40}понуди|друга населба|друг дел од градот)/iu.test(last), last);
+  const widened = sent[sent.length - 1];
+  assert.ok(/Евидентен број 104/u.test(widened),
+    `the widen serves the other area's exact-room row: ${widened}`);
   db.close();
 });
 

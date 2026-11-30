@@ -1947,8 +1947,7 @@ export class PropertyService {
       ? true
       : (adArea ? textNamesPlace(adText(p), opts.location) : inArea(p, opts.location))
         || (ring ? ring(p) : false);
-    const base = all
-      .filter(p => !exclude.has(p.eb))
+    const baseUnfiltered = all
       .filter(p => !opts.service || !p.service || p.service === opts.service)
       .filter(p => opts.business === true ? p.business === true : opts.business === false ? !p.business : true)
       .filter(p => opts.house === true ? p.house === true : opts.house === false ? !p.house : true)
@@ -1978,6 +1977,10 @@ export class PropertyService {
         const per = pricePerM2(p);
         return per !== undefined && per <= opts.rate;
       })());
+    // The already-shown rows leave the pool HERE, after every criteria filter,
+    // so the room-count relaxation below can still ask the pool whether the
+    // exact category EXISTS in this area (it may merely be on screen already).
+    const base = baseUnfiltered.filter(p => !exclude.has(p.eb));
     // Bedroom filter: try exact match first; if no results in the TARGET
     // LOCATION, fall back to >= so the client sees alternatives (bigger/smaller)
     // instead of nothing. The fallback must happen BEFORE the location filter
@@ -2010,11 +2013,25 @@ export class PropertyService {
       // Exact matches in target area (or no location filter) — use them
       baseFiltered = withBedrooms;
     } else {
-      // No exact matches in target area — fall back to >= for the WHOLE pool,
-      // then apply location filter so the client sees bigger/smaller options
-      baseFiltered = base.filter(p => !opts.bedrooms || wildcardOk(p)
-        || (p.bedrooms !== undefined && p.bedrooms >= (opts.bedrooms as number)));
-      relaxedBedrooms = !!(opts.bedrooms && baseFiltered.length > 0);
+      // THE RELAXATION IS ABOUT WHAT EXISTS, NOT ABOUT WHAT IS LEFT (the [01:20]
+      // capture): `base` already excludes the rows the client was shown, so a
+      // drained 2-room search in an area that HAS 2-room flats relaxed to >= and
+      // served a ТРИСОБЕН as the answer to «dvosoбen». Exact rows merely being
+      // ON SCREEN is not «nothing exact in this area» — the honest turn is the
+      // drained line, never a wrong-room card.
+      const exactExistsInArea = opts.bedrooms !== undefined
+        && baseUnfiltered.some(p => inLoc(p)
+          && (wildcardOk(p) || p.bedrooms === opts.bedrooms));
+      if (exactExistsInArea) {
+        baseFiltered = withBedrooms;
+      } else {
+        // No exact match in the target area — fall back to >= for the WHOLE
+        // pool, then apply the location filter so the client sees bigger
+        // options instead of nothing.
+        baseFiltered = base.filter(p => !opts.bedrooms || wildcardOk(p)
+          || (p.bedrooms !== undefined && p.bedrooms >= (opts.bedrooms as number)));
+        relaxedBedrooms = !!(opts.bedrooms && baseFiltered.length > 0);
+      }
     }
     const sqmFiltered = opts.sqm ? baseFiltered.filter(p => !p.sqm || p.sqm >= (opts.sqm as number)) : baseFiltered;
     const relaxedSqm = opts.sqm && sqmFiltered.length === 0 && baseFiltered.length > 0;

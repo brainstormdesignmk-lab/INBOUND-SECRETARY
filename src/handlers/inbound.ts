@@ -21,7 +21,7 @@ import { transition, Event, Service } from '../fsm/machine';
 import { Classifier } from '../llm/classify';
 import { Responder } from '../llm/respond';
 import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing } from '../data/properties';
-import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
+import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
   memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
@@ -112,8 +112,13 @@ const NON_TEXT_REPLY = 'Ве молам, испратете ми текстуа�
 // the mentioned landmark — a property 1.5 km away is NOT near the landmark»,
 // for every type and both sale and rent. The old 1.5 km ring answered «кај X»
 // with flats a 20-minute walk away and the card's own distance line was the only
-// honest part of it. Beyond the ring the funnel ASKS (farther in the same
-// naselba, or another one) instead of deciding for the client.
+// honest part of it.
+// THE RING NAMES THE DISTANCE, IT NEVER HIDES THE STOCK (the owner's landmark
+// rule): nothing inside 1 km but stock farther out in the SAME naselba means the
+// turn says «немам во непосредна близина на X — најблиску што имам е на 2,0 km»
+// and PROPOSES those rows (a pair when there are two), each card measured from
+// the place. The binary question («подалеку во истата населба, или друга?») is
+// only for an anchor whose own naselba has nothing at all.
 const AREA_DERIVE_M = 1500;
 const LANDMARK_NEAR_M = 1000;
 /** The business PAIR ring (the [20:59] capture): a shop/office offer is a
@@ -4129,6 +4134,7 @@ export class InboundHandler {
     session.slots.pairAnchorOf = undefined;
     session.slots.pairAlsoNearOf = undefined;
     session.slots.poiWidenScope = undefined;
+    session.slots.poiAutoArea = undefined;
     session.slots.poiNearestM = undefined;
     session.slots.poiNearestId = undefined;
     if (derived) session.slots.location = undefined;
@@ -5850,6 +5856,7 @@ export class InboundHandler {
       // one — «KAJ CITI MOL» after «KAJ BUNJAKOVEC» must be measured fresh
       // from Сити Мол, not inherit a released ring.
       session.slots.poiWidenScope = undefined;
+      session.slots.poiAutoArea = undefined;
       session.slots.poiTooFarAsk = undefined;
       session.slots.poiTooFarAnchor = undefined;
       session.slots.poiNearestM = undefined;
@@ -11594,6 +11601,7 @@ export class InboundHandler {
         session.slots.poiAnchor = place.name;
         session.slots.poiArea = undefined; // re-derived from the new anchor
         session.slots.poiWidenScope = undefined;
+        session.slots.poiAutoArea = undefined;
         session.slots.propertyId = undefined;
         session.slots.interestedPropertyId = undefined;
         session.slots.location = undefined; // the anchor IS the location
@@ -12256,6 +12264,7 @@ export class InboundHandler {
           session.slots.poiTooFarAsk = undefined;
           session.slots.poiTooFarAnchor = undefined;
           session.slots.poiWidenScope = undefined;
+          session.slots.poiAutoArea = undefined;
           session.slots.poiAnchorTooFar = undefined;
           session.slots.pairAnchorOf = undefined;
           session.slots.pairAlsoNearOf = undefined;
@@ -15944,6 +15953,29 @@ export class InboundHandler {
       // the anchor's naselba (loadProps reads poiWidenScope). A message naming a
       // new area is a new search, not this answer.
       session.slots.poiWidenScope = 'area';
+      session.slots.poiTooFarAsk = undefined;
+      session.slots.poiTooFarAnchor = undefined;
+      session.slots.ladderQueue = undefined;
+      session.slots.ladderKey = undefined;
+    } else if (session.slots.poiAnchor
+      && (session.slots.poiAutoArea || session.slots.poiWidenScope)
+      && (detectOtherAreaWiden(text) || detectSameAreaWiden(text))
+      && !ev.location) {
+      // THE OFFER THE OPENER MADE IS LIVE TOO (the owner's landmark rule): the
+      // automatic proposal ends «Ако сакате, можам да барам и во друга
+      // населба». Without this arm the client taking that very offer met «Во
+      // близина на … ги исцрпивме сите опции … сакате да погледнеме во друга
+      // населба?» — the same question he had just answered. The ring-ask chain
+      // above only reads a widen while `poiTooFarAsk` is open, and the
+      // proposal's offer never opens it (it is not a question).
+      if (detectOtherAreaWiden(text)) {
+        session.slots.poiWidenScope = 'city';
+        session.slots.location = undefined;
+        session.slots.areaExhausted = undefined;
+        session.slots.poiAutoArea = undefined;
+      } else {
+        session.slots.poiWidenScope = 'area';
+      }
       session.slots.poiTooFarAsk = undefined;
       session.slots.poiTooFarAnchor = undefined;
       session.slots.ladderQueue = undefined;
@@ -21703,6 +21735,7 @@ ${contactReminder}`;
       sl.poiTooFarAsk = undefined;
       sl.poiTooFarAnchor = undefined;
       sl.poiWidenScope = undefined;
+      sl.poiAutoArea = undefined;
       sl.poiAnchorTooFar = undefined;
       sl.pairAnchorOf = undefined;
       sl.pairAlsoNearOf = undefined;
@@ -21790,6 +21823,7 @@ ${contactReminder}`;
       session.slots.poiTooFarAsk = undefined;
       session.slots.poiTooFarAnchor = undefined;
       session.slots.poiWidenScope = undefined;
+      session.slots.poiAutoArea = undefined;
       session.slots.poiAnchorTooFar = undefined;
       session.slots.pairAnchorOf = undefined;
       session.slots.pairAlsoNearOf = undefined;
@@ -21822,6 +21856,7 @@ ${contactReminder}`;
         session.slots.poiTooFarAsk = undefined;
         session.slots.poiTooFarAnchor = undefined;
         session.slots.poiWidenScope = undefined;
+        session.slots.poiAutoArea = undefined;
         session.slots.poiAnchorTooFar = undefined;
         session.slots.pairAnchorOf = undefined;
         session.slots.pairAlsoNearOf = undefined;
@@ -22811,7 +22846,7 @@ ${contactReminder}`;
     const sl = session.slots;
     return JSON.stringify([
       session.state, areaRequested, seeOffers, ignoreShown,
-      sl.location, sl.poiArea, sl.poiAnchor, sl.poiWidenScope,
+      sl.location, sl.poiArea, sl.poiAnchor, sl.poiWidenScope, sl.poiAutoArea,
       (sl.poiPlaces ?? []).map(p => p.name).join('>'),
       sl.bedrooms, sl.bedroomsMin, sl.bedroomsMax, sl.budget, sl.buyBudget, sl.rentBudget,
       sl.sqm, sl.service, sl.garsonjera, sl.plac, sl.yard, sl.house, sl.business,
@@ -23364,6 +23399,11 @@ ${contactReminder}`;
             // pool misses, the same criteria are re-asked WITHOUT the area lock
             // and the metres decide: the area is a guess made from the pin, the
             // distance is the fact.
+            // The automatic «farther in the anchor's naselba» proposal (the
+            // owner's landmark rule) must keep its honest opener: the widen
+            // tail below clears `poiAnchorTooFar` for a widen the CLIENT
+            // picked, and would swallow the sentence that names the distance.
+            let autoFarProposal = false;
             const rescued = !nearRing && !session.slots.poiWidenScope
               ? await this.nearRingRescue(session, distToAny)
               : [];
@@ -23392,18 +23432,63 @@ ${contactReminder}`;
               session.slots.poiAnchorTooFar = undefined;
               session.slots.ladderQueue = undefined;
               session.slots.ladderKey = undefined;
-            } else if (!nearRing && !session.slots.poiWidenScope) {
-              session.slots.poiTooFarAsk = true;
-              session.slots.poiTooFarAnchor = session.slots.poiAnchor;
-              // WHICH ROW the stated distance belongs to (the [04:05] capture):
-              // the nearest row IS the one the next «кој е тој стан?» names.
-              // Without it every identity ask repeated the ring paragraph.
-              session.slots.poiNearestId = known[0].p.id;
-              session.slots.poiAnchorTooFar = undefined;
-              session.slots.ladderQueue = undefined;
-              session.slots.ladderKey = undefined;
-              pool.length = 0;
-              return [];
+            } else if (!nearRing && !session.slots.poiWidenScope && !session.slots.poiAutoArea) {
+              // NOTHING INSIDE THE RING, BUT STOCK IN THE SAME NASELBA (the
+              // owner's rule): the turn must not stop at the binary question —
+              // it states «nothing within 1 km of X, the nearest is at 2,0 km»
+              // and then PROPOSES what is farther out in that very naselba,
+              // every card carrying its own measured distance. `poiAutoArea`
+              // IS that serve: the pool filter below keeps exactly the anchor's
+              // naselba and the honest `poiAnchorTooFar` opener names the place
+              // and the distance, so a 2 km flat is never passed off as «близу
+              // до X» and never withheld either. Two or more such rows ride as
+              // the usual pair, one rides alone.
+              //
+              // THE ANCHOR'S OWN NASELBA — in the FEED's vocabulary (the
+              // mapping the pivot lane uses: a bare «кај Капитол» locks no area
+              // slot, and the map's own suburb «Јане Сандански» is not the name
+              // the feed files those flats under). Never the SEARCH's area lock:
+              // a client who searched «во Аеродром» two turns ago and now says
+              // «кај Капитол» still has Аеродром in `location`.
+              let farArea = session.slots.poiArea;
+              if (!farArea) {
+                try {
+                  farArea = await this.areaAtPlace({
+                    lat: anchor.lat, lon: anchor.lon,
+                    name: session.slots.poiAnchor as string,
+                  });
+                } catch { /* feed hiccup: keep the ask */ }
+              }
+              const sameAreaFar = farArea
+                ? known.filter(x => (x.d as number) > LANDMARK_NEAR_M
+                  && !!x.p.location && locMatches(x.p.location, farArea))
+                : [];
+              if (sameAreaFar.length > 0) {
+                session.slots.poiArea = farArea;
+                session.slots.poiAutoArea = farArea;
+                session.slots.poiAnchorTooFar = true;
+                autoFarProposal = true;
+                session.slots.poiTooFarAsk = undefined;
+                session.slots.poiTooFarAnchor = undefined;
+                session.slots.ladderQueue = undefined;
+                session.slots.ladderKey = undefined;
+                // NO RETURN here: the ladder below records the batch. A pool
+                // built by hand and returned skipped that recording, and the
+                // next «DAJ MI OPCII» served the same pair again.
+              } else {
+                session.slots.poiTooFarAsk = true;
+                session.slots.poiTooFarAnchor = session.slots.poiAnchor;
+                // WHICH ROW the stated distance belongs to (the [04:05]
+                // capture): the nearest row IS the one the next «кој е тој
+                // стан?» names. Without it every identity ask repeated the
+                // ring paragraph.
+                session.slots.poiNearestId = known[0].p.id;
+                session.slots.poiAnchorTooFar = undefined;
+                session.slots.ladderQueue = undefined;
+                session.slots.ladderKey = undefined;
+                pool.length = 0;
+                return [];
+              }
             }
             session.slots.poiTooFarAsk = undefined;
             session.slots.poiTooFarAnchor = undefined;
@@ -23440,10 +23525,21 @@ ${contactReminder}`;
             } else if (session.slots.poiWidenScope && anchorArea) {
               const inArea = kept.filter(p => !!p.location && locMatches(p.location, anchorArea));
               const outArea = kept.filter(p => !!p.location && !locMatches(p.location, anchorArea));
-              const pick = session.slots.poiWidenScope === 'area' ? inArea : outArea;
-              // An empty side falls back to what exists — honest stock beats a
-              // blank turn, and the opener still names the widen it used.
-              if (pick.length > 0) kept = pick;
+              // NO CROSS-SIDE FALLBACK (the ring rule, honesty pass): the widen
+              // the client picked is NAMED in the opener («во истата населба» /
+              // «во друга населба»), so serving the other side put a 3,1 km
+              // Аеродром card under «во истата населба» — a claim about
+              // geography that the card itself contradicts a line later. An
+              // empty side is an honest drain (the exhausted line offers the
+              // other widen), never a mislabel.
+              kept = session.slots.poiWidenScope === 'area' ? inArea : outArea;
+            } else if (session.slots.poiAutoArea && anchorArea) {
+              // THE AUTOMATIC PROPOSAL (the owner's landmark rule): the turn is
+              // already saying «немам во непосредна близина на X — најблиску
+              // е на 2,0 km», so the rows it serves must stay inside that very
+              // naselba. When they drain, the pool empties and the ladder's own
+              // «no more here» line answers.
+              kept = kept.filter(p => !!p.location && locMatches(p.location, anchorArea));
             } else if (nearRing) {
               kept = known.filter(x => (x.d as number) <= LANDMARK_NEAR_M).map(x => x.p);
             }
@@ -23452,8 +23548,10 @@ ${contactReminder}`;
             // «близу до X».
             pool.push(...kept, ...(singlePlace && nearRing ? [] : rest));
             // The disclaimer belongs to the ring question only; once the
-            // client picked a widen the serve is what he asked for.
-            session.slots.poiAnchorTooFar = undefined;
+            // client picked a widen the serve is what he asked for — EXCEPT
+            // the automatic farther-in-the-naselba proposal, whose whole
+            // point is that sentence.
+            session.slots.poiAnchorTooFar = autoFarProposal ? true : undefined;
           } else {
             session.slots.poiAnchorTooFar = true;
           }

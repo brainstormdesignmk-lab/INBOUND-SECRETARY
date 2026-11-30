@@ -5458,6 +5458,19 @@ export function detectWidenIntent(text: string): boolean {
  *  „во истиот реон“). Deliberately NOT built from the bare area noun, so
  *  «друга населба» can never be read as “same area” — the two answers must
  *  steer different searches ([23:29]). */
+/** «ДРУГА НАСЕЛБА» AS THE WIDEN ANSWER (the owner's landmark rule): the second
+ *  option the anchored opener offers when the ring and the anchor's own naselba
+ *  came up empty — «Ако сакате, можам да барам и во друга населба». The
+ *  NAMED-area lanes still own any message that names a district; this detector
+ *  only fires on the comparison phrase itself (друг/друга/други + настро/дел/
+ *  град) or the «прошири» command, in both scripts. Distinct from
+ *  `detectExplicitWiden`, which is the broad sweep-widen family (budget raises,
+ *  attribute relaxations) and must not consume this answer. */
+export function detectOtherAreaWiden(text: string): boolean {
+  return matchesBoth(/(?:друга|друг|други|другите|drug[ai]|drugite)\s+(?:населб|naselb|реон|reon|дел|del|град|grad)/iu, text)
+    || matchesBoth(/(?:прошир|prosir|шири|siri|широк|sirok)/iu, text);
+}
+
 export function detectSameAreaWiden(text: string): boolean {
   const DIST = /(?:подалеку|поодалеку|подале|поодалечено|podale|podaleku|poodaleku|poodalecheno)/iu;
   // Inflected stems: населба/населбата/населби, реон/реонот/реони.

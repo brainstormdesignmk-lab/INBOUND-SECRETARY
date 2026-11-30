@@ -56,7 +56,12 @@ const ROWS: Property[] = [
 
 // The SAME criteria on flats OUTSIDE the 1 km ring around the mall — the field
 // state behind the [11:55] ring answer (the cards existed, the pool was far).
+// A rent row 900 m from the Капитол pin: it never rides the buy search, but it
+// is what tells the funnel which naselba the place sits in (areaAtPlace reads
+// the feed's own rows around the pin) — exactly as the live feed does.
 const FAR_ROWS: Property[] = [
+  { eb: 61, id: 61, location: 'Аеродром', price: 350, service: 'rent', bedrooms: 2, sqm: 60,
+    size: '60 м²', address: 'Јане Сандански', lat: 41.9900, lon: 21.4640, geo_source: 'stored' } as Property,
   { eb: 82, id: 82, location: 'Аеродром', price: 158000, service: 'buy', bedrooms: 3, sqm: 78,
     size: '78 м²', address: 'Христо Узунов', lat: 41.9990, lon: 21.4900, geo_source: 'stored' } as Property,
   { eb: 88, id: 88, location: 'Аеродром', price: 152000, service: 'buy', bedrooms: 3, sqm: 74,
@@ -241,13 +246,21 @@ test('[12:00] «АКО ПОСЕТАМ 3 ?» after the pair serves the 1.500 tota
 
 // ── 6. THE ONE-KILOMETRE RING IS A SEARCH OFFER, NOT AN ANSWER ─────────────
 
-test('[11:54]/[11:55] the ring ask never answers a distance question or a visit decision', async () => {
+test('[11:54]/[11:55] the anchored proposal never answers a distance question or a visit decision', async () => {
   const { send } = makeHandler('ring', FAR_ROWS);
   await send('САКАМ ДА КУПАМ СТАНЧЕ ВО АЕРОДРОМ КАЈ КАПИТОЛ');
   const ring = await send('ТРОСОБЕН МИ ТРЕБА ДО 160 000 ВО ТОЈ РЕОН');
-  // The ring IS the answer to an empty search — that part must keep working.
-  assert.ok(/непосредна близина|подалеку/iu.test(ring.reply), `the ring ask still fires: ${ring.reply}`);
-  assert.equal(ring.session.slots.poiTooFarAsk, true);
+  // Nothing sits inside the 1 km ring, but BOTH rows are in the anchor's own
+  // naselba (Аеродром) ~2 km out, so the owner's landmark rule applies: the
+  // place and the measured distance are stated and the pair is proposed (each
+  // card with its distance) — the question is only for an empty naselba.
+  assert.ok(/непосредна близина/iu.test(ring.reply), `the ring statement still fires: ${ring.reply}`);
+  assert.ok(/најблиску што имам е на [\d.,]+ km/u.test(ring.reply),
+    `the measured distance is stated: ${ring.reply}`);
+  assert.ok(/Евидентен број 82/u.test(ring.reply) && /Евидентен број 88/u.test(ring.reply),
+    `the same-naselba pair is proposed: ${ring.reply}`);
+  assert.equal(ring.session.slots.poiTooFarAsk, undefined,
+    `the proposal is not a question: ${ring.reply}`);
 
   const dist = await send('НА КОЕ РАСТОЈАНИЕ СЕ ОД КАПИТОЛ ?');
   assert.ok(!/непосредна близина/iu.test(dist.reply),

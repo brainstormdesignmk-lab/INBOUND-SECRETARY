@@ -428,21 +428,28 @@ test('repeating the same place continues the pair queue — it never restarts it
     `the echo must not re-serve the pair just shown: ${second}`);
   assert.ok(!/Евидентен број 201/u.test(second),
     `neither half of it: ${second}`);
-  // THE RING ASKS BEFORE IT WALKS (the owner's 1 km «near» rule): the only rows
-  // still unshown are EB 205 (1,2 km) and the other districts' — none of them
-  // is «близу до Католичка», so the turn names the place, the measured distance
-  // and the ONE question instead of dressing a 1,2 km flat as the next near
-  // option. The queue itself is untouched: the pick walks on to EB 205.
+  // THE RING NAMES THE DISTANCE, IT DOES NOT DRESS THE FLAT AS «NEAR» (the
+  // owner's 1 km rule) — and it does not withhold it either (the owner's
+  // landmark rule): the only unshown row in this naselba is EB 205 at 1,3 km, so
+  // the turn says «немам во непосредна близина на Католичка — најблиску што
+  // имам е на 1,3 km. Еве ги најблиските опции во Центар» and serves it as a
+  // farther option, with its own distance on the card.
   assert.match(second, /немам недвижност во непосредна близина на Римокатоличка/u,
-    `nothing inside the ring — the ring question, not a far card: ${second}`);
-  assert.match(second, /подалеку во истата населба/u, `the two ways out: ${second}`);
-  assert.ok(!/Евидентен број 205/u.test(second), `no card rides the ring question: ${second}`);
+    `the place is never claimed as having near stock: ${second}`);
+  assert.match(second, /најблиску што имам е на 1,[0-9] km/u,
+    `the measured distance is stated: ${second}`);
+  assert.match(second, /Евидентен број 205/u,
+    `the remaining Центар flat is proposed, not hidden behind a question: ${second}`);
+  assert.match(second, /205[\s\S]*1,[0-9] km/u, `its own distance rides the card: ${second}`);
 
+  // The pick that used to walk the queue is now a same-naselba widen with
+  // nothing left — an honest drain, and never a repeat of either pair.
   await handler.handle('test', chatId, 'PODALEKU VO ISTATA NASELBA');
   const third = sent[sent.length - 1] ?? '';
-  assert.match(third, /Евидентен број 205/u,
-    `the pick walks on to the remaining Центар flat: ${third}`);
-  assert.ok(!/Евидентен број 20[12]/u.test(third), `still no repeat of the pair: ${third}`);
+  assert.ok(!/Евидентен број 20[125]/u.test(third),
+    `nothing is served twice, and the drained naselba is not padded: ${third}`);
+  assert.match(third, /немам|исцрпивме|веќе (ги )?(прикажано|погледнавме)|друга населба|друг дел/iu,
+    `the drained turn still offers a way forward: ${third}`);
 });
 
 test('a place the map cannot find keeps the neighborhood question — no silent stall', async () => {

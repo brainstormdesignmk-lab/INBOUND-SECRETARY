@@ -121,8 +121,33 @@ async function intake(say: (m: string) => Promise<string>): Promise<string> {
   return say('DVE SPALNI DO 120000');
 }
 
-test('nothing inside 1 km: the place, the measured distance and ONE binary question — no cards', async () => {
-  const { say, sessions, chatId } = makeHandler([AREA_ANCHOR_ROW, FAR_SAME_AREA, FAR_OTHER_AREA], 'ring-ask');
+test('nothing inside 1 km but 1,8 km in the SAME naselba: the place, the distance, and the flat', async () => {
+  // OWNER'S LANDMARK RULE («NEAR means until 1 km … a property 1.5 km away is
+  // NOT near the landmark»): the ring still decides what may be called «близу
+  // до X» — but the same-naselba flat beyond it is PROPOSED, not withheld
+  // behind a question the client has to guess the answer to.
+  const { say, sessions, chatId } = makeHandler([AREA_ANCHOR_ROW, FAR_SAME_AREA, FAR_OTHER_AREA], 'ring-far-same');
+  const answer = await intake(say);
+  const s = sessions.get(chatId)!;
+
+  assert.equal(s.slots.poiAnchor, 'Градежен Факултет', `the place stays the anchor: ${s.slots.poiAnchor}`);
+  assert.equal(s.slots.poiTooFarAsk, undefined, `no question is left hanging: ${answer}`);
+  // Both facts first: the place is named, and the distance is MEASURED.
+  assert.match(answer, /во непосредна близина на Градежен Факултет/u, `the place is named: ${answer}`);
+  assert.match(answer, /најблиску што имам е на [\d.,]+ km/u, `the distance is measured: ${answer}`);
+  // Then the proposal itself — the 1,8 km row in that naselba, with its
+  // distance on the card, and never the 3,2 km row from Аеродром.
+  assert.match(answer, /Евидентен број 902/u, `the same-naselba stock is proposed: ${answer}`);
+  assert.match(answer, /902[\s\S]*1,8 km/u, `the card carries its distance: ${answer}`);
+  assert.doesNotMatch(answer, /Евидентен број 903/u, `another naselba is not «близу до»: ${answer}`);
+  // The offer the sentence ends with is live (the widen arm reads it).
+  assert.match(answer, /друга населба/u, `the other-naselba way out is offered: ${answer}`);
+  assert.equal(s.slots.poiWidenScope, undefined, 'the proposal is not a widen the client picked');
+  assert.equal(s.slots.poiAutoArea, 'Центар', 'the proposal is held inside the anchor naselba');
+});
+
+test('nothing inside 1 km and nothing in the anchor naselba either: the binary question, no cards', async () => {
+  const { say, sessions, chatId } = makeHandler([AREA_ANCHOR_ROW, FAR_OTHER_AREA], 'ring-ask');
   const answer = await intake(say);
   const s = sessions.get(chatId)!;
 
@@ -165,16 +190,23 @@ test('a card beyond 1 km never rides an anchored pair, even behind a near card',
     `the 1,8 km flat is NOT "близу до Градежен Факултет": ${answer}`);
 });
 
-test('«подалеку во истата населба» serves the far pair INSIDE the same naselba', async () => {
+test('after the proposal drains the naselba, «подалеку во истата населба» never borrows another one', async () => {
+  // The proposal already served the 1,8 km Центар row, so the same-naselba
+  // widen has nothing left. The old fallback ("honest stock beats a blank
+  // turn") then served the Аеродром row UNDER the opener «во истата населба» —
+  // a geography claim the card itself contradicts a line later. The honest
+  // turn is the drained one.
   const { say, sessions, chatId } = makeHandler([AREA_ANCHOR_ROW, FAR_SAME_AREA, FAR_OTHER_AREA], 'ring-area');
   await intake(say);
   const answer = await say('PODALEKU VO ISTATA NASELBA');
   const s = sessions.get(chatId)!;
   assert.equal(s.slots.poiWidenScope, 'area', `the pick is remembered: ${answer}`);
-  assert.equal(s.slots.poiTooFarAsk, undefined, `the question is spent: ${answer}`);
-  assert.match(answer, /Евидентен број 902/u, `the same-naselba stock is served: ${answer}`);
-  assert.doesNotMatch(answer, /Евидентен број 903/u, `another naselba is not this answer: ${answer}`);
-  assert.match(answer, /во истата населба/u, `the opener names the widen it used: ${answer}`);
+  assert.equal(s.slots.poiTooFarAsk, undefined, `no ring question is reopened: ${answer}`);
+  assert.doesNotMatch(answer, /Евидентен број 903/u,
+    `another naselba must not ride «во истата населба»: ${answer}`);
+  // Nothing is left there, and the turn says so while keeping the way out.
+  assert.match(answer, /немам|исцрпивме|веќе (ги )?(прикажано|погледнавме)|друга населба|друг дел/iu,
+    `the drained naselba is stated with a way forward: ${answer}`);
 });
 
 test('«друга населба» drops the area lock and serves elsewhere', async () => {
@@ -210,11 +242,13 @@ test('the ring question names BOTH places the client named', async () => {
   assert.match(line, /во непосредна близина на/u, `one place keeps the plain sentence: ${line}`);
 });
 
-test('a bare «DRUGI» while the ring question is open re-asks — it is not a widen pick', async () => {
+test('a bare «DRUGI» after the proposal is not a widen pick', async () => {
+  // «DRUGI» alone names no geography: it may continue the list, but it must
+  // not silently choose «друга населба» and re-anchor the search elsewhere.
   const { say, chatId, sessions } = makeHandler([AREA_ANCHOR_ROW, FAR_SAME_AREA, FAR_OTHER_AREA], 'ring-drugo');
   await intake(say);
   const answer = await say('DRUGI');
-  assert.match(answer, /истата населба/u, `the same question stands: ${answer}`);
-  assert.doesNotMatch(answer, /Евидентен број/u, `no far card is smuggled in: ${answer}`);
+  assert.doesNotMatch(answer, /Евидентен број/u, `no card is smuggled in: ${answer}`);
   assert.equal(sessions.get(chatId)!.slots.poiWidenScope, undefined, `nothing was picked: ${answer}`);
+  assert.match(answer, /населб|дел од градот|поскапо|регион/iu, `the turn still offers a way out: ${answer}`);
 });
