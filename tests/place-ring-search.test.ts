@@ -101,7 +101,12 @@ test('[06:31] a micro-area search finds the flats inside the ring, not only the 
     'baram trosoben stan do 180000 ili dvocoben do 150000 kaj bunjakovec debar maalo');
   await handler.handle('test', chatId, 'kupuvanje');
   const answer = sent[sent.length - 1] ?? '';
-  assert.match(answer, /Евидентен број (84|66)|Евидентни броеви [^\n]*(84|66)/u,
+  // The second turn is the client CONFIRMING the market («kupuvanje») on a pair
+  // he is looking at, so the answer is the acknowledgement that names both
+  // cards — «Евидентните броеви 84 и 66» (the same definite form the set-
+  // confirmation lane already uses). This pattern used to accept only the
+  // indefinite «Евидентни броеви», which no ack in the product says.
+  assert.match(answer, /Евидентен број (84|66)|Евидентни(?:те)? броеви [^\n]*(84|66)/u,
     `the two in-budget flats inside the Дебар Маало ring are the answer: ${answer}`);
   assert.doesNotMatch(answer, /немам[^\n]*Дебар Маало/iu,
     `the empty-stock line is false once the ring is measured: ${answer}`);

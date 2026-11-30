@@ -2683,6 +2683,31 @@ export function detectService(text: string): Service | undefined {
   return undefined;
 }
 
+/** THE TURN ONLY RESTATES THE MARKET ALREADY ON FILE — «ЗА КУПУВАЊЕ»,
+ *  «kupuvanje», «za kupuvanje normalno», «за изнајмување». Nothing else the
+ *  funnel could act on: no criterion (rooms, м², money, €/m² ceiling), no
+ *  geography, no stock/see-offer ask, no interest, no fee traffic.
+ *
+ *  ONE reader for both sides (the [06:31] and [22:14] captures): the handler
+ *  acks the cards on the table instead of re-carving the pool, and the shadow
+ *  router predicts that lane — a second copy of these guards is how the two
+ *  start disagreeing about a turn. The caller supplies the market the SESSION
+ *  already holds; a different one is a real market change and no echo. */
+export function isBareMarketEcho(text: string, service: Service | undefined): boolean {
+  if (!service || detectService(text) !== service) return false;
+  const slots = extractSlots(text);
+  if (slots.location !== undefined || slots.bedrooms !== undefined
+    || slots.bedroomsMin !== undefined || slots.bedroomsMax !== undefined
+    || slots.sqm !== undefined || slots.budget !== undefined
+    || slots.sqmRate !== undefined || slots.anywhere) return false;
+  if (detectPropertyTypeWord(text) || detectPropertyInterest(text)) return false;
+  if (detectVisitInterest(text) || detectVisitRequest(text)) return false;
+  if (detectInventoryAsk(text) || detectSeeOffers(text)) return false;
+  if (isFeeTraffic(text) || detectFeeNag(text) || detectFeeWhy(text)) return false;
+  if (detectPriceFloor(text) !== undefined) return false;
+  return true;
+}
+
 // "мало станче" / "гарсоњера" / "студио" is a 1-bedroom request — only when
 // no explicit bedroom was mentioned (explicit numbers/words win). Latin and
 // Cyrillic variants (clients type "MALO STANCE" more often than "мало станче").
@@ -6824,9 +6849,25 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
   const proposedClock = proposedTime ? /(\d{1,2}):(\d{2})/u.exec(proposedTime) : null;
   const proposedHour = proposedClock ? visitClockHour(Number(proposedClock[1])) : undefined;
   if (offered !== undefined && (proposedHour === undefined || offered !== proposedHour)) {
+    // THE DAY HE NAMES RIDES THE HOUR (the reversed «samo vo 11 vo petok»):
+    // the permission-hour reader matches «samo vo 11» and returned the bare
+    // clock, dropping the day that FOLLOWS it — the relay then asked the
+    // client to accept «во 11:00», a term nobody fixed to a day. When the
+    // parsed term names the same hour AND carries a day, it is the answer.
+    const dayHour = timeStr ? /(\d{1,2})(?::\d{2})?/u.exec(timeStr) : null;
+    const dayHourValue = dayHour ? visitClockHour(Number(dayHour[1])) : undefined;
+    const sameHourWithDay = dayHourValue === offered && /\p{L}/u.test(timeStr ?? '');
     // THE APP'S OWN SPELLING: a Latin «vo» does not survive the day-merge in
     // the handler, which then stored the PROPOSED term as the owner's counter.
-    return withPrice({ status: 'counter', ownerTime: `во ${String(offered).padStart(2, '0')}:00` });
+    return withPrice({
+      status: 'counter',
+      ownerTime: sameHourWithDay
+        // …and the connector is the app's own «во» whichever script the owner
+        // typed it in: a Cyrillic day word is not transliterated, so its Latin
+        // «vo» would otherwise reach the client («Петок vo 11»).
+        ? normalizeTimePhrase(timeStr as string).replace(/(?<!\p{L})vo(?!\p{L})/giu, 'во')
+        : `во ${String(offered).padStart(2, '0')}:00`,
+    });
   }
   if (time && (!disagree || hasClock)) {
     // THE SAME TERM IS NEVER A COUNTER: an owner who names exactly the hour on

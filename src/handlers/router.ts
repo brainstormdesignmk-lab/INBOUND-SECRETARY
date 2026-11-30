@@ -20,7 +20,7 @@ import { currentTurnAudit } from './turn';
 import {
   detectExactAddressAsk, detectWhereIs, detectSurroundingsAsk, detectOwnerContact,
   detectOtherFlatAsk, detectPluralFlatAsk, lastReplyWasNearby,
-  isKadeTocno, detectPropertyDescription, detectService, detectBothServices,
+  isKadeTocno, detectPropertyDescription, detectService, detectBothServices, isBareMarketEcho,
   detectVisitCancellation, detectOfftopic, detectDefer, detectNegotiate,
   detectProvisionAsk, detectProvisionWho, detectEscalation, detectDocumentsAsk, detectMortgageAsk,
   detectNeighborhoodAsk, detectSchedulingFlex, detectComparison, detectFeatureAsk,
@@ -151,6 +151,11 @@ export interface RouteEvidence {
   /** LOCATE_REJECT_PLACE: «не е таа» about the flat the chat bound, and that
    *  flat really stands at the place the chat locked — the hunt stays there. */
   locateRejectPlace?: boolean;
+  /** MARKET_ECHO_ACK: the message only restates the market ALREADY on file,
+   *  after a pair («ЗА КУПУВАЊЕ», «kupuvanje»). Probed against the PRE-TURN
+   *  slots, so a dual search being narrowed to one leg («ZA IZNAJMUVANJE ?»)
+   *  is not an echo — the market was still open. */
+  marketEcho?: boolean;
   /** MARKET_PRICE: the message names an AREA the FEED knows (a numbered
    *  sub-area or a feed-only neighbourhood such as «Маџар Маало»). The mirror
    *  has its own list of Skopje names; the feed's list is the executor's, so
@@ -1223,6 +1228,16 @@ export const ROUTING_ORDER: RouteRule[] = [
   // [08:54] capture). It is answered BEFORE the ring ask, so its row sits here,
   // just before PLACE_RING_ASK's, and mirrors the executor's gate exactly: the
   // tail marker, something on the table, and no fee/visit traffic.
+  // A MARKET ECHO AFTER A PAIR (the [06:31] and [22:14] captures): «ЗА
+  // КУПУВАЊЕ» restates the market the session already holds, so the turn acks
+  // the cards on the table — the executor's gate is the shared
+  // `isBareMarketEcho` (the same reader, so the two cannot drift) plus the
+  // turn facts (a batch, complete criteria, presentation). Its row sits before
+  // SET_CONFIRM because the executor's seam is before that lane's reply.
+  { intent: 'MARKET_ECHO_ACK', note: 'a market echo («ЗА КУПУВАЊЕ», «kupuvanje») after a pair (inbound.ts ~15900) — the acknowledgement naming the cards already on the table, never a re-carve that drains the pair or pushes the next two (the [06:31]/[22:14] captures). Gate: the same market on file, nothing else the funnel can act on, a batch under complete criteria',
+    fires: (t, s, sl, ev) => s === 'presentation'
+      && (sl.currentBatch?.length ?? 0) > 0
+      && ev?.marketEcho === true },
   { intent: 'SET_CONFIRM', note: '«уште нешто има ли ИЛИ ТОА Е ТОА?» (inbound.ts 15499) — the flats on the table ARE the current matching offer, and the forward step is a visit (never the «we will contact you when a new offer appears» question the owner removed). Gate: the alternative tail, a non-empty table, no fee/visit traffic',
     fires: (t, s, sl) => detectSetConfirmationAsk(t)
       && ['presentation', 'closing', 'property_query'].includes(s)
@@ -1475,6 +1490,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   NEAREST_OF_BATCH: M('NEAREST_OF_BATCH', '«ova bese blisku» — the one nearest of the batch, with its measured distance'),
   MARKET_MEMORY: M('MARKET_MEMORY', 'a recollected OLD agency listing (имаше/беше … кај вас + noun + amount) — honest archive ack, beats MARKET_PRICE'),
   MARKET_PRICE: M('MARKET_PRICE', 'category+area fare range, beats PRICE_ASK'),
+  MARKET_ECHO_ACK: M('MARKET_ECHO_ACK', 'a market echo («ЗА КУПУВАЊЕ», «kupuvanje») after a pair — acknowledge the cards on the table, never re-carve (the [06:31]/[22:14] captures)'),
   SURROUNDINGS: M('SURROUNDINGS', 'which-side / relative-to-named-place'),
   PROPERTY_DESCRIPTION: M('PROPERTY_DESCRIPTION', 'remembered-property flow'),
   SEEN_LISTING_RECALL: M('SEEN_LISTING_RECALL', 'a recalled listing («имавте една куќа накај Скопје Север, околу 130 000 беше») served from the bank by category+area+price in helpful mode — never the criteria ask ([18:41] capture)'),

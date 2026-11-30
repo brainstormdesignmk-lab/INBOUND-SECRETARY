@@ -338,6 +338,43 @@ test('[09:24] the bedroom band completes the criteria and is SERVED, never ackno
   assert.ok(anchors.some(n => /Дебар Маало/u.test(n)), `a card stands at Дебар Маало: ${JSON.stringify(anchors)}`);
 });
 
+// THE SAME BURST'S FOURTH LINE — «ЗА КУПУВАЊЕ» after the pair.
+//
+// The client restated the market that was already on file (the 2.000 €/m²
+// ceiling had made it a purchase). Read as a SEARCH, the turn re-carved the
+// pool behind the same criteria and, with both cards already in
+// `presentedIds`, pushed the NEXT two («Еве ја најблиската опција…») — the
+// operator's own note on this capture. On the [06:31] capture the same defect
+// said «Околу Буњаковец моментално немаме друга опција» over two flats on the
+// client's screen. A market echo is a CONFIRMATION: acknowledge the cards on
+// the table and ask for the decision, consume nothing.
+test('[22:14] «ЗА КУПУВАЊЕ» after the pair acknowledges it and serves no new cards', async () => {
+  const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'market-echo');
+  await say('ЗДРАВО КАКО ОДИ ?');
+  await say('МИ ТРЕБА СТАН ВО ДЕБАР МААЛО ИЛИ КАПИТОЛ ТРОСОБЕН СО ЦЕНА ДО 2000 ЕВРА ЗА ММ2');
+  await say('ДВОСОБЕН ИЛИ ТРОСОБЕН');
+  const served = sessions.get('market-echo')!.slots.currentBatch ?? [];
+  assert.equal(served.length, 2, `the pair is on the table: ${JSON.stringify(served)}`);
+
+  const echo = await say('ЗА КУПУВАЊЕ');
+  assert.deepEqual(sessions.get('market-echo')!.slots.currentBatch, served,
+    'the cards on the table stay the cards on the table — no re-carve');
+  // The pair is NAMED, so the confirmation is about something real.
+  assert.match(echo, /Евидентн\p{L}* бро(?:ј|еви)/u, `the cards are named: ${echo}`);
+  for (const eb of [66, 89]) {
+    if (!served.includes(eb)) continue;
+    assert.match(echo, new RegExp(`\\b${eb}\\b`, 'u'), `EB ${eb} is named: ${echo}`);
+  }
+  // Never the two failures this lane exists to prevent: more cards, or a
+  // drained line over stock he is looking at.
+  assert.doesNotMatch(echo, /Еве (?:по една опција|ја најблиската опција)|Евидентен број \d+ е/iu,
+    `no new cards are pushed: ${echo}`);
+  assert.doesNotMatch(echo, /ги погледнавме сите|веќе прикажано|немаме друга опција/iu,
+    `the pair on the table is never called drained: ${echo}`);
+  assert.match(echo, /\?/u, `the decision is asked for: ${echo}`);
+  assert.equal(sessions.get('market-echo')!.slots.service, 'buy', 'the market is unchanged');
+});
+
 test('[22:14] «ВО <area> ИЛИ <landmark> <criteria>» binds the landmark and never says «нема» over stock', async () => {
   const { say, sessions } = makeHandler(AREA_OR_MALL_ROWS, 'area-or-mall-bare');
   await say('здраво како иде');

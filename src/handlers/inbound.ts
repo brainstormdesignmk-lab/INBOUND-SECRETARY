@@ -26,7 +26,7 @@ import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWIN
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
   memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
-import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge } from '../llm/deterministic';
+import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
 import { hasClockHint, hasPeriodHint, extractDayWord, namesADay, outsideVisitWindow, parseVisitDateTime, formatVisitDate, formatDateOnly, formatVisitClock, weekdayName, pad2, isWeekendTerm,
   isCompleteVisitTerm, missingTermPiece, sameVisitInstant,
@@ -5773,6 +5773,11 @@ export class InboundHandler {
     distToAny: (p: Property) => number | undefined,
   ): Promise<Property[]> {
     const price = session.slots.budget ? Number(session.slots.budget.replace(/[^\d]/g, '')) : undefined;
+    // THE CEILING IS A CRITERION, NOT A PREFERENCE (the [01:21] capture): the
+    // rescue drops the AREA lock and nothing else — a flat 581 m from the
+    // place at 2.551 €/m² is not an answer to «до 1.800 €/m²», and serving it
+    // there would be the false-match class the ring exists to prevent.
+    const rate = session.slots.sqmRate;
     let rows: Property[];
     try {
       rows = await this.deps.properties.closestMatches({
@@ -5789,8 +5794,19 @@ export class InboundHandler {
     return rows
       .map(p => ({ p, d: distToAny(p) }))
       .filter((x): x is { p: Property; d: number } => x.d !== undefined && x.d <= LANDMARK_NEAR_M)
-      .filter(x => session.slots.bedrooms === undefined || x.p.bedrooms === undefined
-        || x.p.bedrooms === session.slots.bedrooms)
+      // THE CLIENT'S OWN ROOM CRITERION — a single count OR the band he named
+      // («двособен или трособен»). Reading only `slots.bedrooms` let a band
+      // search be rescued with ANY room count.
+      .filter(x => {
+        const lo = session.slots.bedroomsMin ?? session.slots.bedrooms;
+        const hi = session.slots.bedroomsMax ?? session.slots.bedrooms;
+        if (lo === undefined || x.p.bedrooms === undefined) return true;
+        return x.p.bedrooms >= lo && x.p.bedrooms <= (hi ?? lo);
+      })
+      .filter(x => rate === undefined || (() => {
+        const per = pricePerM2(x.p);
+        return per !== undefined && per <= rate;
+      })())
       .filter(x => withinBudgetCeiling(x.p.price, price))
       .sort((a, b) => a.d - b.d)
       .slice(0, 2)
@@ -6142,6 +6158,15 @@ export class InboundHandler {
    */
   private async probeRouteEvidence(session: ChatSession, text: string): Promise<RouteEvidence> {
     const ev: RouteEvidence = {};
+    // ── MARKET_ECHO_ACK (the [06:31] and [22:14] captures) ───────────────
+    // A market word that only restates the market ALREADY on file, after a pair
+    // was served. The predicate is shared with the executor (`isBareMarketEcho`)
+    // and read against the PRE-TURN slots, which is the fact the handler's own
+    // gate adds (`marketKnownBeforeTurn`): «ZA IZNAJMUVANJE ?» over a DUAL pair
+    // is a narrowing turn, not an echo — the market was not on file yet.
+    if (session.state === 'presentation') {
+      ev.marketEcho = isBareMarketEcho(text, session.slots.service);
+    }
     if (isPoiConfirmQuestion(text)
       && !(VISIT_WINDOW_STATES.includes(session.state)
         && (!!detectVisitTime(text) || hasDayWord(text) || hasClockHint(text)))
@@ -6570,7 +6595,7 @@ export class InboundHandler {
 
     // A SEARCH MOVED TO ANOTHER NAMED PLACE (inbound.ts PLACE_PIVOT). The place
     // is what needs the resolver: a wish candidate the map knows.
-    if (isPlaceSearchPivot(text) && !detectAgreement(text)) {
+    if (isPlaceSearchPivot(text) && !detectAgreement(text) && !isFeeTraffic(text)) {
       const pv = extractSlots(text);
       const pivotIsIntake = !!pv.service || pv.bedrooms !== undefined || !!pv.budget
         || pv.house !== undefined || !!pv.business || !!pv.plac || !!pv.garsonjera
@@ -9518,7 +9543,14 @@ export class InboundHandler {
     // THE ROUTER OWNS THE GATE (2026-11-15): the PLACE_PIVOT row is this block's
     // own conjunction plus the resolved place, computed by the probe — so the
     // branch reads the router's answer instead of repeating the gate.
-    if (routedLane() === 'PLACE_PIVOT') {
+    // FEE TRAFFIC IS NEVER A PIVOT (the [01:2x] capture): «PARI ZA POSETA\nNESTO
+    // NOVO A ?» is a fee jab riding a shopping ask — and «PARI ZA POSETA» is
+    // also the name of a bank on the map («Земи Пари»), so the pivot lane asked
+    // «Да барам истите критериуми… околу Земи Пари Бутел?» instead of burning a
+    // fee rung (feeRejections stayed 0). The same rule the cheaper-search veto
+    // obeys (§2 NO PIVOT OUT OF A NAG): a money objection stands where it
+    // belongs, and the money ladder owns the turn.
+    if (routedLane() === 'PLACE_PIVOT' && !isFeeTraffic(text)) {
       // A FIRST ASK is not a pivot: «SAKAM DA KUPAM KUKJA KAJ OLIMPICO» carries
       // its own service/type/budget, so it belongs to the funnel's intake (the
       // place is the geography of a NEW search, and the anchored entry serve
@@ -14167,6 +14199,10 @@ export class InboundHandler {
     // in the slot — applySlots resolves this message's own wish into the slot
     // a few lines down, so the two cannot be compared after it).
     const anchorBeforeTurn = session.slots.poiAnchor;
+    /** The BUDGET before this message (see the area-pivot slot clearing
+     *  below): a figure that merely RESTATES the budget on the table is not a
+     *  correction, so it must not unlock the pinned area. */
+    const budgetBeforeTurn = session.slots.budget;
     /** The market BEFORE this message — applySlots() below writes the message's
      *  own declaration into the slot, so a lane that has to tell an ANSWER to
      *  the market question from an interest in the card on the table must read
@@ -14965,7 +15001,14 @@ export class InboundHandler {
     if ((before === 'presentation' || before === 'property_query' || before === 'property_locate')
       && (ev.type === 'SEARCH_REQUESTED' || ev.type === 'DETAILS_PROVIDED')
       && ev.budget && !ev.service && !dualEngaged && !ev.bedrooms && !ev.sqm && !ev.location
-      && !ev.house && !ev.business && !ev.garsonjera && !ev.plac && !ev.yard) {
+      && !ev.house && !ev.business && !ev.garsonjera && !ev.plac && !ev.yard
+      // A RESTATED BUDGET IS NOT A CORRECTION (the [01:17] capture): the client
+      // had asked for a «нов стан во Маџар Маало … околу 180 000» and then
+      // restated «180 000 ODPRILIKA»; the same figure unlocked the area, the
+      // re-search went city-wide and the offer carried a Центар distractor
+      // (EB 66) beside the flat he had described (EB 91). Only a NEW figure
+      // abandons the pinned area.
+      && ev.budget !== budgetBeforeTurn) {
       session.slots.location = undefined;
       session.slots.anywhere = true;
     }
@@ -15884,6 +15927,53 @@ export class InboundHandler {
       session.slots.poiTooFarAnchor = undefined;
       session.slots.ladderQueue = undefined;
       session.slots.ladderKey = undefined;
+    }
+
+    // A MARKET ECHO IS NOT A NEW SEARCH (the [06:31] and [22:14] captures).
+    // «ЗА КУПУВАЊЕ» / «kupuvanje» arriving after a pair is the client
+    // CONFIRMING the market that is already on file (sometimes late, sometimes
+    // as an afterthought to the sentence above it) — not a request for two
+    // more flats. Treated as a search it re-carved the pool: the pair just
+    // served sits in `presentedIds`, so the honest-looking answer was the
+    // DRAINED line («Околу Буњаковец моментално немаме друга опција…», the
+    // [06:31] capture — said over two flats on his screen) or, on the [22:14]
+    // burst, the NEXT two cards under «Еве ја најблиската опција…». The turn
+    // acknowledges the market and asks the one open question — whether one of
+    // the options interests him. Nothing is re-carved, so no card is consumed
+    // and the ladder is untouched.
+    if (before === 'presentation'
+      && (session.slots.currentBatch?.length ?? 0) > 0
+      && this.slotsComplete(session)
+      && this.isMarketEchoTurn(session, text, ev, areaRequested, anchorBeforeTurn,
+        marketKnownBeforeTurn)) {
+      const batchRows = (await Promise.all((session.slots.currentBatch ?? [])
+        .map(id => this.deps.properties.getById(id).catch(() => undefined))))
+        .filter((p): p is Property => !!p);
+      if (batchRows.length > 0) {
+        const list = batchRows.length === 1
+          ? `Евидентен број ${batchRows[0]!.eb}` : `Евидентните броеви ${batchRows.map(p => p.eb).join(' и ')}`;
+        const market = session.slots.service === 'rent' ? 'изнајмување' : 'купување';
+        const shownVerb = batchRows.length === 1 ? 'го' : 'ги';
+        const answer = `Да — ${list} што Ви ${shownVerb} покажав ${batchRows.length === 1 ? 'е' : 'се'} за ${market}. `
+          + (batchRows.length === 1
+            ? 'Дали да Ви го закажам разгледувањето?'
+            : 'Дали некоја од нив Ве интересира за да организирам посета?');
+        routeLog(chatId, text, 'MARKET_ECHO_ACK');
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        if (this.deps.enrichment) {
+          try {
+            this.deps.enrichment.insert({
+              chatId: session.chatId, state: 'presentation', eventType: 'MARKET_ECHO',
+              userMsg: text, replyText: answer, replySource: 'deterministic',
+              bankKey: 'market.echo.ack',
+            });
+          } catch { /* advisory */ }
+        }
+        await this.sendRaw(session, answer, 'deterministic:market-echo');
+        return;
+      }
     }
 
     // 4) Property context (responder only needs it for LLM-driven states)
@@ -22513,6 +22603,33 @@ ${contactReminder}`;
     return `Во моментов нема ${one} со ${requestedLabel} во ${where} во Вашата цена, ${tail}. `;
   }
 
+  /** THE TURN ONLY RESTATES THE MARKET ALREADY ON FILE — the turn-level
+   *  reading of `isBareMarketEcho` (the one predicate the shadow router also
+   *  uses, so the prediction cannot drift from this lane).
+   *
+   *  A market ANSWER moves the funnel when the market is not yet known; once it
+   *  is banked, the same word is a confirmation, and re-running the search on
+   *  it either drains the pair on the table or pushes unrelated cards. On top
+   *  of the shared text predicate this seam adds the facts only the TURN knows:
+   *  the classifier put no place in the event, the message named no area the
+   *  feed/map resolves, and it did not move the anchor. */
+  private isMarketEchoTurn(session: ChatSession, text: string, ev: Event,
+    areaRequested: boolean, anchorBeforeTurn: string | undefined,
+    marketKnownBeforeTurn: boolean): boolean {
+    // THE MARKET MUST HAVE BEEN ON FILE BEFORE THIS MESSAGE (the [19:20]
+    // capture): «ZA IZNAJMUVANJE ?» over a DUAL pair names ONE leg of a search
+    // whose market was deliberately open — that turn NARROWS the search and
+    // must re-serve the rent side, never ack the mixed pair as «за
+    // изнајмување». `slots.service` is already written by this message by the
+    // time this seam runs, so the pre-turn fact is the guard.
+    if (!marketKnownBeforeTurn) return false;
+    if (!isBareMarketEcho(text, session.slots.service)) return false;
+    if (ev.location !== undefined || ev.propertyId !== undefined) return false;
+    if (areaRequested) return false;
+    if (session.slots.poiAnchor !== anchorBeforeTurn) return false;
+    return true;
+  }
+
   private criteriaAsk(session: ChatSession): string | undefined {
     const ask = buildDiscoveryAsk(session.slots, assistantTexts(session));
     return ask.includes('?') ? ask : undefined;
@@ -23209,9 +23326,20 @@ ${contactReminder}`;
               // The old pool's measurements belong to rows that are no longer
               // on the table; leaving them in `known`/`rest` would push the
               // out-of-area rows back into the batch below.
+              // THE RESCUED ROWS TAKE THEIR PLACE, WITH THEIR OWN DISTANCES
+              // (the [01:21] capture): emptying `known` and then falling into
+              // the `pool.length = 0; known.map(...)` rebuild below threw the
+              // rescue away — the pool was wiped a second time from an empty
+              // list, and the turn said «сè што имавме … е веќе прикажано»
+              // over the very flat it had just measured 581 m from the place.
               known.length = 0;
+              for (const p of rescued) {
+                const d = distToAny(p);
+                if (d !== undefined) known.push({ p, d });
+              }
+              known.sort((a, b) => (a.d as number) - (b.d as number));
               rest.length = 0;
-              session.slots.poiNearestM = distToAny(rescued[0]!);
+              session.slots.poiNearestM = known[0] ? (known[0].d as number) : undefined;
               session.slots.poiTooFarAsk = undefined;
               session.slots.poiTooFarAnchor = undefined;
               session.slots.poiAnchorTooFar = undefined;

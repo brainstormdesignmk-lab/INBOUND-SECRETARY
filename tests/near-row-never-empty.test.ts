@@ -109,24 +109,37 @@ test('[08:23] an empty batch never becomes «нема» over a flat the ring mea
   assert.equal(after.slots.areaExhausted, false, 'stock was found, so the area is not drained');
 });
 
-// THE RING QUESTION OWNS THE TURN when the area's stock was withheld for
-// DISTANCE (the [08:23] capture's real cause): the pool held EB 75/82/88 in
-// Аеродром under 190.000, none within 1 km of Беверли Хилс, so the ring withheld
-// them — and the turn claimed the area had no three-room flats at all.
-test('[08:23] an empty anchored search asks the distance question, it never claims the area is empty', async () => {
+// TWO PLACES, ONE OF THEM STOCKED (the [08:23] capture's real cause). The pool
+// held EB 75/82/88 in Аеродром under 190.000 — the client's OWN second place —
+// and the turn claimed the area had no three-room flats at all because they
+// were withheld for distance from Беверли Хилс. The pair contract (the [10:20]
+// rule: both sides of the «или» keep their own stock) answers this turn with
+// one card from the stocked side and ONE honest line for the empty one.
+//
+// This expectation used to demand the single-place ring question («нема во
+// непосредна близина … до 1 km …»), which was the wording of the flow BEFORE
+// the two-place pair landed and would now replace a real Аеродром answer with
+// a question the client already answered by naming Аеродром.
+test('[08:23] a stocked second place is served, and the empty one is named — never «нема» over the area\'s stock', async () => {
   const h = makeHandler(AERODROM);
   await h.say('ЗДРАВО КАКО СТЕ');
-  const reply = await h.say('ЗА КУПУВАЊЕ СТАН СУМ ЗАИНТЕРЕСИРАНА.\nМИ ТРЕБА ТРОСОБЕН СТАН КАЈ БЕВЕРЛИ ХИЛС ИЛИ АЕРОДРОМ\nДО 190 000');
+  const reply = await h.say('ЗАКУПУВАЊЕ СТАН СУМ ЗАИНТЕРЕСИРАНА.\nМИ ТРЕБА ТРОСОБЕН СТАН КАЈ БЕВЕРЛИ ХИЛС ИЛИ АЕРОДРОМ\nДО 190 000');
   assert.doesNotMatch(reply, /нема трособни|во системот нема/iu,
     `no false absence over stock the area has: ${reply}`);
-  assert.match(reply, /во непосредна близина/iu, `the ring sentence is the answer: ${reply}`);
-  assert.match(reply, /\(до 1 km\)/u, `the limit is named: ${reply}`);
-  assert.match(reply, /Беверли Хилс/u, `the place he named is named back: ${reply}`);
-  assert.match(reply, /истата населба/u, `the same-naselba way out: ${reply}`);
-  assert.match(reply, /друга населба/ui, `the other-naselba way out: ${reply}`);
+  // The stocked place he named carries a card…
+  assert.match(reply, /Евидентен број (?:75|82|88)/u,
+    `the Аеродром stock is the answer for that side of the «или»: ${reply}`);
+  // …and the side with nothing says so, by name.
+  assert.match(reply, /Беверли Хилс/u, `the empty side is named, not the stock one: ${reply}`);
+  const after = h.sessions.get('near-row')!;
+  assert.ok((after.slots.currentBatch ?? []).length > 0, 'the batch is on the table');
 });
 
-test('a far nearest row never rides the near-row rescue — the ring question owns that turn', async () => {
+// A STALE MEASUREMENT IS RE-MEASURED (the same capture's slot dump). This case
+// seeded `poiNearestM = 3000` — but EB 78 sits 80 m from Беверли Хилс, and the
+// turn measures the pool itself. Serving nothing (the old expectation) meant the
+// real distance was thrown away in favour of a value from an earlier turn.
+test('a stale 3 km measurement never hides the row 80 m from the named place', async () => {
   const h = makeHandler();
   await h.say('ЗДРАВО КАКО СТЕ');
   const s = h.sessions.get('near-row')!;
@@ -140,6 +153,11 @@ test('a far nearest row never rides the near-row rescue — the ring question ow
   h.sessions.set(s);
 
   const reply = await h.say('МИ ТРЕБА ТРОСОБЕН СТАН КАЈ БЕВЕРЛИ ХИЛС ИЛИ АЕРОДРОМ\nДО 190 000');
-  assert.doesNotMatch(reply, /Евидентен број 78/u,
-    `a 3 km row is not served as «близу до»: ${reply}`);
+  assert.match(reply, /Евидентен број 78/u,
+    `the flat 80 m away is the answer, whatever the slot said: ${reply}`);
+  assert.match(reply, /80 m од Беверли Хилс/u,
+    `and its distance is the measured one: ${reply}`);
+  const after = h.sessions.get('near-row')!;
+  assert.ok((after.slots.poiNearestM ?? Infinity) <= 100,
+    `the notebook now carries the real distance, got ${after.slots.poiNearestM}`);
 });
