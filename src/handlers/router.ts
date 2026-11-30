@@ -188,7 +188,6 @@ const FEE_MONEY_STATES = ['closing', 'property_query', 'presentation', 'discover
 // moneyArbitration.ts:231 — the nag claim stands in the fee states (with the
 // fee context) and in property_locate (without it: a bare «НЕ ЗНАМ» there is an
 // answer to the identify question, not fee resistance).
-const FEE_NAG_STATES = ['closing', 'presentation', 'property_locate'];
 // inbound.ts VISIT_WINDOW_STATES — the states in which a day/shape answer IS
 // the arrangement's traffic (lane 0-e). Copied, not imported: the mirror must
 // not depend on the executor's module graph.
@@ -692,10 +691,18 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'INVESTMENT_OPINION', note: 'an investment-advice ask (inbound.ts 11041, the fast leg) — the honest «investment is a judgement, here is what the figures say» answer, never a price promise. The PRICE-EXTREME serve (6455) runs long before this leg, so a «koja e najvisokata cena vo aerodrom?» is the price lane: the mirror must refuse it here or it reports a drift on a correct serve',
     fires: t => detectInvestmentOpinion(t) && !detectPriceExtremeAsk(t) },
   { intent: 'FEE_PUSH', note: 'fee charge pushback — the nag ladder, incl. the rhetorical «KAJ SE VIDELO PARI ZA OTVARANJE STAN» ([22:03]). Sits after SURROUNDINGS and before the where-is/description rows, because a fee nag is NEVER a place question (§2: the location lanes stand down on fee traffic) — without this row the challenge was predicted PROPERTY_DESCRIPTION. The options-ask veto is the executor\'s own: a choice about the flats on the table keeps the recommendation lane, never the ladder. NO WHY-WORD VETO: the executor\'s nag claim (inbound.ts 7285) runs BEFORE the fee.why legs (10118+), so «NIKOJ NE ZEMA PARI ZA POSETA?» / «PARI ZA POSETA ZEMATE ? ZOSTO?» / «MNOGU NEKAKO 500DEN ZA POSETA» climb rung 1 — the R1 row predicted FEE_WHY for them and reported a drift the ladder never caused',
-    fires: (t, s, sl) => detectFeeNag(t, { feeContext: s === 'closing' || s === 'presentation' })
-      && FEE_NAG_STATES.includes(s)
-      && !sl.viewingFeeAgreed
-      && !(detectRecommendAsk(t) || (detectValueAsk(t) && ((sl.presentedIds?.length ?? 0) > 0 || sl.propertyId != null))) },
+    // PREDICTED THROUGH THE ARBITER, not a private gate: the nag claim's state
+    // list, its hesitation-vs-fee-context rule and its options veto are the
+    // executor's own decision (`arbitrateMoney`), so the mirror cannot say
+    // FEE_PUSH while the executor's money region says feeWhy (or vice versa).
+    fires: (t, s, sl) => arbitrateMoney(t, {
+      state: s,
+      propertyOnTable: moneyPropertyOnTable(sl),
+      feeAgreed: !!sl.viewingFeeAgreed,
+      feeTold: !!sl.feeDisclosed || (sl.feeRejections ?? 0) > 0,
+      marketLost: !!sl.feeDisclosed && !sl.service,
+      feeBlocked: false, provisionBlocked: false,
+    }).lane === 'nag' },
   // ── THE RENT-TERMS REROUTE (inbound.ts 7303, right after the nag ladder) ───
   // «KOI VI SE USLOVITE ZA IZNAJMUVANJE ?» — the CONDITIONS OF RENTING
   // (commission tier, first rent + deposit, one-year minimum), answered from

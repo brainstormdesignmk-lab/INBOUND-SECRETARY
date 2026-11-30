@@ -1557,7 +1557,16 @@ function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
   // he can only ASK about it, so the explanation is owed to a message that
   // negates PAYING (or pushes back on the charge), never to a bare «не знам»
   // about something else.
-  if (!detectNegatedFeePay(text) && !detectFeeChargePushback(text)) return false;
+  // A NAG WITH ITS OWN FEE REFERENT IS ANSWERED TOO (the 2026-11-30 lane
+  // sweep): the lane used to want the narrow negated-pay / charge-pushback
+  // shapes, so a plain refusal in DISCOVERY («NE PLATAM ZA POSETA») matched
+  // nothing here, nothing in the why legs, and the search machinery answered a
+  // money objection with «Дали го знаете Евидентен број…» — not even the
+  // disclosure. A message that carries its own visit/fee object (feeContext
+  // false: the bare-hesitation family stays out, see below) is fee traffic in
+  // every intake state.
+  if (!detectFeeNag(text, { feeContext: false })
+    && !detectNegatedFeePay(text) && !detectFeeChargePushback(text)) return false;
   if (!['discovery', 'intent', 'idle', 'property_query'].includes(session.state)) return false;
   return !(session.slots.feeDisclosed || (session.slots.feeRejections ?? 0) > 0);
 }
@@ -9926,6 +9935,10 @@ export class InboundHandler {
       // «PARI ZA POSETA / NESTO NOVO A ?» is a question about money the client
       // just met and must be answered by the fee lanes (the [01:2x] capture).
       feeTold: !!session.slots.feeDisclosed || (session.slots.feeRejections ?? 0) > 0,
+      // The ladder's copy names ITS market's fee; a session that had the fee
+      // put to it and LOST the market (the overnight loss) owes the amount-free
+      // explanation instead of another market's script.
+      marketLost: !!session.slots.feeDisclosed && !session.slots.service,
       feeBlocked: !!this.deps.bank?.neverServes(text, 'fee.'),
       provisionBlocked: !!this.deps.bank?.neverServes(text, 'provision.'),
     });
@@ -11938,6 +11951,12 @@ export class InboundHandler {
         && !(recallFigure || (detectSeenListingRecall(text) && !this.landmarkAnchoredClause(text)))
         && inferPropertyId(text) === undefined
         && !session.slots.service
+        // A FEE OBJECTION IS NOT A PROPERTY DESCRIPTION (the 2026-11-30 lane
+        // sweep): «NE PLATAM ZA POSETA» in discovery carries a place-ish noun
+        // and no service word, so this lane claimed it and answered a money
+        // objection with «Дали го знаете Евидентен број…» — not even the
+        // disclosure. Fee traffic keeps its own lanes (AGENTS §2).
+        && !isFeeTraffic(text)
         && !detectService(text) && !detectBothServices(text)
         && !detectDrugAlternative(text)
         && !detectInvestmentOpinion(text)
@@ -17330,7 +17349,19 @@ ${contactReminder}`;
       // not on the loaded page (the ghost guard owns whether it exists): the
       // fee lane keeps that turn, exactly as it always has.
       const visitEb = visitTarget?.eb ?? boundEb;
-      if (visitEb === undefined && props.length === 0) {
+      if (visitEb === undefined && props.length === 0 && isFeeTraffic(text)) {
+        // …AND NO FEE ANSWER WITHOUT A FLAT EITHER (the 2026-11-30 lane sweep):
+        // «NE PLATAM ZA POSETA» matching the visit grammar reached this branch
+        // and was answered with the Евидентен-број ask, so a money objection in
+        // DISCOVERY — where nothing has been shown and the fee was never put to
+        // him — got a property question. Nothing to disclose (there is no flat),
+        // so the amount-free rationale is the answer; no rung burns here (the
+        // pre-disclosure contract), and the funnel stays where the chat is.
+        reply = pickVariant('fee.why', { recent: assistantTexts(session) }) ?? buildFeeWhy();
+        bankKey = 'fee.why';
+        next = before;
+        session.state = before;
+      } else if (visitEb === undefined && props.length === 0) {
         reply = buildLocateFirstAsk(session.slots);
         bankKey = undefined;
         next = before;

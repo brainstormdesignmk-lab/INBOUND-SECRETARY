@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import { InboundHandler } from '../src/handlers/inbound';
 import { Classifier } from '../src/llm/classify';
 import { Responder } from '../src/llm/respond';
-import { SessionStore } from '../src/fsm/session';
+import { SessionStore, freshSession } from '../src/fsm/session';
 import { PropertyService, Property } from '../src/data/properties';
 import { AppointmentStore } from '../src/store/appointments';
 import { EscalationStore } from '../src/store/escalations';
@@ -1452,4 +1452,77 @@ test('[V16K11 09:16] a RENT client asking who pays gets the rent commission rule
   assert.match(answer, /1\.000/u, `the sanctioned threshold: ${answer}`);
   // Either word for the tenant is the contract; the bank rotates its wording.
   assert.match(answer, /изнајмувач|закупник/iu, `the tenant pays it: ${answer}`);
+});
+
+// ── THE 2026-11-30 LANE SWEEP ───────────────────────────────────────────────
+// The question this test answers: can ANY lane answer a nag without burning a
+// rung? Before the sweep the nag claim stood only in closing/presentation, so
+// after the fee was disclosed an objection typed in property_query or discovery
+// was answered from the fee.why pool (no rung — the stall §2 names), and one
+// typed in idle could be answered by the search machinery (a fee objection
+// served a PROPERTY). Now: once the fee is on the table (feeTold), a nag burns
+// exactly one rung of its OWN counter in EVERY money state, serves the rung's
+// copy, never a card, and never touches the commission counter.
+test('[2026-11-30] a nag burns one rung in every money state once the fee is on the table', async () => {
+  const NAGS = [
+    'PARI ZA POSETA BARATE',                       // charge accusation
+    'NE PLATAM ZA POSETA',                         // refusal
+    'MNOGU NEKAKO 500DEN ZA OTVARANJE NA STAN',    // value complaint
+    'NIKOJ NE NAPLATUVA ZA POSETA SAMO KAJ VAS',   // universal
+    'NE MI SE DOPAGJA VAKOV PRINCIP NA RABOTA',    // practice disapproval
+    'PARI ZA POSETA ZEMATE ? ZOSTO?',              // accusation + trailing why
+    'NEMAM PARI ZA POSETA',                        // inability framed as resistance
+  ];
+  const STATES = ['property_query', 'discovery', 'presentation', 'idle'];
+  const FAILURES: string[] = [];
+  for (const state of STATES) {
+    for (const nag of NAGS) {
+      const { handler, sessions, sent } = makeHandler();
+      const chatId = `sweep-${state}`;
+      const s = freshSession('test', chatId);
+      s.state = state as never;
+      s.slots.service = 'buy';
+      s.slots.feeDisclosed = true;          // the fee is on the table
+      s.slots.location = 'Капиштец';
+      s.slots.budget = '200000';
+      s.slots.propertyId = 78;
+      s.slots.presentedIds = [78];
+      sessions.set(s);
+      await handler.handle('test', chatId, nag);
+      const after = sessions.get(chatId)!;
+      const reply = sent.at(-1) ?? '';
+      const label = `${state} · ${nag}`;
+      if (after.slots.feeRejections !== 1) FAILURES.push(`${label} → rungs ${after.slots.feeRejections ?? 0}, expected 1`);
+      if (after.slots.provisionRejections !== undefined) FAILURES.push(`${label} → the commission counter was touched`);
+      if (/Евидентен број/u.test(reply)) FAILURES.push(`${label} → a PROPERTY was served to a fee objection`);
+      if (!reply.trim()) FAILURES.push(`${label} → nothing served`);
+    }
+  }
+  assert.deepEqual(FAILURES, []);
+});
+
+test('[2026-11-30] before the disclosure the same nag is answered, and nothing burns', async () => {
+  // The [V16K11 05:26] contract, swept across the intake states: a client who
+  // has never been told the fee cannot resist it, so the turn owes him the
+  // disclosure/explanation — and the ladder starts from the turn the fee is on
+  // the table. This is the ONLY sanctioned nag-without-a-rung shape.
+  for (const state of ['discovery', 'idle']) {
+    const { handler, sessions, sent } = makeHandler();
+    const chatId = `sweep-pre-${state}`;
+    const s = freshSession('test', chatId);
+    s.state = state as never;
+    s.slots.service = 'rent';
+    sessions.set(s);
+    await handler.handle('test', chatId, 'NE PLATAM ZA POSETA');
+    const after = sessions.get(chatId)!;
+    const reply = sent.at(-1) ?? '';
+    assert.equal(after.slots.feeRejections, undefined, `${state}: the disclosure turn burns no rung`);
+    // The answer is FEE traffic: either the disclosure (the figure) or the
+    // amount-free rationale the [09:0x] contract prefers — never a property
+    // question, and never the OTHER market's figure.
+    assert.ok(/300 денари|5 евра|филт|селекц|вистинск|сериоз(?:н|ен)|искрен|препознав/iu.test(reply),
+      `${state}: a fee answer, not a property question: ${reply.slice(0, 120)}`);
+    assert.ok(!/Евидентен број/u.test(reply), `${state}: no property served to a fee objection: ${reply.slice(0, 120)}`);
+    assert.ok(!/500 денари|10 евра/iu.test(reply), `${state}: never the other market's figure: ${reply.slice(0, 120)}`);
+  }
 });

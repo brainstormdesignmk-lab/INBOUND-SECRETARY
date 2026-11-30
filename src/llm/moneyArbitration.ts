@@ -67,6 +67,13 @@ export interface MoneyArbiterCtx {
    *  NOVO A ?» is asking ABOUT the money he just met, and the ladder owns it.
    *  Optional so every old ctx literal keeps the pre-existing reading. */
   feeTold?: boolean;
+  /** HAS THE SESSION LOST ITS MARKET? The fee was put to this client and the
+   *  service is gone (the V16K11 overnight session loss: state idle, market
+   *  wiped, and the ladder served the 500-denar BUY script to a rent client).
+   *  A rung names ITS market's figure, so with the market lost there is no
+   *  figure to name and the amount-free explanation is the only truthful
+   *  answer. Undefined = not lost, so every old ctx literal keeps its claims. */
+  marketLost?: boolean;
   /** Pre-resolved BankStore.neverServes() vetoes — false means the key family
    *  may serve. A blocked lane cannot claim (the serve-time veto moves DOWN
    *  into the arbiter, below the valence axiom, per hard invariant 3). */
@@ -251,9 +258,34 @@ export function arbitrateMoney(text: string, ctx: MoneyArbiterCtx): MoneyVerdict
   // hesitation family («НЕ ЗНАМ …») is passed feeContext:false there because
   // in property_locate that sentence is an ANSWER to the identify question
   // («НЕ ЗНАМ НИШТО ПОВЕЌЕ ОД ОВА ШТО ВИ ГО КАЖАВ»), never fee resistance.
+  // THE LADDER OWNS A NAG IN EVERY MONEY STATE ONCE THE FEE IS ON THE TABLE
+  // (the 2026-11-30 lane sweep, AGENTS.md §2: «a nag is ANY resistance … Each
+  // nag burns exactly ONE rung on that fee's own counter»). The claim used to
+  // stand only in closing and presentation, so an objection typed after the
+  // disclosure in property_query or discovery was answered from the fee.why
+  // pool — no rung, the stall §2 names — and one typed in idle or discovery
+  // could even be answered by the search machinery (a fee objection served a
+  // PROPERTY).
+  //
+  // BEFORE THE DISCLOSURE NOTHING BURNS (the [V16K11 05:26] contract): the
+  // client cannot resist a charge he has never been told, so a first objection
+  // in the intake states owes him the DISCLOSURE (fee.ask / fee.why), and the
+  // ladder starts from the turn the fee is on the table (`feeTold` — a served
+  // disclosure or a burned rung). closing/presentation keep the claim without
+  // that fact because the fee was served with the pair there; property_locate
+  // keeps it for the [10:19] capture (a charge question typed while the client
+  // was still identifying the flat).
+  //
+  // THE HESITATION FAMILY STILL NEEDS THE FEE CONTEXT (`feeContext`), exactly
+  // as the locate capture demands: a bare «не знам» in property_query may be
+  // an answer about the flat, not the fee, and must not burn a rung. The
+  // complaints, accusations, refusals and charge questions carry their own
+  // referent and stand wherever the claim stands.
   const nagInFeeStates = ctx.state === 'closing' || ctx.state === 'presentation';
-  const nagInLocate = ctx.state === 'property_locate';
-  if ((nagInFeeStates || nagInLocate)
+  const nagStanding = ctx.feeTold ? feeStates
+    : (nagInFeeStates || ctx.state === 'property_locate');
+  if (nagStanding
+    && !ctx.marketLost
     && !ctx.feeAgreed && !ctx.feeBlocked
     && detectFeeNag(text, { feeContext: nagInFeeStates })
     && (!detectMoreOptions(text) || !ctx.feeTold)) {
