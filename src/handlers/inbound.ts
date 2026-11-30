@@ -4943,6 +4943,37 @@ export class InboundHandler {
     session.slots.pairNearMiss = undefined;
   }
 
+  /** ONE SENTENCE FOR A PLACE THAT HOLDS NO MATCHING CARD (the owner's [16:44]
+   *  note, both paths): the empty claim, the nearest stock with its measured
+   *  distance, and the question. It never says the row FITS (it was excluded
+   *  from the selection by definition) and never says it does not — it names it
+   *  and lets the client decide. Shared by the pair opener, the single-place
+   *  last-resort lane and the transport guard, so the three can never drift.
+   */
+  private nearMissSentence(session: ChatSession, row: Property, d: number): string {
+    const name = session.slots.poiAnchor ? displayPlaceName(session.slots.poiAnchor) : '';
+    const dist = d < 1000
+      ? `${Math.max(10, Math.round(d / 10) * 10)} m`
+      : `${(d / 1000).toFixed(1).replace('.', ',')} km`;
+    const noun = ownerPropertyLabels(row).type;
+    return `Околу ${name || 'оваа локација'} во моментов немам ништо што одговара на овие критериуми,`
+      + ` а најблиску што имам е ${noun} на ${dist}. Дали сакате да Ви го покажам?`;
+  }
+
+  /** The offer that sentence makes: the same one-turn promise the pair arms. */
+  private armNearMissOffer(session: ChatSession, row: Property, d: number): void {
+    session.slots.pairNearMiss = {
+      name: session.slots.poiAnchor ? String(session.slots.poiAnchor) : '',
+      eb: row.eb,
+      d: Math.round(d),
+      noun: ownerPropertyLabels(row).type,
+    };
+    // The sentence is being printed THIS turn, so the pair opener must not
+    // print a second copy of it (the same flag guards both paths).
+    session.slots.pairNearMissSaid = true;
+    session.slots.pendingOffer = { kind: 'show', eb: row.eb };
+  }
+
   /** The criteria the client ALREADY gave, as one short phrase («една или две
    *  спални и до 150.000 евра») — used when a later message moves the search to
    *  another place: the ask is «истите критериуми?», never the bedrooms/budget
@@ -18844,28 +18875,21 @@ ${contactReminder}`;
           // difference — cards of this search have been shown, so the honest
           // sentence is the drained one, never a claim about the system.
           const shownHere = (session.slots.presentedIds?.length ?? 0) > 0;
-          // A MEASURED FLAT IS NOT «NONE» (see nearRingRow): before any absence
-          // claim, the flat the ring measured this search is served.
+          // A MEASURED FLAT IS NOT «NONE» (see nearRingRow) — AND IT IS AN
+          // OFFER, NOT AN ANSWER (the owner's [16:44] note, unified with the
+          // pair's opener): the ring measured a row this search, the criteria
+          // did not admit it, so the turn names it with its own distance and
+          // asks whether to show it. The yes serves that one card
+          // (`pendingOffer.kind = 'show'`, the SHOW_PENDING lane). Serving it
+          // here instead — as this lane used to — made the first reply carry a
+          // card the client never asked for, and the single-place sentence had
+          // to invent a reason («одговара на Вашите критериуми», false).
           const nearRow = await this.nearRingRow(session);
           if (nearRow) {
-            const anchorName = displayPlaceName(session.slots.poiAnchor as string);
-            const metres = session.slots.poiNearestM as number;
-            void metres; // the distance belongs to the ring's own sentence
-            session.slots.currentBatch = [nearRow.id];
-            session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), nearRow.id])];
-            // Stock WAS found, so the two exhaustion flags the empty carve set
-            // are false from now on — otherwise the next turn repeats the
-            // drained line over a card the client is looking at.
             session.slots.areaExhausted = false;
             session.slots.alternativesExhausted = false;
-            // …AND IT CLAIMS NO MORE THAN IT KNOWS (the [16:44] field note):
-            // the row is served because it STANDS near the place, not because
-            // the criteria admitted it — the single-place search over EB 54
-            // (2 rooms, a 3-to-4-rooms ask) printed «Имам опција што одговара
-            // на Вашите критериуми», which was false. The card itself carries
-            // the facts; the sentence only introduces it.
-            reply = `${anchorName ? `Во близина на ${anchorName} имам` : 'Имам'} оваа понуда:\n\n`
-              + buildPropertyCards([nearRow], 'presentation', session.history.length, assistantTexts(session));
+            this.armNearMissOffer(session, nearRow, session.slots.poiNearestM as number);
+            reply = this.nearMissSentence(session, nearRow, session.slots.poiNearestM as number);
             bankKey = 'poi.near.row';
             this.turn.audit.bankKey = bankKey;
           } else {
@@ -23988,20 +24012,17 @@ ${contactReminder}`;
     if (!ABSENCE_CLAIM_RE.test(text) || /Евидентен број/u.test(text)) return text;
     const row = await this.nearRingRow(session);
     if (!row) return text;
-    const area = row.location ? displayAreaName(row.location) : '';
-    session.slots.currentBatch = [row.id];
-    session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), row.id])];
     session.slots.areaExhausted = false;
     session.slots.alternativesExhausted = false;
     console.error(`[turn] absence claim withheld: stock EB ${row.eb} was measured inside the ring`);
-    // NO «ОДГОВАРА НА ВАШИТЕ КРИТЕРИУМИ» HERE (the [16:44] field note): this
-    // guard exists because a measured row must never be denied — it does not
-    // know whether the row passed the criteria (EB 54, 2 rooms, was served
-    // under a 3-to-4-rooms ask with exactly that claim). Name the place, show
-    // the card, let its own figures speak.
-    const anchorName = session.slots.poiAnchor ? displayPlaceName(session.slots.poiAnchor) : '';
-    return `${anchorName ? `Во близина на ${anchorName} имам` : 'Имам'} оваа понуда${!anchorName && area ? ` во ${area}` : ''}:\n\n`
-      + buildPropertyCards([row], 'presentation', session.history.length, assistantTexts(session));
+    // THE GUARD ASKS TOO (the owner's [16:44] note, the pair's shape): a
+    // measured row is never denied, but the first reply does not shove a card
+    // the client never asked for — it names the row with its measured distance
+    // and offers it. No «одговара на Вашите критериуми»: this guard does not
+    // know whether the row passed them (EB 54, 2 rooms, under a 3-to-4-rooms
+    // ask printed exactly that false claim).
+    this.armNearMissOffer(session, row, session.slots.poiNearestM as number);
+    return this.nearMissSentence(session, row, session.slots.poiNearestM as number);
   }
 
   private async sendRaw(session: ChatSession, text: string, source = 'deterministic'): Promise<void> {

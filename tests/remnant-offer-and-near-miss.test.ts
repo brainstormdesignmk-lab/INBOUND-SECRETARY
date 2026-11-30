@@ -219,18 +219,25 @@ test('[16:44] the place is not called empty: EB 54 stands 300 m from ТЦ Леп
   assert.deepEqual(sessions.get(chatId)!.slots.currentBatch, [54]);
 });
 
-test('[16:44] the single-place lane serves the near row WITHOUT claiming it fits the criteria', async () => {
+test('[16:44] the single-place lane makes the SAME offer the pair makes', async () => {
   // The same search with ONE place: the last-resort guard (a measured row is
-  // never denied) serves EB 54 — it must not call it «опција што одговара на
-  // Вашите критериуми», which the 2-room flat does not (the ask was 2–3
-  // bedrooms → 3–4 rooms).
-  const { say } = makeHandler(ROWS, 'single-place');
+  // never denied) used to shove EB 54 onto the screen — with the false claim
+  // «одговара на Вашите критериуми» (the 2-room flat is outside the 3–4-room
+  // band). It now names it and asks, exactly like the pair's opener.
+  const { say, sessions, chatId } = makeHandler(ROWS, 'single-place');
   const reply = await say('НАЈДИ МИ НЕШТО СО ДВЕ ИЛИ ТРИ СПАЛНИ ДО 2000Е ЗА КВАДРАТ КАЈ ЛЕПТОКАРИЈА');
-  assert.match(reply, /Евидентен број 54/u, `the measured row is served: ${reply}`);
+  assert.match(reply, /немам ништо што одговара на овие критериуми/u, `the claim is honest: ${reply}`);
+  assert.match(reply, /а најблиску што имам е двособен стан на (?:3\d0|2\d0) m/u,
+    `the near row is named with its distance: ${reply}`);
+  assert.match(reply, /Дали сакате да Ви го покажам\?/u, `and offered: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 54/u, `no card before the yes: ${reply}`);
   assert.doesNotMatch(reply, /што одговара на Вашите критериуми/u,
     `no false fit claim over an off-criteria row: ${reply}`);
-  assert.match(reply, /Во близина на ТЦ Лептокарија имам оваа понуда/u,
-    `the place is named, the card speaks for itself: ${reply}`);
+  assert.deepEqual(sessions.get(chatId)!.slots.pendingOffer, { kind: 'show', eb: 54 });
+
+  const shown = await say('ДА');
+  assert.match(shown, /Евидентен број 54/u, `the yes serves it: ${shown}`);
+  assert.match(shown, /не одговара на сите Ваши критериуми/u, `as the near-miss it is: ${shown}`);
 });
 
 test('[16:58] the band figure names its row, and the distance question measures THAT flat', async () => {
