@@ -97,7 +97,7 @@ function makeHandler(rows: Property[] = ROWS, chatId = 'near-miss') {
     await handler.handle('test', chatId, m);
     return sent[sent.length - 1] ?? '';
   };
-  return { say, sessions, chatId };
+  return { say, sessions, chatId, handler };
 }
 
 const LEPTO = 'НАЈДИ МИ НЕШТО СО ДВЕ ИЛИ ТРИ СПАЛНИ ДО 2000Е ЗА КВАДРАТ КАЈ ЛЕПТОКАРИЈА ИЛИ КАПИТОЛ';
@@ -238,6 +238,51 @@ test('[16:44] the single-place lane makes the SAME offer the pair makes', async 
   const shown = await say('ДА');
   assert.match(shown, /Евидентен број 54/u, `the yes serves it: ${shown}`);
   assert.match(shown, /не одговара на сите Ваши критериуми/u, `as the near-miss it is: ${shown}`);
+});
+
+test('[19:08] the DRAINED family is an absence claim too, and the transport asks instead', async () => {
+  // The sweep: every absence sentence — «Ги исцрпивме сите расположливи
+  // недвижности…», «Тоа се сите достапни опции», «немаме повеќе станови» — is
+  // re-read at the transport while a row the ring measured is still unshown.
+  // Only the offering sentence may leave; a fee/market line is untouched.
+  const { handler, sessions, chatId, say } = makeHandler();
+  await say('ЗДРАВО'); // a session must exist before the guard has a notebook
+  const s = sessions.get(chatId)!;
+  const guard = (handler as unknown as {
+    withholdFalseAbsence(sess: typeof s, text: string): Promise<string>;
+  }).withholdFalseAbsence.bind(handler);
+
+  for (const claim of [
+    'Ги исцрпивме сите расположливи недвижности што одговараат на Вашите критериуми во Карпош III.',
+    'Тоа се сите достапни опции во моментов.',
+    'Во моментов немаме повеќе станови во оваа населба.',
+    'Во моментов во системот нема станови до 80.000 евра.',
+  ]) {
+    // `SessionStore.get` deserialises on every call, so the test mutates ONE
+    // object and hands that object back (production always carries the live
+    // one).
+    const session = sessions.get(chatId)!;
+    session.slots.presentedIds = [];
+    session.slots.poiAnchor = 'ТЦ Лептокарија';
+    session.slots.poiNearestId = 54;
+    session.slots.poiNearestM = 340;
+    const out = await guard(session, claim);
+    assert.match(out, /немам ништо што одговара на овие критериуми/u, `the claim is corrected: ${out}`);
+    assert.match(out, /Дали сакате да Ви го покажам\?/u, `and asks instead: ${out}`);
+    assert.deepEqual(session.slots.pendingOffer, { kind: 'show', eb: 54 });
+  }
+
+  // A SHOWN ROW IS NOT HIDDEN STOCK — the claim stands once he has the card.
+  const shown = sessions.get(chatId)!;
+  shown.slots.presentedIds = [54];
+  const kept = await guard(shown, 'Ги исцрпивме сите расположливи недвижности што одговараат на Вашите критериуми.');
+  assert.match(kept, /^Ги исцрпивме/u, `a shown row never resurrects the offer: ${kept}`);
+
+  // The fee copy is NOT an absence claim.
+  const feeSession = sessions.get(chatId)!;
+  feeSession.slots.presentedIds = [];
+  const fee = 'Како купувач не плаќате провизија, единствениот трошок е 500 денари за посета.';
+  assert.equal(await guard(feeSession, fee), fee, 'fee copy passes untouched');
 });
 
 test('[16:58] the band figure names its row, and the distance question measures THAT flat', async () => {

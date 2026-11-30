@@ -180,11 +180,16 @@ test('[09:46] e2e: a drained count is NAMED, then both pivots are offered', asyn
   assert.match(drained, /150\.000/u, `with the money he gave for it: ${drained}`);
   assert.match(drained, /двособни/iu, `and the served category as the continuation: ${drained}`);
 
-  // Both counts drained: the turn says it and offers BOTH pivots.
+  // Both counts drained — AND THE CLAIM IS CHECKED FIRST (the sweep after the
+  // [16:44] note): a two-room flat stands 40 m from Универзална Сала and was
+  // never shown, so «ги исцрпивме» would be false. The turn names that flat,
+  // offers it, and keeps BOTH pivots as a statement (one question per message).
   const all = await say('DRUGI OPCII');
-  assert.match(all, /исцрпивме/iu, `the exhausted pair must be stated: ${all}`);
-  assert.match(all, /друга населба/iu, `another neighbourhood must be offered: ${all}`);
-  assert.match(all, /друга категорија/iu, `another category must be offered: ${all}`);
+  assert.match(all, /немам ништо што одговара на овие критериуми/u, `the honest claim: ${all}`);
+  assert.match(all, /најблиску што имам е двособен стан на 40 m/u, `the measured row is named: ${all}`);
+  assert.match(all, /Дали сакате да Ви го покажам\?/u, `and offered: ${all}`);
+  assert.match(all, /друга населба/iu, `another neighbourhood must still be offered: ${all}`);
+  assert.match(all, /друга категорија/iu, `another category must still be offered: ${all}`);
   assert.ok(!/Евидентен број 70[1-5]/u.test(all), `no recycled card on the drained turn: ${all}`);
 });
 

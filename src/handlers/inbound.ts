@@ -1615,8 +1615,25 @@ function systemHoldsNothing(slots: ChatSession['slots']): boolean {
  */
 /** SHAPES OF THE ABSENCE CLAIM — the one sentence family the transport guard
  *  re-reads before it is sent. Narrow on purpose: the fee copy («немате никакви
- *  трошоци»), the market lines and the visit text must pass untouched. */
-const ABSENCE_CLAIM_RE = /(?:Моментално во системот нема|немам недвижност во|немам (?:достапна )?понуда|нема\s+[\p{L}]+(?:\s+[\p{L}]+)?\s+до\s+[\d.,]+)/iu;
+ *  трошоци»), the market lines and the visit text must pass untouched.
+ *
+ *  THE DRAINED FAMILY BELONGS HERE TOO (the sweep after the [16:44] note):
+ *  «Ги исцрпивме сите расположливи недвижности…», «Тоа се сите достапни
+ *  опции», «немаме повеќе станови» are absence claims in every bank variant
+ *  (the seeds rotate the wording, so the verbs are matched, not a sentence),
+ *  and they used to leave the transport without the measured-row check at all —
+ *  the [19:08] field turn answered «Тоа се сите станови во сите населби до
+ *  2.000 евра» over stock it had never shown. */
+const ABSENCE_CLAIM_RE = new RegExp('(?:'
+  + 'Моментално во системот нема'
+  + '|немам недвижност во'
+  + '|немам (?:достапна )?понуда'
+  + '|нема\\s+[\\p{L}]+(?:\\s+[\\p{L}]+)?\\s+до\\s+[\\d.,]+'
+  + '|исцрпивме|исцрпени|исцрпани'
+  + '|немаме (?:повеќе )?(?:опции|станови|недвижност|недвижности|понуди?)'
+  + '|нема повеќе (?:опции|станови|недвижности|понуди?)'
+  + '|се сите достапни опции|сите достапни (?:опции|станови|недвижности)'
+  + ')', 'iu');
 
 function noStockLine(slots: ChatSession['slots'], fresh: boolean): string | undefined {
   if (!fresh) return undefined;
@@ -24012,6 +24029,9 @@ ${contactReminder}`;
     if (!ABSENCE_CLAIM_RE.test(text) || /Евидентен број/u.test(text)) return text;
     const row = await this.nearRingRow(session);
     if (!row) return text;
+    // A SHOWN ROW IS NOT HIDDEN STOCK: once the client has the card, «ги
+    // исцрпивме» can be true and the guard must not resurrect it as an offer.
+    if ((session.slots.presentedIds ?? []).includes(row.id)) return text;
     session.slots.areaExhausted = false;
     session.slots.alternativesExhausted = false;
     console.error(`[turn] absence claim withheld: stock EB ${row.eb} was measured inside the ring`);
@@ -24022,7 +24042,15 @@ ${contactReminder}`;
     // know whether the row passed them (EB 54, 2 rooms, under a 3-to-4-rooms
     // ask printed exactly that false claim).
     this.armNearMissOffer(session, row, session.slots.poiNearestM as number);
-    return this.nearMissSentence(session, row, session.slots.poiNearestM as number);
+    // THE LANE'S OWN EXITS SURVIVE (the [09:46] drained-turn contract): when
+    // the claim being replaced also offered the two pivots, they stay — as a
+    // STATEMENT, because the message keeps its single question (the offer's).
+    const pivots: string[] = [];
+    if (/друга населба|друг дел од градот|друга локаци/iu.test(text)) pivots.push('друга населба');
+    if (/друга категориј|друг тип|друг вид/iu.test(text)) pivots.push('друга категорија');
+    const tail = pivots.length === 0 ? ''
+      : ` Ако не, можам да барам во ${pivots.length > 1 ? `${pivots[0]} или во ${pivots[1]}` : pivots[0]}.`;
+    return this.nearMissSentence(session, row, session.slots.poiNearestM as number) + tail;
   }
 
   private async sendRaw(session: ChatSession, text: string, source = 'deterministic'): Promise<void> {
