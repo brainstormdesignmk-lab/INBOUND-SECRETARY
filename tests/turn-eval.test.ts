@@ -67,3 +67,22 @@ test('the field turn eval: every pinned field line still routes as it was served
   assert.deepEqual(report.failures, [], `a lane change re-routed the field's own turns:\n  ${failed}`);
   assert.equal(report.passed, report.total);
 });
+
+/** A SEEDED ROW IS CONTEXT, NOT A TRANSCRIPT (2026-12-01). The drift rows carry
+ *  no session state, so a class like «НА КОЈ СПРАТ Е?» could only ever be
+ *  replayed cold — with no flat for the question to be about. A reviewed row may
+ *  now carry a `seed` (the property slots the field line already had) and the
+ *  builder pins it WITH that context. What has to hold: the fixture carries the
+ *  seed to the runner, and every seeded row still reproduces through the real
+ *  pipeline (no reply or lane is replayed from a recording — see replayTurn). */
+test('seeded rows: the context reaches the runner and the class still reproduces', async () => {
+  const rows = loadEvalRows().filter(r => r.seed);
+  if (rows.length === 0) return; // no seeded class yet — nothing to enforce
+  for (const r of rows) {
+    assert.ok(r.seed!.propertyId !== undefined || (r.seed!.presentedIds?.length ?? 0) > 0,
+      `a seed must bind a flat: «${r.text.slice(0, 50)}»`);
+  }
+  const report = await runEval(rows);
+  assert.deepEqual(report.failures.map(f => `${f.row.expect} · now ${f.lanes.join(',') || 'FALLTHROUGH'} · «${f.row.text.slice(0, 50)}»`), [],
+    'a seeded row no longer reproduces with its own context');
+});

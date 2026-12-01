@@ -1,4 +1,6 @@
 {"text":"BUDJET DO 250 EVRA","expect":"FALLTHROUGH","count":4,"firstSeen":1793264945119,"lastSeen":1793286085812,"chat":"client-3"}
+{"text":"IMA LIFT ?","expect":"INFO_ASK","count":3,"firstSeen":1793236183447,"lastSeen":1793865423057,"chat":"client-1","seed":{"state":"property_query","service":"buy","propertyId":79,"interestedPropertyId":79,"presentedIds":[79],"currentBatch":[79]}}
+{"text":"NA KOJ SPRAT E ?","expect":"INFO_ASK","count":3,"firstSeen":1793102972808,"lastSeen":1793409913536,"chat":"client-1","seed":{"state":"property_query","service":"buy","propertyId":79,"interestedPropertyId":79,"presentedIds":[79],"currentBatch":[79]}}
 {"text":"kolku ide toa po kvadrat ?","expect":"SUBJECT_PER_M2","count":2,"firstSeen":1792873560123,"lastSeen":1792888277089,"chat":"client-1"}
 {"text":"KOLKU ZEMATE PROVIZIJA ?","expect":"PROVISION_ASK","count":2,"firstSeen":1793902254401,"lastSeen":1794428942521,"chat":"client-2"}
 {"text":"КОЛКУ ВИ Е ПРОВИЗИЈАТА ?","expect":"PROVISION_ASK","count":2,"firstSeen":1794259496272,"lastSeen":1794370647213,"chat":"client-2"}
@@ -10,6 +12,7 @@
 {"text":"AKO MORA TAKA TOGAS KE PLATAM","expect":"FALLTHROUGH","count":1,"firstSeen":1793292163356,"lastSeen":1793292163356,"chat":"client-1"}
 {"text":"AKO SI CELOSNO POSVETENA , TOGAS NAJDI MI GO NAJDOBRIOT DVOSOBEN STAN VO CENTAR","expect":"FALLTHROUGH","count":1,"firstSeen":1794027122338,"lastSeen":1794027122338,"chat":"client-1"}
 {"text":"cenata za 44 ?","expect":"PRICE_ASK","count":1,"firstSeen":1792787523700,"lastSeen":1792787523700,"chat":"client-1"}
+{"text":"DALI E POSLEDEN SPRAT ?","expect":"INFO_ASK","count":1,"firstSeen":1793236205004,"lastSeen":1793236205004,"chat":"client-1","seed":{"state":"property_query","service":"buy","propertyId":79,"interestedPropertyId":79,"presentedIds":[79],"currentBatch":[79]}}
 {"text":"DALI E RENOVIRAN ?","expect":"INFO_ASK_YEAR","count":1,"firstSeen":1793443339202,"lastSeen":1793443339202,"chat":"client-1"}
 {"text":"DO 120000 EVRA DA NE E PRIZEMJE ILI POTKROVJE","expect":"FALLTHROUGH","count":1,"firstSeen":1793198190163,"lastSeen":1793198190163,"chat":"client-1"}
 {"text":"DOBRO TOGAS KAZI MI STO IMA VO BLIZINA POZNATO ?","expect":"NEARBY_ASK","count":1,"firstSeen":1793989661630,"lastSeen":1793989661630,"chat":"client-1"}
@@ -20,6 +23,8 @@
 {"text":"IMATE NEKAKVA TAKSA ZA POSETA ?","expect":"FEE_WHY","count":1,"firstSeen":1792974225098,"lastSeen":1792974225098,"chat":"client-1"}
 {"text":"IMAVTE EDEN STAN KAJ SJO SO DVE SPALNI ?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793606845583,"lastSeen":1793606845583,"chat":"client-1"}
 {"text":"IMAVTE EDNA GARSONJERA TAMU SO KIRIJA OD 200 EVRA\nDALI E SLOBODNA VO MOMENTOV ?","expect":"FALLTHROUGH","count":1,"firstSeen":1793908061729,"lastSeen":1793908061729,"chat":"client-2"}
+{"text":"KAKO MU DOAGJA TOA PO KVADRAT?","expect":"INFO_ASK","count":1,"firstSeen":1792974133977,"lastSeen":1792974133977,"chat":"client-1","seed":{"state":"property_query","service":"buy","propertyId":79,"interestedPropertyId":79,"presentedIds":[79],"currentBatch":[79]}}
+{"text":"kazi mi dali ima lift i na koj sprat e","expect":"INFO_ASK","count":1,"firstSeen":1792888352794,"lastSeen":1792888352794,"chat":"client-1","seed":{"state":"property_query","service":"buy","propertyId":79,"interestedPropertyId":79,"presentedIds":[79],"currentBatch":[79]}}
 {"text":"kazi mi koja cena bese posledno","expect":"PRICE_ASK","count":1,"firstSeen":1792891716205,"lastSeen":1792891716205,"chat":"client-1"}
 {"text":"KAZI MI KOLKU BI DOSLO OVA PO KVADRAT ?","expect":"SUBJECT_PER_M2","count":1,"firstSeen":1794004713288,"lastSeen":1794004713288,"chat":"client-1"}
 {"text":"kazi mi kolku vi e provizija ?","expect":"PROVISION_ASK","count":1,"firstSeen":1793411944927,"lastSeen":1793411944927,"chat":"client-1"}
@@ -61,6 +66,7 @@
 {"text":"PARI ZA OTVARANJE NA STAN ? DALI STE NORMALNI VIE????","expect":"FEE_NAG_MIDFUNNEL","count":1,"firstSeen":1793865502255,"lastSeen":1793865502255,"chat":"client-1"}
 {"text":"PARI ZA POSETA\nNESTO NOVO A ?","expect":"FALLTHROUGH","count":1,"firstSeen":1794097867973,"lastSeen":1794097867973,"chat":"client-1"}
 {"text":"pari zemate za poseta\ntoa e nesto novo","expect":"FALLTHROUGH","count":1,"firstSeen":1792873595840,"lastSeen":1792873595840,"chat":"client-1"}
+{"text":"PARKINGOT KAKO E RESEN ?","expect":"INFO_ASK","count":1,"firstSeen":1793236223541,"lastSeen":1793236223541,"chat":"client-1","seed":{"state":"property_query","service":"buy","propertyId":79,"interestedPropertyId":79,"presentedIds":[79],"currentBatch":[79]}}
 {"text":"pokazi mi gi site sto g imas na lager","expect":"PRICE_EXTREME","count":1,"firstSeen":1792928077797,"lastSeen":1792928077797,"chat":"client-1"}
 {"text":"PRV PAT DO SEGA NEKOJ MI BAA PARI ZA VAKVO NESTO","expect":"FALLTHROUGH","count":1,"firstSeen":1793647234417,"lastSeen":1793647234417,"chat":"client-1"}
 {"text":"RAZMISLUVAM , SAMO PRV PAT SLUSAM ZA VAKVO NESTO","expect":"FEE_FIRST_TIME","count":1,"firstSeen":1793847724941,"lastSeen":1793847724941,"chat":"client-1"}

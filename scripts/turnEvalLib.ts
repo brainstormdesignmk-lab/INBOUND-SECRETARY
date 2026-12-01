@@ -53,7 +53,31 @@ export const EVAL_REVIEWED_PATH = path.join(ROOT, 'tests', 'fixtures', 'turn-eva
  *  build-turn-eval: the label is evidence, not truth). `expect` is the lane the
  *  reviewed contract requires; `why` is mandatory — a decision without a reason
  *  is the thing this file exists to prevent. */
-export interface ReviewedRow { text: string; expect: string; why: string; reviewed: string }
+/** THE SESSION A LINE NEEDS, WHEN THE FIELD LINE ALREADY HAD ONE (the 2026-12-01
+ *  sweep). A drift row records `at/chatId/text/predicted/actual/kind` and NOTHING
+ *  else — no presented flat, no pending ask — so a class like «НА КОЈ СПРАТ Е?»
+ *  (INFO_ASK against a flat on screen) cannot be replayed cold: there is no flat
+ *  for the question to be about. A seed is the hand-written context a reviewed
+ *  decision supplies, and it is the MINIMUM needed to reproduce the serve — the
+ *  property slots only, never the state machine's own history (a seeded turn
+ *  must still be served by the pipeline, not replayed from a recorded reply). */
+export interface TurnSeed {
+  /** FSM state the turn arrives in. */
+  state?: string;
+  service?: 'buy' | 'rent';
+  /** The flat under discussion / the one the client showed interest in. */
+  propertyId?: number;
+  interestedPropertyId?: number;
+  /** The cards the client has been shown (what «последно покажаното» means). */
+  presentedIds?: number[];
+  currentBatch?: number[];
+  /** Fee facts, when the class needs the disclosure already served. */
+  feeDisclosed?: boolean;
+  feeRejections?: number;
+  location?: string;
+}
+
+export interface ReviewedRow { text: string; expect: string; why: string; reviewed: string; seed?: TurnSeed }
 
 export function loadReviewed(file = EVAL_REVIEWED_PATH): Map<string, ReviewedRow> {
   const out = new Map<string, ReviewedRow>();
@@ -83,6 +107,8 @@ export interface EvalRow {
   lastSeen: number;
   /** One chat id that produced it — provenance, never used for identity. */
   chat: string;
+  /** The context the line needs, when it is not a cold-start line. */
+  seed?: TurnSeed;
 }
 
 export const family = (tag?: string): string => (tag ?? '').split(':')[0]!;
@@ -187,9 +213,24 @@ async function captured<T>(fn: () => Promise<T>, sink: string[]): Promise<T> {
 
 /** Replay ONE line cold and return the lane families the serve logged, in
  *  order. `FALLTHROUGH` is returned as an empty list. */
-export async function replayTurn(rig: EvalRig, text: string): Promise<string[]> {
+export async function replayTurn(rig: EvalRig, text: string, seed?: TurnSeed): Promise<string[]> {
   const chatId = `eval-${++evalSeq}`;
-  rig.sessions.set(freshSession('eval', chatId));
+  const session = freshSession('eval', chatId);
+  // A SEEDED ROW STILL GOES THROUGH THE PIPELINE (see TurnSeed): only the slots
+  // the field line already had are restored. No reply, no lane and no history is
+  // copied in — otherwise the eval would assert a transcript, not a serve.
+  if (seed) {
+    if (seed.state) session.state = seed.state as typeof session.state;
+    if (seed.service) session.slots.service = seed.service;
+    if (seed.propertyId !== undefined) session.slots.propertyId = seed.propertyId;
+    if (seed.interestedPropertyId !== undefined) session.slots.interestedPropertyId = seed.interestedPropertyId;
+    if (seed.presentedIds) session.slots.presentedIds = [...seed.presentedIds];
+    if (seed.currentBatch) session.slots.currentBatch = [...seed.currentBatch];
+    if (seed.feeDisclosed !== undefined) session.slots.feeDisclosed = seed.feeDisclosed;
+    if (seed.feeRejections !== undefined) session.slots.feeRejections = seed.feeRejections;
+    if (seed.location) session.slots.location = seed.location;
+  }
+  rig.sessions.set(session);
   const before = rig.sent.length;
   const log: string[] = [];
   try {
@@ -271,7 +312,7 @@ export async function runEval(rows: readonly EvalRow[]): Promise<EvalReport> {
   try {
     for (const row of rows) {
       byExpect[row.expect] = (byExpect[row.expect] ?? 0) + 1;
-      const lanes = await replayTurn(rig, row.text);
+      const lanes = await replayTurn(rig, row.text, row.seed);
       if (matchesExpectation(lanes, row.expect)) passed++;
       else failures.push({ row, lanes });
     }

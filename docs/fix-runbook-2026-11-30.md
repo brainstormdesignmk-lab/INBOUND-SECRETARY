@@ -304,3 +304,29 @@ price lane keeps its own turn.
 
 - **A consent + visit command gets the disclosure again** (`FEE_ASK` on
   «DOGOVORI MI KE PLATAM 500»). The fee-agreement lane should own it.
+
+## FIXED — the eval can now replay a line that needs a presented property
+
+The queue's biggest block was structural: a drift row records
+`at/chatId/text/predicted/actual/kind` and **no session state**, so a class like
+«НА КОЈ СПРАТ Е?» or «IMA LIFT ?» could only be replayed cold — with no flat for
+the question to be about. Inventing one inside the eval would have asserted
+fiction.
+
+The reviewed ledger now accepts a `seed`: `TurnSeed` in `scripts/turnEvalLib.ts`
+(`state`, `service`, `propertyId`, `interestedPropertyId`, `presentedIds`,
+`currentBatch`, `feeDisclosed`, `feeRejections`, `location`). `replayTurn`
+restores the slots onto a fresh session and still drives the REAL pipeline — no
+reply, no lane and no history is copied in, so a seeded row asserts a serve, not
+a transcript. The builder pins a seeded row only when it reproduces *with* its
+seed, and the seed travels with the pinned row (otherwise `eval:turns` would
+replay it cold and fail a decision the builder verified).
+
+First class pinned this way: six `INFO_ASK` lines — «NA KOJ SPRAT E ?»,
+«IMA LIFT ?», «kazi mi dali ima lift i na koj sprat e», «KAKO MU DOAGJA TOA PO
+KVADRAT?», «DALI E POSLEDEN SPRAT ?», «PARKINGOT KAKO E RESEN ?» — each with
+EB 79 seeded as the discussed/presented flat. **185 rows remain queued**, and the
+classes that need a *pending ask* (not just a presented flat) still need a wider
+seed shape; the mechanism is there for them now.
+
+Eval: **130/130**, fixture rebuilt to 130 pinned (55 reviewed, 0 stale).

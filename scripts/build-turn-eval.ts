@@ -143,9 +143,12 @@ void (async () => {
       const logged = [...g.lanes.entries()].sort((a, b) => b[1].last - a[1].last)[0]![0];
       const review = reviewed.get(g.text);
       const expect = review ? review.expect : logged;
-      const lanes = await replayTurn(rig, g.text);
+      const lanes = await replayTurn(rig, g.text, review?.seed);
       const row: EvalRow = {
         text: g.text, expect, count: g.count, firstSeen: g.first, lastSeen: g.last, chat: g.chat,
+        // The seed travels with the pinned row, or the eval would replay it cold
+        // and fail on a decision the builder verified WITH its context.
+        ...(review?.seed ? { seed: review.seed } : {}),
       };
       if (matchesExpectation(lanes, expect)) {
         kept.push(row);
