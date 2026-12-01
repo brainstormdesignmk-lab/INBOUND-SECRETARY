@@ -1226,6 +1226,18 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'SCHEDULING_FLEX', note: 'time-window preference — visit states only',
     fires: (t, s) => detectSchedulingFlex(t) &&
       ['visit_scheduling', 'owner_checking', 'time_confirm'].includes(s) },
+  // THE DISCLOSURE ITSELF (the 2026-12-01 backlog sweep): when no money lane
+  // claims a closing-state turn, `Responder.respond()` serves the visit-fee
+  // disclosure deterministically (`src/llm/respond.ts`) and the handler now logs
+  // `FEE_ASK`. The row sits here — AFTER every fee/visit/agreement lane, before
+  // the late SIMPLE_DISPATCH lanes — because that is exactly the executor's
+  // condition: it only serves when nothing above claimed the turn. The rung
+  // case is excluded (a burned rung is the ladder's FEE_PUSH), and the
+  // responder's own digression guard is copied verbatim.
+  { intent: 'FEE_ASK', note: 'the deterministic visit-fee DISCLOSURE, served by the responder in closing when no money lane claimed the turn (inbound.ts, the `FEE_ASK` log next to the responder call). Never a rung, never a why-question (the digression guard falls those through to the LLM)',
+    fires: (t, s, sl) => s === 'closing'
+      && !(sl.feeRejections ?? 0)
+      && !detectFeeWhy(t) && !detectInvestmentOpinion(t) && !detectRemark(t) },
   // AN EYE-CATCH REACTION is a SIMPLE_DISPATCH lane, served late in the turn:
   // it holds only when nothing else claimed the text, so its row sits LAST but
   // one — any question in the same sentence owns the turn.
@@ -1561,9 +1573,11 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   'EXIT_CHECK_REPEAT': K('the repeat of an exit-shaped turn — logs and CONTINUES into the farewell lanes, so it has no serve of its own'),
   'FEE_AMOUNT_ASK:fast': M('FEE_AMOUNT_ASK', 'exact fee amount asked (the arbiter feeAmount claim)'),
   'FEE_COMPLAINT:fast': M('FEE_COMPLAINT', 'fee resistance in the ladder'),
+  FEE_ASK: M('FEE_ASK', 'the deterministic visit-fee disclosure served by the responder when no money lane claimed the closing turn — logged so the disclose is never an unaddressed serve'),
   'FEEDDOWN:fast': M('FEEDDOWN', 'feed-down transparency lane — the EB is unconfirmed because the FEED is down, never a ghost (inbound.ts 10675)'),
   'FEE_FIRST_TIME:fast': M('FEE_FIRST_TIME', 'first-time fee question'),
   'FEE_PUSH:fast': M('FEE_PUSH', 'fee charge pushback (the nag ladder; the mirror row arrived in Phase 4)'),
+  FEE_PUSH: M('FEE_PUSH', 'the ladder rung served by the responder when no fast lane claimed the turn (inbound.ts, next to the responder call) — same lane as FEE_PUSH:fast, a different source'),
   // THE ALIAS WAS THE WHOLE GAP (2026-11-15): the executor logs the fast tag
   // (`FEE_PER_PROPERTY:fast`, inbound.ts 7477) and the registry resolved the
   // lookup by its RAW string, so a mirrored lane with no `:fast` alias read as

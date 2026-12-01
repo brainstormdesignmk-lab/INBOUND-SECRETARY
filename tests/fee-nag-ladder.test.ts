@@ -1193,3 +1193,30 @@ test('detectProvisionAsk: a visit-fee statement is never the commission ask (the
   assert.equal(detectFeeNag('nema nikade stan vo aerodrom'), false,
     'a stock remark is not a universal claim about the charge');
 });
+
+test('e2e: no fee turn is ever served without a route lane (the untagged arm)', async () => {
+  // The 2026-12-01 sweep: a fee complaint in the intake states fell through
+  // every money lane to the Responder's closing-state branch, which serves the
+  // disclosure deterministically (`src/llm/respond.ts`) — correct copy, NO lane.
+  // The serve was invisible: the field day files recorded it as ROUTE_UNKNOWN
+  // and the turn eval saw FALLTHROUGH for a fee the appliance had just quoted.
+  // Two arms are pinned here: the claim (the accusation is a nag, not a
+  // disclosure) and the responder's own logging (FEE_ASK / FEE_PUSH).
+  const send = makeSender(ROWS, 'untagged-arm');
+  const seen: string[][] = [];
+  for (const t of ['PARI ZA OTVARANJE NA STAN ? DALI STE NORMALNI VIE????', 'NAPLAKJATE ZA POSETA ?']) {
+    const { s } = await send(t);
+    seen.push([...(s.lastTurn?.lanes ?? [])]);
+  }
+  for (const lanes of seen) {
+    // A `ROUTE_UNKNOWN:…` entry is the arbiter's NAMED BUCKET, logged before a
+    // lane claims the turn — it is a diagnostic address, not the absence of one
+    // (the eval filters it for the same reason). What must never happen is a
+    // turn whose ONLY address is the bucket: that is the invisible serve.
+    const real = lanes.filter(l => !l.startsWith('ROUTE_UNKNOWN'));
+    assert.ok(real.length > 0,
+      `a served fee turn must carry a real lane, not only its bucket: ${JSON.stringify(lanes)}`);
+  }
+  assert.ok(seen[0]!.includes('FEE_NAG_MIDFUNNEL:fast'),
+    `the accusation is a nag in the intake states: ${JSON.stringify(seen[0])}`);
+});

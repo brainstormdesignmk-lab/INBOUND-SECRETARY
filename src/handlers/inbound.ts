@@ -1570,7 +1570,18 @@ function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
   // disclosure. A message that carries its own visit/fee object (feeContext
   // false: the bare-hesitation family stays out, see below) is fee traffic in
   // every intake state.
-  if (!detectFeeNag(text, { feeContext: false })
+  // THE CHARGE-QUESTION FAMILY CARRIES ITS OWN REFERENT (the 2026-12-01 backlog
+  // sweep): this gate asked `feeContext: false`, which is right for the BARE
+  // hesitation («не знам» may be about a flat) but wrong for a message that
+  // names the charge — «PARI ZA OTVARANJE NA STAN ?» and «500 DEN ZA POSETA
+  // NEMA NIKADE» carry a charge verb / a fee-sized figure, and with the doubt
+  // family switched off neither arm fired. The turn fell through every fee lane
+  // to `Responder.respond()`, whose closing-state branch disclosed the fee
+  // deterministically — a serve with NO route lane at all (the untagged arm),
+  // and a fee complaint answered by the disclosure it was complaining about.
+  // `detectFeeNag` with its default context is the ONE predicate (§2): the
+  // bare-hesitation arm stays fee-context scoped inside it, so nothing loosens.
+  if (!detectFeeNag(text)
     && !detectNegatedFeePay(text) && !detectFeeChargePushback(text)) return false;
   if (!['discovery', 'intent', 'idle', 'property_query'].includes(session.state)) return false;
   return !(session.slots.feeDisclosed || session.slots.feeExplained
@@ -17786,6 +17797,7 @@ ${contactReminder}`;
       // traffic; the rules frame deserves the rules answer).
       reply = pickVariant('fee.rules', { recent: assistantTexts(session) }) ?? buildFeeRules();
       bankKey = 'fee.rules';
+      routeLog(chatId, text, 'FEE_RULES');
     } else if (detectFeeWhy(text) && !detectFeePaymentAgreement(text)
         && ['closing', 'property_query', 'presentation', 'discovery', 'intent', 'idle'].includes(before)) {
       // "Зошто наплаќате?" / "Никој не наплаќа за посета" / "Како тоа да платам?"
@@ -17796,6 +17808,12 @@ ${contactReminder}`;
       // lets the client make an informed decision.
       reply = pickVariant('fee.why', { recent: assistantTexts(session) }) ?? buildFeeWhy();
       bankKey = 'fee.why';
+      // THE EXPLANATION IS A LANE (the 2026-12-01 backlog sweep): this leg set
+      // the reply and the bank key but logged NOTHING, so a fee-why answered
+      // here reached the day files as `ROUTE_UNKNOWN:unknown.fee.ask` — the
+      // residue class that made «NAPLAKJATE ZA POSETA ?» unreadable in the turn
+      // eval while the appliance was answering it correctly.
+      routeLog(chatId, text, 'FEE_WHY');
     } else if (detectFeeTotalCost(text) && ['closing', 'property_query', 'presentation', 'discovery', 'intent', 'idle'].includes(before)) {
       // Multiplication total-cost complaint (the [12:40] serve): "10 стана ×
       // 5000 од мој џеб" — the client multiplies the fee by their search
@@ -19372,6 +19390,24 @@ ${contactReminder}`;
         // per-property arithmetic, `feeDisclosed`) reads the key. Without this
         // the [19:04] two-flat visit got the one-flat fee sentence.
         if (r.bankKey && !bankKey) bankKey = r.bankKey;
+        // …AND ITS LANE, NOT JUST ITS KEY (the 2026-12-01 backlog sweep). The
+        // responder's closing-state disclosure/rung is a DETERMINISTIC serve
+        // (`src/llm/respond.ts`, `source:'deterministic'`), but only `bankKey`
+        // was copied here, so the turn reached `routeLog` with no lane at all:
+        // the field's day files recorded it as `ROUTE_UNKNOWN` and the turn eval
+        // saw FALLTHROUGH for a fee the appliance HAD just quoted (the 32
+        // `FEE_PUSH → FALLTHROUGH` rows in the backlog). A served lane that logs
+        // nothing is invisible to the route table and to every later replay.
+        if (r.source === 'deterministic' && r.bankKey) {
+          // The disclosure is FEE_ASK; a rung the responder serves IS the ladder
+          // (the same family the fast leg logs), and the close is the ladder's
+          // last rung. Everything else the responder returns is not a fee lane.
+          if (r.bankKey === 'fee.ask.rent' || r.bankKey === 'fee.ask.buy') {
+            routeLog(chatId, text, 'FEE_ASK');
+          } else if (/^fee\.(persuade|rule|decide|graceful)/u.test(r.bankKey)) {
+            routeLog(chatId, text, 'FEE_PUSH');
+          }
+        }
       }
     }
 

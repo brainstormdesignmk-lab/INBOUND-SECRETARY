@@ -12,13 +12,12 @@
 {"text":"cenata za 44 ?","expect":"PRICE_ASK","count":1,"firstSeen":1792787523700,"lastSeen":1792787523700,"chat":"client-1"}
 {"text":"DALI E RENOVIRAN ?","expect":"INFO_ASK_YEAR","count":1,"firstSeen":1793443339202,"lastSeen":1793443339202,"chat":"client-1"}
 {"text":"DO 120000 EVRA DA NE E PRIZEMJE ILI POTKROVJE","expect":"FALLTHROUGH","count":1,"firstSeen":1793198190163,"lastSeen":1793198190163,"chat":"client-1"}
-{"text":"DOBRO AJDE DA NE ZAMARAM . DOGOVORI MI KE PLATAM 500","expect":"FALLTHROUGH","count":1,"firstSeen":1793921419589,"lastSeen":1793921419589,"chat":"client-1"}
 {"text":"DOBRO TOGAS KAZI MI STO IMA VO BLIZINA POZNATO ?","expect":"NEARBY_ASK","count":1,"firstSeen":1793989661630,"lastSeen":1793989661630,"chat":"client-1"}
 {"text":"DOGOVORENO\nJAVETE MI SE PRED DA DOJDETE ZA DA VE CEKAM","expect":"PROXY_CONTACT","count":1,"firstSeen":1793921666967,"lastSeen":1793921666967,"chat":"client-1"}
 {"text":"DVOSOBEN ILI TROSOBEN DO 190 000 EVRA","expect":"FALLTHROUGH","count":1,"firstSeen":1793220279179,"lastSeen":1793220279179,"chat":"client-1"}
 {"text":"E OVA VI E GLUPOST\nNIKOJ NE NAPLAKJA ZA POSETA","expect":"FEE_NAG_MIDFUNNEL","count":1,"firstSeen":1793493734645,"lastSeen":1793493734645,"chat":"client-1"}
 {"text":"IMASE EDEN STAN TROSOBEN TUKA KAJ DRZAVNA BLISKU\nDALI SE PRODAVA USTE ?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1794110082246,"lastSeen":1794110082246,"chat":"client-2"}
-{"text":"IMATE NEKAKVA TAKSA ZA POSETA ?","expect":"FALLTHROUGH","count":1,"firstSeen":1792974225098,"lastSeen":1792974225098,"chat":"client-1"}
+{"text":"IMATE NEKAKVA TAKSA ZA POSETA ?","expect":"FEE_WHY","count":1,"firstSeen":1792974225098,"lastSeen":1792974225098,"chat":"client-1"}
 {"text":"IMAVTE EDEN STAN KAJ SJO SO DVE SPALNI ?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793606845583,"lastSeen":1793606845583,"chat":"client-1"}
 {"text":"IMAVTE EDNA GARSONJERA TAMU SO KIRIJA OD 200 EVRA\nDALI E SLOBODNA VO MOMENTOV ?","expect":"FALLTHROUGH","count":1,"firstSeen":1793908061729,"lastSeen":1793908061729,"chat":"client-2"}
 {"text":"kazi mi koja cena bese posledno","expect":"PRICE_ASK","count":1,"firstSeen":1792891716205,"lastSeen":1792891716205,"chat":"client-1"}
@@ -87,7 +86,7 @@
 {"text":"zdravo. imavte edna kukja vo skopje sever za 130.000\ndali se prodava seuste?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793476630230,"lastSeen":1793476630230,"chat":"client-1"}
 {"text":"zdravo. imavte edna kukja za 130000 vo skopje sever.\ndali e uste dostapno toa?","expect":"SEEN_LISTING_RECALL","count":1,"firstSeen":1793473832415,"lastSeen":1793473832415,"chat":"client-1"}
 {"text":"ZNAM SAMO DEKA IMASE DVE SPALNI I CENA OKOLU 180 000\nBROJCETO NE GO ZAPISAV","expect":"FALLTHROUGH","count":1,"firstSeen":1793954629745,"lastSeen":1793954629745,"chat":"client-2"}
-{"text":"zosto pari za poseta ?","expect":"FALLTHROUGH","count":1,"firstSeen":1792845362444,"lastSeen":1792845362444,"chat":"client-1"}
+{"text":"zosto pari za poseta ?","expect":"FEE_WHY","count":1,"firstSeen":1792845362444,"lastSeen":1792845362444,"chat":"client-1"}
 {"text":"А ЕДНА КУЌА ТУКА ИСТО ОКОЛУ УНИВЕРЗАЛНА БЕШЊ?\nНЕ И ГО ПАМТАМ БРОЈОТ , АМА ЗНАМ Д","expect":"FALLTHROUGH","count":1,"firstSeen":1794340290856,"lastSeen":1794340290856,"chat":"client-1"}
 {"text":"АДВОКАТ НОТАР ?","expect":"PROVISION_WHO","count":1,"firstSeen":1794370678803,"lastSeen":1794370678803,"chat":"client-2@kfa1b"}
 {"text":"БИТНО Е ДА Е ДО 300 ЕВРА","expect":"FALLTHROUGH","count":1,"firstSeen":1794264679354,"lastSeen":1794264679354,"chat":"client-1"}

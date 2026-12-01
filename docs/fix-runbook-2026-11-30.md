@@ -237,22 +237,51 @@ them every rebuild is how a queue gets ignored.
    «нема никаде» joined the universal nag family (with the fee-referent guard, so
    «nema nikade stan vo aerodrom» stays a stock remark).
 
-## OPEN — the next item, with the evidence
+## FIXED — the untagged arm (2026-12-01, second pass)
 
-**A fee complaint can be answered by a visit confirmation, with an ЕБ invented
-from the amount.** Cold replay of «500 DEN ZA POSETA NEMA NIKADE» (and of
-«PARI ZA OTVARANJE NA STAN ? DALI STE NORMALNI VIE????» with «500 DEN …»
-first) still reaches a visit/fee-disclosure arm that:
-- sets `interestedPropertyId = 500` from the figure in the client's sentence,
-- replies «Посетата е за станот со Евидентен број 500»,
-- and logs **no route lane at all** (the serve arrives at the end-of-turn
-  `sendRaw` with an empty `lastTurn.lanes`).
+The arm was `Responder.respond()` (`src/llm/respond.ts`, the
+`session.state === 'closing'` branch): when no money lane claims a closing turn
+it serves the disclosure — or, with a rung burned, the ladder — **deterministically**
+(`source: 'deterministic'`, `bankKey: 'fee.ask.*'`). The handler copied only
+`bankKey`, so the serve reached `routeLog` with no lane at all: the day files
+recorded `ROUTE_UNKNOWN` and the eval saw FALLTHROUGH for a fee the appliance
+had just quoted (the 32 `FEE_PUSH → FALLTHROUGH` rows).
 
-The same untagged arm is why `FEE_PUSH → FALLTHROUGH` (32 rows) stays in the
-queue: the reply is served, the address is not. The exclusions already on the
-visit gate (`detectFeeWhy`, `detectFeeComplaint`, `detectFeeChargePushback`,
-`detectFeeFirstTime`) do not cover it; adding `detectFeeNag` there was tried and
-verified INEFFECTIVE for this line, so it was reverted rather than shipped
-unverified. Next step: find the arm (the stack points at the reply built before
-the final `sendRaw`, with `state` already `closing`) and veto fee traffic at its
-entrance, then add the row to the fixture.
+What was fixed, each with the row that proved it:
+
+1. **The serve now names its lane.** Next to the responder call the handler logs
+   `FEE_ASK` for the disclosure and `FEE_PUSH` for a rung the responder serves.
+   Both are registered in `ROUTE_LANES` (+ an `FEE_ASK` row in `ROUTING_ORDER`,
+   placed after every fee/visit/agreement lane, because that is the executor's
+   own condition: it only serves when nothing above claimed the turn).
+2. **The claim was too narrow.** `midFunnelFeeObjection` asked
+   `detectFeeNag(text, { feeContext: false })` — right for a bare «не знам»,
+   wrong for a message that names the charge. «PARI ZA OTVARANJE NA STAN ?» and
+   friends now reach `FEE_NAG_MIDFUNNEL` instead of the responder.
+3. **The FSM's explanation legs logged nothing either.** The `fee.why` and
+   `fee.rules` legs of the reply chain set the reply and the bank key and emitted
+   no tag, so a correct explanation reached the day files as
+   `ROUTE_UNKNOWN:unknown.fee.ask`. Both now log `FEE_WHY` / `FEE_RULES`.
+
+Pinned by `tests/fee-nag-ladder.test.ts` → *"no fee turn is ever served without a
+route lane"* (a `ROUTE_UNKNOWN` bucket entry is the arbiter's diagnostic address,
+logged before a lane claims; what is forbidden is a turn whose ONLY address is
+the bucket).
+
+Effect on the eval: three previously pinned `FALLTHROUGH` rows became
+addressable. Two are why-questions («zosto pari za poseta?», «IMATE NEKAKVA TAKSA
+ZA POSETA?») and are pinned in the reviewed ledger as `FEE_WHY`; the third,
+«DOBRO AJDE DA NE ZAMARAM . DOGOVORI MI KE PLATAM 500», is **consent plus a visit
+command** answered with a fresh disclosure — a re-disclosure to a client who just
+agreed. It stays in the queue as a defect, not a label.
+
+## OPEN — the next two items
+
+- **A consent + visit command gets the disclosure again** (`FEE_ASK` on
+  «DOGOVORI MI KE PLATAM 500»). The fee-agreement lane should own it.
+- **A distance question with no subject is answered by the price ask**
+  («КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» → «кажете ми Евидентен број и ќе Ви ја
+  соопштам цената»). Vetoing `detectPriceAsk` on `isDistanceQuestion` was tried
+  and REVERTED: it also killed the price and per-m² lanes («kolku e cenata za
+  44 ?» and «КОЛКУ Е ТОА ПОКВАДРАТ» both fell to the feed-error line), so the
+  distance lane has to claim the turn FIRST rather than price being narrowed.
