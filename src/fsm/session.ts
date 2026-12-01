@@ -394,6 +394,16 @@ export interface SlotData {
    *  refusal he never made. Consumed by the next owner ask. */
   ownerCounterTime?: string;
   feeRejections?: number;       // VISIT-FEE ladder: 1..3; 3 = graceful close + customer queued
+  /** THE CHARGE HAS BEEN PUT TO THE CLIENT, AMOUNT-FREE (the intake
+   *  explanation, `FEE_NAG_MIDFUNNEL`). DISTINCT from `feeDisclosed`, which
+   *  means the sanctioned figure for a known market was served: the arbitration
+   *  reads `feeDisclosed && !service` as a LOST market (the overnight loss) and
+   *  vetoes the ladder. A client who objected before any flat was on the table
+   *  has been told the charge exists and nothing else, so the pre-disclosure
+   *  window is spent (the next nag climbs) while the ladder may still serve its
+   *  agnostic rung. Before this the window never closed: five identical
+   *  «NAPLATUVATE ?» turns drew five rationales and the counter stayed at 0. */
+  feeExplained?: boolean;
   /** RENT-COMMISSION ladder (the second money topic, see provisionLadder): its
    *  own counter so resisting the commission never burns a visit-fee rung and
    *  vice versa. 1..3; 3 = graceful close + customer queued. Only the rent

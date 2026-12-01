@@ -1134,3 +1134,62 @@ test('e2e: commission traffic + who-pays questions never burn a visit-fee rung',
   assert.ok(!inRentPersuadePool(rentRefusal.reply) && !inAskPool(rentRefusal.reply),
     `never the visit-fee ladder or a second disclosure: ${rentRefusal.reply.slice(0, 120)}`);
 });
+
+// ── THE BACKLOG SWEEP (2026-12-01): the field's own objections, cold ────────
+//
+// The turn eval replays client lines COLD (fresh session, no property). Two
+// classes were re-queued on every rebuild because the cold path did not climb:
+//
+//   1. a FIRST objection in the intake states was answered with the amount-free
+//      explanation — correctly, no rung — but nothing marked the pre-disclosure
+//      window as spent, so the NEXT objection got another explanation. Five
+//      identical «NAPLATUVATE ?» turns served five different fee.why variants
+//      and the counter stayed at 0: the re-disclosure loop AGENTS.md §2 names.
+//   2. «500 DEN ZA POSETA NEMA NIKADE» — a universal-absence complaint about the
+//      VISIT fee — was filed as the commission ASK (the amount-first arm read a
+//      statement as a question), so a visit-fee objection was answered with the
+//      commission terms: the §2 isolation breach, in the other direction.
+test('e2e cold intake: the first objection is explained ONCE, then the ladder climbs to the end', async () => {
+  const send = makeSender(ROWS, 'cold-intake-ladder');
+  let { s, reply } = await send('NAPLATUVATE ?');
+  assert.ok(WHY_POOL.includes(bankCopy(reply)), `the first objection is owed the explanation: ${reply.slice(0, 90)}`);
+  assert.equal(s.slots.feeRejections, undefined, 'the explanation burns no rung');
+  assert.equal(s.slots.feeExplained, true, 'but the window is spent — recorded as explained, not disclosed');
+  assert.equal(s.slots.feeDisclosed, undefined,
+    'NOT disclosed: that flag means the figure for a known market was served, and ' +
+    '`feeDisclosed && !service` is the lost-market signal that vetoes the ladder');
+
+  // The SAME client insists. From here the ladder owns every turn: one rung each,
+  // in the documented order, and the chat ends queued on the fourth.
+  ({ s, reply } = await send('NAPLATUVATE ?'));
+  assert.equal(s.slots.feeRejections, 1, 'the second objection is rung 1 (never a second explanation)');
+  assert.ok(!WHY_POOL.includes(bankCopy(reply)), `no re-explanation once the ladder owns it: ${reply.slice(0, 90)}`);
+
+  // A VALUE complaint that NAMES THE FEE (the field's own line). The bare
+  // «PA MNOGU MI E NEKAKO» is correct to climb nothing: §2's value arm needs the
+  // fee referent, and without one the sentence is a remark about anything. (The
+  // first version of this test used the bare form and read as a product bug —
+  // it is the expectation that was wrong.)
+  ({ s } = await send('MNOGU MI E NEKAKO 500DEN ZA POSETA'));
+  assert.equal(s.slots.feeRejections, 2, 'rung 2 on the same counter');
+
+  ({ s } = await send('NIKOJ NE ZEMA PARI ZA POSETA?'));
+  assert.equal(s.slots.feeRejections, 3, 'rung 3 — the decision');
+
+  ({ s } = await send('NE SAKAM DA PLATAM ZA POSETA'));
+  assert.equal(s.slots.feeRejections, 4, 'the fourth nag ends the order');
+  assert.equal(s.state, 'queued', 'and the chat is queued, not left explaining forever');
+});
+
+test('detectProvisionAsk: a visit-fee statement is never the commission ask (the isolation contract)', () => {
+  const text = '500 DEN ZA POSETA NEMA NIKADE';
+  assert.equal(detectFeeNag(text), true, 'the universal-absence complaint climbs the visit-fee ladder');
+  assert.equal(detectProvisionAsk(text), false,
+    'and it must NOT be filed as the commission ask — the amount-first arm needs a QUESTION');
+  // The arms that legitimately stay: the question form, and the commission noun.
+  assert.equal(detectProvisionAsk('5 EVRA ZA POSETA?'), true, 'the amount-first QUESTION keeps its lane');
+  assert.equal(detectProvisionAsk('KOLKU ZEMATE PROVIZIJA ?'), true, 'the commission ask keeps its lane');
+  // The absence word alone is not fee traffic when nothing names the fee.
+  assert.equal(detectFeeNag('nema nikade stan vo aerodrom'), false,
+    'a stock remark is not a universal claim about the charge');
+});

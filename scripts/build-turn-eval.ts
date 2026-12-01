@@ -19,13 +19,22 @@
  * written to `data/turn-eval-backlog.jsonl` with the lane it now serves. The
  * backlog is the work queue — nothing is silently deleted and nothing is
  * printed as a pass that did not run.
+ *
+ * THE REVIEWED LEDGER (`tests/fixtures/turn-eval-reviewed.jsonl`) — the answer
+ * to "worked the backlog". A field row's label is EVIDENCE, not truth: when the
+ * contract or the pipeline moves on (the nag order, the disclosure gate) the
+ * recorded lane is stale and the row re-queues forever. A reviewed row pins the
+ * lane a HUMAN decided is correct, with the reason, so the decision survives
+ * every rebuild instead of being re-argued. A reviewed row that stops matching
+ * its reviewed lane is NOT pinned — it lands in the backlog and is reported as
+ * a stale review, so a later change cannot silently break a decision.
  */
 import '../src/compat/node16';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  EVAL_PATH, EVAL_BACKLOG_PATH, FALLTHROUGH, family, makeEvalRig,
-  matchesExpectation, replayTurn, flushRouteDrift, EvalRow,
+  EVAL_PATH, EVAL_BACKLOG_PATH, EVAL_REVIEWED_PATH, FALLTHROUGH, family, makeEvalRig,
+  matchesExpectation, replayTurn, flushRouteDrift, loadReviewed, EvalRow,
 } from './turnEvalLib';
 
 interface DriftRow { at?: number; chatId?: string; text?: string; predicted?: string; actual?: string; kind?: string }
@@ -121,20 +130,30 @@ void (async () => {
     process.exit(2);
   }
 
+  const reviewed = loadReviewed();
   const kept: EvalRow[] = [];
-  const backlog: Array<EvalRow & { now: string[] }> = [];
+  const backlog: Array<EvalRow & { now: string[]; reviewed?: boolean }> = [];
+  const staleReviews: string[] = [];
+  let reviewedPinned = 0;
   const rig = makeEvalRig();
   try {
     for (const g of groups) {
       // The recorded lane is the LATEST one production served for this line: a
       // lane the field moved away from is history, not the current contract.
-      const expect = [...g.lanes.entries()].sort((a, b) => b[1].last - a[1].last)[0]![0];
+      const logged = [...g.lanes.entries()].sort((a, b) => b[1].last - a[1].last)[0]![0];
+      const review = reviewed.get(g.text);
+      const expect = review ? review.expect : logged;
       const lanes = await replayTurn(rig, g.text);
       const row: EvalRow = {
         text: g.text, expect, count: g.count, firstSeen: g.first, lastSeen: g.last, chat: g.chat,
       };
-      if (matchesExpectation(lanes, expect)) kept.push(row);
-      else backlog.push({ ...row, now: lanes });
+      if (matchesExpectation(lanes, expect)) {
+        kept.push(row);
+        if (review) reviewedPinned++;
+      } else {
+        backlog.push({ ...row, now: lanes, ...(review ? { reviewed: true } : {}) });
+        if (review) staleReviews.push(`reviewed ${expect} · now ${lanes.join(',') || FALLTHROUGH} · «${g.text.slice(0, 70)}»`);
+      }
     }
   } finally {
     await flushRouteDrift();
@@ -143,6 +162,13 @@ void (async () => {
 
   const pct = (n: number, d: number): string => `${((n / Math.max(1, d)) * 100).toFixed(1)}%`;
   console.log(`[turn-eval] distinct field lines=${groups.length} · reproduced=${kept.length} (${pct(kept.length, groups.length)}) · backlog=${backlog.length}`);
+  console.log(`[turn-eval] reviewed decisions on file=${reviewed.size} · pinned by review=${reviewedPinned}`);
+  if (staleReviews.length) {
+    console.log(`[turn-eval] ${staleReviews.length} REVIEWED ROW(S) NO LONGER REPRODUCE — the pipeline moved under a decision:`);
+    for (const s of staleReviews.slice(0, 20)) console.log('  stale: ' + s);
+  }
+  const unused = [...reviewed.keys()].filter(t => !groups.some(g => g.text === t));
+  if (unused.length) console.log(`[turn-eval] ${unused.length} reviewed row(s) have no field line any more: ${unused.slice(0, 5).map(t => `«${t.slice(0, 40)}»`).join(', ')}`);
   const byExpect: Record<string, number> = {};
   for (const r of kept) byExpect[r.expect] = (byExpect[r.expect] ?? 0) + 1;
   console.log('[turn-eval] lanes pinned: ' + Object.entries(byExpect).sort((a, b) => b[1] - a[1])
@@ -160,6 +186,10 @@ void (async () => {
   const sorted = kept.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
   fs.writeFileSync(EVAL_PATH, sorted.map(r => JSON.stringify(r)).join('\n') + '\n', 'utf8');
   fs.writeFileSync(EVAL_BACKLOG_PATH, backlog.map(r => JSON.stringify(r)).join('\n') + '\n', 'utf8');
+  if (staleReviews.length) {
+    console.log('[turn-eval] the reviewed ledger is in tests/fixtures/turn-eval-reviewed.jsonl — update it ONLY with a reason.');
+  }
+  void EVAL_REVIEWED_PATH;
   console.log(`[turn-eval] wrote ${sorted.length} row(s) → ${path.relative(process.cwd(), EVAL_PATH)}`);
   console.log(`[turn-eval] wrote ${backlog.length} backlog row(s) → ${path.relative(process.cwd(), EVAL_BACKLOG_PATH)}`);
   console.log('[turn-eval] the fixture is a FLOOR: run `npm run eval:turns` after any lane change.');

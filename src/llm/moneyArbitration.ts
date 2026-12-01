@@ -284,10 +284,19 @@ export function arbitrateMoney(text: string, ctx: MoneyArbiterCtx): MoneyVerdict
   const nagInFeeStates = ctx.state === 'closing' || ctx.state === 'presentation';
   const nagStanding = ctx.feeTold ? feeStates
     : (nagInFeeStates || ctx.state === 'property_locate');
+  // …AND THE HESITATION FAMILY SPEAKS ONCE THE FEE IS TOLD (the 2026-12-01
+  // backlog sweep): `feeContext` is what tells the grammar the doubt is about
+  // the FEE (the locate capture needs it off before the disclosure). Once the
+  // client HAS been told — a served disclosure, a burned rung, or the intake
+  // explanation — the same doubt is fee resistance in every state, which is
+  // exactly what the block above promises ("the ladder owns a nag in every
+  // money state once the fee is on the table"). Without it, the second
+  // «NAPLATUVATE ?» after the explanation fell out of the claim and the funnel
+  // answered a repeat fee objection with the opening buy/rent question.
   if (nagStanding
     && !ctx.marketLost
     && !ctx.feeAgreed && !ctx.feeBlocked
-    && detectFeeNag(text, { feeContext: nagInFeeStates })
+    && detectFeeNag(text, { feeContext: nagInFeeStates || ctx.feeTold })
     && (!detectMoreOptions(text) || !ctx.feeTold)) {
     claims.push({ lane: 'nag', strength: 6, evidence: ['referent:visit-fee', 'act:complain', `state:${ctx.state}`] });
   }

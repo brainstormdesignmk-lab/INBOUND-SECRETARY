@@ -1573,7 +1573,8 @@ function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
   if (!detectFeeNag(text, { feeContext: false })
     && !detectNegatedFeePay(text) && !detectFeeChargePushback(text)) return false;
   if (!['discovery', 'intent', 'idle', 'property_query'].includes(session.state)) return false;
-  return !(session.slots.feeDisclosed || (session.slots.feeRejections ?? 0) > 0);
+  return !(session.slots.feeDisclosed || session.slots.feeExplained
+    || (session.slots.feeRejections ?? 0) > 0);
 }
 
 /** THE SYSTEM-CLAIM TRUTH SWITCH — may this turn speak about the SYSTEM
@@ -10178,7 +10179,8 @@ export class InboundHandler {
       // shopping ask skip the ladder (the [22:2x] joined burst) — a first
       // «PARI ZA POSETA / NESTO NOVO A ?» is a question about money the client
       // just met and must be answered by the fee lanes (the [01:2x] capture).
-      feeTold: !!session.slots.feeDisclosed || (session.slots.feeRejections ?? 0) > 0,
+      feeTold: !!session.slots.feeDisclosed || !!session.slots.feeExplained
+        || (session.slots.feeRejections ?? 0) > 0,
       // The ladder's copy names ITS market's fee; a session that had the fee
       // put to it and LOST the market (the overnight loss) owes the amount-free
       // explanation instead of another market's script.
@@ -13926,9 +13928,26 @@ export class InboundHandler {
       // rung burned) the client is owed the EXPLANATION (fee.why, no rung, the
       // funnel keeps its state); the ladder owns every nag after that. The
       // commission objection keeps its own lane and is vetoed here.
+      // THE EXPLANATION CLOSES ITS OWN WINDOW (the 2026-12-01 backlog sweep):
+      // the order above is "explain once, then the ladder" — but nothing marked
+      // the window as spent, so `midFunnelFeeObjection` (which requires
+      // `!feeDisclosed && no rung`) kept answering EVERY later objection with
+      // another rationale: five identical «NAPLATUVATE ?» turns served five
+      // different fee.why variants, the counter stayed at 0 and the decision
+      // rung was never reached (replayed cold from the backlog — the §2
+      // re-disclosure loop, the exact stall the ladder exists to prevent).
+      // The rationale IS the disclosure for this turn: it tells the client the
+      // charge exists and asks for agreement. It stays amount-free on purpose
+      // (there is no flat to quote against in the intake states), so rung 1 —
+      // which names the sanctioned figure — is the very next resistance. The
+      // fact recorded is `feeExplained`, NOT `feeDisclosed`: the latter means
+      // the figure for a known market was served, and `feeDisclosed && !service`
+      // is the LOST-market signal that vetoes the ladder (recording it here sent
+      // the second objection to the buy/rent greeting instead of rung 1).
       if (midFunnelFeeObjection(session, text)) {
         reply = pickVariant('fee.why', { recent: assistantTexts(session) }) ?? buildFeeWhy();
         bankKey = 'fee.why';
+        session.slots.feeExplained = true;
         routeLog(chatId, text, 'FEE_NAG_MIDFUNNEL:fast');
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);

@@ -158,3 +158,101 @@ starve and the 300 s per-file watchdog kills them — a load artifact, not a
 failure (both pass alone, and the whole suite is green at 4: 363 files, 2825
 tests). Reach for `TEST_FILE_TIMEOUT` only to diagnose a file that really
 hangs; never to make a slow file look green.
+
+---
+
+# The backlog sweep (2026-12-01) — working the 237 queued field lines
+
+`data/turn-eval-backlog.jsonl` is the turn eval's work queue: real client lines
+whose recorded lane the COLD replay does not reproduce. "Worked" here means
+triaged by class, with the decisions written down — not re-read by hand.
+
+## Result
+
+| | before | after |
+| --- | --- | --- |
+| field lines collected from `data/route-drift-*` | 315 | 315 |
+| pinned in `tests/fixtures/turn-eval.jsonl` | 78 | **125** |
+| still queued | 237 | **190** |
+| `npm run eval:turns` | 78/78 | **125/125** |
+
+The 47 new rows are **reviewed decisions**, not new evidence: each is in
+`tests/fixtures/turn-eval-reviewed.jsonl` with the lane a human decided is
+correct and the reason (`why`), and the build pins the reviewed lane instead of
+the recorded one. A reviewed row that stops reproducing is *not* pinned — it
+returns to the queue and the build prints it as a STALE REVIEW, so a later
+change cannot silently break a decision. `tests/turn-eval.test.ts` enforces the
+other direction: every reviewed decision must be reasoned, dated and present in
+the fixture with its reviewed label.
+
+Why the recorded label needed reviewing at all: the drift label is **evidence,
+not truth**. Six rows were logged as `FEE_PUSH`/`FEE_WHY`/`LANDMARK_LADDER`/
+`POI_CONFIRM` before the pre-disclosure order existed; today's contract answers
+the FIRST objection with the amount-free explanation (no rung) and starts the
+ladder on the next one. `INFO_ASK`/`RECOMMEND_ASK` on a per-m² ask were logged
+before the `SUBJECT_PER_M2` lane existed. Those are stale labels, and re-queuing
+them every rebuild is how a queue gets ignored.
+
+## The 190 that stay queued, by class (the honest remainder)
+
+- **Needs session state the drift row does not carry** — `INFO_ASK` (31),
+  `DESCRIBE_TABLE` (14), `POI_CONFIRM` (13), `AVAILABILITY_TABLE` (11),
+  `PICK_DESCRIBED` (5), `DISTANCE_BATCH` (5), `VISIT_CANCEL` (4),
+  `RECOMMEND_ASK` (4), `PLACE_RING_ROW` (4), `SLOT_TAKEN` (4),
+  `PRICE_EXTREME_MORE_EMPTY` (3), `AVAILABILITY_PLURAL` (2), `PLACE_RING_ASK` (2),
+  and the singletons. The row records `at/chatId/text/predicted/actual/kind` —
+  **no presented property, no pending ask**. "НА КОЈ СПРАТ Е?" cannot be
+  reproduced from a cold session because there is no flat to be on a floor of,
+  and inventing one would make the eval assert fiction.
+- **A lane change that predates today's contract** — `FEE_PUSH → FALLTHROUGH`
+  (32): the objection is answered, the *address* is not. See the open item below.
+- **Places where the current lane is not yet defendable** — `ENTHUSIASM → OFFTOPIC`
+  («SUPER» answered as off-topic), `MARKET_MEMORY` (asserts the flat "was in our
+  archive"), `PROPERTY_DESCRIPTION` («Ги исцрпивме сите опции» for a flat the
+  client says he is looking at), and `INFO_ASK → PRICE_ASK` for
+  «КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» — a DISTANCE question answered with
+  «кажете ми Евидентен број и ќе Ви ја соопштам цената». That last one is a real
+  misroute and stays queued as a bug, not a label.
+
+## Fixed while sweeping (each with a regression test)
+
+1. **The pre-disclosure loop** (`tests/fee-nag-ladder.test.ts`, "e2e cold
+   intake"). A first objection in the intake states was answered with the
+   explanation — correct, no rung — but nothing marked the window as spent, so
+   `midFunnelFeeObjection` kept firing: five identical «NAPLATUVATE ?» turns
+   served five different `fee.why` variants and `feeRejections` stayed at 0.
+   The explanation now records `slots.feeExplained` (a NEW, separate fact — see
+   below), the arbiter reads the hesitation family once the fee is told, and the
+   ladder climbs rungs 1→2→3→queued from the second objection on.
+2. **`feeDisclosed` was the wrong fact to record.** `feeDisclosed && !service`
+   is the LOST-MARKET signal that vetoes the ladder, so marking the intake
+   explanation as a disclosure sent the next objection to the buy/rent greeting.
+   `feeExplained` (the charge has been put to the client, amount-free) is now
+   distinct from `feeDisclosed` (the sanctioned figure for a known market was
+   served).
+3. **A visit-fee complaint filed as the commission ask** (`detectProvisionAsk`).
+   «500 DEN ZA POSETA NEMA NIKADE» matched the amount-first arm, which accepted a
+   STATEMENT; the turn was answered with the commission terms — the §2 isolation
+   breach from the other side. The arm now requires the question shape, and
+   «нема никаде» joined the universal nag family (with the fee-referent guard, so
+   «nema nikade stan vo aerodrom» stays a stock remark).
+
+## OPEN — the next item, with the evidence
+
+**A fee complaint can be answered by a visit confirmation, with an ЕБ invented
+from the amount.** Cold replay of «500 DEN ZA POSETA NEMA NIKADE» (and of
+«PARI ZA OTVARANJE NA STAN ? DALI STE NORMALNI VIE????» with «500 DEN …»
+first) still reaches a visit/fee-disclosure arm that:
+- sets `interestedPropertyId = 500` from the figure in the client's sentence,
+- replies «Посетата е за станот со Евидентен број 500»,
+- and logs **no route lane at all** (the serve arrives at the end-of-turn
+  `sendRaw` with an empty `lastTurn.lanes`).
+
+The same untagged arm is why `FEE_PUSH → FALLTHROUGH` (32 rows) stays in the
+queue: the reply is served, the address is not. The exclusions already on the
+visit gate (`detectFeeWhy`, `detectFeeComplaint`, `detectFeeChargePushback`,
+`detectFeeFirstTime`) do not cover it; adding `detectFeeNag` there was tried and
+verified INEFFECTIVE for this line, so it was reverted rather than shipped
+unverified. Next step: find the arm (the stack points at the reply built before
+the final `sendRaw`, with `state` already `closing`) and veto fee traffic at its
+entrance, then add the row to the fixture.

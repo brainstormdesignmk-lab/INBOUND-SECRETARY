@@ -8779,7 +8779,15 @@ const NAG_NEGATION_RE = /(?:^|[^\p{L}])(?:не|нема|немам|неможа�
 // lexeme, so no place name is ever folded into nonsense.
 const NAG_PAY_STEM_RE = /(?:плат|плаќ|плацк|прифаќ|прифат|дад|дава|подмир|покрив)\p{L}*/iu;
 const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплат|бара|дава|плаќ)\p{L}*/iu;
-const NAG_UNIVERSAL_RE = /(?:никој|ниту еден|сите|другите|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас)/iu;
+// THE ABSENCE SHAPE (the 2026-12-01 backlog sweep): «500 DEN ZA POSETA NEMA
+// NIKADE» — "you will not find this charge anywhere" — is the same universal
+// claim as «НИКОЈ НЕ НАПЛАТИЛ»/«СИТЕ ДРУГИ», written as the non-existence of the
+// charge instead of the non-existence of the payer. It matched no family, so
+// the complaint fell out of the ladder and the commission lane answered a
+// VISIT-fee objection with the commission terms (§2 isolation breach).
+// Scoped by the same arms as every other universal: a visit/fee referent is
+// still required, so «nema nikade stan vo aerodrom» stays a stock remark.
+const NAG_UNIVERSAL_RE = /(?:никој|ниту еден|сите|другите|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де|ni(?:ka|g)de)/iu;
 // A universal claim whose ONLY fee referent is the charge verb is resistance
 // when it is PERSONAL: «НИКОЈ НЕ МИ НАПЛАТИЛ ДО СЕГА» — no one has ever charged
 // ME (the [12:27] capture). The bare generic («NIKOJ NE NAPLAKJA» — nobody
@@ -9498,7 +9506,15 @@ export function detectProvisionAsk(text: string): boolean {
   // verb, yet it asks exactly what the visit costs. BUT when the client has
   // COMMITTED ("ke platam 500 den za poseta" — volitional consent), the
   // agreement lane owns it; the fee explanation must not re-lecture.
-  if (detectAmountFeeQuestion(text) && !detectFeePaymentAgreement(text)) return true;
+  // …AND IT MUST BE ASKED (the 2026-12-01 backlog sweep): the amount-first arm
+  // matched a STATEMENT too, so «500 DEN ZA POSETA NEMA NIKADE» (a complaint that
+  // the charge exists nowhere) was filed as the commission ASK and answered with
+  // the commission terms — a visit-fee objection served from the OTHER money
+  // topic, the §2 isolation breach. The question mark is the ask's own shape
+  // (every field instance — «5 EVRA ZA POSETA?», «500DEN ZA POSETA ?» — carries
+  // one); the statement keeps the fee lanes, where it now climbs as a nag.
+  if (detectAmountFeeQuestion(text) && /\?/.test(text)
+    && !detectFeePaymentAgreement(text)) return true;
   // KOLKU + viewing noun, both orders ("kolku e vleznica?", "za vizita
   // kolku?") — how-MUCH is money; koga (when) would be scheduling, kolku
   // never. NOTE the word-AHEAD guard after kolku — a second look-BEHIND

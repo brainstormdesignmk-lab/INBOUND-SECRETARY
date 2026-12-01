@@ -46,6 +46,25 @@ const ROOT = path.join(__dirname, '..');
 export const EVAL_PATH = path.join(ROOT, 'tests', 'fixtures', 'turn-eval.jsonl');
 export const EVAL_FEED_PATH = path.join(ROOT, 'tests', 'fixtures', 'pty-feed.json');
 export const EVAL_BACKLOG_PATH = path.join(ROOT, 'data', 'turn-eval-backlog.jsonl');
+/** THE REVIEWED LEDGER — committed, because a decision is source, not data. */
+export const EVAL_REVIEWED_PATH = path.join(ROOT, 'tests', 'fixtures', 'turn-eval-reviewed.jsonl');
+
+/** A human decision about a field line the recorded lane gets wrong (see
+ *  build-turn-eval: the label is evidence, not truth). `expect` is the lane the
+ *  reviewed contract requires; `why` is mandatory — a decision without a reason
+ *  is the thing this file exists to prevent. */
+export interface ReviewedRow { text: string; expect: string; why: string; reviewed: string }
+
+export function loadReviewed(file = EVAL_REVIEWED_PATH): Map<string, ReviewedRow> {
+  const out = new Map<string, ReviewedRow>();
+  if (!fs.existsSync(file)) return out;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    const row = JSON.parse(line) as ReviewedRow;
+    out.set(row.text, row);
+  }
+  return out;
+}
 
 /** The lane the funnels serve when NO deterministic lane claimed the turn. The
  *  drift file records it as `ROUTE_UNKNOWN:…`, i.e. the classifier/remote tier
