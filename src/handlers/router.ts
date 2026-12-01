@@ -14,7 +14,7 @@
 import { classifyOffensive } from '../antiabuse/offensive';
 import { detectPersonalAsk } from '../llm/personal';
 import { isLandmarkAnchored } from '../llm/lexicon';
-import { detectWhichOfBatchPlace } from '../data/properties';
+import { detectWhichOfBatchPlace, locMatches } from '../data/properties';
 import { recordRouteDrift } from '../store/routeDrift';
 import { currentTurnAudit } from './turn';
 import {
@@ -644,7 +644,12 @@ export const ROUTING_ORDER: RouteRule[] = [
     fires: t => detectAgencyIdentityAsk(t) },
   { intent: 'STOCK_ABSENCE_ASK', note: 'the client asks WHETHER a type exists at all («stance nema?», «има ли стан во Центар?», inbound.ts 9090) — the stock truth under his own criteria and never the visit fee: the V16K11 turn read it as a pick and quoted a viewing. Fee traffic is a money question, not a stock one',
     fires: (t, s, sl) => detectStockAbsenceAsk(t) && !isFeeTraffic(t)
-      && !sl.areaExhausted
+      // A DRAINED AREA IS STILL ITS OWN TURN when the message NAMES it (the
+      // [23:56] capture: «КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ ?»). Naming the exhausted
+      // area is not a request to leave it — the executor answers the stock
+      // question there; a release/re-search ask («drugi/nemate?») names no area
+      // and keeps its own lane.
+      && (!sl.areaExhausted || (!!sl.location && locMatches(t, sl.location)))
       && ['presentation', 'closing', 'discovery', 'property_query'].includes(s) },
   { intent: 'STOCK_CONTRADICTION', note: 'the client quotes a card we served against a «нема» we said («PA KAKO NEMA … KOGA OVOJ E EDEN OD NIV?», inbound.ts 7267) — admission + the row\'s own facts, and without a card the apology plus the ask for the Евидентен број (never the geography reader). It beats every geography lane because it carries an area word',
     fires: t => detectStockContradiction(t) },

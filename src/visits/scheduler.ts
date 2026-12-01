@@ -28,12 +28,13 @@ import { AddressChangeStore } from '../store/addressChanges';
 import { OwnerStore } from '../store/owners';
 import { PropertyService } from '../data/properties';
 import type { OfflineMapStore } from '../geo/offlineMap';
-import { parseVisitDateTime } from './time';
+import { parseVisitDateTime, formatDateOnly, formatTimeOnly } from './time';
 import {
   buildAddressConfirm, ADDRESS_CONFIRM_BUMP, buildAddressConfirmed,
   buildMorningConfirm, CLIENT_LOCATION_FOLLOWUP, buildLocationMsg, mapsLinkFor,
   buildOperatorLog, buildPlanLine, buildPlanReminder,
   buildAgentBrief, buildCancelledByClient, buildCancelledByOwner, Party,
+  OWNER_CHECK_STILL_WAITING,
 } from './messages';
 
 /** How often the owner is reminded that Turn 0 is still open. */
@@ -46,6 +47,13 @@ const ADDRESS_CONFIRM_MAX_BUMPS = 4;
 /** visit_turns.escalated bits — one warning per cause, per turn. */
 const ESC_DELIVERY_FAILED = 1;
 const ESC_STILL_UNCONFIRMED = 2;
+/** The turn came DUE and the address gate withheld it — the client is not
+ *  getting that protocol step at all (its own warning: the cap warning above is
+ *  about the OWNER not answering, this one is about the CLIENT being left
+ *  without the turn now that its hour has come). */
+const ESC_BLOCKED_GATE = 4;
+/** The client's holding line for a blocked disclosure could not be delivered. */
+const ESC_CLIENT_HOLD_FAILED = 8;
 
 export type TurnName = 'address_confirm' | 'confirm' | 'location' | 'plan_day_before';
 
@@ -168,12 +176,13 @@ export class VisitScheduler {
    *  It is a BITMASK because one turn can deserve two different warnings (a
    *  failed delivery AND a still-unconfirmed address after the reminder cap) —
    *  a single flag silently swallowed the second one. */
-  private async escalateOnce(appointmentId: number, turn: TurnName, bit: number, text: string): Promise<void> {
+  private async escalateOnce(appointmentId: number, turn: TurnName, bit: number, text: string): Promise<boolean> {
     const t = this.lookupTurn(appointmentId, turn);
-    if (!t || (t.escalated & bit)) return;
+    if (!t || (t.escalated & bit)) return false;
     this.db.db.prepare(`UPDATE visit_turns SET escalated = escalated | ? WHERE appointment_id = ? AND turn = ?`)
       .run(bit, appointmentId, turn);
     await this.deps.notifyOperator(text);
+    return true;
   }
 
   /** The visiting agent's brief: direct when a channel exists, otherwise the
@@ -544,10 +553,52 @@ export class VisitScheduler {
       for (const turn of ['address_confirm', 'confirm', 'location', 'plan_day_before'] as TurnName[]) {
         const t = this.lookupTurn(row.id, turn);
         if (!t || t.status !== 'pending') continue;
-        // Block every DISCLOSING turn while the address is still unconfirmed
-        if ((turn === 'confirm' || turn === 'location' || turn === 'plan_day_before') && !addrConfirmDone) continue;
-        // address_confirm uses its own scheduled_at (2h from arrange);
-        // confirm and location are computed from the visit time.
+        // WHEN it is due is computed BEFORE any gate: the gates below must tell
+        // "not due yet" (silent) from "due and withheld" (the operator has to
+        // hear it, and the client must not be left waiting). address_confirm
+        // uses its own scheduled_at (2h from arrange); confirm and location are
+        // computed from the visit time.
+        const at = turn === 'address_confirm' || turn === 'plan_day_before'
+          ? new Date(t.scheduled_at)
+          : turn === 'confirm' ? this.confirmTime(visit)
+          : new Date(visit.getTime() - 2 * 3600_000);
+        const dueNow = at.getTime() <= this.now.getTime();
+        // THE VISIT-END SWEEP runs BEFORE the address gate, because a blocked
+        // turn could never reach it: this branch used to sit behind
+        // `!addrConfirmDone`, so every withheld turn stayed 'pending' FOREVER
+        // once its visit passed (the live TUI table held pending Turn 2/3 rows
+        // for visits months old, and a pending row means "the address is still
+        // owed"). A turn whose visit is over can never fire — retire it here,
+        // whichever gate was holding it.
+        if (visitEnded) {
+          this.db.db.prepare(
+            `UPDATE visit_turns SET status = 'skipped' WHERE appointment_id = ? AND turn = ? AND status = 'pending'`
+          ).run(row.id, turn);
+          continue;
+        }
+        // HARD BLOCK: turns 2+3 wait for a CONFIRMED address — not merely for a
+        // Turn 0 that stopped being 'pending' (a reminder cap or a skip is an
+        // unconfirmed address; releasing the client on it was visit audit #3).
+        // A WITHHELD TURN THAT IS DUE IS NOT SILENT (the [04:06] capture): the
+        // record said «Клиентот НЕ доби Turn 2 … ни Turn 3» and that was the
+        // last word anyone got — the visit simply evaporated while the client
+        // waited. The operator is told which protocol step the client is not
+        // getting, with the visit's own hour, and the client gets ONE honest
+        // holding line (no street, no false confirmation).
+        if (turn !== 'address_confirm' && !addrConfirmDone) {
+          // A ONE-STOP DAY OWES NO PLAN MESSAGE (dispatchTurn's own rule): the
+          // turn would be skipped even with a confirmed address, so holding it
+          // on the gate and escalating it would report a missing message that
+          // was never owed. Retire it here instead.
+          if (turn === 'plan_day_before' && this.chainForDay(row.chatId, visit).length < 2) {
+            this.db.db.prepare(
+              `UPDATE visit_turns SET status = 'skipped' WHERE appointment_id = ? AND turn = ? AND status = 'pending'`
+            ).run(row.id, turn);
+            continue;
+          }
+          if (dueNow) await this.blockedDisclosure(row, turn, visit);
+          continue;
+        }
         // A MORNING confirmation that arrives after Turn 3 is due is stale:
         // the location message supersedes it, and sending both would tell the
         // client «утринска потврда» + «ќе бидете известени 2 часа пред» +
@@ -560,19 +611,7 @@ export class VisitScheduler {
             `[ЛОГ ПОСЕТА ЕБ ${row.propertyId}] TURN 2 SUPERSEDED — утринската потврда стана бесмислена (посетата е за помалку од 2 часа); Turn 3 го носи целиот термин.`);
           continue;
         }
-        const at = turn === 'address_confirm' || turn === 'plan_day_before'
-          ? new Date(t.scheduled_at)
-          : turn === 'confirm' ? this.confirmTime(visit)
-          : new Date(visit.getTime() - 2 * 3600_000);
-        if (at.getTime() <= this.now.getTime()) {
-          if (visitEnded) {
-            this.db.db.prepare(
-              `UPDATE visit_turns SET status = 'skipped' WHERE appointment_id = ? AND turn = ? AND status = 'pending'`
-            ).run(row.id, turn);
-            continue;
-          }
-          due.push({ row, turn, visit });
-        }
+        if (dueNow) due.push({ row, turn, visit });
       }
     }
     due.sort((a, b) =>
@@ -609,6 +648,55 @@ export class VisitScheduler {
       row, turn: turn, visit,
     });
     return true;
+  }
+
+  /** A DISCLOSING TURN CAME DUE WITH ITS ADDRESS GATE STILL CLOSED.
+   *
+   *  The gate is deliberate (no street nobody confirmed), but silence is not an
+   *  option: at 04:06 the operator's last information was «Клиентот НЕ доби
+   *  Turn 2 … ни Turn 3», and when 10:00 came nothing happened at all — the
+   *  client sat waiting for a visit that could not be confirmed, and the visit
+   *  hour passed without one more word to anybody. So for EVERY disclosing turn
+   *  the moment it falls due:
+   *    • the operator gets the standard turn log with a note that the message
+   *      was NOT sent and why (once per turn — its own escalation bit), so he
+   *      can confirm the address by hand or call the client;
+   *    • the CLIENT gets one honest holding line — the funnel's own
+   *      «Терминот сè уште го проверувам со сопственикот» wording, which names
+   *      no street and promises nothing that was not confirmed. The morning
+   *      confirmation (Turn 2) is the first disclosing turn of a visit, so the
+   *      hold rides on it and the day's location turn only escalates. */
+  private async blockedDisclosure(
+    row: { id: number; chatId: string; propertyId: number; clientName: string; clientPhone: string },
+    turn: TurnName,
+    visit: Date,
+  ): Promise<void> {
+    const eb = row.propertyId;
+    const owner = this.deps.owners.get(eb);
+    const ownerParty: Party | undefined = owner && (owner.name || owner.phone)
+      ? { name: owner.name || 'Сопственик', phone: owner.phone || '?' }
+      : undefined;
+    const client: Party = { name: row.clientName, phone: row.clientPhone };
+    const fired = await this.escalateOnce(row.id, turn, ESC_BLOCKED_GATE,
+      buildOperatorLog(eb, turn, ownerParty, client,
+        { owner: '-//-', client: '-//-' },
+        {
+          when: visit,
+          note: 'НЕ Е ИСПРАТЕН — адресата сè уште не е потврдена од сопственикот;'
+            + ' клиентот ја нема оваа порака. Потврдете ја адресата рачно или известете го клиентот.',
+        }));
+    // ONE holding line per visit: Turn 2 is the first disclosing turn of the
+    // day, so it owns the client's copy; Turn 3 adds nothing but noise if it
+    // fires the same sentence four hours later.
+    if (fired && turn === 'confirm') {
+      try {
+        await this.deps.notifyClient(row.chatId, OWNER_CHECK_STILL_WAITING);
+      } catch (e) {
+        console.error('[visit] client hold notify failed:', (e as Error).message);
+        await this.escalateOnce(row.id, turn, ESC_CLIENT_HOLD_FAILED,
+          `[ЛОГ ПОСЕТА ЕБ ${eb}] CLIENT HOLD NOT DELIVERED — адресата не е потврдена и клиентот не доби ни порака што го чека терминот. Јавете му се.`);
+      }
+    }
   }
 
   /** Send one due turn to both parties + operator log (idempotent caller). */
@@ -653,8 +741,14 @@ export class VisitScheduler {
           `[ЛОГ ПОСЕТА ЕБ ${eb}] OWNER NOT REACHABLE — потсетникот за адресата не е доставен. Клиентот останува блокиран за Turn 2/3 додека адресата не се потврди.`);
       }
       if (capped) {
+        // THE WARNING IS ABOUT WHAT IS OWED, NOT ABOUT A MESSAGE THAT HAS NOT
+        // BEEN DUE YET (the [04:06] capture): the old line claimed the client
+        // «НЕ доби Turn 2 ни Turn 3» eight hours after the booking, while both
+        // turns were still days of clock away — a false report to the operator.
+        // What is true at the cap: the pings stop, the turns stay blocked, and
+        // they will NOT be sent unless the address is confirmed.
         await this.escalateOnce(row.id, 'address_confirm', ESC_STILL_UNCONFIRMED,
-          `[ЛОГ ПОСЕТА ЕБ ${eb}] ADDRESS STILL UNCONFIRMED after ${ADDRESS_CONFIRM_MAX_BUMPS} reminders — сопственикот не одговори. Клиентот НЕ доби Turn 2 (утринска потврда) ни Turn 3 (локација). Потврдете ја адресата рачно или известете го клиентот.`);
+          `[ЛОГ ПОСЕТА ЕБ ${eb}] ADDRESS STILL UNCONFIRMED after ${ADDRESS_CONFIRM_MAX_BUMPS} reminders — сопственикот не одговори. Turn 2 (утринска потврда) и Turn 3 (локација) НЕМА да бидат испратени додека адресата не се потврди (посета: ${formatDateOnly(d.visit)} во ${formatTimeOnly(d.visit)}). Потврдете ја адресата рачно или известете го клиентот.`);
       }
       return;
     }

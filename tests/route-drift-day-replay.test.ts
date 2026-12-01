@@ -332,8 +332,17 @@ test('a distance ask with nothing to measure from is not the distance lane', asy
     'no flat on the table and no EB in the message: the block cannot measure');
   // …and the anchored turn keeps the lane: a real EB in the message is an anchor
   // the executor resolves through the feed, so the row must not close it.
+  // EXPECTATION UPDATED (2026-12-01, the DISTANCE_SUBJECT_ASK lane): this turn
+  // used to fall through to the price lanes, which answered «kolku …» about a
+  // DISTANCE with a price. The point of the day-file finding was that there was
+  // nothing to measure FROM, so the handler now ASKS WHICH flat the client means
+  // (DISTANCE_SUBJECT_ASK) instead of leaving the question unanswered — a serve
+  // with its own lane and its own mirror row. Pinning PRICE_ASK here asserted
+  // the old fall-through, not the contract.
   const named = await turn('kolku se razdaleceni od katolicka ?', 'day-distance-eb');
-  assert.equal(family(named.predicted), 'PRICE_ASK');
+  assert.equal(family(named.predicted), 'DISTANCE_SUBJECT_ASK');
+  assert.equal(family(named.predicted), family(named.served[0] ?? ''),
+    `mirror ${named.predicted} vs serve ${named.served.join(',')}`);
   const anchored = await turn('EB 63 kolku e daleku od katolicka ?', 'day-distance-anchored');
   assert.equal(family(anchored.predicted), 'DISTANCE',
     `an anchored distance ask must still be the distance lane, served ${anchored.served.join(',')}`);

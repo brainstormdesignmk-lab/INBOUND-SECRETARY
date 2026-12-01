@@ -200,6 +200,73 @@ test('audit #3: the Turn-0 bump LOOPS, and Turns 2/3 stay blocked on an address 
   h.db.close();
 });
 
+// ── 3b ───────────────────────────────────────────────────────────────────────
+//
+// THE VISIT THAT EVAPORATED (the [04:06] TUI capture). The owner never answered
+// Turn 0, so the reminder cap fired and the operator was told — wrongly — that
+// «Клиентот НЕ доби Turn 2 … ни Turn 3», while both turns were still a day of
+// clock away. When their hours DID come, the gate withheld them in silence: no
+// operator warning, no client word, and the visit hour passed. The client had
+// been told at booking that a visit was arranged and then heard nothing ever
+// again.
+test('audit #3b: a withheld turn that falls due escalates, and the client is never left silent', async () => {
+  const h = makeScheduler();
+  await arrangeVisit(h);
+  // The cap (4 reminders) still only stops the OWNER pings.
+  for (const hour of [12, 14, 16, 18]) {
+    h.setClock(new Date(2026, 7, 16, hour, 0));
+    await h.sched.tick();
+  }
+  const capLine = h.operatorLogs.find(l => l.includes('ADDRESS STILL UNCONFIRMED'));
+  assert.ok(capLine, h.operatorLogs.join('\n'));
+  // THE WARNING MUST NOT CLAIM A MESSAGE THAT WAS NEVER DUE: at the cap the two
+  // turns are still blocked, not missed, and the operator needs the deadline.
+  assert.ok(!capLine!.includes('НЕ доби Turn 2'), `the cap claims a missed turn: ${capLine}`);
+  assert.match(capLine!, /НЕМА да бидат испратени/u, `the cap names the consequence: ${capLine}`);
+  assert.match(capLine!, /посета/u, `the cap names the visit: ${capLine}`);
+  assert.equal(h.clientMsgs.length, 0, 'the cap itself tells the client nothing yet');
+
+  // VISIT MORNING: Turn 2 is due and withheld — the operator is told WHICH step
+  // the client is not getting, and the client gets one honest holding line.
+  h.setClock(new Date(2026, 7, 17, 10, 0));
+  await h.sched.tick();
+  const blockedConfirm = h.operatorLogs.find(l => l.includes('TURN 2 MORNING CONFIRM') && l.includes('НЕ Е ИСПРАТЕН'));
+  assert.ok(blockedConfirm, h.operatorLogs.join('\n'));
+  assert.match(blockedConfirm!, /КОГА:/u, `the escalation names the hour: ${blockedConfirm}`);
+  const holds = h.clientMsgs.filter(m => /го проверувам со сопственикот/u.test(m));
+  assert.equal(holds.length, 1, `the client is told the term is still being confirmed: ${h.clientMsgs.join(' | ')}`);
+  assert.equal(h.clientMsgs.filter(m => m.includes('АГЕНТ ЗА КОНТАКТ')).length, 0,
+    `a withheld Turn 2 never fires as itself: ${h.clientMsgs.join(' | ')}`);
+  assert.ok(!h.clientMsgs.some(m => m.includes('Бисер')), `the street never leaks: ${h.clientMsgs.join(' | ')}`);
+
+  // TURN 3's hour: the location is withheld too — operator escalation, NO second
+  // holding line (one honest sentence per visit, not one per turn).
+  h.setClock(new Date(2026, 7, 17, 14, 0));
+  await h.sched.tick();
+  assert.ok(h.operatorLogs.some(l => l.includes('TURN 3 LOCATION') && l.includes('НЕ Е ИСПРАТЕН')),
+    h.operatorLogs.join('\n'));
+  assert.equal(h.clientMsgs.filter(m => /го проверувам со сопственикот/u.test(m)).length, 1,
+    `one holding line per visit: ${h.clientMsgs.join(' | ')}`);
+  assert.equal(h.clientMsgs.filter(m => m.includes('ЛОКАЦИЈА')).length, 0,
+    `a withheld Turn 3 never leaks the address: ${h.clientMsgs.join(' | ')}`);
+
+  // ONE ESCALATION PER TURN: a tick every minute must not repeat itself.
+  const before = h.operatorLogs.filter(l => l.includes('НЕ Е ИСПРАТЕН')).length;
+  const clientBefore = h.clientMsgs.length;
+  await h.sched.tick();
+  assert.equal(h.operatorLogs.filter(l => l.includes('НЕ Е ИСПРАТЕН')).length, before,
+    h.operatorLogs.join('\n'));
+  assert.equal(h.clientMsgs.length, clientBefore, h.clientMsgs.join(' | '));
+
+  // THE VISIT-END SWEEP RETIRES THE BLOCKED ROWS (they used to stay 'pending'
+  // forever — the gate's `continue` sat in front of the sweep).
+  h.setClock(new Date(2026, 7, 17, 19, 0));
+  await h.sched.tick();
+  const turns = h.turns().filter(t => t.turn === 'confirm' || t.turn === 'location');
+  assert.deepEqual(turns.map(t => t.status), ['skipped', 'skipped'], JSON.stringify(turns));
+  h.db.close();
+});
+
 test('audit #3 (sibling): forceTurn cannot bypass the disclosure gate', async () => {
   const h = makeScheduler();
   await arrangeVisit(h);

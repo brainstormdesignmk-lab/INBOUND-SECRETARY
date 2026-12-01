@@ -738,6 +738,44 @@ const INV_INTEREST_KAJ_RE =
   /(?<![\p{L}])(?:нешто\s+|nesto\s+)?(?:интересно|interesno)[^.!?,\n]{0,24}(?<![\p{L}])(?:кај|kaj)\s+([\p{L}][\p{L} .'-]{2,40})/iu;
 const INV_PAST_RECALL_RE = /(?<![\p{L}])(?:имавте|имаше|имав|imavte|imase|imav)(?![\p{L}])/iu;
 
+// THE TYPE-NAMED STOCK ASK — «КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ ?» (the [23:56] TUI
+// capture). The family above knows «што … имате во X», «дали/имате ли … во X»
+// and «нешто интересно кај X», but every arm fixes a WH-WORD: a client who
+// asks with the CATEGORY in the frame («какви/кои куќи имате во Бутел?») matched
+// nothing, so the turn reached the place-CONFIRM lane on its trailing «?» and
+// the answer was the distance from Бутел to the flat on the table plus «точната
+// адреса се открива на денот на посетата» — an address correction to a client
+// asking what is in stock there. The category + the have-verb + a place IS the
+// stock question in any of these word orders:
+//   «какви КУЌИ ИМАТЕ ВО Бутел»        (wh + type + verb + place)
+//   «ИМАТЕ ЛИ КУЌИ ВО Бутел» / «Дали имате КУЌИ во Бутел»  (verb + type + place)
+//   «Дали има КУЌИ во Бутел»            (impersonal dali + type + place)
+// The capture group is the PLACE tail, so `extractInventoryPlace` reads it too
+// (the inventory lane remembers the place it was asked about). 2nd-person
+// «имате/имаш» only on the verb-led arm, exactly like INV_ASK_PLACE_RE: «има ли
+// паркинг во зградата?» is a feature question, not a stock ask.
+// THE LOOSE CATEGORY READING, not the form list: clients type the categories
+// phonetically («KUKI», «KUKJI», «STANOVI») and the fold cannot always reach a
+// ќ, so the form list missed the Latin spellings of the capture's own noun. The
+// stems are safe for this slot because the pattern also demands the have-verb
+// AND a place tail, and the generic category (имот/соба/простор) is deliberately
+// left out — «има ли соба во станот?» is a feature question, not stock.
+const INV_TYPE_FORM = looseTypePattern(['house', 'flat', 'garsonjera', 'apartment', 'land', 'business', 'garage']);
+const INV_HAVE_2ND = '(?:имаш|имате|имте|imas|imate|imte)';
+const INV_HAVE_ANY = '(?:имаш|имате|имаат|има|имам|имте|imas|imate|imaat|ima|imam|imte)';
+const INV_PLACE_TAIL = '(?<![\\p{L}\\p{N}])(?:кај|kaj|во|vo|на|na|околу|okolu|около|okolo|близу|blizu)\\s+([\\p{L}][\\p{L} .\'-]{2,40})';
+const INV_ASK_TYPE_PLACE_RE = new RegExp(
+  '(?:'
+  // wh + TYPE … HAVE … place  (the capture's own order)
+  + `(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])[^.?!,\\n]{0,25}?(?<![\\p{L}\\p{N}])${INV_HAVE_ANY}(?![\\p{L}\\p{N}])`
+  // HAVE (li) … TYPE … place
+  + `|(?<![\\p{L}\\p{N}])${INV_HAVE_2ND}(?:\\s+(?:ли|li))?[^.?!,\\n]{0,12}?(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])`
+  // дали/имате ли … TYPE … place — the verb-led arm with the question prefix
+  + `|(?<![\\p{L}\\p{N}])(?:дали|dali)\\s+(?:${INV_HAVE_2ND}|има|ima)(?:\\s+(?:ли|li))?[^.?!,\\n]{0,12}?(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])`
+  + ')'
+  + `[^.?!,\\n]{0,12}?${INV_PLACE_TAIL}`,
+  'iu');
+
 /** The have-verb cluster a client can leave at the END of the sentence
  *  («… KAJ TRI BISERI IMATE ?»). It is grammar, not the place: the tail reader
  *  drops it so the map is asked about «TRI BISERI», never «TRI BISERI IMATE». */
@@ -757,6 +795,9 @@ export function detectInventoryAsk(text: string): boolean {
   // same question (the [01:45] capture). Tested raw first for the same
   // phonetic-fold reason as the verb above.
   if (INV_ASK_PLACE_RE.test(text) || INV_ASK_PLACE_RE.test(norm)) return true;
+  // «КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ?» — the CATEGORY named in the ask (the [23:56]
+  // capture). Raw first, then the fold, for the same phonetic reason as above.
+  if (INV_ASK_TYPE_PLACE_RE.test(text) || INV_ASK_TYPE_PLACE_RE.test(norm)) return true;
   // The flipped order: «NESTO INTERESNO KAJ X IMATE ?» / «IMATE NESTO … KAJ X ?»
   // (the [08:42]/[20:44] captures) — the same question, the other word order.
   // A past-tense recall keeps its own lane (see INV_PAST_RECALL_RE).
@@ -816,7 +857,7 @@ const INVENTORY_PLACE_STOP = new Set([
 export function extractInventoryPlace(text: string): string | undefined {
   const m = text.match(INVENTORY_PLACE_RE) ?? text.match(INV_PLACE_KAJ_RE)
     ?? text.match(INV_ASK_PLACE_RE) ?? text.match(INV_INTEREST_KAJ_RE)
-    ?? text.match(INV_PLACE_FIRST_RE);
+    ?? text.match(INV_ASK_TYPE_PLACE_RE) ?? text.match(INV_PLACE_FIRST_RE);
   if (!m) return undefined;
   // A trailing have-verb is grammar the tail reader walked into («… KAJ TRI
   // BISERI IMATE ?») — drop it before the stop-word/clean-tail checks, or the
@@ -11424,6 +11465,12 @@ export function detectAreaHaveAsk(text: string): boolean {
   // area-availability ask too, so every guard that excludes the probe excludes
   // this shape as well.
   return matchesBoth(AREA_HAVE_ASK_RE, text) || matchesBoth(AREA_HAVE_ASK_REV_RE, text)
+    // …and the TYPE-NAMED probe («КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ?», the [23:56]
+    // capture): a category + the have-verb + a place is the same "what is in
+    // stock there" question. It stood down no lane, so the place-CONFIRM lane
+    // claimed the trailing «?» and corrected the address of a flat nobody had
+    // asked about.
+    || matchesBoth(INV_ASK_TYPE_PLACE_RE, text)
     || detectWhichAreaHas(text);
 }
 

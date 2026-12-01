@@ -219,12 +219,17 @@ test('the promoted backlog lanes predict what their executor serves', () => {
   // predicting a turn the executor never runs.
   const pairSlots = { presentedIds: [66, 42] } as any;
   assert.equal(resolveIntent('A STO USTE ?', 'closing', pairSlots, { nearbyThread: true }), 'NEARBY_THREAD');
-  // EXPECTATION FIXED while writing this: without the nearby-thread evidence the
-  // bare «A STO USTE ?» claims NO lane at the mirror (FALLTHROUGH) — the
-  // continuation is the whole meaning of the sentence, so the probe is what
-  // makes it predictable. Pinning MORE_STOCK here would have been the mirror
-  // inventing a lane the executor does not run for this text.
-  assert.equal(resolveIntent('A STO USTE ?', 'closing', pairSlots), 'FALLTHROUGH');
+  // EXPECTATION UPDATED (2026-12-01, the FEE_ASK row): this line used to pin
+  // FALLTHROUGH — the mirror's way of saying "no lane claims the bare
+  // continuation". That was true until the responder's closing serve got its
+  // own tag: with nothing else claiming a closing turn the responder serves the
+  // fee line deterministically and the handler logs FEE_ASK, so the turn is no
+  // longer unaddressed. Verified through the REAL handler (a closing session
+  // with EB 66/42 on the table): the reply is the deterministic fee/visit line
+  // and the logged lane is FEE_ASK — the mirror agrees with the serve. The
+  // continuation still needs the nearby-thread evidence to become MORE_STOCK;
+  // without it the closing fallback is the disclosure, not a stock lane.
+  assert.equal(resolveIntent('A STO USTE ?', 'closing', pairSlots), 'FEE_ASK');
   assert.equal(resolveIntent('ZOSTO ?', 'closing', pairSlots, { addressWhy: true }), 'ADDRESS_WHY');
   assert.equal(resolveIntent('NE ZNAM TOA', 'closing', pairSlots, { landmarkLadder: true }), 'LANDMARK_LADDER');
   assert.equal(resolveIntent('PETAR 070123456', 'closing', pairSlots, { contactAfterFee: true }), 'CONTACT_AFTER_FEE');
@@ -400,13 +405,24 @@ test('dispatchSimple: order matters — DEFER before NEGOTIATE', () => {
 // message containing informiraj/informacija routed to DOCUMENTS_ASK. ---
 
 test('inform-family does NOT trigger DOCUMENTS_ASK (the inFORMiraj bug)', () => {
+  // THE ASSERTION IS THE NEGATIVE, not a lane: this test exists because the
+  // documents regex matched inside «inFORMiraj», so what it has to pin is that
+  // the inform family never reaches DOCUMENTS_ASK. The old strict FALLTHROUGH
+  // also asserted that NOTHING claims a closing turn — true until the responder's
+  // closing serve got its tag (FEE_ASK, 2026-12-01). Those turns are contact
+  // traffic in the real handler (the agreement/contact ask opens contact
+  // collection), which is neither the documents lane nor the disclosure — the
+  // mirror's closing fallback still reads them as FEE_ASK, a KNOWN GAP recorded
+  // in docs/fix-runbook-2026-11-30.md (the contact-ask serve is untagged, so the
+  // mirror has nothing better to predict). Pinning a lane here would bake that
+  // gap in; the bug this test was written for is the DOCUMENTS_ASK claim.
   for (const t of [
     'STAPI VO KONTAKT I INFORMIRAJ ME',
     'informiraj me', 'ИНФОРМИРАЈ МЕ',
     'koga ke me informirate?',
     'sakam da me informirate za dostapnosta',
   ]) {
-    assert.equal(resolveIntent(t, 'closing'), 'FALLTHROUGH',
+    assert.notEqual(resolveIntent(t, 'closing'), 'DOCUMENTS_ASK',
       `"${t}" must not route to DOCUMENTS_ASK`);
   }
 });

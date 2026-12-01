@@ -1553,7 +1553,10 @@ function noStockWhere(slots: ChatSession['slots']): string {
  *  and the funnel keeps its state; the ladder owns every nag after that. The
  *  commission objection keeps its own ladder (isolation contract). */
 function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
-  if (!detectFeeNag(text) || detectProvisionResistance(text) || detectFeePaymentAgreement(text)) return false;
+  // ONE read of the predicate for both of this lane's guards (see below for why
+  // the fee context is OFF here while the closing lanes leave it on).
+  const nagInAnyShape = (t: string) => detectFeeNag(t, { feeContext: false });
+  if (!nagInAnyShape(text) || detectProvisionResistance(text) || detectFeePaymentAgreement(text)) return false;
   // A FEE OBJECTION NAMES THE CHARGE (the [02:17] Водно capture): «VIE IMAVTE
   // EDEN STAN TAMU, NE ZNAM KOJ BROJ BESE» is a hesitation about a PROPERTY's
   // number, yet the nag family reads any «ne znam» as fee hesitation — and with
@@ -1571,17 +1574,33 @@ function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
   // false: the bare-hesitation family stays out, see below) is fee traffic in
   // every intake state.
   // THE CHARGE-QUESTION FAMILY CARRIES ITS OWN REFERENT (the 2026-12-01 backlog
-  // sweep): this gate asked `feeContext: false`, which is right for the BARE
-  // hesitation («не знам» may be about a flat) but wrong for a message that
-  // names the charge — «PARI ZA OTVARANJE NA STAN ?» and «500 DEN ZA POSETA
-  // NEMA NIKADE» carry a charge verb / a fee-sized figure, and with the doubt
-  // family switched off neither arm fired. The turn fell through every fee lane
-  // to `Responder.respond()`, whose closing-state branch disclosed the fee
-  // deterministically — a serve with NO route lane at all (the untagged arm),
-  // and a fee complaint answered by the disclosure it was complaining about.
-  // `detectFeeNag` with its default context is the ONE predicate (§2): the
-  // bare-hesitation arm stays fee-context scoped inside it, so nothing loosens.
-  if (!detectFeeNag(text)
+  // sweep): the turn fell through every fee lane to `Responder.respond()`, whose
+  // closing-state branch disclosed the fee deterministically — a serve with NO
+  // route lane at all (the untagged arm), and a fee complaint answered by the
+  // disclosure it was complaining about. The sweep's answer was to drop the
+  // context argument and let the predicate run in its DEFAULT (fee) context,
+  // which made «PARI ZA OTVARANJE NA STAN ?» and «500 DEN ZA POSETA NEMA
+  // NIKADE» fire — and, unnoticed, made arm 5 read every bare hesitation as fee
+  // resistance. That was the misdiagnosis this gate now spells out: the referent
+  // arms never needed the fee context (with it OFF, «PARI ZA OTVARANJE NA STAN
+  // ?», «500 DEN ZA POSETA NEMA NIKADE», «KAJ SE VIDELO PARI ZA OTVARANJE
+  // STAN» and «NE MI SE DOPAGJA VAKOV PRINCIP NA RABOTA» all return true), and
+  // only arm 5 did.
+  // `detectFeeNag` is the ONE predicate (§2), and it is asked with
+  // `feeContext: false` HERE — the opposite of the closing lanes. The distinction
+  // is the state, not the shape: in a fee funnel a bare «не знам» is resistance
+  // to an OPEN question (arm 5, the [22:0x] rule), but a client who has not been
+  // told about the fee yet cannot be resisting it, and his hesitation is about
+  // whatever else was on the table — «VIE IMAVTE EDEN STAN TAMU, NE ZNAM KOJ
+  // BROJ BESE» asks WHICH flat (the Водно recall), and the default context made
+  // this lane answer it with the fee rationale: the recall was hijacked, the
+  // single-card question never asked and the whole pair serve collapsed
+  // (tests/vodno-seen-pair.test.ts). Every arm that CARRIES ITS OWN FEE
+  // REFERENT — negated pay, charge pushback, the rhetorical challenge, the
+  // practice disapproval, the fee-sized complaint — fires with the context off
+  // (verified on that same file's messages), so nothing a mid-funnel client can
+  // say ABOUT the fee is lost; only the referent-free hesitation arm is.
+  if (!nagInAnyShape(text)
     && !detectNegatedFeePay(text) && !detectFeeChargePushback(text)) return false;
   if (!['discovery', 'intent', 'idle', 'property_query'].includes(session.state)) return false;
   return !(session.slots.feeDisclosed || session.slots.feeExplained
@@ -9925,7 +9944,17 @@ export class InboundHandler {
     // and answer it. Answering it here would repeat the «немам» we just said.
     if (detectStockAbsenceAsk(text)
         && !isFeeTraffic(text)
-        && !session.slots.areaExhausted
+        // AN EXHAUSTED BATCH IS NOT A STOCK TRUTH TURN — «drugi garsonjeri
+        // nemate?» after the exhausted line is a RE-SEARCH and the release
+        // lanes own it. BUT AN ASK THAT NAMES THE EXHAUSTED AREA IS ABOUT THAT
+        // AREA (the [23:56] capture): «КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ ?» asked what
+        // is in stock there, the gate stood the lane down, and the turn fell to
+        // the place-CONFIRM lane — which answered with the distance from Бутел
+        // to the flat on the table and the address-on-visit-day refusal. Naming
+        // the area is not a request to leave it: answer the stock question with
+        // the honest nearest rows (stockAbsenceAnswer names them). A re-search
+        // name («drugi/nemate?») carries no area and keeps its release lane.
+        && (!session.slots.areaExhausted || this.namesAreaOnFile(session, text))
         && (session.state === 'presentation' || session.state === 'closing'
           || session.state === 'discovery' || session.state === 'property_query')) {
       const answer = await this.stockAbsenceAnswer(session, text);
@@ -16652,7 +16681,16 @@ export class InboundHandler {
         session.slots.business = undefined;
       }
       if (es.plac) session.slots.house = undefined;   // плац is not a house
-      if ((es.bedrooms || es.sqm || es.sizeWaived || es.house !== undefined || es.business) && !es.garsonjera) {
+      // …AND THE WAIVER IS NOT A SIZE («НЕБИТНИ СЕ СПАЛНИТЕ» + «ЦЕНА ДО 150 000»
+      // on a drained area, the [23:55] TUI capture). `es.sizeWaived` was in this
+      // list as a "fresh criterion", so a message that WAIVED the rooms cleared
+      // the waiver applySlots had just armed — the re-search ran waived, the
+      // turn then asked «колку спални соби?» of a client who had said the size
+      // does not matter, and slots.sizeWaived was gone (bedrooms had to be
+      // re-answered). Clearing is the job of a NAMED size (bedrooms/sqm) or a
+      // category pivot, exactly like applySlots' own retirement rule.
+      if (!es.sizeWaived
+        && (es.bedrooms || es.sqm || es.house !== undefined || es.business) && !es.garsonjera) {
         // Category and size are alternative framings of "how big" — the
         // newest message wins ("a so edna spalna nesto" after a garsonjera
         // search means the client MOVED OFF the studio category; keeping the
@@ -22676,6 +22714,16 @@ ${contactReminder}`;
     }
     if (ev.name) session.slots.name = ev.name;
     if (ev.phone) session.slots.phone = ev.phone;
+  }
+
+  /** Does the message name the area already on file? Used by the stock-absence
+   *  lane: a question about the EXHAUSTED area's stock is still its turn (naming
+   *  the area is not a request to leave it), while a release/re-search ask names
+   *  no area at all. `locMatches` is the same case/stem fold the area reads
+   *  everywhere else, so «ВО БУТЕЛ» matches the stored «Бутел». */
+  private namesAreaOnFile(session: ChatSession, text: string): boolean {
+    const loc = session.slots.location;
+    return !!loc && locMatches(text, loc);
   }
 
   /** THE STOCK QUESTION, ANSWERED (the V16K11 capture): «stance nema?» after a

@@ -330,3 +330,114 @@ classes that need a *pending ask* (not just a presented flat) still need a wider
 seed shape; the mechanism is there for them now.
 
 Eval: **130/130**, fixture rebuilt to 130 pinned (55 reviewed, 0 stale).
+
+## FIXED — the [23:55–04:06] TUI capture (2026-12-01, third pass)
+
+One live test session of the shipped TUI produced three defects; the drift row
+`predicted=FALLTHROUGH actual=STOCK_ABSENCE_ASK` for the last turn was the
+router being right to be suspicious.
+
+1. **A size waiver cleared itself.** «НЕБИТНИ СЕ СПАЛНИТЕ / ЦЕНА ДО 150 000»
+   armed `slots.sizeWaived` in `applySlots`, then the drained-area
+   NEW-CRITERIA RELEASE block treated `es.sizeWaived` as a fresh criterion and
+   set it back to `undefined` in the same turn. The re-search itself ran waived
+   (the batch was found), but the funnel's ask no longer knew that and asked
+   «Колку спални соби Ви се потребни…?» of the client who had just released the
+   rooms. Clearing is the job of a NAMED size (bedrooms/м²) or a category pivot,
+   exactly like `applySlots`' own retirement rule; the block now skips the turn
+   that arms the waiver.
+   Pinned by `tests/capture-2356-house-stock.test.ts` → *"[23:55] a size waiver
+   on a drained area is not cleared by the release block"*.
+
+2. **A stock question was answered as a place confirm.** «КАКВИ КУЌИ ИМАТЕ ВО
+   БУТЕЛ ?» names a category, a have-verb and a place — the inventory family the
+   ask belongs to — but every arm of that family fixed a wh-word («што …»), so
+   nothing claimed it. Its trailing «?» then reached POI-CONFIRM, which measured
+   the distance from Бутел to the flat on the table and recited the
+   address-on-visit-day refusal. Two repairs, one cause:
+   - the grammar now reads the type-named stock ask in all its word orders
+     («какви/кои КУЌИ ИМАТЕ ВО X», «ИМАТЕ ЛИ КУЌИ ВО X», «Дали има КУЌИ во X»)
+     — `INV_ASK_TYPE_PLACE_RE`, wired into `detectInventoryAsk`,
+     `extractInventoryPlace` and `detectAreaHaveAsk`, so the place-CONFIRM lane
+     stands down (§4c's "the guard is the criterion the message NAMES", here the
+     category + the have-verb);
+   - the stock-absence lane's `!areaExhausted` gate now yields when the message
+     NAMES the exhausted area: naming it is not a request to leave it, so the
+     honest stock answer keeps the turn (a `drugi/nemate?` re-search names no
+     area and keeps its release lane). The router mirror reads the same rule.
+   Pinned by the same test file → *"[23:56] «КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ ?» is
+   answered as a stock question, never a place correction"* (the copy, the lane,
+   and `slots.location` staying «Бутел» — the confirm lane had rewritten the
+   context to the flat's own area).
+
+3. **A booked visit evaporated in silence.** The owner never answered Turn 0;
+   the reminder cap warned the operator with a false claim («Клиентот НЕ доби
+   Turn 2 … ни Turn 3» — both turns were still a day of clock away) and then the
+   disclosing turns came due and were withheld by the address gate… silently.
+   The morning of the visit passed, the location hour passed, the visit hour
+   passed, and the client — who had been told a visit was arranged at booking —
+   heard nothing at all. Fixes:
+   - the cap warning states what is true (the pings stop, the turns are BLOCKED
+     and will not be sent unless the address is confirmed) and names the visit;
+   - a withheld turn that has come DUE escalates to the operator once per turn
+     (`ESC_BLOCKED_GATE`), with the standard turn label + visit hour + the note
+     that the client is not getting that message, and the client gets ONE honest
+     holding line per visit (the funnel's own «Терминот сè уште го проверувам со
+     сопственикот», no street, no false confirmation);
+   - the VISIT-END SWEEP moved in front of the address gate: it used to sit
+     behind the gate's `continue`, so a withheld turn was never retired and the
+     live table held `pending` Turn 2/3 rows for visits months old.
+   Pinned by `tests/visit-protocol-audit.test.ts` → *"audit #3b: a withheld turn
+   that falls due escalates, and the client is never left silent"*.
+
+## FIXED — what the FULL GATE caught after those three (2026-12-01, fourth pass)
+
+The full `test:c` run (the first one that exercised `7fb18a1`, `0b21c4e` and
+`286f3e0` together) reported three failing files. Two were stale expectations
+from those commits; the third was a live defect of exactly the kind §0 asks for.
+
+1. **A bare hesitation was reading as a fee nag MID-FUNNEL (live defect).**
+   `tests/vodno-seen-pair.test.ts` collapsed 4 of 6 tests: the client's
+   «VIE IMAVTE EDEN STAN TAMU , NE ZNAM KOJ BROJ BESE» (a recall of WHICH flat)
+   was answered with the fee rationale and the whole pair serve never happened.
+   Cause: the 2026-12-01 backlog sweep dropped the context argument from
+   `midFunnelFeeObjection`'s `detectFeeNag` call, so the predicate ran in its
+   DEFAULT (fee) context — which turns arm 5 ("hesitation / non-acceptance",
+   §2's `NEZNAM` rule) ON. That arm is right in a fee funnel (the only open
+   question there IS the fee) and wrong before the fee was ever quoted, where a
+   «не знам» is about whatever else was on the table. Fix: the lane asks the ONE
+   predicate with `feeContext: false` — every referent-carrying arm (negated
+   pay, charge pushback, the rhetorical challenge, the practice disapproval,
+   the fee-sized complaint) still fires with the context off, so nothing said
+   ABOUT the fee is lost; only the referent-free hesitation arm is. Pinned by
+   `tests/vodno-seen-pair.test.ts` (all 6 green; the recall asks WHICH card).
+   The 2026-12-01 sweep's own diagnosis ("with the doubt family switched off
+   neither arm fired") was the misdiagnosis — recorded in the code comment.
+
+2. **`tests/route-drift-day-replay.test.ts` pinned the OLD fall-through.**
+   «kolku se razdaleceni od katolicka ?» with nothing to measure used to fall
+   through to the price lanes (PRICE_ASK); `0b21c4e` gave the turn its own lane
+   (`DISTANCE_SUBJECT_ASK`, the which-flat ask). The assertion now expects that
+   lane and also checks mirror == serve. Comment in the test says why.
+
+3. **`tests/router.test.ts` pinned FALLTHROUGH for two closing-state families.**
+   Both predate the `FEE_ASK` row: the responder serves a closing turn
+   deterministically and the handler now logs the lane, so the mirror predicts
+   FEE_ASK where it used to predict nothing. The assertions were rewritten to
+   what each test is actually for — the «inFORMiraj» test now pins
+   `notEqual(…, 'DOCUMENTS_ASK')` (its stated intent) and the promoted-backlog
+   line pins FEE_ASK, verified through the real handler (a closing session with
+   EB 66/42 on the table serves the deterministic closing line and logs FEE_ASK).
+
+KNOWN GAP (found while rewriting #3, not fixed here): in `closing` the
+agreement / contact-request family («STAPI VO KONTAKT I INFORMIRAJ ME»,
+«informiraj me», «koga ke me informirate?») moves the session to
+`contact_collection` and serves the contact ask with **no route lane at all**, so
+the mirror's closing fallback reads those turns as FEE_ASK — a predicted lane the
+executor never logs. The serve itself is correct (contact ask, fee-before-contact
+order respected); what is missing is the tag. When the contact-ask serve gets its
+lane, this row narrows and the router assertion for that family can pin a lane
+instead of a negative.
+
+Still open (unchanged): a consent + visit command («DOGOVORI MI KE PLATAM 500»)
+gets the disclosure again — the fee-agreement lane should own it.
