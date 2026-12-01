@@ -18,6 +18,7 @@ import { detectWhichOfBatchPlace, locMatches } from '../data/properties';
 import { recordRouteDrift } from '../store/routeDrift';
 import { currentTurnAudit } from './turn';
 import {
+  detectNegatedFeePay,
   detectExactAddressAsk, detectWhereIs, detectSurroundingsAsk, detectOwnerContact,
   detectOtherFlatAsk, detectPluralFlatAsk, lastReplyWasNearby,
   isKadeTocno, detectPropertyDescription, detectService, detectBothServices, isBareMarketEcho,
@@ -800,9 +801,9 @@ export const ROUTING_ORDER: RouteRule[] = [
   // capture answered a VISIT-fee question with the owner-price policy), and an
   // info-by-EB ask keeps the describe lane (the [00:15] «DAJ MI INFO ZA 91»
   // capture).
-  { intent: 'NEGOTIATE', note: 'price pushback — commercial states only, on a property that is on the table, never on fee traffic',
+  { intent: 'NEGOTIATE', note: 'price pushback — commercial states only, on a property that is on the table, never on fee traffic (contact_collection is in the executor\'s SIMPLE_DETECTORS list: a price pushback while the name is being collected still belongs to the price)',
     fires: (t, s, sl) => detectNegotiate(t)
-      && ['closing', 'presentation', 'property_query'].includes(s)
+      && ['closing', 'presentation', 'property_query', 'contact_collection'].includes(s)
       && !detectFeeComplaint(t) && !detectFeePaymentAgreement(t)
       && !isFeeTraffic(t)
       && !(inferPropertyId(t) !== undefined
@@ -1208,12 +1209,17 @@ export const ROUTING_ORDER: RouteRule[] = [
         'time_confirm', 'pending'].includes(s) },
   { intent: 'ESCALATION', note: 'manager request — no state gate, always honored',
     fires: t => detectEscalation(t) },
-  { intent: 'DOCUMENTS_ASK', note: 'documents info — broad gate',
+  // CONTACT_COLLECTION IS ONE OF THEIR STATES (the 2026-12-01 sweep): the
+  // executor's own SIMPLE_DETECTORS rows allow it (a paperwork or financing
+  // question does not wait for the name+phone), and these mirror gates did not,
+  // so the turn predicted a lower row while dispatchSimple served the lane. The
+  // mirror now carries the executor's list verbatim.
+  { intent: 'DOCUMENTS_ASK', note: 'documents info — broad gate (the SIMPLE_DETECTORS row carries the state list)',
     fires: (t, s) => detectDocumentsAsk(t) &&
-      ['closing', 'presentation', 'property_query', 'discovery', 'intent', 'idle'].includes(s) },
-  { intent: 'MORTGAGE_ASK', note: 'financing info — broad gate',
+      ['closing', 'presentation', 'property_query', 'discovery', 'intent', 'idle', 'contact_collection'].includes(s) },
+  { intent: 'MORTGAGE_ASK', note: 'financing info — broad gate (the SIMPLE_DETECTORS row carries the state list)',
     fires: (t, s) => detectMortgageAsk(t) &&
-      ['closing', 'presentation', 'property_query', 'discovery', 'intent', 'idle'].includes(s) },
+      ['closing', 'presentation', 'property_query', 'discovery', 'intent', 'idle', 'contact_collection'].includes(s) },
   { intent: 'NEIGHBORHOOD_ASK', note: 'area advice — early-funnel states',
     fires: (t, s) => detectNeighborhoodAsk(t) && ['idle', 'intent', 'discovery'].includes(s) },
   // R1: COMPARISON/FEATURE_ASK join the mirror from SIMPLE_DISPATCH (same
@@ -1249,6 +1255,39 @@ export const ROUTING_ORDER: RouteRule[] = [
   // condition: it only serves when nothing above claimed the turn. The rung
   // case is excluded (a burned rung is the ladder's FEE_PUSH), and the
   // responder's own digression guard is copied verbatim.
+  // THE CONTACT ASK, OPENED BY AN AGREEMENT IN CLOSING (the 2026-12-01 gap):
+  // the classifier's deterministic FEE_AGREED makes the FSM move
+  // closing → contact_collection, and the responder's contact_collection branch
+  // then serves the name+phone ask deterministically. That serve logged NOTHING,
+  // so the mirror's closing fallback (FEE_ASK) contradicted it on every such
+  // turn — «STAPI VO KONTAKT I INFORMIRAJ ME», a bare «DA», and the fee command
+  // «DOGOVORI MI KE PLATAM 500». The row copies the CLASSIFIER's own gate
+  // (`src/llm/classify.ts`, the deterministic FEE_AGREED block and its
+  // overrides) because that event is what opens contact collection: agreement
+  // or an explicit fee-payment commitment, no fee-why, no rejection, no market
+  // opinion, and none of the overrides that turn a would-be consent into ladder
+  // traffic (a NEGATED pay/accept is a refusal, a NAG or an amount question is
+  // the ladder). It sits AFTER every fee lane and BEFORE FEE_ASK: a disclosed
+  // fee with a plain «да» is FEE_AGREED_FIRST (the fast lane owns it), and only
+  // a turn none of those claimed falls here.
+  { intent: 'CONTACT_ASK', note: 'the deterministic name+phone ask: it OPENS contact collection on a closing-state agreement (inbound.ts, the responder-lane map next to the contact.ask key — the classifier said FEE_AGREED, so the funnel owes the contact ask, not the disclosure) and it is re-served while the funnel is collecting the contact and nothing else claimed the turn',
+    fires: (t, s, sl) => (s === 'contact_collection'
+      // THE RE-ASK IS THE FALLBACK IN ITS OWN STATE: the responder answers any
+      // turn the SIMPLE_DISPATCH table did not claim with this ask, so the mirror
+      // must ask the executor's own table before predicting it (and praise —
+      // ENTHUSIASM — keeps its lane).
+      ? !dispatchSimple(t, s) && !detectPositiveEval(t)
+      // THE CLOSING TURN THAT OPENS CONTACT COLLECTION copies the CLASSIFIER's
+      // deterministic FEE_AGREED gate (src/llm/classify.ts) and its overrides:
+      // agreement or an explicit fee commitment, never a why-question, a
+      // rejection, a market opinion, a negated pay/accept, a nag or an amount
+      // question.
+      : s === 'closing'
+        && !sl.viewingFeeAgreed
+        && (detectAgreement(t) || detectFeePaymentAgreement(t))
+        && !detectFeeWhy(t) && !detectRejection(t) && !detectInvestmentOpinion(t)
+        && !detectNegatedAgreement(t) && !detectNegatedFeePay(t)
+        && !detectFeeNag(t) && !detectFeeAmountAsk(t)) },
   { intent: 'FEE_ASK', note: 'the deterministic visit-fee DISCLOSURE, served by the responder in closing when no money lane claimed the turn (inbound.ts, the `FEE_ASK` log next to the responder call). Never a rung, never a why-question (the digression guard falls those through to the LLM)',
     fires: (t, s, sl) => s === 'closing'
       && !(sl.feeRejections ?? 0)
@@ -1465,18 +1504,29 @@ export function recentRoutes(n = 50): RouteEntry[] {
   return ROUTE_LOG.slice(-n);
 }
 
+/** The lanes the POOL (not the text, not the notebook at entry) decides. Only
+ *  these are worth a second prediction: every other row reads facts that were
+ *  already true when the turn entered, and re-reading them after the turn has
+ *  MUTATED the session is how the mirror contradicted a correct serve
+ *  (closing → contact_collection on an agreement: the FSM set
+ *  `viewingFeeAgreed` before the pool load, so the second pass fired the
+ *  closing FEE_ASK fallback over the CONTACT_ASK lane the executor logged). */
+const POOL_DECIDED = new Set<string>(['PLACE_RING_ASK']);
+
 /** RE-PREDICT ONCE THE POOL HAS SPOKEN. A handful of lanes are decided by DATA
  *  the text and the session cannot reveal before the turn loads its pool (the
  *  1 km ring ask is the model: the feed decides that nothing is close). The
  *  executor calls this right after loadProps — the prediction is still made by
- *  ROUTING_ORDER over text + state + slots, it is simply made with the slots
- *  the load has filled in. It replaces (never appends to) the entry prediction
- *  for this chat, because the later pass is strictly better informed. */
+ *  ROUTING_ORDER over text + state + slots. It replaces (never appends to) the
+ *  entry prediction for this chat, but ONLY with a pool-decided lane: a second
+ *  pass that can name any lane lets a mid-turn mutation rewrite the prediction
+ *  for a turn the fast lanes already served on the ENTRY facts. */
 export function refinePrediction(
   chatId: string, text: string, state: string, slots: RouteSlots, evidence?: RouteEvidence,
 ): string {
-  const intent = resolveIntent(text, state, slots, evidence);
   const pending = PENDING_PREDICT.get(chatId);
+  const intent = resolveIntent(text, state, slots, evidence);
+  if (!POOL_DECIDED.has(intent)) return pending?.intent ?? intent;
   PENDING_PREDICT.set(chatId, { intent, at: pending?.at ?? Date.now() });
   return intent;
 }
@@ -1590,6 +1640,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   'FEE_AMOUNT_ASK:fast': M('FEE_AMOUNT_ASK', 'exact fee amount asked (the arbiter feeAmount claim)'),
   'FEE_COMPLAINT:fast': M('FEE_COMPLAINT', 'fee resistance in the ladder'),
   FEE_ASK: M('FEE_ASK', 'the deterministic visit-fee disclosure served by the responder when no money lane claimed the closing turn — logged so the disclose is never an unaddressed serve'),
+  CONTACT_ASK: M('CONTACT_ASK', 'the deterministic name+phone ask — served by the responder when the classifier opens contact collection on an agreement, and re-served while the funnel is collecting the contact (inbound.ts, next to the contact.ask key)'),
   'FEEDDOWN:fast': M('FEEDDOWN', 'feed-down transparency lane — the EB is unconfirmed because the FEED is down, never a ghost (inbound.ts 10675)'),
   'FEE_FIRST_TIME:fast': M('FEE_FIRST_TIME', 'first-time fee question'),
   'FEE_PUSH:fast': M('FEE_PUSH', 'fee charge pushback (the nag ladder; the mirror row arrived in Phase 4)'),

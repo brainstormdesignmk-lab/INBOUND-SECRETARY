@@ -349,7 +349,18 @@ export function arbitrateMoney(text: string, ctx: MoneyArbiterCtx): MoneyVerdict
   const conflict = best.length > 1;
 
   const tuple = extractTuple(text);
+  // CONSENT IS NOT RESIDUE (the 2026-12-01 gap): «DOBRO AJDE DA NE ZAMARAM .
+  // DOGOVORI MI KE PLATAM 500» carries the money vocabulary and NO money claim
+  // (agreeing is not a question, a complaint or a refusal), so it was addressed
+  // as `unknown.fee.command` — an unregistered tag on a turn whose serve was the
+  // CONTACT ASK (the classifier read the commitment as FEE_AGREED and the funnel
+  // opened contact collection). The money region owns QUESTIONS, complaints,
+  // refusals and arithmetic; an explicit «ќе платам 500» is the funnel's
+  // agreement lane, and naming it residue sent every later reader hunting for a
+  // money failure that did not happen. The commitment still rides the turn — it
+  // is the reason the agreement lane serves — so no information is lost here.
   const bucket = lane === null && MONEY_WORD_RE.test(text.toLowerCase())
+    && !detectFeePaymentAgreement(text)
     ? unknownBucket(tuple)
     : null;
 

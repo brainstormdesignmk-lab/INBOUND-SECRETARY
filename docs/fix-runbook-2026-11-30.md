@@ -429,7 +429,8 @@ from those commits; the third was a live defect of exactly the kind §0 asks for
    line pins FEE_ASK, verified through the real handler (a closing session with
    EB 66/42 on the table serves the deterministic closing line and logs FEE_ASK).
 
-KNOWN GAP (found while rewriting #3, not fixed here): in `closing` the
+KNOWN GAP (found while rewriting #3, not fixed here — CLOSED in the fifth pass
+below): in `closing` the
 agreement / contact-request family («STAPI VO KONTAKT I INFORMIRAJ ME»,
 «informiraj me», «koga ke me informirate?») moves the session to
 `contact_collection` and serves the contact ask with **no route lane at all**, so
@@ -439,5 +440,56 @@ order respected); what is missing is the tag. When the contact-ask serve gets it
 lane, this row narrows and the router assertion for that family can pin a lane
 instead of a negative.
 
-Still open (unchanged): a consent + visit command («DOGOVORI MI KE PLATAM 500»)
-gets the disclosure again — the fee-agreement lane should own it.
+Still open (unchanged at the time; CLOSED in the fifth pass below): a consent +
+visit command («DOGOVORI MI KE PLATAM 500») gets the disclosure again — the
+fee-agreement lane should own it.
+
+## FIXED — the two KNOWN GAPs above (2026-12-01, fifth pass)
+
+Both items left open by the fourth pass were the same disease in two places: a
+correct serve with no lane, and a detector reading our own client's verb as our
+own paperwork. Reproductions: `tests/contact-ask-lane.test.ts` (all four fail on
+`ff54fc0`, pass after).
+
+1. **The contact ask is a lane now (`CONTACT_ASK`).** In `closing`, any
+   agreement opens contact collection — the classifier's deterministic
+   `FEE_AGREED` (agreement, or an explicit fee commitment, with its nag /
+   negated-pay / why overrides) — and the responder then serves the name+phone
+   ask deterministically. That serve logged nothing, so the mirror's closing
+   fallback (FEE_ASK) contradicted it on every such turn. `inbound.ts` now maps
+   the responder's `contact.ask*` key to `CONTACT_ASK`, and `router.ts` carries
+   ONE row for it: the classifier's closing gate, plus the state's own fallback
+   (in `contact_collection` the responder answers whatever the SIMPLE_DISPATCH
+   table did not claim — so the mirror asks that table first, and praise keeps
+   ENTHUSIASM). The row sits after every fee lane and before FEE_ASK, so a
+   disclosed fee with a plain «да» keeps FEE_AGREED_FIRST.
+
+2. **A consent + visit command is not residue, and not paperwork.**
+   «DOBRO AJDE DA NE ZAMARAM . DOGOVORI MI KE PLATAM 500» reached the money
+   arbiter with money vocabulary and no money claim, so it was addressed
+   `unknown.fee.command` — an unregistered tag on a turn whose serve was the
+   contact ask. Consent is not a money failure: the bucket now excludes an
+   explicit fee commitment (`detectFeePaymentAgreement`), and the lane above
+   names the serve. The same message also hit the DOCUMENTS lane: the documents
+   noun arm matched the ARRANGE VERB «договори» (`договор` + the plural `и`),
+   so the commitment got the paperwork checklist. The arm now accepts the noun
+   family only — `договор`, `договорот`, `договорите`, and the determiner frame
+   («какви/кои/тие/овие/два/три/повеќе договори», «договори за купување…») —
+   which is the same class as the `fakj`/`erot` collisions in §4.
+
+Sibling sweep (the reason the mirror stopped lying):
+
+- the second prediction after `loadProps` (`refinePrediction`) re-read the
+  session the FSM had just mutated, so a closing→contact_collection turn was
+  re-predicted from the NEW state (`PROXY_CONTACT`, a block that had already
+  been skipped). It now predicts from the turn's ENTRY state and only replaces
+  the prediction with a POOL-decided lane (`PLACE_RING_ASK`), which is the only
+  fact the load adds.
+- `DOCUMENTS_ASK`, `MORTGAGE_ASK` and `NEGOTIATE` allow `contact_collection` in
+  `SIMPLE_DETECTORS`, but their mirror rows did not, so the mirror predicted a
+  lower row while `dispatchSimple` served the lane. The rows now carry the
+  executor's state list verbatim.
+
+Verified: `tsc --noEmit`; `test:c` 365 files / 2838 pass / 0 fail (wall 2072 s);
+`npm test` (tsx) 2838/2838; `tui-frame-check`; `tui-pty-check`;
+`bank:audit-seeds` (0 contract violations, 0 offensive false positives).

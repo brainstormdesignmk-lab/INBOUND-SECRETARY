@@ -10134,7 +10134,7 @@ export function detectEscalation(text: string): boolean {
 }
 // Documents info: the client asks what documents they need.
 const DOCUMENTS_RE =
-  /(?:какви\s+документи|кои\s+документи|документи\s+(?:ми\s+требаат|треба\s+да\s+имам|ќе\s+ми\s+требаат)|what\s+(?:doc|paper|form)|need\s+(?:i\s+)?(?:any|some)?\s*(?:doc|paper|form)|што\s+треба\s+за\s+(?:купување|изнајмување)|документација\s+за|документи|документација|(?<![\p{L}])договор(?:от|и)?(?![\p{L}])|(?:^|[^\p{L}])doc(?:ument)?s?(?:$|[^\p{L}])|(?:^|[^\p{L}])papers?(?:$|[^\p{L}])|(?:^|[^\p{L}])forms?(?:$|[^\p{L}]))/iu;
+  /(?:какви\s+документи|кои\s+документи|документи\s+(?:ми\s+требаат|треба\s+да\s+имам|ќе\s+ми\s+требаат)|what\s+(?:doc|paper|form)|need\s+(?:i\s+)?(?:any|some)?\s*(?:doc|paper|form)|што\s+треба\s+за\s+(?:купување|изнајмување)|документација\s+за|документи|документација|(?<![\p{L}])(?:договор|договорот|договорите|(?:какви|кои|тие|овие|ови|два|три|повеќе)\s+договори|договори\s+за\s+(?:купување|изнајмување|продажба))(?![\p{L}])|(?:^|[^\p{L}])doc(?:ument)?s?(?:$|[^\p{L}])|(?:^|[^\p{L}])papers?(?:$|[^\p{L}])|(?:^|[^\p{L}])forms?(?:$|[^\p{L}]))/iu;
 
 /** True when the client asks about required documents. */
 export function detectDocumentsAsk(text: string): boolean {

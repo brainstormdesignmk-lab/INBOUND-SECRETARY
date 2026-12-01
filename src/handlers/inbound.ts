@@ -16411,7 +16411,16 @@ export class InboundHandler {
     // text, and loadProps has just filled in slots.poiTooFarAsk — re-predict now
     // so the shadow router names the lane this turn is about to serve instead of
     // the search it was before the pool spoke (the [21:05] similarity ask).
-    refinePrediction(chatId, text, session.state, session.slots, routeEvidence);
+    // THE ENTRY STATE, NOT THE FSM'S NEW ONE (the CONTACT_ASK gap): the FSM has
+    // already applied this turn's event by the time the pool loads, so reading
+    // `session.state` here predicted the turn as if it had STARTED in the state
+    // it just entered — «STAPI VO KONTAKT I INFORMIRAJ ME» moved closing →
+    // contact_collection, and the second look then predicted PROXY_CONTACT (a
+    // lane whose block is gated `state !== 'closing'` and had already been
+    // skipped for this turn) over the CONTACT_ASK the executor actually logged.
+    // The fast lanes ran against the ENTRY state, so the mirror's facts must be
+    // read there too; only the pool evidence is new.
+    refinePrediction(chatId, text, this.turn.audit.stateBefore || session.state, session.slots, routeEvidence);
     // The blank batch stops steering once the typed answer has used it: the next
     // batch is this type's own, and the exclusion rule is back in force.
     if (typedAnswer && blankBatchBefore) {
@@ -19470,6 +19479,18 @@ ${contactReminder}`;
             routeLog(chatId, text, 'FEE_ASK');
           } else if (/^fee\.(persuade|rule|decide|graceful)/u.test(r.bankKey)) {
             routeLog(chatId, text, 'FEE_PUSH');
+          } else if (/^contact\.ask/u.test(r.bankKey)) {
+            // THE CONTACT ASK IS A LANE TOO (the closing agreement family):
+            // «STAPI VO KONTAKT I INFORMIRAJ ME», a bare «DA», and the fee
+            // command «DOGOVORI MI KE PLATAM 500» all move the session to
+            // contact_collection (the classifier's FEE_AGREED), and the
+            // responder's contact_collection branch serves the name+phone ask
+            // deterministically. It logged NOTHING: the mirror predicted
+            // FEE_ASK (its closing fallback), the serve was the contact ask,
+            // and the turn eval read a lane the appliance never claimed. The
+            // lane is registered with its own mirror row (router.ts), so the
+            // prediction and the serve agree.
+            routeLog(chatId, text, 'CONTACT_ASK');
           }
         }
       }
