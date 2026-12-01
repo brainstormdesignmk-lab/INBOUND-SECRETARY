@@ -668,3 +668,29 @@ test('[18:03] two named flats get TWO measured distances, never the first alone'
   assert.ok(!/м²|Цената е|двособен/u.test(answer), `never a card: ${answer}`);
   assert.ok(!/купување или/u.test(answer), `never the service grill: ${answer}`);
 });
+
+test('a distance ask with a named place and NO flat asks for the flat, never a price', async () => {
+  // The 2026-12-01 backlog sweep, from the field rows: «KOLKU SE RAZDALECENI OD
+  // KATOLICKA ?» names a destination and no flat, so every measuring arm above
+  // found no anchor, the block fell through, and the PRICE lane answered «кажете
+  // ми Евидентен број и ќе Ви ја соопштам ЦЕНАТА» — the wrong quantity for a
+  // walking distance. The lane owns its own unanswerable case now.
+  const { handler, sessions, sent } = await makeHandler();
+  const chatId = 'distance-no-subject';
+  sessions.set(freshSession('test', chatId));
+  await handler.handle('test', chatId, 'KOLKU SE RAZDALECENI OD KATOLICKA ?');
+
+  const answer = sent[sent.length - 1] ?? '';
+  assert.match(answer, /растојанието/u, `it stays a distance answer: ${answer}`);
+  assert.match(answer, /Евидентен број/u, `it asks for the flat: ${answer}`);
+  assert.ok(!/цената|цена/iu.test(answer), `never a price ask: ${answer}`);
+  const lanes = sessions.get(chatId)?.lastTurn?.lanes ?? [];
+  assert.ok(lanes.includes('DISTANCE_SUBJECT_ASK'),
+    `the serve names its lane: ${JSON.stringify(lanes)}`);
+  // …and it must not have cost the price / per-m² lanes their own turns.
+  const seller = await makeHandler();
+  seller.sessions.set(freshSession('test', 'distance-price-still'));
+  await seller.handler.handle('test', 'distance-price-still', 'kolku e cenata za 44 ?');
+  const priceAnswer = seller.sent[seller.sent.length - 1] ?? '';
+  assert.ok(!/растојанието/u.test(priceAnswer), `the price lane keeps its turn: ${priceAnswer}`);
+});

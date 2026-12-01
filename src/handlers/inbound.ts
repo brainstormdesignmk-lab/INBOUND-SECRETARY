@@ -8189,6 +8189,32 @@ export class InboundHandler {
           return;
         }
       }
+      // A NAMED PLACE WITH NO SUBJECT FLAT (the 2026-12-01 backlog sweep):
+      // «КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» names a destination and no flat, so
+      // every arm above found no anchor and the turn fell through to the price
+      // lane, which asked for the EB in order to quote a PRICE — the wrong
+      // quantity for a question about walking distance. The distance is
+      // measurable as soon as a flat is chosen, so the lane asks for THAT, in
+      // its own words, instead of leaving the turn to a lane that can only
+      // answer something else. Narrowed to a truly unanchored session: with a
+      // batch or a discussed flat on the table, a map miss below stays a miss
+      // (the lanes after this block own the turn).
+      const noSubjectFlat = !anchorProp
+        && (session.slots.presentedIds?.length ?? 0) === 0
+        && (session.slots.currentBatch?.length ?? 0) === 0;
+      if (placeName && noSubjectFlat) {
+        // THE COPY DOES NOT ECHO THE PLACE: `extractDistancePlaces` takes the
+        // phrase as written («католицка за» when the sentence runs on), and a
+        // place name repeated wrongly reads worse than not repeated at all.
+        const answer = 'Можам да Ви го измерам растојанието до таа локација — но прво ми треба станот:'
+          + ' кажете ми го Евидентен број (на пр. „станот со број 88“) и веднаш ќе Ви кажам колку е оддалечен.';
+        routeLog(chatId, text, 'DISTANCE_SUBJECT_ASK');
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        await this.sendRaw(session, answer, 'deterministic');
+        return;
+      }
       // No place / no anchor / map miss → the chains below keep the turn.
     }
 

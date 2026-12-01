@@ -444,6 +444,16 @@ export const ROUTING_ORDER: RouteRule[] = [
       const rest = i >= 0 ? `${t.slice(0, i)} ${t.slice(i + places[0].length)}` : t;
       return inferPropertyId(rest) != null || DISTANCE_FLAT_REF_RE.test(t);
     } },
+  // …AND THE ASK THAT CANNOT BE MEASURED YET (the 2026-12-01 backlog sweep):
+  // «КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» names a destination and no flat, so the
+  // block above has no anchor and used to fall through to the price lane (the
+  // comment on the DISTANCE row records the same capture). The lane now asks for
+  // the flat itself, so the mirror predicts THAT serve instead of a price ask.
+  { intent: 'DISTANCE_SUBJECT_ASK', note: 'a distance ask with a real place and NO subject flat — the lane asks which flat to measure from (inbound.ts, the `noSubjectFlat` arm). Sits right after DISTANCE, which owns every ask that has an anchor',
+    fires: (t, _s, sl) => isDistanceQuestion(t)
+      && extractDistancePlaces(t).length > 0
+      && sl.propertyId == null && sl.interestedPropertyId == null
+      && (sl.presentedIds?.length ?? 0) === 0 && (sl.currentBatch?.length ?? 0) === 0 },
   { intent: 'NEAREST_OF_SHOWN', note: '«KOJ E NAJBLISKU DO KAFICOT?» ([22:03]) — which of the flats ALREADY OFFERED is nearest to the place the client names. Sits after WHERE_IS/DISTANCE (which own their questions) and before the funnel branches: the location-nag lane answered it with the last flat\'s nearby landmark, because «најблиску» contains «блиску»',
     fires: t => detectNearestOfShown(t) },
 
@@ -1514,6 +1524,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   PERSONAL: M('PERSONAL', 'a question about Lina herself — the tag carries the KIND: PERSONAL:name / :age / :compliment / :origin (inbound.ts 5022)'),
   WHERE_IS: M('WHERE_IS', 'каде owns those questions'),
   DISTANCE: M('DISTANCE', 'how far the discussed flat is from X'),
+  DISTANCE_SUBJECT_ASK: M('DISTANCE_SUBJECT_ASK', 'a distance ask with a named place and no subject flat — the lane asks for the Евидентен број instead of letting the price lane quote the wrong quantity'),
   DISTANCE_BATCH: M('DISTANCE_BATCH', 'the same ask with SEVERAL flats on the table — one measured line per flat, nearest first (the [11:28] capture: two cards were served and only one flat’s number came back)'),
   INFO_ASK_FLOORS: M('INFO_ASK_FLOORS', 'one floor question naming TWO flats («na koj sprat e 94 ? a na koj 90 ?») — one clause per Евидентен број (the [11:38] capture: only the bound flat was answered)'),
   INFO_ASK_PAIR_IDENTITY: M('INFO_ASK_PAIR_IDENTITY', 'SEVERAL flats named in one ask («za stan so evidenten broj 82 i 75») — every named Евидентен број gets its own card, never only the first (the [10:58] capture: 82 described and 75 dropped)'),

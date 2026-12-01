@@ -279,9 +279,28 @@ agreed. It stays in the queue as a defect, not a label.
 
 - **A consent + visit command gets the disclosure again** (`FEE_ASK` on
   «DOGOVORI MI KE PLATAM 500»). The fee-agreement lane should own it.
-- **A distance question with no subject is answered by the price ask**
-  («КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» → «кажете ми Евидентен број и ќе Ви ја
-  соопштам цената»). Vetoing `detectPriceAsk` on `isDistanceQuestion` was tried
-  and REVERTED: it also killed the price and per-m² lanes («kolku e cenata za
-  44 ?» and «КОЛКУ Е ТОА ПОКВАДРАТ» both fell to the feed-error line), so the
-  distance lane has to claim the turn FIRST rather than price being narrowed.
+
+## FIXED — the distance ask with no subject flat
+
+«КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» names a destination and no flat, so every
+measuring arm found no anchor and the block fell through to the price lane,
+which asked for the EB in order to quote a **price** — the wrong quantity.
+
+Narrowing `detectPriceAsk` on `isDistanceQuestion` was tried FIRST and reverted:
+it also killed the price and per-m² lanes («kolku e cenata za 44 ?» and «КОЛКУ Е
+ТОА ПОКВАДРАТ» both fell to the feed-error line), which is the lesson — the
+downstream lane was right about its own sentences, and the missing claim was
+upstream. The fix is the distance lane owning its own unanswerable case
+(`noSubjectFlat`: a real place, no named flat, empty batch): it asks for the
+Евидентен број in the distance lane's own words and logs
+`DISTANCE_SUBJECT_ASK` (new `ROUTE_LANES` row + a `ROUTING_ORDER` row right
+after `DISTANCE`, whose fires are the same three slot conditions).
+
+Pinned by `tests/distance-question.test.ts` → *"a distance ask with a named place
+and NO flat asks for the flat, never a price"*, which also re-checks that the
+price lane keeps its own turn.
+
+## OPEN — the last item
+
+- **A consent + visit command gets the disclosure again** (`FEE_ASK` on
+  «DOGOVORI MI KE PLATAM 500»). The fee-agreement lane should own it.
