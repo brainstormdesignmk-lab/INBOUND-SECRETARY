@@ -21,10 +21,10 @@ import { transition, Event, Service } from '../fsm/machine';
 import { Classifier } from '../llm/classify';
 import { Responder } from '../llm/respond';
 import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing } from '../data/properties';
-import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
+import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, isRequestClauseNeedle, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
 import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
@@ -1556,7 +1556,18 @@ function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
   // ONE read of the predicate for both of this lane's guards (see below for why
   // the fee context is OFF here while the closing lanes leave it on).
   const nagInAnyShape = (t: string) => detectFeeNag(t, { feeContext: false });
-  if (!nagInAnyShape(text) || detectProvisionResistance(text) || detectFeePaymentAgreement(text)) return false;
+  // THE REFERENT GUARD IS ONE CONJUNCTION, NOT TWO (2026-12-01). This line used
+  // to start with `!nagInAnyShape(text) ||`: a message whose CONTEXT-FREE nag
+  // read was false bailed out here, so the identical `!nagInAnyShape(text) &&
+  // !detectNegatedFeePay(text) && !detectFeeChargePushback(text)` guard below
+  // could never be true — its two arms were DEAD CODE. Every objection that
+  // carries its own referent but not the context-free nag shape («PA NE ZNAM /
+  // NIKOJ NE NAPLAKJA», «NE PLATAM ZA POSETA» in a funnel state) therefore fell
+  // through to the `fee.why` leg, which serves the rationale WITHOUT recording
+  // `feeExplained` — the §2 re-disclosure loop this lane exists to close. Only
+  // the two CROSS-TOPIC vetoes belong here; the referent decision lives once,
+  // in the conjunction below.
+  if (detectProvisionResistance(text) || detectFeePaymentAgreement(text)) return false;
   // A FEE OBJECTION NAMES THE CHARGE (the [02:17] Водно capture): «VIE IMAVTE
   // EDEN STAN TAMU, NE ZNAM KOJ BROJ BESE» is a hesitation about a PROPERTY's
   // number, yet the nag family reads any «ne znam» as fee hesitation — and with
@@ -1600,8 +1611,20 @@ function midFunnelFeeObjection(session: ChatSession, text: string): boolean {
   // practice disapproval, the fee-sized complaint — fires with the context off
   // (verified on that same file's messages), so nothing a mid-funnel client can
   // say ABOUT the fee is lost; only the referent-free hesitation arm is.
+  // A UNIVERSAL CLAIM IS ITS OWN REFERENT (the 2026-12-01 eval row «PA NE ZNAM /
+  // NIKOJ NE NAPLAKJA»): «nobody charges» / «only you» names the CHARGE, not a
+  // visit noun — §2 puts it on the nag list with the commission and the value
+  // complaints. The two arms above need a fee object («ne plakjam ZA POSETA»)
+  // or a fixed accusation phrase, and the context-free nag read deliberately
+  // drops the hesitation family, so this shape matched NOTHING here: the turn
+  // fell to the `fee.why` leg, which explains but does NOT close the window —
+  // so the same rationale could be served again on the next objection (the §2
+  // re-disclosure loop this lane exists to end). The claim is fee-context-free
+  // BY CONSTRUCTION (it names charging itself), so it cannot be the bare-«не
+  // знам»-about-a-property misread the comment above protects.
   if (!nagInAnyShape(text)
-    && !detectNegatedFeePay(text) && !detectFeeChargePushback(text)) return false;
+    && !detectNegatedFeePay(text) && !detectFeeChargePushback(text)
+    && !detectFeeUniversalClaim(text)) return false;
   if (!['discovery', 'intent', 'idle', 'property_query'].includes(session.state)) return false;
   return !(session.slots.feeDisclosed || session.slots.feeExplained
     || (session.slots.feeRejections ?? 0) > 0);
@@ -3313,26 +3336,6 @@ export class InboundHandler {
     await this.sendRaw(session, reply, 'deterministic');
   }
 
-  /** THE ROUTE'S SEQUENCE, SAID OUT LOUD (the [04:41] capture, complaint 1).
-   *
-   *  «NEKA BIDE 6» (18:00) for two flats was put to the owners as «18:00» and
-   *  «19:00», and the client's only reply was «ќе Ве известам штом потврдам» —
-   *  a second slot an hour later he was never told about. Visits are 60-minute
-   *  slots and one agent walks both doors, so the stagger is unavoidable; what
-   *  was missing is the disclosure. The chain module's rule is exactly that («a
-   *  shift … is always disclosed — offered to him to accept or refuse»), so the
-   *  round still goes out in parallel (the owner's 2026-11-11 brief) and THIS
-   *  sentence names every hour it asks about, with the day, as a question. */
-  private chainHoursLine(plan: import('../visits/chain').VisitPlanState): string | undefined {
-    const hours = [...new Set(plan.stops
-      .filter(s => s.status === 'asked' && s.askedHour !== undefined)
-      .map(s => s.askedHour as number))].sort((a, b) => a - b);
-    if (hours.length < 2) return undefined;
-    const day = new Date(plan.dayMs);
-    const list = hours.map(h => `${pad2(h)}:00`).join(' и ');
-    return `Посетите не можат да се направат во ист час, па предвидов последователни термини на ${weekdayName(day)}, ${formatDateOnly(day)}: ${list}. Дали Ви одговара вака?`;
-  }
-
   /** WOULD THIS TERM START A ROUTE? The caller needs the answer BEFORE it asks
    *  the owners, because a route is made of full-hour slots and a half-hour
    *  request has to be put to the client instead of rounded (see the off-hour
@@ -3529,6 +3532,29 @@ export class InboundHandler {
     return `Посетата е за ${noun} со Евидентни броеви ${list}${loc ? ` (${loc})` : ''}.`;
   }
 
+  /** THE DAY/SHAPE ANSWER MAY CARRY THE TERM TOO (the [12:01] live turn):
+   *  «АКО МОЖЕ СИТЕ БИ ГИ ПОСЕТИЛ ЕДЕН ПОЕДЕН / ВО СРЕДА ОД 5 НЕГДЕ» answered
+   *  the day question AND named Wednesday ~17:00. The lane stored the shape and
+   *  then asked about the term already on file — a sentence left by the
+   *  PREVIOUS turn — so the term the client had just given never reached the
+   *  funnel. His message's own term is written first (as the canonical instant,
+   *  never as a sentence), and an APPROXIMATE hour is CONFIRMED with him before
+   *  any owner is troubled: «негде» is not a slot (the owner's 2026-12-02
+   *  answer). A message with no term keeps the ordinary ask.
+   */
+  private dayChoiceTermAsk(session: ChatSession, text: string): string {
+    const said = detectVisitTime(text);
+    const at = said ? parseVisitDateTime(said) : undefined;
+    if (said && at) {
+      session.slots.visitTime = `${formatDateOnly(at)} во ${pad2(at.getHours())}:${pad2(at.getMinutes())}`;
+      if (detectVagueTime(text)) {
+        const hh = `${pad2(at.getHours())}:00`;
+        return `Разбрав — ${weekdayName(at)}, ${formatDateOnly(at)} околу ${hh}. Дали да го договорам терминот точно во ${hh} часот?`;
+      }
+    }
+    return this.visitTermAsk(session, text);
+  }
+
   /** THE TERM ASK FOR THE VISIT(S) UNDER ARRANGEMENT — the bank-free exact
    *  phrase, with the owners in the plural when the arrangement covers several
    *  flats (the [16:11] capture: after 84 AND 82 were answered, agreed and
@@ -3587,8 +3613,14 @@ export class InboundHandler {
     // RENDERED AS A TERM, not echoed as his sentence: the slot holds what he
     // typed («DOBRO, MOZE VO 6?»), and echoing that back reads as the appliance
     // repeating him. The parsed instant is what he is being asked to confirm.
+    // AN UNPARSEABLE SLOT IS NOT A TERM AND IS NEVER READ ALOUD (the [12:01]
+    // live capture): a prose sentence had been stored as the visit time, and
+    // this line recited it back («посетата ја договарам за ДОБРО . ОД ОВИЕ ШТО
+    // МИ ГИ ПОКАЖА САКАМ ДА ГИ ВИДАМ …»). When the slot names no instant the
+    // honest move is the term question, so the caller keeps its own ask.
     const at = parseVisitDateTime(onFile);
-    const when = at ? `${formatDateOnly(at)} во ${pad2(at.getHours())}:${pad2(at.getMinutes())}` : onFile;
+    if (!at) return undefined;
+    const when = `${formatDateOnly(at)} во ${pad2(at.getHours())}:${pad2(at.getMinutes())}`;
     return `Значи, посетата ја договарам за ${when}. Дали Ви одговара тој термин?`;
   }
 
@@ -5203,6 +5235,16 @@ export class InboundHandler {
     // grammar tail before it («вас на сајт») decided the geography instead.
     // Junk of that length is now refused by the map's own generic-word veto.
     if (!this.landmarks || clean.length < 3) return undefined;
+    // THE CONVERSATION IS NOT A GEOGRAPHY (the 2026-12-02 live capture, the
+    // «SO BELA TEHNIKA» turn): the map's typo pass answers an OPENER with a
+    // venue — «VIDI» → the bar «Вода 93» (Карпош III), «ZDRAVO» → «Bidi Zdrav»,
+    // «MOZDA» → «Mazda» — and every bound geography in this handler comes
+    // through HERE, so the veto belongs here too: the greeting/modal/request
+    // verbs of `isRequestClauseNeedle` are grammar, never a place. The map's
+    // own generic-word guard (NOT_A_PLACE_ALONE) covers the property vocabulary;
+    // this covers the words a client ASKS with, and only when the WHOLE needle
+    // is grammar (a real name containing one still resolves).
+    if (isRequestClauseNeedle(clean)) return undefined;
     // A CITY IS NOT A PLACE ON THE MAP (the [09:50] capture): «во Скопје» names
     // the city the search is IN, so no anchor may be bound from it. The area
     // question therefore stays open and the funnel asks which neighbourhood.
@@ -13776,7 +13818,7 @@ export class InboundHandler {
         session.slots.visitDayChoice = dayChoice;
         session.slots.visitDayAsked = true;
         session.slots.visitWanted = true;
-        const answer = this.visitTermAsk(session, text);
+        const answer = this.dayChoiceTermAsk(session, text);
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
@@ -18076,16 +18118,21 @@ ${contactReminder}`;
       // full hour that keeps his wish (always LATER, never earlier) and stores
       // it as the term, so his yes starts the chain on it.
       let offHourAsk: string | undefined;
-      /** The route's hours, when the round spans more than one (see
-       *  chainHoursLine) — appended to the ACK so the client is TOLD. */
-      const heldHourAsk = (): string | undefined => {
+      /** THE OWNERS ARE ASKED FIRST AND THE CLIENT HEARS THE COMPLETE PLAN
+       *  (the owner's 2026-12-02 answer, from the [12:01] live capture). The
+       *  round goes out in parallel, and the client is TOLD what is being
+       *  arranged — day, flats — but never asked to approve a sequence of hours
+       *  no owner has confirmed: «Дали Ви одговара вака?» was answered «DA», the
+       *  yes belonged to nothing, and the turn fell through to a generic
+       *  owner-check ack. One plan, one decision — the full list arrives from
+       *  `finishChain` once every owner has spoken, and a client who objects
+       *  then restarts the ping-pong on his own term. */
+      const routeHold = (): string => {
         const plan = session.slots.visitPlan;
-        return plan ? this.chainHoursLine(plan) : undefined;
-      };
-      /** The ACK plus the sequence, when the route asks about several hours. */
-      const ackWithHours = (): string => {
-        const hours = heldHourAsk();
-        return hours ? `${OWNER_CHECK_ACK} ${hours}` : OWNER_CHECK_ACK;
+        if (!plan) return OWNER_CHECK_ACK;
+        const day = new Date(plan.dayMs);
+        const ebs = [...new Set(plan.stops.map(s => s.eb))].sort((a, b) => a - b);
+        return `Во ред — ја договарам посетата за ${weekdayName(day)}, ${formatDateOnly(day)} со сопствениците на Евидентен број ${ebs.join(', ')}. Ќе Ве известам со целиот распоред штом потврдат.`;
       };
       const dispatchOwnerAsk = (): boolean => {
         if (!canAskOwner) return false;
@@ -18191,8 +18238,8 @@ ${contactReminder}`;
         // ask gets the reveal-protocol answer next to the ACK.
         if (dispatchOwnerAsk()) {
           reply = detectMeetingSpotAsk(text)
-            ? `${ackWithHours()} ${buildExactAddressAnswer(assistantTexts(session))}`
-            : ackWithHours();
+            ? `${routeHold()} ${buildExactAddressAnswer(assistantTexts(session))}`
+            : routeHold();
         } else if (offHourAsk) {
           reply = offHourAsk;
           next = 'visit_scheduling';
@@ -18222,8 +18269,8 @@ ${contactReminder}`;
         // address lanes upstream; only the COMBINED shape needs this.)
         if (dispatchOwnerAsk()) {
           reply = detectMeetingSpotAsk(text)
-            ? `${ackWithHours()} ${buildExactAddressAnswer(assistantTexts(session))}`
-            : ackWithHours();
+            ? `${routeHold()} ${buildExactAddressAnswer(assistantTexts(session))}`
+            : routeHold();
         } else if (offHourAsk) {
           reply = offHourAsk;
           next = 'visit_scheduling';
@@ -18540,7 +18587,20 @@ ${contactReminder}`;
       // одговара … дали да Ве запишам?») reads as if nothing had ever been
       // shown. This lane runs BEFORE the composed presentation, so the check
       // has to live here as well as in the presentation's own empty leg.
-      if (session.slots.dualService && session.slots.dualDrained) {
+      // A STOCK QUESTION OWNS AN EMPTY SET (the [12:02] live capture):
+      // «A KAZI MI STO IMATE VO CENTAR ?» / «SO KAKVA KVADRATURA IMA ?» ask
+      // what EXISTS, which the feed can always answer — repeating the absence
+      // sentence (this lane's default) answers a question he did not ask. The
+      // reply is the area's own rows of his category, with their sizes and
+      // prices; when the area holds none, this returns undefined and the
+      // honest absence line keeps the turn.
+      const stockList = (detectInventoryAsk(text) || detectStockSizeAsk(text))
+        ? await this.areaStockReply(session, text)
+        : undefined;
+      if (stockList) {
+        reply = stockList;
+        bankKey = 'area.stock.list';
+      } else if (session.slots.dualService && session.slots.dualDrained) {
         session.slots.dualDrained = false;
         reply = this.dualDrainedLine(session.slots);
         bankKey = 'batch.done.choice';
@@ -19026,6 +19086,22 @@ ${contactReminder}`;
       // empty reply.
       reply = this.criteriaAsk(session) ?? await this.discoveryServe(session);
       bankKey = 'discovery.ask';
+    } else if (next === 'discovery' && this.slotsComplete(session)
+        // COMPLETE CRITERIA IN DISCOVERY ARE A SERVE (the [12:02] live capture):
+        // the client's last answer (м² + «до 1500 евра» + Центар) completed the
+        // funnel, so no question is owed — and the branch above is gated on
+        // `!slotsComplete`, the presentation branch is keyed on `next`, and this
+        // turn's transition is intent→discovery. Nothing claimed it and the
+        // RESPONDER's generic discovery ask went out: «Во ред, ги забележав
+        // Вашите критериуми.» — a spec sheet with no property, for a client
+        // whose search was ready. The criteria being complete IS the answer:
+        // serve the pair (or the honest no-stock line) — never an acknowledgement.
+        && !detectFeeNag(text)
+        && session.slots.propertyId == null && session.slots.interestedPropertyId == null
+        && (ev.type === 'DETAILS_PROVIDED' || ev.type === 'SEARCH_REQUESTED'
+          || ev.type === 'INTENT_DECLARED' || seeOffers)) {
+      reply = this.criteriaAsk(session) ?? await this.discoveryServe(session);
+      bankKey = 'discovery.serve';
     } else if (next === 'presentation'
         && !detectFeeNag(text)   // a fee objection is never a criteria refinement (the [23:12] pivot)
         // seeOffers: the [02:16] typed answer arrives as INTENT_DECLARED (the
@@ -19125,18 +19201,30 @@ ${contactReminder}`;
             bankKey = 'poi.near.row';
             this.turn.audit.bankKey = bankKey;
           } else {
+            // A STOCK QUESTION OVER AN EMPTY SET IS ANSWERED WITH THE STOCK
+            // (the [12:02] live capture): «A KAZI MI STO IMATE VO CENTAR ?» and
+            // «SO KAKVA KVADRATURA IMA ?» were each answered with the SAME
+            // absence sentence — the client asking what EXISTS there heard the
+            // failed search again. Nothing on the table means no card owes the
+            // size, so both questions are inventory questions; the reply is the
+            // area's own rows of his category, with their sizes and prices.
+            const stockList = (detectInventoryAsk(text) || detectStockSizeAsk(text))
+              ? await this.areaStockReply(session, text)
+              : undefined;
             // The system claim needs all three notebooks empty — ONE reader
             // (systemHoldsNothing), so this site and the drained lane can never
             // drift apart again.
             const noStock = noStockLine(session.slots, systemHoldsNothing(session.slots));
-            reply = !this.deps.properties.healthy
-              ? FEED_UNAVAILABLE_LINE
-              : (session.slots.propertyId != null
-                ? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId)
-                : noStock ?? (shownHere
-                  ? exhaustedLine(session.slots.location, assistantTexts(session), this.searchPlaceLabel(session))
-                    ?? NO_MORE_ALTERNATIVES_LINE(session.slots.location)
-                  : NO_MATCH_LINE(session.slots.location)));
+            reply = stockList
+              ?? (!this.deps.properties.healthy
+                ? FEED_UNAVAILABLE_LINE
+                : (session.slots.propertyId != null
+                  ? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId)
+                  : noStock ?? (shownHere
+                    ? exhaustedLine(session.slots.location, assistantTexts(session), this.searchPlaceLabel(session))
+                      ?? NO_MORE_ALTERNATIVES_LINE(session.slots.location)
+                    : NO_MATCH_LINE(session.slots.location))));
+            if (stockList) bankKey = 'area.stock.list';
           }
         }
       } else {
@@ -19356,6 +19444,13 @@ ${contactReminder}`;
       }
     } else if ((detectBothServices(text) || detectBareBothAnswer(text))
         && ['idle', 'intent', 'discovery'].includes(before)
+        // …AND THE TYPE WAS NOT IN THE SAME BREATH (the [12:02] live capture):
+        // «MOZDA KJE KUPAM, MOZDA KJE IZNAJMAM / DUKJAN MI TREBA» names the
+        // category itself, so the type question is already answered — asking
+        // «стан, куќа, деловен простор или плац?» of a client who just said
+        // ДУЌАН re-asks a settled criterion. applySlots armed the dual search
+        // for a message that declares both markets; that arm owns this turn.
+        && !session.slots.dualService
         && !session.slots.service) {
       // Both buy + rent: client said 'I TOA I TOA' / 'za dvete' / the bare
       // «I DVETE» — ask what TYPE of property they want (stan, kukja, business,
@@ -22222,7 +22317,19 @@ ${contactReminder}`;
     // to a size-only question and waived the rooms the funnel had just asked
     // about, draining a pool that was still full.
     const askedCriteria = this.pendingAskCriteria(session);
-    if (ev.service) {
+    // BOTH MARKETS, UNDECIDED — IN ONE MESSAGE (the [12:02] live capture).
+    // «VIDI, MOZDA KJE KUPAM, MOZDA KJE IZNAJMAM, ZAVISI / DUKJAN MI TREBA»
+    // declares the type and both markets in one breath. The event still carries
+    // ONE service (the detectors return the first word they find), so the old
+    // branch pinned BUY from word order and every later read followed: the
+    // «DO 1500 EVRA» was scaled to a 1.500.000 € purchase cap and the serve
+    // announced no business space at all, while the feed's five Центар rentals
+    // sat inside it. A turn that names BOTH markets never names a single one —
+    // the dual ladder pairs one rent and one buy card and says which leg is
+    // empty (the [23:10] contract). A later message that NAMES one market
+    // still narrows the pair (detectBothServices is false there).
+    const bothMarketsNow = detectBothServices(rawText || this.lastUserText || '');
+    if (ev.service && !bothMarketsNow) {
       session.slots.service = ev.service;
       session.slots.bothServices = undefined;
       // HIS OWN WORD — the [10:16] inferred-market flag is spent.
@@ -22245,6 +22352,17 @@ ${contactReminder}`;
         session.slots.dualEmptyTold = undefined;
         if (legBudget !== undefined) session.slots.budget = legBudget;
       }
+    }
+    if (bothMarketsNow && session.slots.propertyId == null
+      && session.slots.interestedPropertyId == null) {
+      // Declared, not decided: no leg is pinned and no per-service cap is owed
+      // yet (the one figure he gave belongs to both readings until he picks).
+      // A BOUND PROPERTY IS NOT REOPENED: mid-visit the same words describe the
+      // flat on the table, and the fee/protocol lanes need its own market.
+      session.slots.dualService = true;
+      session.slots.service = undefined;
+      session.slots.bothServices = undefined;
+      session.slots.serviceInferred = undefined;
     }
     // Clients type Latin ("centar", "kapistec"); canonicalize to Cyrillic so
     // replies and the deterministic no-match lines read naturally.
@@ -23192,6 +23310,87 @@ ${contactReminder}`;
   private criteriaAsk(session: ChatSession): string | undefined {
     const ask = buildDiscoveryAsk(session.slots, assistantTexts(session));
     return ask.includes('?') ? ask : undefined;
+  }
+
+  /** THE AREA'S OWN STOCK WHEN HIS CRITERIA FIND NOTHING (the [12:02] live
+   *  capture).
+   *
+   *  The client held a business-space search in Центар: 100 м², up to 800 €,
+   *  and the feed's five Центар shops all sat outside those limits. He then
+   *  asked, twice, what actually EXISTS there — «A KAZI MI STO IMATE VO CENTAR
+   *  ?», «SO KAKVA KVADRATURA IMA ?» — and both turns answered with the SAME
+   *  «Моментално во системот нема …» sentence, word for word. He was asking the
+   *  one question the feed can always answer (what is there, with what sizes),
+   *  and the funnel read it as the same failed search.
+   *
+   *  So a STOCK QUESTION over an empty result set releases the two limits that
+   *  emptied it (money and size) and serves the area's own rows of the SAME
+   *  category and market — every card carries its м² and its price, and the
+   *  opener says plainly that these stand outside the limits he named. The area
+   *  and the category are never released: those are what he is looking for.
+   *  Returns undefined when the area holds nothing of the category — then the
+   *  honest absence line owns the turn.
+   */
+  private async areaStockReply(session: ChatSession, text: string): Promise<string | undefined> {
+    if (!this.deps.properties.healthy) return undefined;
+    const sl = session.slots;
+    // THE AREA THE TURN NAMES WINS over the stored one (a client may move the
+    // question without changing his search): «што имате во Карпош?».
+    let location = sl.location;
+    try {
+      const named = await this.areaNamed(text);
+      if (named) location = named;
+    } catch { /* a feed hiccup keeps the stored area */ }
+    const pool = (excludeShown: boolean) => this.deps.properties.candidates({
+      location,
+      business: this.businessPoolLock(sl) ?? undefined,
+      house: this.poolHouse(sl),
+      garsonjera: sl.garsonjera,
+      plac: sl.plac,
+      yard: sl.yard,
+      service: sl.service,
+      exclude: excludeShown ? [...(sl.presentedIds ?? []), ...(sl.currentBatch ?? [])] : [],
+      sortByPopularity: !location,
+    });
+    const rows = await pool(true);
+    const area = location ? displayAreaName(location) : undefined;
+    const where = area ? ` ${locPrep(area)} ${area}` : '';
+    const subject = noStockSubject(sl);
+    const opener = subject
+      ? `Моментално${where ? ` во ${area}` : ''} немам ${subject}. Еве што имам таму:`
+      : `Еве што имам${where}:`;
+    const exits: string[] = [];
+    if (area && !sl.anywhere) exits.push('да барам во друга населба');
+    if (sl.budget || sl.sqmRate !== undefined) exits.push('да ја прошириме цената');
+    const ask = exits.length === 0 ? 'Дали некоја од овие опции Ви одговара?'
+      : `Дали ${exits.join(', или ')}?`;
+    const batch = rows.slice(0, 2);
+    if (batch.length === 0) {
+      // EVERY ROW OF THE AREA IS ALREADY ON HIS SCREEN — AND HE ASKED FOR
+      // THEIR SIZES («SO KAKVA KVADRATURA IMA ?»): re-serving the cards would
+      // repeat what he sees, but «нема» would deny it. The identity line of
+      // each shown row answers the question, in prose, once.
+      const known = (await pool(false))
+        .filter(p => (sl.presentedIds ?? []).includes(p.id));
+      if (known.length === 0) return undefined;
+      // The category WITHOUT his limits: what the area holds, not what he
+      // asked for inside a cap that emptied it.
+      const bare = noStockSubject({ ...sl, sqm: undefined, budget: undefined, sqmRate: undefined });
+      const listed = known.slice(0, 4).map(boundFlatIdentity).join('; ');
+      return `${bare ? `Во моментов${where ? ` во ${area}` : ''} имам ${bare}:` : `Во моментов имам${where}:`} ${listed}. ${ask}`;
+    }
+    sl.presentedIds = [...new Set([...(sl.presentedIds ?? []), ...batch.map(p => p.id)])];
+    sl.currentBatch = batch.map(p => p.id);
+    sl.alternativesExhausted = false;
+    sl.areaExhausted = false;
+    await this.landmarks.enrich(batch);
+    // CARDS ONLY — no stock-opener, no closer: `buildPropertyCards` would open
+    // with «…во целост одговараат на сите Ваши барања», the OPPOSITE of what
+    // this reply says (the rows stand outside his limits), and its closer asks
+    // a server question of its own, leaving the turn with two questions. The
+    // one question is the pivot below.
+    const cards = batch.map(p => buildPropertyCard(p)).join('\n\n');
+    return `${opener}\n\n${cards}\n\n${ask}`;
   }
 
   /** The pair the now-complete criteria buy, or the honest no-stock line.

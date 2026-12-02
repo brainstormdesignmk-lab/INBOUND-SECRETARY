@@ -190,15 +190,22 @@ test('stuck loop: an area switch re-targets, exhaustion ASKS, agreement widens',
   assert.ok(!sent[1].includes('Евидентен број 53'), sent[1]); // no spill
   assert.equal(s.slots.areaExhausted, true);
 
-  // 3) "STO IMAS VO KARPOS?" -> location must RE-TARGET to Карпош (was the bug),
-  //    and since nothing in Карпош fits the 60k budget -> honest NO_MATCH, NOT a
-  //    silent Маџари-style spill.
+  // 3) "STO IMAS VO KARPOS?" -> location must RE-TARGET to Карпош (was the bug).
+  //    Since nothing in Карпош fits the 60k budget, the answer must SAY so.
+  //    THE STOCK LIST IS THE NEW CONTRACT (the operator's [12:02] live rule:
+  //    «A KAZI MI STO IMATE VO CENTAR?» over a zero match must list what
+  //    EXISTS there with its sizes/prices, never repeat the absence sentence).
+  //    So a card may now appear — but only after the honest limit line, and
+  //    only a row OF THIS AREA: the old silent Маџари-style spill is still
+  //    forbidden, and the reply still ends by asking before widening.
   s = await send('STO IMAS VO KARPOS ?');
   assert.equal(s.slots.location, 'Карпош III');
-  // The no-match line is bank-backed (wording varies): the contract is that it
-  // names the re-targeted area honestly and never spills other properties.
-  assert.ok(sent[2].includes('Карпош III'), sent[2]);
-  assert.ok(!sent[2].includes('Евидентен број'), sent[2]);
+  assert.ok(sent[2].includes('Карпош III'), `the re-targeted area is named: ${sent[2]}`);
+  assert.match(sent[2], /немам[^.]*60\.000/iu, `his own cap is named as unmet: ${sent[2]}`);
+  for (const eb of sent[2].matchAll(/Евидентен број (\d+)/gu)) {
+    assert.equal(eb[1], '54', `only a KARPOŠ row may be listed (EB 54), never another area: ${sent[2]}`);
+  }
+  assert.match(sent[2], /Дали/u, `the widen is still ASKED, never taken: ${sent[2]}`);
 
   // 4) rejection of the ask -> the exhausted line re-asks (still no spill)
   s = await send('NE MI SE DOPAGA');
@@ -2228,12 +2235,22 @@ test('"помало нешто" mid-discovery answers with SMALLEST м² offers 
   // so the honest typed miss names the area and offers registration. The
   // [09:29] contract: never swap the category (this lane used to widen to
   // apartments); see widen-flow test G.
+  // THE STOCK-LIST CONTRACT (the operator's [12:02] live rule): an inventory
+  // ask over a zero match lists what the AREA holds, with its prices, after
+  // saying his own cap is unmet — it never re-asks the question he answered
+  // and never swaps the category. (Before that rule this turn was the bare
+  // absence + register line.)
   s = await send('sto imate vo ponuda?');
   assert.equal(s.state, 'presentation');
   assert.ok(sent[3].includes('Центар'), sent[3]);
-  assert.ok(/запишам|забележам/iu.test(sent[3]), sent[3]);
-  assert.ok(!/Евидентен број/.test(sent[3]), 'never offer another category: ' + sent[3]);
+  assert.match(sent[3], /немам[^.]*500/iu, `his own cap is named as unmet: ${sent[3]}`);
+  assert.ok(!/Евидентен број 48|Евидентен број 56|Евидентен број 77/.test(sent[3]),
+    'never offer another category or a row outside the area: ' + sent[3]);
+  for (const eb of sent[3].matchAll(/Евидентен број (\d+)/gu)) {
+    assert.equal(eb[1], '59', `only the Центар business row may be listed, never a flat/house: ${sent[3]}`);
+  }
   assert.ok(!sent[3].includes('Која површина'), sent[3]);
+  assert.match(sent[3], /Дали/u, `a question keeps the funnel moving: ${sent[3]}`);
 
   // the client keeps asking — a pomalo more-ask while in presentation pulls
   // the next candidates from the alternatives engine (business search: the

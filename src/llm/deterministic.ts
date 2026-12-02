@@ -1,6 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE } from '../visits/time';
+import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
 // live on this module's surface; the canonical implementation is visits/time.
@@ -336,6 +336,57 @@ const LIST_HEAD_FILLER = new Set([
   'mozam', 'можам', 'bi', 'би', 'ne', 'не', 'isto', 'исто',
 ]);
 
+// A REQUEST CLAUSE IS NOT A LIST MEMBER (the 2026-12-02 live capture). The
+// client wrote one message in comma-separated pieces — «VIDI , MOZDA KJE
+// KUPAM , MOZDA KJE IZNAJMAM , ZAVISI / DUKJAN MI TREBA ZA PRODAVNICA SO BELA
+// TEHNIKA» — and every piece is ≤4 words, has no digit and is ≥4 characters,
+// so the whole-piece rule read each one as a place NAME. The map then answered
+// the opener «VIDI» («Вода 93», Карпош III), areaAtPlace() derived that district
+// and the search carried `location = Карпош III` for a client who had named no
+// place at all (his next word, «Центар», was the only thing that corrected it).
+// The comma list is still read („LEPTOKARIJA ILI CITY MALL“, „КАПИТОЛ МОЛ,
+// ТРОСОБЕН ДО 2000“); what is refused is a member that says HOW the client asks
+// — a greeting, a modal/auxiliary or one of this business's request verbs.
+// Closed grammar, one token each, both scripts and the inflected person forms
+// the field types. One set, two readers: this list drops a clause member, and
+// isRequestClauseNeedle() below drops a needle that is nothing but these words,
+// so a single-token message cannot bind through ANY place reader either (they
+// all resolve through the handler's resolvePlace()).
+const LIST_CLAUSE_WORD = new Set([
+  'zdravo', 'здраво', 'pozdrav', 'поздрав', 'cao', 'чао', 'dobar', 'добар',
+  'dobro', 'добро', 'utro', 'утро', 'vecer', 'вечер', 'popladne', 'попладне',
+  'mozda', 'можда', 'moze', 'може', 'mozam', 'можам', 'mozeme', 'можеме',
+  'kje', 'ќе', 'ke', 'ке', 'bide', 'биде', 'sum', 'сум', 'sme', 'сме', 'ste', 'сте',
+  'sakam', 'сакам', 'sakame', 'сакаме', 'sakas', 'сакаш', 'sakate', 'сакате',
+  'baram', 'барам', 'barame', 'бараме', 'baras', 'бараш', 'barate', 'барате',
+  'kupam', 'купам', 'kupuvas', 'купуваш', 'kupuvame', 'купуваме', 'kupuvate', 'купувате',
+  'iznajmam', 'изнајмам', 'iznajmuvam', 'изнајмувам', 'iznajmuvas', 'изнајмуваш',
+  'iznajmuvame', 'изнајмуваме', 'iznajmuvate', 'изнајмувате',
+  'gledam', 'гледам', 'gledav', 'гледав', 'gledame', 'гледаме',
+  'vidi', 'види', 'vidov', 'видов', 'videte', 'видете', 'videl', 'видел',
+  'mislam', 'мислам', 'mislim', 'мислим', 'misle', 'мисле',
+  'dali', 'дали', 'zavisi', 'зависи', 'treba', 'треба', 'trebaat', 'требаат',
+  'imam', 'имам', 'imame', 'имаме', 'imate', 'имате', 'ima', 'има',
+  'znam', 'знам', 'nemozam', 'неможам',
+]);
+
+// A REQUEST CLAUSE IS NOT A PLACE NAME — the same guard as a whole NEEDLE, for
+// the readers that hand the map a name directly (the handler's resolvePlace(),
+// which is the one door every bound geography goes through: the wish extractor,
+// the comma list, the typed-search tail and the bare-place reader all end there).
+// The map's typo pass will otherwise resolve an opener: in the 2026-12-02 live
+// capture «VIDI , MOZDA KJE KUPAM , …» it answered the opener «VIDI» with the bar
+// «Вода 93» (Карпош III), areaAtPlace() derived that district and `location` was
+// written for a client who had named no place at all. Every word of the needle
+// must be grammar for the veto to fire, so a real name that CONTAINS one
+// («Видиковец», «Mazda авто салон») still resolves when the whole name is said.
+// Both scripts, because the raw text is tried before the fold.
+export function isRequestClauseNeedle(name: string): boolean {
+  const words = String(name ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    .split(/\s+/).filter(Boolean);
+  return words.length > 0 && words.every(w => LIST_CLAUSE_WORD.has(w));
+}
+
 function stripListHead(words: string[]): string[] {
   let i = 0;
   while (i < words.length - 1 && LIST_HEAD_FILLER.has(words[i].toLowerCase())) i++;
@@ -390,6 +441,7 @@ export function extractPoiListCandidates(text: string): string[] {
   });
   const nameShaped = (words: string[]): boolean => {
     const s = words.join(' ');
+    if (words.some(w => LIST_CLAUSE_WORD.has(w.toLowerCase()))) return false;
     return words.length >= 1 && words.length <= 4 && s.length >= 4 && !/\d/.test(s);
   };
   for (let pi = 0; pi < pieces.length; pi++) {
@@ -822,6 +874,32 @@ export function detectInventoryAsk(text: string): boolean {
   // answered with the generic greeting. The tail is PLACE-SHAPED and resolved
   // against the map by the caller; a grammar/demonstrative tail is not a place.
   return extractInventoryPlace(text) !== undefined;
+}
+
+/** «СО КАКВА КВАДРАТУРА ИМА?» — the SIZES of the stock, asked without naming a
+ *  property (the [12:02] live capture). After a zero-match the client followed
+ *  «што имате во Центар?» with this, asking what square footage exists at all;
+ *  the funnel repeated the same absence sentence because no lane read the
+ *  question. It is an INVENTORY question on the size axis, not a property's
+ *  spec: the caller only consults it where nothing is on the table, so a
+ *  question about the card in hand (which carries its own м²) keeps its lane.
+ *
+ *  Grammar: a size QUESTION-WORD (каква/каков/какви/која/кој/колку,
+ *  so/kakva/…/kolku) beside a size NOUN (квадратура/површина/големина/
+ *  квадрати/квадратни метри, kvadratura/povrsina/golemina/kvadrati/m²), in
+ *  either order — the client may write «каква е квадратурата» as easily as
+ *  «со каква квадратура има». Raw and normalised (the Latin clients type is
+ *  not the fold's spelling). */
+const STOCK_SIZE_WORD_L = '(?:какв[аио]|каков|какви|која|кој|кое|колку|so|kakv[aoi]?|kakov|kakvi|koja|koj|koe|kolku)';
+const STOCK_SIZE_NOUN_L = '(?:квадратура|квадратури|површина|површини|големина|големини|квадрати|квадратни\\s+метри|м2|m2|kvadratura|kvadraturi|povrsina|povrsini|golemina|golemini|kvadrati|kvadratni\\s+metri)';
+const STOCK_SIZE_ASK_RE = new RegExp(
+  '(?<![\\p{L}])(?:' + STOCK_SIZE_WORD_L + '\\s+(?:е\\s+|e\\s+)?' + STOCK_SIZE_NOUN_L
+  // noun first: «квадратурата има?» — the HAVE verb, never the copula (a
+  // STATEMENT like «квадратурата е 60» is a fact, not a question).
+  + '|' + STOCK_SIZE_NOUN_L + '\\p{L}*\\s+(?:има|imate|имате|imas|имаш))', 'iu');
+
+export function detectStockSizeAsk(text: string): boolean {
+  return STOCK_SIZE_ASK_RE.test(text) || STOCK_SIZE_ASK_RE.test(normalizeMc(text));
 }
 
 // THE PLACE AN INVENTORY ASK NAMES, when it is not a feed area. The have-verb
@@ -5032,6 +5110,13 @@ const VAGUE_RELATIVE_RE = /(?:(?:после|posle|pred|пред)\s*\d{1,2})(?![.
 // window passed as a term. A window start (with or without its «па натака /
 // понатака / натаму / надаље» tail) must re-ask the EXACT hour instead.
 const OPEN_WINDOW_TAIL_RE = /(?:(?:па|pa)\s*(?:натака|nataka|понатака|ponataka|натаму|natamu|наваму|navamu|навака|navaka))|(?:(?:надаље|nadalje|натаму|natamu|понатака|ponataka)(?![\p{L}]))/iu;
+// «ОД 5 НЕГДЕ» — AN APPROXIMATE HOUR IS NOT A TERM (the owner's 2026-12-02
+// answer to the live capture): «негде / негје / negde» means „around“, and the
+// funnel read «ВО СРЕДА ОД 5 НЕГДЕ» as the fixed 17:00 and asked three owners
+// about an hour the client had not settled. The marker is read only BESIDE A
+// CLOCK (the same word names a PLACE — «куќата кај Универзална негде»), so a
+// geography sentence never becomes a time re-ask.
+const APPROXIMATE_CLOCK_RE = /(?<!\p{L})(?:негде|негје|negde)(?!\p{L})/iu;
 // `(?!\d)` stops the digits from backtracking to a shorter hour inside a
 // longer clock: without it «od 17:00 do 19:00» matched «od 1» (then the closing
 // «до» was never seen) and a CLOSED range was re-asked forever.
@@ -5049,6 +5134,10 @@ export function detectVagueTime(text: string): boolean {
   // An OPEN WINDOW beats every specificity arm below: «од 17:00 па натака» is
   // explicit about the clock and still not a term the owner can accept.
   if (OPEN_WINDOW_TAIL_RE.test(text)) return true;
+  // AN APPROXIMATE HOUR IS NOT A TERM EITHER (see APPROXIMATE_CLOCK_RE): it
+  // beats the day+clock "concrete" arm below on purpose — the clock is there,
+  // the client's commitment to it is not.
+  if (APPROXIMATE_CLOCK_RE.test(text) && hasClockHint(text)) return true;
   // …BUT «ПОПЛАДНЕ ОД 5» IS A START, NOT A WINDOW (the [18:07]–[18:08] capture):
   // the client named the afternoon and then «OD 5» — asking him for «точно во
   // колку часот» again read as if the two turns had not been heard, and he
@@ -6075,7 +6164,19 @@ export function isValidVisitTime(t: string): boolean {
   // "not a time" further down the funnel, and the owner was asked for an hour
   // the client had already given. hasClockHint is the source of truth for
   // "this phrase names a clock", shared with the ask/merge gates.
-  return VISIT_TIME_RE.test(t) || hasClockHint(t);
+  if (!VISIT_TIME_RE.test(t) && !hasClockHint(t)) return false;
+  // A SENTENCE IS NOT A TERM (the [12:01] live capture): the brain's visitTime
+  // field repeated the client's WHOLE message («ДОБРО . ОД ОВИЕ ШТО МИ ГИ
+  // ПОКАЖА САКАМ ДА ГИ ВИДАМ 53 , 66 И 88 КОГА БИ МОЖЕЛО Д») and it passed
+  // because the sentence merely CONTAINED a clock-ish token. The slot then held
+  // prose, and the next turn read it back at the client as «посетата ја
+  // договарам за ДОБРО . ОД ОВИЕ …». A field is a TERM when it RESOLVES to a
+  // visit instant; a vague phrase («после 5», «попладне», «од 5 негде») and a
+  // day-only phrase («во среда») are terms too — the two halves a follow-up
+  // completes. Anything else is a sentence and belongs nowhere near a slot.
+  if (parseVisitDateTime(t)) return true;
+  if (detectVagueTime(t)) return true;
+  return hasDayWord(t) && !hasClockHint(t);
 }
 
 // Known Skopje neighborhoods — the FALLBACK for location detection. The feed's
@@ -8819,6 +8920,13 @@ const NAG_NEGATION_RE = /(?:^|[^\p{L}])(?:не|нема|немам|неможа�
 // traffic, the refusals) stared at a non-word. The alias lives HERE, on the one
 // lexeme, so no place name is ever folded into nonsense.
 const NAG_PAY_STEM_RE = /(?:плат|плаќ|плацк|прифаќ|прифат|дад|дава|подмир|покрив)\p{L}*/iu;
+// A UNIVERSAL / ONLY-YOU CLAIM carries its OWN fee referent (§2: «NIKOJ NE
+// NAPLATUVA…» is a NAG, not a why-question). It needs no visit noun: the charge
+// verb IS the object, exactly like the [12:27] personal claim. This class is
+// deliberately NARROWER than NAG_UNIVERSAL_RE: «сите» is a quantifier over
+// FLATS («сите станови се мали»), so it is absent here and only the
+// comparison-with-the-market shapes ride.
+const UNIVERSAL_CLAIM_RE = /(?:никој|ниту еден|другите|сите\s+(?:други|останати)|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де)/iu;
 const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплат|бара|дава|плаќ)\p{L}*/iu;
 // THE ABSENCE SHAPE (the 2026-12-01 backlog sweep): «500 DEN ZA POSETA NEMA
 // NIKADE» — "you will not find this charge anywhere" — is the same universal
@@ -9391,11 +9499,44 @@ export function detectFeeAnaphoricRefusal(text: string): boolean {
  * landmark rotation answered with a map pin for a place the client never asked
  * about. A fee challenge is never a location question.
  */
+/** A UNIVERSAL / ONLY-YOU CHARGE CLAIM — «никoj ne naplakja», «samo vie
+ *  zemate pari», «na drugo mesto ne naplakjaat» — is a FEE OBJECTION that
+ *  carries its own referent (the charge verb), with or without a visit noun.
+ *
+ *  WHY IT EXISTS AS A PREDICATE (§2, and the 2026-12-01 eval row): the universal
+ *  claim is on the owner's nag list, yet it has no fee NOUN, so every noun-gated
+ *  reader (`isFeeTraffic`'s `money || visit` precondition, `midFunnelFeeObjection`'s
+ *  referent arms) refused it and the turn reached the `fee.why` leg — the one leg
+ *  that does NOT close the explanation window. «PA NE ZNAM / NIKOJ NE NAPLAKJA»
+ *  was therefore answered with a rationale that could be served again forever
+ *  instead of the mid-funnel objection lane (which records `feeExplained` and
+ *  moves the ladder on). The claim names charging itself, so it can never be the
+ *  bare-hesitation misread (`feeContext: false` exists for THAT, see
+ *  `midFunnelFeeObjection`): a hesitation about a property number carries no
+ *  universal charge claim.
+ *
+ *  Fee-context-free on purpose: no state, no slots, no funnel knowledge. */
+export function detectFeeUniversalClaim(text: string): boolean {
+  const cyr = normalizeMc(text.replace(/\n/g, ' '));
+  if (!UNIVERSAL_CLAIM_RE.test(cyr)) return false;
+  // The charge OR the pay verb. «никoj ne naplakja» / «site drugi ne plakjaat»
+  // / «samo vie naplakjate» — a comparison with the market is never a payment
+  // METHOD («ne mozam da platam so karticka» has no universal frame) and never
+  // a property price.
+  return NAG_PAY_STEM_RE.test(cyr) || NAG_CHARGE_STEM_RE.test(cyr);
+}
+
 export function isFeeTraffic(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   // VALENCE VETO: a cheap-price remark is property traffic, never fee traffic.
   // Without this the generate+store gate refuses a learnable turn as "money".
   if (isCheapPriceEval(flat)) return false;
+  // THE UNIVERSAL CLAIM IS FEE TRAFFIC BY CONSTRUCTION (§2) and it satisfies
+  // neither of the two nouns this predicate used to demand. Without this arm a
+  // bare «NIKOJ NE NAPLAKJA» walked past every fee gate: the location lanes
+  // (which stand down on fee traffic) read it as a place question, and the
+  // mid-funnel objection lane never saw a referent.
+  if (detectFeeUniversalClaim(flat)) return true;
   const cyr = normalizeMc(flat);
   const money = NAG_FEE_OBJECT_RE.test(cyr);
   const visit = NAG_VISIT_RE.test(cyr);
@@ -12229,8 +12370,36 @@ export function buildEvent(state: State, slots: DetectedSlots): Event {
 
 // Both services: client wants BOTH buy and rent.
 const BOTH_SERVICES_RE = /(?:^|\s)(?:i\s+тоа\s+i\s+тоа|i\s+за\s+двете|за\s+двете|и\s+тоа\s+и\s+тоа|и\s+за\s+двете|за\s+двете|i\s+купам\s+i\s+киријам|и\s+купам\s+и\s+кирија|кедето|ке\s+треба(?:ат)?|ќе\s+треба(?:ат)?|сакам\s+(?:[iи]\s+)?(?:купам|киријам)|сакам\s+(?:и\s+)?(?:купам|кирија)|две\s+работи|две\s+работи|купување\s+i\s+изнајмување|купување\s+и\s+изнајмување|i\s+купувам\s+i\s+изнајмувам|и\s+купувам\s+и\s+изнајмувам|ке\s+купам\s+i\s+киријам|ќе\s+купам\s+и\s+кирија|моз(?:[еe]|ам|хе|ххе?|ззе?)\s+да\s+куп(?:ам|увам).*?моз(?:[еe]|ам|хе|ххе?|ззе?)\s+(?:[iи]\s+)?да\s+изн(?:ајм(?:увам|ам|ат|аме)|ајм(?:ување))|може\s+да\s+куп(?:ам|увам).*?може\s+(?:и\s+)?да\s+изн(?:ајм(?:увам|ам|ат)|ајмување)|моз(?:[еe]|ам|хе|ххе?|ззе?)\s+да\s+(?:го\s+)?изн(?:ајм(?:увам|ам|ат|аме)|ајм(?:ување)).*?моз(?:[еe]|ам|хе|ххе?|ззе?)\s+(?:[iи]\s+)?да\s+(?:го\s+)?куп(?:ам|увам)|може\s+да\s+(?:го\s+)?изн(?:ајм(?:увам|ам|ат)|ајмување).*?може\s+(?:и\s+)?да\s+куп(?:ам|увам))/iu;
+// BOTH MARKETS, UNDECIDED (the [12:02] live capture): «VIDI, MOZDA KJE KUPAM,
+// MOZDA KJE IZNAJMAM, ZAVISI». The client names BOTH markets and says out loud
+// that he has not chosen; the sentence list above only knew the conjunctive
+// forms («i kupam i kirijam»), so the buy word won by ORDER and the search was
+// pinned to sale — the funnel then read his «DO 1500 EVRA» as a purchase cap
+// (1.500.000 €) and found no business space for sale, while five rentals sat in
+// the same area inside 1.500 € a month. A market that is named but not decided
+// is the DUAL search, exactly like «i za dvete».
+//
+// The grammar is THREE independent facts in one message, never an order:
+//   • a BUY marker («куп-»/«kup-», boundary-anchored so «скупи»/«skupi» = pricey
+//     is not a purchase);
+//   • a RENT marker («изнајм-»/«iznajm-», «кириј-»/«kirij-», «најмам»,
+//     «rentam» — the bare «најм» stem is left out: «најмал» = smallest);
+//   • an UNCERTAINTY marker («можда/можеби», «не знам», «зависи», «дали»,
+//     «ќе видиме», «одлучив»).
+// A single market with a hedge («MOZDA KJE KUPAM STAN») stays a plain buy.
+// THE FIRST-PERSON INTENT ONLY, never the market NOUN: «DALI E ZA KUPUVANJE ILI
+// IZNAJMUVANJE?» asks which market the FLAT is in — it names no intention and
+// must never reopen a settled search (the same reason the conjunctive list
+// spells verbs). Gerunds/participles («-ување», «-nje») are deliberately out.
+const MARKET_BUY_L = '(?<![\\p{L}])(?:куп(?:ам|увам|уваме|име|ував|увавме)|kup(?:am|uvam|uvame|ime|uvav|uvavme))';
+const MARKET_RENT_L = '(?<![\\p{L}])(?:изнајм(?:ам|увам|уваме|име|ував|увавме)|iznajm(?:am|uvam|uvame|ime|uvav|uvavme)|кириј(?:ам|аме|амe|авам)|kirij(?:am|ame|avam)|најмам|најмаме|najmam|najmame|rent(?:am|ame|iram|irav))';
+const MARKET_UNDECIDED_L = '(?:можда|можеби|mo[zž]da|mo[zž]ebi|не\\s+знам|ne\\s+znam|neznam|зависи|zavisi|дали|dali|ќе\\s+видиме|kje\\s+vidime|ke\\s+vidime|одлуч\\p{L}*|odluc\\p{L}*)';
+const UNDECIDED_MARKET_RE = new RegExp(
+  `^(?=[\\s\\S]*${MARKET_BUY_L})(?=[\\s\\S]*${MARKET_RENT_L})(?=[\\s\\S]*${MARKET_UNDECIDED_L})`, 'iu');
+
 export function detectBothServices(text: string): boolean {
-  return matchesBoth(BOTH_SERVICES_RE, text) || extFires('both-services', text);
+  return matchesBoth(BOTH_SERVICES_RE, text) || matchesBoth(UNDECIDED_MARKET_RE, text)
+    || extFires('both-services', text);
 }
 
 /** «I DVETE» — the BARE answer to the two-option market question (the operator's

@@ -143,8 +143,21 @@ test('split answer: which flats first, and the term for them', async () => {
   assert.equal(route.asks.length, 2, `only the named group is asked: ${route.asks.join(' | ')}`);
   assert.ok(route.asks[0]!.startsWith('[88]'), `the first flat he named leads: ${route.asks[0]}`);
   assert.ok(!route.asks.some(a => a.startsWith('[77]')), `the third flat is NOT asked today: ${route.asks.join(' | ')}`);
-  assert.match(route.reply, /17:00/u, `the route starts at the hour he named: ${route.reply}`);
-  assert.match(route.reply, /18:00/u, `and the second visit is the next hour: ${route.reply}`);
+  // THE HOURS ARE NOT ANNOUNCED BEFORE THE OWNERS ANSWER (the owner's
+  // 2026-12-02 answer, from the [12:01] live capture): the stagger used to be
+  // put to the client as a question («…предвидов последователни термини …
+  // 17:00 и 18:00 и 20:00. Дали Ви одговара вака?»), he answered «DA», and the
+  // yes belonged to a sequence no owner had confirmed. The hold names the DAY
+  // and the FLATS; the hours arrive with the complete plan from `finishChain`
+  // once every owner has spoken. He can still object then — his term restarts
+  // the ping-pong — so nothing is taken from him here.
+  assert.match(route.reply, /договарам/u, `the arrangement is stated: ${route.reply}`);
+  assert.match(route.reply, /82/u, `the named flats are held: ${route.reply}`);
+  assert.match(route.reply, /88/u, `the named flats are held: ${route.reply}`);
+  assert.match(route.reply, new RegExp(dayAfterTomorrow().replace(/\./g, '\\.'), 'u'),
+    `the day he named is the day being arranged: ${route.reply}`);
+  assert.ok(!/\b\d{2}:\d{2}\b/u.test(route.reply),
+    `no hour nobody confirmed is quoted at him: ${route.reply}`);
   assert.ok(!/19:00/u.test(route.reply), `nothing beyond the group he chose: ${route.reply}`);
   assert.ok(!/Еве ги и двата/u.test(route.reply), `never the identity lane: ${route.reply}`);
   db.close();

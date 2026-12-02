@@ -34,7 +34,7 @@ import { OfflineMapStore, writeMap } from '../src/geo/offlineMap';
 import { OwnerStore } from '../src/store/owners';
 import { EventStore } from '../src/store/events';
 import { DeferredOwnerAgent } from '../src/backoffice/ownerAgent';
-import { namedVisitEbs, detectDescribeAsk, extractSlots } from '../src/llm/deterministic';
+import { namedVisitEbs, detectDescribeAsk, extractSlots, detectOwnerVerdict } from '../src/llm/deterministic';
 
 class FailingLlm implements LlmClient {
   async complete(): Promise<string> { throw new Error('429 quota exhausted'); }
@@ -148,8 +148,20 @@ test('[04:41] a two-flat route tells the client which hours it is asking the own
   assert.equal(h.asks.length, 2, `both owners are asked: ${JSON.stringify(h.asks)}`);
   assert.match(h.asks[0]!, /18:00/u, h.asks[0]);
   assert.match(h.asks[1]!, /19:00/u, h.asks[1]);
-  assert.match(line, /18:00/u, `the hour he named is stated: ${line}`);
-  assert.match(line, /19:00/u, `and so is the second slot: ${line}`);
+  // SHE WORKS IT OUT WITH THE OWNERS FIRST, THEN INFORMS (the owner's
+  // 2026-12-02 answer, from the [12:01] live capture): the stagger used to be
+  // put to him as a question before any owner had confirmed it, he answered
+  // «DA», and the yes belonged to a sequence nobody had agreed to. The hold
+  // names the day and the flats; the HOURS reach him in the COMPLETE plan —
+  // which keeps this item's substance (he must learn about the second slot)
+  // one question later, and gives him the refusal he had here.
+  assert.match(line, /договарам/u, `the arrangement is stated: ${line}`);
+  assert.match(line, /74/u, `the first flat is named: ${line}`);
+  assert.match(line, /84/u, `and the second: ${line}`);
+  assert.doesNotMatch(line, /\b\d{2}:\d{2}\b/u,
+    `no hour nobody confirmed is quoted at him: ${line}`);
+  assert.doesNotMatch(line, /Дали Ви одговара вака/u,
+    `nor is a sequence put to him for approval: ${line}`);
   // THE DAY IS «THE TUESDAY HE NAMED», NOT TODAY'S DATE (fixed 2026-11-24): the
   // literal 24.11.2026 is only right when the suite runs on a Tuesday. Assert
   // the SEMANTICS instead — the resolved term is a Tuesday, and it is not in
@@ -161,7 +173,20 @@ test('[04:41] a two-flat route tells the client which hours it is asking the own
   const todayNoon = new Date(); todayNoon.setHours(0, 0, 0, 0);
   assert.ok(resolved.getTime() >= todayNoon.getTime(),
     `the resolved day is not in the past: ${line}`);
-  assert.match(line, /\?$/u, `and it is his to refuse: ${line}`);
+  assert.doesNotMatch(line, /\?$/u,
+    `no question he cannot answer yet (his refusal comes with the plan): ${line}`);
+
+  // …AND THE PLAN DOES NAME BOTH HOURS. This is the [04:41] defect itself:
+  // «NEKA BIDE 6» for two flats, and the client never heard about 19:00.
+  h.handler.ownerAnswer(h.chatId, 74, detectOwnerVerdict('MOZE', 'Вторник во 18:00'));
+  await tick();
+  h.handler.ownerAnswer(h.chatId, 84, detectOwnerVerdict('MOZE', 'Вторник во 19:00'));
+  await tick();
+  const plan = h.sent.at(-1) ?? '';
+  assert.match(plan, /18:00/u, `the plan states the hour he named: ${plan}`);
+  assert.match(plan, /19:00/u, `and the second slot: ${plan}`);
+  assert.match(plan, /74/u, plan);
+  assert.match(plan, /84/u, plan);
 
   // ONE HOUR, ONE FLAT: nothing to disclose — the plain ACK stays plain.
   const single = makeHandler();

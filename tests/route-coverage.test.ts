@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'fs';
 import * as path from 'path';
-import { ROUTE_LANES, ROUTING_ORDER, resolveIntent } from '../src/handlers/router';
+import { ROUTE_LANES, ROUTING_ORDER, resolveIntent, laneForTag } from '../src/handlers/router';
 import { SIMPLE_DETECTORS } from '../src/handlers/router';
 
 // The REAL inbound.ts source is not emitted into dist-test by tsc (only .js
@@ -27,9 +27,17 @@ function findUpward(rel: readonly string[]): string {
 }
 const inboundSrc = readFileSync(findUpward(['src', 'handlers', 'inbound.ts']), 'utf8');
 
-/** Lane tags logged by the executor: routeLog(chatId…, 'TAG[S][:fast]'). */
+/** Lane tags logged by the executor: routeLog(chatId…, 'TAG[S][:fast]').
+ *
+ *  THE SUFFIX MAY BE LOWERCASE (the 2026-12-01 fix): the class used to be
+ *  `[A-Z_0-9:.]`, so a tag quoted as `'FEE_NAG_MIDFUNNEL:fast'` — the actual
+ *  spelling of every `:fast` / `:bank` / `:contact` tag — matched NOTHING and
+ *  silently left the scan. 24 tags were invisible; 23 of them resolved through
+ *  a base registry row, so the hole went unnoticed. FEE_NAG_MIDFUNNEL had no
+ *  row at all, which is how the one lane the fee eval expects stayed unmirrored
+ *  for its whole life. A tag is a tag whatever its suffix's case. */
 const loggedTags = new Set<string>();
-for (const m of inboundSrc.matchAll(/routeLog\(chatId,\s*text,\s*'([A-Z_][A-Z_0-9:.]*)'/g)) {
+for (const m of inboundSrc.matchAll(/routeLog\(chatId,\s*text,\s*'([A-Z][A-Za-z0-9_:.]*)'/g)) {
   loggedTags.add(m[1]);
 }
 // The combined-fee ternary logs FEE_RULES / FEE_WHY / FEE_COMPLAINT on one line.
@@ -44,9 +52,15 @@ if (inboundSrc.includes("feeRulesQ ? 'FEE_RULES' : feeWhyFast ? 'FEE_WHY' : 'FEE
 for (const d of SIMPLE_DETECTORS) loggedTags.add(d.intent);
 
 test('every lane tag the executor logs has a calibration row (mirrored or pending)', () => {
+  // THE SAME RESOLVER THE RUNTIME USES (laneForTag): the executor logs
+  // suffixed tags (`FEE_WHY:fast`, `REMARK:bank`, `FEE_PUSH:fast`) and the
+  // registry may key the base name or the exact spelling. Asking
+  // `ROUTE_LANES[tag]` directly made an aliased lane look unlabeled the moment
+  // the scanner could finally SEE the tag — the audit's rule is one resolver
+  // for both readers, so the test reads `laneForTag` too.
   const missing: string[] = [];
   for (const tag of loggedTags) {
-    if (!ROUTE_LANES[tag]) missing.push(tag);
+    if (!laneForTag(tag)) missing.push(tag);
   }
   assert.deepEqual(missing, [], `unlabeled lane tags (add the ROUTE_LANES row): ${missing.join(', ')}`);
 });

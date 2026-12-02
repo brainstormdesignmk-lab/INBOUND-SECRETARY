@@ -60,8 +60,10 @@ import {
   detectRingNearestAsk, detectIdentifyByFigure,
   isAreaOfPlaceQuestion, extractAreaOfPlaceQuestion,
   isWhereLandmarkQuestion, extractWhereLandmarkPlace,
+  detectPropertyInterest, detectPropertySelection, detectFeeUniversalClaim,
 } from '../llm/deterministic';
 import { detectInfoFacets } from '../llm/infoAnswer';
+import { detectNamedEbReference, ebNumbersInText } from '../llm/ebNumber';
 import { detectGlossaryAsk } from '../llm/glossary';
 import { detectRecommendAsk, detectValueAsk } from '../llm/recommend';
 import { arbitrateMoney, isFeeAmountClaim } from '../llm/moneyArbitration';
@@ -675,6 +677,34 @@ export const ROUTING_ORDER: RouteRule[] = [
     fires: (t, s, sl) => detectLocationNag(t)
       && !(!moneyPropertyOnTable(sl) && fsmRequired(t))
       && !detectWhereIs(t) },
+  // THE NAMED REFERENCE — the noun frame beside the bare one, SAME block, and
+  // it went unlisted for weeks: the executor logs `NAMED_EB_REFERENCE` at the
+  // ternary beside `BARE_EB_FOLLOWUP` (inbound.ts ~13007), the registry only
+  // knew the bare tag, so `route:gap-audit` reported «UNLISTED
+  // NAMED_EB_REFERENCE — 7 turns» on turns that were served exactly right (the
+  // [06:39] «A STANOT SO BROJ 51 ?», «A EVIDENTEN BROJ 51 ?»). A gap on a
+  // correctly-served turn is worse than no report: it buries the real ones.
+  // GATE COPIED WHOLE from the executor's `namedRef` conjunction (inbound.ts
+  // ~12960), which is the ONLY thing that may decide the lane: the ellipsis
+  // form must not also read (only one reference shape per message), a facet /
+  // visit / fee / multi-number / interest / pick / recall / negotiate message
+  // keeps its own lane, and the fee must not be agreed. A named number need
+  // NOT be in the shown set (naming it IS the ask) — that is the difference
+  // from BARE_EB_FOLLOWUP below, and it must not be "simplified" away.
+  { intent: 'NAMED_EB_REFERENCE', note: 'a flat NAMED by its number frame («A STANOT SO BROJ 51 ?», «ME INTERESIRA STAN SO EVIDENTEN BROJ 52» — inbound.ts ~12960) — the database row\'s own card with the booking question, never a fresh search and never the brain. Gate copied whole: no ellipsis form, no facet, no visit/fee/interest/pick/recall/negotiate traffic, one number only',
+    fires: (t, s, sl) => {
+      if (sl.viewingFeeAgreed || isFeeTraffic(t) || detectFeeWhy(t)) return false;
+      if (detectBareEbFollowup(t) !== undefined) return false;
+      const facets = detectInfoFacets(t);
+      if (facets && Object.values(facets).some(v => v !== undefined && v !== false)) return false;
+      if (detectVisitInterest(t) || detectVisitTimingQuestion(t)) return false;
+      if (detectAvailabilityPlural(t) || detectAvailabilityAsk(t)) return false;
+      // TWO NUMBERS ARE THE PLURAL ASK («дали EB 84 и EB 82 се достапни?»).
+      if (ebNumbersInText(t).length >= 2) return false;
+      if (detectPropertyInterest(t) || detectPropertySelection(t)) return false;
+      if (detectSeenListingRecall(t) || detectNegotiate(t)) return false;
+      return detectNamedEbReference(t) !== undefined;
+    } },
   { intent: 'BARE_EB_FOLLOWUP', note: 'a bare Евидентен број follow-up («А 42?») about a flat this chat SHOWED (inbound.ts 9750) — the availability ack for THAT row, never a fresh search. Gate copied whole: the EB must be in the shown set, the fee must not be agreed, and fee traffic keeps its own lanes',
     fires: (t, s, sl) => {
       const eb = detectBareEbFollowup(t);
@@ -1193,6 +1223,24 @@ export const ROUTING_ORDER: RouteRule[] = [
   // TOA E TOA» agrees to the fee and must be predicted as consent traffic, not
   // as an explanation request — the executor's why legs stand down on
   // detectFeePaymentAgreement, and the mirror has to say the same.
+  // THE MID-FUNNEL FEE OBJECTION (inbound.ts ~1555 `midFunnelFeeObjection`,
+  // served at ~14017 BEFORE the FEE_WHY leg below). It went UNLISTED for its
+  // whole life — and invisible to the coverage scan, which only accepted
+  // UPPERCASE tag suffixes and so could not see `'FEE_NAG_MIDFUNNEL:fast'`. The
+  // first consequence was the 2026-12-01 eval row: «PA NE ZNAM / NIKOJ NE
+  // NAPLAKJA» was PREDICTED as FEE_WHY (the why row claimed the same wording)
+  // and SERVED by the why leg, which never records `feeExplained` — the exact
+  // re-disclosure loop the objection lane exists to close. Predicted here, in
+  // the executor's own position (its gate is the function's conjunction, copied
+  // with its four-state list and its pre-disclosure guard).
+  { intent: 'FEE_NAG_MIDFUNNEL', note: 'a FEE OBJECTION before the fee was ever quoted (inbound.ts ~14017) — the rationale is served ONCE, `feeExplained` closes the window, and the ladder owns every later nag. Gate copied whole: the context-free nag shapes + negated pay + charge pushback + the universal claim, never the commission, never consent, never after disclosure/explanation/a burned rung',
+    fires: (t, s, sl) => {
+      if (sl.viewingFeeAgreed || detectProvisionResistance(t) || detectFeePaymentAgreement(t)) return false;
+      if (!['discovery', 'intent', 'idle', 'property_query'].includes(s)) return false;
+      if (sl.feeDisclosed || sl.feeExplained || (sl.feeRejections ?? 0) > 0) return false;
+      return detectFeeNag(t, { feeContext: false })
+        || detectNegatedFeePay(t) || detectFeeChargePushback(t) || detectFeeUniversalClaim(t);
+    } },
   { intent: 'FEE_WHY', note: 'bare why-claim about the charge — never fee consent (must beat provision.ask). The STATE list is the executor\'s: the fast intercept only serves a why in the money states',
     fires: (t, s) => !fsmRequired(t) && detectFeeWhy(t) && !detectProvisionAsk(t)
       && !detectFeePaymentAgreement(t) && FEE_MONEY_STATES.includes(s) },
@@ -1611,6 +1659,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   'PROVISION_PUSH:fast': M('PROVISION_ASK', 'fee pushback resolves through the provision lane'),
   PROVISION_WHO: M('PROVISION_WHO', 'who pays the provision split'),
   'FEE_WHY:fast': M('FEE_WHY', 'the bare WHY claim (must beat provision.ask)'),
+  FEE_NAG_MIDFUNNEL: M('FEE_NAG_MIDFUNNEL', 'a fee objection before the fee was quoted — the rationale served once and `feeExplained` closing the window (inbound.ts ~14017); the tag sat unregistered beside `FEE_NAG_MIDFUNNEL:fast`, invisible to the coverage scan because its suffix is lowercase'),
   SCHEDULING_FLEX: M('SCHEDULING_FLEX', 'time-window preference in visit states'),
   // --- mirrored by dispatchSimple (SIMPLE_DETECTORS), rows added in R1 ---
   TABLE_COMPARE: M('TABLE_COMPARE', 'a side-by-side of the flats on the table (price, м², €/м²)'),
@@ -1740,6 +1789,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   BUSINESS_PLACE_SERVE: M('BUSINESS_PLACE_SERVE', 'business spaces at the named places by rate+distance (or an honest «нема» plus alternatives)'),
   DISTANCE_MATRIX: M('DISTANCE_MATRIX', 'several places × every flat on the table («kolku e daleku od X i od Y ?») — one measured line per place and flat, nearest first (inbound.ts 5470). Predicted on the EVIDENCE channel (`distanceBatch`): the map decides whether two flats really measure against the named place'),
   AVAILABILITY_PLURAL: M('AVAILABILITY_PLURAL', 'an availability ask over SEVERAL flats («se slobodni ?», «dvata ?») — the ack for the set plus the owner-confirm question, with the fee quoted per property (inbound.ts 9985)'),
+  NAMED_EB_REFERENCE: M('NAMED_EB_REFERENCE', 'a flat NAMED by its number frame («A STANOT SO BROJ 51 ?») — that row\'s card plus the booking question, never a fresh search (inbound.ts ~13007). It sat UNLISTED in the field logs beside its bare sibling'),
   BARE_EB_FOLLOWUP: M('BARE_EB_FOLLOWUP', 'a bare Евидентен број follow-up («А 42?») after cards were shown — the answer about THAT flat only, never a fresh search (inbound.ts 9750)'),
   IDENTIFY_BY_FIGURE: M('IDENTIFY_BY_FIGURE', 'an identity question about a FIGURE the served rows carry («кој има 126 м² ?») — the row carrying it is named (out of the whole offer when the table has none), never a fresh search (inbound.ts 10176)'),
   SLOT_TAKEN: M('SLOT_TAKEN', 'a proposed visit hour already taken in the day calendar — the free hours of that day are named before any owner is asked (inbound.ts 9924)'),
