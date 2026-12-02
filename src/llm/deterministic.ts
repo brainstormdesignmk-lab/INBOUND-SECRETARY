@@ -8175,7 +8175,12 @@ export function detectMoreStockRequest(text: string): boolean {
   // so the shapes must include the plain show-the-rest family: a show/give/
   // continue verb followed by the REST object («останатите», «сите», «другите»,
   // «уште») — in both scripts and with the clitics in between.
-  const showRest = /(?<![\p{L}\p{N}])(?:покажи|покажете|прикажи|прикажете|pokazi|pokazete|prikazi|дај|дајте|daj|dajte)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,3}?(?<![\p{L}\p{N}])(?:ги|gi|ми|mi)?\s*(?:и|i)?\s*(?:останатите|останати|сите|другите|други|уште|ostanatite|ostanati|site|drugite|drugi|uste)(?![\p{L}\p{N}])/iu.test(t)
+  // THE SINGULAR OF THE SAME OBJECT IS THE SAME ASK (the [21:35] capture's
+  // sibling): «покажи ми го останатиот» / «преостанатата куќа» name the ONE
+  // row the note counted, and the plural-only object list read them as no
+  // request at all. The singular definite forms («останатиот»/«останатата»/
+  // «останатото», with the «пре-» stem) join the family here.
+  const showRest = /(?<![\p{L}\p{N}])(?:покажи|покажете|прикажи|прикажете|pokazi|pokazete|prikazi|дај|дајте|daj|dajte)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,3}?(?<![\p{L}\p{N}])(?:ги|gi|ми|mi)?\s*(?:и|i)?\s*(?:останатите|останати|останатиот|останатата|останатото|преостанатите|преостанатиот|преостанатата|преостанатото|сите|другите|други|уште|ostanatite|ostanati|site|drugite|drugi|uste)(?![\p{L}\p{N}])/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:продолжи|продолжете|prodolzi|prodolzete)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,2}\s+(?:со\s+|so\s+)?(?:листата|listata)(?![\p{L}\p{N}])/iu.test(t);
   if (showRest) return true;
   // «ГО ИМАТЕ УШТЕ ?» / «ДАЛИ ЈА ИМА УШТЕ ?» IS THE SAME VERB AND THE OTHER
@@ -8234,6 +8239,86 @@ export function detectShowRemaining(text: string): boolean {
   const words = t.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/u).filter(Boolean);
   if (words.length === 0 || words.length > 5) return false;
   return words.every(w => SHOW_ANSWER_WORDS.has(w) || SHOW_ANSWER_VERB.test(w));
+}
+
+/** THE LAST ONE — «POKAZI MI GO I POSLEDNIOT» (the [21:35] live capture,
+ *  2026-12-02). She had told him «Има уште еден стан кој одговара на Вашите
+ *  барања», he asked for exactly that flat, and NOTHING read the shape: the
+ *  route log said FALLTHROUGH, the classifier timed out, the model answered
+ *  with an owner-contact ask (blocked in `presentation`), and the guard's
+ *  state fallback said «Направив избор на неколку интересни варијанти… дали да
+ *  одбереме термин за нивна посета?» — a visit question over a flat still
+ *  unshown.
+ *
+ *  THE REFERENT IS THE LADDER'S REMAINDER, not the promise's one-turn arm: the
+ *  client may answer «последниот» on any later message, and the last remaining
+ *  row is still the last remaining row. So this predicate does NOT require
+ *  `moreOfferPending` (the router gates it on `presentedIds` instead).
+ *
+ *  TWO SHAPES, one adjective:
+ *    • the whole message is the answer/command — «покажи го и последниот»,
+ *      «дај ми го последниот», «и последниот», «да, последниот»;
+ *    • a show/give verb governs it — «покажи ми го последниот што го имате».
+ *  The adjective is the OBJECT («последниот/последната/последното/последните»),
+ *  never a bare «последен», which is also the floor and the time:
+ *    • «DALI E NA POSLEDNIOT?» / «POSLEDEN SPRAT ?» ask about the TOP FLOOR —
+ *      ruled out by the floor noun and the locative «на последниот»;
+ *    • «последен пат» / «последниот пат» is «last time», ruled out by the noun.
+ */
+const LAST_ONE_ADJ = /(?<![\p{L}\p{N}])(?:последниот|последната|последното|последните|последниов|последнава|последниве)(?![\p{L}\p{N}])/u;
+const LAST_ONE_LOOSE = /^(?:последниот|последната|последното|последните|последниов|последнава|последниве)$/u;
+// The verbs that can ORDER the last flat. Latin is normalised to Cyrillic
+// before the test (normalizeMc), so «pokazi» already reads «покази».
+const LAST_ONE_ASK_VERB = /(?<![\p{L}\p{N}])(?:пока[зж]\p{L}*|прика[зж]\p{L}*|да[ји]\p{L}*|пушти\p{L}*|отвори\p{L}*)(?![\p{L}\p{N}])/u;
+// The connectives a short answer/command carries («да, само последниот», «а
+// последниот», «последниот од листата»). They name nothing, so they can never
+// make an unrelated sentence read as the ask — the adjective is still
+// mandatory.
+const LAST_ONE_FILLER = new Set(['а', 'само', 'па', 'во', 'од', 'листата']);
+
+/** The SHORT shape: no more than six words, every one a show verb, an answer
+ *  word, a connective or the adjective itself. `withVerb` false is the bare
+ *  answer (the floor lane's shape); true is the command. */
+function lastOneShortShape(text: string, withVerb: boolean): boolean {
+  const words = text.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/u).filter(Boolean);
+  return words.length > 0 && words.length <= 6
+    && words.every(w => SHOW_ANSWER_WORDS.has(w) || LAST_ONE_LOOSE.test(w)
+      || LAST_ONE_FILLER.has(w) || (withVerb && SHOW_ANSWER_VERB.test(w)));
+}
+
+export function detectLastOneAsk(text: string): boolean {
+  const t = normalizeMc(text).toLowerCase().trim();
+  if (!t) return false;
+  // A TOP-FLOOR question is about the building, not about stock. The floor
+  // words are spelled out (not a «кат…» stem): «каталог» is not a storey.
+  if (/(?<![\p{L}\p{N}])(?:спрат|кат)(?:от|а|ови|овите|че|чето|чиња|ната)?(?![\p{L}\p{N}])/u.test(t)) return false;
+  // «последен пат» is «last time».
+  if (/(?<![\p{L}\p{N}])последн\p{L}*\s+пат(?![\p{L}\p{N}])/u.test(t)) return false;
+  // The locative «на последниот» with no show verb is the floor again
+  // («DALI E NA POSLEDNIOT?»); with a show verb («ПОКАЖИ МИ ГО НА ПОСЛЕДНИОТ»
+  // does not parse anyway) the verb arm below decides.
+  if (/(?<![\p{L}\p{N}])на\s+последниот(?![\p{L}\p{N}])/u.test(t)
+    && !LAST_ONE_ASK_VERB.test(t)) return false;
+  if (!LAST_ONE_ADJ.test(t)) return false;
+  // (a) the answer/command: every word is the answer vocabulary or the object.
+  if (lastOneShortShape(t, true)) return true;
+  // (b) a show/give verb anywhere in a sentence that names the last one — the
+  // relative clause («што го имате», «од листата») must not hide the request.
+  return LAST_ONE_ASK_VERB.test(t);
+}
+
+/** THE BARE «И ПОСЛЕДНИОТ» IS NOT ALWAYS STOCK — after a FLOOR answer it is
+ *  the elliptical top-floor reply the info lane owns («KAZI MI NA KOJ SPRAT
+ *  E ?» → «Се наоѓа на 3 кат.» → «И ПОСЛЕДНИОТ?» → «Не, станот е на 3 кат од
+ *  вкупно 5», the [22:23] contract in `infoAnswer.ts`). The stock lane must
+ *  stand down there, and only there: a message that carries a show verb
+ *  («POKAZI MI GO I POSLEDNIOT») asks for the flat even after floor talk.
+ *  This is the same whole-message shape as `BARE_LAST_FLOOR_RE` — the words,
+ *  no verb. */
+export function isBareLastOneAnswer(text: string): boolean {
+  const t = normalizeMc(text).toLowerCase().trim();
+  if (!t || !LAST_ONE_ADJ.test(t)) return false;
+  return lastOneShortShape(t, false);
 }
 
 /** The last assistant reply was an EXHAUSTED/WIDEN line — the area drained

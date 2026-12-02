@@ -50,7 +50,8 @@ import {
   detectContactRequest, detectEyeCatch, detectPositiveEval, detectDescribeAsk,
   extractPriceExtremeQuery, detectPriceExtremeAsk, isFeeFrame,
   detectWidenIntent, detectExplicitWiden,
-  detectMoreStockRequest, detectShowRemaining, detectVisitTime, proposesVisitTerm, detectPomaloAsk,
+  detectMoreStockRequest, detectShowRemaining, detectLastOneAsk, isBareLastOneAnswer,
+  detectVisitTime, proposesVisitTerm, detectPomaloAsk,
   detectBudgetUpAsk, detectExplicitCancel,
   detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor,
   detectAgencyIdentityAsk, detectWhichPropertyAsk, detectPropertyChoice,
@@ -958,7 +959,23 @@ export const ROUTING_ORDER: RouteRule[] = [
       // ONLY while the offer it answers is armed for this one reply.
       const offered = (sl.moreOfferPending?.length ?? 0) > 0
         && (detectAgreement(t) || detectShowRemaining(t));
-      return (detectMoreStockRequest(t) || offered)
+      // …AND THE LAST ONE NEEDS NO ARM (the [21:35] live capture, 2026-12-02):
+      // «POKAZI MI GO I POSLEDNIOT» answered her own «Има уште еден стан» note
+      // and fell through every lane (FALLTHROUGH → classifier timeout → an
+      // owner ask blocked in `presentation` → the state fallback's «Направив
+      // избор на неколку интересни варијанти…» over a flat that was never
+      // shown). The referent is the LADDER's remainder, not the one-turn
+      // promise, so the gate is the served batch — «последниот» over a served
+      // batch is the last unshown row.
+      // THE ONE EXCEPTION IS THE FLOOR: after a floor answer the same bare
+      // words are the elliptical top-floor reply («NA KOJ SPRAT E ?» → «…3
+      // кат.» → «И ПОСЛЕДНИОТ?»), which `infoAnswer.ts` owns ([22:23]). Its
+      // evidence is `lastReplyNamedFloor`, read here so the two lanes cannot
+      // both claim the turn; a show verb keeps the flat («ПОКАЖИ МИ ГО И
+      // ПОСЛЕДНИОТ» after floor talk is still stock).
+      const lastOne = detectLastOneAsk(t) && (sl.presentedIds?.length ?? 0) > 0
+        && !(sl.lastReplyNamedFloor === true && isBareLastOneAnswer(t));
+      return (detectMoreStockRequest(t) || offered || lastOne)
       && (sl.presentedIds?.length ?? 0) > 0
       // AN EITHER-OR BUDGET HAS ITS OWN DRAIN (the [20:08] capture): «еден до
       // 80.000 или два до 140.000» leaves `countBudget` in the notebook, and the
@@ -984,7 +1001,7 @@ export const ROUTING_ORDER: RouteRule[] = [
       && !sl.viewingFeeAgreed
       && detectVisitTime(t) === undefined && !proposesVisitTerm(t)
       && !detectCheaperSearch(t) && !detectPomaloAsk(t) && !detectBudgetUpAsk(t)
-      && (!detectAgreement(t) || offered) && !detectExplicitCancel(t) && !detectBye(t)
+      && (!detectAgreement(t) || offered || lastOne) && !detectExplicitCancel(t) && !detectBye(t)
       && inferPropertyId(t) === undefined
       && (() => {
         const es = extractSlots(t);

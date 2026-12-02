@@ -830,6 +830,21 @@ VARIATIONS"*.
   carve that comes back empty must never turn the promise into «нема».
 - ONE OFFER PER MESSAGE: when the opener already asks the near-miss question,
   the remainder is stated as a COUNT only (no second «Дали…?»).
+- THE LAST ONE NEEDS NO ARM (the [21:35] capture, 2026-12-02): «POKAZI MI GO I
+  POSLEDNIOT» answered her own «Има уште еден стан» note and fell through every
+  lane — `FALLTHROUGH`, classifier timeout, a model answer that asked for the
+  owner (blocked in `presentation`), so the guard's state fallback said
+  «Направив избор на неколку интересни варијанти… дали да одбереме термин за
+  нивна посета?» over a flat that was never shown. The referent is the LADDER's
+  remainder, not the promise's one turn, so `detectLastOneAsk` reads the family
+  («покажи ми го и последниот», «и последниот», «дај ми го последниот», «дај ги
+  последните», «последниот што го имате») and the MORE_STOCK row fires on it with
+  `presentedIds` — no `moreOfferPending` needed. Siblings: the SINGULAR remainder
+  object («покажи ми го останатиот», «преостанатата куќа») joins
+  `detectMoreStockRequest`'s show-the-rest family. Not this family: a TOP-FLOOR
+  question («DALI E NA POSLEDNIOT?», «POSLEDEN SPRAT?») and «последен пат».
+  A batch of ONE is introduced in the singular («Еве го станот во Аеродром:»),
+  never as «еве ги следните опции».
 
 ## 4c-quinquies. A quoted €/м² figure names its row
 

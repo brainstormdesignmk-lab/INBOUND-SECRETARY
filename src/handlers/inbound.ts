@@ -13342,8 +13342,18 @@ export class InboundHandler {
       session.slots.moreOfferInbound = undefined;
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
       if (moreBatch.length > 0) {
-        const intro = pickVariant('batch.more', { recent: assistantTexts(session) })
-          ?? 'Секако — еве ги следните опции што одговараат на вашето барање:';
+        // ONE CARD IS NOT A LIST (the [21:35] capture): the whole ladder can
+        // leave exactly ONE row — «Има уште еден стан», then «POKAZI MI GO I
+        // POSLEDNIOT» — and «еве ги следните опции» over a single card reads
+        // like a list that failed to arrive. The plural opener stays for a
+        // pair; a single row is introduced as the one property it is, with its
+        // own gender and its own place.
+        const one = moreBatch.length === 1 ? moreBatch[0] : undefined;
+        const labels = one ? ownerPropertyLabels(one) : undefined;
+        const intro = (one && labels
+          ? `Еве ${one.house || one.studio ? 'ја' : 'го'} ${labels.def}${one.location ? ` ${locPrep(one.location)} ${one.location}` : ''}:`
+          : pickVariant('batch.more', { recent: assistantTexts(session) })
+            ?? 'Секако — еве ги следните опции што одговараат на вашето барање:');
         await this.serveBatch(session, moreBatch, intro, 'MORE_STOCK', 'batch.more');
         return;
       }
