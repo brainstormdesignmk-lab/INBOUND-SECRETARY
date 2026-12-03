@@ -745,7 +745,7 @@ export function isPlaceClassWord(word: string): boolean {
  *  «Чазим Беут Џамија», and a 5-letter floor refused a 4-letter name). The
  *  first letter must agree (a slip at the start is a different name), and
  *  «KAM»/«KAN» stay exact because they are three letters. */
-function oneSlip(a: string, b: string): boolean {
+function oneSlipRaw(a: string, b: string): boolean {
   const na = toLatin(String(a ?? '')).toLowerCase().replace(/[^a-z0-9]/g, '');
   const nb = toLatin(String(b ?? '')).toLowerCase().replace(/[^a-z0-9]/g, '');
   if (!na || !nb) return false;
@@ -759,6 +759,23 @@ function oneSlip(a: string, b: string): boolean {
     return na[i] === nb[i + 1] && na[i + 1] === nb[i] && na.slice(i + 2) === nb.slice(i + 2);
   }
   return na.length > nb.length ? na.slice(i + 1) === nb.slice(i) : na.slice(i) === nb.slice(i + 1);
+}
+
+/** THE GUARD SPEAKS THE SAME BUDGET AS THE MAP, including its SCALE (see
+ *  `foldPalatalDigraphs` in geo/offlineMap): «њ» is ONE Cyrillic letter that
+ *  transliterates to the digraph `nj`, so «ЗЊЛЕНО» → «znjleno» is two edits from
+ *  «zeleno» and the guard refused the row the reviewed table had just named.
+ *  Folded first, the pair is one slip apart and the two readers agree. The
+ *  guard's own floor stays four letters (it vets the CLIENT's words, which are
+ *  shorter than map names on average). */
+function oneSlip(a: string, b: string): boolean {
+  if (oneSlipRaw(a, b)) return true;
+  const fold = (s: string): string => toLatin(String(s ?? '')).toLowerCase()
+    .replace(/[^a-z0-9]/g, '').replace(/([nl]|d)ž/g, '$1').replace(/([nlkgd])j/g, '$1');
+  const fa = fold(a), fb = fold(b);
+  return fa !== toLatin(String(a ?? '')).toLowerCase().replace(/[^a-z0-9]/g, '')
+    || fb !== toLatin(String(b ?? '')).toLowerCase().replace(/[^a-z0-9]/g, '')
+    ? oneSlipRaw(fa, fb) : false;
 }
 
 /** A SCHOOL'S TYPE — what KIND of school a row is, never WHICH one. The map files

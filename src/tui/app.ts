@@ -18,7 +18,7 @@ import { LlmClient } from '../llm/types';
 import { TuiChannel } from './channel';
 import { QUICK_INTROS } from './intros';
 import { buildLayout, esc, guardGlyphs, hhmm, wrapMarked, paneTextWidth, visibleWidth, CHAT_PANE_FRACTION } from './layout';
-import { FramePainter, paneAtBottom, owedHeal } from './paint';
+import { FramePainter, paneAtBottom, setPaneScroll, owedHeal } from './paint';
 import type { OwnerVerdict } from '../backoffice/ownerAgent';
 import { detectOwnerVerdict, detectOwnerAddressReply, looksLikeScreenEcho } from '../llm/deterministic';
 import { namedOpenEb, ownerSentence } from './owner';
@@ -570,8 +570,16 @@ export class TuiApp {
     this.repaint();
   }
 
+  /** [Space] with an empty input line, [F1], and the boot banner's own promise.
+   *  It used to be a DEAD KEY outside chat mode (`if (this.mode !== 'chat')
+   *  return`), so a menu left open or a name prompt the operator changed his
+   *  mind about swallowed the key: "I cannot start a new chat" while the app was
+   *  perfectly alive (Escape got out, which is why it read as intermittent).
+   *  From the menu it closes the menu; from the name prompt it starts the naming
+   *  over with a clean buffer; from chat it does what it always did. Whatever the
+   *  mode, pressing the new-client key ends in the SAME naming prompt. */
   private startNewClient(): void {
-    if (this.mode !== 'chat') return;
+    if (this.mode === 'menu') this.closeMenu();
     this.mode = 'naming';
     this.nameBuf = '';
     this.renderInput();
@@ -610,7 +618,26 @@ export class TuiApp {
     this.renderAll();
   }
 
-  private async sendInput(): Promise<void> {
+  /** A KEYPRESS HANDLER CANNOT AWAIT, so every caller of the input path is
+   *  fire-and-forget — and an async method called bare is an UNHANDLED
+   *  REJECTION waiting for the one command that talks to the outside world
+   *  (`/status` and `/audit` fetch the feed; a timeout there rejected out of the
+   *  keypress, Node 18 exited, and the operator was left with the last painted
+   *  frame in a raw tty: "frozen, cannot start a new chat", see run.ts). The
+   *  failure now lands in the chat as an error line and the app stays up. */
+  private sendInput(): void {
+    this.sendInputInner().catch((e) => {
+      const err = e instanceof Error ? e : new Error(String(e));
+      console.error('[tui] sendInput failed:', err.stack ?? err.message);
+      const lead = this.activeLead();
+      if (lead) {
+        this.appendMsg(lead.chatId, { role: 'error', text: `грешка: ${err.message}`, at: Date.now() });
+      }
+      this.renderAll();
+    });
+  }
+
+  private async sendInputInner(): Promise<void> {
     const lead = this.activeLead();
     const text = this.inputBuf.trim();
     if (!lead || !text) return;
@@ -1542,8 +1569,7 @@ export class TuiApp {
     const w = this.paneWidth();
     const keepPerc = chatBox.getScrollPerc(); // captured BEFORE the rewrite
     chatBox.setContent(lines.map(l => wrapMarked(l, w)).join('\n\n'));
-    if (followChat) chatBox.setScrollPerc(100);
-    else chatBox.setScrollPerc(keepPerc);
+    setPaneScroll(chatBox, followChat ? 100 : keepPerc);
     this.chatContent = lead.msgs.map(m => `${m.at}|${m.role}|${m.text}`).join('\u0001');
   }
 
@@ -1575,8 +1601,7 @@ export class TuiApp {
     const followOwner = this.ownerFollow || paneAtBottom(ownerBox);
     const keepPerc = ownerBox.getScrollPerc(); // captured BEFORE the rewrite
     ownerBox.setContent(lines.map(l => wrapMarked(l, this.paneWidth())).join('\n\n'));
-    if (followOwner) ownerBox.setScrollPerc(100);
-    else ownerBox.setScrollPerc(keepPerc);
+    setPaneScroll(ownerBox, followOwner ? 100 : keepPerc);
     this.ownerContent = lead.ownerMsgs.map(m => `${m.at}|${m.role}|${m.text}`).join('\u0001');
   }
 

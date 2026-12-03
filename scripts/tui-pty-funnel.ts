@@ -71,6 +71,9 @@ const KEY_PAGEUP = '\x1b[5~';
 const KEY_PAGEDOWN = '\x1b[6~';
 // xterm's kf8=\E[19~.
 const KEY_F8 = '\x1b[19~';
+// xterm's kf1=\EOP — the second way the operator starts a new client (the
+// banner advertises [Space]; the help lists [F1]).
+const KEY_F1 = '\x1bOP';
 
 /** Serve the fixture feed on an ephemeral local port; returns its URL + closer. */
 async function serveFeedFixture(): Promise<{ url: string; close: () => Promise<void> }> {
@@ -1056,7 +1059,37 @@ export async function runPtyFunnel(opts: FunnelOptions = {}): Promise<FunnelRepo
     const tail = chat.trimEnd().split('\n').slice(-1)[0] ?? '';
     notes.push(`final chat pane line: ${tail.trim().slice(0, 80)}`);
 
-    // ── 9. a clean quit: Ctrl-Q exits with the child's own status ───────────
+    // ── 8b. A NEW CHAT AFTER A FINISHED CONVERSATION ────────────────────────
+    // The operator's report was "it froze — I cannot start a new chat", and the
+    // app was usually ALIVE: [F1]/[Space] was a dead key whenever the mode was
+    // not `chat` (a menu left open, a name prompt he changed his mind about), and
+    // the only way out was Escape. The funnel's own new-client rounds all press
+    // Space on a FRESH app; this one presses the key the help advertises at the
+    // END of a real conversation, which is when a new client is what the operator
+    // wants. Placed after the frame invariants on purpose: the round adds a
+    // second lead, whose pane is empty by design.
+    // The naming prompt REPLACES the input box's label, so it is asserted on the
+    // screen rows: `paneText('ПОРАКА')` locates a pane by its own label, and the
+    // label is exactly what changes.
+    await session.key(KEY_F1);
+    try {
+      await session.waitForScreen(t => t.rowsText().some(r => r.includes('НОВ КЛИЕНТ')),
+        { timeoutMs: 10_000, label: 'the new-client naming prompt' });
+    } catch {
+      failures.push('[F1] did not open the naming prompt');
+    }
+    await session.typeLine('Втор-Клиент');
+    try {
+      await session.waitForPaneText('РАЗГОВОР', 'Втор-Клиент', {
+        timeoutMs: 10_000, label: 'the second chat',
+      });
+    } catch {
+      failures.push(`[F1] + a name did not open a second chat: ${JSON.stringify((session.terminal.paneText('РАЗГОВОР') ?? '').slice(-200))}`
+        + `\n--- screen ---\n${session.terminal.rowsText().map(r => r.replace(/\s+$/, '')).join('\n')}`);
+    }
+    notes.push('a new client started at the end of the conversation (F1 + a name)');
+
+    // ── 9. the clean quit: Ctrl-Q exits with the child's own status ───────────
     // Everything read so far is settled; note where the session ends so the raw
     // dump holds the LIVE frames (blessed clears the screen on its way out, so
     // a dump taken after the quit would replay as an empty terminal).

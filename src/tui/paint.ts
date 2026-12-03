@@ -130,6 +130,29 @@ export function paneAtBottom(box: any): boolean {
   return inner > 0 && total <= inner;
 }
 
+/**
+ * SET A PANE'S SCROLL — and drop the stale base first.
+ *
+ * blessed keeps a scroll base (`childBase`) it clamps against a `baseLimit`
+ * that is refreshed when the box RENDERS. After a content rewrite that SHRINKS
+ * — a new client's three-line pane against the previous client's sixty — the
+ * old base survives the write, `setScrollPerc(100)` re-enters `scrollTo` with
+ * that stale base, and the box paints its visible window PAST the end of the
+ * content: a BLANK chat pane for the new client at 80×24, while `клиенти: N`
+ * and the client list had already updated. The operator saw a half-drawn screen
+ * and concluded the app had frozen ("it froze — I cannot start a new chat").
+ *
+ * Resetting `childBase`/`childOffset` before positioning is the only reliable
+ * way: `setScrollPerc` alone is a no-op when the percentage does not change.
+ */
+export function setPaneScroll(box: any, perc: number): void {
+  try {
+    box.childBase = 0;
+    box.childOffset = 0;
+    box.setScrollPerc(perc);
+  } catch { /* a box that cannot scroll */ }
+}
+
 /** Everything a frame's look depends on. Two identical signatures mean the
  *  terminal already shows the right picture — no write is needed. */
 export function frameSignature(boxes: FrameBoxes, extra = ''): string {

@@ -24,7 +24,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'stream';
 import { buildLayout } from '../src/tui/layout';
-import { FramePainter, boxRows, markRowsWhole, screenRows, surfaceRows, paneAtBottom } from '../src/tui/paint';
+import { FramePainter, boxRows, markRowsWhole, screenRows, surfaceRows, paneAtBottom, setPaneScroll } from '../src/tui/paint';
 
 function makeScreen(cols = 80, rows = 24) {
   const input = new PassThrough(); (input as any).isTTY = true;
@@ -264,4 +264,33 @@ test('markRowsWhole flags exactly the rows it is given, and out-of-range rows ar
   assert.equal(screen.lines[0].dirty, true, 'row 0 is flagged for a whole-row write');
   assert.equal(screen.olines[1].some((c: any) => c && c[1] !== '\u0000'), true, 'other rows stay untouched');
   assert.doesNotThrow(() => markRowsWhole(screen, [99]), 'out-of-range rows are ignored');
+});
+
+// THE STALE SCROLL BASE — a blank pane that looks like a frozen app.
+//
+// The [field] report: after a conversation the operator starts a new client
+// (the app is alive — the client list and `клиенти: 2` update) and the chat pane
+// is EMPTY. blessed keeps `childBase` against a `baseLimit` that is refreshed
+// when the box RENDERS, so a content rewrite that SHRINKS (a fresh client's
+// three lines against the previous client's sixty) leaves the old base in place;
+// `setScrollPerc(100)` then re-enters `scrollTo` with it and the box paints its
+// window PAST the end of the content. `setPaneScroll` drops the base first.
+test('setPaneScroll: a shrunk pane shows its content instead of painting past it', async () => {
+  const { boxes } = makeScreen(80, 24);
+  const chat = boxes.chatBox;
+  chat.setContent(Array.from({ length: 80 }, (_, i) => `стара линија ${i}`).join('\n'));
+  chat.setScrollPerc(100);
+  boxes.screen.render();
+  await tick();
+  const stale = Number(chat.childBase) || 0;
+  assert.ok(stale > 0, 'the overflowing pane really is scrolled down');
+
+  chat.setContent('[21:00] — нов клиент: Втор — чека прва порака —');
+  setPaneScroll(chat, 100);
+  boxes.screen.render();
+  await tick();
+  assert.equal(Number(chat.childBase), 0,
+    'the base is back at the first line of the new content');
+  const rendered = chat.getScreenLines?.().join('\n') ?? String(chat.getContent());
+  assert.match(rendered, /нов клиент: Втор/u, 'the new content is what the pane shows');
 });

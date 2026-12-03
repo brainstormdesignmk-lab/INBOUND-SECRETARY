@@ -20,7 +20,8 @@
 // check that lies about what the operator sees is worse than no check.
 //
 // Supported: CUP/HVP, CUU/CUD/CUF/CUB, ED (0/1/2 + counter), EL (0/1/2), DECSTBM
-// scroll region, DECSET alt-screen (1049), SGR (attributes are ignored — the
+// scroll region, DECSET alt-screen (1049) / cursor visibility (25), SGR
+// (attributes are ignored — the
 // grid stores characters, not styling; width is what corrupts a frame), CHA-free
 // cursor math with cursor save/restore (ESC 7/8), DEC graphics (ACS) charset
 // switching, OSC strings, deferred-wrap (the "write into the last column" rule),
@@ -98,6 +99,14 @@ export class Terminal {
   maxRun = 0;
   /** How many full-screen clears (ED 2) arrived. */
   ed2Count = 0;
+  /** The DEC alternate screen is in use (DECSET 1049). blessed enters it at
+   *  boot and leaves it on a clean quit — a CRASH that leaves it set is the
+   *  "frozen terminal" the field reported: the operator's shell keeps showing
+   *  the dead frame and typed keys go to a raw tty nobody is reading. */
+  altScreen = false;
+  /** The cursor is visible (DECSET 25). Same story: blessed hides it for the
+   *  frame and must show it again on the way out. */
+  cursorShown = true;
 
   constructor(opts: TerminalOptions) {
     this.cols = Math.max(1, opts.cols);
@@ -330,12 +339,20 @@ export class Terminal {
       this.regionBot = Math.min(this.rows - 1, (nums[1] || this.rows) - 1);
       return true;
     }
-    if (final === 'h' && params.includes('1049')) {
+    if (final === 'h' && nums.includes(1049)) {
       // Alt-screen entry: a fresh screen (blessed starts in it).
       for (let r = 0; r < this.rows; r++) this.grid[r] = Array<string>(this.cols).fill(' ');
       this.cx = 0;
       this.cy = 0;
       this.pendingWrap = false;
+      this.altScreen = true;
+      return true;
+    }
+    if (final === 'l' && nums.includes(1049)) { this.altScreen = false; return true; }
+    // CURSOR VISIBILITY (DECTCEM) — the other half of "the terminal is mine
+    // again": a crash that leaves the cursor hidden looks like a hung app.
+    if (priv && (final === 'h' || final === 'l') && nums.includes(25)) {
+      this.cursorShown = final === 'h';
       return true;
     }
     return true; // SGR, DECSET/DECRST modes, and everything else: no screen effect

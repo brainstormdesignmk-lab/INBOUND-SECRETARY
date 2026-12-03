@@ -46,6 +46,19 @@ const hasMap = !!cfg.skopjePoisDb && fs.existsSync(cfg.skopjePoisDb);
 
 // ── 1. THE BUDGET STAYS ONE SLIP ───────────────────────────────────────────
 
+test('a palatal counts as ONE letter, so «њ» for «е» is a single slip', () => {
+  // «њ» → `nj` is the transliteration, not the client's second mistake: the
+  // field word is «зњлено» (з-њ-л-е-н-о) against «зелено», ONE substituted letter
+  // that used to cost two.
+  assert.equal(wordsAlmostEqual('зњлено', 'зелено'), true, 'one substituted letter');
+  assert.equal(wordsAlmostEqual('Зелено', 'ЗЊЛЕНО'), true, 'and in the other direction');
+  // FOLDING MUST NOT CONNECT WORDS THE BUDGET REFUSED: these pairs are unchanged
+  // by the fold, and each is a different place.
+  assert.equal(wordsAlmostEqual('маџар', 'марјан'), false);
+  assert.equal(wordsAlmostEqual('центарот', 'центар'), false);
+  assert.equal(wordsAlmostEqual('петар', 'петар'), true);
+});
+
 test('one slip per word — never two, and short words stay exact', () => {
   // One substitution, one insertion, one transposition: all the same word.
   assert.equal(wordsAlmostEqual('католичка', 'католицка'), true);
@@ -73,19 +86,19 @@ test('the anchor binds the typo the field typed, every spelling of it', { skip: 
     assert.ok(hit, `«${typed}» must reach the map`);
     assert.equal(hit!.name, 'Зелено Пазарче', `«${typed}» → ${hit!.name}`);
   }
-  // THE REVIEWED ROW IS THE SIGN-OFF, and that is not a guard hole: the coverage
-  // guard refuses a row that REPLACES a word the client said, and its typo
-  // allowance is one Latin edit — «њ» → `nj` is two, which is precedely why this
-  // spelling is written down rather than guessed. A reviewed row never asks the
-  // guard's question. The guard's own cases stay pinned in the tests beside this
-  // one (`KSILI`/`ELS` must not bind).
-  assert.equal(poiNameCoversClientWords('ЗЊЛЕНО ПАЗАРШЕ', 'Зелено Пазарче', 'Bus stop'), false,
-    'the letter-level guard is NOT what signs off the reviewed spelling');
-  // The map alone does not: the typo is carried by the reviewed row, and the
-  // bare misspelling is not invented into a place.
+  // THE GUARD AGREES WITH THE BINDING — one budget, one scale. «њ» is ONE
+  // Cyrillic letter that transliterates to the digraph `nj`, so the pair used to
+  // be two Latin edits apart and the guard refused the row the table had just
+  // named; folding the palatal first makes both readers say the same thing.
+  assert.equal(poiNameCoversClientWords('ЗЊЛЕНО ПАЗАРШЕ', 'Зелено Пазарче', 'Bus stop'), true,
+    'the coverage guard must accept the same row the anchor bound');
+  // …and the MAP now reaches it on its own, through the digraph-aware slip
+  // comparison (geo/offlineMap: foldPalatalDigraphs). The reviewed row stays for
+  // the spellings the letters alone cannot carry («Зњено Пазарше»).
   const map = new OfflineMapStore(cfg.skopjePoisDb);
   const lm = new LandmarkService(new Db(':memory:'), { osm: false, offlineMap: map });
-  assert.equal(lm.findPlace('зњлено'), undefined, 'the bare typo alone is not a map row');
+  assert.equal(lm.findPlace('зњлено')?.name, 'Зелено Пазарче',
+    'the one-letter slip binds without the reviewed row too');
   map.close();
 });
 

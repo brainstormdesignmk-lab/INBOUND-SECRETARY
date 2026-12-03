@@ -666,6 +666,34 @@ Hard-won details, all pinned by tests — do not "simplify" them away:
 - Any wide/ambiguous-width rune reaching the screen wraps its row (the frame
   check's `hasWideGlyph` guard exists for the `⏳ клиентот пишува…` incident).
 
+A CRASH MUST HAND THE TERMINAL BACK (the operator's "it froze — I cannot start a
+new chat"). blessed runs in RAW MODE on the ALTERNATE screen; a clean `quit()`
+calls `screen.destroy()`, but a crash — `uncaughtException`, or an
+`unhandledRejection`, which Node 18 turns into an exit — walks out of the
+process with the tty still raw: the last frame stays on screen, every keystroke
+goesto a tty nobody reads, and only `reset` gets the shell back. That is the
+symptom; the process, not the paint, is what died. `src/tui/run.ts` installs both
+handlers BEFORE `app.start()`, and the farewell is printed from the `exit` hook —
+AFTER blessed's own teardown, or its `\x1b[H\x1b[2J` wipes the message — with
+`fs.writeSync(1, …)` because `process.stdout.write` + `process.exit` can drop the
+bytes on a pty. `TUI_FAULT=uncaught|rejection` is a check-only switch that makes
+this path testable; `tests/tui-crash-restore.test.ts` drives it on a real pty and
+asserts the emulator is left with no alternate screen, a visible cursor and a
+non-zero exit. Every fire-and-forget async call in the key path is guarded too
+(`sendInput`) — `/status` and `/audit` fetch the feed, and a timeout there used to
+reject out of the keypress and take the whole TUI down.
+A NEW CHAT MUST OPEN FROM ANY MODE: `startNewClient` used to return unless the
+mode was `chat`, so [F1]/[Space] was a DEAD KEY while a menu or the name prompt
+was open (Escape got out, which is why it read as intermittent). It now closes
+the menu / restarts the prompt and always ends in the naming prompt, and the
+pty funnel presses [F1] after a full conversation (`scripts/tui-pty-funnel.ts`).
+A SHRUNK PANE MUST NOT PAINT PAST ITS CONTENT: blessed keeps `childBase` against
+a `baseLimit` refreshed only at render, so a new client's three-line pane against
+the previous client's sixty painted BLANK rows — a half-drawn screen that looks
+frozen. `setPaneScroll` (src/tui/paint.ts) zeroes the base before positioning;
+`setScrollPerc` alone is a no-op when the percentage does not change. Pinned in
+`tests/tui-paint.test.ts` (and it fails without the reset).
+
 THE NOTEBOOK IS READABLE FROM THE TERMINAL (`/state`, alias `/slots`): the pty
 check used to assert COPY only, so a correct sentence with a wrong counter was
 invisible — the atom-side (handler) tests saw `slots`, the real-TUI test could
@@ -2093,6 +2121,16 @@ The [22:51]–[22:55] capture, three answers to one pair of flats:
   one), and both the plural gate and `multiVisitEbs` read it. The verb
   requirement is what keeps «ТОА Е СКАПО ЗА 91» a judgement rather than a second
   viewing. Pinned in `tests/visit-deictic-named.test.ts`.
+- A PALATAL IS ONE LETTER, NOT TWO — and that is the scale half of the same
+  story. «њ»/«љ»/«џ» transliterate to the DIGRAPHS `nj`/`lj`/`dž`, so a client's
+  single substituted Cyrillic letter costs two Latin edits: «ЗЊЛЕНО» (з-њ-л-е-н-о)
+  is ONE slip from «зелено» but «znjleno» is two from «zeleno», and the map
+  refused the whole phrase. `foldPalatalDigraphs` (geo/offlineMap) folds them
+  back to one letter before the distance is measured, so the budget stays one
+  slip and the SCALE is right; the handler's coverage guard (`oneSlip`) folds the
+  same way, so binding and refusal cannot disagree. Pinned in
+  `tests/place-typo-budget-and-pair.test.ts` (both directions, and the pairs the
+  fold must NOT connect: «маџар»/«марјан», «центарот»/«центар»).
 - A SLIP BUDGET IS ONE EDIT PER WORD, FROM FOUR LETTERS, FIRST LETTER EQUAL.
   It stays one: a two-edit allowance was implemented for the [13:31] «ЗЊЛЕНО
   ПАЗАРШЕ» capture and MEASURED WRONG — two edits inside a six-letter word is a
