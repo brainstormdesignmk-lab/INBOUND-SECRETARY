@@ -21,6 +21,7 @@ import { buildLayout, esc, guardGlyphs, hhmm, wrapMarked, paneTextWidth, visible
 import { FramePainter, paneAtBottom, owedHeal } from './paint';
 import type { OwnerVerdict } from '../backoffice/ownerAgent';
 import { detectOwnerVerdict, detectOwnerAddressReply, looksLikeScreenEcho } from '../llm/deterministic';
+import { namedOpenEb, ownerSentence } from './owner';
 import { buildOwnerAskAgain } from '../llm/prompts';
 import { LandmarkService } from '../geo/landmarks';
 import { OfflineMapStore } from '../geo/offlineMap';
@@ -803,17 +804,20 @@ export class TuiApp {
       const eb = parseInt(ownerMatch[1], 10);
       const action = ownerMatch[2].toLowerCase() as 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price';
       const ownerTime = ownerMatch[3] ?? undefined;
-      const agent = this.pipeline.ownerAgent as unknown as {
-        pendingEb?: (chatId: string) => number | null;
-        pendingEbs?: (chatId: string) => number[];
-        simulate?: (chatId: string, eb: number, action: 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price', ownerTime?: string) => boolean;
-      };
-      const pending = agent.pendingEb?.(lead.chatId) ?? null;
       // A ROUTE ASKS SEVERAL OWNERS AT ONCE: any flat with an open check may be
       // answered by name (the first-pending rule refused `/owner 88 ok` while EB
       // 82 was still pending — one owner's silence made the others unanswerable).
-      const open = agent.pendingEbs?.(lead.chatId) ?? (pending !== null ? [pending] : []);
-      if (!open.includes(eb)) {
+      // THE BUS COUNTS AS PENDING (see InboundHandler.pendingOwnerEbs): a check
+      // another process asked, or one left over a restart, is still this chat's
+      // wait — refusing it with «нема чекање» left the owner's answer nowhere.
+      const open = this.pipeline.pendingOwnerEbs(lead.chatId);
+      // A STOP OF THE LIVE ROUTE IS ALSO A VALID SUBJECT: the owner's correction
+      // can arrive AFTER his first verdict consumed the check (the [20:27]
+      // contract — the channel stays live while the term is unsettled), and the
+      // funnel re-opens the check for it. Only a flat this chat is not talking
+      // about is refused.
+      const onRoute = this.sessions.get(lead.chatId)?.slots.visitPlan?.stops.some(s => s.eb === eb) ?? false;
+      if (!open.includes(eb) && !onRoute) {
         this.appendMsg(lead.chatId, {
           role: 'system',
           text: `[owner] EB ${eb} — нема чекање за овој клиент (или погрешен EB)`,
@@ -1036,10 +1040,12 @@ export class TuiApp {
     const text = this.inputBuf.trim();
     if (!lead || !text) return;
     this.inputBuf = '';
-    const agent = this.pipeline.ownerAgent as unknown as {
-      pendingEb?: (chatId: string) => number | null;
-    };
-    const pending = agent.pendingEb?.(lead.chatId) ?? null;
+    // EVERY flat this chat is waiting on — the agent's promise map PLUS the
+    // requests still pending on the events bus. The map alone is what printed
+    // «нема активна проверка за овој клиент» over a live check (the [21:45]
+    // capture: three answers in a row refused while both stops were `asked`).
+    const open = this.pipeline.pendingOwnerEbs(lead.chatId);
+    const pending = open.length > 0 ? open[0]! : null;
     // ── Turn-0 address confirmation pending? Route to the scheduler. ──
     if (pending == null) {
       const addrAppt = this.visits?.pendingAddressConfirm(lead.chatId) ?? null;
@@ -1110,19 +1116,46 @@ export class TuiApp {
       this.renderAll();
       return;
     }
+    // WHICH FLAT IS HE ANSWERING? One open check needs no number; a route with
+    // several does. The old first-pending rule filed the operator's «ок» against
+    // whichever EB happened to be first in the map — another flat's stop, whose
+    // verdict was then dropped. Ask for the number instead of guessing, and when
+    // the number IS given it is ROUTING, not content («66 ok» ≡ «ok»).
+    let target: number | null;
+    let body = text;
+    if (open.length === 1) {
+      target = open[0]!;
+    } else {
+      target = namedOpenEb(text, open);
+      if (target == null) {
+        this.appendOwnerMsg(lead.chatId, { role: 'user', text, at: Date.now() });
+        this.appendOwnerMsg(lead.chatId, {
+          role: 'system',
+          text: `Отворени проверки: ${open.join(', ')} — напишете го бројот пред одговорот (пр. „${open[0]} ok“)`,
+          at: Date.now(),
+        });
+        this.renderAll();
+        return;
+      }
+      body = ownerSentence(text);
+    }
     this.appendOwnerMsg(lead.chatId, { role: 'user', text, at: Date.now() });
-    const proposed = this.sessions.get(lead.chatId)?.slots.visitTime ?? '';
-    const verdict = detectOwnerVerdict(text, proposed);
+    // THE TERM BELONGS TO THE STOP, NOT TO THE CHAT (see ownerAskTerm): on a
+    // route `visitTime` is the CLIENT's requested start, so parsing his «ок»
+    // against it agreed to another flat's hour. The stop's own hour first.
+    const proposed = this.pipeline.ownerAskTerm(lead.chatId, target)
+      || (this.sessions.get(lead.chatId)?.slots.visitTime ?? '');
+    const verdict = detectOwnerVerdict(body, proposed);
     if (!verdict) {
       // THE OWNER IS A HUMAN TOO (the [09:57] capture): «TOA E DENES TAKA ?»
       // is the owner checking the request, not a counter-proposal — a stranger
       // being asked for a viewing by an agent he has never met asks exactly
       // this. Answer HIS question first; only a message that is not a question
       // falls back to repeating the ask.
-      const answer = this.pipeline.ownerQuestionReply(lead.chatId, text, pending ?? undefined);
+      const answer = this.pipeline.ownerQuestionReply(lead.chatId, body, target);
       this.appendOwnerMsg(lead.chatId, {
         role: 'assistant',
-        text: answer ?? buildOwnerAskAgain(pending),
+        text: answer ?? buildOwnerAskAgain(target),
         at: Date.now(),
       });
       this.renderAll();
@@ -1137,7 +1170,7 @@ export class TuiApp {
     if (this.ownerTimer) { clearTimeout(this.ownerTimer); this.ownerTimer = null; }
     this.ownerTyping = {
       chatId: lead.chatId, until: Date.now() + ownerDelay,
-      eb: pending,
+      eb: target,
       // a parsed verdict speaks ok|counter|gone; the shortcut vocabulary says
       // sold/rented — 'gone' maps to the sold path (same owners-table write).
       action: verdict.status === 'gone' ? 'sold' : verdict.status,
@@ -1199,10 +1232,14 @@ export class TuiApp {
       simulate?: (chatId: string, eb: number, action: 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price', ownerTime?: string) => boolean;
     };
     // A PARSED verdict (the plain-text owner channel) applies as-is; the /owner
-    // shortcuts still write the owners table through simulate.
+    // shortcuts still write the owners table through simulate. BOTH then fall
+    // back to the bus: a check this process does not hold (a restart, or one
+    // another process asked) is still this chat's wait, and the funnel applies
+    // it instead of the pane refusing the operator's answer.
     const applied = ot.verdict
-      ? this.pipeline.ownerAnswer(ot.chatId, ot.eb, ot.verdict)
-      : agent.simulate?.(ot.chatId, ot.eb, ot.action, ot.ownerTime);
+      ? this.pipeline.ownerVerdict(ot.chatId, ot.eb, ot.verdict) !== 'none'
+      : (agent.simulate?.(ot.chatId, ot.eb, ot.action, ot.ownerTime) ?? false)
+        || this.pipeline.ownerAdopt(ot.chatId, ot.eb, ot.action, ot.ownerTime);
     // The answer is APPLIED here, not necessarily relayed: a clock-less counter
     // re-asks the owner and sends the client nothing. The actual client text
     // arrives through onOwnerRelay, so the pane can never claim a relay that

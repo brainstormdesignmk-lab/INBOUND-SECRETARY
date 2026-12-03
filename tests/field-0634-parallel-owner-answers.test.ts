@@ -161,14 +161,25 @@ test('[06:34] the client hears one status bump while the other owners are out', 
   h.sessions.set(aged);
   const first = await h.ownerSays('ВО 6 БИ МОЖЕЛО');
   // The first owner answered; the chat is NOT silent while two others are out.
-  assert.match(first, /Сè уште ги чекам/iu, `one honest status line: ${first}`);
-  assert.match(first, /Евидентен број 88 и 89/u, `it names both flats still out: ${first}`);
-  assert.doesNotMatch(first, /\b\d{2}:\d{2}\b/u,
-    `no hour nobody confirmed appears in a status line: ${first}`);
+  //
+  // THE PROGRESS LINE IS THE ONE STATEMENT (the [21:45] rule, pinned in
+  // `tests/capture-2145-visit-route-progress.test.ts`): it names what the owner
+  // just said AND the flats still out, so the older status line — which says
+  // only «still waiting» — measures its wait from that sentence and stays
+  // quiet right behind it. Expecting both was expecting the client to be told
+  // the same news twice; the honest wait (no answer at all for ten minutes) is
+  // still covered by the filter below and by the [09:04] timer contract.
+  assert.match(first, /Сè уште го чекам одговорот за Евидентен број 88 и Евидентен број 89/u,
+    `the flats still being checked are named: ${first}`);
+  assert.match(first, /даде друг предлог/u,
+    `and what the answered owner actually said: ${first}`);
+  assert.doesNotMatch(first, /\?/u, `a status is not a question: ${first}`);
+  assert.equal(h.sent.filter(t => /Сè уште ги чекам одговорите/iu.test(t)).length, 0,
+    `no second «still waiting» sentence behind the progress line: ${JSON.stringify(h.sent)}`);
 
   // A second verdict inside the same round does not turn the status into a census.
   h.sent.length = 0;
   await h.ownerSays('МОЖЕ ВО 18:00');
-  assert.equal(h.sent.filter(t => /Сè уште ги чекам/iu.test(t)).length, 0,
-    `one bump per round: ${JSON.stringify(h.sent)}`);
+  assert.equal(h.sent.filter(t => /Сè уште ги чекам одговорите/iu.test(t)).length, 0,
+    `one status per round: ${JSON.stringify(h.sent)}`);
 });

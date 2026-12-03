@@ -2037,6 +2037,15 @@ The [22:51]–[22:55] capture, three answers to one pair of flats:
   a fast round never produces a status followed immediately by its own result
   (that pairing broke `tests/deferred-second-day.test.ts`). The line names the
   flats still out and the day/hour the client gave — never a fabricated hour.
+  IT MEASURES FROM THE LAST ROUTE STATEMENT, NOT FROM THE LAST STATUS LINE:
+  `routeProgressLine` stamps the same clock (`slots.routeStatusAt`), because
+  `advanceChain` calls both on one verdict and two independent clocks sent the
+  progress sentence and then «Сè уште ги чекам одговорите од сопствениците на…»
+  a millisecond later — the same news twice. The status line is for a round that
+  went QUIET (nobody answered, so no progress line exists), and the timer's own
+  pass is `routeStatusTick(chatId)` so a check can run it after ageing the round
+  instead of sleeping ten minutes. Both cases pinned in
+  `tests/capture-2145-visit-route-progress.test.ts`.
 - AN «ОК» IS NOT SILENCE (the [21:45] capture, 2026-12-02): «PETOK VO 5» over two
   flats, the owner of the first confirmed 17:00 fifty-seven seconds later, and
   the chat then said NOTHING until the other owner's thirty-minute window
@@ -2047,6 +2056,22 @@ The [22:51]–[22:55] capture, three answers to one pair of flats:
   helper that drives a route must therefore ignore the progress line (`ќе Ве
   известам веднаш`) and keep answering until the round's own sentence (the offer
   or the miss) arrives. Pinned in `tests/capture-2145-visit-route-progress.test.ts`.
+- A CHECK THE PROCESS DOES NOT HOLD IS STILL A CHECK (the operator pane). The
+  [21:45] pane printed «нема активна проверка за овој клиент» three times in a
+  row while both stops were `asked`: it read `DeferredOwnerAgent.pending`, the
+  IN-PROCESS promise map, and a check outlives that map (a restart, or a request
+  another process asked) — the `owner_check_requested` row on the events bus is
+  the authority. `InboundHandler.pendingOwnerEbs` is therefore memory ∪ bus and
+  every owner seam reads it (`/owner <eb>`, `ownerSubjectEb`, the patience copy,
+  the pane's plain text). Delivery is `ownerVerdict` (applied | relayed | none;
+  `relayed` settles the bus request) and `/owner` shortcuts adopt through
+  `ownerAdopt`, so the funnel still relays after a restart instead of refusing.
+  WITH SEVERAL OPEN CHECKS A BARE SENTENCE IS NOT GUESSED: the operator names
+  the flat (`namedOpenEb` in `src/tui/owner.ts` — a leading number or an EB
+  marker, and only for a flat that is really waiting), and the pane asks
+  otherwise. The term parsed is the STOP's (`ownerAskTerm`), never the chat's
+  `visitTime`, which on a route is the client's start hour. Pinned in
+  `tests/owner-pane-bus-check.test.ts`.
 - THE ANNOUNCED ORDER IS THE ASK ORDER: the promise names the stops in the
   plan's own sequence (`routeHold`), so «66, 82» means 66 was asked the client's
   hour and 82 the next one. A sorted list put the flats in an order nobody is

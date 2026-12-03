@@ -101,7 +101,7 @@ function makeHandler(id = 'route-2145') {
     await new Promise(r => setTimeout(r, 300));
     return sent.join('\n');
   };
-  return { say, answer, asks, sessions, chatId: id, sent };
+  return { say, answer, asks, sessions, chatId: id, sent, handler };
 }
 
 const TERM = 'PETOK VO 5';
@@ -138,6 +138,55 @@ test('[21:45] the first owner\'s «ок» reaches the client at once — never t
   assert.equal(s.state, 'owner_checking');
   assert.equal(s.slots.visitPlan?.stops.find(x => x.eb === 66)?.hours?.[0], 17,
     'the confirmed stop keeps its hour');
+});
+
+/** Age the round exactly as ten silent minutes would have. */
+function ageRound(h: ReturnType<typeof makeHandler>, minutes = 11): void {
+  const s = h.sessions.get(h.chatId)!;
+  s.slots.visitPlan!.roundAt = Date.now() - minutes * 60_000;
+  s.slots.routeStatusAt = 0;
+  h.sessions.set(s);
+}
+
+test('[21:45] the progress line IS the status — no «still waiting» echo right behind it', async () => {
+  const h = makeHandler('route-2145-timing');
+  await h.say(TERM);
+  ageRound(h);
+  const burst = await h.answer(66, 'OK', 'Петок во 17:00');
+  // The round has waited more than the status wait, so the OLD code sent the
+  // progress line and then the status line in the same breath — the same news
+  // twice, one sentence apart.
+  assert.match(burst, /ќе Ве известам веднаш штом го имам/u, `the progress line: ${burst}`);
+  assert.doesNotMatch(burst, /од сопствениците на/u,
+    `no duplicate «still waiting» status behind it: ${burst}`);
+  assert.ok((h.sessions.get(h.chatId)!.slots.routeStatusAt ?? 0) > 0,
+    'the progress line stamps the route status clock');
+  // The timer's own pass right behind it stays quiet — the client just heard it.
+  assert.equal(await h.handler.routeStatusTick(h.chatId), false,
+    'the status pass is throttled by the progress line it just sent');
+});
+
+test('[21:45] a round that really went quiet still gets its status line', async () => {
+  const h = makeHandler('route-2145-quiet');
+  await h.say(TERM);
+  ageRound(h);
+  // AN AVAILABILITY-ONLY ANSWER keeps the stop `asked` (the [23:41] contract),
+  // so the progress line has nothing confirmed to report and stays silent — the
+  // status line is then the ONLY thing that stops the chat going dark, and it
+  // must not be suppressed by the fix above.
+  await h.answer(66, 'DOSTAPNA E DA', 'Петок во 17:00');
+  // The ack goes to the OWNER; the client hears nothing from that turn, so the
+  // status timer is the only thing between him and silence. Run ITS OWN pass
+  // (`routeStatusTick` — the ten-minute wait is a real contract, the test just
+  // does not sleep through it).
+  h.sent.length = 0;
+  const spoke = await h.handler.routeStatusTick(h.chatId);
+  const burst = h.sent.join('\n');
+  assert.equal(spoke, true, `a round nobody answered must be reported: ${burst}`);
+  assert.match(burst, /Сè уште ги чекам одговорите од сопствениците на/u,
+    `the quiet round is reported: ${burst}`);
+  assert.match(burst, /66/u, `naming the flats still out: ${burst}`);
+  assert.doesNotMatch(burst, /\?/u, `a status is not a question: ${burst}`);
 });
 
 test('[21:45] the second «ок» closes the route at 5 and 6, and the client says yes', async () => {

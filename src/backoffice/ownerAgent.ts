@@ -102,6 +102,45 @@ function pendingKey(chatId: string, eb: number): string {
   return `${chatId}\u0000${eb}`;
 }
 
+/** A TUI /owner SHORTCUT AS THE VERDICT IT MEANS.
+ *
+ *  The mapper lives once, here, because two seams need it: the pane's `/owner`
+ *  command (which applies through the agent's own `simulate`) and the pane
+ *  answering a check THIS PROCESS DOES NOT HOLD (a check another process asked,
+ *  or one left pending across a restart — `InboundHandler.ownerAdopt`). Two
+ *  copies would drift on the one rule that matters: `ok` names the term it is
+ *  agreeing to, so a shortcut without a time inherits `proposed` (the term the
+ *  owner was actually asked about) instead of travelling bare. */
+export function verdictForAction(
+  action: 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price',
+  ownerTime?: string,
+  proposed?: string,
+): OwnerVerdict {
+  switch (action) {
+    case 'ok':
+      return { status: 'ok', ownerTime: ownerTime ?? proposed };
+    case 'available':
+      // HALF ANSWER: the flat is free, the term is still open. The funnel
+      // serves the ack and keeps waiting — never a booking.
+      return { status: 'available' };
+    case 'sold':
+      // The note agrees with "недвижност" (feminine) — "продаден" leaked into
+      // the client reply as "недвижноста … е продаден" (the [12:08] capture).
+      return { status: 'gone', note: 'недвижноста е продадена' };
+    case 'rented':
+      return { status: 'gone', note: 'недвижноста е издадена' };
+    case 'price': {
+      const n = Number((ownerTime ?? '').replace(/[^\d]/g, ''));
+      return { status: 'ok', ownerTime, price: Number.isFinite(n) && n > 0 ? n : undefined };
+    }
+    case 'counter':
+      // NO fabricated default: a counter without a time means the owner can't
+      // do the proposed time (no alternative) — the handler relays the honest
+      // refusal and asks the client for another time.
+      return { status: 'counter', ownerTime };
+  }
+}
+
 export class DeferredOwnerAgent implements OwnerAgent {
   readonly name = 'deferred';
   private pending = new Map<string, { chatId: string; eb: number; time: string; resolve: (v: OwnerVerdict) => void }>();
@@ -121,11 +160,27 @@ export class DeferredOwnerAgent implements OwnerAgent {
    *  queue grew by one per owner turn and listed closed checks forever. A new
    *  check supersedes the previous one FOR THE SAME FLAT — never the other
    *  stops of a route, which are being asked in parallel. */
-  private settle(chatId: string, eb?: number): void {
+  settle(chatId: string, eb?: number): void {
     for (const ev of this.events.listPending('owner_check_requested')) {
       if (ev.chatId !== chatId) continue;
       if (eb !== undefined && ev.eb !== null && ev.eb !== undefined && ev.eb !== eb) continue;
       this.events.resolve(ev.id);
+    }
+  }
+
+  /** The term this chat's pending check for `eb` was asked about, read from the
+   *  BUS rather than from the promise map — the pane needs it when the check is
+   *  held somewhere else (another process, or the process that asked it died).
+   *  `undefined` when no request row is waiting for that flat. */
+  askedTime(chatId: string, eb: number): string | undefined {
+    const ev = this.events.listPending('owner_check_requested')
+      .find(e => e.chatId === chatId && e.eb === eb);
+    if (!ev) return undefined;
+    try {
+      const payload = JSON.parse(ev.payload) as { proposedTime?: string };
+      return payload.proposedTime;
+    } catch {
+      return undefined;
     }
   }
 
@@ -235,51 +290,36 @@ export class DeferredOwnerAgent implements OwnerAgent {
 
   /** TUI debug: set the truth in the store AND resolve a pending check if one exists.
    *  action 'price' = the owner is available but dictates a NEW price (the arg
-   *  is the amount in EUR) — stored so Hermes corrects the public app. */
+   *  is the amount in EUR) — stored so Hermes corrects the public app.
+   *
+   *  `false` means NO CHECK IS HELD BY THIS PROCESS — it does not mean the flat
+   *  is not waiting: the request row can still be pending on the bus (another
+   *  process asked, or this one restarted). The caller must then adopt the bus
+   *  request (`InboundHandler.ownerAdopt`) instead of telling the operator
+   *  «нема активна проверка». The owners'table write happens either way. */
   simulate(chatId: string, eb: number, action: 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price', ownerTime?: string): boolean {
-    // THE OPERATOR'S «ok» NAMES ITS OBJECT (the [23:41] rule): `/owner 54 ok`
-    // means "yes to the term you asked him about". It used to travel with NO
-    // term, and the handler then adopted the CLIENT's proposed term on its own —
-    // which is exactly the ambiguous consent the verdict contract now forbids
-    // (an `ok` without a term reads as availability-only and never finalizes).
-    // Stamping the pending proposed term keeps the operator shortcut working
-    // while making the verdict say what it means.
-    const proposed = ownerTime ?? this.pending.get(pendingKey(chatId, eb))?.time ?? undefined;
-    let verdict: OwnerVerdict;
+    const proposed = ownerTime ?? this.pending.get(pendingKey(chatId, eb))?.time
+      ?? this.askedTime(chatId, eb) ?? undefined;
+    const verdict = verdictForAction(action, ownerTime, proposed);
     switch (action) {
       case 'ok':
-        verdict = { status: 'ok', ownerTime: proposed };
-        this.owners.setStatus(eb, 'available');
-        break;
       case 'available':
-        // The operator reproduces a HALF answer («DOSTAPNA E DA»): availability
-        // confirmed, term still open. The funnel serves the ack and keeps
-        // waiting — never a booking.
-        verdict = { status: 'available' };
         this.owners.setStatus(eb, 'available');
         break;
       case 'sold':
-        verdict = { status: 'gone', note: 'недвижноста е продадена' };
-        // The note agrees with "недвижност" (feminine) — "продаден" leaked into
-        // the client reply as "недвижноста … е продаден" (the [12:08] capture).
         this.owners.setStatus(eb, 'sold', 'продадена');
         break;
       case 'rented':
-        verdict = { status: 'gone', note: 'недвижноста е издадена' };
         this.owners.setStatus(eb, 'rented', 'издадена');
         break;
-      case 'price': {
-        const n = Number((ownerTime ?? '').replace(/[^\d]/g, ''));
-        verdict = { status: 'ok', ownerTime, price: Number.isFinite(n) && n > 0 ? n : undefined };
+      case 'price':
         this.owners.setStatus(eb, 'available', ownerTime ? `нова цена: ${ownerTime}` : 'нова цена');
         break;
-      }
       case 'counter':
         // NO fabricated default: a counter without a time means the owner can't
         // do the proposed time (no alternative) — the handler relays the honest
         // refusal and asks the client for another time, never "по договор со
         // сопственикот" (a fake term whose accept confirmed the REFUSED time).
-        verdict = { status: 'counter', ownerTime };
         this.owners.setStatus(eb, 'available', `counter: ${ownerTime ?? '?'}`);
         break;
     }

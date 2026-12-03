@@ -57,7 +57,7 @@ import { AddressChangeStore } from '../store/addressChanges';
 import { BlocklistStore } from '../store/blocklist';
 import { ChannelRegistry } from '../channels/types';
 import { applyStrike, applyStrikeDecay, OFFENSE_WARNINGS, detectOffensive, STRIKE_1_RESPONSES, STRIKE_2_RESPONSES } from '../antiabuse/strikes';
-import { OwnerAgent, DeferredOwnerAgent, LocalOwnerAgent, OwnerVerdict } from '../backoffice/ownerAgent';
+import { OwnerAgent, DeferredOwnerAgent, LocalOwnerAgent, OwnerVerdict, verdictForAction } from '../backoffice/ownerAgent';
 import { AgentDispatcher } from '../backoffice/agentDispatcher';
 import { LandmarkService, propertyAreaLink, landmarkLink, canServeLandmark, extractDetailsLandmark, resolveSearchCenter, FEED_LANDMARK_MAX_M, type PropertyRow, type Center } from '../geo/landmarks';
 import { toLatin, toCyrillic, translitToLatin, officialPlaceName, canonicalWordKey, wordsAlmostEqual, marketAbbreviationForms, SETTLEMENT_TYPES, isSettlementType } from '../geo/offlineMap';
@@ -3295,17 +3295,28 @@ export class InboundHandler {
     if (prev) clearTimeout(prev);
     const timer = setTimeout(() => {
       this.chainStatusTimers.delete(chatId);
-      void this.enqueue(chatId, async () => {
-        const live = this.deps.sessions.get(chatId);
-        const plan = live?.slots.visitPlan;
-        if (!live || !plan || live.state !== 'owner_checking') return;
-        const asked = plan.stops.filter(s => s.status === 'asked');
-        if (asked.length === 0) return;
-        await this.routeStatusLine(live, asked);
-      });
+      void this.enqueue(chatId, () => this.routeStatusTick(chatId));
     }, InboundHandler.ROUTE_STATUS_MIN_WAIT_MS + 5_000);
     timer.unref?.();
     this.chainStatusTimers.set(chatId, timer);
+  }
+
+  /** THE TIMER'S STATUS PASS, as a named seam.
+   *
+   *  The ten-minute wait cannot be shortened without weakening the contract it
+   *  protects (a status a millisecond before the route is noise), so the check
+   *  has to be able to run the TIMER'S OWN PASS instead of sleeping. Same
+   *  function, same gates: the headless/route tests call this after ageing the
+   *  round, and the timer calls it when the wait has really elapsed.
+   *
+   *  Returns true when a line actually went out. */
+  async routeStatusTick(chatId: string): Promise<boolean> {
+    const live = this.deps.sessions.get(chatId);
+    const plan = live?.slots.visitPlan;
+    if (!live || !plan || live.state !== 'owner_checking') return false;
+    const asked = plan.stops.filter(s => s.status === 'asked');
+    if (asked.length === 0) return false;
+    return this.routeStatusLine(live, asked);
   }
 
   /** THE CONFIRMED SLOT REACHES THE CLIENT AT ONCE (the [21:45] capture,
@@ -3344,6 +3355,14 @@ export class InboundHandler {
     const reply = `${said} Сè уште го чекам одговорот за ${checking} — ќе Ве известам веднаш штом го имам.`;
     if (plan.progressKey === reply) return; // the same state was already spoken
     plan.progressKey = reply;
+    // THIS IS A ROUTE STATEMENT, SO IT STARTS THE STATUS CLOCK (see
+    // routeStatusLine): `advanceChain` calls both lines on the same verdict, and
+    // with two independent clocks the client heard this sentence and then, in
+    // the same breath, «Сè уште ги чекам одговорите од сопствениците на …» —
+    // the same news twice. The status line exists for a round that went QUIET,
+    // so it measures from what the client last heard about the route, whichever
+    // of the two lines said it.
+    session.slots.routeStatusAt = Date.now();
     pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
     await this.sendRaw(session, reply, 'deterministic');
@@ -3355,16 +3374,23 @@ export class InboundHandler {
    *  stops the ping-pong with the first owner». One status line, at most once
    *  per twenty minutes, names the flats still being checked and the day; it
    *  never quotes a time nobody confirmed and never asks a question (the plan
-   *  that follows does). */
+   *  that follows does).
+   *
+   *  IT MEASURES FROM THE LAST ROUTE STATEMENT, NOT FROM THE LAST STATUS LINE:
+   *  `routeProgressLine` is the other way the client hears about this round
+   *  («what the owners said so far, and what is still out»), and it stamps the
+   *  same clock. Otherwise a round eleven minutes old sent the progress line and
+   *  then this line a millisecond later — the same news twice. Both throttles
+   *  still apply: ten minutes into the round, then one line per twenty. */
   private async routeStatusLine(
     session: ChatSession,
     asked: Array<{ eb: number }>,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const plan = session.slots.visitPlan;
-    if (!plan || asked.length === 0) return;
-    if (Date.now() - (plan.roundAt ?? 0) < InboundHandler.ROUTE_STATUS_MIN_WAIT_MS) return;
+    if (!plan || asked.length === 0) return false;
+    if (Date.now() - (plan.roundAt ?? 0) < InboundHandler.ROUTE_STATUS_MIN_WAIT_MS) return false;
     const last = session.slots.routeStatusAt ?? 0;
-    if (Date.now() - last < InboundHandler.ROUTE_STATUS_MIN_GAP_MS) return;
+    if (Date.now() - last < InboundHandler.ROUTE_STATUS_MIN_GAP_MS) return false;
     const ebs = [...new Set(asked.map(s => s.eb))].sort((a, b) => a - b);
     const list = ebs.length === 1
       ? `Евидентен број ${ebs[0]}`
@@ -3375,6 +3401,7 @@ export class InboundHandler {
     pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
     await this.sendRaw(session, reply, 'deterministic');
+    return true;
   }
 
   /** WOULD THIS TERM START A ROUTE? The caller needs the answer BEFORE it asks
@@ -19876,6 +19903,94 @@ ${contactReminder}`;
     return agent.answer?.(chatId, eb, verdict) ?? false;
   }
 
+  /** EVERY flat this chat is really waiting on.
+   *
+   *  The in-process promise map is only HALF the truth: `owner_check_requested`
+   *  rows on the events bus are a check that is still waiting, and they outlive
+   *  the process that asked them (a restart, or a check another process/Hermes
+   *  owns). Reading only the map is what made the operator pane answer a live
+   *  check with «нема активна проверка за овој клиент» (the [21:45] capture:
+   *  three lines in a row, the flat's stop still `asked` and the client never
+   *  told anything). The bus is the authority the agent's own poller already
+   *  trusts (`DeferredOwnerAgent.check`); this is the same rule for the seams
+   *  that answer an owner. */
+  pendingOwnerEbs(chatId: string): number[] {
+    const out = new Set<number>();
+    const agent = this.ownerAgent as unknown as { pendingEbs?: (c: string) => number[] };
+    for (const eb of agent.pendingEbs?.(chatId) ?? []) out.add(eb);
+    try {
+      for (const ev of this.events.listPending('owner_check_requested')) {
+        if (ev.chatId === chatId && ev.eb !== null && ev.eb !== undefined) out.add(ev.eb);
+      }
+    } catch {
+      // A closed bus has no open checks — it must not turn an owner answer into
+      // an exception on the operator's pane.
+    }
+    return [...out].sort((a, b) => a - b);
+  }
+
+  /** THE TERM THE OWNER OF `eb` IS ANSWERING (see `routeTermFor`).
+   *
+   *  The pane parsed every owner sentence against `slots.visitTime`, which on a
+   *  route is the CLIENT's requested start: the owner of EB 82 was asked 18:00
+   *  and told «Во ред» was about 17:00 — a consent filed against the wrong
+   *  instant. The stop's own hour, then the last ask, then the chat's term. */
+  ownerAskTerm(chatId: string, eb: number): string {
+    const session = this.deps.sessions.get(chatId);
+    if (!session) return '';
+    return this.routeTermFor(session, eb)
+      ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+  }
+
+  /** DELIVER AN ALREADY-PARSED VERDICT TO WHOEVER HOLDS THE CHECK.
+   *
+   *  `applied` = this process held the promise (the normal round).
+   *  `relayed` = it did not, but the funnel can still take it: the session is
+   *              still waiting on a term (owner_checking / time_confirm), which
+   *              is exactly the state a restart leaves behind, so the client
+   *              gets the relay instead of silence.
+   *  `none`    = nothing is waiting any more; the caller must say so honestly.
+   *
+   *  A `relayed` answer also SETTLES the bus request: the check is answered, so
+   *  it must stop being listed as outstanding owner work (/hermes/v1/work). */
+  ownerVerdict(chatId: string, eb: number, verdict: OwnerVerdict): 'applied' | 'relayed' | 'none' {
+    if (this.ownerAnswer(chatId, eb, verdict)) return 'applied';
+    const session = this.deps.sessions.get(chatId);
+    if (!session) return 'none';
+    // A VERDICT ABOUT A STRANGER'S FLAT IS NOT A RELAY: the funnel only owns the
+    // checks this chat is waiting on, the stops of its route and its live
+    // property (`ownerSubjectEb`). Without this, an operator typo («/owner 999
+    // ok») was reported as applied while the handler dropped it.
+    if (this.ownerSubjectEb(session, eb) !== eb) return 'none';
+    if (!this.ownerFollowup(chatId, eb, verdict)) return 'none';
+    const agent = this.ownerAgent as unknown as { settle?: (c: string, e?: number) => void };
+    try { agent.settle?.(chatId, eb); } catch { /* the bus is gone — the relay already happened */ }
+    return 'relayed';
+  }
+
+  /** THE PANE'S /owner SHORTCUT FOR A CHECK THIS PROCESS DOES NOT HOLD.
+   *
+   *  Same mapping the agent's `simulate` uses (`verdictForAction`), applied
+   *  through the funnel: the bus request row is the check, so the operator's
+   *  «/owner 66 ok» after a restart is answered, not refused with «нема чекање
+   *  за овој клиент». `false` only when even the funnel has nothing to amend
+   *  (the chat moved past the term). */
+  ownerAdopt(
+    chatId: string,
+    eb: number,
+    action: 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price',
+    ownerTime?: string,
+  ): boolean {
+    const agent = this.ownerAgent as unknown as { askedTime?: (c: string, e: number) => string | undefined };
+    const proposed = this.ownerAskTerm(chatId, eb) || (agent.askedTime?.(chatId, eb) ?? '') || undefined;
+    const verdict = verdictForAction(action, ownerTime, proposed);
+    if (this.ownerAnswer(chatId, eb, verdict)) return true;
+    if (!this.ownerFollowup(chatId, eb, verdict)) return false;
+    const owner = this.ownerAgent as unknown as { settle?: (c: string, e?: number) => void };
+    try { owner.settle?.(chatId, eb); } catch { /* the relay already happened */ }
+    return true;
+  }
+
   /** THE FLAT THE OWNER'S MESSAGE IS ABOUT (the [06:34] capture).
    *
    *  A route asks its owners IN PARALLEL — the deferred agent keeps one pending
@@ -19890,8 +20005,10 @@ ${contactReminder}`;
    *  or a stop of the live route) — a stranger's property still is not. */
   private ownerSubjectEb(session: ChatSession, named?: number): number | undefined {
     const liveEb = session.slots.propertyId ?? session.slots.interestedPropertyId;
-    const agent = this.ownerAgent as unknown as { pendingEbs?: (c: string) => number[] };
-    const pending = typeof agent.pendingEbs === 'function' ? agent.pendingEbs(session.chatId) : [];
+    // THE BUS COUNTS AS PENDING (see pendingOwnerEbs): a check held by another
+    // process — or left over a restart — is still this chat's wait, and the
+    // owner answering it must be recognised as the subject, not a stranger.
+    const pending = this.pendingOwnerEbs(session.chatId);
     const onRoute = session.slots.visitPlan?.stops.some(s => s.eb === named) ?? false;
     if (named !== undefined) {
       return pending.includes(named) || liveEb === named || onRoute ? named : undefined;
@@ -20386,7 +20503,10 @@ ${contactReminder}`;
   private ownerCheckPending(chatId: string): boolean | undefined {
     const agent = this.ownerAgent as unknown as { pendingEb?: (c: string) => number | null };
     if (typeof agent.pendingEb !== 'function') return undefined;
-    return agent.pendingEb(chatId) != null;
+    // A REQUEST ON THE BUS IS A CHECK IN FLIGHT (see pendingOwnerEbs): after a
+    // restart the promise map is empty but the owner is still being waited on,
+    // and a patience line would have re-asked him a second time.
+    return this.pendingOwnerEbs(chatId).length > 0;
   }
 
   private rememberOwnerLine(chatId: string, text: string): void {
