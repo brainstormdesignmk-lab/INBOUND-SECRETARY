@@ -96,7 +96,12 @@ function makeHandler(ebs: number[] = EBS) {
       for (const stop of open) {
         const client = await answer(stop.eb, `SAMO VO ${hours[stop.eb] ?? '12:00'}`,
           `Петок во ${String(stop.askedHour ?? 17).padStart(2, '0')}:00`);
-        if (client) return client;
+        // A ROUTE PROGRESS LINE IS A STATEMENT, NOT THE RESULT (the [21:45]
+        // rule): while another owner is still being checked the client hears
+        // what is confirmed so far, and the round's real sentence (the offer,
+        // the miss) comes when the last question is answered. Driving on it
+        // would end the round early and leave the plan half-open.
+        if (client && !/ќе Ве известам веднаш/u.test(client)) return client;
       }
     }
     return '';

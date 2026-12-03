@@ -2037,6 +2037,21 @@ The [22:51]–[22:55] capture, three answers to one pair of flats:
   a fast round never produces a status followed immediately by its own result
   (that pairing broke `tests/deferred-second-day.test.ts`). The line names the
   flats still out and the day/hour the client gave — never a fabricated hour.
+- AN «ОК» IS NOT SILENCE (the [21:45] capture, 2026-12-02): «PETOK VO 5» over two
+  flats, the owner of the first confirmed 17:00 fifty-seven seconds later, and
+  the chat then said NOTHING until the other owner's thirty-minute window
+  expired. The operator's report was «AFTER HE SAYS OK SHE FREEZES». While any
+  stop is still being checked, `routeProgressLine` names AT ONCE what each owner
+  said (confirmed hour, counter, or «not that day») and the flat still out — one
+  statement per new state (`plan.progressKey`), never a second question. A test
+  helper that drives a route must therefore ignore the progress line (`ќе Ве
+  известам веднаш`) and keep answering until the round's own sentence (the offer
+  or the miss) arrives. Pinned in `tests/capture-2145-visit-route-progress.test.ts`.
+- THE ANNOUNCED ORDER IS THE ASK ORDER: the promise names the stops in the
+  plan's own sequence (`routeHold`), so «66, 82» means 66 was asked the client's
+  hour and 82 the next one. A sorted list put the flats in an order nobody is
+  asked in, and the operator read the second stop's 18:00 as «owner 1 was asked
+  for 6».
 
 ## 4e. Recall: the property he already saw answers his question
 

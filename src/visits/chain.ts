@@ -85,6 +85,12 @@ export interface VisitPlanState {
    *  client waits a real delay before it speaks (see routeStatusLine) — a line
    *  sent a millisecond before the route itself is noise, not a status. */
   roundAt?: number;
+  /** THE PROGRESS LINE ALREADY SPOKEN (the [21:45] capture): while one owner has
+   *  confirmed and another is still being checked, the client hears WHAT was
+   *  confirmed — once per new state, never on every re-entry of the round (the
+   *  key IS the text). Without it the chat went silent for the whole thirty-
+   *  minute window after the first «ок», which the operator read as a freeze. */
+  progressKey?: string;
 }
 
 export interface ChainStop {

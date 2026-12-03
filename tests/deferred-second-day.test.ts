@@ -124,7 +124,12 @@ function makeHandler() {
         // «not that day»), so the verdict is the one the owner would really give.
         const client = await answer(stop.eb, hours[stop.eb] ?? 'SAMO VO 12:00',
           `${titleDay(DAY1)} во ${String(stop.askedHour).padStart(2, '0')}:00`);
-        if (client) return client;
+        // A ROUTE PROGRESS LINE IS A STATEMENT, NOT THE RESULT (the [21:45]
+        // rule): one owner's answer reaches the client while the other is still
+        // being checked, and the round's own sentence (the offer or the miss)
+        // follows the LAST answer. Driving on the progress line ended the round
+        // early and left the plan half-open.
+        if (client && !/ќе Ве известам веднаш/u.test(client)) return client;
       }
     }
     return '';

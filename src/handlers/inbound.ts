@@ -3308,6 +3308,47 @@ export class InboundHandler {
     this.chainStatusTimers.set(chatId, timer);
   }
 
+  /** THE CONFIRMED SLOT REACHES THE CLIENT AT ONCE (the [21:45] capture,
+   *  2026-12-02): «PETOK VO 5» over two flats — the first owner confirmed his
+   *  17:00 fifty-seven seconds later and the chat then said NOTHING until the
+   *  other owner's window expired (thirty minutes), so the operator's report was
+   *  «after he says ok she freezes». While any stop is still being checked, one
+   *  line names what IS confirmed and what is still open. Statements only — the
+   *  question belongs to the route offer (`finishChain`).
+   */
+  private async routeProgressLine(
+    session: ChatSession,
+    plan: import('../visits/chain').VisitPlanState,
+    live: Array<{ eb: number; status: string; hours?: number[]; askedHour?: number }>,
+  ): Promise<void> {
+    const confirmed = live.filter(s => s.status === 'ok' || s.status === 'counter');
+    // A FLAT THAT CANNOT DO THE DAY IS ALSO AN ANSWER the client may hear now —
+    // the same silence would follow it (the [06:34] class), and the route's own
+    // accounting (deferred, owed) is unchanged: this is only what is said, not
+    // what is decided.
+    const out = live.filter(s => s.status === 'dropped');
+    const open = live.filter(s => s.status === 'asked');
+    if (open.length === 0) return;
+    if (confirmed.length === 0 && out.length === 0) return;
+    const day = new Date(plan.dayMs);
+    const word = (s: { status: string }): string => s.status === 'counter' ? 'даде друг предлог за' : 'потврди';
+    const said = [
+      ...confirmed.map(s => {
+        const hour = s.hours?.[0] ?? s.askedHour;
+        if (hour === undefined) return `Сопственикот на Евидентен број ${s.eb} потврди.`;
+        return `Сопственикот на Евидентен број ${s.eb} ${word(s)} ${this.chainTermFor(plan, hour)}.`;
+      }),
+      ...out.map(s => `Сопственикот на Евидентен број ${s.eb} не е слободен на ${weekdayName(day)}, ${formatDateOnly(day)}.`),
+    ].join(' ');
+    const checking = open.map(s => `Евидентен број ${s.eb}`).join(' и ');
+    const reply = `${said} Сè уште го чекам одговорот за ${checking} — ќе Ве известам веднаш штом го имам.`;
+    if (plan.progressKey === reply) return; // the same state was already spoken
+    plan.progressKey = reply;
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic');
+  }
+
   /** THE CLIENT IS NOT SILENT WHILE THE OWNERS ARE BEING BALANCED (the
    *  [06:34] capture): one owner answered and the chat then said nothing at all
    *  until a watchdog dropped the silent ones — the operator read that as «she
@@ -3810,6 +3851,14 @@ export class InboundHandler {
     // from being asked). The CLIENT is not left in the dark meanwhile: one
     // status bump names the flats still being checked (see routeStatusLine).
     if (live.some(s => s.status === 'asked')) {
+      // AN «ОК» IS NOT SILENCE (the [21:45] capture): one owner confirmed and
+      // the chat said nothing at all for the rest of the round — the operator
+      // read it as «she freezes after he says ok», and the client waited half an
+      // hour for a sentence that was already true. The progress line names the
+      // slot that IS confirmed and the flat still being checked, once per new
+      // state (`progressKey`), and never asks a question (the plan that follows
+      // does).
+      void this.routeProgressLine(session, plan, live);
       void this.routeStatusLine(session, live.filter(s => s.status === 'asked'));
       return;
     }
@@ -18141,7 +18190,13 @@ ${contactReminder}`;
         const plan = session.slots.visitPlan;
         if (!plan) return OWNER_CHECK_ACK;
         const day = new Date(plan.dayMs);
-        const ebs = [...new Set(plan.stops.map(s => s.eb))].sort((a, b) => a - b);
+        // THE ANNOUNCED ORDER IS THE ASK ORDER (the owner's 2026-12-02 rule):
+        // the stops are named in the route's own sequence — the first flat he is
+        // told about is the one asked the first hour (5, then 6). A sorted list
+        // put the flats in an order nobody is asked in, so the operator reading
+        // «66, 82» saw the second stop's 18:00 first and read it as «owner 1 was
+        // asked for 6».
+        const ebs = [...new Set(plan.stops.map(s => s.eb))];
         return `Во ред — ја договарам посетата за ${weekdayName(day)}, ${formatDateOnly(day)} со сопствениците на Евидентен број ${ebs.join(', ')}. Ќе Ве известам со целиот распоред штом потврдат.`;
       };
       const dispatchOwnerAsk = (): boolean => {
