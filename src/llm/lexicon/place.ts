@@ -19,6 +19,7 @@
 
 import { NB, NA, WS } from './text';
 import { normalizeMc } from '../normalize';
+import { readPropertyNoun, PROPERTY_WORDS } from './property';
 
 /** Prepositions that introduce a landmark (both scripts). */
 export const LANDMARK_PREPS = [
@@ -163,4 +164,230 @@ export function placeTypesFromNoun(phrase: string): string[] | undefined {
     }
   }
   return undefined;
+}
+
+// ── WHAT A PLACE NAME CANNOT BE ─────────────────────────────────────────────
+// Every place reader in this appliance ends at one door (the handler's
+// `resolvePlace`), and the readers that find nothing are GUESSES: the last words
+// of a clause, the whole message read as one name, each side of a conjunction.
+// When such a guess fails, the miss recorder wrote it down as "a place the map
+// does not know" — so the weekly map-gap list filled with the client's grammar
+// and the real gaps (`црногорска амбасада`, `лептокарија`, `маѓар`) sat under
+// it. The field corpus (30 days, 74.7k miss rows) ranked «KAJ» 141 times, «SEGA»
+// 35, «ЗДРАВО» 39, «AKO SI CELOSNO POSVETENA» 26, «DUKJAN» 10 — 33 of the 74
+// "names the map does not know" were not names at all, and 4 of the top 5 were
+// grammar. Worse than noise: the same candidates were offered to the FUZZY map
+// lookup first, which is how «ZDRAVO» bound the bar «Bidi Zdrav» and «VIDI»
+// bound «Вода 93» — a wrong geography from a greeting.
+//
+// THE RULE IS STRUCTURAL, not a word count: a place is named by the client's
+// own words, so a candidate can be a name only when
+//   1. it is not a command (a `/…` TUI line is never a client's place);
+//   2. after its OPENERS are peeled (`кај`, `до`, `во близина на`, `околу`) a
+//      word is left — the opener is grammar that INTRODUCES a name, so peeling
+//      it classifies the rest (`КАЈ БИСЕР АЕРОДРОМ` is «БИСЕР АЕРОДРОМ»);
+//   3. its FIRST word can head a name — function words, ask/see/want verbs,
+//      greetings, question words, time adverbs and quantifiers never do. A
+//      name is headed by its own first word, and no place is called «сега»;
+//   4. it is not a bare TYPE noun (`DUKJAN`, `APARTMAN`, `STAN`): that names the
+//      category the client wants, which is the funnel's question, not a place;
+//   5. not EVERY word is ask grammar (`SAKAM DA KUPAM STAN` names nothing).
+// The test is deliberately one-sided: a mixed phrase keeps its name
+// («MADJAR MAALO SO DVE», «ДИМИТАР МИЛАДИНОВ СЕГА»), because losing a real gap is
+// worse than one noisy row. Both scripts are listed (`normalizeMc` cannot fold
+// every spelling, and the raw text is always tried first).
+
+/** The words a client ASKS with — greetings, modals, auxiliaries and the
+ *  ask/see/want verbs in the person forms the field types. Every word of a
+ *  candidate must be one of these before the candidate names nothing; one set,
+ *  read by `looksLikePlaceName` and by `isPlaceAskGrammar` (the handler's
+ *  request-clause veto). Moved here from `deterministic.ts` so the store's miss
+ *  recorder and the extractor cannot disagree about what "the client asks" is. */
+export const PLACE_ASK_WORDS: readonly string[] = [
+  'zdravo', 'здраво', 'pozdrav', 'поздрав', 'cao', 'чао', 'dobar', 'добар',
+  'dobro', 'добро', 'utro', 'утро', 'vecer', 'вечер', 'popladne', 'попладне',
+  'mozda', 'можда', 'moze', 'може', 'mozam', 'можам', 'mozeme', 'можеме',
+  'kje', 'ќе', 'ke', 'ке', 'bide', 'биде', 'sum', 'сум', 'sme', 'сме', 'ste', 'сте',
+  'sakam', 'сакам', 'sakame', 'сакаме', 'sakas', 'сакаш', 'sakate', 'сакате',
+  'baram', 'барам', 'barame', 'бараме', 'baras', 'бараш', 'barate', 'барате',
+  'kupam', 'купам', 'kupuvas', 'купуваш', 'kupuvame', 'купуваме', 'kupuvate', 'купувате',
+  'iznajmam', 'изнајмам', 'iznajmuvam', 'изнајмувам', 'iznajmuvas', 'изнајмуваш',
+  'iznajmuvame', 'изнајмуваме', 'iznajmuvate', 'изнајмувате',
+  'gledam', 'гледам', 'gledav', 'гледав', 'gledame', 'гледаме',
+  'vidi', 'види', 'vidov', 'видов', 'videte', 'видете', 'videl', 'видел',
+  'mislam', 'мислам', 'mislim', 'мислим', 'misle', 'мисле',
+  'dali', 'дали', 'zavisi', 'зависи', 'treba', 'треба', 'trebaat', 'требаат',
+  'imam', 'имам', 'imame', 'имаме', 'imate', 'имате', 'ima', 'има',
+  'znam', 'знам', 'nemozam', 'неможам',
+];
+const ASK = new Set(PLACE_ASK_WORDS);
+
+/** Is this word one the client ASKS with (never a word a place is named with)? */
+export function isPlaceAskGrammar(word: string): boolean {
+  return ASK.has(String(word ?? '').toLowerCase());
+}
+
+/** The request/quantity frame — the words a wish is made of. Kept apart from
+ *  `PLACE_ASK_WORDS` because the two are asked different questions: this set
+ *  decides that a phrase is a REQUEST (so it can never be a name at all), the
+ *  ask set also decides that a candidate is the client's grammar even when a
+ *  place word rides along. `src/store/placeMisses.ts` re-exports it — the
+ *  digest, the writer and the extractor read THIS list. */
+export const PLACE_REQUEST_WORDS: readonly string[] = [
+  // THE REQUEST FRAME
+  'sakam', 'сакам', 'sakame', 'treba', 'треба', 'baram', 'барам', 'barame', 'iznajmam',
+  'изнајмам', 'iznajmuvanje', 'изнајмување',   'kupam', 'купам', 'kupuvanje', 'купување', 'kupovina', 'куповина',
+  'prodazba', 'продажба', 'prodavam', 'продавам', 'opcii', 'опции', 'opcija', 'опција',
+  'ponuda', 'понуда', 'imate', 'имате', 'dali', 'дали', 'nebitno', 'небитно', 'dobro',
+  'добро', 'daj', 'дај', 'pokazi', 'покажи', 'pokazhi', 'nesto', 'нешто', 'uste', 'уште',
+  'mislam', 'мислам', 'deka', 'дека', 'bese', 'беше', 'kontaktiraj', 'контактирај',
+  'me', 'ме', 'tamu', 'таму', 'ova', 'ова', 'ovaa', 'оваа', 'ovoj', 'овој', 'toj', 'тој',
+  'taa', 'таа', 'normalno', 'нормално', 'novo', 'ново', 'nov', 'нов',
+  // THE PROPERTY / TERMS FRAME
+  'edna', 'една', 'eden', 'еден', 'edno', 'едно', 'dve', 'две', 'dva', 'два', 'tri', 'три',
+  'sobi', 'соби', 'soba', 'соба', 'stan', 'стан', 'stn', 'kukja', 'куќа', 'kukji', 'куќи',
+  'dvosoben', 'двособен', 'garsonjera', 'гарсоњера', 'potkrovje', 'поткровје',
+  'potkrovlje', 'поткровље', 'sum', 'сум', 'sme', 'ne', 'не', 'go', 'го', 'ja', 'ја',
+  'mi', 'ми', 'za', 'за', 'vo', 'во', 'na', 'на', 'so', 'со', 'od', 'од', 'do', 'до',
+  'ili', 'или',
+  'cena', 'цена', 'ceni', 'цени', 'kiri', 'кири', 'kirija', 'кирија', 'kirijata',
+  'renta', 'рента', 'kvadrati', 'квадрати', 'kvadrat', 'квадрат', 'triesetina',
+  // THE QUESTION FRAME
+  'sto', 'што', 'koj', 'кој', 'koja', 'која', 'koi', 'кои', 'kade', 'каде', 'kako', 'како',
+  'koga', 'кога', 'kolku', 'колку', 'zosto', 'зошто', 'se', 'се', 'naogja', 'наоѓа',
+  'ima', 'има', 'li', 'ли', 'da', 'да',
+  // COMPARATIVES / QUANTIFIERS / OTHER
+  'poskapo', 'поскапо', 'poeftino', 'поефтино', 'pomalo', 'помало', 'poveke', 'повеќе',
+  'najevtini', 'најевтини', 'eftino', 'евтино', 'bilo', 'било', 'drugo', 'друго',
+  'drugi', 'други',
+  // THE NAV / SITE FRAME (the client is reading our page, not naming a place)
+  'sajt', 'сајт', 'stranica', 'страница', 'vashata', 'вашата', 'vas', 'вас',
+  // THE ANSWER/DISCOURSE FRAME, found by replaying the 2026-11-16 day file: the
+  // wish grammar logs the client's filler as a "place" («МОЖЕ» = maybe, «СЛИЧНО»
+  // = similar, «ПОЗНАТО» = familiar, «БРОЈОТ» = the number, «ЖИВО» from «живо ме
+  // интересира»). Each is a whole-message fragment on its own, and ranking it
+  // as a map gap is instrument noise the operator cannot close.
+  'mozhe', 'може', 'slicno', 'слично', 'poznato', 'познато', 'broj', 'број',
+  'zivo', 'живо', 'vakvo', 'вакво', 'takvo', 'такво', 'veke', 'веќе',
+  // A PHRASE IS NOT A NAME, and the same replay showed the wish grammar logging
+  // whole ones: a criterion after the area («CENTAR . SPALNI»), a conjunction
+  // joining TWO places the map can never bind as one («капитол и бисер»), and
+  // pure time/comment talk («pred nekoe vreme» = some time ago, «prekrasen
+  // izbor» = lovely choice). None of them is a place the operator could add.
+  'i', 'и', 'e', 'е', 'po', 'по', 'nad', 'над', 'pred', 'пред', 'oko', 'око',
+  'spalni', 'спални', 'spalna', 'спална', 'kupuvam', 'купувам',
+  'seuste', 'сеуште', 'nekoe', 'некое', 'vreme', 'време',
+  'prekrasen', 'прекрасен', 'izbor', 'избор', 'imas', 'имаш', 'имас',
+  'hmm', 'hmmm', 'interesno', 'интересно', 'okolu', 'околу', 'a', 'а',
+  // …and a VENUE-TYPE noun with a definite article is the category, not a name
+  // («КАФИЧОТ» = the café they are standing in, «ЌЕБАПОТ», «ПИЦЕРИЈАТА»). A real
+  // venue name carries another word, and then this list cannot fire.
+  'kafic', 'кафич', 'kebab', 'кебап', 'picerija', 'пицерија', 'pekara', 'пекара',
+  // Place-type nouns with a determiner / a proximity word (asking to narrow)
+  'naselba', 'населба', 'reon', 'реон', 'blizina', 'близина', 'blixina', 'близу',
+];
+
+/** Words that can never HEAD a place name. Function words first (a name is not
+ *  introduced by its own preposition — the opener is peeled before this test),
+ *  then the verbs/adverbs/quantifiers the field corpus logged as "names".
+ *  MATCHED EXACTLY: a prefix rule here would refuse «Солид»/«Дојранска» for
+ *  starting with «со»/«до», and a name is only ever misread by a whole word. */
+const NON_HEAD = new Set<string>([
+  ...PLACE_ASK_WORDS, ...PLACE_REQUEST_WORDS,
+  // prepositions / conjunctions / particles
+  'kaj', 'кај', 'do', 'до', 'od', 'од', 'vo', 'во', 'na', 'на', 'so', 'со', 'za', 'за',
+  'po', 'по', 'niz', 'низ', 'kon', 'кон', 'pokraj', 'покрај', 'izmegju', 'измеѓу',
+  'blizu', 'близу', 'okolu', 'околу', 'около', 'sproti', 'спроти', 'nasproti', 'наспроти',
+  'nakaj', 'накај', 'nad', 'над', 'pod', 'под', 'pred', 'пред', 'zad', 'зад', 'megju', 'меѓу',
+  'duri', 'дури', 'preku', 'преку', 'naspram', 'наспрам', 'prema', 'према',
+  'ako', 'ако', 'ama', 'ама', 'no', 'но', 'pa', 'па', 'ama', 'ама', 'znaci', 'значи',
+  // pronouns / determiners
+  'jas', 'јас', 'ti', 'ти', 'vie', 'вие', 'nie', 'ние', 'toa', 'тоа', 'ovie', 'овие',
+  'ovi', 'ови', 'onoj', 'оној', 'onie', 'оние', 'site', 'сите', 'sekoj', 'секој',
+  'sekoja', 'секоја', 'sekoe', 'секое', 'nitu', 'ниту', 'nego', 'него', 'niv', 'нив',
+  'mene', 'мене', 'tebe', 'тебе', 'sebe', 'себе', 'nas', 'нас',
+  // ask / see / want verbs in the forms the field types
+  'barav', 'барав', 'razgleduvam', 'разгледувам', 'razgleduvav', 'разгледував',
+  'razgleduvame', 'разгледуваме', 'razgleduvate', 'разгледувате', 'razgleduva', 'разгледува',
+  'odgovara', 'одговара', 'prodolzi', 'продолжи', 'prodolzhi', 'продолжи', 'kazi', 'кажи',
+  'najdi', 'најди', 'najdete', 'најдете', 'pisi', 'пиши', 'prati', 'прати',
+  // greetings / discourse openers
+  'ajde', 'ајде', 'vrska', 'врска', 'samo', 'само', 'sve', 'све', 'site', 'сите',
+  'malku', 'малку', 'mnogu', 'многу', 'malce', 'малце', 'pomalce', 'помалце',
+  'najmalce', 'најмалце', 'veke', 'веќе', 'sega', 'сега', 'momentov', 'моментов',
+  'momentot', 'моментот', 'denes', 'денес', 'utre', 'утре', 'vcera', 'вчера',
+  'posle', 'после', 'porano', 'порано', 'taka', 'така', 'vaka', 'вака',
+  'zosto', 'зошто', 'kako', 'како', 'kolku', 'колку', 'kolkavo', 'колкаво',
+  'kade', 'каде', 'koga', 'кога', 'dali', 'дали',
+  // quantifiers / ordinals / comparatives that never head a name
+  'prviot', 'првиот', 'posledniot', 'последниот', 'pogolem', 'поголем',
+  'ostanati', 'останати', 'ostanatite', 'останатите', 'red', 'ред', 'denot', 'денот',
+  'sto', 'сто', 'cetiri', 'четири', 'pet', 'пет', 'deset', 'десет', 'sest', 'шест',
+]);
+
+/** Grammar that INTRODUCES a place and is not part of its name. Peeled before
+ *  the head test, never for the map lookup: `resolvePlace` must keep trying the
+ *  client's own words, so classification and binding stay apart. */
+const OPENERS = new Set<string>([
+  ...LANDMARK_PREPS, ...AREA_PREPS, 'близина', 'blizina', 'реон', 'reon', 'на', 'na',
+  'во', 'vo', 'кај', 'kaj', 'kon', 'кон', 'покрај', 'pokraj', 'крај', 'kraj',
+]);
+
+/** The needle with its leading openers peeled (`кај Бисер` → `Бисер`,
+ *  `во близина на Порто` → `Порто`), or '' when it is openers alone. */
+export function stripPlaceOpeners(text: string): string {
+  const words = String(text ?? '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
+  let i = 0;
+  while (i < words.length && OPENERS.has(words[i]!.toLowerCase())) i++;
+  return words.slice(i).join(' ');
+}
+
+/** THE PROPERTY STEMS, inflected by at most three letters — the same bound
+ *  `placeTypesFromNoun` uses, so «DUKJANCE» (a shop) is a bare category word
+ *  while «Стандард» (стан + дард) is not. A stem is a word the client uses for
+ *  WHAT HE WANTS, never for where it is. */
+const PROPERTY_STEMS: readonly string[] = Object.values(PROPERTY_WORDS)
+  .flatMap(w => [...w.stems, ...(w.formStems ?? [])]);
+function isBarePropertyWord(word: string): boolean {
+  const w = word.toLowerCase();
+  if (readPropertyNoun(w) !== undefined) return true;
+  return PROPERTY_STEMS.some(s => s.length >= 3 && w.startsWith(s)
+    && w.length > s.length && w.length - s.length <= 3);
+}
+
+/**
+ * IS THIS CANDIDATE A PLACE **NAME**, OR THE CLIENT'S GRAMMAR? The one predicate
+ * behind three readers (see the note above `PLACE_ASK_WORDS`): the handler's
+ * `resolvePlace` refuses to offer grammar to the map, the miss recorder refuses
+ * to write it as a map gap, and the digest files it in the `intent` lane.
+ */
+export function looksLikePlaceName(text: string): boolean {
+  const raw = String(text ?? '').trim();
+  if (!raw) return false;
+  // 1. A COMMAND IS NOT A PLACE («/brain gemini» reached the chat path from the
+  //    operator's own terminal and ranked in the map-gap list four ways).
+  if (/^[/!>]/.test(raw)) return false;
+  // 2. Peel the openers; grammar alone leaves nothing to name.
+  const rest = stripPlaceOpeners(raw);
+  const words = rest.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return false;
+  // 3. The head decides: no place is called «сега», «кај», «знам», «сакам».
+  if (NON_HEAD.has(words[0]!.toLowerCase())) return false;
+  // 4. A BARE PROPERTY NOUN IS THE CATEGORY, NOT A NAME («DUKJAN»,
+  //    «APARTMAN», «STAN», «PLAC»): the client is saying what he WANTS, which is
+  //    the funnel's question back to us, and the map holds no such place. A POI
+  //    CLASS noun is NOT in this rule («амбасадата», «градинката») — that is a
+  //    reference to a destination by its type, which `placeTypesFromNoun`
+  //    exists to read; refusing it here would contradict that reader and lose
+  //    the «амбасадата» gap (5 turns in the corpus, all real).
+  if (words.length === 1 && isBarePropertyWord(words[0]!)) return false;
+  return true;
+}
+
+/** Does every word of this needle come from the ask grammar? (`SAKAM DA KUPAM
+ *  STAN` names nothing.) The handler's original request-clause veto. */
+export function isPlaceAskGrammarNeedle(name: string): boolean {
+  const words = String(name ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    .split(/\s+/).filter(Boolean);
+  return words.length > 0 && words.every(w => ASK.has(w));
 }

@@ -20,6 +20,7 @@ import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { toCyrillic } from '../geo/offlineMap';
+import { PLACE_REQUEST_WORDS, looksLikePlaceName } from '../llm/lexicon/place';
 
 export interface PlaceMiss {
   /** Epoch ms of the failed resolution. */
@@ -231,72 +232,17 @@ export function looksLikeProbeName(text: string): boolean {
   return wordsOf(text).some(w => PROBE.has(w));
 }
 
-/** IS THIS ROW A PLACE THE MAP COULD NOT PLACE, OR AN INTENT PHRASE?
+/** THE REQUEST/QUANTITY FRAME — and the ONE definition of it.
  *
- *  The recorder logs every candidate the place-wish extractor produced, and that
- *  grammar yields phrases as well as names («sakam da kupam stan», «dve sobi»,
- *  «nebitno»). Over the field corpus that is ~82% of the rows, and a digest that
- *  ranks them together calls intent vocabulary a map gap. This is a REPORT-SIDE
- *  triage only — a lane must never read it: the shape rule is "no intent or
- *  question vocabulary, at most four words, no digits", which is the vocabulary
- *  of a request rather than of a name. Real misses («црногорска амбасада»,
- *  «зулуфтар», «дебаб маало») pass it; the map gaps stay above the noise.
- *
- *  Both scripts are in the set on purpose: matching only the Cyrillic fold made
- *  every Latin key dead («PRODAZBA» read as a place name). */
-export const PLACE_MISS_INTENT_WORDS: readonly string[] = [
-  // THE REQUEST FRAME
-  'sakam', 'сакам', 'sakame', 'treba', 'треба', 'baram', 'барам', 'barame', 'iznajmam',
-  'изнајмам', 'iznajmuvanje', 'изнајмување', 'kupam', 'купам', 'kupuvanje', 'купување',
-  'prodazba', 'продажба', 'prodavam', 'продавам', 'opcii', 'опции', 'opcija', 'опција',
-  'ponuda', 'понуда', 'imate', 'имате', 'dali', 'дали', 'nebitno', 'небитно', 'dobro',
-  'добро', 'daj', 'дај', 'pokazi', 'покажи', 'pokazhi', 'nesto', 'нешто', 'uste', 'уште',
-  'mislam', 'мислам', 'deka', 'дека', 'bese', 'беше', 'kontaktiraj', 'контактирај',
-  'me', 'ме', 'tamu', 'таму', 'ova', 'ова', 'ovaa', 'оваа', 'ovoj', 'овој', 'toj', 'тој',
-  'taa', 'таа', 'normalno', 'нормално', 'novo', 'ново', 'nov', 'нов',
-  // THE PROPERTY / TERMS FRAME
-  'edna', 'една', 'eden', 'еден', 'edno', 'едно', 'dve', 'две', 'dva', 'два', 'tri', 'три',
-  'sobi', 'соби', 'soba', 'соба', 'stan', 'стан', 'stn', 'kukja', 'куќа', 'kukji', 'куќи',
-  'dvosoben', 'двособен', 'garsonjera', 'гарсоњера', 'potkrovje', 'поткровје',
-  'potkrovlje', 'поткровље', 'sum', 'сум', 'sme', 'ne', 'не', 'go', 'го', 'ja', 'ја',
-  'mi', 'ми', 'za', 'за', 'vo', 'во', 'na', 'на', 'so', 'со', 'od', 'од', 'do', 'до',
-  'ili', 'или',
-  'cena', 'цена', 'ceni', 'цени', 'kiri', 'кири', 'kirija', 'кирија', 'kirijata',
-  'renta', 'рента', 'kvadrati', 'квадрати', 'kvadrat', 'квадрат', 'triesetina',
-  // THE QUESTION FRAME
-  'sto', 'што', 'koj', 'кој', 'koja', 'која', 'koi', 'кои', 'kade', 'каде', 'kako', 'како',
-  'koga', 'кога', 'kolku', 'колку', 'zosto', 'зошто', 'se', 'се', 'naogja', 'наоѓа',
-  'ima', 'има', 'li', 'ли', 'da', 'да',
-  // COMPARATIVES / QUANTIFIERS / OTHER
-  'poskapo', 'поскапо', 'poeftino', 'поефтино', 'pomalo', 'помало', 'poveke', 'повеќе',
-  'najevtini', 'најевтини', 'eftino', 'евтино', 'bilo', 'било', 'drugo', 'друго',
-  'drugi', 'други',
-  // THE NAV / SITE FRAME (the client is reading our page, not naming a place)
-  'sajt', 'сајт', 'stranica', 'страница', 'vashata', 'вашата', 'vas', 'вас',
-  // THE ANSWER/DISCOURSE FRAME, found by replaying the 2026-11-16 day file: the
-  // wish grammar logs the client's filler as a "place" («МОЖЕ» = maybe, «СЛИЧНО»
-  // = similar, «ПОЗНАТО» = familiar, «БРОЈОТ» = the number, «ЖИВО» from «живо ме
-  // интересира»). Each is a whole-message fragment on its own, and ranking it
-  // as a map gap is instrument noise the operator cannot close.
-  'mozhe', 'може', 'slicno', 'слично', 'poznato', 'познато', 'broj', 'број',
-  'zivo', 'живо', 'vakvo', 'вакво', 'takvo', 'такво', 'veke', 'веќе',
-  // A PHRASE IS NOT A NAME, and the same replay showed the wish grammar logging
-  // whole ones: a criterion after the area («CENTAR . SPALNI»), a conjunction
-  // joining TWO places the map can never bind as one («капитол и бисер»), and
-  // pure time/comment talk («pred nekoe vreme» = some time ago, «prekrasen
-  // izbor» = lovely choice). None of them is a place the operator could add.
-  'i', 'и', 'e', 'е', 'po', 'по', 'nad', 'над', 'pred', 'пред', 'oko', 'око',
-  'spalni', 'спални', 'spalna', 'спална', 'spalna', 'kupuvam', 'купувам',
-  'seuste', 'сеуште', 'nekoe', 'некое', 'vreme', 'време',
-  'prekrasen', 'прекрасен', 'izbor', 'избор', 'imas', 'имаш', 'имас',
-  'hmm', 'hmmm', 'interesno', 'интересно', 'okolu', 'околу', 'a', 'а',
-  // …and a VENUE-TYPE noun with a definite article is the category, not a name
-  // («КАФИЧОТ» = the café they are standing in, «ЌЕБАПОТ», «ПИЦЕРИЈАТА»). A real
-  // venue name carries another word, and then this list cannot fire.
-  'kafic', 'кафич', 'kebab', 'кебап', 'picerija', 'пицерија', 'pekara', 'пекара',
-  // Place-type nouns with a determiner / a proximity word (asking to narrow)
-  'naselba', 'населба', 'reon', 'реон', 'blizina', 'близина', 'blixina', 'близу',
-];
+ *  These words are how a client makes a WISH («sakam da kupam stan», «dve sobi»,
+ *  «nebitno»), so a phrase made of them names nothing a map could hold. The list
+ *  moved into the shared place lexicon (AGENTS.md §4r: a word family has ONE
+ *  definition) because three readers now ask the same question — this recorder
+ *  (may the row be written?), the digest below (which lane is it?), and the
+ *  handler's `resolvePlace` (may this needle be offered to the map at all?).
+ *  Re-exported here so the operator CLI, the audit and the tests keep their
+ *  import path. */
+export const PLACE_MISS_INTENT_WORDS: readonly string[] = PLACE_REQUEST_WORDS;
 const INTENT = new Set(PLACE_MISS_INTENT_WORDS);
 /** A room-count adjective in ANY inflection («trosoben», «двособниот»): the size
  *  of a flat is a criterion, never a place name. */
@@ -331,6 +277,13 @@ export function looksPlaceShaped(text: string): boolean {
   if (raw.length === 0 || raw.length > 4) return false;
   if (/\d/u.test(text)) return false;
   if (looksLikeProbeName(text)) return false;
+  // …AND IT HAS TO BE A NAME AT ALL (see the lexicon's `looksLikePlaceName`):
+  // the corpus ranked «KAJ» 141 times and «ЗДРАВО» 39 as "names the map does not
+  // know" because a guess that failed was written down as a gap. The head rule
+  // is what tells a name from the client's grammar; the intent vocabulary below
+  // still catches a request phrase whose head is not grammar («GARSONJERATA
+  // KAJ»). One predicate, three readers — never a second copy of the rule here.
+  if (!looksLikePlaceName(text)) return false;
   const words = [...raw, ...placeMissKey(text).split(' ').filter(Boolean)];
   return !words.some(isIntentWord);
 }
@@ -340,6 +293,9 @@ export function looksPlaceShaped(text: string): boolean {
  *  in `looksPlaceShaped`, so «PRODAZBA» cannot slip through as a place. */
 export function namesNoPlace(text: string): boolean {
   if (looksLikeProbeName(text)) return true;
+  // The NAME test first (grammar head / bare type noun / command / openers
+  // only), then the request vocabulary for a phrase whose head is not grammar.
+  if (!looksLikePlaceName(text)) return true;
   const words = [...wordsOf(text), ...placeMissKey(text).toLowerCase().split(' ').filter(Boolean)];
   return words.length > 0 && words.every(isIntentWord);
 }

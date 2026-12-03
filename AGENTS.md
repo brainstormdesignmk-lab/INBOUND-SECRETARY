@@ -2805,6 +2805,34 @@ appliance actually meets:
   mixed phrase («MADJAR MAALO SO DVE») is still written, because the place in it
   is a real alias to learn (the map spells it «Маџир Маало») — losing a gap is
   worse than one noisy row.
+  …AND THE HEAD WORD DECIDES WHAT A NAME IS (the 2026-12-03 audit). The guard
+  above only asked "is EVERY word request vocabulary?", so the client's
+  GRAMMAR still ranked as a map gap: 33 of the 74 "names the map does not know"
+  were «KAJ» (141 turns), «ЗДРАВО» (39, which the fuzzy lookup bound to the bar
+  «Bidi Zdrav»), «SEGA»/«SEGA NEKOJ» (35/25, from the extractor's «до» opener
+  reading «PRV PAT DO SEGA …» as a place tail), «AKO SI CELOSNO POSVETENA» (26),
+  «DUKJAN»/«APARTMAN» (10/5 — the client's CATEGORY) — 467 of the list's 754
+  turns. ONE predicate now answers it for all three readers
+  (`lexicon/place.ts: looksLikePlaceName`): a `/command` is not a place; the
+  OPENERS are peeled (`кај`, `до`, `во близина на` — an opener INTRODUCES a
+  name, so «КАЈ БИСЕР АЕРОДРОМ» is «БИСЕР АЕРОДРОМ»); the FIRST word must be
+  able to head a name (function words, ask/see/want verbs, greetings, question
+  words, time adverbs, quantifiers never do — EXACT match only, so «Дојранска»
+  and «Солид» survive); a bare PROPERTY noun is the category the funnel asks
+  about, not a name; and a needle that is all ask grammar names nothing. A POI
+  CLASS noun is deliberately NOT in that last rule («амбасадата») —
+  `placeTypesFromNoun` exists to read a destination named by its type.
+  The readers: `resolvePlace` (may this needle be offered to the map at all? —
+  it returns undefined WITHOUT recording, because a guess that failed is not a
+  map gap), `recordPlaceMiss`/`namesNoPlace` (may it be written?) and
+  `looksPlaceShaped` (which lane?). The vocabulary moved here too, so the
+  extractor, the recorder and the digest cannot disagree: `PLACE_ASK_WORDS`
+  (was `LIST_CLAUSE_WORD`) and `PLACE_REQUEST_WORDS` (re-exported by the store
+  as `PLACE_MISS_INTENT_WORDS`). One-sided on purpose: a mixed phrase keeps its
+  name («ДИМИТАР МИЛАДИНОВ СЕГА», «MADJAR MAALO SO DVE»). Pinned in
+  `tests/place-miss-intent-not-a-name.test.ts` against the corpus's own rows
+  (removing the rule re-writes «SEGA | SEGA NEKOJ | SEGA NEKOJ MI | SEGA NEKOJ
+  MI BAA» for the one field line).
   THERE IS A PROBE LANE, NOT A GAP. The sweeps write `NEPOSTOECHKO MESTO XYZ`
   on purpose (`непостоечко` = "nonexistent"); 125 such rows sat in the map-gap
   list. `PLACE_MISS_PROBE_WORDS`/`looksLikeProbeName` put them in their own

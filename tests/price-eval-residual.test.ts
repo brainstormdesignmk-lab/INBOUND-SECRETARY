@@ -129,9 +129,18 @@ test('a test run never writes route telemetry into the repo data dir', async () 
   assert.equal(missDir, defaultPlaceMissDir(), 'the harness must read the default it writes through');
   assert.ok(!missDir.endsWith(path.join(process.cwd(), 'data')), `place-miss dir is the field dir: ${missDir}`);
   assert.ok(missDir.startsWith(os.tmpdir()), `place-miss dir is not a temp dir: ${missDir}`);
-  recordPlaceMiss({ at: Date.now(), chatId: 'residual-probe', text: 'KADE E TEST PLACE X' });
+  // THE PROBE IS A NAME, NOT A QUESTION: this row used to be written as
+  // 'KADE E TEST PLACE X', and since the 2026-12-03 rule a needle whose HEAD is
+  // a question word is refused by the recorder (it is the client's grammar, see
+  // tests/place-miss-intent-not-a-name.test.ts). The assertion here is about the
+  // ISOLATION — the channel must still persist through the default dir — so the
+  // probe has to be something the channel is actually for.
+  // …and it must not be a PROBE word either: `looksLikeProbeName` refuses
+  // «probe» on purpose (the sweeps' own vocabulary, see PLACE_MISS_PROBE_WORDS).
+  const PROBE = 'RESIDUAL CHANNEL PLACE X';
+  recordPlaceMiss({ at: Date.now(), chatId: 'residual-probe', text: PROBE });
   await flushPlaceMisses();
-  assert.ok((await readPlaceMisses()).some(m => m.text === 'KADE E TEST PLACE X'),
+  assert.ok((await readPlaceMisses()).some(m => m.text === PROBE),
     'the miss channel still persists (isolation must not mute it)');
 });
 

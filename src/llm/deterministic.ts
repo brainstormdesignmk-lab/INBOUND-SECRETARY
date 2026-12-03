@@ -21,6 +21,7 @@ import {
   selectionPattern, negatedSelectionPattern, questionedSelectionPattern,
   NB, NA,
 } from './lexicon';
+import { PLACE_ASK_WORDS, isPlaceAskGrammarNeedle } from './lexicon/place';
 import { extFires } from './detectorExt';
 import { firstEbNumber, ebNumbersInText, EB_NUMBER_SOURCE } from './ebNumber';
 // The recommendation grammar lives in its own module (the [11:39] family).
@@ -352,23 +353,10 @@ const LIST_HEAD_FILLER = new Set([
 // isRequestClauseNeedle() below drops a needle that is nothing but these words,
 // so a single-token message cannot bind through ANY place reader either (they
 // all resolve through the handler's resolvePlace()).
-const LIST_CLAUSE_WORD = new Set([
-  'zdravo', 'здраво', 'pozdrav', 'поздрав', 'cao', 'чао', 'dobar', 'добар',
-  'dobro', 'добро', 'utro', 'утро', 'vecer', 'вечер', 'popladne', 'попладне',
-  'mozda', 'можда', 'moze', 'може', 'mozam', 'можам', 'mozeme', 'можеме',
-  'kje', 'ќе', 'ke', 'ке', 'bide', 'биде', 'sum', 'сум', 'sme', 'сме', 'ste', 'сте',
-  'sakam', 'сакам', 'sakame', 'сакаме', 'sakas', 'сакаш', 'sakate', 'сакате',
-  'baram', 'барам', 'barame', 'бараме', 'baras', 'бараш', 'barate', 'барате',
-  'kupam', 'купам', 'kupuvas', 'купуваш', 'kupuvame', 'купуваме', 'kupuvate', 'купувате',
-  'iznajmam', 'изнајмам', 'iznajmuvam', 'изнајмувам', 'iznajmuvas', 'изнајмуваш',
-  'iznajmuvame', 'изнајмуваме', 'iznajmuvate', 'изнајмувате',
-  'gledam', 'гледам', 'gledav', 'гледав', 'gledame', 'гледаме',
-  'vidi', 'види', 'vidov', 'видов', 'videte', 'видете', 'videl', 'видел',
-  'mislam', 'мислам', 'mislim', 'мислим', 'misle', 'мисле',
-  'dali', 'дали', 'zavisi', 'зависи', 'treba', 'треба', 'trebaat', 'требаат',
-  'imam', 'имам', 'imame', 'имаме', 'imate', 'имате', 'ima', 'има',
-  'znam', 'знам', 'nemozam', 'неможам',
-]);
+// THE SET MOVED TO THE PLACE LEXICON (§4r): the store's miss recorder and the
+// digest ask the same question ("is this the client's grammar?"), so the words
+// live in `lexicon/place.ts` and every reader imports them.
+const LIST_CLAUSE_WORD = new Set(PLACE_ASK_WORDS);
 
 // A REQUEST CLAUSE IS NOT A PLACE NAME — the same guard as a whole NEEDLE, for
 // the readers that hand the map a name directly (the handler's resolvePlace(),
@@ -382,9 +370,7 @@ const LIST_CLAUSE_WORD = new Set([
 // («Видиковец», «Mazda авто салон») still resolves when the whole name is said.
 // Both scripts, because the raw text is tried before the fold.
 export function isRequestClauseNeedle(name: string): boolean {
-  const words = String(name ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-    .split(/\s+/).filter(Boolean);
-  return words.length > 0 && words.every(w => LIST_CLAUSE_WORD.has(w));
+  return isPlaceAskGrammarNeedle(name);
 }
 
 function stripListHead(words: string[]): string[] {

@@ -41,8 +41,12 @@
 //                         files (landmark sweeps, ~35 ms per nearestPois call).
 //                         Raising it further does not buy much; lowering it
 //                         below cores wastes the CPU.
-//   TEST_FILE_TIMEOUT=s   per-file watchdog in seconds (default 300): a hung
-//                         file is KILLED and reported FAILED, never skipped
+//   TEST_FILE_TIMEOUT=s   per-file IDLE watchdog in seconds (default 300): a file
+//                         that emits no TAP for this long is KILLED and reported
+//                         FAILED, never skipped. Silence is the signal, not wall
+//                         time — a slow file with passing subtests is not hung.
+//   TEST_FILE_CEILING=s   hard cap on one file (default 1800) for the
+//                         pathological case that keeps printing forever
 //   TEST_NO_BUNDLE=1      run the .ts files through tsx instead of bundling
 //
 // Exit: 0 only when every selected file passed.
@@ -154,7 +158,16 @@ if (absent.length) { console.error(`no such test file:\n  ${absent.join('\n  ')}
 if (opts.list) { for (const f of files) console.log(path.relative(ROOT, f)); process.exit(0); }
 
 const CONCURRENCY = Number(process.env.TEST_CONCURRENCY || Math.max(2, os.cpus().length * 2));
-const FILE_TIMEOUT_MS = Number(process.env.TEST_FILE_TIMEOUT || 300) * 1000;
+// THE WATCHDOG MEASURES SILENCE, NOT WALL TIME. It exists to catch a HANG, and
+// a file emitting a passing subtest every few seconds is not hung: `stuck.test.ts`
+// is 129 real handler turns over 278 s on its own (all passing), so a flat 300 s
+// budget killed it at 4-way concurrency and reported "hang" for a file that had
+// 53 passes on the board. The child writes TAP to its own file, so the parent
+// watches that file grow: no growth for TEST_FILE_TIMEOUT = a hang; the ceiling
+// bounds a pathological file that dribbles output forever.
+const IDLE_TIMEOUT_MS = Number(process.env.TEST_FILE_TIMEOUT || 300) * 1000;
+const FILE_TIMEOUT_MS = IDLE_TIMEOUT_MS;
+const FILE_CEILING_MS = Number(process.env.TEST_FILE_CEILING || 1800) * 1000;
 const NO_BUNDLE = process.env.TEST_NO_BUNDLE === '1';
 
 // ── bundle (one esbuild invocation, exact same contract as the old script) ───
@@ -224,17 +237,35 @@ function runFile(file, bundleRuntime) {
     const child = spawn(process.execPath, nodeArgs, { cwd: ROOT, stdio: ['ignore', out, out] });
     live.add(child);
     let killed = false;
+    let killedWhy = '';
     let settled = false;
-    const timer = setTimeout(() => { killed = true; try { child.kill('SIGKILL'); } catch { /* already gone */ } }, FILE_TIMEOUT_MS);
+    // Idle-based: every byte the child appends to its TAP file is progress.
+    let lastSize = 0;
+    let lastGrowth = Date.now();
+    const timer = setInterval(() => {
+      let size = 0;
+      try { size = fs.statSync(tapPath).size; } catch { /* not created yet */ }
+      if (size > lastSize) { lastSize = size; lastGrowth = Date.now(); }
+      const idle = Date.now() - lastGrowth;
+      const total = Date.now() - t0;
+      if (idle >= IDLE_TIMEOUT_MS || total >= FILE_CEILING_MS) {
+        killedWhy = total >= FILE_CEILING_MS
+          ? `watchdog killed after ${Math.round(total / 1000)}s (ceiling — still printing)`
+          : `watchdog killed after ${Math.round(idle / 1000)}s with no output (hang)`;
+        killed = true;
+        try { child.kill('SIGKILL'); } catch { /* already gone */ }
+      }
+    }, 2000);
+    timer.unref?.();
     // One settle per child: a spawn error emits 'error' and 'close' (not
     // 'exit'), and closing the same fd twice throws.
     const settle = (code, error) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      clearInterval(timer);
       try { fs.closeSync(out); } catch { /* already closed */ }
       live.delete(child);
-      resolve({ file: rel, ms: Date.now() - t0, code, killed, tapPath, error });
+      resolve({ file: rel, ms: Date.now() - t0, code, killed, killedWhy, tapPath, error });
     };
     child.on('error', err => settle(-1, String(err)));
     child.on('close', code => settle(code ?? -1));
@@ -308,7 +339,7 @@ async function worker() {
     const emptyIsBad = !opts.match;
     const bad = r.code !== 0 || r.killed || tap.fail > 0 || (emptyIsBad && tap.pass === 0);
     const rec = { ...r, ...tap, ok: !bad, total: tap.pass + tap.fail };
-    if (r.killed) rec.failReason = `watchdog killed after ${FILE_TIMEOUT_MS / 1000}s (hang)`;
+    if (r.killed) rec.failReason = r.killedWhy || `watchdog killed after ${FILE_TIMEOUT_MS / 1000}s (hang)`;
     else if (r.code !== 0 && tap.fail === 0) rec.failReason = `process exit ${r.code}`;
     else if (bad && tap.pass === 0 && tap.fail === 0) rec.failReason = 'zero passing subtests';
     results.push(rec);
