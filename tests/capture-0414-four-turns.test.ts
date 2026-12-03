@@ -208,8 +208,19 @@ test('[04:14] e2e: a Маџар Маало recall is answered there, never at Ф
   assert.match(recall, /Маџар Маало/u, `the area the client named: ${recall}`);
   assert.match(recall, /Евидентен број 61/u, `the Маџар Маало трисобен: ${recall}`);
   const s = sessions.get(chatId)!;
-  assert.equal(s.slots.poiAnchor, undefined,
-    `the anchor from another area is retired: ${JSON.stringify({ a: s.slots.poiAnchor, area: s.slots.poiArea })}`);
+  // THE ANCHOR IS THE AREA THE CLIENT NAMED, OR NOTHING — never another place.
+  // This used to assert `undefined`, and that was true only because the name
+  // «MADJAR MAALO» did not resolve: «маџар»/«маџир» is TWO letter slips, so the
+  // map's one-slip typo pass missed it. Since the budget scales with the word
+  // (see tests/place-typo-budget-and-pair.test.ts) the name resolves to the
+  // map's own suburb row «Маџир Маало» [suburb], which is the AREA the recall is
+  // about — the answer, the cards and ЕБ 61 are unchanged (asserted above), and
+  // anchoring a recall on the neighbourhood he named is not the defect this
+  // test exists for. What must never appear is a POI the client never said
+  // («Фас-Вас») or a card from another district — both still asserted.
+  const anchor = s.slots.poiAnchor;
+  assert.ok(anchor === undefined || /Маџ[аи]р Маало/u.test(anchor),
+    `the anchor is the area he named or nothing: ${JSON.stringify({ a: anchor, area: s.slots.poiArea })}`);
   // «DALI GO IMATE USTE ?» answers the card he just read, not a stale slot EB.
   const avail = await say('DALI GO IMATE USTE ?');
   assert.match(avail, /Евидентен број 61/u, `the last served flat: ${avail}`);

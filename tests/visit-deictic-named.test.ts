@@ -270,6 +270,42 @@ test('[11:18] a mid-route renaming rebuilds the stops to his new list', async ()
 
 // ── 4. A LATER NAMING IS THE NEW SET ───────────────────────────────────────
 
+// ── 3b. ONE NUMBER + «НЕГО» IS TWO FLATS (the [13:53] capture) ────────────
+// «ПА ДА ВИДИ ЗА НЕГО , И ЗА 91» — «then let's see THAT one, and 91»: one ЕB
+// written as a number, the other as a pronoun for the flat the chat had just
+// discussed. Every visit reader counts NUMBERS, so the trip became [91], the
+// fee named 91 alone and the flat he had been talking about (51) left the
+// protocol he had just asked for.
+test('[13:53] «за него, и за 91» is a two-flat visit, not one', async () => {
+  const h = makeHandler();
+  const s = h.seed();
+  // The chat discussed 51 and 91 by number; 51 is the flat on the table.
+  s.slots.currentBatch = [51, 91];
+  s.slots.presentedIds = [51, 91];
+  s.slots.askedEbs = [51, 91];
+  s.slots.propertyId = 51;
+  h.sessions.set(s);
+  const fee = await h.say('ПА ДА ВИДИ ЗА НЕГО , И ЗА 91');
+  assert.match(fee, /Евидентни броеви 51 и 91|Евидентни броеви 91 и 51/u,
+    `both flats are named back: ${fee}`);
+  const after = h.sessions.get(h.chatId)!;
+  assert.deepEqual([...after.slots.visitEbs ?? []].sort((a, b) => a - b), [51, 91],
+    'the pronoun is the second flat');
+  assert.equal(after.slots.visitWanted, true, 'a plural wish is banked');
+  // …and a viewing verb is required: a judgement («тоа е скапо») beside one
+  // number must never invent a second flat.
+  const probe = h.sessions.get(h.chatId)!;
+  probe.slots.visitEbs = undefined;
+  h.sessions.set(probe);
+  const ebs = (h.handler as unknown as {
+    multiVisitEbs: (ss: typeof probe, t: string) => number[];
+    deicticSecondFlat: (ss: typeof probe, t: string, eb: number) => number | undefined;
+  });
+  assert.equal(ebs.deicticSecondFlat(probe, 'TOA E SKAPO ZA 91', 91), undefined,
+    'no viewing verb → no second flat');
+  void ebs;
+});
+
 test('[11:18] a second naming REPLACES the remembered set', async () => {
   const h = makeHandler();
   h.seed();

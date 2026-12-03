@@ -888,6 +888,26 @@ const PLACE_CANON: Array<[RegExp, string]> = [
   // Latin-in-Cyrillic «сwети» are the same word; «католичка» in front changes
   // nothing (the bare form already means the CATHEDRAL, above).
   [/^(?:(?:католи[чц]ка|katolic[ck]a)\s+(?:црква\s+|crkva\s+)?)?(?:св|свети|сwети|sv|sveti)\.?\s+(?:јосиф|josif)$/, ST_JOSEPH_POI],
+  // «ЗЊЛЕНО ПАЗАРШЕ» IS «ЗЕЛЕНО ПАЗАРЧЕ» (the [13:31] capture), and it is ONE
+  // slip, not two: `е` typed as `њ` — her neighbours on the MK layout — and the
+  // rest of the word intact (з-њ-л-е-н-о against з-е-л-е-н-о). The SECOND word
+  // needs no help at all («пазарше» folds into «пазарче» through the map's sh/ch
+  // sound key), so the phrase died on a single substituted letter.
+  //
+  // WHAT KILLED IT IS THE TRANSLITERATION, not the distance: «њ» expands to the
+  // DIGRAPH `nj`, so the Latin form the matcher compares is «znjleno» — seven
+  // letters against «zeleno»'s six, two edits apart, while the Cyrillic words the
+  // client actually typed are one apart. The slip budget is one and stays one
+  // (a two-edit allowance was tried and measured wrong: it anchored «MADJAR
+  // MAALO» on «Марјан-Кооп» and let «центарот» bind a bus stop — see the map's
+  // own contract test), so the honest general repair is on the map side: fold a
+  // palatal's digraph expansion before counting slips. That file lives in the
+  // maps checkout, so until it ships the spelling the field repeats is written
+  // down HERE. With the row named, the pair anchors on BOTH places the message
+  // said (ДРЖАВНА БОЛНИЦА **или** ЗЕЛЕНО ПАЗАРЧЕ) and ЕБ 51 enters the radius.
+  // Both words and the bare first word are accepted, in both scripts, and the
+  // field's own variants («зњено», «знјело») ride along.
+  [/^(?:зњлено|зњено|знјело|знјелено|znjleno|znjeno|znjelo)(?:\s+(?:пазарше|пазарче|пазарчево|pazar[sšc]e|pazarse|pazarce|pazarshe))?$/, 'Зелено Пазарче'],
   // THE RAILWAY STATION IS THE STATION («ZDRAVO SAKAM DA KUPAM STAN BLISKU DO
   // ZELEZNICKA STANICA» — the [23:26] capture). The map holds the operating
   // station (41.99096, 21.44589), the OLD station building — «Стара Железничка
@@ -3464,6 +3484,34 @@ export class InboundHandler {
     session.slots.askedEbs = [...new Set([...(session.slots.askedEbs ?? []), ...named])].slice(-4);
   }
 
+  /** THE OTHER FLAT NAMED BY A PRONOUN, beside ONE ЕB (the [13:53] capture).
+   *
+   *  «ПА ДА ВИДИ ЗА НЕГО , И ЗА 91» = «then let's see THAT ONE, and 91»: one
+   *  number and one deictic. Every visit reader counts NUMBERS, so the wish
+   *  looked singular and the fee named only 91 — the flat the client had been
+   *  discussing (51) silently left the trip. The rule is deliberately narrow:
+   *  a VIEWING verb must be in the sentence (so «него» as a person, «тоа е
+   *  скапо» as a judgement, never invent a viewing), a deictic word must be
+   *  there, and the referent is the flat this chat DISCUSSED most recently that
+   *  is not the one he named (`askedEbs` — the numbers he typed — then the last
+   *  card presented). Undefined when there is no such second flat: a visit to
+   *  one flat stays one visit. */
+  private deicticSecondFlat(session: ChatSession, text: string, namedEb: number): number | undefined {
+    const viewing = /(?<![\p{L}])(?:vidi|види|vidam|видам|poseti|посети|posetam|посетам|dogovori|договори|gleda|гледа|vidime|видeme|vidime)(?![\p{L}])/iu.test(text);
+    if (!viewing) return undefined;
+    // BOTH SCRIPTS, word-bounded: JS `\b` is ASCII-only and never binds around
+    // Cyrillic (the same note as the grammar slots).
+    const deictic = /(?<![\p{L}])(?:nego|него|nea|неа|toa|тоа|ovoj|овој|ovaa|оваа|ovie|овие|tie|тие|onoj|оној)(?![\p{L}])/iu.test(text);
+    if (!deictic) return undefined;
+    const released = new Set(session.slots.releasedEbs ?? []);
+    const discussed = (session.slots.askedEbs ?? []).filter(eb => eb !== namedEb && !released.has(eb));
+    if (discussed.length > 0) return discussed[discussed.length - 1];
+    const presented = (session.slots.presentedIds ?? []).filter(eb => eb !== namedEb && !released.has(eb));
+    if (presented.length > 0) return presented[presented.length - 1];
+    const live = session.slots.propertyId ?? session.slots.interestedPropertyId;
+    return live !== undefined && live !== namedEb && !released.has(live) ? live : undefined;
+  }
+
   private multiVisitEbs(session: ChatSession, text: string): number[] {
     const onScreen = this.onScreenEbs(session);
     // A FLAT HE ASKED ABOUT BY NUMBER IS A FLAT HE KNOWS (the [07:09]/[07:14]
@@ -3476,7 +3524,15 @@ export class InboundHandler {
     const named = namedVisitEbs(text,
       [...new Set([...onScreen, ...(session.slots.askedEbs ?? [])])]);
     if (named.length > 0) {
-      session.slots.visitEbs = named.slice(0, 4); // his own order, his own set
+      // ONE NUMBER BESIDE A PRONOUN IS STILL TWO FLATS (the [13:53] capture):
+      // «ПА ДА ВИДИ ЗА НЕГО , И ЗА 91» names ONE ЕB and refers to the other flat
+      // by word — the reader counts numbers, so the trip became [91] and the fee
+      // named 91 alone while the flat he had been talking about (51) vanished
+      // from the protocol he had just asked for. The referent is the flat the
+      // chat discussed last (see deicticSecondFlat).
+      const second = named.length === 1 ? this.deicticSecondFlat(session, text, named[0]!) : undefined;
+      const trip = second !== undefined ? [second, ...named] : named;
+      session.slots.visitEbs = trip.slice(0, 4); // his own order, his own set
       return session.slots.visitEbs;
     }
     // «СИТЕ ШТО МИ ГИ ПОКАЖА» is the ONE phrase that means every card ever
@@ -19828,8 +19884,12 @@ ${contactReminder}`;
     // 51». The remembered set (`askedEbs`) is what «ovie dva» points at.
     const pluralCliticWish = (this.onScreenEbs(session).length >= 2
       || (session.slots.askedEbs ?? []).length >= 2) && detectPluralViewingWish(text);
+    // …AND A NUMBER BESIDE A PRONOUN IS THE SAME PLURAL (the [13:53] capture —
+    // see deicticSecondFlat): the wish names TWO flats even though only one of
+    // them is written as a number.
+    const deicticTrip = namedTrip.length === 1 && this.deicticSecondFlat(session, text, namedTrip[0]!) !== undefined;
     const multiWish = session.slots.visitWanted === true || detectMultiVisitIntent(text)
-      || namedTrip.length >= 2 || pluralCliticWish;
+      || namedTrip.length >= 2 || pluralCliticWish || deicticTrip;
     // …and the SUBJECT of the fee is the same set the route uses (see
     // multiVisitEbs): the flats he named, never every card on the table.
     const tripEbs = multiWish ? this.multiVisitEbs(session, text) : [];
@@ -19937,6 +19997,40 @@ ${contactReminder}`;
       // an exception on the operator's pane.
     }
     return [...out].sort((a, b) => a - b);
+  }
+
+  /** WHICH FLAT THE OPERATOR'S SENTENCE IS ABOUT when it names none: the check
+   *  asked MOST RECENTLY — never a number prompt.
+   *
+   *  The pane used to answer a bare «да» on a route with «Отворени проверки: 51,
+   *  91 — напишете го бројот пред одговорок». That is the wrong question to put
+   *  to a human: the operator is looking at ONE owner message (it says «…за
+   *  Вашиот трисобен стан кој во нашиот систем е внесен со број 51») and
+   *  answers IT — the pane is not a database prompt, and the sixth time he is
+   *  asked for a number he cannot see the point of, the answer is not entered at
+   *  all and the client waits. The check he is answering is the one that was
+   *  asked LAST, so that is the default: the bus rows are ask-ordered by
+   *  `createdAt`, and the visit plan is ask-ordered too (its last still-open
+   *  stop). A number in his sentence still wins (`namedOpenEb` runs first in the
+   *  pane), so an older check can always be answered explicitly. */
+  ownerLastAskedEb(chatId: string): number | undefined {
+    let best: { eb: number; at: number } | undefined;
+    try {
+      for (const ev of this.events.listPending('owner_check_requested')) {
+        if (ev.chatId !== chatId || ev.eb === null || ev.eb === undefined) continue;
+        if (!best || ev.createdAt >= best.at) best = { eb: ev.eb, at: ev.createdAt };
+      }
+    } catch {
+      // A closed bus has no open checks: the promise map below still answers.
+    }
+    if (best) return best.eb;
+    const open = this.pendingOwnerEbs(chatId);
+    if (open.length === 0) return undefined;
+    const stops = this.deps.sessions.get(chatId)?.slots.visitPlan?.stops ?? [];
+    for (let i = stops.length - 1; i >= 0; i--) {
+      if (open.includes(stops[i]!.eb)) return stops[i]!.eb;
+    }
+    return open[open.length - 1];
   }
 
   /** THE TERM THE OWNER OF `eb` IS ANSWERING (see `routeTermFor`).

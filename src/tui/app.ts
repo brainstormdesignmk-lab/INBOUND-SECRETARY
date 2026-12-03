@@ -1116,29 +1116,17 @@ export class TuiApp {
       this.renderAll();
       return;
     }
-    // WHICH FLAT IS HE ANSWERING? One open check needs no number; a route with
-    // several does. The old first-pending rule filed the operator's «ок» against
-    // whichever EB happened to be first in the map — another flat's stop, whose
-    // verdict was then dropped. Ask for the number instead of guessing, and when
-    // the number IS given it is ROUTING, not content («66 ok» ≡ «ok»).
-    let target: number | null;
-    let body = text;
-    if (open.length === 1) {
-      target = open[0]!;
-    } else {
-      target = namedOpenEb(text, open);
-      if (target == null) {
-        this.appendOwnerMsg(lead.chatId, { role: 'user', text, at: Date.now() });
-        this.appendOwnerMsg(lead.chatId, {
-          role: 'system',
-          text: `Отворени проверки: ${open.join(', ')} — напишете го бројот пред одговорот (пр. „${open[0]} ok“)`,
-          at: Date.now(),
-        });
-        this.renderAll();
-        return;
-      }
-      body = ownerSentence(text);
-    }
+    // WHICH FLAT IS HE ANSWERING? One open check needs no number, and neither
+    // does a route: the operator answers the owner message that was just sent,
+    // so the check ASKED MOST RECENTLY is the subject (see ownerLastAskedEb).
+    // The pane used to print «Отворени проверки: 51, 91 — напишете го бројот пред
+    // одговорот» and drop the answer — a human prompt that reads like a
+    // database form, asked for the sixth time, is why the client waited. A
+    // number in his sentence still wins (it is ROUTING, not content: «66 ok» ≡
+    // «ok»), so any older check can be answered explicitly.
+    const named = open.length === 1 ? open[0]! : namedOpenEb(text, open);
+    const target = named ?? this.pipeline.ownerLastAskedEb(lead.chatId) ?? open[open.length - 1]!;
+    const body = open.length === 1 && named != null ? text : ownerSentence(text);
     this.appendOwnerMsg(lead.chatId, { role: 'user', text, at: Date.now() });
     // THE TERM BELONGS TO THE STOP, NOT TO THE CHAT (see ownerAskTerm): on a
     // route `visitTime` is the CLIENT's requested start, so parsing his «ок»
@@ -1181,7 +1169,10 @@ export class TuiApp {
     // клиентот: …» row from onOwnerRelay (nothing at all for an owner re-ask).
     this.appendOwnerMsg(lead.chatId, {
       role: 'system',
-      text: `одговор примен: ${verdict.status}${verdict.ownerTime ? ` (${verdict.ownerTime})` : ''} — се применува по крајот на пораката`,
+      // THE FLAT IS NAMED because the target is now the newest ask when the
+      // operator did not type a number: a wrong target must be visible in the
+      // pane, not silent.
+      text: `одговор примен: ЕБ ${target} · ${verdict.status}${verdict.ownerTime ? ` (${verdict.ownerTime})` : ''} — се применува по крајот на пораката`,
       at: Date.now(),
     });
     this.renderStatus();

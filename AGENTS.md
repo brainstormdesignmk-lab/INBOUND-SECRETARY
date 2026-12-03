@@ -2066,17 +2066,54 @@ The [22:51]–[22:55] capture, three answers to one pair of flats:
   the pane's plain text). Delivery is `ownerVerdict` (applied | relayed | none;
   `relayed` settles the bus request) and `/owner` shortcuts adopt through
   `ownerAdopt`, so the funnel still relays after a restart instead of refusing.
-  WITH SEVERAL OPEN CHECKS A BARE SENTENCE IS NOT GUESSED: the operator names
-  the flat (`namedOpenEb` in `src/tui/owner.ts` — a leading number or an EB
-  marker, and only for a flat that is really waiting), and the pane asks
-  otherwise. The term parsed is the STOP's (`ownerAskTerm`), never the chat's
-  `visitTime`, which on a route is the client's start hour. Pinned in
-  `tests/owner-pane-bus-check.test.ts`.
+  WITH SEVERAL OPEN CHECKS THE PANE NEVER ASKS FOR A NUMBER (the [13:53]/[13:58]
+  capture: «Отворени проверки: 51, 91 — напишете го бројот пред одговорот»,
+  printed for the sixth time, and the operator's «да» never entered — «SHE MUST
+  NOT ASK FROM THE OWNER TO TYPE THE NUMBER OF THE PROPERTY»). A number he TYPES
+  still routes (`namedOpenEb` in `src/tui/owner.ts` — a leading number or an EB
+  marker, and only for a flat that is really waiting), and when he types none the
+  subject is the check ASKED LAST (`ownerLastAskedEb`: the bus rows are
+  ask-ordered by `createdAt`, then the plan's last open stop) — the operator
+  answers the message in front of him, not a database form. The applied row
+  names the ЕB so a wrong target is visible. The term parsed is the STOP's
+  (`ownerAskTerm`), never the chat's `visitTime`, which on a route is the
+  client's start hour. Pinned in `tests/owner-pane-bus-check.test.ts`.
 - THE ANNOUNCED ORDER IS THE ASK ORDER: the promise names the stops in the
   plan's own sequence (`routeHold`), so «66, 82» means 66 was asked the client's
   hour and 82 the next one. A sorted list put the flats in an order nobody is
   asked in, and the operator read the second stop's 18:00 as «owner 1 was asked
   for 6».
+- ONE NUMBER BESIDE ONE PRONOUN IS TWO FLATS (the [13:53] capture): «ПА ДА ВИДИ
+  ЗА НЕГО , И ЗА 91» = «then that one, and 91». Every visit reader counts
+  NUMBERS, so `namedVisitEbs` saw [91], the trip was one stop and the fee named
+  only 91 — the flat the chat had just discussed (51) left the protocol the
+  client had asked for. `deicticSecondFlat` supplies the referent (a viewing
+  verb must be present, and the referent is the most recent flat this chat
+  discussed — `askedEbs`, then the last presented card — that is not the named
+  one), and both the plural gate and `multiVisitEbs` read it. The verb
+  requirement is what keeps «ТОА Е СКАПО ЗА 91» a judgement rather than a second
+  viewing. Pinned in `tests/visit-deictic-named.test.ts`.
+- A SLIP BUDGET IS ONE EDIT PER WORD, FROM FOUR LETTERS, FIRST LETTER EQUAL.
+  It stays one: a two-edit allowance was implemented for the [13:31] «ЗЊЛЕНО
+  ПАЗАРШЕ» capture and MEASURED WRONG — two edits inside a six-letter word is a
+  third of it, and the map's own contract test caught both failures («центарот»
+  bound «Трговски Центар Буњаковец» through the article, and «MADJAR MAALO»
+  anchored «Марјан-Кооп» — the same four-of-six letters a genuine typo shares).
+  THE REAL BLOCKER IN THAT CAPTURE IS THE TRANSLITERATION, NOT THE DISTANCE:
+  «ЗЊЛЕНО» is ONE Cyrillic slip from «зелено» (`е`→`њ`), but «њ» expands to the
+  DIGRAPH `nj`, so the Latin words compared are «znjleno» (7) and «zeleno» (6) —
+  two edits. The general repair (fold a palatal's digraph before counting slips)
+  belongs in `wordsAlmostEqual`, in the maps checkout; until it ships, a spelling
+  the field repeats is written down in `PLACE_CANON`, and a reviewed row never
+  asks the coverage guard's letter-level question (`poiNameCoversClientWords`
+  would refuse it, and one comment there says why). With the row named, the pair
+  anchors on BOTH places the message said and ЕБ 51 enters the radius.
+  Pinned in `tests/place-typo-budget-and-pair.test.ts` (both halves: the budget
+  stays one, and the reviewed spelling binds in every script and case).
+- THE PAIR IS THE CONTRACT, NOT THE LUCKY HALF: when a message names two places
+  («ОКОЛУ ДРЖАВНА БОЛНИЦА ИЛИ ЗЕЛЕНО ПАЗАРЧЕ»), both must anchor. The capture
+  served «најблиските опции до Клинички центар» — one place, half the question —
+  because the second name failed to resolve and nothing else was tried.
 
 ## 4e. Recall: the property he already saw answers his question
 

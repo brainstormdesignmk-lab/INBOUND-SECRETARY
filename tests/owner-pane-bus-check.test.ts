@@ -20,9 +20,14 @@
  *   3. A verdict delivered with no in-process check (`ownerVerdict`) still
  *      reaches the funnel — it is the restart shape — and settles the bus
  *      request so it stops being outstanding owner work.
- *   4. With SEVERAL open checks a bare sentence is not guessed: the operator
- *      names the flat (`namedOpenEb`), and a number that is not an open check
- *      is never taken as routing.
+ *   4. With SEVERAL open checks a bare sentence is not guessed onto a number:
+ *      a typed flat number routes (`namedOpenEb`, and a number that is not an
+ *      open check is never taken as routing), and when the operator types NONE
+ *      the pane answers the check ASKED LAST (`ownerLastAskedEb`) — the
+ *      operator is answering the message in front of him, and the [13:58]
+ *      capture is the old prompt's cost: «Отворени проверки: 51, 91 —
+ *      напишете го бројот пред одговорот», asked for the sixth time, and the
+ *      «да» never entered.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -172,4 +177,25 @@ test('[21:45] a bare verdict is never guessed onto one of several open checks', 
   assert.equal(ownerSentence('82 ok'), 'ok');
   assert.equal(ownerSentence('82 - moze vo 18'), '- moze vo 18');
   assert.equal(ownerSentence('ok vo 18'), 'ok vo 18', 'no leading number — nothing is stripped');
+});
+
+// THE [13:58] CONTRACT: the pane never asks the operator for a flat number.
+test('[13:58] the pane answers the check asked LAST, and a typed number still routes', async () => {
+  const db = new Db(':memory:');
+  const sent: string[] = [];
+  await routeWaiting(db, sent);
+  const restarted = makeHandler(db, sent);
+  const open = restarted.handler.pendingOwnerEbs(CHAT);
+  assert.deepEqual(open, [66, 82], 'both stops are open');
+  // The route asked 66 then 82, so 82 is the check in front of him.
+  assert.equal(restarted.handler.ownerLastAskedEb(CHAT), 82,
+    'the newest ask is the subject — never a prompt for a number');
+  // An older check is still answerable EXPLICITLY (the number is routing).
+  assert.equal(namedOpenEb('66 ok', open), 66);
+  assert.equal(namedOpenEb('ok', open), null, 'a bare sentence names no flat — the pane supplies it');
+  // And when the newest check is settled, the default moves to the one left.
+  assert.equal(restarted.handler.ownerVerdict(CHAT, 82, { status: 'ok', ownerTime: restarted.handler.ownerAskTerm(CHAT, 82) }), 'relayed');
+  await new Promise(r => setTimeout(r, 150));
+  assert.equal(restarted.handler.ownerLastAskedEb(CHAT), 66,
+    'the remaining check becomes the default answer target');
 });
