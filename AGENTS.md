@@ -971,6 +971,20 @@ its fix, each pinned in `tests/batch-2110.test.ts`):
   conjunction is the trigger: a bare number («дали е достапен 94?», «колку
   чини 94?») stays one flat. Add the fourth family to this reader, not to its
   own slot walk.
+
+- **THE DEICTIC MAY BE A NOUN, AND THE CONJUNCTION MAY CARRY WORDS.** The
+  [11:22] turn — «Е ОДЛИЧНО ПРОВЕРИ ЗА ГАРСОЊЕРАВА И ПРОВЕРИ ЗА ЕВ БР 50» —
+  refers to the flat with a DEMONSTRATIVE TYPE NOUN («гарсоњерава», «станот»,
+  «куќата») and puts the check verb between «и» and the number. Neither was in
+  the reader: `DEICTIC_TYPE_NOUN_RE` (property type noun + demonstrative/
+  definitive ending, both scripts) now counts as the deictic, and
+  `CLITIC_SECOND_NUMBER_RE` allows up to five non-digit word tokens between the
+  conjunction and the number. Both flats are now recognised (`visitEbs`
+  carries 76 AND 50, pinned in `tests/field-1122-check-pair.test.ts`).
+  OPEN: for the Cyrillic form the batch/search serve still claims the turn and
+  prints a relaxed «немам гарсоњера» intro plus an unrelated card although the
+  set is right — the seam is the `next`/intent decided right after the FSM step,
+  and the test pins the SET until that is fixed (do not pin the wrong copy).
 - **The pair queue measures identity, not only geometry.** `distTo` in
   `placePairQueue` asked `textNamesPlace` alone, so a row whose ADDRESS is the
   third place («ул. Буњаковец 6») could be filtered out of its own place's

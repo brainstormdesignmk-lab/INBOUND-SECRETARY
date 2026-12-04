@@ -865,7 +865,31 @@ const DEICTIC_WORD_RE =
  *  points the clitic at the flat it also names — so it only counts beside a
  *  CONJUNCTION + a separate number (see CLITIC_SECOND_NUMBER_RE). */
 const DEICTIC_CLITIC_RE = /(?<![\p{L}])(?:go|го|ja|ја)(?![\p{L}])/iu;
-const CLITIC_SECOND_NUMBER_RE = /(?<![\p{L}])(?:i|и)\s+(?:(?:za|na|за|на)\s+)?\d+/iu;
+/** THE FLAT NAMED BY ITS OWN NOUN AND A DEMONSTRATIVE/DEFINITE ENDING — the
+ *  shape the [11:22] field turn actually types: «ПРОВЕРИ ЗА ГАРСОЊЕРАВА И
+ *  ПРОВЕРИ ЗА ЕВ БР 50», «PROVERI ZA STANOT I ZA 50». «гарсоњерава» is «that
+ *  гарсоњера» and «станот» is «the flat (just described)» — both point at the
+ *  flat on the table exactly as «него» does, but neither was a pronoun the
+ *  deictic family knew, so the pair collapsed to the number he typed and the
+ *  turn was then served as a NEW search for a гарсоњера.
+ *
+ *  Only a PROPERTY TYPE noun takes part: the ending alone is not enough (a
+ *  «патот»/«денот» must never point at a flat), and the ending must close the
+ *  word so «станбена» is not a flat. */
+const DEICTIC_TYPE_NOUN_RE =
+  /(?<![\p{L}])(?:garsonjer|гасоњер|гарсоњер|stan|стан|kukj|куќ|biznis|деловен|plac|плац)[\p{L}]*(?:ov|va|vo|ot|ta|to|ive|ite|ов|ва|во|от|та|то|ите|иве)(?![\p{L}])/iu;
+/** THE CHECK VERB — «провери/проверете» asks about the flats, it never asks for
+ *  new ones. The shared set reader uses it to recognise an availability ask
+ *  even when the client did not use the availability WORD («дали е слободна»). */
+const CHECK_FLAT_ASK_RE = /(?<![\p{L}])(?:proveri|proverete|proveram|провери|проверете|проверам)(?![\p{L}])/iu;
+const CLITIC_SECOND_NUMBER_RE =
+  // «и 50» / «i za 50» AND «И ПРОВЕРИ ЗА ЕВ БР 50» (the [11:22] capture): the
+  // conjunction does not have to touch the number — a client repeats the ask
+  // in front of it («…и провери за ЕВ бр 50»). Up to five word tokens may sit
+  // between, none of them a digit; every caller additionally requires the
+  // sentence to name EXACTLY ONE flat (the one it is answering), so an
+  // intervening «3 спални» can never pair a bedroom count with a flat.
+  /(?<![\p{L}])(?:i|и)\s+(?:[\p{L}.]{1,10}\s+){0,5}(?:(?:za|na|за|на)\s+)?\d+/iu;
 
 /** THE CATHOLIC CHURCH OF SKOPJE — the map's row for what Google lists as
  *  «Sacred Heart Catholic Church» (41.9950, 21.4178, Центар). */
@@ -3549,6 +3573,10 @@ export class InboundHandler {
   private deicticSecondFlatShape(text: string): boolean {
     if (!DEICTIC_FLAT_VERB_RE.test(text)) return false;
     if (DEICTIC_WORD_RE.test(text)) return true;
+    // «ГАРСОЊЕРАВА» / «СТАНОТ» — the flat named by its type noun plus a
+    // demonstrative/definite ending (the [11:22] capture) counts beside the
+    // conjunction, exactly like «го».
+    if (DEICTIC_TYPE_NOUN_RE.test(text) && CLITIC_SECOND_NUMBER_RE.test(text)) return true;
     return DEICTIC_CLITIC_RE.test(text) && CLITIC_SECOND_NUMBER_RE.test(text);
   }
 
@@ -4525,7 +4553,10 @@ export class InboundHandler {
    *  («дали е достапен 94?») is one flat and stays one, and without a live
    *  subject there is nothing for the sentence's «е достапен» to point at. */
   private availabilityPairBesideSubject(p: Property, session: ChatSession, text: string): number | undefined {
-    if (!detectAvailabilityAsk(text)) return undefined;
+    // A CHECK IS AN AVAILABILITY ASK (the [11:22] capture): «ПРОВЕРИ ЗА
+    // ГАРСОЊЕРАВА И ПРОВЕРИ ЗА ЕВ БР 50» asks whether both are free without
+    // using the availability word.
+    if (!detectAvailabilityAsk(text) && !CHECK_FLAT_ASK_RE.test(text)) return undefined;
     return this.subjectBesideNamed(session, text, p.eb);
   }
 
