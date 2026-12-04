@@ -14,6 +14,11 @@
 //   - rent/visit/interest/widen residual misses below are distance-2 slips
 //     (two edits) or morphology variants — deliberately not fuzzed.
 //
+// THE FEE-EXISTENCE FAMILY (the [14:24] capture) mutates the anchor list the
+// detector itself uses (FEE_EXIST_TYPO_NOUNS, imported — never re-typed), so a
+// fee noun added there is audited the day it is added. Its shape is the real
+// frame: a HAVE-word beside the noun.
+//
 // Exit code 0 always: this is an observability tool, not a gate. Expected
 // healthy state after the anchor wiring: every family with anchors reports
 // 0 missed mutations.
@@ -22,6 +27,7 @@ import {
   detectPricePriority, detectSuggestAlternatives,
   detectGarsonjera, detectExplicitWiden,
   detectVisitTime, detectDocumentsAsk, detectMortgageAsk, detectProvisionAsk,
+  isFeeWhyExistFrame, FEE_EXIST_TYPO_NOUNS,
 } from '../src/llm/deterministic';
 
 type Fam = {
@@ -80,6 +86,21 @@ const fams: Fam[] = [
     name: 'fee-why (anchor: надомест)',
     bases: ['надомест', 'nadomest'],
     hit: t => detectFeeWhy(`зошто ${t} за посета`),
+  },
+  {
+    // THE CHARGE NOUN SPELLING of the existence question (the [14:24]
+    // capture): «имате <noun> за посета?» must be recognised with ONE letter
+    // missing from the noun. The Cyrillic anchors are the detector's own list;
+    // the Latin spellings are how the same words arrive typed on a phone.
+    // THE FLOOR plus the imported list: the literals are the nouns this family
+    // must NEVER lose (removing one from the detector reports its mutations as
+    // gaps here), and the spread audits every noun ADDED to the detector the
+    // day it is added.
+    name: 'fee-existence (anchors: FEE_EXIST_TYPO_NOUNS)',
+    bases: [...new Set([...FEE_EXIST_TYPO_NOUNS,
+      'наплата', 'наплаќање', 'наплатување', 'надомест', 'надоместок',
+      'naplata', 'naplakjanje', 'naplatuvanje', 'nadomest', 'nadomestok'])],
+    hit: t => isFeeWhyExistFrame(`имате ${t} за посета?`),
   },
   {
     name: 'price-priority (anchors: поевтино, појефтино)',

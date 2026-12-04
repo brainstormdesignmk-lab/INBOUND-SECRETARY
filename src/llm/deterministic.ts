@@ -1547,7 +1547,10 @@ const FEE_EXIST_NEG_RE = /(?:^|[^\p{L}\p{N}])(?:n|н)(?:e|е)\s+(?:treba|тре�
 // long enough that its distance-1 neighbourhood holds no ordinary word with a
 // different intent («наплати» is still the charge noun; «плата» is three edits
 // away, «заплата» two).
+// EXPORTED so scripts/typo-coverage-audit.ts mutates THIS list instead of a
+// copy — a new fee noun must reach the audit the day it reaches the detector.
 const FEE_EXIST_TYPO_NOUNS = ['наплата', 'наплаќање', 'наплатување', 'надомест', 'надоместок'];
+export { FEE_EXIST_TYPO_NOUNS };
 
 /** The HAVE-word alone, so the typo arm can weigh a bounded window around it. */
 const FEE_HAVE_WORD_RE = new RegExp(_mB + _feeHave + '(?![\\p{L}\\p{N}])', 'iu');
