@@ -229,6 +229,18 @@ NOT nags: positive consent, a neutral how-much/why question (`kolku e za
 poseta?`, `zosto naplatuvate?` — including the normalised `зосто` spelling),
 `prv pat slusam`, and the surprise reaction (`OVA E NESTO NOVO` stays on
 fee.why — it is not resistance).
+THE FEE-EXISTENCE QUESTION IS NOT A RUNG, in EVERY spelling of the charge: a
+HAVE-word beside a fee noun (`ИМАТЕ НАПЛАТА ЗА ПОСЕТА?`, `има ли такса?`) is the
+[01:23] explanation lane (fee.why), never persuasion. `наплата` is the everyday
+charge NOUN and it also carries the charge STEM, so the nag arm read the
+question as an accusation until the noun joined the existence frame — and
+`detectProvisionAsk` stands down on the frame, so the commission lane can never
+answer the visit fee. One-letter slips of the long fee nouns (`НАПЛАА` =
+наплата) are read by `fuzzyHasToken` (edit distance ≤1, tokens ≥5 letters) inside
+the same frame; the NEGATED frame (`НЕ ТРЕБА НАПЛАТА/ТАКСА`, `НЕ САКАМ
+НАПЛАТА`) is a REFUSAL that climbs the ladder. Noun endings, never the bare
+stem: `наплат…` also spells the verb, and `naplatuvate za stanot?` is a
+property question.
 A NEGATED AGREEMENT IS NEVER FEE CONSENT: `detectFeePaymentAgreement` refuses
 negated-red phrases ("не ви е во ред, пари за посета земате зошто" contains
 "во ред" and used to read as the yes → a resisting client pushed into contact

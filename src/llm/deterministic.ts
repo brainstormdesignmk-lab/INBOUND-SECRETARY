@@ -1510,14 +1510,62 @@ const FEE_WHY_PROP_PRICE_RE = /(?:стан|stan|куќа|kukj|квадрат|kva
 // and the negated "ne treba taksa" refusal keep their own lanes.
 const _feeHave = '(?:im(?:a|as|ash|ate|am)|имам|имаш|имате|има|postoi|постои|treba|треба'
   + '|kakv\\p{L}*|какв\\p{L}*|nekakv\\p{L}*|некакв\\p{L}*)';
-const _feeHaveNoun = '(?:taks\\p{L}*|такс\\p{L}*|nadomest\\p{L}*|надомест\\p{L}*)';
+// THE CHARGE NOUN IS A FEE NOUN TOO (the [14:24] capture «ИМАТЕ НАПЛАТА ЗА
+// ПОСЕТА ?»): «наплата» is the everyday word for what the visit costs, and the
+// HAVE + fee-noun existence frame below — the [01:23] family — knew only
+// «такса»/«надомест». So the charge-noun spelling of the SAME question missed
+// the explanation lane entirely, and because «наплат…» is also the charge STEM
+// (NAG_CHARGE_STEM_RE) arm 2 of detectFeeNag read the question as an accusation:
+// the ladder burned rung 1 and a client asking whether a fee exists got
+// «исклучително мал … размислете» instead of the rationale.
+// NOUN endings, never the bare stem: «наплат…» also spells the verb («има кој да
+// наплати», «тој наплаќа»), and a HAVE-word beside a PAY VERB is not a question
+// about the fee's existence.
+const _feeChargeNoun = '(?:наплат(?:а|ата|и|ите|ава)|naplat(?:a|ata|i|ite|ava)'
+  + '|наплаќа(?:ње|њето|ња|њата)|naplakja(?:nje|njeto|nja|njata)'
+  + '|наплатува(?:ње|њето|ња|њата)|naplatuva(?:nje|njeto|nja|njata))';
+const _feeHaveNoun = '(?:taks\\p{L}*|такс\\p{L}*|nadomest\\p{L}*|надомест\\p{L}*|'
+  + _feeChargeNoun + ')';
 const FEE_EXIST_RE = new RegExp(
   _mB + _feeHave + '[^.!?\\n]{0,24}' + _mB + _feeHaveNoun
   + '|' + _mB + _feeHaveNoun + '[^.!?\\n]{0,12}' + _mB + _feeHave,
   'iu');
 // negation before the have-word — "ne treba taksa", "не платам такса" — is
 // REFUSAL traffic (the fee-nag ladder escalates rungs), never fee.why.
-const FEE_EXIST_NEG_RE = /(?:^|[^\p{L}\p{N}])n(?:e|е)\s+(?:treba|треба|im\p{L}*)/iu;
+// THE NEGATOR IS BOTH SCRIPTS: the original arm opened with a LATIN «n», so a
+// Cyrillic refusal («НЕ ТРЕБА ТАКСА», «НЕ ТРЕБА НАПЛАТА») walked past it and the
+// existence frame read the refusal as a question — the client said the charge
+// should not exist and got the rationale instead of the ladder.
+const FEE_EXIST_NEG_RE = /(?:^|[^\p{L}\p{N}])(?:n|н)(?:e|е)\s+(?:treba|треба|im\p{L}*)/iu;
+
+// THE ONE-KEY TYPO OF THE FEE NOUN (the [14:24] capture: «ИМАТЕ НАПЛАА ЗА
+// ПОСЕТА ?»). The nouns above are exact, so a dropped letter left the message
+// with no charge word at all: no deterministic fee lane claimed it, the
+// classifier guessed a refusal and the ladder burned a rung on a client who was
+// asking whether a fee exists. fuzzyHasToken (normalize.ts) is this repo's ONE
+// fuzzy rule — edit distance ≤1 on tokens of ≥5 letters — and every noun here is
+// long enough that its distance-1 neighbourhood holds no ordinary word with a
+// different intent («наплати» is still the charge noun; «плата» is three edits
+// away, «заплата» two).
+const FEE_EXIST_TYPO_NOUNS = ['наплата', 'наплаќање', 'наплатување', 'надомест', 'надоместок'];
+
+/** The HAVE-word alone, so the typo arm can weigh a bounded window around it. */
+const FEE_HAVE_WORD_RE = new RegExp(_mB + _feeHave + '(?![\\p{L}\\p{N}])', 'iu');
+
+/** True when a HAVE-word sits within ±40 characters of a ONE-EDIT slip of a fee
+ *  noun. The window is wide enough for «имате ли некаква …» and narrow enough
+ *  that a fee noun in an unrelated clause cannot lend its typo to the HAVE word. */
+function feeNounTypoBesideHave(flat: string): boolean {
+  const re = new RegExp(FEE_HAVE_WORD_RE.source, 'giu');
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(flat)) !== null) {
+    if (m[0].length === 0) { re.lastIndex++; continue; }
+    const at = m.index;
+    const window = flat.slice(Math.max(0, at - 40), at + m[0].length + 40);
+    if (fuzzyHasToken(window, FEE_EXIST_TYPO_NOUNS)) return true;
+  }
+  return false;
+}
 
 export function isFeeWhyExistFrame(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
@@ -1527,7 +1575,10 @@ export function isFeeWhyExistFrame(text: string): boolean {
   if (/(?:колку|kolku)(?![\p{L}\p{N}])/iu.test(flat)) return false;
   if (/\d\s*(?:ден|денар|евр|den|evr|eur|€)/iu.test(flat)) return false;
   if (FEE_EXIST_NEG_RE.test(flat)) return false;
-  return FEE_EXIST_RE.test(flat) || FEE_EXIST_RE.test(normalizeMc(flat));
+  if (FEE_EXIST_RE.test(flat) || FEE_EXIST_RE.test(normalizeMc(flat))) return true;
+  // …and the SAME question with one letter missing from the noun («ИМАТЕ НАПЛАА
+  // ЗА ПОСЕТА ?» — the [14:24] capture dropped a «т»).
+  return feeNounTypoBesideHave(flat);
 }
 
 /** THE BARE-WHY + FEE-AMOUNT FRAME ("zoshto 500 denari ?", "zoska 500
@@ -8978,7 +9029,15 @@ const NAG_VISIT_RE = new RegExp(VIEWING_NOUN_SRC, 'iu');
 const NAG_VIEW_VERB_RE = /(?:вида|виде|види|vid|гледа|gleda|погледн|pogledn)\p{L}*/iu;
 // Money NOUNS only — a bare amount ("60.000 евра") is a property price, never
 // a fee object; "baram stan do 60000 evra" must not read as fee resistance.
-const NAG_FEE_OBJECT_RE = /(?:пари|парите|надомест\p{L}*|такс\p{L}*|провизи\p{L}*|комиси\p{L}*|цената|цена)/iu;
+// «наплата» is the charge NOUN itself (the [14:24] capture): without it a
+// negated refusal on the charge («НЕ САКАМ НАПЛАТА ЗА ПОСЕТА», «НЕ ТРЕБА
+// НАПЛАТА») had no fee OBJECT, so arm 1 (negated pay) demanded a visit noun and
+// the refusal fell out of the ladder. It is the SAME explicit noun list the
+// existence frame uses, never the bare stem: `наплат\p{L}*` also spells the
+// VERB, and «naplatuvate za stanot?» (a property question) must keep its own
+// lane — the [13:09] test pins that.
+const NAG_FEE_OBJECT_RE = new RegExp('(?:пари|парите|надомест\\p{L}*|такс\\p{L}*|'
+  + _feeChargeNoun + '|провизи\\p{L}*|комиси\\p{L}*|цената|цена)', 'iu');
 // Word boundary AFTER the particle: "не плаќам" (space follows) must match;
 // the earlier (?![^\p{L}]) required a letter next and silently never fired.
 // Dialect negators ride in the same class: "неќам/нејќам" (не сакам) and the
@@ -9343,6 +9402,25 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
   // mirroring the money lanes, 2026-11-13). A message that names the visit
   // as well («NE SAKAM PROVIZIJA, A I ZA POSETA») keeps its fee lane.
   if (PROVISION_ONLY_NOUN_RE.test(cyr) && !VISIT_FEE_NOUN_RE.test(cyr)) return false;
+  // THE FEE-EXISTENCE QUESTION IS EXPLANATION TRAFFIC, NEVER A RUNG (the [14:24]
+  // capture). «ИМАТЕ НАПЛАТА ЗА ПОСЕТА ?» is the SAME shape the [01:23] test
+  // pins for «такса»/«надомест» — a HAVE-word beside a fee noun asks WHETHER the
+  // fee exists, and the established lane is fee.why (the filter rationale), not a
+  // persuasion. The charge noun merely also carries the charge STEM, so arm 2
+  // below read the QUESTION as an accusation and burned rung 1. A complaint,
+  // universal claim or negation riding the same frame keeps its rung — «ИМА
+  // ВИСОКА НАПЛАТА ЗА ПОСЕТА» is a value complaint, not a question.
+  if (isFeeWhyExistFrame(flat)
+    && !NAG_NEGATION_RE.test(cyr) && !NAG_UNIVERSAL_RE.test(cyr)
+    && !NAG_VALUE_RE.test(cyr) && !NAG_VALUE_RE.test(flat)) return false;
+  // THE NEGATED EXISTENCE FRAME IS A REFUSAL («НЕ ТРЕБА ТАКСА», «НЕ ТРЕБА
+  // НАПЛАТА»): the client says the charge should not exist. The stand-down
+  // above already keeps it out of the explanation lane (its `!negated` gate);
+  // this arm gives it the rung it is owed instead of letting it fall to the
+  // disclosure re-serve. A negated HAVE-word with a fee noun is the shape —
+  // «нема наплата» (no HAVE-word), a payment-method ask and a value complaint
+  // keep their own lanes.
+  if (FEE_EXIST_NEG_RE.test(flat) && FEE_EXIST_RE.test(flat)) return true;
   // The fixed-phrase accusation family stays the first gate (it owns the
   // "PARI ZA POSETA" shape with no charge verb at all).
   if (detectFeeChargePushback(flat)) return true;
@@ -9724,6 +9802,17 @@ export function detectAmountFeeQuestion(text: string): boolean {
 }
 
 export function detectProvisionAsk(text: string): boolean {
+  // THE FEE-EXISTENCE QUESTION IS NOT A COMMISSION ASK (the [14:24] capture).
+  // The charge+visit exclusion below was written for the BARE charge claim
+  // («naplatuvate za poseta?», no question word). A HAVE-word beside the charge
+  // noun is a question about the VISIT FEE's existence, and it satisfied that
+  // exclusion, fell past the fee-why veto and landed here — so every «ИМАТЕ
+  // НАПЛАТА ЗА ПОСЕТА ?» turn predicted PROVISION_ASK while the executor served
+  // fee.why (the drift the TUI's /routes view reports), and any ordering that
+  // let the commission lane win would answer the visit fee with the
+  // commission terms — the §2 isolation breach. «има ли провизија?» never
+  // matches this frame (the commission noun is not a visit-fee noun).
+  if (isFeeWhyExistFrame(text)) return false;
   // FEE-WHY VETO (today's [09:0x] V16K11 transcript): "samo vie rabotite taka
   // / nikoj ne zema pari za poseta" — the fee-WHY/rationale frame — reached
   // THIS detector via CHARGE_MONEY_RE ("zema pari za poseta") and the fallback
