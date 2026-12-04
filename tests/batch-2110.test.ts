@@ -323,3 +323,46 @@ test('a bare number stays ONE flat, and an ordinary search stays a search', asyn
     `a bare number names one flat, not a pair: ${one.slice(0, 200)}`);
   assert.match(one, /94/u, `the named flat is answered: ${one.slice(0, 200)}`);
 });
+
+test('a price ask for «него и 94» answers BOTH prices', async () => {
+  // THE THIRD FAMILY OF THE SAME DEFECT (the audit after [21:10]): the price
+  // facet lane (INFO_ASK) answered the named flat alone, because the named-EB
+  // bind had already moved `propertyId` off the subject «него» pointed at.
+  // `subjectBesideNamed` is the ONE reader the visit set, the availability ack
+  // and this lane share.
+  for (const msg of ['KOLKU E CENATA ZA NEGO I ZA 94 ?', 'КОЛКУ Е ЦЕНАТА ЗА НЕГО И ЗА 94 ?']) {
+    const h = makeHandler('audit-price-pair-' + msg.length);
+    const seeded = freshSession('test', h.chatId);
+    seeded.state = 'closing';
+    seeded.slots.service = 'buy';
+    seeded.slots.propertyId = 91;
+    seeded.slots.interestedPropertyId = 91;
+    seeded.slots.currentBatch = [91, 94];
+    seeded.slots.presentedIds = [91, 94];
+    seeded.slots.askedEbs = [91];
+    h.sessions.set(seeded);
+    const reply = await h.say(msg);
+    const priced = [...reply.matchAll(/Евидентен број (\d+) [^.]*?(\d{3}\.\d{3}) евра/gu)]
+      .map(m => `${m[1]}:${m[2]}`);
+    assert.deepEqual(priced, ['91:115.000', '94:118.000'],
+      `both prices, subject first: ${JSON.stringify(priced)} · ${reply.slice(0, 240)}`);
+  }
+});
+
+test('a price ask for ONE flat still answers one', async () => {
+  // The conjunction is the whole trigger: a bare number is one flat.
+  const h = makeHandler('audit-price-single');
+  const seeded = freshSession('test', h.chatId);
+  seeded.state = 'closing';
+  seeded.slots.service = 'buy';
+  seeded.slots.propertyId = 91;
+  seeded.slots.interestedPropertyId = 91;
+  seeded.slots.currentBatch = [91, 94];
+  seeded.slots.presentedIds = [91, 94];
+  seeded.slots.askedEbs = [91];
+  h.sessions.set(seeded);
+  const reply = await h.say('KOLKU E CENATA ZA 94 ?');
+  assert.match(reply, /94/u, `the named flat is priced: ${reply.slice(0, 200)}`);
+  assert.doesNotMatch(reply, /Евидентен број 91/u,
+    `no second flat without the conjunction: ${reply.slice(0, 200)}`);
+});

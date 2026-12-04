@@ -865,7 +865,7 @@ const DEICTIC_WORD_RE =
  *  points the clitic at the flat it also names — so it only counts beside a
  *  CONJUNCTION + a separate number (see CLITIC_SECOND_NUMBER_RE). */
 const DEICTIC_CLITIC_RE = /(?<![\p{L}])(?:go|го|ja|ја)(?![\p{L}])/iu;
-const CLITIC_SECOND_NUMBER_RE = /(?<![\p{L}])(?:i|и)\s+(?:za|за\s+|na|на\s+)?\d+/iu;
+const CLITIC_SECOND_NUMBER_RE = /(?<![\p{L}])(?:i|и)\s+(?:(?:za|na|за|на)\s+)?\d+/iu;
 
 /** THE CATHOLIC CHURCH OF SKOPJE — the map's row for what Google lists as
  *  «Sacred Heart Catholic Church» (41.9950, 21.4178, Центар). */
@@ -3560,6 +3560,11 @@ export class InboundHandler {
     // two. A request to CHECK a flat is a request to deal with it — the same
     // subject the visit protocol covers — so the check verbs belong here.
     if (!this.deicticSecondFlatShape(text)) return undefined;
+    // ONE READER, THREE FAMILIES (see subjectBesideNamed): the pre-bind subject
+    // is the flat the sentence's pronoun points at. The tails below stay the
+    // fallback for a shape without the «и <number>» clause.
+    const beside = this.subjectBesideNamed(session, text, namedEb);
+    if (beside !== undefined) return beside;
     const released = new Set(session.slots.releasedEbs ?? []);
     // THE SUBJECT ON THE TABLE IS WHAT «НЕГО» POINTS AT (the audit after
     // [21:10]): the sentence answers the turn that just described a flat, so
@@ -4470,33 +4475,58 @@ export class InboundHandler {
       : ack;
   }
 
+  /** THE SUBJECT A SET-SHAPED SENTENCE POINTS AT — ONE READER, THREE FAMILIES
+   *  (the audit after [21:10]): the VISIT SET («за него и за 94»), the
+   *  AVAILABILITY ack («дали е достапен и 94») and the PRICE ask («колку е
+   *  цената за него и за 94»). Every one of them is one flat referred to by a
+   *  pronoun and a second named by number, and every one of them lost the
+   *  subject: the named-EB bind moves `propertyId` to the named number early in
+   *  the turn, so a reader that asks the SLOT afterwards sees only the number
+   *  the client typed. The pre-bind subject is recorded in the turn context
+   *  (`TurnContext.subjectBeforeBind`); the live slot and the last flat the
+   *  transcript described are the fallbacks, in that order.
+   *
+   *  THE CONJUNCTION IS THE SHAPE: «и 94» / «i 94» makes the sentence about
+   *  BOTH flats. A bare number («дали е достапен 94?», «колку чини 94?») is one
+   *  flat and stays one — that is the guard that keeps this from turning every
+   *  single-flat question into a pair. */
+  private subjectBesideNamed(session: ChatSession, text: string, namedEb: number): number | undefined {
+    if (!CLITIC_SECOND_NUMBER_RE.test(text)) return undefined;
+    const typed = ebNumbersInText(text);
+    if (typed.length !== 1 || typed[0] !== namedEb) return undefined;
+    const before = this.turn.subjectBeforeBind;
+    if (before !== undefined && before !== namedEb) return before;
+    const live = session.slots.propertyId ?? session.slots.interestedPropertyId;
+    if (live !== undefined && live !== namedEb) return live;
+    for (const said of [...assistantTexts(session)].reverse()) {
+      const m = /Евидентен број (\d+)/u.exec(said);
+      if (!m) continue;
+      const described = Number(m[1]);
+      if (described !== namedEb) return described;
+    }
+    return undefined;
+  }
+
+  /** THE ONE PRICE SENTENCE (rent-aware wording, the [22:53] contract): both
+   *  price legs used to carry their own copy of it, which is how the pair arm
+   *  would have grown a third. `locPrep` is the fast leg's own preposition and
+   *  is what the FSM leg computed too (`'во'` only when there is no place). */
+  private priceSentence(p: Property, session: ChatSession): string {
+    const priceLoc = p.location?.replace(/\s*\([^)]*\)\s*$/, '') ?? '';
+    const priceType = p.house ? 'Куќата' : p.business ? 'Деловниот простор' : 'Станот';
+    const isRent = (p.service ?? session.slots.service) === 'rent';
+    return isRent
+      ? `${priceType} со Евидентен број ${p.eb}${priceLoc ? ` ${locPrep(priceLoc)} ${priceLoc}` : ''} — киријата изнесува ${p.price!.toLocaleString('mk-MK')} евра.`
+      : `${priceType} со Евидентен број ${p.eb}${priceLoc ? ` ${locPrep(priceLoc)} ${priceLoc}` : ''} чини ${p.price!.toLocaleString('mk-MK')} евра.`;
+  }
+
   /** THE SECOND FLAT IN A SINGULAR AVAILABILITY ASK — «и 94» beside «е
    *  достапен». The CONJUNCTION is what makes a set: without it a bare number
    *  («дали е достапен 94?») is one flat and stays one, and without a live
    *  subject there is nothing for the sentence's «е достапен» to point at. */
   private availabilityPairBesideSubject(p: Property, session: ChatSession, text: string): number | undefined {
     if (!detectAvailabilityAsk(text)) return undefined;
-    if (!CLITIC_SECOND_NUMBER_RE.test(text)) return undefined;
-    const typed = ebNumbersInText(text);
-    if (typed.length !== 1 || typed[0] !== p.eb) return undefined;
-    const before = this.turn.subjectBeforeBind;
-    if (before !== undefined && before !== p.eb) return before;
-    let live = session.slots.propertyId ?? session.slots.interestedPropertyId;
-    if (live === p.eb) {
-      // THE LANE MAY HAVE BOUND THE NAMED FLAT TO THE SLOT BEFORE ASKING (the
-      // question path does exactly that), which destroys the reference «е
-      // достапен» needs. The subject is then the flat the LAST ANSWER
-      // described — read from the transcript, not from the slot.
-      live = undefined;
-    }
-    if (live != null) return live;
-    for (const said of [...assistantTexts(session)].reverse()) {
-      const m = /Евидентен број (\d+)/u.exec(said);
-      if (!m) continue;
-      const described = Number(m[1]);
-      return described !== p.eb ? described : undefined;
-    }
-    return undefined;
+    return this.subjectBesideNamed(session, text, p.eb);
   }
 
   /** Does this message RECALL a specific flat? The feed-clarify question is
@@ -11905,6 +11935,21 @@ export class InboundHandler {
           const it = infoProp.business ? 'Деловниот простор'
             : infoProp.plac ? 'Плацот' : infoProp.house ? 'Куќата' : 'Станот';
           let infoAnswer = buildInfoAnswer(infoProp, infoFacets);
+          // «КОЛКУ Е ЦЕНАТА ЗА НЕГО И ЗА 94» ASKS FOR TWO FACTS (the audit after
+          // [21:10]): this facet lane is what actually answers a price ask, and
+          // it answered the named flat alone — the subject «него» pointed at had
+          // already been overwritten by the bind. One reader for the three set
+          // families (`subjectBesideNamed`); only a facet answer that NAMES its
+          // flat is prepended, so an unreferenced «Има 48 м²…» cannot appear for
+          // a flat the sentence never named.
+          const pairInfo = this.subjectBesideNamed(session, text, infoProp.eb);
+          if (pairInfo !== undefined) {
+            const otherInfo = await this.deps.properties.getById(pairInfo).catch(() => undefined);
+            const otherAnswer = otherInfo ? buildInfoAnswer(otherInfo, infoFacets) : '';
+            if (otherAnswer && /Евидентен број/u.test(otherAnswer)) {
+              infoAnswer = `${otherAnswer}\n\n${infoAnswer}`;
+            }
+          }
           // THE SQM-UNKNOWN RELAY (the [13:28] capture): a м² ask on a bound
           // unit with NO stored surface fell through silently — the
           // property_query lane re-served the CARD, the question went
@@ -14760,16 +14805,19 @@ export class InboundHandler {
         } else if (priceEb) {
           const p = await this.deps.properties.getById(priceEb);
           if (p?.price !== undefined) {
-            const priceLoc = p.location?.replace(/\s*\([^)]*\)\s*$/, '') ?? '';
-            const priceType = p.house ? 'Куќата' : p.business ? 'Деловниот простор' : 'Станот';
-            // Rent-aware wording (the [22:53] contract): a rental's price is
-            // "киријата", not "чини" — the client asked KOLKU MU E KIRIJA and
-            // must hear kirija in the answer.
-            const isRentP = (p.service ?? session.slots.service) === 'rent';
-            reply = isRentP
-              ? `${priceType} со Евидентен број ${p.eb}${priceLoc ? ` ${locPrep(priceLoc)} ${priceLoc}` : ''} — киријата изнесува ${p.price.toLocaleString('mk-MK')} евра.`
-              : `${priceType} со Евидентен број ${p.eb}${priceLoc ? ` ${locPrep(priceLoc)} ${priceLoc}` : ''} чини ${p.price.toLocaleString('mk-MK')} евра.`;
+            // Rent-aware wording (the [22:53] contract) lives in priceSentence
+            // now — one writer for both legs and for the pair arm below.
+            reply = this.priceSentence(p, session);
             session.slots.lastPrice = String(p.price);
+            // «КОЛКУ Е ЦЕНАТА ЗА НЕГО И ЗА 94» ASKS FOR TWO PRICES (the audit
+            // after [21:10]): the named-EB bind had already moved the subject,
+            // so the answer named 94 alone and the flat the sentence's pronoun
+            // pointed at went unanswered — the price family of the same defect.
+            const pairPrice = this.subjectBesideNamed(session, text, p.eb);
+            if (pairPrice !== undefined) {
+              const other = await this.deps.properties.getById(pairPrice).catch(() => undefined);
+              if (other?.price !== undefined) reply = `${this.priceSentence(other, session)} ${reply}`;
+            }
           } else {
             // Price-less feed row: the “price” here IS the viewing fee — serve
             // the fee.ask for the PROPERTY'S OWN service. A rental must never
@@ -18812,16 +18860,15 @@ ${contactReminder}`;
       if (priceEb) {
         const p = mbPrice?.prop ?? await this.deps.properties.getById(priceEb);
         if (p?.price !== undefined) {
-          // Strip "(населба)" suffix — internal feed disambiguator, not spoken language
-          const priceLoc = p.location?.replace(/\s*\([^)]*\)\s*$/, '') ?? '';
-          const priceType = p.house ? 'Куќата' : p.business ? 'Деловниот простор' : 'Станот';
-          const pricePrep = priceLoc ? locPrep(priceLoc) : 'во';
-          // Rent-aware wording (the [22:53] contract), mirroring the fast lane.
-          const isRentP = (p.service ?? session.slots.service) === 'rent';
-          reply = isRentP
-            ? `${priceType} со Евидентен број ${p.eb}${priceLoc ? ` ${pricePrep} ${priceLoc}` : ''} — киријата изнесува ${p.price.toLocaleString('mk-MK')} евра.`
-            : `${priceType} со Евидентен број ${p.eb}${priceLoc ? ` ${pricePrep} ${priceLoc}` : ''} чини ${p.price.toLocaleString('mk-MK')} евра.`;
+          // The one price writer (see priceSentence) — rent-aware wording and
+          // the «(населба)» strip live there, not in two places.
+          reply = this.priceSentence(p, session);
           session.slots.lastPrice = String(p.price);
+          const pairPrice = this.subjectBesideNamed(session, text, p.eb);
+          if (pairPrice !== undefined) {
+            const other = await this.deps.properties.getById(pairPrice).catch(() => undefined);
+            if (other?.price !== undefined) reply = `${this.priceSentence(other, session)} ${reply}`;
+          }
         } else {
           // Price-less feed row: the “price” here IS the viewing fee — serve
           // the fee.ask for the PROPERTY'S OWN service. A rental must never

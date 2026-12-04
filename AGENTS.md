@@ -954,16 +954,23 @@ its fix, each pinned in `tests/batch-2110.test.ts`):
   asked about earlier, «ПРОВЕРИ ЗА НЕГО И ЗА 94» opened [85, 94] — the reply
   named a flat the client never mentioned. `propertyId` is the subject the last
   turn described and is read first; the tails stay the fallback.
-- **A SINGULAR availability ask can name a PAIR.** «ДАЛИ Е ДОСТАПЕН И 94»
-  points its «е достапен» at the flat the previous turn described (91) and
-  names 94 beside it. `detectAvailabilityPlural` needs a plural FORM, and the
-  named-EB bind moves `propertyId` to 94 early in the turn, so the reference is
-  destroyed before any ack lane runs — the answer covered 94 alone. The bind
-  now records the pre-bind subject in the TURN context
+- **A PRONOUN + «и <NUMBER>» IS A SET — in every family, through ONE reader.**
+  «ДАЛИ Е ДОСТАПЕН И 94», «КОЛКУ Е ЦЕНАТА ЗА НЕГО И ЗА 94», «ЗА НЕГО И ЗА 94»
+  all point a pronoun at the flat the previous turn described and name a second
+  beside it. The named-EB bind moves `propertyId` to the named number early in
+  the turn, so any reader that asks the SLOT afterwards sees only the number
+  the client typed: the availability ack answered 94 alone, the price facet
+  lane priced 94 alone, the visit set took an older ask as the referent. The
+  bind now records the pre-bind subject in the TURN context
   (`TurnContext.subjectBeforeBind`, AsyncLocalStorage — never a handler field,
-  see `turn.ts`), and `availabilityReply`, the ONE seam every availability ack
-  passes, answers both flats (subject first). The conjunction is the trigger: a
-  bare number («дали е достапен 94?») stays one flat.
+  see `turn.ts`), and `subjectBesideNamed` is the ONE reader the three families
+  share (visit set → `deicticSecondFlat`, availability → `availabilityReply`,
+  price → the INFO_ASK facet lane; the shared conjunction is
+  `CLITIC_SECOND_NUMBER_RE`, which must consume the space after BOTH scripts'
+  prepositions — the Latin «I ZA 94» arm was broken by exactly that). The
+  conjunction is the trigger: a bare number («дали е достапен 94?», «колку
+  чини 94?») stays one flat. Add the fourth family to this reader, not to its
+  own slot walk.
 - **The pair queue measures identity, not only geometry.** `distTo` in
   `placePairQueue` asked `textNamesPlace` alone, so a row whose ADDRESS is the
   third place («ул. Буњаковец 6») could be filtered out of its own place's
