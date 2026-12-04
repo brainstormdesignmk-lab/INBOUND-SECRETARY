@@ -12,13 +12,12 @@
 //      («…И ПРОВЕРИ ЗА ЕВ БР 50»). The pair is now BUILT for both scripts; the
 //      Latin form is served end to end and the Cyrillic form's set is correct
 //      (`visitEbs` = [76, 50]).
-//   2. ROUTING — OPEN. For the Cyrillic form the batch/search serve still claims
-//      the turn, so a relaxed «немам гарсоњера» intro and an unrelated card are
-//      printed although the visit set is right. The search never asks the check
-//      set, and the seam that decides that (`next`/intent right after the FSM
-//      step) is not something to change blind — the test below therefore pins
-//      the SET, not yet the copy, and fails loudly the day it is fixed so the
-//      expectation gets tightened with it.
+//   2. ROUTING — FIXED TOO. The deterministic classifier read the type noun as a
+//      new search, so `transition()` asked for a presentation and the serve
+//      printed a relaxed «немам гарсоњера» intro plus an unrelated card even
+//      though the pair was recognised. A check verb carrying a number is now a
+//      STAY: the availability/visit seam owns the turn and answers the flats the
+//      client named.
 //
 // Fixtures are the capture's own flats: 76 (the garrison), 50 (the number he
 // typed), 58 and 79 (the substitutes Lina wrongly introduced).
@@ -121,16 +120,23 @@ test('«ПРОВЕРИ ЗА ГАРСОЊЕРАВА И ПРОВЕРИ ЗА ЕВ �
   // type noun was invisible and the conjunction had to touch the number), and
   // the turn became a search for a гарсоњера. The pair is now [76, 50].
   //
-  // ROUTING IS STILL OPEN — the search serve still claims this turn (see the
-  // file header). When that seam is fixed, tighten this test to assert the
-  // reply names both flats and never offers a substitute; today it pins the set
-  // so the recognition half cannot regress.
+  // ROUTING TOO (the transition is a STAY, not a presentation): the search serve
+  // used to print «Слободна гарсоњера моментално немам во оваа населба…» plus an
+  // unrelated card although the set was right. Now the check seam answers the
+  // two flats he named, and the turn never leaves `closing`.
   const h = makeHandler('field-1122b');
   seat76(h);
-  await h.say('Е ОДЛИЧНО ПРОВЕРИ ЗА ГАРСОЊЕРАВА И ПРОВЕРИ ЗА ЕВ БР 50');
+  const reply = await h.say('Е ОДЛИЧНО ПРОВЕРИ ЗА ГАРСОЊЕРАВА И ПРОВЕРИ ЗА ЕВ БР 50');
   const s = h.sessions.get(h.chatId)!;
   assert.deepEqual([...(s.slots.visitEbs ?? [])].sort((a, b) => a - b), [50, 76],
     `the pair must be recognised in the capture's own words: ${JSON.stringify(s.slots.visitEbs)}`);
+  assert.match(reply, /76/u, `the subject is named: ${reply.slice(0, 260)}`);
+  assert.match(reply, /50/u, `the named flat is named: ${reply.slice(0, 260)}`);
+  assert.equal(s.state, 'closing', `a check never moves the funnel: ${s.state}`);
+  assert.doesNotMatch(reply, /немам (?:слободна )?гарсоњера/iu,
+    `a check of two flats is not a stock search: ${reply.slice(0, 260)}`);
+  assert.doesNotMatch(reply, /Евидентен број 58/u,
+    `no substitute flat for a check: ${reply.slice(0, 260)}`);
 });
 
 test('a REAL garrison search is still a search', async () => {

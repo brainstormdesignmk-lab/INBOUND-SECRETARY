@@ -4108,7 +4108,17 @@ export class InboundHandler {
       });
     if (decision.kind !== 'ask') { void this.finishChain(session); return; }
     const asked: Array<{ eb: number; hour: number; priorTerm?: string }> = [];
-    for (const ask of decision.asks) {
+    // THE FIRST OWNER ASKED IS THE FIRST FLAT HE NAMED (the [14:36] capture):
+    // the route solver's order is the solver's, and a client who said «76 и 50»
+    // heard the owner of 50 answer while 76 — the flat the conversation was
+    // about — had no check in flight. The asks run in HIS order (the same «his
+    // own order, his own set» rule the trip builder uses); a flat outside the
+    // remembered set keeps the solver's place after the named ones.
+    const hisOrder = (eb: number): number => {
+      const i = (session.slots.visitEbs ?? []).indexOf(eb);
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    for (const ask of [...decision.asks].sort((a, b) => hisOrder(a.eb) - hisOrder(b.eb))) {
       // A CONNECTING QUESTION GOES TO AN OWNER WHO ALREADY ANSWERED (that is
       // the whole point: «може во 19?» after «можам 16»), so the stop may be
       // `ok`/`counter` — it becomes `asked` again. Only a question already in
@@ -15614,6 +15624,23 @@ export class InboundHandler {
       ev = { ...ev, type: 'SEARCH_REQUESTED' };
     }
     let next = transition(before, ev);
+    // A CHECK OF NAMED FLATS IS NOT A SEARCH (the [11:22] field capture). The
+    // client typed «Е ОДЛИЧНО ПРОВЕРИ ЗА ГАРСОЊЕРАВА И ПРОВЕРИ ЗА ЕВ БР 50»
+    // straight after EB 76 was served: he named the flat with a demonstrative
+    // TYPE NOUN and a second by number. The deterministic classifier reads the
+    // type noun as a new search, so the transition asked for a presentation and
+    // the serve printed «Слободна гарсоњера моментално немам во оваа
+    // населба…» plus an unrelated card — while the check set ([50, 76]) had
+    // already been recognised. A check verb with a number is a STAY: the
+    // availability / visit seam owns the turn and answers the flats he named.
+    // A viewing wish is excluded (detectVisitInterest): that turn books, and
+    // its own lane owns it.
+    if (next === 'presentation' && (before === 'closing' || before === 'presentation')
+      && CHECK_FLAT_ASK_RE.test(text) && !detectVisitInterest(text)
+      && ebNumbersInText(text).length >= 1) {
+      ev = { ...ev, type: 'STAY' };
+      next = 'closing';
+    }
     /** True when the FSM-leg nag branch already served (and counted) this
      *  turn's visit-fee rung — the FEE_REFUSED ladder must not count it twice. */
     let nagRungServed = false;
