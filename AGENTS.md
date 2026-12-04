@@ -934,6 +934,33 @@ Two field turns from the [21:10]–[21:44] batch, both pinned in
   «стан во близина на Универзална Сала» — the answer to Lina's own question
   read as a new search.
 
+THE AUDIT THAT FOLLOWED, AND THE FOUR RULES IT LEFT BEHIND (each failed before
+its fix, each pinned in `tests/batch-2110.test.ts`):
+
+- **A term is never a bid, in ANY state where cards are on the table.** The
+  term lane first covered `property_locate` only, so «MOZAM VO PETOK VO 5» in
+  `presentation`/`property_query` reached the NEGOTIATE fast lane and the clock
+  «5» became a PRICE counter-offer («да го контактирам сопственикот за да му
+  го пренесам Вашиот предлог?»). `visitTermInLocate` now accepts all three
+  states, and that fast lane vetoes both the predicate and any day+clock
+  sentence — a number in a term is a CLOCK.
+- **The CLITIC is a deictic too.** «ПРОВЕРИ ГО И 94», «ПОСЕТИ ЈА И 82»: only
+  the stressed pronouns (него/неа/тоа/овие…) were listed, so the pair held the
+  named flat alone. `DEICTIC_CLITIC_RE` (го/ја) counts ONLY beside «и <number>»
+  — alone it points at the flat the sentence itself names («да го видам станот
+  94»), which must stay ONE flat.
+- **The referent is the flat ON THE TABLE.** `deicticSecondFlat` used to read
+  the tails of `askedEbs`/`presentedIds` first, so with 91 described and 85
+  asked about earlier, «ПРОВЕРИ ЗА НЕГО И ЗА 94» opened [85, 94] — the reply
+  named a flat the client never mentioned. `propertyId` is the subject the last
+  turn described and is read first; the tails stay the fallback.
+- **The pair queue measures identity, not only geometry.** `distTo` in
+  `placePairQueue` asked `textNamesPlace` alone, so a row whose ADDRESS is the
+  third place («ул. Буњаковец 6») could be filtered out of its own place's
+  queue and the serve silently answered for two of the three places he named.
+  Every "is this row AT that place" reader pairs `textNamesPlace` with
+  `recallStreetMatches` — sweep the family when you touch one.
+
 ## 4c-bis. A banked answer may never borrow a term
 
 The learned bank stores sentences, and `retrieveDynamic()` is a fuzzy,

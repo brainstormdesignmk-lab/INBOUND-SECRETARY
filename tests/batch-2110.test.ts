@@ -182,3 +182,99 @@ test('a street vouches for a place; a label does not', () => {
   // Nothing to compare, nothing to claim.
   assert.equal(recallStreetMatches({ address: 'ул. Аеродром 4' }, 'Бисер'), false);
 });
+
+// ── THE AUDIT AFTER THIS BATCH: SIBLINGS OF THE SAME FIVE FAMILIES ──────────
+// Each of these was found by sweeping the family of a fixed defect, and each
+// failed before its fix — a fix that holds only for the sentence in the capture
+// is the "fixed it once for you" the owner keeps paying for.
+
+test('a term in presentation/property_query is a visit, never a price bid', async () => {
+  // THE SIBLING of [21:29]: the same sentence in the two states between the
+  // cards and the closing was routed NEGOTIATE and answered «...да го
+  // контактирам сопственикот за да му го пренесам Вашиот предлог?» — the clock
+  // «VO 5» read as a price counter-offer.
+  for (const state of ['presentation', 'property_query'] as const) {
+    const h = makeHandler('audit-term-' + state);
+    const seeded = freshSession('test', h.chatId);
+    seeded.state = state;
+    seeded.slots.service = 'rent';
+    seeded.slots.location = 'Центар';
+    seeded.slots.currentBatch = [76, 82];
+    seeded.slots.presentedIds = [76, 82];
+    seeded.slots.askedEbs = [76, 82];
+    seeded.slots.visitWanted = true;
+    seeded.slots.visitEbs = [76, 82];
+    h.sessions.set(seeded);
+    const reply = await h.say('MOZAM VO PETOK VO 5');
+    const after = h.sessions.get(h.chatId)!;
+    assert.doesNotMatch(reply, /предлог|цената|цена|сопственикот за да/u,
+      `[${state}] a term must not be answered as a price counter-offer: ${reply.slice(0, 200)}`);
+    assert.match(reply, /потврдам|известам|термин|сопствениц/iu,
+      `[${state}] the term must start the arrangement: ${reply.slice(0, 200)}`);
+    assert.ok(['owner_checking', 'visit_scheduling', 'time_confirm'].includes(after.state),
+      `[${state}] state after the term: ${after.state}`);
+  }
+});
+
+test('the clitic «го/ја» names the second flat too', async () => {
+  // «ПРОВЕРИ ГО И 94» — the pronoun a client actually types was absent from the
+  // deictic family (only него/неа/тоа were listed), so the pair was [94] alone
+  // and the visit named one flat. A clitic counts only beside «и <number>»,
+  // because alone it points at the flat it also names.
+  const h = makeHandler('audit-clitic');
+  const seeded = freshSession('test', h.chatId);
+  seeded.state = 'closing';
+  seeded.slots.service = 'buy';
+  seeded.slots.propertyId = 91;
+  seeded.slots.interestedPropertyId = 91;
+  seeded.slots.currentBatch = [91, 85];
+  seeded.slots.presentedIds = [91, 85];
+  seeded.slots.askedEbs = [91, 85];
+  h.sessions.set(seeded);
+  await h.say('PROVERI GO I 94');
+  const ebs = h.sessions.get(h.chatId)!.slots.visitEbs ?? [];
+  assert.deepEqual([...ebs].sort((a, b) => a - b), [91, 94],
+    `the clitic referent and the named flat: ${JSON.stringify(ebs)}`);
+});
+
+test('the referent is the flat on the table, not an older ask', async () => {
+  // With 91 described in the previous turn and 85 asked about earlier, «него»
+  // pointed at 85 (the tail of `askedEbs`) — the reply named a flat the client
+  // had not mentioned. The live subject wins; the tails stay the fallback.
+  const h = makeHandler('audit-referent');
+  const seeded = freshSession('test', h.chatId);
+  seeded.state = 'closing';
+  seeded.slots.service = 'buy';
+  seeded.slots.propertyId = 91;
+  seeded.slots.interestedPropertyId = 91;
+  seeded.slots.currentBatch = [91, 85];
+  seeded.slots.presentedIds = [91, 85];
+  seeded.slots.askedEbs = [91, 85];   // an OLDER ask sits at the tail
+  h.sessions.set(seeded);
+  const reply = await h.say('PROVERI ZA NEGO I ZA 94');
+  const ebs = h.sessions.get(h.chatId)!.slots.visitEbs ?? [];
+  assert.deepEqual([...ebs].sort((a, b) => a - b), [91, 94],
+    `the referent is 91, the flat on the table: ${JSON.stringify(ebs)} · ${reply.slice(0, 120)}`);
+});
+
+test('a three-place ask reaches the row that NAMES the third place', async () => {
+  // THE SIBLING of [21:44]: the pair queue measured rows by coordinates and by a
+  // contiguous phrase, so a row whose ADDRESS is the third place («ул.
+  // Буњаковец 6») but whose pin is a long street's far end was dropped from its
+  // own place's queue — the serve answered for the two places it had cards for
+  // and Буњаковец vanished. The street is identity (see recallStreetMatches).
+  const h = makeHandler('audit-three-place');
+  await h.say('ZDRAVO');
+  await h.say('SAKAM STAN ZA KUPUVANJE');
+  await h.say('TRI SPALNI');
+  await h.say('DO 200000 EVRA');
+  const reply = await h.say('АЕРОДРОМ КАЈ БИСЕР И КАПИТОЛ ИЛИ БУЊАКОВЕЦ');
+  const s = h.sessions.get(h.chatId)!;
+  const anchors = (s.slots.poiPlaces ?? []).map(p => p.name);
+  assert.ok(anchors.some(n => /Буњаков/u.test(n)),
+    `Буњаковец must anchor: ${JSON.stringify(anchors)} · ${reply.slice(0, 160)}`);
+  // …and the serve must not claim the third place has nothing while a row's
+  // ADDRESS is that street: the honest read of the row is that it IS there.
+  assert.doesNotMatch(reply, /немам (?:ништо )?(?:во|кај) Буњаковец/u,
+    `a row on Буњаковец must not be reported absent: ${reply.slice(0, 240)}`);
+});

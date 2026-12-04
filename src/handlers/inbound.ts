@@ -857,6 +857,15 @@ const DEICTIC_FLAT_VERB_RE =
   /(?<![\p{L}])(?:vidi|види|vidam|видам|poseti|посети|posetam|посетам|dogovori|договори|gleda|гледа|vidime|видeme|proveri|провери|proverete|проверете|proveram|проверам|proverime|провериме)(?![\p{L}])/iu;
 const DEICTIC_WORD_RE =
   /(?<![\p{L}])(?:nego|него|nea|неа|toa|тоа|ovoj|овој|ovaa|оваа|ovie|овие|tie|тие|onoj|оној)(?![\p{L}])/iu;
+/** THE SINGULAR CLITIC («го», «ја») — the pronoun the client actually types
+ *  («ПРОВЕРИ ГО И 94», «ПОСЕТИ ЈА И 82»), and the one the old family could not
+ *  read: only the stressed forms above were listed, so a sentence naming one
+ *  flat by number beside another by clitic was counted as ONE flat (the audit
+ *  after the [21:10] capture). Alone it is too weak — «да го видам станот 94»
+ *  points the clitic at the flat it also names — so it only counts beside a
+ *  CONJUNCTION + a separate number (see CLITIC_SECOND_NUMBER_RE). */
+const DEICTIC_CLITIC_RE = /(?<![\p{L}])(?:go|го|ja|ја)(?![\p{L}])/iu;
+const CLITIC_SECOND_NUMBER_RE = /(?<![\p{L}])(?:i|и)\s+(?:za|за\s+|na|на\s+)?\d+/iu;
 
 /** THE CATHOLIC CHURCH OF SKOPJE — the map's row for what Google lists as
  *  «Sacred Heart Catholic Church» (41.9950, 21.4178, Центар). */
@@ -3538,7 +3547,9 @@ export class InboundHandler {
    *  do work before the referent is known (resolve the numbers against the feed,
    *  the [21:10] fee seam) ask this first and only pay on the shape. */
   private deicticSecondFlatShape(text: string): boolean {
-    return DEICTIC_WORD_RE.test(text) && DEICTIC_FLAT_VERB_RE.test(text);
+    if (!DEICTIC_FLAT_VERB_RE.test(text)) return false;
+    if (DEICTIC_WORD_RE.test(text)) return true;
+    return DEICTIC_CLITIC_RE.test(text) && CLITIC_SECOND_NUMBER_RE.test(text);
   }
 
   private deicticSecondFlat(session: ChatSession, text: string, namedEb: number): number | undefined {
@@ -3550,12 +3561,21 @@ export class InboundHandler {
     // subject the visit protocol covers — so the check verbs belong here.
     if (!this.deicticSecondFlatShape(text)) return undefined;
     const released = new Set(session.slots.releasedEbs ?? []);
+    // THE SUBJECT ON THE TABLE IS WHAT «НЕГО» POINTS AT (the audit after
+    // [21:10]): the sentence answers the turn that just described a flat, so
+    // that flat — `propertyId`, which the last cousin turned — is the referent.
+    // It used to be read AFTER the tails of `askedEbs`/`presentedIds`, and in a
+    // chat that had asked about OTHER flats first the tail was an older number:
+    // «ПРОВЕРИ ЗА НЕГО И ЗА 94» with 91 on the table opened the pair [85, 94] and
+    // the reply named a flat the client had not mentioned. The tails stay as the
+    // fallback for a chat with no live subject.
+    const live = session.slots.propertyId ?? session.slots.interestedPropertyId;
+    if (live !== undefined && live !== namedEb && !released.has(live)) return live;
     const discussed = (session.slots.askedEbs ?? []).filter(eb => eb !== namedEb && !released.has(eb));
     if (discussed.length > 0) return discussed[discussed.length - 1];
     const presented = (session.slots.presentedIds ?? []).filter(eb => eb !== namedEb && !released.has(eb));
     if (presented.length > 0) return presented[presented.length - 1];
-    const live = session.slots.propertyId ?? session.slots.interestedPropertyId;
-    return live !== undefined && live !== namedEb && !released.has(live) ? live : undefined;
+    return undefined;
   }
 
   private multiVisitEbs(session: ChatSession, text: string, knownEbs?: Set<number>): number[] {
@@ -3721,7 +3741,16 @@ export class InboundHandler {
    *  answers either of them, and fee/weekend/cancellation traffic is excluded
    *  for the same reason. */
   private visitTermInLocate(session: ChatSession, text: string): boolean {
-    return session.state === 'property_locate'
+    // THE STATE IS THE LIVE FUNNEL, NOT ONE NAME (the audit after [21:29]): the
+    // same sentence in `presentation` or `property_query` was routed NEGOTIATE
+    // and answered as a PRICE COUNTER-OFFER («сакате ли да го контактирам
+    // сопственикот за да му го пренесам Вашиот предлог?») — a client answering
+    // «кој ден и во кое време?» with «VO PETOK VO 5» had his viewing read as a
+    // bid. Every state where cards are on the table and a viewing was asked for
+    // owns the term; the states that already had a term lane (closing /
+    // visit_scheduling / owner_checking / time_confirm) never reach this one
+    // because their own lanes run first.
+    return ['property_locate', 'presentation', 'property_query'].includes(session.state)
       && session.slots.visitWanted === true
       && detectVisitTime(text) !== undefined
       && !isFeeTraffic(text) && !detectFeeNag(text)
@@ -5035,7 +5064,15 @@ export class InboundHandler {
      *  the search was drained. The row's own address/location NAMING the place
      *  is identity, not geometry (the [13:29] Буњаковец rule). */
     const distTo = (p: Property, a: { name?: string; lat: number; lon: number }): number => {
-      if (a.name && textNamesPlace(`${p.address ?? ''} ${p.location ?? ''}`, a.name)) return 0;
+      // …AND THE STREET ALONE IS ENOUGH (the [21:44] capture): a two-token venue
+      // («ТЦ Бисер», «Трговски центар Капитол») needs BOTH tokens in one run to
+      // satisfy textNamesPlace, so a row whose address is «Буњаковац 6» — or
+      // «ул. Буњаковец 6» against the map's «Буњаковец» — measured geometrically
+      // and could be filtered out of its own place's queue. The queue then served
+      // the places it had cards for and silently dropped the third. Same reader
+      // as the locate ring (see recallStreetMatches).
+      if (a.name && (textNamesPlace(`${p.address ?? ''} ${p.location ?? ''}`, a.name)
+        || recallStreetMatches(p, a.name))) return 0;
       return typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
         ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
     };
@@ -11321,6 +11358,15 @@ export class InboundHandler {
       && !isFeeFrame(text)
       && !detectFeePerPropertyAsk(text)
       && !detectFeeAmountAsk(text)
+      // A VISIT TERM IS NEVER A BID (the audit after [21:29]): «MOZAM VO PETOK
+      // VO 5» answers the funnel's own «кој ден и во кое време?», but `5` is a
+      // number the client typed and `detectNegotiate` read the sentence as a
+      // counter-offer — he was asked whether to relay his PRICE offer to the
+      // owner. The bare number in a term is a CLOCK. A day/clock sentence is
+      // therefore vetoed here as well, so the shape stays out of the money lane
+      // even when no viewing has been asked for yet.
+      && !this.visitTermInLocate(session, text)
+      && !(detectVisitTime(text) !== undefined && hasDayWord(text))
       && (session.slots.propertyId || session.slots.interestedPropertyId
         || session.slots.presentedIds?.length)) {
       const negoReply = pickVariant('price.negotiate', { recent: assistantTexts(session) })
@@ -13224,7 +13270,7 @@ export class InboundHandler {
     // THE TIMING QUESTION IS ANSWERED WITH THE TERM ASK, not a card: «КОГА БИ
     // МОЖЕЛО?» for the two flats he asked to see was met with EB 76's card
     // again (same capture). Nothing about the flat was asked.
-    if (session.state === 'property_locate'
+    if (['property_locate', 'presentation', 'property_query'].includes(session.state)
       && session.slots.visitWanted === true
       && detectVisitTime(text) === undefined
       && detectVisitTimingQuestion(text)
