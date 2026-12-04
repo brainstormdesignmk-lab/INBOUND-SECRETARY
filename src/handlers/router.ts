@@ -90,6 +90,11 @@ const NO_SLOTS = {} as RouteSlots;
  *  a turn that cannot reach these lanes performs NO map or feed work. That is
  *  the property a blanket up-front evidence object cannot have. */
 export interface RouteEvidence {
+  /** VISIT_TIME_PROVIDED: the term answer inside property_locate for a
+   *  multi-flat viewing (the [21:29] capture) — `visitWanted` stands, the
+   *  message carries a day/clock, and no fee/rejection/pivot traffic owns it.
+   *  Computed by the executor's own `visitTermInLocate`, never re-tested. */
+  visitTermInLocate?: boolean;
   /** POI_CONFIRM: the confirm block would build an answer (map hit that is not
    *  city-level, or a neighbourhood reading of the candidate). */
   poiConfirm?: boolean;
@@ -950,6 +955,8 @@ export const ROUTING_ORDER: RouteRule[] = [
     , fires: (t, s, sl, ev) => ev?.golemSmaller === 'empty' },
   { intent: 'SLOT_TAKEN', note: 'a proposed visit hour already taken in the day calendar — the free hours of that day are named before any owner is asked. EVIDENCE: the calendar read',
     fires: (t, s, sl, ev) => ev?.slotTaken === true },
+  { intent: 'VISIT_TIME_PROVIDED', note: 'the TERM ANSWER inside property_locate for a multi-flat viewing («MOZAM VO PETOK VO 5», the [21:29] capture) — weekend → agency hours, vague hour → confirm, exact → route/owner check, never another card (inbound.ts ~13200). EVIDENCE: the lane\'s own `visitTermInLocate`',
+    fires: (t, s, sl, ev) => ev?.visitTermInLocate === true },
   { intent: 'LOCATE_REJECT_PLACE', note: '«не е таа» after the only flat at a NAMED place — the place lock holds and the next options come from THERE; other areas only after the ask ([10:36] capture). EVIDENCE: the rejected row stands at the locked place',
     fires: (t, s, sl, ev) => ev?.locateRejectPlace === true },
   { intent: 'MORE_STOCK', note: 'a stock ask after a pair was served — the NEXT unshown pair from the same search, or the honest drained line; never the availability table, never the booking protocol, never a repeat of a flat already served ([12:41] capture). ALSO the answer to HER OWN remainder offer («Дали би сакале да Ви ги покажам?» → «ДА»/«ПОКАЖИ ГИ»), gated on `moreOfferPending` — the promise is the referent a bare yes lacks (the [16:44] field capture)',
@@ -1811,6 +1818,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   IDENTIFY_BY_FIGURE: M('IDENTIFY_BY_FIGURE', 'an identity question about a FIGURE the served rows carry («кој има 126 м² ?») — the row carrying it is named (out of the whole offer when the table has none), never a fresh search (inbound.ts 10176)'),
   SLOT_TAKEN: M('SLOT_TAKEN', 'a proposed visit hour already taken in the day calendar — the free hours of that day are named before any owner is asked (inbound.ts 9924)'),
   PRICE_CHANGE_DISCLAIMER: M('PRICE_CHANGE_DISCLAIMER', 'a complaint about a price that moved mid-exchange (owner corrected the clean price) — the owners-may-reprice line, verbatim'),
+  VISIT_TIME_PROVIDED: M('VISIT_TIME_PROVIDED', 'the TERM ANSWER inside property_locate for a multi-flat viewing («MOZAM VO PETOK VO 5») — weekend → agency hours, vague hour → confirm, exact → route/owner check, never another card (inbound.ts ~13200, the [21:29] capture)'),
 };
 
 // --- simple deterministic dispatch table -------------------------------------

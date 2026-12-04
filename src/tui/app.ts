@@ -70,6 +70,25 @@ class NoLlm implements LlmClient {
   }
 }
 
+/**
+ * DOES THE KEYBOARD GO BACK TO THE CLIENT? (the seventh "the owner chat freezes
+ * after the first contact" report)
+ *
+ * Owner mode is a SIMULATION switch: the operator is the client by trade and
+ * steps into the owner's chair only to answer an ask. Once the verdict lands and
+ * no check is still open, the next line typed is the CLIENT's — but the pane
+ * used to stay in owner mode, so `ownerInput` filed it as an owner verdict
+ * against nothing, relayed it to nobody and printed «нема активна проверка»:
+ * the chat never answered again and looked dead. A check that is STILL open (a
+ * route's other stops, a counter re-ask) keeps the switch, because the owner
+ * does have more to say.
+ */
+export function ownerModeAfterVerdict(ownerMode: boolean, applied: boolean, openChecks: number): boolean {
+  if (!ownerMode) return false;      // already the client's keyboard
+  if (!applied) return true;         // the answer did NOT land: stay on his channel
+  return openChecks > 0;             // stay only while a check is still answered by him
+}
+
 export class TuiApp {
   private box: any;
   private channel: TuiChannel;
@@ -1139,8 +1158,25 @@ export class TuiApp {
           return;
         }
       }
-      this.appendOwnerMsg(lead.chatId, { role: 'system', text: 'нема активна проверка за овој клиент', at: Date.now() });
-      this.renderAll();
+      // NO CHECK IS OPEN, SO THIS LINE IS THE CLIENT'S (the seventh "the owner
+      // chat freezes after the first contact" report). The pane stayed in owner
+      // mode after the answer was applied, so the operator's next message — the
+      // CLIENT's — was handed to this method, found no pending check, printed
+      // «нема активна проверка» into the owner pane and was DROPPED: the chat
+      // never answered again and the app looked dead. A keystroke is never
+      // thrown away: with nothing to answer as the owner, the line is the
+      // client's and goes down the normal lane, exactly as if [F3] had been
+      // pressed first.
+      this.ownerMode = false;
+      this.appendOwnerMsg(lead.chatId, {
+        role: 'system',
+        text: 'нема активна проверка — линијата се праќа како КЛИЕНТ',
+        at: Date.now(),
+      });
+      this.inputBuf = text;
+      this.renderInput();
+      this.renderStatus();
+      this.sendInput();
       return;
     }
     // WHICH FLAT IS HE ANSWERING? One open check needs no number, and neither
@@ -1269,6 +1305,24 @@ export class TuiApp {
         : `примен: ${ot.action}${ot.ownerTime ? ` (${ot.ownerTime})` : ''}`,
       at: Date.now(),
     });
+    // THE KEYBOARD GOES BACK TO THE CLIENT WHEN THE LAST CHECK CLOSES (the
+    // seventh "owner chat freezes" report). Owner mode is a SIMULATION switch:
+    // the operator is the client by trade and steps into the owner's chair only
+    // to answer an ask. Leaving it on after the answer meant the next client
+    // line was parsed as an owner verdict — filed against a check that no longer
+    // existed, relayed to nobody — while the pane looked perfectly alive. A
+    // check that is still open (a route's other stops, a counter without a term)
+    // keeps the switch, because the owner does have more to say.
+    const keepOwner = ownerModeAfterVerdict(this.ownerMode, applied !== false, this.pipeline.pendingOwnerEbs(ot.chatId).length);
+    if (this.ownerMode && !keepOwner) {
+      this.ownerMode = false;
+      this.appendMsg(ot.chatId, {
+        role: 'system',
+        text: 'нема повеќе отворени проверки — пишувате пак како КЛИЕНТ ([F3] за сопственик)',
+        at: Date.now(),
+      });
+      this.renderInput();
+    }
     this.renderStatus();
     this.repaint();
   }

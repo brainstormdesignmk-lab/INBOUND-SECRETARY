@@ -1056,6 +1056,48 @@ export function textNamesPlace(text: string, phrase: string): boolean {
   return false;
 }
 
+/** THE STREET IS A PLACE (the [21:21] recall): «кај Црногорска амбасада» names a
+ *  street first and a venue second, and a flat whose address is Црногорска IS
+ *  at that place. The other two evidences cannot see it — coordinates are only
+ *  trusted inside the anchor ring, and the ad's prose need not mention the
+ *  embassy at all — so a client who recalled a card by its street was asked for
+ *  a budget he had already given.
+ *
+ *  Narrow on purpose: venue nouns are dropped (every ad is «near» a church or an
+ *  embassy — the STREET is the identity), only tokens of five letters or more
+ *  count, and the row's own ADDRESS and area label are the only haystack (an
+ *  ad's prose would match half the city). A token matches its inflections, so
+ *  «Црногорска» finds «на Црногорска» and «Црногорската». */
+const STREET_STOP = new Set(['амбасада', 'амбасадата', 'амбасади', 'ambasada', 'ambasadata',
+  'улица', 'улицата', 'ulica', 'булевар', 'bulevar', 'плоштад', 'plostad', 'плоштадот',
+  'црква', 'црквата', 'crkva', 'болница', 'болницата', 'bolnica', 'училиште', 'училиштето',
+  'uciliste', 'општина', 'opstina', 'пазар', 'pazar', 'пазарот', 'хотел', 'hotel', 'мол', 'mol',
+  'парк', 'park', 'паркот', 'трговски', 'trgovski', 'центар', 'centar', 'релн', 'реон', 'reon']);
+
+// A STREET IS NOT A LABEL: «Скопјанка» used as an address is a NAME, not a
+// street, and treating it as one made a row 1,5 km from ТЦ Скопјанка count as
+// being AT the mall — the ring stopped stating its measured distance
+// (tests/capture-0414-four-turns.test.ts pins that). A street address, or a
+// place named AS a street, carries one of these words.
+const STREET_FORM = /(?<![\p{L}])(?:ул|улица|улицата|бул|булевар|булеварот|плоштад|плоштадот|кеј|кејот|ul|ulica|bulevar|bulevarot|plostad|plostadot|kej)(?![\p{L}])/iu;
+
+export function hasStreetForm(text: string | null | undefined): boolean {
+  return !!text && STREET_FORM.test(text);
+}
+
+export function recallStreetMatches(
+  row: { address?: string | null; location?: string | null; details?: string | null }, place: string,
+): boolean {
+  const p = placeTokens(place).filter(w => w.length >= 5 && !STREET_STOP.has(w));
+  if (p.length === 0) return false;
+  // Only a street can vouch for a location: without a street form on one side
+  // the word is a label («Скопјанка» as an address) and the distance stands.
+  if (!hasStreetForm(row.address) && !hasStreetForm(place)) return false;
+  const t = placeTokens(`${row.address ?? ''} ${row.location ?? ''}`);
+  if (t.length === 0) return false;
+  return p.some(word => t.some(tok => tok === word || (tok.length > word.length && tok.startsWith(word))));
+}
+
 /** Is this property IN the area the client named? The feed's naselba, the area
  *  its ad derives, or the ad's own words. Reading the ad is what makes a
  *  micro-area findable at all — and it needs no alias table, so a listing that

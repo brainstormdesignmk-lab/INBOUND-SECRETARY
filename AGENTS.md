@@ -718,6 +718,19 @@ scrolled-away counter is a check that silently stops checking. The funnel assert
 route whose hours are printed there would wrap; the hours live in the plan event
 and in `/state full`.
 
+THE OWNER PANE NEVER STEALS THE CLIENT'S KEYBOARD (the seventh report of "the
+owner chat freezes after the first contact", [21:16] in the [21:10] batch).
+[F3] owner mode is a SIMULATION switch: the operator is the client by trade and
+steps into the owner's chair only to answer an ask. After the verdict lands and
+the LAST check closes, `ownerAnswer` hands the keyboard back on its own
+(`ownerModeAfterVerdict`, `tests/tui-owner-mode-return.test.ts`); a check that is
+still open keeps it, and a verdict that did NOT land keeps it too (the operator
+must be able to retype). And a line typed in owner mode when NOTHING is open is
+not swallowed any more: it prints «линијата се праќа како КЛИЕНТ» and goes down
+the client lane, because the old behaviour — «нема активна проверка» into the
+owner pane and the message dropped — is exactly what an operator reads as a
+frozen app.
+
 ## 4. The strike classifier must never fire on our own copy
 
 `classifyOffensive` runs deterministically on every inbound message; a hit spends
@@ -889,6 +902,37 @@ NON SENCE».
   distance question measures the flat the figure belongs to.
 - The figure must carry the rate unit (`за/по м²`, `за квадрат`, both scripts);
   a bare number is not an identity.
+
+## 4c-street. `atPlace` reads the STREET, and a visit term is answered where it lands
+
+Two field turns from the [21:10]–[21:44] batch, both pinned in
+`tests/batch-2110.test.ts`:
+
+- A ROW ON THE NAMED STREET IS AT THE NAMED PLACE. The locate ring's `atPlace`
+  first only asked `textNamesPlace(address+naselba, place.name)` — a
+  contiguous token run, so «ЦРНОГОРСКА АМБАСАДА» (two tokens) never matched a
+  гарсоњера whose address is «ул. Црногорска 3». The row was then measured
+  geometrically (1,1 km) and a client RECALLING that flat («ИМАВТЕ ЕДНА ЕВТИНА
+  ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА») was told «немам недвижност во непосредна
+  близина». `recallStreetMatches` (`src/data/properties.ts`) is the shared
+  reader: it drops venue nouns (амбасада, црква, хотел, маркет…), needs a
+  five-letter street token, and matches the ADDRESS/label only — never the ad
+  prose, and it needs a STREET FORM on one side (ул./улица/булевар/плоштад/кеј)
+  — «Скопјанка» used as an address is a LABEL, not a street, and treating it as
+  one made a row 1,5 km from ТЦ Скопјанка count as being AT the mall and stop
+  the ring stating its measured distance (pinned by
+  `tests/capture-0414-four-turns.test.ts`). Use it wherever a sentence claims a
+  property IS at a place.
+- A VISIT TERM IS ANSWERED WHERE IT LANDS. When the client asks to see several
+  flats from `property_locate`, `visitWanted` is the standing evidence that a
+  viewing is under way, and the states that own the term (closing /
+  visit_scheduling / owner_checking) are not necessarily the state he is in. A
+  day+time there must run the scheduling lane's own three outcomes (weekend →
+  agency hours, vague hour → confirm, exact → route/owner check), and
+  «КОГА БИ МОЖЕЛО?» must get the TERM ASK, never another card. The [21:29]
+  capture: «MOZAM VO PETOK VO 5» re-served EB 76 after rerouting the client to
+  «стан во близина на Универзална Сала» — the answer to Lina's own question
+  read as a new search.
 
 ## 4c-bis. A banked answer may never borrow a term
 

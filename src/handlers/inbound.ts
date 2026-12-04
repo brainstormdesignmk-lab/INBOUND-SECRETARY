@@ -20,7 +20,7 @@ import { fileMisrouteCorrection } from '../llm/misroute';
 import { transition, Event, Service } from '../fsm/machine';
 import { Classifier } from '../llm/classify';
 import { Responder } from '../llm/respond';
-import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing } from '../data/properties';
+import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing } from '../data/properties';
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
@@ -847,6 +847,16 @@ function leadingSchoolTypeRun(raw: string[]): number {
   }
   return marker ? i : 0;
 }
+
+/** THE DEICTIC + VERB PAIR behind `deicticSecondFlat` (see there): one flat
+ *  named by a pronoun beside one named by number. Both scripts, word-bounded —
+ *  JS `\b` is ASCII-only and never binds around Cyrillic. The verb family holds
+ *  the VIEWING words and the CHECK words: «проверете за него и за 94» asks about
+ *  two flats exactly as «посети го и 94» does (the [21:10] capture). */
+const DEICTIC_FLAT_VERB_RE =
+  /(?<![\p{L}])(?:vidi|види|vidam|видам|poseti|посети|posetam|посетам|dogovori|договори|gleda|гледа|vidime|видeme|proveri|провери|proverete|проверете|proveram|проверам|proverime|провериме)(?![\p{L}])/iu;
+const DEICTIC_WORD_RE =
+  /(?<![\p{L}])(?:nego|него|nea|неа|toa|тоа|ovoj|овој|ovaa|оваа|ovie|овие|tie|тие|onoj|оној)(?![\p{L}])/iu;
 
 /** THE CATHOLIC CHURCH OF SKOPJE — the map's row for what Google lists as
  *  «Sacred Heart Catholic Church» (41.9950, 21.4178, Центар). */
@@ -2820,7 +2830,17 @@ export class InboundHandler {
           && distM(poi.lat, poi.lon, c.lat, c.lon) <= NEAR_ANCHOR_SCOPE_M;
         const row = all.find(p => p.eb === c.eb);
         const namedOk = !!row && textNamesPlace(adText(row), placeName);
-        return coordsOk || namedOk;
+        // THE ROW'S STREET IS THE PLACE HE NAMED (the [21:21] capture): «ИМАВТЕ
+        // ЕДНА ЕВТИНА ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА». A flat on Црногорска
+        // street IS at a place named Црногорска, and neither of the two
+        // existing evidences could see it — the coordinates are only trusted
+        // inside the 600 m ring around the POI, and the ad's text need not
+        // mention the embassy at all — so the pool came back empty, the recall
+        // was dropped and the client was asked for a budget he had already
+        // given (twice). The street is public, printed on every row, and it is
+        // exactly what a client navigates by.
+        const streetOk = !!row && recallStreetMatches(row, placeName);
+        return coordsOk || namedOk || streetOk;
       });
       // A PLACE THE MAP RESOLVED WITH NO ROW THERE IS NOT A POOL-WIDE GUESS.
       // The wider pool is only the honest reading when the rows carry nothing
@@ -3513,13 +3533,22 @@ export class InboundHandler {
    *  is not the one he named (`askedEbs` — the numbers he typed — then the last
    *  card presented). Undefined when there is no such second flat: a visit to
    *  one flat stays one visit. */
+  /** The SHAPE without the arithmetic: a deictic word AND a verb that means
+   *  «deal with that flat» (view or check), in either script. Callers that must
+   *  do work before the referent is known (resolve the numbers against the feed,
+   *  the [21:10] fee seam) ask this first and only pay on the shape. */
+  private deicticSecondFlatShape(text: string): boolean {
+    return DEICTIC_WORD_RE.test(text) && DEICTIC_FLAT_VERB_RE.test(text);
+  }
+
   private deicticSecondFlat(session: ChatSession, text: string, namedEb: number): number | undefined {
-    const viewing = /(?<![\p{L}])(?:vidi|види|vidam|видам|poseti|посети|posetam|посетам|dogovori|договори|gleda|гледа|vidime|видeme|vidime)(?![\p{L}])/iu.test(text);
-    if (!viewing) return undefined;
-    // BOTH SCRIPTS, word-bounded: JS `\b` is ASCII-only and never binds around
-    // Cyrillic (the same note as the grammar slots).
-    const deictic = /(?<![\p{L}])(?:nego|него|nea|неа|toa|тоа|ovoj|овој|ovaa|оваа|ovie|овие|tie|тие|onoj|оној)(?![\p{L}])/iu.test(text);
-    if (!deictic) return undefined;
+    // A CHECK IS A VIEWING REQUEST TOO (the [21:10] capture): «ДА ПРОВЕРЕТЕ ЗА
+    // НЕГО И ЗА 94» — «check for THAT ONE and for 94». «проверете» names no
+    // viewing verb the old family knew, so the deictic was ignored, the trip was
+    // [94] and the fee named 91 alone: one flat from a sentence that asked about
+    // two. A request to CHECK a flat is a request to deal with it — the same
+    // subject the visit protocol covers — so the check verbs belong here.
+    if (!this.deicticSecondFlatShape(text)) return undefined;
     const released = new Set(session.slots.releasedEbs ?? []);
     const discussed = (session.slots.askedEbs ?? []).filter(eb => eb !== namedEb && !released.has(eb));
     if (discussed.length > 0) return discussed[discussed.length - 1];
@@ -3529,7 +3558,7 @@ export class InboundHandler {
     return live !== undefined && live !== namedEb && !released.has(live) ? live : undefined;
   }
 
-  private multiVisitEbs(session: ChatSession, text: string): number[] {
+  private multiVisitEbs(session: ChatSession, text: string, knownEbs?: Set<number>): number[] {
     const onScreen = this.onScreenEbs(session);
     // A FLAT HE ASKED ABOUT BY NUMBER IS A FLAT HE KNOWS (the [07:09]/[07:14]
     // field capture): «А 78 ?» → «ДОГОВОРИ МИ ПОСЕТА ЗА 78 И 75» named the
@@ -3538,8 +3567,14 @@ export class InboundHandler {
     // own record of the numbers HE typed, so the reader sees it too — the
     // digits still have to match a flat the chat knows, which is the guard that
     // keeps prices, sizes, years and clocks out of the visit set.
+    // …AND THE FEED IS THE LAST WORD ON WHAT A NUMBER IS (the [21:10] capture):
+    // «ДА ПРОВЕРЕТЕ ЗА НЕГО И ЗА 94» — 94 was never on screen and never typed
+    // before, so the named reader had nothing to resolve it against, the trip
+    // was [94]-less and the fee named the live flat alone. A caller that HAS the
+    // feed's ЕВ set (the fee-subject seam) passes it: a number the feed owns is
+    // a flat, whether or not it was shown.
     const named = namedVisitEbs(text,
-      [...new Set([...onScreen, ...(session.slots.askedEbs ?? [])])]);
+      [...new Set([...onScreen, ...(session.slots.askedEbs ?? []), ...(knownEbs ?? [])])]);
     if (named.length > 0) {
       // ONE NUMBER BESIDE A PRONOUN IS STILL TWO FLATS (the [13:53] capture):
       // «ПА ДА ВИДИ ЗА НЕГО , И ЗА 91» names ONE ЕB and refers to the other flat
@@ -3671,6 +3706,27 @@ export class InboundHandler {
         : 'плацовите')
       : 'недвижностите';
     return `Посетата е за ${noun} со Евидентни броеви ${list}${loc ? ` (${loc})` : ''}.`;
+  }
+
+  /** THE TERM ANSWER THAT LANDS IN property_locate (the [21:29] capture) —
+   *  ONE conjunction, read by the lane AND by the router's probe, so the
+   *  calibration row can never drift from the executor that answers.
+   *
+   *  `visitWanted` is the standing evidence that a viewing is under way: the
+   *  client asked to see SEVERAL flats and the funnel asked «Кој ден и во кое
+   *  време…» from the locate state. A day/time there is that answer — not a new
+   *  search, which is what re-served EB 76 and rerouted him to «стан во близина
+   *  на Универзална Сала». A REJECTION that rides a time («NE MI SE DOPAGA,
+   *  MOZAM VO PETOK») or a cheaper-search pivot keeps its own lane: a term never
+   *  answers either of them, and fee/weekend/cancellation traffic is excluded
+   *  for the same reason. */
+  private visitTermInLocate(session: ChatSession, text: string): boolean {
+    return session.state === 'property_locate'
+      && session.slots.visitWanted === true
+      && detectVisitTime(text) !== undefined
+      && !isFeeTraffic(text) && !detectFeeNag(text)
+      && !detectVisitCancellation(text) && !detectWorkdaysQuestion(text)
+      && !detectRejection(text) && !detectCheaperSearch(text);
   }
 
   /** THE DAY/SHAPE ANSWER MAY CARRY THE TERM TOO (the [12:01] live turn):
@@ -7090,6 +7146,10 @@ export class InboundHandler {
         && distM(lock.lat, lock.lon, rejectedProp.lat, rejectedProp.lon) <= NEAR_ANCHOR_SCOPE_M;
       if (atPlace && lock) ev.locateRejectPlace = true;
     }
+    // VISIT_TIME_PROVIDED (the [21:29] capture): the term answer inside
+    // property_locate for a multi-flat viewing. THE FACT, not a copy of the
+    // conjunction — the lane and the probe read the same predicate.
+    if (this.visitTermInLocate(session, text)) ev.visitTermInLocate = true;
     return ev;
   }
 
@@ -13149,6 +13209,80 @@ export class InboundHandler {
       }
     }
 
+    // 0-a1b) A TERM ANSWER KEEPS THE VISIT ALIVE FROM property_locate (the
+    // [21:29] capture). Lina had just asked «Кој ден и во кое време…» for the
+    // two flats the client asked to see, he answered «MOZAM VO PETOK VO 5»,
+    // and the turn re-served EB 76's card after rerouting him to «стан во
+    // близина на Универзална Сала» — the visit never started and the answer to
+    // her own question was read as a NEW SEARCH. The states that own the term
+    // (closing/visit_scheduling/owner_checking) already have their lane; this
+    // is the one the funnel reaches when the client asks to see SEVERAL flats
+    // from the locate state, where `visitWanted` is the standing evidence that
+    // a viewing is under way. The three outcomes are the scheduling lane's own:
+    // a weekend is refused (the agency's hours), a vague hour is confirmed, and
+    // an exact term starts the route/owner check.
+    // THE TIMING QUESTION IS ANSWERED WITH THE TERM ASK, not a card: «КОГА БИ
+    // МОЖЕЛО?» for the two flats he asked to see was met with EB 76's card
+    // again (same capture). Nothing about the flat was asked.
+    if (session.state === 'property_locate'
+      && session.slots.visitWanted === true
+      && detectVisitTime(text) === undefined
+      && detectVisitTimingQuestion(text)
+      && !isFeeTraffic(text) && !detectFeeNag(text)) {
+      const timingReply = this.visitTermAsk(session, text);
+      session.state = 'visit_scheduling';
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: timingReply }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, timingReply, 'deterministic');
+      return;
+    }
+
+    if (this.visitTermInLocate(session, text)) {
+      const said = detectVisitTime(text)!;
+      const at = parseVisitDateTime(said, new Date());
+      if (at) {
+        // A local, because the turn's own `reply`/`bankKey` are declared further
+        // down the lane chain: this lane answers and returns on its own.
+        let visitReply: string;
+        if (isWeekendTerm(said)) {
+          session.slots.visitTime = undefined;
+          session.slots.ownerClockDay = undefined;
+          visitReply = `${AGENCY_HOURS_PROTOCOL} ${this.visitTermAsk(session, text)}`;
+          session.state = 'visit_scheduling';
+        } else if (detectVagueTime(text)) {
+          visitReply = pickVariant('vague.time', { recent: assistantTexts(session) })
+            ?? 'Може ли да ми кажете точно во колку часот? Така ќе можам да го договорам терминот со сопственикот.';
+          session.state = 'visit_scheduling';
+        } else {
+          // A ROUTE WHEN HE WANTS SEVERAL, ONE CHECK WHEN HE WANTS ONE —
+          // startChainIfNeeded draws the line itself (it needs a plural wish
+          // and two flats), so a single visit falls to the same owner check
+          // the scheduling lane runs.
+          const live = this.multiVisitEbs(session, text);
+          const eb = live[0] ?? session.slots.propertyId ?? session.slots.interestedPropertyId
+            ?? (session.slots.currentBatch?.length ? session.slots.currentBatch[0] : undefined);
+          if (this.startChainIfNeeded(session, said, text)) {
+            visitReply = OWNER_CHECK_ACK;
+            session.state = 'owner_checking';
+          } else if (eb !== undefined) {
+            void this.runOwnerCheck(session, eb, said);
+            visitReply = OWNER_CHECK_ACK;
+            session.state = 'owner_checking';
+          } else {
+            visitReply = this.visitTermAsk(session, text);
+            session.state = 'visit_scheduling';
+          }
+        }
+        routeLog(chatId, text, 'VISIT_TIME_PROVIDED');
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: visitReply }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        await this.sendRaw(session, visitReply, 'deterministic');
+        return;
+      }
+    }
+
     // 0-a2) A BARE FOLLOW-UP NAMING ONE OF THE SHOWN FLATS («А 42?»).
     // The ellipsis form reached the classifier and the brain answered it with a
     // prose tour instead of the database's own row (the [field] capture: «А 42 ?»
@@ -17419,6 +17553,21 @@ export class InboundHandler {
         // INSIDE the right room count, never across it ([13:28]).
         let near = matches.filter((p) => distTo(p) <= LANDMARK_NEAR_M
           && roomTier(p) === 0);
+        // A ROW ON THE RECALLED STREET IS AT THE RECALLED PLACE (the [21:21]
+        // capture): «ИМАВТЕ ЕДНА ЕВТИНА ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА» has
+        // no row inside the 1 km ring (the embassy pin and the building are not
+        // the same point) while a 24 m² гарсоњера whose ADDRESS IS Црногорска
+        // sits in the stock — the answer was «немам недвижност во непосредна
+        // близина … најблиску на 1,1 km», i.e. the appliance told a client it
+        // did not have the flat it had. The street is the identity a client
+        // navigates by, so a recall whose anchor shares a street with a row
+        // counts those rows as being at the place. Only a RECALL takes this arm
+        // (a fresh search keeps the honest ring), and the room tier still
+        // applies.
+        if (near.length === 0 && detectSeenListingRecall(text)) {
+          const streetNear = matches.filter((p) => roomTier(p) === 0 && recallStreetMatches(p, anchor.name));
+          if (streetNear.length > 0) near = streetNear;
+        }
         if (near.length === 0 && session.slots.location) {
           // The assumed area had nothing matching his criteria — drop ONLY the
           // assumption and re-search the same characteristics city-wide.
@@ -19886,7 +20035,19 @@ ${contactReminder}`;
     // for vanished from the protocol, and its per-property fee with it. A visit
     // verb plus two on-screen ЕВ numbers is a plural request by construction
     // (namedVisitEbs is the same reader the route uses).
-    const namedTrip = namedVisitEbs(text, this.onScreenEbs(session));
+    // A DEICTIC ALONGSIDE A NUMBER IS RESOLVED AGAINST THE FEED (the [21:10]
+    // capture): the number may name a flat this chat never showed («и за 94»),
+    // and a number the FEED does not own stays out of the set (a price, a size,
+    // a clock). Fetched only for the deictic shape, so the ordinary turns pay
+    // nothing.
+    const deicticShaped = this.deicticSecondFlatShape(text)
+      && (text.match(/(?<![\p{L}\p{N}])\d{1,5}(?![\p{L}\p{N}])/gu) ?? []).length >= 1;
+    const feedEbs = deicticShaped
+      ? await this.deps.properties.getAllEbs().catch(() => new Set<number>())
+      : undefined;
+    const namedTrip = feedEbs
+      ? namedVisitEbs(text, [...this.onScreenEbs(session), ...(session.slots.askedEbs ?? []), ...feedEbs])
+      : namedVisitEbs(text, this.onScreenEbs(session));
     // THE PLURAL CLITIC IS A PLURAL WISH (the [09:41] capture): «ако се достапни
     // би сакал да ГИ ПОГЛЕДНАМ лично» named no numbers and carried no
     // collective noun, so `detectMultiVisitIntent` declined, the subject fell
@@ -19909,7 +20070,7 @@ ${contactReminder}`;
       || namedTrip.length >= 2 || pluralCliticWish || deicticTrip;
     // …and the SUBJECT of the fee is the same set the route uses (see
     // multiVisitEbs): the flats he named, never every card on the table.
-    const tripEbs = multiWish ? this.multiVisitEbs(session, text) : [];
+    const tripEbs = multiWish ? this.multiVisitEbs(session, text, feedEbs) : [];
     if (multiWish) session.slots.visitWanted = true;
     if (reply && (bankKey === 'fee.ask.rent' || bankKey === 'fee.ask.buy')
         && !session.slots.viewingFeeAgreed && !/Евидентен број/u.test(reply)) {
@@ -24317,8 +24478,16 @@ ${contactReminder}`;
              client meant into «nothing near Буњаковец». The ADDRESS is
              identity, not geometry: when the row's own address (or its
              naselba) names a named place, it stands at it. */
+          // …AND THE STREET ALONE IS ENOUGH (the [21:21] capture): «ЦРНОГОРСКА
+          // АМБАСАДА» is two tokens and a contiguous-run match needs BOTH, so a
+          // гарсоњера whose address is «ул. Црногорска 3» was measured
+          // geometrically (1,1 km) and the client who recalled it was told
+          // «немам недвижност во непосредна близина». A row on the named street
+          // IS at the named place — see recallStreetMatches (venue nouns
+          // dropped, five-letter floor, address/label only).
           const atPlace = (p: Property, pl: { name: string }): boolean =>
-            textNamesPlace(`${p.address ?? ''} ${p.location ?? ''}`, pl.name);
+            textNamesPlace(`${p.address ?? ''} ${p.location ?? ''}`, pl.name)
+            || recallStreetMatches(p, pl.name);
           const distToAny = (p: Property): number | undefined => {
             let best: number | undefined;
             for (const pl of named) {
