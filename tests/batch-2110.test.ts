@@ -278,3 +278,48 @@ test('a three-place ask reaches the row that NAMES the third place', async () =>
   assert.doesNotMatch(reply, /немам (?:ништо )?(?:во|кај) Буњаковец/u,
     `a row on Буњаковец must not be reported absent: ${reply.slice(0, 240)}`);
 });
+
+test('«Дали е достапен и 94» answers for the flat on the table TOO', async () => {
+  // THE SIBLING the audit left open: «е достапен» is the SINGULAR availability
+  // ask and its subject is the flat the previous turn described (91), while «и
+  // 94» names a second. `detectAvailabilityPlural` needs a plural FORM, so the
+  // sentence skipped the plural lane, the one-flat ack answered for 94 alone and
+  // 91 — the subject — vanished from the answer.
+  const h = makeHandler('audit-avail-pair');
+  const seeded = freshSession('test', h.chatId);
+  seeded.state = 'closing';
+  seeded.slots.service = 'buy';
+  seeded.slots.propertyId = 91;
+  seeded.slots.interestedPropertyId = 91;
+  seeded.slots.currentBatch = [91, 94];
+  seeded.slots.presentedIds = [91, 94];
+  seeded.slots.askedEbs = [91];
+  h.sessions.set(seeded);
+  const reply = await h.say('DALI E DOSTAPEN I 94 ?');
+  assert.match(reply, /91/u, `the subject must be answered: ${reply.slice(0, 240)}`);
+  assert.match(reply, /94/u, `the named flat must be answered: ${reply.slice(0, 240)}`);
+  assert.strictEqual((reply.match(/Евидентен број (91|94)/gu) ?? []).length, 2,
+    `one identity line per flat: ${reply.slice(0, 240)}`);
+});
+
+test('a bare number stays ONE flat, and an ordinary search stays a search', async () => {
+  // THE GUARDS THE PAIR ARM MUST NOT EAT: without the «и <number>» clause a
+  // singular availability ask is about the one flat it names, and a sentence
+  // describing a new search («дали имате трисобен на продажба?») is never an
+  // availability ask at all — that is what the plural lane's two «his words»
+  // guards exist for.
+  const h = makeHandler('audit-avail-single');
+  const seeded = freshSession('test', h.chatId);
+  seeded.state = 'closing';
+  seeded.slots.service = 'buy';
+  seeded.slots.propertyId = 91;
+  seeded.slots.interestedPropertyId = 91;
+  seeded.slots.currentBatch = [91, 94];
+  seeded.slots.presentedIds = [91, 94];
+  seeded.slots.askedEbs = [91];
+  h.sessions.set(seeded);
+  const one = await h.say('DALI E DOSTAPEN 94 ?');
+  assert.doesNotMatch(one, /Евидентен број 91/u,
+    `a bare number names one flat, not a pair: ${one.slice(0, 200)}`);
+  assert.match(one, /94/u, `the named flat is answered: ${one.slice(0, 200)}`);
+});

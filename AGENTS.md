@@ -954,6 +954,16 @@ its fix, each pinned in `tests/batch-2110.test.ts`):
   asked about earlier, «ПРОВЕРИ ЗА НЕГО И ЗА 94» opened [85, 94] — the reply
   named a flat the client never mentioned. `propertyId` is the subject the last
   turn described and is read first; the tails stay the fallback.
+- **A SINGULAR availability ask can name a PAIR.** «ДАЛИ Е ДОСТАПЕН И 94»
+  points its «е достапен» at the flat the previous turn described (91) and
+  names 94 beside it. `detectAvailabilityPlural` needs a plural FORM, and the
+  named-EB bind moves `propertyId` to 94 early in the turn, so the reference is
+  destroyed before any ack lane runs — the answer covered 94 alone. The bind
+  now records the pre-bind subject in the TURN context
+  (`TurnContext.subjectBeforeBind`, AsyncLocalStorage — never a handler field,
+  see `turn.ts`), and `availabilityReply`, the ONE seam every availability ack
+  passes, answers both flats (subject first). The conjunction is the trigger: a
+  bare number («дали е достапен 94?») stays one flat.
 - **The pair queue measures identity, not only geometry.** `distTo` in
   `placePairQueue` asked `textNamesPlace` alone, so a row whose ADDRESS is the
   third place («ул. Буњаковец 6») could be filtered out of its own place's

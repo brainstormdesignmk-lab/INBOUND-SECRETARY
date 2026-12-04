@@ -77,6 +77,12 @@ export interface TurnContext {
   /** The service the message ITSELF declares; undefined = says nothing about
    *  market, NOT "buy" (the [09:0x] fee-script-for-a-rent-client bug). */
   feeServiceHint?: Service;
+  /** The flat the chat was ON when this turn started naming another one
+   *  (the audit after [21:10]). «Дали е достапен и 94» refers to the flat the
+   *  previous turn described; the named-EB bind moves `propertyId` to 94 early
+   *  in the turn, so the reference must be recorded BEFORE the bind. Per-turn by
+   *  construction (AsyncLocalStorage), so concurrent chats cannot see it. */
+  subjectBeforeBind?: number;
 }
 
 const MAX_REPLY_CHARS = 600;

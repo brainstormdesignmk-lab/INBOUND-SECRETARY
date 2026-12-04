@@ -4408,7 +4408,7 @@ export class InboundHandler {
    *  the flat's IDENTITY only when the number is new to the chat and the client
    *  did not give it himself (an ask that carries the EB, a card already
    *  presented, or an earlier turn that named it keeps the short ack). */
-  private availabilityReply(p: Property, session: ChatSession, text: string): string {
+  private async availabilityReply(p: Property, session: ChatSession, text: string): Promise<string> {
     // A specific flat is now under discussion, so the two-way «поскапо тука или
     // иста цена во друга населба?» offer is stale: if it survives, a later bare
     // «да» is read as the answer to THAT question instead of the availability
@@ -4444,10 +4444,59 @@ export class InboundHandler {
       ...(session.slots.currentBatch ?? []),
       ...(session.slots.presentedIds ?? []),
     ])].filter(eb => eb !== p.eb && eb !== p.id);
+    // …AND THE SENTENCE MAY NAME A SECOND FLAT BESIDE ITS SUBJECT (the audit
+    // after [21:10]). «ДАЛИ Е ДОСТАПЕН И 94» is a SINGULAR availability ask: its
+    // «е достапен» points at the flat the previous turn described (91), and «и
+    // 94» names another. `detectAvailabilityPlural` needs a plural FORM, so the
+    // plural lane never saw it, and whichever ack lane won the turn answered for
+    // 94 alone — the subject of the sentence vanished from the answer. This seam
+    // is the ONE every availability ack passes (its own comment above says so),
+    // so the pair is answered here, wherever the sentence was routed from.
+    const beside = this.availabilityPairBesideSubject(p, session, text);
+    if (beside) {
+      const other = await this.deps.properties.getById(beside).catch(() => undefined);
+      if (other) {
+        const line = (row: Property): string => {
+          noteTurnFact(this.turn.audit, `availability:${row.eb}`, availabilityOf(row).kind);
+          return `${boundFlatIdentity(row)}\n${buildAvailabilityClaim(row, { recent: assistantTexts(session) }).replace(/\.$/u, '')}.`;
+        };
+        // THE SUBJECT FIRST, then the flat he named — the order of the sentence.
+        return `${line(other)}\n\n${line(p)}\n\n${AVAILABILITY_ASK_TAIL}`;
+      }
+    }
     const ambiguous = othersOnTable.length > 0;
     return (!namedInText && !wasShown && !alreadyNamed) || ambiguous
       ? `${boundFlatIdentity(p)}\n\n${ack}`
       : ack;
+  }
+
+  /** THE SECOND FLAT IN A SINGULAR AVAILABILITY ASK — «и 94» beside «е
+   *  достапен». The CONJUNCTION is what makes a set: without it a bare number
+   *  («дали е достапен 94?») is one flat and stays one, and without a live
+   *  subject there is nothing for the sentence's «е достапен» to point at. */
+  private availabilityPairBesideSubject(p: Property, session: ChatSession, text: string): number | undefined {
+    if (!detectAvailabilityAsk(text)) return undefined;
+    if (!CLITIC_SECOND_NUMBER_RE.test(text)) return undefined;
+    const typed = ebNumbersInText(text);
+    if (typed.length !== 1 || typed[0] !== p.eb) return undefined;
+    const before = this.turn.subjectBeforeBind;
+    if (before !== undefined && before !== p.eb) return before;
+    let live = session.slots.propertyId ?? session.slots.interestedPropertyId;
+    if (live === p.eb) {
+      // THE LANE MAY HAVE BOUND THE NAMED FLAT TO THE SLOT BEFORE ASKING (the
+      // question path does exactly that), which destroys the reference «е
+      // достапен» needs. The subject is then the flat the LAST ANSWER
+      // described — read from the transcript, not from the slot.
+      live = undefined;
+    }
+    if (live != null) return live;
+    for (const said of [...assistantTexts(session)].reverse()) {
+      const m = /Евидентен број (\d+)/u.exec(said);
+      if (!m) continue;
+      const described = Number(m[1]);
+      return described !== p.eb ? described : undefined;
+    }
+    return undefined;
   }
 
   /** Does this message RECALL a specific flat? The feed-clarify question is
@@ -7256,6 +7305,15 @@ export class InboundHandler {
     // inferPropertyId, so a budget or a size never reads as a flat). */
     const namedRow = this.namedOnTableEb(session, text);
     if (namedRow !== undefined) {
+      // WHAT THE TURN WAS ABOUT BEFORE THIS NUMBER (the audit after [21:10]):
+      // «Дали е достапен и 94» points its «е достапен» at the flat the previous
+      // turn described, and this bind is what erases it — the availability seam
+      // then has only 94 and answers for 94 alone. Recorded once per turn, in
+      // the turn's own context.
+      const was = session.slots.propertyId ?? session.slots.interestedPropertyId;
+      if (was !== undefined && was !== namedRow && this.turn.subjectBeforeBind === undefined) {
+        this.turn.subjectBeforeBind = was;
+      }
       session.slots.propertyId = namedRow;
       session.slots.interestedPropertyId = namedRow;
     }
@@ -12685,7 +12743,7 @@ export class InboundHandler {
               session.slots.lastLandmark = undefined;
             }
           }
-          const answer = this.availabilityReply(p, session, text);
+          const answer = await this.availabilityReply(p, session, text);
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
@@ -13392,7 +13450,7 @@ export class InboundHandler {
           const answer = namedRef !== undefined
             ? `${buildPropertyCard(p)}\n\n${pickVariant('property.liked', { recent: assistantTexts(session) })
               ?? 'Дали би сакале да организирам посета, за да го погледнете во живо?'}`
-            : this.availabilityReply(p, session, text);
+            : await this.availabilityReply(p, session, text);
           // THE REFERENCE ANCHORS, IT DOES NOT OPEN THE FUNNEL: a client
           // pointing at a number has not agreed to a visit, so no contact ask
           // (a plain quote must never arm one). The state is the one the FSM
@@ -13535,7 +13593,7 @@ export class InboundHandler {
             }
           }
           // The client JUST read the identity line — the short ack is the answer.
-          const answer = this.availabilityReply(p, session, text);
+          const answer = await this.availabilityReply(p, session, text);
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
@@ -13723,7 +13781,24 @@ export class InboundHandler {
       // viewing he asked for next was booked for 84 alone. A message that names
       // several flats asks about ALL of them, and the reader is the same one
       // every named-EB lane uses (a price, a size or a year is never a flat).
-      const pluralAsk = detectAvailabilityPlural(text);
+      // «ДАЛИ Е ДОСТАПЕН И 94» IS A QUESTION ABOUT TWO FLATS (the audit after
+      // [21:10]). `detectAvailabilityPlural` needs a plural FORM, so this
+      // sentence — a singular availability ask whose «е достапен» points at the
+      // flat the previous turn described, plus «и 94» naming a second — skipped
+      // this lane entirely and the ONE-flat ack answered for 94 alone: 91, the
+      // subject of the sentence, vanished from the answer. The CONJUNCTION is
+      // what makes it a set: a bare number («DALI E DOSTAPEN 94 ?») is one flat
+      // and stays one.
+      const besideSubject: number[] = ((): number[] => {
+        if (!detectAvailabilityAsk(text)) return [];
+        if (!CLITIC_SECOND_NUMBER_RE.test(text)) return [];   // needs an «и <number>» clause
+        const live = session.slots.propertyId ?? session.slots.interestedPropertyId;
+        if (live == null) return [];
+        const typed = ebNumbersInText(text);
+        if (typed.length !== 1 || typed[0] === live) return [];
+        return [live, typed[0]!];
+      })();
+      const pluralAsk = detectAvailabilityPlural(text) || besideSubject.length === 2;
       const namedPlural = pluralAsk
         ? collectMentionedEbs([text], await this.deps.properties.getAllEbs(), 1)
         : [];
@@ -13733,10 +13808,20 @@ export class InboundHandler {
       // flats became a question about one and the client was never told that
       // 65 is gone. The shared number reader is feed-independent on purpose.
       const typedEbs = pluralAsk ? ebNumbersInText(text) : [];
+      // A PAIR BESIDE THE SUBJECT IS A NAMED PAIR: the two «his words» guards
+      // below exist so an ordinary search sentence («дали имате трисобни на
+      // продажба?») never reaches this lane — but «дали е достапен и 94» carries
+      // the type noun/extractSlots shape and INFERS 94, so it was refused after
+      // the set had already been built correctly and fell through to the
+      // one-flat ack (the audit after [21:10]). The numbers in that sentence are
+      // his own, exactly like a typed pair.
       const namedPair = namedPlural.length >= 2 || typedEbs.length >= 2;
+      const namedSetAsk = namedPair || besideSubject.length === 2;
       const namedSet = [...new Set([...namedPlural, ...typedEbs])];
       const pluralEbs = namedPair
         ? namedSet
+        : besideSubject.length === 2
+        ? besideSubject
         : [...new Set([
           ...(session.slots.currentBatch ?? []),
           ...(session.slots.presentedIds ?? []),
@@ -13750,8 +13835,8 @@ export class InboundHandler {
         // «сакам да купам» beside it describe the flats he NAMED, so they must
         // not send the turn back to the funnel. Without a pair both guards
         // stand — «дали имате трисобни на продажба?» is a search, not an ack.
-        && (namedPair || inferPropertyId(text) === undefined)
-        && (namedPair || extractSlots(text).bedrooms === undefined)
+        && (namedSetAsk || inferPropertyId(text) === undefined)
+        && (namedSetAsk || extractSlots(text).bedrooms === undefined)
         && !detectInventoryAsk(text) && !detectAreaHaveAsk(text)
         // AN ASK FOR OTHER STOCK IS NEVER AN AVAILABILITY ASK (defect #3 of the
         // [05:20] capture): «OSVEN OVIE STO MI GI POKAZA DALI IMATE DRUGI ?»
@@ -13942,7 +14027,7 @@ export class InboundHandler {
               session.slots.lastLandmark = undefined;
             }
           }
-          const ack = this.availabilityReply(target, session, text);
+          const ack = await this.availabilityReply(target, session, text);
           const svc = session.slots.service ?? target.service ?? 'buy';
           const feeLine = pickVariant(svc === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy', { recent: assistantTexts(session) })
             ?? buildFeeAsk(svc);
@@ -17399,7 +17484,7 @@ export class InboundHandler {
           session.slots.propertyId = only.eb;
           session.slots.interestedPropertyId = only.eb;
           session.slots.ownerContactPending = true;
-          reply = this.availabilityReply(only, session, text);
+          reply = await this.availabilityReply(only, session, text);
           // The reply is composed in code (buildAvailabilityClaim); the label
           // names the CODE source, never the retired availability.ack pools.
           // It also rides the AUDIT record: the explanation lane answers «зошто
@@ -19347,7 +19432,7 @@ ${contactReminder}`;
         // about contacting the owner. The answer itself (with the cold-read
         // IDENTITY line when this chat has never named the flat) is built in
         // one place — see availabilityReply.
-        reply = this.availabilityReply(target, session, text);
+        reply = await this.availabilityReply(target, session, text);
       }
     } else if ((next === 'closing' || before === 'closing')
         && session.slots.ownerContactPending
