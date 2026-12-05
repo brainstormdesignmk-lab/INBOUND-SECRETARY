@@ -82,8 +82,10 @@ test('Montenegro twin centre: one slot, Macedonian name, Google place card', () 
   assert.equal(slots.length, 1, `the same embassy took ${slots.length} rotation slots: ${JSON.stringify(out)}`);
   assert.equal(slots[0].landmark, 'Амбасада на Црна Гора', 'the client reads the local-script name');
   const link = landmarkLink(slots[0].landmark, slots[0].place_id ?? null, slots[0].lat, slots[0].lon, slots[0].place_url);
-  assert.match(link, /^https:\/\/maps\.google\.com\/\?cid=\d+\nhttps:\/\/maps\.google\.com\/\?q=\d+\.\d{5},\d+\.\d{5}$/,
-    `the served link is the place card and then its pin, got ${link}`);
+  // ONE LINK (2026-12-04): the place is named in the reply text, and the
+  // single map link is the pin. A card + pin pair is two locations to the eye.
+  assert.match(link, /^https:\/\/maps\.google\.com\/\?q=\d+\.\d{5},\d+\.\d{5}$/,
+    `the served link is ONE pin, got ${link}`);
   // The merged identity still has to pay off: with NO coordinate the same slot
   // falls back to Google's exact place card instead of a name search.
   const noCoords = landmarkLink(slots[0].landmark, slots[0].place_id ?? null, NaN, NaN);
@@ -108,10 +110,8 @@ test('Turkey twin centre: the rank-0 Google row still donates its place_id', () 
   assert.equal(slots[0].landmark, 'Амбасада на Турција');
   assert.equal(slots[0].place_id, '0x135415ae91924109:0x1605863f0c240a04', 'identity transferred onto the ranked row');
   const link = landmarkLink(slots[0].landmark, slots[0].place_id ?? null, slots[0].lat, slots[0].lon, slots[0].place_url);
-  assert.match(link, /\nhttps:\/\/maps\.google\.com\/\?q=42\.00356,21\.43461$/,
-    `the pin must carry the SERVED row's coordinates, after the card, got ${link}`);
-  assert.match(link, /^https:\/\/maps\.google\.com\/\?cid=\d+\n/,
-    `the transferred identity leads the link as its card, got ${link}`);
+  assert.match(link, /^https:\/\/maps\.google\.com\/\?q=42\.00356,21\.43461$/,
+    `the one link must be the SERVED row's pin (the place is named in the text), got ${link}`);
   // The transferred identity is what serves the card when coordinates are
   // missing — the original reason this test exists: never a name search.
   const noCoords = landmarkLink(slots[0].landmark, slots[0].place_id ?? null, NaN, NaN);

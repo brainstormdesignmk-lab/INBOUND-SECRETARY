@@ -157,6 +157,54 @@ test('which-of-batch place: the flat that IS there is named, the other is said w
   assert.equal(s.slots.propertyId, 91, 'the in-place flat owns the conversation from here');
 });
 
+test('which-of-batch place: the bare «VO MADJAR MAALO E ?» over a pair answers the batch too', async () => {
+  // The 2026-12-04 TUI capture: no which-word, so the text detector stands
+  // down; the POI-confirm lane took the batch TAIL (EB 74, Дебар Маало) and
+  // answered «Не, тоа е на 2,6 километри…» — while EB 91 IS in Маџар Маало.
+  // A place confirm over a pair with no single subject is the same question
+  // as «кој од нив», and gets the same per-row answer.
+  const { send, seed } = await makeHarness();
+  seed();
+  const { reply, s } = await send('VO MADJAR MAALO E ?');
+  assert.match(reply, /91/u, `the flat that IS there must be named: ${reply}`);
+  assert.match(reply, /Маџар Маало/u, `the place in its card form: ${reply}`);
+  assert.match(reply, /74/u, `the other flat is accounted for: ${reply}`);
+  assert.match(reply, /Дебар Маало/u, `…by its own area: ${reply}`);
+  assert.ok(!/2,6 километри/u.test(reply), `never the tail's distance: ${reply}`);
+  assert.equal(s.slots.propertyId, 91, 'the in-place flat owns the conversation from here');
+});
+
+test('pair location: «DAJ MI LOKACIJA» after the pair serves both locations, not the cards again', async () => {
+  // The 2026-12-04 TUI chat: after the pair, the client asked for the location
+  // and the funnel RE-SERVED both cards with the pick question. The batch is
+  // already the subject; the turn owes one location line per flat.
+  const { send, seed } = await makeHarness();
+  seed();
+  const { reply } = await send('DAJ MI LOKACIJA');
+  assert.match(reply, /Евидентен број 91/u, `EB 91 location: ${reply}`);
+  assert.match(reply, /Евидентен број 74/u, `EB 74 location: ${reply}`);
+  assert.equal((reply.match(/maps\.google\.com\/\?q=/gu) ?? []).length, 2, `one pin per flat: ${reply}`);
+  assert.ok(!/Дали некој од овие е тој што го видовте/u.test(reply),
+    `never the pair cards again: ${reply}`);
+});
+
+test('the last TUI turn: the place is named and carries ONE pin, never a card + pin pair', async () => {
+  // The [17:31] chat asked «КАЈ Е ТОА АСТЕРА ХОТЕЛ ? / ДАЈ МИ ЛОКАЦИЈА» after
+  // picking EB 91. The reply named the hotel and served BOTH a cid place card
+  // and a coordinate pin — two locations to the client's eye. One link now:
+  // the pin. The place name is the sentence above it.
+  const { send, seed, sessions } = await makeHarness();
+  const s = seed({ propertyId: 91, interestedPropertyId: 91 });
+  s.state = 'property_query';
+  sessions.set(s);
+  const { reply } = await send('КАЈ Е ТОА АСТЕРА ХОТЕЛ ?\nДАЈ МИ ЛОКАЦИЈА');
+  assert.match(reply, /Astera/u, `the landmark is named: ${reply}`);
+  assert.equal((reply.match(/https:\/\/maps\.google\.com\/\?/gu) ?? []).length, 1,
+    `ONE map link: ${reply}`);
+  assert.match(reply, /maps\.google\.com\/\?q=/u, `the one link is the pin: ${reply}`);
+  assert.doesNotMatch(reply, /cid=/u, `no second card link: ${reply}`);
+});
+
 test('which-of-batch place: a batch with NO row in the place says so, with every row\'s real area', async () => {
   const { send, seed } = await makeHarness();
   seed();

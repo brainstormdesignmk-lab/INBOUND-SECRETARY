@@ -35,6 +35,7 @@ import { Db } from '../src/store/db';
 import { loadConfig } from '../src/config';
 import { setLearnedBank } from '../src/data/responseBank';
 import { detectFeeNag, detectFeeWhy, isFeeWhyExistFrame } from '../src/llm/deterministic';
+import { resolveIntent } from '../src/handlers/router';
 
 setLearnedBank({
   variants: () => [],
@@ -93,6 +94,12 @@ test('[14:24] the charge-noun existence question is fee.why, in every spelling a
     assert.equal(isFeeWhyExistFrame(t), true, `existence frame lost: ${t}`);
     assert.equal(detectFeeWhy(t), true, `fee.why lane lost: ${t}`);
     assert.equal(detectFeeNag(t), false, `a question about the fee burned a rung: ${t}`);
+    // THE MIRROR MUST NAME THE LANE THE FSM SERVES. `fsmRequired` is true for
+    // this family, so the fast intercept stands down; before the predict-only
+    // row the mirror predicted FALLTHROUGH and the corrected serve logged as
+    // route drift (the learning loop's gap on a lane that was just fixed).
+    assert.equal(resolveIntent(t, 'closing'), 'FEE_WHY',
+      `the mirror lost the lane the FSM serves: ${t}`);
   }
 });
 
@@ -139,5 +146,14 @@ test('[14:24] e2e: fee disclosed → "do you charge?" (and its typo) → rationa
     assert.equal(s.slots.feeRejections ?? 0, 0,
       `a fee-existence question burned rung ${s.slots.feeRejections} (${question})`);
     assert.equal(s.state, 'closing', `the funnel left the fee question (${question})`);
+    // THE SEPARATION, MEASURED: the prediction names FEE_WHY, and because the
+    // row is predict-only the audit records `authorized = null` — the fast
+    // path is NOT granted the turn (the FSM leg still serves it). Without this
+    // the prediction would flip the executor into the fast intercept, whose
+    // `!fsmRequired` guard is the behaviour we must preserve.
+    assert.equal(s.lastTurn?.predicted, 'FEE_WHY',
+      `the mirror never saw the FSM-served lane (${question})`);
+    assert.equal(s.lastTurn?.authorized, null,
+      `the prediction wrongly authorized the fast path (${question})`);
   }
 });

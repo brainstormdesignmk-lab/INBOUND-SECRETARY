@@ -172,8 +172,10 @@ test('[12:27→12:28] «каде?» then «на колкаво растојан�
   assert.match(where, /Градинка "Кочо Рацин"/u, `the claim rule serves the kindergarten: ${where}`);
   assert.doesNotMatch(where, /Линцура/u, `never the pharmacy in the flat's own building: ${where}`);
   // …and the link Names the place, not just a point (the owner's [12:27] ask).
-  assert.match(where, /maps\.google\.com\/\?cid=\d+/u, `the landmark link must be a place CARD: ${where}`);
-  assert.match(where, /maps\.google\.com\/\?q=41\.\d+,21\.\d+/u, `…and the pin still shows WHERE: ${where}`);
+  // ONE LINK (2026-12-04): the reply text above it names the place, and the
+  // single map link is the PIN. The old card+pin pair showed two locations.
+  assert.doesNotMatch(where, /cid=/u, `one location, no second card link: ${where}`);
+  assert.match(where, /maps\.google\.com\/\?q=41\.\d+,21\.\d+/u, `the one link is the pin: ${where}`);
 
   await handler.handle('test', 'c1227-anaphor', ASK_DISTANCE);
   const answer = sent[sent.length - 1]!;

@@ -102,6 +102,18 @@ test('[11:41] “od koja godina e 90 ?” answers the YEAR, never the card', asy
     `never the property card: ${answer}`);
 });
 
+test('[family-probe] the inverted year order answers the year, never the price', async () => {
+  // «KOLKU E GODINA GRADBA?» used to serve the flat's price (137.000) because
+  // the bare-колку price arm had no year arm to yield to.
+  const { handler, sessions, sent } = makeHandler();
+  const chatId = 'family-inverted-year';
+  seed(sessions, chatId, [90]);
+  await handler.handle('test', chatId, 'KOLKU E GODINA GRADBA?');
+  const answer = sent[sent.length - 1] ?? '';
+  assert.match(answer, /1970/u, `the stored construction year: ${answer}`);
+  assert.doesNotMatch(answer, /75\.000|75000|Цената е/u, `never the price: ${answer}`);
+});
+
 test('[11:41] a flat with no stored year gets the honest owner-relay line', async () => {
   const { handler, sessions, sent } = makeHandler();
   const chatId = 'capture-1141-miss';
@@ -122,4 +134,17 @@ test('[11:41] the elliptical arm reads the ask and nothing else', () => {
   // A different object after the same frame is NOT a year ask.
   assert.equal(detectInfoFacets('od koja godina e cenata ?')?.yearBuilt, undefined);
   assert.equal(detectInfoFacets('od koja godina e ponudata ?')?.yearBuilt, undefined);
+});
+
+test('the inverted year order is the year, never the price', () => {
+  // The 2026-12-04 family probe: «KOLKU E GODINA GRADBA?» carries «колку» and
+  // the bare-колку price arm answered the flat's price. The year noun is the
+  // object; the inverted «колку е година(та) (на) градба» order is the same
+  // question as «од која година е градбата».
+  for (const t of ['KOLKU E GODINA GRADBA?', 'Колку е годината на градба?',
+    'KOJA E GODINATA NA GRADBA ?']) {
+    const f = detectInfoFacets(t);
+    assert.equal(f?.yearBuilt, true, `year facet: ${t}`);
+    assert.equal(f?.price, undefined, `never the price: ${t}`);
+  }
 });

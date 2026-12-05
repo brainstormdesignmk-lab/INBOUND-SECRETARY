@@ -404,7 +404,7 @@ function stripListHead(words: string[]): string[] {
  *  its coverage guard), so grammar never becomes a place.
  */
 export function extractPoiListCandidates(text: string): string[] {
-  const pieces = text.split(/[,;\/&]|\s+(?:i|и|ili|или|and)\s+/iu).map(p => p.trim()).filter(Boolean);
+  const pieces = text.split(/[,;\/&]|\s+(?:i|и|ili|или|and|or)\s+/iu).map(p => p.trim()).filter(Boolean);
   const out: string[] = [];
   // THE SECOND PLACE OF A LIST KEEPS ITS QUESTION TAIL too (the [20:59]
   // capture): «ОКОЛУ КАТОЛИЧКА И БЕВЕРЛИ ХИЛС МОЖЕ» split into «КАТОЛИЧКА» and
@@ -611,12 +611,34 @@ const SEEN_PROPERTY_RE =
   /(го\s+(?:гледав|видов|видев)|go\s+(?:gledav|vidov|videv)|(?:гледав|видов|видев)\s+(?:оглас|стан|имот)|(?:gledav|vidov|videv)\s+(?:oglas|stan|imot)|оглас(?:от)?\s+за|oglas(?:ot)?\s+za|тој\s+конкретен\s+стан|toj\s+konkreten\s+stan|конкретниот\s+стан|konkretniot\s+stan|кој\s+стан\s+беше|koj\s+stan\s+bese|која\s+(?:е|беше)\s+(?:таа|ова)|koja\s+(?:e|bese)\s+(?:taa|ova)|може\s+да\s+ми\s+кажете\s+кој|moze\s+da\s+mi\s+kazete\s+koj|кој\s+е\s+тој\s+стан|koj\s+e\s+toj\s+stan|(?:гледав|видов|видев)[^.!?\n]{0,40}на\s+(?:интернет|сајт(?:от)?|страниц(?:а|ата|ите))|(?:gledav|vidov|videv)[^.!?\n]{0,40}na\s+(?:internet|sajt(?:ot)?|stranic(?:a|ata|ite)|stranits(?:a|ata))|(?:гледав|видов|видев)[^.!?\n]{0,30}(?:стан(?:от)?|оглас(?:от)?|имот(?:от)?)|(?:gledav|vidov|videv)[^.!?\n]{0,30}(?:stan(?:ot)?|oglas(?:ot)?|imot(?:ot)?))/iu;
 
 
+/** A SEARCH WISH IS NOT A MEMORY OF A LISTING (the [13:05] capture, 2026-12-05):
+ *  «ГЛЕДАВ СТАН ДА КУПАМ ДЕНОВИВЕ» means "I have been looking at flats to buy
+ *  these days" — the sighting verb is about the ACTIVITY, not a listing seen
+ *  with us. Two readers share this rule: `detectSeenProperty` (the classifier's
+ *  SEEN_PROPERTY override) and `detectSeenListingRecall` (the archive lane).
+ *  A market wish (да купам/да изнајмам/купувам/барам) with no OUR-listing
+ *  marker (кај вас / на вашиот сајт / вашиот оглас) and no memory ANCHOR
+ *  (a determiner/unit or a price) is a SEARCH. A DENIAL of seeing is the
+ *  opposite of a recall and always wins («НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС»).
+ *  The anchors keep the pinned recalls («имавте една куќа», «… за 1000 евра
+ *  кирија»); the marker keeps «видов куќа на вашиот сајт». */
+const OUR_LISTING_RE = /(?<![\p{L}\p{N}])(?:kaj|кај)\s+(?:vas|вас)(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:na|на)\s+(?:vasiot|вашиот|nasiot|нашиот|sajtot|сајтот|sajt|сајт)(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:vasiot|вашиот|nasiot|нашиот)\s+(?:oglas|оглас)\p{L}*/iu;
+const SEARCH_WISH_RE = /(?<![\p{L}\p{N}])(?:da|да)\s+(?:kup|куп|iznajm|изнајм)\p{L}*|(?<![\p{L}\p{N}])(?:kupuvam|купувам|iznajmuvam|изнајмувам|baram|барам)(?![\p{L}\p{N}])/iu;
+const RECALL_ANCHOR_RE = /(?<![\p{L}\p{N}])(?:eden|edna|edno|еден|една|едно|toj|тој|taa|таа|ovaa|оваа|ovie|овие|toa|тоа)(?![\p{L}\p{N}])|\d{2,}/iu;
+const SEEN_DENIAL_RE = /(?<![\p{L}\p{N}])(?:ne sum|не сум)\s+(?:(?:go|го|ja|ја|gi|ги)\s+)?(?:gledal|гледал|gledala|гледала|razgledal|разгледал|razgledala|разгледала|videl|видел|videla|видела)(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:nemam|немам)\s+(?:gledano|гледано|videno|видено)(?![\p{L}\p{N}])/iu;
+function isSearchNotSeenRecall(text: string): boolean {
+  const flat = text.replace(/\s+/g, ' ');
+  if (SEEN_DENIAL_RE.test(flat)) return true;
+  return SEARCH_WISH_RE.test(flat) && !OUR_LISTING_RE.test(flat) && !RECALL_ANCHOR_RE.test(flat);
+}
+
 // Grammar-built slot regex — catches reversed word orders and definite forms
 // ("станот видов", "ovoj stan gledav").
 const _seenSlotsRe = buildSeenSlots();
 
 /** True when the client references a SPECIFIC property they saw, without a number. */
 export function detectSeenProperty(text: string): boolean {
+  if (isSearchNotSeenRecall(text)) return false;
   if (SEEN_PROPERTY_RE.test(text)) return true;
   // Grammar slot check: reversed word orders (object-first), definite forms
   return matchesBoth(_seenSlotsRe, text);
@@ -1396,6 +1418,16 @@ export function detectOtherFlatAsk(text: string): boolean {
  *  location line; he had to push again for the second). The number grammar is
  *  the shared one, so a price or a size is never read as a pair.
  */
+/** A bare «give me the location/address» command — no where-word at all. The
+ *  pair lane's own wording when several flats are on the table: «ДАЈ МИ
+ *  ЛОКАЦИЈА» after a pair was re-served as the pair cards (the 2026-12-04 TUI
+ *  capture) because the pair gate only knew «другиот»/the plural reference.
+ *  It is a request for the location of the flats already shown, never a new
+ *  search and never an exact-address demand. */
+export function detectBareLocationAsk(text: string): boolean {
+  return /(?<![\p{L}\p{N}])(?:дај|daj|давај|davaj)\s+(?:ми|mi)\s+(?:ја|ja|го|go|ги|gi)?\s*(?:локаци\p{L}*|lokaci\p{L}*|адрес\p{L}*|adres\p{L}*)/iu.test(text);
+}
+
 export function detectPluralFlatAsk(text: string): boolean {
   if (ebNumbersInText(text).length >= 2) return false; // the named-pair lane owns it
   // Only the DEFINITE pair words count («становиве» = THESE flats). A bare
@@ -1434,6 +1466,12 @@ export function detectAvailabilityAsk(text: string): boolean {
   // is about the SURROUNDINGS — never an availability question, even though
   // the Q?TIME+HAVE slot grammar reads "што усте има" as "го имате уште".
   if (detectNearbyAsk(text)) return false;
+  // A CHEAPER ASK IS A SEARCH, NOT AN AVAILABILITY QUESTION (the 2026-12-04
+  // family probe): «DALI IMATE POEVTINO?» matched the «dali imate …?» arm and
+  // answered «станот е достапен веднаш» — the client asked for a cheaper
+  // option and got an availability line about the flat he was already shown.
+  // The cheaper lane owns the word; availability never talks about price.
+  if (detectCheaperSearch(text)) return false;
   // PASSIVE SALE FRAME (the [04:04] cold entry): „DALI SE PRODVA USTE?“ asks
   // whether THE FLAT is still on offer. Reflexive «se» is what makes it about a
   // property — „(дали) продавате станови?“ (you sell, no «se») stays a service
@@ -1469,6 +1507,26 @@ export function detectAvailabilityAsk(text: string): boolean {
   // Single-letter-typo fallback: "dostapes li e?" (s→e slip) still asks about
   // availability. Long tokens only.
   return fuzzyHasToken(text, ['достапен', 'слободен']) || extFires('availability', text);
+}
+
+/** AN AVAILABILITY QUESTION ABOUT A FLAT THAT IS NOT ON THE TABLE.
+ *
+ *  The 2026-12-04 TUI chat [17:26]: «ДАЛИ ТОЈ СТАНОТ ВО МАЌАР МААЛО Е УШТЕ
+ *  НА ПРОДАЖБА?» — a sale question about a specific flat he has in mind, with
+ *  no Евидентен број and no card on the table. The funnel answered «Која е
+ *  горната граница на цената?»: a budget question for a NEW search, which tells
+ *  him nothing about the flat he asked about. The honest answer is the EB ask
+ *  (the classifier's PROPERTY_ID_REQUESTED copy), never the criteria grill.
+ *
+ *  The gate is the DEMONSTRATIVE/DEFINITE noun («тој станот», «оваа гарсоњера»,
+ *  «станот во …»), not availability alone: «Дали имате достапни станови?» is a
+ *  stock question and must still reach the funnel. */
+export function detectDeicticAvailabilityAsk(text: string): boolean {
+  if (!detectAvailabilityAsk(text)) return false;
+  const t = normalizeMc(text);
+  const deictic = /(?<![\p{L}\p{N}])(?:тој|тоа|овој|ова|оваа|истиот|истата|споменатиот|споменатата|горниот|горната)(?![\p{L}\p{N}])\s+(?:стан|станат|куќ\p{L}*|гарсоњер\p{L}*|деловен|простор|плац)/iu;
+  const definite = /(?<![\p{L}\p{N}])(?:станот|станат|куќата|гарсоњерата|деловниот\s+простор|плацот)(?![\p{L}\p{N}])\s+(?:во|на|кај|до|близу)\s+\p{L}/iu;
+  return deictic.test(t) || definite.test(t);
 }
 
 // "Why do you charge for a visit?" — "зошто наплаќате посета?", "зошто
@@ -4797,11 +4855,36 @@ export function looksLikeScreenEcho(text: string): boolean {
   return /(?:^|\n)\s*\[\d{1,2}:\d{2}\]\s*(?:ЛИНА|КЛИЕНТ|LINA|CLIENT)\b/iu.test(t);
 }
 
+/** «НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС ШТО ИМА / САКАМ ТИ ДА МИ ПОКАЖЕШ» — the
+ *  client REJECTS the seen-property frame and asks for the stock in so many
+ *  words. The [13:05] capture entered `property_locate` on a generic «гледав
+ *  стан», and this message had no lane to leave it: the locate collector asked
+ *  for населба/квадрати/цена again. One predicate for the two shapes that end
+ *  that funnel: the DENIAL of having seen anything, and the SHOW-ME command.
+ *  A stock ask («ПОКАЖИ МИ ШТО ИМАШ») is the same exit through
+ *  `detectMoreStockRequest`; this covers the wording that predicate does not
+ *  carry (the show verb behind «сакам ти да…»). */
+export function detectNoSeenShowMe(text: string): boolean {
+  const t = normalizeMc(text);
+  const NB = '(?<![\\p{L}\\p{N}])';
+  const NA = '(?![\\p{L}\\p{N}])';
+  if (new RegExp(`${NB}(?:ne sum|не сум)${NA}(?:(?:go|го|ja|ја|gi|ги)\\s+)?(?:gledal|гледал|gledala|гледала|razgledal|разгледал|razgledala|разгледала|videl|видел|videla|видела)${NA}`, 'iu').test(t)) return true;
+  if (new RegExp(`${NB}(?:nemam|немам)${NA}\\s+(?:gledano|гледано|videno|видено)${NA}`, 'iu').test(t)) return true;
+  if (new RegExp(`${NB}(?:sakam|сакам)${NA}\\s+(?:(?:ti|ти|vie|вие|da|да|mi|ми)\\s+){0,4}(?:pokaz|покаж)\\p{L}*`, 'iu').test(t)) return true;
+  if (new RegExp(`${NB}(?:pokazi|покажи|pokazete|покажете)${NA}\\s+(?:mi|ми)\\s*(?:sto|што|se|сè|sve)${NA}\\s*(?:imas|имаш|imate|имате)`, 'iu').test(t)) return true;
+  return false;
+}
+
 /** True when the client RECALLS a listing he saw with the agency («имавте една
  *  куќа накај Скопје Север»). The recalled place/price is the description —
  *  the funnel must find that listing, never ask him to describe it again. */
 export function detectSeenListingRecall(text: string): boolean {
   const flat = text.replace(/\s+/g, ' ');
+  // A SEARCH WISH OR A DENIAL IS NOT A RECALL (one reader, see
+  // isSearchNotSeenRecall): the [13:05] capture entered this lane on «гледав
+  // стан да купам»; the pinned recalls still pass because they carry a unit,
+  // a price or our-site marker.
+  if (isSearchNotSeenRecall(flat)) return false;
   // THE LEXICON (AGENTS.md §4r): a question family is a LIST OF WORDINGS, never
   // one sentence. The [06:46] field capture reached this detector with «IMAVTE
   // EDNA KUKJA VO SKOPJE SEVER NA PRODAZBA» (no price, no size) and «DALI E USTE
@@ -8195,6 +8278,13 @@ export function detectIdentifyByFigure(text: string): { kind: 'sqm' | 'price'; v
  *  one flat) and in «уште колку време» — those keep their own lanes. */
 export function detectMoreStockRequest(text: string): boolean {
   const t = normalizeMc(text);
+  // A WIDEN ANSWER IS NOT A CONTINUATION (the [03:45] capture's fifth turn:
+  // «DAJ MI STO IMAS PODALEKU»). The same show/what-have words plus a distance
+  // word or «друга населба» ask for the SAME stock in a different ring; the
+  // widen lanes own those turns (poiWidenScope), and reading them as «the rest
+  // of this batch» made the price-extreme gate stand down and swallowed the
+  // farther pair — the client who asked to widen got the near-ring absence.
+  if (detectSameAreaWiden(t) || detectOtherAreaWiden(t)) return false;
   // «ОСВЕН ОВИЕ ШТО МИ ГИ ПОКАЖА — ДАЛИ ИМАТЕ ДРУГИ ?» (defect #3 of the [05:20]
   // capture): the client asks for the stock BEYOND what he was already shown.
   // The objectAsk veto below reads the «дали … имате» shape as the SINGLE-FLAT
@@ -8207,22 +8297,6 @@ export function detectMoreStockRequest(text: string): boolean {
   const otherObjectAsk = /(?<![\p{L}\p{N}])(?:имате|има|имаат)(?:\s+ли)?\s+(?:уште\s+)?(?:други(?:те|ве|от|а|о)?|нови(?:те|ве)?|дополнителни(?:те)?|друго|ново|опции(?:те)?|понуди(?:те)?|станови(?:те)?|куќи(?:те)?|недвижности(?:те)?|имоти(?:те)?|простори(?:те)?)(?![\p{L}\p{N}])/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:освен|покрај)\s+(?:[\p{L}\p{N}']+\s+){0,6}(?:овие|оваа|ова|тие|тоа|покаж|вид|даден|горенаведен|наведен)/iu.test(t);
   if (otherObjectAsk) return true;
-  // «ПОКАЖИ ГИ И ОСТАНАТИТЕ» — THE REST, NAMED WITH A SHOW VERB (the [16:44]
-  // field capture): the client answered her own «има уште два…» note with the
-  // promise's words, and NOTHING read them — the turn fell to the LLM, which
-  // invented «Во моментов тоа се сите достапни опции» over two rows still on
-  // the ladder. The remainder note now ASKS (no «кажете „уште“» instruction),
-  // so the shapes must include the plain show-the-rest family: a show/give/
-  // continue verb followed by the REST object («останатите», «сите», «другите»,
-  // «уште») — in both scripts and with the clitics in between.
-  // THE SINGULAR OF THE SAME OBJECT IS THE SAME ASK (the [21:35] capture's
-  // sibling): «покажи ми го останатиот» / «преостанатата куќа» name the ONE
-  // row the note counted, and the plural-only object list read them as no
-  // request at all. The singular definite forms («останатиот»/«останатата»/
-  // «останатото», with the «пре-» stem) join the family here.
-  const showRest = /(?<![\p{L}\p{N}])(?:покажи|покажете|прикажи|прикажете|pokazi|pokazete|prikazi|дај|дајте|daj|dajte)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,3}?(?<![\p{L}\p{N}])(?:ги|gi|ми|mi)?\s*(?:и|i)?\s*(?:останатите|останати|останатиот|останатата|останатото|преостанатите|преостанатиот|преостанатата|преостанатото|сите|другите|други|уште|ostanatite|ostanati|site|drugite|drugi|uste)(?![\p{L}\p{N}])/iu.test(t)
-    || /(?<![\p{L}\p{N}])(?:продолжи|продолжете|prodolzi|prodolzete)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,2}\s+(?:со\s+|so\s+)?(?:листата|listata)(?![\p{L}\p{N}])/iu.test(t);
-  if (showRest) return true;
   // «ГО ИМАТЕ УШТЕ ?» / «ДАЛИ ЈА ИМА УШТЕ ?» IS THE SAME VERB AND THE OTHER
   // QUESTION (the [07:06]/[04:14] captures): both ask whether ONE flat is
   // still available, and the availability lane owns them. The «има» family
@@ -8230,6 +8304,93 @@ export function detectMoreStockRequest(text: string): boolean {
   const objectAsk = /(?<![\p{L}\p{N}])(?:дали|dali)\s+(?:\S+\s+){0,3}(?:има|имаат|имате|ima|imate)(?![\p{L}\p{N}])/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:го|ја|ja|ги|gi|го|toa|тоа|taa|таа)\s+(?:има|имаат|имате|ima|imate)(?![\p{L}\p{N}])/iu.test(t);
   if (objectAsk) return false;
+  // THE CONTINUATION FAMILY — EVERY WORD ORDER, BOTH SCRIPTS (the [08:19]
+  // capture, 2026-12-05): the client answered her own «Има уште 4 станови …
+  // дали би сакале да Ви ги покажам?» with «ПОКАЖИ УШТЕ ШТО ИМА» and the
+  // PRICE_EXTREME list lane answered instead — «Еве ги сите станови во Карпош
+  // III» with five cards, repeating two already-served flats and dropping the
+  // promised remainder (in the operator's session the same gate produced «Во
+  // Карпош III во моментов немам активни понуди во таа категорија»).
+  // The old show/the-rest arm was DEAD twice over: it required the rest object
+  // immediately after the verb (so «ПОКАЖИ ГИ И ОСТАНАТИТЕ» — which AGENTS.md
+  // claimed was covered — never matched), and its lookbehind could never pass
+  // across an intervening word. Three clause-scoped arms replace it, so a show
+  // verb in one sentence and «уште» in the next can never combine:
+  //   • show/give verb + the MORE word («покажи уште», «уште покажи», «дај ми
+  //     уште што имаш») — the capture's shape;
+  //   • show/give verb + the REST object («покажи ги и останатите», «покажи ми
+  //     го останатиот», «дај ги другите»);
+  //   • the bare WHAT-ELSE shape («што друго има/имаш») — no verb needed.
+  // «ГИ СИТЕ» AS THE OBJECT IS THE BATCH («ПОКАЖИ ГИ СИТЕ»), while «СИТЕ» PLUS
+  // A STOCK NOUN is the whole-list page («ПОКАЖИ ГИ СИТЕ СТАНОВИ» — the
+  // price-extreme page tests/market-price.test.ts pins its five cards). The
+  // clause-final lookahead in `moreObject` is that discriminator: «ги сите»
+  // ends the ask, «сите станови» names the list.
+  // The з/ж pair is mandatory, not a typo tolerance: normalizeMc turns the
+  // Latin «pokazi» into «покази», so the transliterated client spelling never
+  // contains «ж» — the same reason SHOW_ANSWER_VERB matches both.
+  // THE VERB FAMILY IS STEMMED, both scripts: every inflection of show/give/
+  // present/offer («покажи», «покажете», «покази» — the normalised «pokazi» —
+  // «прикажи», «презентирај», «понуди», «дај», «стави», «кажи») is one read.
+  const showVerb = /(?<![\p{L}\p{N}])(?:пока[зж]\p{L}*|прика[зж]\p{L}*|презентир\p{L}*|prezentir\p{L}*|презент\p{L}*|prezent\p{L}*|понуд\p{L}*|ponud\p{L}*|да[ји]\p{L}*|daj\p{L}*|dai\p{L}*|стави\p{L}*|stavi\p{L}*|кажи|кажете|ka[zž]i|ka[zž]ete)(?![\p{L}\p{N}])/iu;
+  // ONE-LETTER SLIPS ARE THE SAME WORD TO THE CLIENT (the owner's 2026-12-05
+  // follow-up: «ПРКАЖИ», «ПОКАКИ»): the repo's typo reader joins the family,
+  // but only beside an object — a slip alone is not a stock ask.
+  const showTypo = fuzzyHasToken(t, ['покажи', 'покажете', 'прикажи', 'прикажете', 'презентирај', 'презентирајте', 'понуди', 'понудете']);
+  const moreObject = /(?<![\p{L}\p{N}])(?:уште|уше|усте|uste|ushe|повеќе|poveke|povekje|останат\p{L}*|преостанат\p{L}*|ostanat\p{L}*|preostanat\p{L}*|други(?:те|ве|от|а|о)?|drugi(?:te|ve|ot)?|нови(?:те|ве)?|novi(?:te|ve)?|дополнителн\p{L}*|dopolniteln\p{L}*|следни(?:те|от|ве)?|sledni(?:te|ot|ve)?|листата|listata|понудата|ponudata|понудите|ponudite|сите(?=\s*$))(?!\p{L}|\p{N})/iu;
+  // WHAT «STO IMAS» MEANS HERE: the STOCK, not one flat's features — the
+  // interrogative sits directly on the have-verb («што имаш», «што имате»,
+  // «сè што има», «што се има», «штоима» with the space dropped). «што има
+  // станот» / «што има во станот» asks about a flat and is vetoed below.
+  // «СТО» IS THE NORMALISED «STO»: normalizeMc transliterates the Latin word
+  // to «сто», never to «што», so every what-word here carries all three forms
+  // (the Cyrillic «што», the transliteration «сто», and raw Latin «sto»).
+  // «ИМАС» is the normalised «IMAS» (the s-final spelling the chat uses); the
+  // have-verb list carries it so the Latin client spelling never falls out.
+  const whatHave = /(?<![\p{L}\p{N}])(?:(?:што|сто|sto)\s*(?:се\s*|сè\s*|se\s*|sve\s*)?(?:има|имаш|имас|имате|ima|imas|imate)|(?:сè|се|se|sve)\s*(?:што|сто|sto)\s*(?:има|имаш|имас|имате|ima|imas|imate))(?![\p{L}\p{N}])/iu;
+  const featureWhat = /(?<![\p{L}\p{N}])(?:што|сто|sto)\s*(?:се\s*|сè\s*|se\s*|sve\s*)?(?:има|имаш|имас|имате|ima|imas|imate)\s+(?:(?:во|vo|кај|kaj)\s+)?(?:станот|куќата|куќава|зградата|објектот|stanot|kukjata|kukata|zgradata|objektot)(?![\p{L}\p{N}])/iu.test(t);
+  // «ДА ВИДАМ» — a seeing ask with a STOCK object is the same continuation
+  // («дај да видам што имаш», «сакам да видам сè што има»); without an object
+  // it is the VISIT wish («сакам да го видам станот») and stays out.
+  const seeAsk = /(?<![\p{L}\p{N}])(?:да|da)\s+(?:(?:го|ја|ги|go|ja|gi)\s+)?(?:видам|vidam|видиме|vidime|видите|vidite)(?![\p{L}\p{N}])/iu;
+  // A RE-SHOW AND AN AVAILABILITY QUESTION ARE ABOUT ONE FLAT: «покажи ми го
+  // уште еднаш» asks for the same card again, and «покажи ми дали е уште
+  // достапна» asks whether it is still free (the [09:41] «still» contract).
+  // Neither asks for the next rows, so neither may arm the stock lane.
+  const oneFlatAsk = /(?<![\p{L}\p{N}])(?:уште|усте|uste)\s+(?:еднаш|еден\s+пат|eden\s+pat)(?![\p{L}\p{N}])/iu.test(t)
+    || /(?<![\p{L}\p{N}])(?:уште|усте|uste)\s+(?:е|се|sme|se)?\s*(?:достапн|слободн|активн|dostapn|slobodn|aktivn)\p{L}*/iu.test(t);
+  // A REJECTION OF THE SERVED CARDS IS NOT A CONTINUATION (the [12:41]
+  // field-capture sibling, `tests/gone-alternatives.test.ts`): «ne mi se
+  // dopagaat, daj drugi» asks for OTHER stock because these are refused, and
+  // the rejection ladder owns it — it drains the area honestly and widens to
+  // another one. Read here, «ДАЈ ДРУГИ» would claim MORE_STOCK, re-serve the
+  // same drained search and answer a widen request with the drain line. The
+  // veto covers the NEW arms only: «имате ли други» above is still the stock
+  // ask, and «продолжи со листата» below is still an explicit continuation.
+  const rejected = detectRejection(text);
+  if (!rejected && !oneFlatAsk) {
+    const clauses = t.split(/[.!?;,\n]+/u).map(clause => clause.trim()).filter(Boolean);
+    if (clauses.some(clause => {
+      const show = showVerb.test(clause) || showTypo;
+      const obj = moreObject.test(clause) || (!featureWhat && whatHave.test(clause));
+      return (show && obj) || (show && seeAsk.test(clause))
+        || (seeAsk.test(clause) && obj);
+    })) return true;
+    // THE BARE PRESENTATION COMMAND (the owner's 2026-12-05 wording:
+    // «PREZENTIRAJ MI», «AJDE POGODI ME») names no object — the verb IS the
+    // ask. The router's `presentedIds` gate keeps a cold chat out of the lane.
+    if (/(?<![\p{L}\p{N}])(?:презентир\p{L}*|prezentir\p{L}*|презент\p{L}*|prezent\p{L}*)(?![\p{L}\p{N}])/iu.test(t)) return true;
+    if (/(?<![\p{L}\p{N}])(?:ајде|ajde)\s+(?:погоди|pogodi)\s+(?:ме|me)(?![\p{L}\p{N}])/iu.test(t)
+      || /^(?:погоди|pogodi)\s+(?:ме|me)\s*[.!?]*$/iu.test(t.trim())) return true;
+    // «ШТО ДРУГО ИМА» — the bare what-else shape (no verb).
+    if (/(?<![\p{L}\p{N}])(?:што|сто|sto)\s+друго\s*(?:има|имаш|имате|ima|imas|imate)?(?![\p{L}\p{N}])/iu.test(t)) return true;
+    // «ШТО ИМАШ?» / «ШТО ИМАТЕ?» — the whole message, addressed to HER: the
+    // second person is what makes it the stock question. «ШТО ИМА?» (third
+    // person) can be a feature ask about the flat on the table and stays out.
+    if (/^(?:ајде\s+|ajde\s+)?(?:што|сто|sto)\s*(?:имаш|имас|имате|imas|imate)\s*[.!?]*$/iu.test(t.trim())) return true;
+  }
+  // «ПРОДОЛЖИ СО ЛИСТАТА» — the same continuation named as the list.
+  if (/(?<![\p{L}\p{N}])(?:продолжи|продолжете|prodolzi|prodolzete)(?![\p{L}\p{N}])(?:\s+\p{L}+){0,2}\s+(?:со\s+|so\s+)?(?:листата|listata)(?![\p{L}\p{N}])/iu.test(t)) return true;
   // «ДАЛИ СЕ ДОСТАПНИ УШТЕ СТАНОВИТЕ ?» IS «STILL», NOT «MORE» (the [09:41]
   // capture): «уште» here hangs off the availability ADJECTIVE («достапни
   // уште»), so the sentence asks whether the flats on the table are still
@@ -9382,6 +9543,14 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
   // Positive consent is never resistance; negated pay is never consent (the
   // detector already refuses negations, so this only screens real agreement).
   if (detectFeePaymentAgreement(flat)) return false;
+  // A STOCK/SHOW COMMAND IS NOT FEE RESISTANCE (the [08:19] sibling): the
+  // universal arm reads the viewing word «ПОКАЖИ» (a VIEWING_NOUN_SRC member)
+  // plus «СИТЕ» as the "all agencies show for free" claim, so «ПОКАЖИ ГИ
+  // СИТЕ» burned a visit-fee rung instead of serving the batch. A message that
+  // ASKS FOR STOCK carries no fee referent of its own — the continuation
+  // predicate owns it (one read; §2's "NOT nags" rule applies to commands,
+  // not only to questions).
+  if (detectMoreStockRequest(flat)) return false;
   // A CASH-AT-SIGNING QUESTION IS NOT RESISTANCE (the [22:26] capture):
   // «КОЛКУ ПАРИ ТРЕБА ДА НОСАМ НА ПОТПИС ЗА ДА ГА ИЗНАЈМАМ 59» asks for the
   // arithmetic of a named flat, and the ЕВИДЕНТЕН БРОЈ (59) read as a
@@ -9816,6 +9985,16 @@ export function detectProvisionAsk(text: string): boolean {
   // commission terms — the §2 isolation breach. «има ли провизија?» never
   // matches this frame (the commission noun is not a visit-fee noun).
   if (isFeeWhyExistFrame(text)) return false;
+  // A LEADING WHY IS THE EXPLANATION LANE, WHATEVER THE CHARGE VERB (the
+  // 2026-12-04 ownership probe): «ZOSTO NAPLATUVATE ZA POSETA?» satisfied the
+  // charge-verb + viewing arm below, and the why-veto's exclusion list skipped
+  // it — so the turn predicted PROVISION_ASK, the fast commission lane served
+  // the terms, AND the FSM's why leg served the rationale in the same turn:
+  // two answers to one question. §2's position rule is the boundary: a
+  // why-word that LEADS is the explanation; only a why-word TRAILING an
+  // accusation belongs to the nag. The position test runs BEFORE the arms, so
+  // no charge-verb exclusion can defeat it.
+  if (detectFeeWhy(text) && whyLeadsAccusation(text)) return false;
   // FEE-WHY VETO (today's [09:0x] V16K11 transcript): "samo vie rabotite taka
   // / nikoj ne zema pari za poseta" — the fee-WHY/rationale frame — reached
   // THIS detector via CHARGE_MONEY_RE ("zema pari za poseta") and the fallback
@@ -10504,6 +10683,12 @@ export function detectMortgageAsk(text: string): boolean {
   // is the shared row (ADVICE_GATES.MORTGAGE_ASK).
   if (!adviceLaneAdmits('MORTGAGE_ASK', text)) return false;
   if (matchesBoth(MORTGAGE_RE, text)) return true;
+  // THE INFLECTED FINANCING NOUN IS THE SAME ASK (the 2026-12-04 family
+  // probe): «KOLKU E KREDITOT?» — the client asks what the loan costs, and
+  // the info lane read «kolku» as the flat's PRICE. The fuzzy token list only
+  // knew the bare stem; the definite/inflected forms are the same lane. The
+  // bank-place veto and the search-spec gate above still apply.
+  if (/(?<![\p{L}])(?:кредит|kredit|хипотек|hipotek)\p{L}*/iu.test(text)) return true;
   // Typo fallback: “kredit”, “hipoteka” slips. Deliberately NO “банка” —
   // the word is a landmark/POI magnet (“банка во близина”) and would
   // misroute nearby-asks into the mortgage script.
@@ -10686,6 +10871,14 @@ export function isPoiConfirmQuestion(text: string): boolean {
   // from a landmark nobody named, about a place nobody asked. The describe lane
   // owns these asks, exactly like the availability lane owns its own.
   if (detectDescribeAsk(text)) return false;
+  // A FACET QUESTION IS NOT A PLACE CONFIRM (the 2026-12-04 full-suite finds):
+  // «NA KOJ SPRAT E?» (which floor) and «GARSONJERAVA KAJ SE NAOGJA TOCNO?»
+  // (where is it) end with «?» and carry na/kaj, so the trailing-? arm claimed
+  // them and the candidate «KOJ SPRAT» / «SE NAOGJA TOCNO» was looked up as a
+  // place — the batch-place lane answered «ниту една не е во KOJ SPRAT». The
+  // floor and where-is lanes own those questions.
+  if (matchesBoth(/(?<![\p{L}\p{N}])(?:koj|кој|koja|која|koe|кое)\s+(?:sprat|спрат|kat|кат)(?![\p{L}\p{N}])/iu, text)) return false;
+  if (matchesBoth(/(?<![\p{L}\p{N}])(?:kaj|кај)\s+(?:se|се)\s+(?:naogja|наоѓа|naogj|наоѓ)(?![\p{L}\p{N}])/iu, text)) return false;
   // A PLACE NAMED AS A NEW SEARCH LOCATION is not a confirm — the trailing «?»
   // alone used to claim it (see isPlaceSearchPivot).
   if (isPlaceSearchPivot(text)) return false;
@@ -11025,6 +11218,16 @@ export function isDistanceQuestion(text: string): boolean {
   const explicitDistance = matchesBoth(new RegExp(`${W}(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|dalecina|далечина|rastojan\\p{L}*|растојан\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text)
     || matchesBoth(new RegExp(`${W}(?![nн][aа][jј])(?:bli[sz]\\p{L}*|бли[сз]\\p{L}*)`, 'iu'), text);
   if (!explicitDistance && (detectPriceAsk(text) || detectBudget(text))) return false;
+  // A DISTANCE NOUN IS THE ONLY CUE THAT MAKES «… ДО X» A MEASUREMENT BY
+  // ITSELF (the 2026-12-05 sweep). The place-bound fallback below exists for
+  // «RASTOJANIE NA 75 DO ZELEZNICKA STANICA» — the NOUN frames the request.
+  // A CLOSENESS word is a LOCATOR, not a question: «БЛИЗУ ДО ЛЕПТОКАРИЈА» is
+  // the client answering «во кој дел од градот?», and reading it here sent the
+  // [10:14] discovery answer to the distance lane's «прво ми треба станот»
+  // reply instead of the funnel. Only the literal distance nouns qualify;
+  // «дали е блиску/далеку до X?» still returns true through the question arm
+  // above, so the measurement lane loses no genuine ask.
+  const distanceNoun = matchesBoth(new RegExp(`${W}(?:rastojan\\p{L}*|растојан\\p{L}*|dalecin\\p{L}*|далечин\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text);
   if (explicitDistance) {
     // …but only as a QUESTION. A bare „da ne e daleku“ („it isn't far, is
     // it?“) is a statement and keeps its own lane — so the cue is a question
@@ -11042,7 +11245,8 @@ export function isDistanceQuestion(text: string): boolean {
     // — not a question mark the client did not type. Checked with a LOCAL
     // regex on purpose: calling extractDistancePlace here recursed (it asks
     // this function whether the message is a distance question).
-    return /(?<![\p{L}])(?:od|do|од|до)(?![\p{L}])\s+[\p{L}][\p{L}.'’ -]{2,40}/iu.test(text);
+    return distanceNoun
+      && /(?<![\p{L}])(?:od|do|од|до)(?![\p{L}])\s+[\p{L}][\p{L}.'’ -]{2,40}/iu.test(text);
   }
   // „kolku minuti / metri“ — the unit IS the distance ask. THE SEPARATOR IS
   // ONE SEPARATOR: the old pattern ended `kolku${E}` and then required `${W}`
@@ -11396,6 +11600,12 @@ export function extractPoiConfirmPlace(text: string): string | undefined {
   // layer, so a future lane that reads the candidate never gets a quantity
   // word handed to the map either.
   if (DISTANCE_CANDIDATE_WORD_RE.test(place)) return undefined;
+  // A QUESTION-WORD OR VERB PHRASE IS NOT A PLACE (the 2026-12-04 full-suite
+  // finds — the second layer): «KOJ SPRAT» and «SE NAOGJA TOCNO» are the
+  // question's own scaffolding. The stand-downs in isPoiConfirmQuestion are
+  // the first layer; this guard protects any future lane that reads the
+  // candidate directly.
+  if (matchesBoth(/^(?:koj|кој|koja|која|koe|кое|koi|кои|kade|каде|kde|kaj|кај|se|се|e|е|dali|дали)(?![\p{L}\p{N}])/iu, place)) return undefined;
   return place.length >= 3 ? place : undefined;
 }
 

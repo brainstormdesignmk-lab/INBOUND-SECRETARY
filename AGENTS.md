@@ -227,8 +227,13 @@ burst pivoted to EB 56 + EB 42 instead of finishing the ladder with the binary
 question (`fee.decide`: book under these conditions or not — your call).
 NOT nags: positive consent, a neutral how-much/why question (`kolku e za
 poseta?`, `zosto naplatuvate?` — including the normalised `зосто` spelling),
-`prv pat slusam`, and the surprise reaction (`OVA E NESTO NOVO` stays on
-fee.why — it is not resistance).
+`prv pat slusam`, the surprise reaction (`OVA E NESTO NOVO` stays on
+fee.why — it is not resistance), and A STOCK/SHOW COMMAND (`ПОКАЖИ ГИ
+СИТЕ`, `ПОКАЖИ УШТЕ ШТО ИМА`, `САКАМ ДА ГИ ВИДАМ СИТЕ`): «покажи» is also a
+viewing noun and «сите» a universal word, so the universal arm read a show
+command as the "all agencies show for free" claim and burned visit-fee rung 1
+instead of serving the batch. `detectMoreStockRequest` is the veto, in
+detectFeeNag itself (the [08:19] capture's sibling).
 THE FEE-EXISTENCE QUESTION IS NOT A RUNG, in EVERY spelling of the charge: a
 HAVE-word beside a fee noun (`ИМАТЕ НАПЛАТА ЗА ПОСЕТА?`, `има ли такса?`) is the
 [01:23] explanation lane (fee.why), never persuasion. `наплата` is the everyday
@@ -821,6 +826,51 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   `anywhere` silently skips the location ask.
 - With `anywhere` true the location AND bedrooms questions are skipped and the
   presentation is city-wide, ordered from the most popular neighbourhoods.
+- A DISCOVERY ANSWER IS NOT A VISIT WISH (the [10:14] capture, 2026-12-05):
+  «ПА ВИДИ , НАЈДОБРО Е ДА Е ОКОЛУ РУЗВЕЛТОВА ИЛИ ЛЕПТОКАРИЈА» answers «во
+  која населба?». The filler «ПА ВИДИ» carries the bare seeing verb the broad
+  visit-interest predicate fires on, so the visit gate's flatless branch asked
+  «Дали го знаете Евидентен број на тој стан?» — the already-seen protocol over
+  a criteria answer — and the next bubble «ДО 190 000» continued a hunt that
+  never started. The gate stands down in discovery with nothing on the table
+  and on every show-more command (`detectMoreStockRequest`), so the criteria
+  funnel takes the area the client named and asks the next criterion. Pinned
+  in tests/discovery-area-answer.test.ts.
+- A PLACE NAMED AS THE AREA ANSWER IS READ THROUGH THE MAP, not only feed
+  vocabulary: `areaAnswerPlaces()` strips only the ANSWER FRAME (label
+  «населба/дел/реон», copula «тоа е», filler «идеално би било») and hands the
+  remainder to the SAME `placesWish` arbitration; `areaAtPlace()` then writes
+  the map's quarter in the FEED's spelling (`mapAreaInFeed`). The map is the
+  authority for the quarter: «ТЦ Лептокарија» (42.00351, 21.39796) is
+  **Карпош 3** at 188 m — the bus stop 340 m south is Тафталиџе — never
+  Аеродром. A place the feed never files still lands, because the PIN comes
+  from the map, not from a row's `location`.
+- A SEARCH WISH IS NOT A SEEN LISTING (the [13:05] capture, 2026-12-05):
+  «ГЛЕДАВ СТАН ДА КУПАМ ДЕНОВИВЕ» means "I have been looking at flats to buy
+  these days" — the sighting verb is about the ACTIVITY. TWO producers used to
+  claim that turn: `detectSeenProperty` (the classifier's SEEN_PROPERTY
+  override) and `detectSeenListingRecall` (the archive lane). Each had its own
+  reading, the classifier one had no veto, and the session entered
+  `property_locate` asking for the Евидентен број of a flat the client had
+  never seen; later messages («НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС…», a named place) got
+  the same ask and it could not leave seen-mode. ONE predicate now feeds both:
+  `isSearchNotSeenRecall` (deterministic.ts). A market wish (да купам/да
+  изнајмам/купувам/барам) with no OUR-listing marker (кај вас / на вашиот
+  сајт / вашиот оглас) and no memory ANCHOR (determiner/unit or a price) is a
+  SEARCH; a denial of seeing is the opposite of a recall and always wins. The
+  anchors keep the pinned recalls («имавте една куќа», «… за 1000 евра
+  кирија»), the marker keeps «видов куќа на вашиот сајт». The locate funnel
+  also exits when nothing is on the table and the turn is a new market /
+  show-me / no-seen message. Pinned in
+  tests/locate-escape-new-search.test.ts.
+- A PLACE'S CLASS WORD IS NOT ITS IDENTITY (the [13:05] third turn): the
+  client said «БУЊАКОВЕЦ ПАЗАРЧЕТО» for the map's «Пазарче Буњаковец» — the
+  class noun is in FRONT there, like a mall's, so the head is «Буњаковец» and
+  the tail drop needs the market family to carry the inflected
+  «пазарче/пазарчето». `PLACE_VENUE_WORDS` now lists the market nouns and
+  `PLACE_CLASS_FAMILIES` the inflected forms; the class tail still drops only
+  when the row declares that class, so «ВОЕНА БОЛНИЦА» keeps its refusal. A
+  natural word order is never a different place.
 
 ## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
 
@@ -879,8 +929,19 @@ VARIATIONS"*.
   (`moreOfferInbound` — a later reply clears it), and a bare «ДА», «ПОКАЖИ ГИ»,
   «ДА, ПОКАЖИ» or «ПРОДОЛЖИ СО ЛИСТАТА» answers the offer (`detectShowRemaining`,
   gated on the arm at the router; `detectMoreStockRequest` also knows
-  «покажи ги и останатите» without any state). The lane serves THOSE rows — a
-  carve that comes back empty must never turn the promise into «нема».
+  «покажи ги и останатите» without any state). THE WORDING IS NOT THE CLASS
+  (the owner's 2026-12-05 sweep): show/give/present verbs in every inflection
+  («покажи/дај/презентирај/кажи»), the seeing ask («дај да видам што имаш»,
+  «сакам да видам сè што има»), the rest/other objects, «што имаш?», «што
+  друго има», «ајде погоди ме», «ги сите» as the object, both scripts and
+  one-letter slips (`fuzzyHasToken`) are ONE family. The whole-list page
+  («ПОКАЖИ ГИ СИТЕ СТАНОВИ») is the separate price-list lane; a re-show
+  («уште еднаш»), an availability question, a feature ask about one flat
+  («што има станот»), a rejection («дај други» after a dislike) and a WIDEN
+  ANSWER («DAJ MI STO IMAS PODALEKU», «друга населба» — the widen lanes own
+  them; the [03:45] capture's farther pair was swallowed when this family
+  claimed it) are vetoed. The lane serves THOSE rows — a carve that comes back empty must
+  never turn the promise into «нема».
 - ONE OFFER PER MESSAGE: when the opener already asks the near-miss question,
   the remainder is stated as a COUNT only (no second «Дали…?»).
 - THE LAST ONE NEEDS NO ARM (the [21:35] capture, 2026-12-02): «POKAZI MI GO I

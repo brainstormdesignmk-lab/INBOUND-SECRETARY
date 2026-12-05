@@ -8,7 +8,7 @@ import { promises as fs } from 'fs';
 import { tmpdir } from 'os';
 import * as path from 'path';
 import { naselbaComparisonGate } from '../src/handlers/priceScope';
-import { resolveIntent, ROUTING_ORDER, dispatchSimple, routeLog, ROUTE_LANES } from '../src/handlers/router';
+import { resolveIntent, resolveRoute, ROUTING_ORDER, dispatchSimple, routeLog, ROUTE_LANES } from '../src/handlers/router';
 import { inferPropertyId } from '../src/llm/classify';
 import { detectEyeCatch, detectAgreement } from '../src/llm/deterministic';
 import { readRouteDrift, flushRouteDrift, setRouteDriftDir } from '../src/store/routeDrift';
@@ -591,8 +591,14 @@ test('the fee fast path rows are the executor booleans', () => {
   assert.equal(resolveIntent('AKO GLEDAM 10 STANA TOA SE 5000 OD MOJ DJEB', 'closing'), 'FEE_COMPLAINT');
   // Consent does NOT move the arithmetic complaint back to the why leg.
   assert.equal(resolveIntent('AKO GLEDAM 10 STANA TOA SE 5000 OD MOJ DJEB, DOBRO SE SOGLASUVAM', 'closing'), 'FEE_COMPLAINT');
-  // A why that forces the FSM path is not the FAST lane (the FSM leg serves it).
-  assert.notEqual(resolveIntent('ZOSTO ZEMATE PARI ZA POSETA?', 'closing'), 'FEE_WHY');
+  // A why that forces the FSM path IS the why lane — the FSM leg serves it.
+  // EXPECTATION CORRECTED (the [14:24] split): this used to assert `notEqual`
+  // FEE_WHY, which conflated the prediction with the fast-path authorization
+  // and made a correct FSM serve log as route drift. The row now predicts the
+  // lane and refuses the fast path separately.
+  assert.equal(resolveIntent('ZOSTO ZEMATE PARI ZA POSETA?', 'closing'), 'FEE_WHY');
+  assert.equal(resolveRoute('ZOSTO ZEMATE PARI ZA POSETA?', 'closing').authorized, false,
+    'the FSM owns the serve — the prediction must not authorize the fast path');
   // …and rules never become a why.
   assert.notEqual(resolveIntent('KAKVI SE PRAVILATA NA AGENCIJATA?', 'closing'), 'FEE_WHY');
 });

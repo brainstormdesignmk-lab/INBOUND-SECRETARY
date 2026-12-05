@@ -140,6 +140,21 @@ test('[22:51]/[22:52] the pair references are their own shape', () => {
 
 // ── 2. The capture, end to end ──────────────────────────────────────────────
 
+test('[12:04] «ДАЈ МИ ЛОКАЦИЈА» on a pair serves both locations, not the cards again', async () => {
+  // The 2026-12-04 TUI chat: after the pair was served, this location command
+  // was answered by RE-SERVING both cards and asking him to pick — the pair
+  // gate knew only «другиот»/the plural reference. The batch is already the
+  // subject; the turn owes one location line per flat.
+  const { handler, sent, chatId } = makePair();
+  await handler.handle('test', chatId, 'ДАЈ МИ ЛОКАЦИЈА');
+  const reply = sent[sent.length - 1] ?? '';
+  assert.match(reply, /Евидентен број 66/u, `EB 66 location: ${reply}`);
+  assert.match(reply, /Евидентен број 95/u, `EB 95 location: ${reply}`);
+  assert.equal((reply.match(/maps\.google\.com\/\?q=/gu) ?? []).length, 2, `one pin per flat: ${reply}`);
+  // The old failure shape: the pair cards served again with the pick question.
+  assert.doesNotMatch(reply, /Дали некој од овие е тој што го видовте/u, `never the cards again: ${reply}`);
+});
+
 test('[22:51] a plural address ask answers BOTH flats, each from its own row', async () => {
   const { handler, sessions, sent, chatId } = makePair();
   await handler.handle('test', chatId, 'НА КОЈА АДРЕСА СЕ СТАНОВИВЕ ?');
@@ -151,10 +166,10 @@ test('[22:51] a plural address ask answers BOTH flats, each from its own row', a
   assert.match(reply, /СЈО/u, `EB 66's own landmark: ${reply}`);
   // The street is still never disclosed — the privacy contract is unchanged.
   assert.doesNotMatch(reply, /Рузвелтова|РУЗВЕЛТОВА|УЛ\. Б/u, `no street: ${reply}`);
-  // ONE PIN PER FLAT — the contract this asserts. Since the owner's 2026-11-25
-  // rule a landmark with map identity serves its place CARD and then the PIN
-  // (landmarkLink), so a flat can carry two Google URLs; counting them would
-  // measure the link style, not the geography. Count the PINS.
+  // ONE LOCATION PER FLAT — the contract this asserts. Since the 2026-12-04
+  // TUI capture the landmark link is ONE URL (the pin when the map has a
+  // point; the card only when it has none), so a flat carries one map link.
+  // Count the PINS: every flat here has coordinates.
   assert.equal((reply.match(/maps\.google\.com\/\?q=/gu) ?? []).length, 2,
     `one pin per flat: ${reply}`);
   for (const url of reply.match(/https:\/\/[^\s]+/gu) ?? []) {

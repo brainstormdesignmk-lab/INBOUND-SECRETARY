@@ -21,10 +21,10 @@ import { transition, Event, Service } from '../fsm/machine';
 import { Classifier } from '../llm/classify';
 import { Responder } from '../llm/respond';
 import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing } from '../data/properties';
-import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
+import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectBareLocationAsk, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectDeicticAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk, detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
 import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
@@ -62,7 +62,7 @@ import { AgentDispatcher } from '../backoffice/agentDispatcher';
 import { LandmarkService, propertyAreaLink, landmarkLink, canServeLandmark, extractDetailsLandmark, resolveSearchCenter, FEED_LANDMARK_MAX_M, type PropertyRow, type Center } from '../geo/landmarks';
 import { toLatin, toCyrillic, translitToLatin, officialPlaceName, canonicalWordKey, wordsAlmostEqual, marketAbbreviationForms, SETTLEMENT_TYPES, isSettlementType } from '../geo/offlineMap';
 import { walkMinutes, distM } from '../geo/precision';
-import { routeLog, resolveIntent, refinePrediction, dispatchSimple, type RouteEvidence } from './router';
+import { routeLog, resolveIntent, resolveRoute, refinePrediction, dispatchSimple, type RouteEvidence } from './router';
 import { ambientTurn, clipReply, currentTurn, currentTurnAudit, noteTurnFact, runInTurn, startTurn, type TurnContext } from './turn';
 import { focusClarifyAsk, resolvePropertyFocus } from './focus';
 import { BARE_REFUSAL_ONLY_RE, NEAR_ANCHOR_SCOPE_M, pickDescribed } from './locate-pick';
@@ -518,6 +518,29 @@ const PLACE_CONNECTORS = new Set([
  *  preposition itself («може во …», «сакам кај …», «барам во …», «ајде на …»).
  *  Only a LEADING run is trimmed, one word at a time, so a name that happens to
  *  carry such a word keeps it («Мост на …»); both scripts, closed set. */
+/** A TRAILING CLAUSE NOUN SAYS WHERE THE PLACE IS, NOT ITS NAME (the [07:45]
+ *  family): «КАЈ УНИВЕРЗАЛНА РЕОНОТ» names Univerzalna and then the word
+ *  "area". Kept on the phrase, it blocked the map's own «Универзална Сала»,
+ *  so the FIRST of two named places died while the second resolved. The same
+ *  trim covers a trailing conjunction («… ИЛИ», the client trailing off). */
+const PLACE_AREA_TAIL = new Set([
+  'реон', 'реонот', 'reon', 'reonot',
+  'населба', 'населбата', 'naselba', 'naselbata',
+  'дел', 'делот', 'del', 'delot',
+  'или', 'ili', 'or',
+]);
+
+/** The phrase without the area/grammar words the client left on its END
+ *  (see PLACE_AREA_TAIL). The LAST word is never trimmed: a one-word name is
+ *  a name. Applied BEFORE the head veto, so a real name headed by a number
+ *  word («ТРИ БИСЕРИ ИЛИ») is judged as the name, not as a quantity phrase. */
+function dropAreaTail(text: string): string {
+  const toks = text.split(/\s+/u).filter(Boolean);
+  let n = toks.length;
+  while (n > 1 && PLACE_AREA_TAIL.has(toks[n - 1]!.toLowerCase())) n--;
+  return toks.slice(0, n).join(' ');
+}
+
 const PLACE_LEAD_FILLER = new Set([
   // modals / wish verbs
   // «мозе» is the NORMALISED spelling of the client's Latin «moze» (the
@@ -653,6 +676,13 @@ const PLACE_REFERENCE_TAIL = new Set([
 const PLACE_VENUE_WORDS = new Set([
   'tc', 'тц', 'trgovski', 'трговски', 'shopping', 'shop',
   'center', 'centre', 'centar', 'центар', 'mol', 'мол', 'mall', 'малл',
+  // A MARKET IS A CLASS TOO (the [13:05] capture's third turn): «БУЊАКОВЕЦ
+  // ПАЗАРЧЕТО» is the map's «Пазарче Буњаковец» — the class word sits IN
+  // FRONT there, exactly like a mall's, so the head is «Буњаковец», not
+  // «пазарче». Without these the head test read the class as the identity and
+  // refused the place the client had just named.
+  'pazar', 'пазар', 'pazarce', 'пазарче', 'pazarceto', 'пазарчето',
+  'market', 'маркет', 'supermarket', 'супермаркет',
 ]);
 const PLACE_VENUE_DROP = new Set(['tc', 'тц', 'trgovski', 'трговски', 'shopping']);
 
@@ -684,7 +714,12 @@ const PLACE_CLASS_FAMILIES: string[][] = [
   ['мол', 'молот', 'mol', 'molot', 'малл', 'mall', 'трговски', 'trgovski',
     'тц', 'tc', 'шопинг', 'shopping', 'центар', 'centar', 'center', 'centre'],
   ['маркет', 'маркетот', 'market', 'marketot', 'маркетплејс', 'marketplace',
-    'супермаркет', 'supermarket', 'пазар', 'пазарот', 'pazar', 'pazarot'],
+    'супермаркет', 'supermarket', 'пазар', 'пазарот', 'pazar', 'pazarot',
+    // THE DIMINUTIVE IS THE SAME CLASS (the [13:05] capture): «Буњаковец
+    // пазарчето» names the map's «Пазарче Буњаковец»; the tail-drop needs the
+    // inflected form to be IN the market family, or the class word reads as
+    // identity and the place is refused.
+    'пазарче', 'пазарчето', 'пазарцето', 'pazarce', 'pazarceto'],
   ['хотел', 'хотелот', 'hotel', 'hotelot'],
   ['болница', 'болницата', 'bolnica', 'hospital', 'clinic', 'клиника',
     'амбуланта', 'ambulanta'],
@@ -1832,7 +1867,15 @@ function boundFlatIdentity(p: Property): string {
  *  `pickByDetail`, which needs the described ROWS) keeps its own entry and
  *  says so — a flip there would silently drop a served answer. */
 function routedLane(): string | undefined {
-  return currentTurnAudit()?.predicted;
+  const audit = currentTurnAudit();
+  if (!audit) return undefined;
+  // A PREDICTION IS NOT AN AUTHORIZATION (the [14:24] split): a `predictOnly`
+  // mirror row records `authorized = null` — the lane is named for the audit,
+  // but the executor's own gate (the FSM legs) owns the serve. Older persisted
+  // audits have no `authorized` field; they fall back to `predicted`, exactly
+  // today's behaviour.
+  if (audit.authorized === null) return undefined;
+  return audit.authorized ?? audit.predicted;
 }
 
 /** A PRONOUN PICK («КАЖИ МИ ИНФОРМАЦИИ ЗА НЕЈЗЕ» — the [22:30] capture): the
@@ -5011,10 +5054,15 @@ export class InboundHandler {
         : '';
       return `Евидентен број ${p.eb} се наоѓа во близина на ${displayPlaceName(first.landmark)}.${link}`;
     }
-    return buildWhereIsAnswer('', {
+    // A PAIR LINE MUST NAME ITS FLAT (the 2026-12-04 family probe): with no
+    // landmark to resolve, two rows in the same neighbourhood produced TWO
+    // identical «Тоа се наоѓа во населбата Центар.» lines — the client could not
+    // tell which line was which flat. The EB prefixes the fallback, exactly
+    // like the address-unknown arm above.
+    return `Евидентен број ${p.eb}: ${buildWhereIsAnswer('', {
       address: p.address, location: p.location, eb: p.eb,
       business: p.business, landmark: p.landmark,
-    });
+    })}`;
   }
 
   /** THE FLATS A PAIR REFERENCE POINTS AT — the pair shape detection shared by
@@ -5589,7 +5637,7 @@ export class InboundHandler {
     // SENTENCE GRAMMAR IS NOT THE PLACE (see PLACE_LEAD_FILLER): «moze vo
     // centar» must reach the map as «Центар», never as a token match on a bus
     // stop two neighbourhoods away.
-    const clean = stripPlaceFiller((name ?? '').trim());
+    const clean = dropAreaTail(stripPlaceFiller((name ?? '').trim()));
     // THREE LETTERS ARE ENOUGH when they are an ACRONYM (the [23:00] capture:
     // «кај СЈО» — Специјално јавно обвинителство). The four-letter floor
     // rejected every 3-letter institution the map holds (СЈО, УЈП, ГОБ…), so
@@ -5597,6 +5645,22 @@ export class InboundHandler {
     // grammar tail before it («вас на сајт») decided the geography instead.
     // Junk of that length is now refused by the map's own generic-word veto.
     if (!this.landmarks || clean.length < 3) return undefined;
+    // A NAME THE MAP ALREADY HOLDS IS NOT GRAMMAR (the [07:45] capture):
+    // «ТРИ БИСЕРИ» is a Skopje neighbourhood, but «три» is a quantity in the
+    // request frame (`NON_HEAD`), so `looksLikePlaceName` refused it before the
+    // map was ever asked — and the SECOND location of «KAJ UNIVERZALNA REONOT
+    // ILI KAJ TRI BISERI» never became a candidate. The pair was then drawn
+    // twice around Универзална Сала and the client's «ИЛИ» was silently
+    // dropped. The head veto exists to stop GUESSING (a request word offered to
+    // the fuzzy lookup and logged as a map gap); it must never refuse a name
+    // the map carries EXACTLY. The comparison is whole-name, not fuzzy: a
+    // quantity phrase («ТРИ СОБИ») can never match a row, while a real name
+    // headed by a number word binds. Same family: «ТРИ КУЛИ», «ДВЕ КУЛИ».
+    const exact = this.landmarks.findPlace(clean);
+    if (exact && !isCityLevelPlace(exact.type)
+      && placeLooseKey(normalizeLocation(exact.name)) === placeLooseKey(normalizeLocation(clean))) {
+      return exact;
+    }
     // THE CONVERSATION IS NOT A GEOGRAPHY (the 2026-12-02 live capture, the
     // «SO BELA TEHNIKA» turn): the map's typo pass answers an OPENER with a
     // venue — «VIDI» → the bar «Вода 93» (Карпош III), «ZDRAVO» → «Bidi Zdrav»,
@@ -5667,7 +5731,7 @@ export class InboundHandler {
     // guard still signs it off (findPlace + poiNameCoversClientWords), so an
     // unknown half can only stay unresolved — it can never bind a place the
     // client did not name.
-    const parts = clean.split(/\s+(?:или|ili)\s+|\s+и\s+|\s+i\s+/u).map(s => s.trim()).filter(Boolean);
+    const parts = clean.split(/\s+(?:или|ili|or)\s+|\s+и\s+|\s+i\s+/u).map(s => s.trim()).filter(Boolean);
     // The guard must be given the NAME THAT WAS TESTED (same rule as the
     // spec-stripped forms below): comparing the FULL phrase against the map row
     // would refuse «Буњаковец» because of the second half the client also said.
@@ -5716,6 +5780,7 @@ export class InboundHandler {
       const trimmed = withoutClassTail(t);
       if (trimmed && !tries.includes(trimmed)) tries.push(trimmed);
     }
+
     // THE FLAT IS NOT PART OF THE PLACE (the [22:17] capture): «КАЈ СЈО
     // ТРОСОБЕН» names where the flat is and what he wants in one breath; the
     // extractor's greedy tail carried both, and «СЈО ТРОСОБЕН» is not a venue
@@ -5945,7 +6010,7 @@ export class InboundHandler {
   private clausePlaces(text: string): Array<{ name: string; lat: number; lon: number }> {
     const out: Array<{ name: string; lat: number; lon: number }> = [];
     const seen = new Set<string>();
-    const clauses = text.split(/(?:[.;!?\n]+|(?<![\p{L}])(?:ama|ама|но|no|ili|или|prvo|прво|potoa|потоа|plus|плус|pa|па)(?![\p{L}]))/iu);
+    const clauses = text.split(/(?:[.;!?\n]+|(?<![\p{L}])(?:ama|ама|но|no|ili|или|or|prvo|прво|potoa|потоа|plus|плус|pa|па)(?![\p{L}]))/iu);
     for (const clause of clauses) {
       const words = clause.trim().split(/\s+/).filter(Boolean);
       for (let take = Math.min(3, words.length); take >= 1; take--) {
@@ -5966,10 +6031,19 @@ export class InboundHandler {
   private placesWish(text: string): Array<{ name: string; lat: number; lon: number }> {
     const out: Array<{ name: string; lat: number; lon: number }> = [];
     const seen = new Set<string>();
+    // ONE CANDIDATE MUST NEVER CARRY TWO PLACES (the [07:45] family, every
+    // wording). A greedy tail can hold «A РЕОНОТ ИЛИ B» as one phrase; the
+    // resolver's own conjunction fallback then binds ONE side and reports the
+    // whole phrase as accepted, so the other side's shorter candidate looks
+    // like a fragment of it and is dropped. Splitting first keeps BOTH sides,
+    // in the client's order — with or without a second «КАЈ», either script,
+    // and the English «OR» the field types.
+    const splitPlaces = (c: string): string[] =>
+      c.split(/\s+(?:ili|или|or)\s+/iu).map(s => s.trim()).filter(Boolean);
     const candidates = [
       ...extractPoiWishCandidates(text, { withCriteria: true }),
       ...extractPoiListCandidates(text),
-    ];
+    ].flatMap(splitPlaces);
     // FRAGMENTS OF ONE NAME ARE NOT MORE PLACES. The extractor emits the greedy
     // tail AND its trims ("воена болница или", "воена болница", "воена") and
     // every one was resolved on its own: the trim «воена» bound a DIFFERENT
@@ -6048,6 +6122,49 @@ export class InboundHandler {
     if (/\d/u.test(bare)) return undefined;
     if (/(?:евра|евро|eur|денар|denar|спалн|spaln|м2|м²|илјад|iljad)/iu.test(bare)) return undefined;
     return this.resolvePlace(bare, text);
+  }
+
+  /** DISCOVERY ANSWERS THAT NAME A PLACE (the [10:14] family, 2026-12-05).
+   *
+   *  The funnel asks «во која населба или дел од градот?» and the client
+   *  answers with the PLACE, not with the extractor's proximity grammar:
+   *    «НАСЕЛБА ЛЕПТОКАРИЈА», «ТОА Е ВО ЛЕПТОКАРИЈА», «ИДЕАЛНО БИ БИЛО ВО
+   *    ЛЕПТОКАРИЈА». `placesWish` reads a bare name and a preposition on its
+   *  own, but the label («населба»), the answer frame («тоа е», «идеално би
+   *  било») and the copula defeat `barePlace`'s WHOLE-message rule — and
+   *  `searchPlaceTail` refuses «во <place>» because the category word lives in
+   *  the SLOTS, not in this answer. The place then stayed unwritten and the
+   *  funnel re-asked the area the client had just named.
+   *
+   *  Only the ANSWER FRAME is stripped (packaging words, never a place word),
+   *  then the remainder goes through the SAME `placesWish` arbitration — the
+   *  map lookup, the name-coverage guard and the negation guard all still
+   *  apply, so nothing is invented. The derived quarter comes from `areaAtPlace`
+   *  and is written in the FEED's spelling (see `mapAreaInFeed`).
+   */
+  private areaAnswerPlaces(text: string): Array<{ name: string; lat: number; lon: number }> {
+    const stripped = this.stripAreaAnswerFrame(text);
+    if (!stripped || stripped === text) return [];
+    return this.placesWish(stripped);
+  }
+
+  /** Remove the packaging around a place named as an AREA ANSWER: discourse
+   *  fillers («ПА», «АМА», «ДОБРО»), the copula frame («ТОА Е», «БИ БИЛО»),
+   *  and the kind label the question itself used («НАСЕЛБА(ТА)», «ДЕЛ(ОТ)»,
+   *  «РЕОН», «КВАРТ», «МААЛО», «ЛОКАЦИЈА»). A place word is never on these
+   *  lists, and stripping is repeated only while the PREFIX matches, so
+   *  «АЕРОДРОМ» can never lose its «А» and a name is never trimmed from the
+   *  middle. */
+  private stripAreaAnswerFrame(text: string): string {
+    let s = text.replace(/\s+/gu, ' ').trim();
+    const FRAME_RE = /^(?:(?:pa|па|ama|ама|a|а|i|и|e|е|ok|ок|dobro|добро|moze|може|mozebi|можеби|samo|само|neka|нека|idealno|идеално|najdobro|најдобро|toa|тоа|toa e|тоа е|to e|то е|bi bilo|би било|bi sakal|би сакал|bi sakala|би сакала|sakam|сакам|sakame|сакаме|pretpocitam|претпочитам|pretpocituvam|претпочитувам|bide|биде|vo|во|na|на|kaj|кај|okolu|околу|blizu|близу|do|до|od|од)\s+)+/iu;
+    const KIND_RE = /^(?:(?:naselb\p{L}*|населб\p{L}*|del(?:ot|ovi|ovite)?|дел(?:от|ови|овите)?|reon\p{L}*|реон\p{L}*|kvart\p{L}*|кварт\p{L}*|maal\p{L}*|маал\p{L}*|lokacij\p{L}*|локациј\p{L}*|mest\p{L}*|мест\p{L}*|kraj|крај)\s*(?:e|е|ke|ќе|neka e|нека е)?\s*[:,-]?\s+)+/iu;
+    for (let i = 0; i < 4; i++) {
+      const before = s;
+      s = s.replace(FRAME_RE, '').replace(KIND_RE, '').trim();
+      if (s === before) break;
+    }
+    return s;
   }
 
   /** The AREA a map place sits in, read from the feed's OWN rows — the bank is
@@ -7144,8 +7261,13 @@ export class InboundHandler {
       // pair wording + a two-flat batch + a location turn. The singular
       // address lane owns its own turn (EXACT_ADDRESS is predicted first), so
       // only the standalone form feeds this evidence.
-      if (!ev.pairLocIntent && !detectExactAddressAsk(text)
-        && (detectOtherFlatAsk(text) || detectPluralFlatAsk(text))
+      // A PLURAL address ask is the PAIR lane, not the singular ladder: the
+      // executor's pair block serves one line per flat while its singular
+      // address branch falls through. Only a SINGULAR exact-address demand is
+      // excluded here.
+      if (!ev.pairLocIntent && (!detectExactAddressAsk(text) || detectPluralFlatAsk(text))
+        && (detectOtherFlatAsk(text) || detectPluralFlatAsk(text)
+          || (detectBareLocationAsk(text) && !detectWhereIs(text)))
         && !isFeeTraffic(text) && !detectFeeNag(text) && !detectAvailabilityAsk(text)
         && !detectAvailabilityPlural(text) && !detectVisitInterest(text)) {
         const batchSize = new Set([
@@ -7604,7 +7726,7 @@ export class InboundHandler {
       // that cannot reach those lanes pays no lookup. The refined prediction
       // below gets the same evidence — one probe per turn, two readers.
       routeEvidence = await this.probeRouteEvidence(session, text);
-      routeLog(chatId, text, resolveIntent(text, session.state, {
+      const shadow = resolveRoute(text, session.state, {
         ...session.slots,
         mirrorPriorUserText: priorUserText,
         mirrorLastTargetEb: lastTargetEb,
@@ -7612,7 +7734,12 @@ export class InboundHandler {
         // message (see `promisedOffer`): the mirror must see it, or every
         // answer to her own question is predicted as a lower row.
         mirrorPendingOffer: promisedOffer,
-      }, routeEvidence), 'predict');
+      }, routeEvidence);
+      // The resolved row decides whether the prediction may ALSO authorize the
+      // fast path (routeLog records `authorized = null` when it may not).
+      // Before this the two jobs shared one value and the FSM-served [14:24]
+      // why lane was logged as drift on every correct serve.
+      routeLog(chatId, text, shadow.intent, 'predict', shadow.authorized);
     }
     if (outcome !== 'none') {
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
@@ -7970,7 +8097,21 @@ export class InboundHandler {
     // just named a landmark) so commentary about the pair («ДВАТА СЕ ДОБРИ») is
     // not answered with geography. Fee, availability and visit traffic keep
     // their own lanes: this block never quotes money and never books.
-    if ((detectOtherFlatAsk(text) || detectPluralFlatAsk(text))
+    // A BARE «ДАЈ МИ ЛОКАЦИЈА» IS THE PAIR'S LOCATION TURN TOO (the 2026-12-04
+    // TUI capture): after the pair was served, the client asked for the
+    // location and the funnel RE-SERVED both cards and asked him to pick again
+    // — the pair gate knew only «другиот»/the plural reference, so nothing
+    // owned a location command without a where-word. The batch is already the
+    // subject; answer one location line per flat.
+    // …and it must be a PURE command: «КАЈ Е ТОА АСТЕРА ХОТЕЛ? / ДАЈ МИ
+    // ЛОКАЦИЈА» names a PLACE, so the where-is lane owns that turn — the bare
+    // command inside it must not steal the turn and serve the pair instead of
+    // the hotel the client asked about. `hasWhereWord` knows «каде», not the
+    // «кај» in this sentence; `detectWhereIs` is the where-is lane's own gate.
+    const barePairLoc = detectBareLocationAsk(text) && !detectWhereIs(text)
+      && inferPropertyId(text) === undefined
+      && new Set([...(session.slots.currentBatch ?? []), ...(session.slots.presentedIds ?? [])]).size >= 2;
+    if ((detectOtherFlatAsk(text) || detectPluralFlatAsk(text) || barePairLoc)
       && !isFeeTraffic(text) && !detectFeeNag(text) && !detectAvailabilityAsk(text)
       && !detectAvailabilityPlural(text) && !detectVisitInterest(text)
       && !detectPropertyChoice(text) && !detectPositiveEval(text) && !detectEnthusiasm(text)) {
@@ -8634,6 +8775,19 @@ export class InboundHandler {
           await this.sendRaw(session, answer, 'deterministic');
           return;
         }
+        // A MISS IS NOT A PRICE (the 2026-12-04 family probe): with the place
+        // unknown, the turn fell through and the info/price lane read «kolku»
+        // and quoted the flat's PRICE to a client asking how far it is. The
+        // measurement question owns its miss: say the place is not on the map
+        // and ask for a landmark, never change the quantity.
+        const miss = 'Не можам да го пронајдам тоа место на картата. Кажете ми друг ориентир'
+          + ' (училиште, трговски центар, крстосница) и веднаш ќе Ви го измерам растојанието.';
+        routeLog(chatId, text, 'DISTANCE');
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: miss }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        await this.sendRaw(session, miss, 'deterministic');
+        return;
       }
       // A NAMED PLACE WITH NO SUBJECT FLAT (the 2026-12-01 backlog sweep):
       // «КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД КАТОЛИЧКА?» names a destination and no flat, so
@@ -8672,22 +8826,53 @@ export class InboundHandler {
     // both. The answer is per row, from each row's OWN words (`inArea` / the
     // ad's own area): the flat that IS there is named, and every other row is
     // said where it really stands — never re-served as if it were the answer.
-    const batchPlacePhrase = detectWhichOfBatchPlace(text);
-    if (batchPlacePhrase && propertyOnTable(session)) {
+    // A BARE PLACE CONFIRM OVER A PAIR IS THE SAME QUESTION (the 2026-12-04 TUI
+    // capture): «ВО МАЏР МААЛО Е ?» has no which-word, so the detector above
+    // returned undefined and the POI-confirm lane answered the batch TAIL —
+    // «Не, тоа е на 2,6 километри од Маџир Маало» about the flat that is NOT
+    // there, while the flat that IS there was the other card. With two flats on
+    // the table and no single subject, the batch is the subject; the same
+    // per-row answer as «кој од нив». A bound property keeps the yes/no lane.
+    // A BARE AREA PIVOT IS NOT A CONFIRM (the [21:16] transcript): «А ВО
+    // ЦЕНТАР?» after a budget correction asks for the remaining flats in that
+    // area — a search pivot. The trailing-? arm made it a place confirm and
+    // the batch-place lane answered per row instead. The confirm's own copula
+    // («… E ?», «DALI E …», «NE E …», «… LI E ?») is required for the bare
+    // arm; the 2026-12-04 «VO MADJAR MAALO E ?» still fires.
+    const bareBatchPlace = isPoiConfirmQuestion(text)
+      && /(?<![\p{L}\p{N}])(?:e|е|dali|дали|li|ли)(?![\p{L}\p{N}])/iu.test(text)
+      && inferPropertyId(text) === undefined
+      && session.slots.propertyId == null && session.slots.interestedPropertyId == null
+      && new Set([...(session.slots.currentBatch ?? []), ...(session.slots.presentedIds ?? [])]).size >= 2;
+    const directPhrase = detectWhichOfBatchPlace(text);
+    const bareCandidate = bareBatchPlace ? extractPoiConfirmPlace(text) : undefined;
+    const rawPhrase = directPhrase ?? bareCandidate;
+    if (rawPhrase && propertyOnTable(session)) {
       const batchIds = [...new Set(session.slots.currentBatch?.length
         ? session.slots.currentBatch
         : (session.slots.presentedIds ?? []))].slice(-4);
       const batchRows = (await Promise.all(batchIds.map(id =>
         this.deps.properties.getById(id).catch(() => undefined))))
         .filter((p): p is Property => !!p);
-      if (batchRows.length >= 2) {
+      // A BARE CONFIRM MUST NAME A PLACE THE BATCH ITSELF KNOWS (the 2026-12-04
+      // full-suite find): «ДА, ВО РЕД Е.» is an AGREEMENT, but the trailing «?»
+      // arm of extractPoiConfirmPlace read «ВО РЕД» as a place and this lane
+      // answered «ниту една не е во РЕД» — the fee agreement never reached
+      // contact collection. A place the rows' own ads/areas do not name is not
+      // a subject this lane can compare; the agreement lane keeps the turn.
+      const bareIsKnown = !directPhrase && bareCandidate
+        ? batchRows.some(p => textNamesPlace(adText(p), bareCandidate)
+          || (!!p.location && locMatches(p.location, bareCandidate)))
+        : true;
+      const batchPlacePhrase = directPhrase ?? (bareIsKnown ? bareCandidate : undefined);
+      if (batchPlacePhrase && batchRows.length >= 2) {
         // The place as a NAME, not as the client's lower-case run: «Маџар
         // Маало», «Дебар Маало» — the same shape the cards use.
         const cap = (s: string): string => s.replace(/(^|\s)(\p{L})/gu,
           (_m, sp: string, c: string) => sp + c.toUpperCase());
-        const placeLabel = cap(batchPlacePhrase);
+        const ownArea = (p: Property): string | undefined => adArea(p) ?? feedArea(p);
         const rowArea = (p: Property): string => {
-          const own = adArea(p) ?? feedArea(p);
+          const own = ownArea(p);
           return own ? `во ${cap(displayAreaName(own))}` : 'на друга локација';
         };
         const ebOf = (p: Property): string => `Евидентен број ${p.eb}`;
@@ -8700,6 +8885,13 @@ export class InboundHandler {
         const inPlace = isAdDefinedArea(batchRows, batchPlacePhrase)
           ? batchRows.filter(p => textNamesPlace(adText(p), batchPlacePhrase))
           : batchRows.filter(p => inArea(p, batchPlacePhrase));
+        // THE LABEL IS THE CARD'S OWN NAME (the 2026-12-04 TUI capture): the
+        // bare «VO MADJAR MAALO E?» carries the client's Latin run, and using
+        // it verbatim answered «Во MADJAR MAALO…» instead of the card's
+        // «Маџар Маало». When a row is there, its own area is the display name;
+        // the client's phrase is only the fallback for a no-row answer.
+        const matchedArea = inPlace.length > 0 && ownArea(inPlace[0]!) ? ownArea(inPlace[0]!)! : undefined;
+        const placeLabel = matchedArea ? cap(displayAreaName(matchedArea)) : cap(batchPlacePhrase);
         const elsewhere = batchRows.filter(p => !inPlace.includes(p));
         let answer: string;
         if (inPlace.length === 1) {
@@ -9475,6 +9667,17 @@ export class InboundHandler {
     // DISCOVERY funnel owns the turn: it asks for the missing price limit and
     // room count, then serves a pair.
     if (detectPriceExtremeAsk(text) && inferPropertyId(text) === undefined && !isFeeFrame(text)
+      // A CONTINUATION IS NOT A RANKING (the [08:19] capture): the show-more
+      // family is the MORE_STOCK lane, even after a budget is banked — which is
+      // exactly when `unrankedStockAsk` stops vetoing this block and the list
+      // lane re-serves the whole area instead of the rows the note counted.
+      && !detectMoreStockRequest(text)
+      // …AND NEITHER IS A BARE ANSWER TO HER OWN OFFER («да», «покажи ги»,
+      // «покажи ги сите»): the text alone is not a more-ask (a bare «да»
+      // answers a dozen questions), so the ARM is the referent. This mirrors
+      // the router's MORE_STOCK row exactly — same conjunction, two readers.
+      && !(session.slots.moreOfferPending?.length
+        && (detectAgreement(text) || detectShowRemaining(text)))
       && !this.isUnrankedStockAsk(text, session)) {
       const q = extractPriceExtremeQuery(text);
       if (q) {
@@ -11730,6 +11933,11 @@ export class InboundHandler {
         // 250 евра") instead of the published tier rule. Commission traffic
         // belongs to provision.ask / provision.who below.
         && !detectProvisionAsk(text) && !detectProvisionWho(text)
+        // FINANCING IS NOT THE FLAT'S PRICE (the 2026-12-04 family probe):
+        // «KOLKU E KREDITOT?» carries «kolku», so the price facet answered
+        // with the flat's 137.000 instead of the loan answer. The mortgage
+        // lane below (dispatchSimple) owns every financing ask.
+        && !detectMortgageAsk(text)
         // SMALLER-BY-RATE veto (the [00:12] burst): "pomalo mi treba so takva
         // cena za kvadrat" carries a cena+per-м² shape, but the client is
         // SEARCHING for a smaller unit, not asking the shown flat's rate
@@ -15133,6 +15341,21 @@ export class InboundHandler {
         } else if (ev.propertyId !== mbEv.prop.eb) {
           ev.propertyId = mbEv.prop.eb;
         }
+      } else if (detectDeicticAvailabilityAsk(text) && !propertyOnTable(session)) {
+        // A SALE QUESTION ABOUT A FLAT THE CHAT DOES NOT HOLD (the 2026-12-04
+        // [17:26] TUI turn): «ДАЛИ ТОЈ СТАНОТ ВО МАЌАР МААЛО Е УШТЕ НА
+        // ПРОДАЖБА?» named a specific flat with no EB and no card on the
+        // table. The funnel read it as a new search and asked for the budget —
+        // a question about a different thing. Serve the identify funnel's own
+        // first ask (the Евидентен број), not the criteria grill.
+        session.state = 'property_locate';
+        routeLog(chatId, text, 'PROPERTY_ID_REQUESTED');
+        const identityAsk = buildLocateFirstAsk(session.slots);
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: identityAsk }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        await this.sendRaw(session, identityAsk);
+        return;
       }
     }
     // RESULT-SET RESTATEMENT (the [23:57] rule): "SAMO OVIE DVA STANA GI IMATE
@@ -15295,7 +15518,36 @@ export class InboundHandler {
     const categoryNow = session.slots.business === true || session.slots.house === true
       || session.slots.plac === true || session.slots.yard === true;
     session.slots.flat = categoryNow ? undefined : (detectFlat(text) ? true : session.slots.flat);
-    const before = session.state;
+    let before = session.state;
+    // A NEW SEARCH IS NOT A SPEC OF A FLAT HE NEVER SAW (the [13:05] capture):
+    // a session already inside the seen-property funnel (entered on a generic
+    // «гледав стан» before the recall fix) could never leave it — every message
+    // was read as a locate spec and answered with the same «во која населба е,
+    // колку квадрати…» ask. With NO property on the table and NO recall in the
+    // message, a declared market («САКАМ ДА КУПАМ …»), a show-me command
+    // («САКАМ ТИ ДА МИ ПОКАЖЕШ», «ПОКАЖИ МИ ШТО ИМАШ») or a denial of having
+    // seen anything («НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС») is the criteria funnel's turn:
+    // the locate state is cleared before the discovery block reads `before`, so
+    // the place/market slots and the next missing-criterion question are the
+    // answer — never another Евидентен број invitation. A genuine recall keeps
+    // the funnel (its own evidence predicate decides, once).
+    const nothingOnTable = session.slots.propertyId == null
+      && session.slots.interestedPropertyId == null
+      && (session.slots.presentedIds?.length ?? 0) === 0
+      && (session.slots.currentBatch?.length ?? 0) === 0;
+    // …but an AVAILABILITY question is not a new market (the [18:41]/[11:29]
+    // sibling): «DALI USTE SE PRODAVA ?» carries the sale verb, so
+    // `detectService` read it as a buy declaration and the exit threw the
+    // recalled property away; the follow-up then got the discovery grill's
+    // next criterion instead of the rows nearest the place. The availability
+    // lane owns that turn.
+    if (before === 'property_locate' && nothingOnTable
+      && !detectSeenListingRecall(text) && !detectAvailabilityAsk(text)
+      && (detectService(text) !== undefined || detectBothServices(text)
+        || detectNoSeenShowMe(text) || detectMoreStockRequest(text))) {
+      session.state = 'discovery';
+      before = 'discovery';
+    }
     // NEAR-CENTER INTENT REGISTRATION (the [02:01] contract): "STO POBLISKU DO
     // CENTAR" names AREAS AROUND the centre — Kisela Voda, Карпош, Аеродром,
     // Капиштец are all in scope — not the centre itself, though the centre
@@ -15453,7 +15705,17 @@ export class InboundHandler {
         // refused by the guard before it ever reaches here).
         return !(await this.areaInFeed(namedArea));
       };
-      const wishPlaces = wishScope && searchSignals ? this.placesWish(text) : [];
+      // A PLACE NAMED AS THE AREA ANSWER uses the same arbitration (see
+      // areaAnswerPlaces): only while the funnel still OWES the location and
+      // no feed place was found, so an armed search's ordinary pivot is
+      // untouched.
+      const wishPlaces = wishScope && searchSignals
+        ? (() => {
+            const named = this.placesWish(text);
+            if (named.length > 0 || namedArea || locationCriterionKnown(session.slots)) return named;
+            return this.areaAnswerPlaces(text);
+          })()
+        : [];
       // THE AREA AFTER «или» IS A GEOGRAPHY, NEVER AN ECHO (the [09:24]
       // capture): «СТАН … ВО БЛИЗИНА НА КАПИТОЛ ИЛИ ДЕБАР МААЛО». Both sides
       // of the alternation reach `placesWish` — the map carries Дебар Маало as
@@ -18303,6 +18565,21 @@ ${contactReminder}`;
         // the «Во ред, ќе се обидам да го најдам» collector — asking him for
         // населба/квадрати/цена of the flat he was looking at. A wish to SEE,
         // with a flat bound, is the money lane from any intake state.
+        // NOT AN ANSWER TO THE DISCOVERY QUESTION (the [10:14] capture):
+        // «ПА ВИДИ , НАЈДОБРО Е ДА Е ОКОЛУ РУЗВЕЛТОВА ИЛИ ЛЕПТОКАРИЈА» is
+        // the area answer to «Во која населба…?». The discourse filler «ПА
+        // ВИДИ» carries the bare seeing verb the broad interest predicate fires
+        // on, and with no flat on the table the flatless branch below answered
+        // it with «Дали го знаете Евидентен број на тој стан?» — the
+        // already-seen protocol over a criteria answer; the next bubble «ДО
+        // 190 000» then continued a funnel the previous turn never entered.
+        // Nothing has been offered, so there is nothing to visit: the criteria
+        // funnel owns the turn.
+        && !(before === 'discovery' && !propertyOnTable(session) && props.length === 0)
+        // …AND A SHOW-MORE COMMAND IS NOT A VISIT WISH: «ДАЈ ДА ВИДАМ ШТО
+        // ИМАШ» / «ПРЕЗЕНТИРАЈ МИ» / «САКАМ ДА ВИДАМ СЕ ШТО ИМА» carry the
+        // same seeing verb but ask for STOCK (one predicate, §4c-quater).
+        && !detectMoreStockRequest(text)
         && (before === 'property_query' || before === 'presentation' || before === 'discovery'
           // CLOSING BEFORE THE FIRST DISCLOSURE — the sibling of the arm above:
           // the state gate must agree with the branch gate, or the visit wish

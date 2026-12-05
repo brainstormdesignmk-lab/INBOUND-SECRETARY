@@ -472,6 +472,11 @@ test('[22:25] a place the map does not know is never given a fabricated distance
   await handler.handle('test', chatId, 'KOLKU IMA OD STANOT DO NEPOSTOECHKO MESTO XYZ?');
   const answer = sent[sent.length - 1] ?? '';
   assert.ok(!/се наоѓа на \d+ метри/.test(answer), `no invented distance: ${answer}`);
+  // A MISS IS NOT A PRICE (the 2026-12-04 family probe): the fall-through
+  // made the info/price lane read «kolku» and quote the flat's price. The
+  // distance lane owns its miss and asks for a landmark instead.
+  assert.ok(!/цени|цена|евра|137\.000/u.test(answer), `never a price for a distance ask: ${answer}`);
+  assert.match(answer, /ориентир|карта/u, `the honest miss asks for a landmark: ${answer}`);
 });
 
 // ── «ЕКОНОМСКОТО» IS A MAP PLACE, NOT A GAP (the [11:28] capture) ────────────

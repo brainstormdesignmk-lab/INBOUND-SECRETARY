@@ -36,7 +36,7 @@ import {
   detectFeePaymentAgreement, detectArrangementRecall, detectToldYouNag,
   detectNumberUnknownRecall, detectSimilarAsk, detectBusiness, EB_NAMED_RE,
   isFeeTraffic, detectNearCenter, extractPoiWishCandidates, looksLikeScreenEcho,
-  detectOwnClaimChallenge, detectSubjectPerM2Ask, detectAvailabilityAsk,
+  detectOwnClaimChallenge, detectSubjectPerM2Ask, detectAvailabilityAsk, detectDeicticAvailabilityAsk,
   detectFeeNag, detectFeeComplaint, detectFeeSurprise, detectAreaHaveAsk, extractSlots,
   detectFeeAmountAsk, detectFeeRules, detectFeeFirstTime, detectFeeChargePushback,
   detectVisitDayChoice, detectSetConfirmationAsk, detectComparisonRequest,
@@ -60,7 +60,7 @@ import {
   detectStockContradiction, detectStockAbsenceAsk, detectContactMechanicsChallenge, detectOwnerContactHold,
   detectRingNearestAsk, detectIdentifyByFigure,
   isAreaOfPlaceQuestion, extractAreaOfPlaceQuestion,
-  isWhereLandmarkQuestion, extractWhereLandmarkPlace,
+  isWhereLandmarkQuestion, extractWhereLandmarkPlace, isPoiConfirmQuestion, extractPoiConfirmPlace,
   detectPropertyInterest, detectPropertySelection, detectFeeUniversalClaim,
 } from '../llm/deterministic';
 import { detectInfoFacets } from '../llm/infoAnswer';
@@ -233,6 +233,13 @@ export interface RouteRule {
   intent: string;
   /** Human-readable precedence note — WHY it sits at this position. */
   note: string;
+  /** MAY THE FAST PATH TAKE THIS TURN? `fires` answers "which lane will
+   *  serve"; this answers "may the executor's fast intercept serve it". They
+   *  differ where the FSM owns the lane: the [14:24] fee why is served by the
+   *  FSM leg when `fsmRequired` is true, so the row PREDICTS `FEE_WHY` while
+   *  refusing the fast path. A prediction is telemetry; this is authorization.
+   *  Default: the row authorizes. */
+  authorize?: (text: string, state: string, slots: RouteSlots, ev?: RouteEvidence) => boolean;
   /** Guard mirroring the inbound.ts condition for this branch. `slots` is the
    *  live session memory (empty when a caller only has text + state); a rule
    *  that ignores it deliberately stays pure-text. */
@@ -397,9 +404,10 @@ export const ROUTING_ORDER: RouteRule[] = [
   // word («TOCNATA ULICA I BROJ», «KOJA MU E LOKACIJATA NA 89?»), and those
   // must ride the privacy ladder in EXACT_ADDRESS. A bare `!detectWhereIs`
   // here predicted WHERE_IS for five served EXACT_ADDRESS turns a day.
-  { intent: 'EXACT_ADDRESS', note: 'explicit address demand WITHOUT a where-word enters the deterministic privacy ladder — same guard as the executor: !isKadeTocno and !(detectWhereIs && hasWhereWord), so каде-prefixed questions fall through',
-    fires: (t) => detectExactAddressAsk(t) && !isKadeTocno(t)
-      && !(detectWhereIs(t) && hasWhereWord(t)) },
+  { intent: 'EXACT_ADDRESS', note: 'explicit address demand WITHOUT a where-word enters the deterministic privacy ladder — same guard as the executor: !isKadeTocno and !(detectWhereIs && hasWhereWord), so каде-prefixed questions fall through. A PLURAL ask over the pair is not the singular ladder: the executor serves one location line per flat (PAIR_LOCATION), so the row stands down on the pair evidence',
+    fires: (t, _s, _sl, ev) => detectExactAddressAsk(t) && !isKadeTocno(t)
+      && !(detectWhereIs(t) && hasWhereWord(t))
+      && !(ev?.pairAsk === true && ev?.pairLocIntent === true) },
   // THE PAIR'S LOCATION (the [22:51]/[22:52] capture): «на која адреса се
   // становиве?» / «а другиот?» on a batch of TWO — the executor serves one
   // location line per flat. Predicted from the slots alone (the batch IS the
@@ -423,7 +431,11 @@ export const ROUTING_ORDER: RouteRule[] = [
   // is deterministic, like the where-is lane), so a nearby ask ALWAYS keeps its
   // own lane here too. Same rule, both readers.
   { intent: 'WHERE_IS', note: 'any каде-question → landmark rotation. Beats EXACT_ADDRESS by the guard above and beats description routing below; a NEARBY ask keeps its own lane (the executor intercepts it first, ahead of the where-is lane)',
-    fires: t => !!detectWhereIs(t) && !detectNearbyAsk(t) },
+    // THE SHOW-MORE FAMILY IS NEVER A WHERE-IS QUESTION (the [08:19] capture):
+    // the executor's where-is lane already declines it (`mentionsMore` + no
+    // proximity anchor), but the mirror predicted WHERE_IS for «ПОКАЖИ УШТЕ
+    // ШТО ИМА» — a drift that hid the wrong serve behind a "prediction" gap.
+    fires: t => !!detectWhereIs(t) && !detectNearbyAsk(t) && !detectMoreStockRequest(t) },
   { intent: 'DISTANCE_BATCH', note: 'the same ask with SEVERAL flats on the table — one measured line per flat, nearest first (the [11:28] capture: two cards were served and only one flat\'s number came back). EVIDENCE: at least two rows of the batch measure against the named place',
     fires: (t, s, sl, ev) => ev?.distanceBatch === true },
   // THE TARGET MUST BE A PLACE (the 2026-11-15 replay): «kolku e daleku od
@@ -482,7 +494,17 @@ export const ROUTING_ORDER: RouteRule[] = [
       // this lane and the executor served something else.
       && !/\d/u.test(t) && !tableHasProperty(sl) },
   { intent: 'WHICH_OF_BATCH_PLACE', note: '«KOJ OD NIV E VO MADJAR MAALO?» ([09:44]) — which of the flats ALREADY OFFERED stands in the place the client names. A comparison between the rows on the table, so it sits after NEAREST_OF_SHOWN/NEAREST_OF_BATCH (the rankings it must not steal) and before MARKET_MEMORY and every search branch: the recall path read the place as a NEW search and re-served the same pair it was asked about',
-    fires: t => !!detectWhichOfBatchPlace(t) },
+    // A BARE PLACE CONFIRM OVER A PAIR IS THE SAME QUESTION (the 2026-12-04 TUI
+    // capture): «ВО МАЏР МААЛО Е ?» carries no which-word, so the text detector
+    // stands down and the POI-confirm lane took the batch TAIL — «Не, тоа е на
+    // 2,6 километри…» about the flat that is NOT there. With two flats on the
+    // table and no single subject, answer per row, exactly like «кој од нив».
+    // The executor's own slot gates are mirrored here.
+    fires: (t, _s, sl) => !!detectWhichOfBatchPlace(t)
+      || (isPoiConfirmQuestion(t) && extractPoiConfirmPlace(t) !== undefined
+        && inferPropertyId(t) === undefined
+        && sl.propertyId == null && sl.interestedPropertyId == null
+        && new Set([...(sl.currentBatch ?? []), ...(sl.presentedIds ?? [])]).size >= 2) },
   { intent: 'MARKET_MEMORY', note: '„ИМАШЕчЕ ЕДНА КУчА ПРЕД НЕКОЕ ВРЕМЕ КАЈ ВАС… ОКОЛУ 400 ЕВРА КИРИЈА” ([02:00]) — a recall of an OLD agency listing. Sits BEFORE MARKET_PRICE: the rent noun + the ask shape make the market mirror claim the row, while the market arm does not capture it (landmark ≠ feed area, singular noun, rent-only guard) — the turn then fell to the discovery funnel. The archive ack owns it: the old offer is not in the feed, so no figure is quoted as live, and the recollected type/segment/amount land in slots for the follow-up search',
     fires: t => detectMarketMemoryAsk(t) },
   { intent: 'SUBJECT_PER_M2', note: 'the €/m² of the FLAT on the table («колку му држи цената по квадрат?») — price ÷ m². Sits before MARKET_PRICE (the executor\'s arm at 5572 precedes the band at 5894) AND mirrors its certainty gate: with no bound subject and no area anchor the executor asks which flat instead of serving a band, so the mirror must not call that a market turn',
@@ -679,10 +701,11 @@ export const ROUTING_ORDER: RouteRule[] = [
         feeTold: !!sl.feeDisclosed || (sl.feeRejections ?? 0) > 0,
         feeBlocked: false, provisionBlocked: false,
       }).lane === 'clarify' },
-  { intent: 'LOCATION_NAG', note: 'a location question refused again (inbound.ts 8578) — the nag answer, with the executor\'s own vetoes: a FUNNEL entry that names a place is a search, not a nag (no property on the table), and a location confirm / a каде question keep their lanes',
-    fires: (t, s, sl) => detectLocationNag(t)
+  { intent: 'LOCATION_NAG', note: 'a location question refused again (inbound.ts 8578) — the nag answer, with the executor\'s own vetoes: a FUNNEL entry that names a place is a search, not a nag (no property on the table), a location confirm / a каде question keep their lanes, and the POI-confirm lane runs FIRST in the executor (10543 < 12273), so it owns every turn whose answer it can build',
+    fires: (t, s, sl, ev) => detectLocationNag(t)
       && !(!moneyPropertyOnTable(sl) && fsmRequired(t))
-      && !detectWhereIs(t) },
+      && !detectWhereIs(t)
+      && ev?.poiConfirm !== true },
   // THE NAMED REFERENCE — the noun frame beside the bare one, SAME block, and
   // it went unlisted for weeks: the executor logs `NAMED_EB_REFERENCE` at the
   // ternary beside `BARE_EB_FOLLOWUP` (inbound.ts ~13007), the registry only
@@ -1063,6 +1086,12 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'PRICE_EXTREME', note: 'an EXTREME price ask (“do 1000 evra kuca”, “koj ti e toj stan po … po m2”) — the cheapest/dearest listing under the client\'s own criteria, never the plain price ask (inbound.ts 6455); an empty or surface-less pool gets its own honest line under this same tag',
     fires: (t, s, sl) => detectPriceExtremeAsk(t)
       && inferPropertyId(t) === undefined && !isFeeFrame(t)
+      // A CONTINUATION IS NOT A RANKING (the [08:19] capture): «ПОКАЖИ УШТЕ
+      // ШТО ИМА» reads as a list ask in `extractPriceExtremeQuery` (the
+      // EXTREME_LIST arm), and `unrankedStockAsk` stops vetoing once a budget
+      // is banked — so a served batch's next rows were answered with the
+      // five-card whole-list page. MORE_STOCK owns the continuation.
+      && !detectMoreStockRequest(t)
       && !unrankedStockAsk(t, sl) },
   // «KOJ BI MI GO PREPORACALE ?» — a JUDGMENT over the flats the chat has
   // discussed (inbound.ts 11181), never a card re-serve. The executor also
@@ -1102,7 +1131,11 @@ export const ROUTING_ORDER: RouteRule[] = [
       if (!facets) return false;
       if (detectFeeComplaint(t) || detectMoreOptions(t) || isFeeTraffic(t)
         || detectProvisionAsk(t) || detectProvisionWho(t)
-        || detectSmallerPerM2Ask(t) || detectTotalCostAsk(t)) return false;
+        || detectSmallerPerM2Ask(t) || detectTotalCostAsk(t)
+        // FINANCING IS NOT THE FLAT'S PRICE (the 2026-12-04 family probe):
+        // «KOLKU E KREDITOT?» carries «kolku», so the price facet claimed it
+        // and the client got the flat's 137.000 instead of the loan answer.
+        || detectMortgageAsk(t)) return false;
       return !!(sl.propertyId || sl.interestedPropertyId
         || (sl.presentedIds?.length ?? 0) > 0 || (sl.describedEbs?.length ?? 0) > 0
         || inferPropertyId(t) !== undefined
@@ -1218,6 +1251,11 @@ export const ROUTING_ORDER: RouteRule[] = [
       && !detectInventoryAsk(t)
       && !isFeeTraffic(t) && !detectOwnClaimChallenge(t)
       && !detectDrugAlternative(t) && !detectInvestmentOpinion(t) },
+  { intent: 'PROPERTY_ID_REQUESTED', note: 'a sale/availability question about a specific flat the chat does NOT hold («ДАЛИ ТОЈ СТАНОТ ВО МАЌАР МААЛО Е УШТЕ НА ПРОДАЖБА?», the 2026-12-04 [17:26] TUI turn) — the identify funnel\'s own Евидентен број ask, never the criteria grill/budget question. The gate is the demonstrative/definite noun, so a stock ask («Дали имате достапни станови?») keeps the funnel',
+    fires: (t, s, sl) => detectDeicticAvailabilityAsk(t)
+      && !(sl.propertyId != null || sl.interestedPropertyId != null
+        || (sl.currentBatch?.length ?? 0) > 0 || (sl.presentedIds?.length ?? 0) > 0)
+      && ['idle', 'discovery', 'intent', 'presentation', 'property_query', 'property_locate'].includes(s) },
   { intent: 'VISIT_CANCEL', note: 'cancellation only meaningful in visit states',
     fires: (t, s) => detectVisitCancellation(t) &&
       ['visit_scheduling', 'owner_checking', 'time_confirm'].includes(s) },
@@ -1265,9 +1303,18 @@ export const ROUTING_ORDER: RouteRule[] = [
       return detectFeeNag(t, { feeContext: false })
         || detectNegatedFeePay(t) || detectFeeChargePushback(t) || detectFeeUniversalClaim(t);
     } },
-  { intent: 'FEE_WHY', note: 'bare why-claim about the charge — never fee consent (must beat provision.ask). The STATE list is the executor\'s: the fast intercept only serves a why in the money states',
-    fires: (t, s) => !fsmRequired(t) && detectFeeWhy(t) && !detectProvisionAsk(t)
-      && !detectFeePaymentAgreement(t) && FEE_MONEY_STATES.includes(s) },
+  // PREDICTION WITHOUT AUTHORIZATION — the [14:24] mirror drift. The row used
+  // to carry `!fsmRequired` in `fires`, so when the FSM forced the full path
+  // (its fee-why leg serves the existence question) the mirror predicted
+  // FALLTHROUGH and every correct serve logged `FALLTHROUGH → FEE_WHY` as
+  // route drift — a gap in the learning loop on a lane that had just been
+  // fixed. `fires` now names the lane in both cases; `authorize` is the fast
+  // intercept's own `!fsmRequired` gate, so the prediction cannot flip the
+  // executor into the block that deliberately stands down.
+  { intent: 'FEE_WHY', note: 'bare why-claim about the charge — never fee consent (must beat provision.ask). PREDICTION covers the FSM-served turn too; AUTHORIZATION is the fast intercept\'s `!fsmRequired` gate (the FSM leg serves it when the funnel forces the full path). The STATE list is the executor\'s',
+    fires: (t, s) => detectFeeWhy(t) && !detectProvisionAsk(t)
+      && !detectFeePaymentAgreement(t) && FEE_MONEY_STATES.includes(s),
+    authorize: t => !fsmRequired(t) },
   { intent: 'PROVISION_WHO', note: 'who pays the commission / the notary-inspector costs («KOJ JA PLAKJA PROVIZIJATA?», «KOJ GO PLAKJA DANOKOT?») — dispatchSimple\'s provision.who, which the executor reaches AFTER the commission ladder, so it sits below it and ABOVE the plain commission ask (the who-pays wording satisfies both detectors)',
     fires: (t, s) => detectProvisionWho(t)
       && ['closing', 'presentation', 'property_query', 'property_locate', 'discovery', 'intent', 'idle', 'contact_collection'].includes(s) },
@@ -1413,13 +1460,55 @@ export const ROUTING_ORDER: RouteRule[] = [
  *  FALLTHROUGH (LLM/classifier territory). Pass the live `session.slots`
  *  wherever they exist: the lanes gated on the client's memory can only be
  *  predicted when the mirror can see what that memory holds. */
+export interface ResolvedRoute {
+  intent: string;
+  /** The row that claimed the turn (`undefined` = FALLTHROUGH). */
+  rule?: RouteRule;
+  /** May the FAST PATH take the turn? False for FALLTHROUGH and for a row
+   *  whose `authorize` refuses it (the executor's own gate owns the serve). */
+  authorized: boolean;
+}
+
+/** Resolve the turn, the row that claimed it, and whether that row may also
+ *  authorize the fast path. `resolveIntent` stays the text-only face for the
+ *  many callers that only need the name. */
+export function resolveRoute(
+  text: string, state: string, slots: RouteSlots = NO_SLOTS, evidence?: RouteEvidence,
+): ResolvedRoute {
+  for (const r of ROUTING_ORDER) {
+    try {
+      if (r.fires(text, state, slots, evidence)) {
+        const authorized = r.authorize ? r.authorize(text, state, slots, evidence) : true;
+        return { intent: r.intent, rule: r, authorized };
+      }
+    } catch { /* never let the mirror crash callers */ }
+  }
+  return { intent: 'FALLTHROUGH', authorized: false };
+}
+
 export function resolveIntent(
   text: string, state: string, slots: RouteSlots = NO_SLOTS, evidence?: RouteEvidence,
 ): string {
+  return resolveRoute(text, state, slots, evidence).intent;
+}
+
+/** EVERY row that claims the turn, in precedence order. The first one is the
+ *  OWNER (and the only row `resolveRoute` authorizes); the rest are preempted
+ *  claims — evidence that a lane is broad enough to see the sentence without
+ *  being the lane that answers it.
+ *
+ *  NOT ON THE TURN PATH: `resolveRoute` short-circuits at the owner, so the
+ *  hot path never pays for the full sweep. This is the ownership audit — tests
+ *  and a future review screen use it to fail a reorder that silently changes
+ *  which lane owns a turn, and to show why a multi-claim was benign. */
+export function resolveClaims(
+  text: string, state: string, slots: RouteSlots = NO_SLOTS, evidence?: RouteEvidence,
+): string[] {
+  const claims: string[] = [];
   for (const r of ROUTING_ORDER) {
-    try { if (r.fires(text, state, slots, evidence)) return r.intent; } catch { /* never let the mirror crash callers */ }
+    try { if (r.fires(text, state, slots, evidence)) claims.push(r.intent); } catch { /* a refusing row makes no claim */ }
   }
-  return 'FALLTHROUGH';
+  return [...new Set(claims)];
 }
 
 // --- decision log -----------------------------------------------------------
@@ -1497,7 +1586,7 @@ export function laneForTag(tag: string): LaneEntry | undefined {
   return lookup(base);
 }
 
-export function routeLog(chatId: string, text: string, intent: string, kind: 'actual' | 'predict' = 'actual'): void {
+export function routeLog(chatId: string, text: string, intent: string, kind: 'actual' | 'predict' = 'actual', authorized = true): void {
   // THE TURN RECORD (proposal Phase 2): until now the served lane existed only
   // as a console line (`[route]`), so "which lane answered this turn?" was
   // answerable only by grepping a log. The audit object lives in the turn's
@@ -1505,8 +1594,13 @@ export function routeLog(chatId: string, text: string, intent: string, kind: 'ac
   // not have to learn a new signature.
   const audit = currentTurnAudit();
   if (audit && (!audit.chatId || audit.chatId === chatId)) {
-    if (kind === 'predict') audit.predicted = intent;
-    else if (audit.lanes.length < 8) audit.lanes.push(intent);
+    if (kind === 'predict') {
+      audit.predicted = intent;
+      // AUTHORIZATION IS NOT PREDICTION: when the row refuses the fast path
+      // (the executor's own gate owns the serve) the audit records null, so
+      // `routedLane()` cannot flip the turn on the strength of a prediction.
+      audit.authorized = authorized ? intent : null;
+    } else if (audit.lanes.length < 8) audit.lanes.push(intent);
   }
   const entry: RouteEntry = { at: Date.now(), chatId, text: text.slice(0, 80), intent };
   ROUTE_LOG.push(entry);
@@ -1664,6 +1758,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   MARKET_ECHO_ACK: M('MARKET_ECHO_ACK', 'a market echo («ЗА КУПУВАЊЕ», «kupuvanje») after a pair — acknowledge the cards on the table, never re-carve (the [06:31]/[22:14] captures)'),
   SURROUNDINGS: M('SURROUNDINGS', 'which-side / relative-to-named-place'),
   PROPERTY_DESCRIPTION: M('PROPERTY_DESCRIPTION', 'remembered-property flow'),
+  PROPERTY_ID_REQUESTED: M('PROPERTY_ID_REQUESTED', 'a sale question about a specific flat the chat does not hold — the Евидентен број ask'),
   SEEN_LISTING_RECALL: M('SEEN_LISTING_RECALL', 'a recalled listing («имавте една куќа накај Скопје Север, околу 130 000 беше») served from the bank by category+area+price in helpful mode — never the criteria ask ([18:41] capture)'),
   DESCRIBE_TABLE: M('DESCRIBE_TABLE', '“опиши ги?” — the flats she just offered, answered from the bank rows (inbound.ts 9414)'),
   MORE_STOCK: M('MORE_STOCK', 'a stock ask after a pair was served («сакам да видам уште», «што уште имате ?») — the NEXT unshown pair from the same search, or the honest drained line; never the availability table, never the booking protocol, never a repeat of a flat already served ([12:41] capture)'),

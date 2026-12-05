@@ -134,24 +134,18 @@ describe('whereIsReply blocking tests', () => {
     assert.ok(!link.includes('tinyurl'), 'never a third-party shortener');
   });
 
-  it('landmarkLink: the place CARD and the coordinate PIN, card first (owner rule 2026-11-25)', () => {
-    // POLICY 2026-11-25 (the [12:27] capture): the answer served «во близина на
-    // Kindergarten …» + a bare `?q=41.99727,21.41594` and the owner's verdict
-    // was «WHY ARE THE MAP LINKS WITH X Y COORDINATES AND NO CARD FOR THE
-    // LANDMARK STILL?» — a dropped pin in a courtyard names nothing. That is the
-    // other half of the 2026-10-13 complaint (a card with no pin shows no
-    // WHERE), so both are emitted, each on its own line: the card identifies the
-    // place, the pin shows the spot. Neither alone is an answer.
-    const link = landmarkLink('ПЗУ Аптека Линцура 2', '0x135415004f259205:0xe6d8969b475a5b1e', 41.9955976, 21.4151772);
-    assert.equal(link,
-      'https://maps.google.com/?cid=16634210817354128158\nhttps://maps.google.com/?q=41.99560,21.41518', link);
-    for (const line of link.split('\n')) {
-      assert.ok(line.length <= 55, `each line fits the console window: ${line.length} chars`);
-      assert.ok(!line.includes('%') && !/[^\x00-\x7F]/.test(line), 'pure ASCII');
-      assert.ok(!line.includes('tinyurl'), 'never a third-party shortener');
-      assert.ok(line.startsWith('https://maps.google.com/'), 'original Google link');
-    }
-    assert.ok(link.split('\n')[0]!.includes('cid='), 'the card comes first — it names the place');
+  it('landmarkLink: ONE location — the pin when the map has a point (2026-12-04 TUI capture)', () => {
+    // POLICY 2026-12-04 (the [17:31] TUI chat): the 2026-11-25 card+pin rule
+    // served the client TWO locations for one place — the `?cid=` card showed
+    // no pin, the `?q=` link dropped a pin with no card. The reply TEXT always
+    // names the place (the card line above the link), so the one link is the
+    // PIN; the card is the fallback only when the map has no point at all.
+    const pin = landmarkLink('ПЗУ Аптека Линцура 2', '0x135415004f259205:0xe6d8969b475a5b1e', 41.9955976, 21.4151772);
+    assert.equal(pin, 'https://maps.google.com/?q=41.99560,21.41518', pin);
+    assert.ok(!pin.includes('cid='), 'a second card link would be a second location');
+    assert.ok(pin.length <= 45, `fits the console window: ${pin.length} chars`);
+    assert.ok(!/[^\x00-\x7F]/.test(pin), 'pure ASCII');
+    assert.ok(!pin.includes('tinyurl'), 'never a third-party shortener');
     // No usable coordinate → Google's exact place card (still GOOGLE, still no
     // name search): https://maps.google.com/?cid=16634210817354128158 renders
     // „ПЗУ Аптека Линцура 2“ in a real browser.
@@ -172,18 +166,19 @@ describe('whereIsReply blocking tests', () => {
     assert.ok(!/[^\x00-\x7F]/.test(link), 'pure ASCII');
   });
 
-  it('landmarkLink: a full canonical place_url is emitted verbatim, followed by the pin', () => {
-    // The stored canonical place card is the BEST card (Google's own wording),
-    // so it leads; the pin still follows it (POLICY 2026-11-25: card AND pin).
+  it('landmarkLink: a full canonical place_url is emitted ALONE — it already has card and pin', () => {
+    // The stored canonical place card is the BEST card (Google's own wording)
+    // and its `/maps/place/…@lat,lon…!3d!4d` data carries the marker too, so it
+    // is the one link. A second `?q=` pin is a second location (2026-12-04).
     const canon = 'https://www.google.com/maps/place/%D0%9F%D0%97%D0%A3+%D0%90%D0%BF%D1%82%D0%B5%D0%BA%D0%B0+%D0%9B%D0%B8%D0%BD%D1%86%D1%83%D1%80%D0%B0+2/@41.9955976,21.4151772,17z/data=!4m7!3m6!1s0x135415004f259205:0xe6d8969b475a5b1e!8m2!3d41.9955976!4d21.4151772!16s%2Fg%2F11vsbplgjf';
     const link = landmarkLink('ПЗУ Аптека Линцура 2', null, 41.9955976, 21.4151772, canon);
-    assert.equal(link, `${canon}\nhttps://maps.google.com/?q=41.99560,21.41518`,
-      'the canonical is emitted as-is — no double-encoding — and the pin follows');
+    assert.equal(link, canon, 'the canonical is emitted as-is — no double-encoding, no second link');
     assert.ok(link.includes('maps/place/') && link.includes('!1s0x') && link.includes('!16s'), 'pins the place card');
-    // A stored link that is only a PIN is not a card: the cid must be preferred.
+    // A stored link that is only a PIN is not a card: with coordinates the one
+    // link is the fresh pin (same point, one location).
     const pinOnly = landmarkLink('ПЗУ Аптека Линцура 2', '0x135415004f259205:0xe6d8969b475a5b1e',
       41.9955976, 21.4151772, 'https://maps.google.com/?q=41.99560,21.41518');
-    assert.ok(pinOnly.startsWith('https://maps.google.com/?cid='), `a pin is not a card: ${pinOnly}`);
+    assert.equal(pinOnly, 'https://maps.google.com/?q=41.99560,21.41518');
   });
 
   it('landmarkLink: empty name → coordinate pin (NEVER a name search, NEVER an @-view)', () => {
@@ -217,13 +212,12 @@ describe('whereIsReply blocking tests', () => {
       // The name must NEVER be in the URL (ambiguity source).
       assert.ok(!/[a-z]{3,}/.test(link.split('?q=')[1] ?? ''), `${name}: no name text in the URL — ${link}`);
     }
-    // With a place_id AND coordinates → card FIRST, pin second (2026-11-25):
-    // the coordinate link alone names nothing (the [12:27] capture), and the
-    // card alone shows no point (the 2026-10-13 capture).
+    // With a place_id AND coordinates → ONE pin (2026-12-04): the place is
+    // named in the reply text above the link; a cid card beside the pin is a
+    // second location.
     const withId = landmarkLink('ПЗУ Аптека Линцура 2', '0x135415004f259205:0xe6d8969b475a5b1e', 41.9956, 21.41518);
-    const [card, pin] = withId.split('\n');
-    assert.ok(card!.startsWith('https://maps.google.com/?cid='), withId);
-    assert.ok(pin!.startsWith('https://maps.google.com/?q='), withId);
+    assert.equal(withId, 'https://maps.google.com/?q=41.99560,21.41518', withId);
+    assert.ok(!withId.includes('\n'), 'one line, one location');
     // No usable coordinate → the card alone (never nothing at all).
     const withCid = landmarkLink('ПЗУ Аптека Линцура 2', '0x135415004f259205:0xe6d8969b475a5b1e', NaN, NaN);
     assert.ok(withCid.startsWith('https://maps.google.com/?cid='), withCid);

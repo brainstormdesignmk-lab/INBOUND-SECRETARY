@@ -174,7 +174,7 @@ const RATE_VERB_SQM_RE = new RegExp(
   'iu',
 );
 
-const YEAR_BUILT_RE = /(?:од\s+)?(?:која|којашто)\s+година\s+(?:е\s+)?(?:изград|градб|зград|станат|куќата|објектот)|кога\s+(?:е\s+)?(?:изградена|изграден|изградено|подигната|подигнат)|година\s+на\s+(?:изградба|градба)|колку\s+(?:е\s+)?стар(?:а|о)?\s+(?:зградата|зграда|куќата|куќа|станат|објектот)/iu;
+const YEAR_BUILT_RE = /(?:од\s+)?(?:која|којашто)\s+година\s+(?:е\s+)?(?:изград|градб|зград|станат|куќата|објектот)|кога\s+(?:е\s+)?(?:изградена|изграден|изградено|подигната|подигнат)|година\s+на\s+(?:изградба|градба)|колку\s+(?:е\s+)?стар(?:а|о)?\s+(?:зградата|зграда|куќата|куќа|станат|објектот)|(?:колку|која)\s+(?:е\s+)?годин(?:а|ата)\s+(?:на\s+)?(?:градба|изградба|зградба)/iu;
 const RENOVATION_YEAR_RE = /(?:кога\s+(?:е\s+)?(?:реновиран|реновирана|реновирано))|(?:дали\s+(?:е\s+)?реновир)|(?:реновиран(?:а|о)?\s+(?:во|година))/iu;
 
 // THE ELLIPTICAL YEAR ASK — the flat is named by its Евидентен број and the
@@ -285,8 +285,13 @@ export function detectInfoFacets(text: string, ctx: InfoAskContext = {}): InfoFa
   // PRICE — the established detector (keyword-gated), minus the budget sense
   // ("до 500 евра" is a criterion, never a price ask); plus bare "колку е" —
   // but never when the колку-phrase is really about size/rooms/floor.
-  if (!perSqm && detectPriceAsk(text) && !detectBudget(text)) f.price = true;
-  else if (!perSqm && !f.sqm && !f.rooms && !f.floor
+  // A YEAR ASK IS NEVER A PRICE ASK (the 2026-12-04 family probe):
+  // «KOLKU E GODINA GRADBA?» carries «колку», matched the bare-колку price
+  // arm, and the flat's price was served to a construction-year question. The
+  // inverted year order above now sets `yearBuilt`; both price arms yield to
+  // it (and to the renovation family, which is the same shape).
+  if (!perSqm && !f.yearBuilt && !f.renovation && detectPriceAsk(text) && !detectBudget(text)) f.price = true;
+  else if (!perSqm && !f.yearBuilt && !f.renovation && !f.sqm && !f.rooms && !f.floor
     && new RegExp(`(?:^|\\s)колку\\s*(?:е|чини|стои)${TAIL}`, 'iu').test(t)
     && !NON_PRICE_KOLKU_RE.test(t)) f.price = true;
 

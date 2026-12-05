@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadConfig } from '../src/config';
 import { Db } from '../src/store/db';
-import { SessionStore } from '../src/fsm/session';
+import { SessionStore, freshSession } from '../src/fsm/session';
 import { Classifier } from '../src/llm/classify';
 import { Responder } from '../src/llm/respond';
 import { PropertyService, Property } from '../src/data/properties';
@@ -104,6 +104,10 @@ test('genuine advice questions keep their lanes', () => {
   // Financing ASKS survive — with and without a property in the sentence.
   assert.equal(detectMortgageAsk('DALI MOZE SO KREDIT ZA STAN?'), true);
   assert.equal(detectMortgageAsk('SAKAM KREDIT OD BANKA'), true, '«od banka» is financing, not a place');
+  // THE INFLECTED NOUN IS THE SAME ASK (the 2026-12-04 family probe),
+  // otherwise the info lane read «kolku» as the flat's price.
+  assert.equal(detectMortgageAsk('KOLKU E KREDITOT?'), true);
+  assert.equal(detectMortgageAsk('Колку е кредитот?'), true);
   // Paperwork ASKS survive, including one phrased as a question about NOT
   // having documents («ne treba li…?» is still an ask).
   assert.equal(detectDocumentsAsk('KAKVI DOKUMENTI TREBAAT ZA KUPUVANJE?'), true);
@@ -143,6 +147,38 @@ function makeHandler(id: string) {
   });
   return { handler, sessions, sent, chatId: id };
 }
+
+test('an inflected loan ask is the financing lane, never the flat price', async () => {
+  // The 2026-12-04 family probe: «KOLKU E KREDITOT?» carries «kolku», so the
+  // info lane answered with the flat's 137.000. The inflected financing noun
+  // is still the financing lane's; the info block stands down on it.
+  const { handler, sessions, sent, chatId } = makeHandler('mortgage-inflected');
+  const s = freshSession('test', chatId);
+  s.state = 'property_query';
+  s.slots.propertyId = 701;
+  s.slots.interestedPropertyId = 701;
+  sessions.set(s);
+  await handler.handle('test', chatId, 'KOLKU E KREDITOT?');
+  const reply = sent.at(-1) ?? '';
+  assert.doesNotMatch(reply, /86\.000|89\.000/u, `never the flat price: ${reply}`);
+  assert.match(reply, /кредит|банка|финансир/iu, `the financing answer: ${reply}`);
+});
+
+test('a sale question about a flat not on the table asks for its EB, not the budget', async () => {
+  // The 2026-12-04 [17:26] TUI turn: the client named a specific flat in
+  // Маџар Маало with no Евидентен број and no card on the table. The funnel
+  // answered with the budget question for a NEW search, ignoring the sale
+  // question. The honest ask is the flat's identity.
+  const { handler, sessions, sent, chatId } = makeHandler('deictic-availability');
+  const s = freshSession('test', chatId);
+  s.state = 'discovery';
+  sessions.set(s);
+  await handler.handle('test', chatId, 'DALI TOJ STANOT VO MADJAR MAALO E USTE NA PRODAZBA?');
+  const reply = sent.at(-1) ?? '';
+  assert.match(reply, /Евидентен број/iu, `asks for the flat's identity: ${reply}`);
+  assert.doesNotMatch(reply, /Колку спални|До која цена|буџет|горната граница/iu,
+    `never the criteria grill: ${reply}`);
+});
 
 test('a search with a mortgage preference reaches the funnel, never the financing script', async () => {
   const { handler, sent, chatId } = makeHandler('mortgage-search');

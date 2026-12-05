@@ -48,6 +48,13 @@ export interface TurnAudit {
   stateAfter: string;
   /** What the shadow router predicted (`resolveIntent`), when a prediction ran. */
   predicted?: string;
+  /** The lane the FAST PATH may take (`routedLane`). Normally the same as
+   *  `predicted`; `null` means "predicted, but the executor's own gate owns
+   *  the serve". A prediction is telemetry — it is not an authorization. The
+   *  [14:24] existence question is the case: the FSM's fee-why leg serves it
+   *  while the fast intercept deliberately stands down, and the mirror still
+   *  has to name the lane or every correct serve reads as route drift. */
+  authorized?: string | null;
   /** Every actual lane that logged itself this turn, in order (`[route]`). */
   lanes: string[];
   /** How the reply was chosen: 'bank', 'deterministic', 'llm', … (sendRaw's own
