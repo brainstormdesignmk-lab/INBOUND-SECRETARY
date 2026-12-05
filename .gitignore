@@ -47,6 +47,20 @@ tests/street-census.test.ts
 tests/tile-coverage.test.ts
 tests/type-normalize.test.ts
 
+# Live telemetry — appended JSONL written by the running bot and read by the
+# audit scripts. Runtime evidence, never source.
+data/place-misses-*.jsonl
+data/route-drift*.jsonl
+data/route-model.json.next.rejected.json
+data/turn-eval-backlog.jsonl
+
+# Local snapshot exports (the backup/restore workflow), machine-specific.
+data/snapshots/
+
+# Local run output: audit logs and CPU profiles from test runs.
+logs/
+prof/
+
 # Runtime pid of a restarted TUI — written by the deploy (maps-realestate's
 # scripts/deploy_map.sh) on the machine running it, never a source artifact.
 data/tui.pid

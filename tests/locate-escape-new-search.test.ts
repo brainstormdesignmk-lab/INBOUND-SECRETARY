@@ -58,6 +58,7 @@ const ROWS: Property[] = [
   { eb: 31, id: 31, location: 'Центар', address: 'Ул. Ленинова 9', price: 150000, bedrooms: 3, sqm: 70, size: '70 м²', service: 'buy', lat: 42.0010, lon: 21.4130 },
   { eb: 32, id: 32, location: 'Центар', address: 'Ул. Буњаковец 3', price: 190000, bedrooms: 2, sqm: 60, size: '60 м²', service: 'buy', lat: 42.0002, lon: 21.4150 },
   { eb: 33, id: 33, location: 'Карпош III', address: 'Ул. Прашка 12', price: 140000, bedrooms: 2, sqm: 55, size: '55 м²', service: 'buy', lat: 42.0050, lon: 21.3970 },
+  { eb: 41, id: 41, location: 'Центар', address: 'Ул. Ленинова 9', price: 700, bedrooms: 2, sqm: 55, size: '55 м²', service: 'rent', lat: 42.0010, lon: 21.4220 },
 ];
 
 function makeHandler(rows: Property[], id: string) {
@@ -134,7 +135,10 @@ test('the search-not-recall rule is the same predicate for BOTH seen producers',
   const searchNotRecall = [
     'ГЛЕДАВ СТАН ДА КУПАМ ДЕНОВИВЕ',
     'ГЛЕДАВ СТАН ДА ИЗНАЈМАМ',
+    'ГЛЕДАВ КУЌА ДА ИЗНАЈМАМ',
+    'ВИДОВ СТАН ДА ИЗНАЈМАМ',
     'SAKAM DA KUPAM STAN',
+    'SAKAM DA IZNAJMAM STAN',
     'BARAM STAN DA IZNAJMAM',
     'НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС ШТО ИМА',
     'НЕ СУМ ГО ВИДЕЛ СТАНОТ',
@@ -155,6 +159,38 @@ test('the search-not-recall rule is the same predicate for BOTH seen producers',
     assert.equal(detectSeenProperty(text), true,
       `«${text}» still references a property the client saw`);
   }
+});
+
+test('[13:05] the RENT-side wish and its denial take the same escape', async () => {
+  // Same gates, same funnel: «да изнајмам» is a market wish exactly like «да
+  // купам». The first two turns must not enter property_locate, and the named
+  // place must land with a rent service on file.
+  const { say, sessions, chatId } = makeHandler(ROWS, 'stuck-rent');
+  const first = await say('ГЛЕДАВ СТАН ДА ИЗНАЈМАМ');
+  assert.doesNotMatch(first, ALREADY_SEEN,
+    `a rent market wish is not a property the client saw: ${first}`);
+  assert.equal(sessions.get(chatId)!.state, 'discovery',
+    'the rent wish keeps the criteria funnel');
+  assert.equal(sessions.get(chatId)!.slots.service, 'rent');
+  assert.match(first, /населба|дел од градот|локација во градот/iu,
+    `the area question follows the rent wish: ${first}`);
+
+  const denial = await say('НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС ШТО ИМА. САКАМ ТИ ДА МИ ПОКАЖЕШ');
+  assert.doesNotMatch(denial, ALREADY_SEEN,
+    `the rent-side denial is still not a recall: ${denial}`);
+  assert.equal(sessions.get(chatId)!.state, 'discovery');
+
+  const third = await say('САКАМ ДА ИЗНАЈМАМ НА ЛЕНИНОВА И ТУКА ОКОЛУ БУЊАКОВЕЦ ПАЗАРЧЕТО');
+  const s = sessions.get(chatId)!;
+  assert.equal(s.state, 'discovery', `the rent search continues: ${third}`);
+  assert.equal(s.slots.service, 'rent');
+  assert.match(s.slots.location ?? '', /Центар/u,
+    `the rent search takes the place's quarter: ${JSON.stringify(s.slots)}`);
+  assert.match(s.slots.poiAnchor ?? '', /Пазарче Буњаковец/u,
+    `the place is anchored for the rent search: ${JSON.stringify(s.slots)}`);
+  assert.doesNotMatch(third, ALREADY_SEEN);
+  assert.doesNotMatch(third, /во која населба/iu);
+  assert.match(third, /спални/u, `the next rent criterion is asked: ${third}`);
 });
 
 test('[13:05] the place alone resolves in discovery — «околу Буњаковец пазарчето»', async () => {

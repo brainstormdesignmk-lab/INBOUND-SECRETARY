@@ -1374,6 +1374,33 @@ export function poiNameCoversClientWords(clientText: string, poiName: string, po
     runIdx.pop();
   }
 }
+/** THE STREET'S AREA IS A CONSENSUS, NEVER A CENTROID (2026-12-05).
+ *
+ *  A client answers «во која населба?» with a street («НА ЛЕНИНОВА»). The
+ *  street is geography, not a landmark (it must never become a `poiAnchor` or
+ *  be spoken back — the exact address is the funnel's secret), and its area
+ *  cannot be read off one point: a long street crosses quarters, and the old
+ *  centroid rule was refused for exactly that reason (Рузвелтова sits near
+ *  Тафталиџе AND Карпош 1). The map's address rows give the street's EXTENT;
+ *  each sampled row is voted through the SAME `areaAtPlace` reader the
+ *  landmark answers use (feed vocabulary, map quarter, address evidence).
+ *
+ *  The answer is accepted only when at least TWO rows produced an area and
+ *  every one of them agrees (parenthetical variants of one tag are the same
+ *  area through `areaKey`). A street that straddles two areas — or whose
+ *  samples disagree for any reason — returns undefined and the funnel keeps
+ *  asking, exactly as before. This is the difference between reading a street
+ *  and guessing a district. */
+export function streetAreaConsensus(areas: Array<string | undefined>): string | undefined {
+  const found = areas.filter((a): a is string => !!a && !!a.trim());
+  if (found.length < 2) return undefined;
+  const wanted = areaKey(found[0]!);
+  if (!found.every(a => areaKey(a) === wanted)) return undefined;
+  // Prefer the feed's bare spelling when both forms were produced; the
+  // parenthetical ("Центар (населба)") is an internal tag, not an answer.
+  return found.map(a => a.trim()).sort((a, b) => a.length - b.length)[0];
+}
+
 // GREETING_ONLY_RE moved to deterministic.ts (shared with the pre-classify's
 // greeting ownership — the 15:12 TUI capture) and imported below.
 const QUEUED_STAY_LINE = 'Вашите критериуми се забележани. Ќе Ве контактирам штом најдам соодветна недвижност.';
@@ -6146,6 +6173,66 @@ export class InboundHandler {
     const stripped = this.stripAreaAnswerFrame(text);
     if (!stripped || stripped === text) return [];
     return this.placesWish(stripped);
+  }
+
+  /** A STREET AS THE AREA ANSWER (the [2026-12-05] «ЛЕНИНОВА» / «РУЗВЕЛТОВА»
+   *  case). `placesWish` only knows LANDMARKS, so a street died as an unknown
+   *  place and the funnel re-asked the neighborhood the client had just named.
+   *  The map's address rows give the street (both scripts, either prefix); the
+   *  area is the strict consensus of `areaAtPlace` at three sampled rows (see
+   *  streetAreaConsensus). No anchor is produced: a street is the funnel's
+   *  geography, never a public landmark, so it is never spoken back. */
+  private async areaAnswerStreet(text: string): Promise<string | undefined> {
+    const map = this.landmarks?.offlineMap;
+    if (!map?.addressRowsForStreet) return undefined;
+    // THE STREET NEED NOT BE THE WHOLE ANSWER: «САКАМ ДА КУПАМ НА ЛЕНИНОВА»
+    // carries it after a wish the POI extractor does not open on («на» is not
+    // a landmark opener there), so every clause also contributes its trailing
+    // 1–4 words. The address-row lookup is the gate: a tail that is not a
+    // street the map knows dies immediately.
+    const base = [
+      this.stripAreaAnswerFrame(text),
+      text,
+      ...extractPoiWishCandidates(text, { withCriteria: true }),
+      ...extractPoiListCandidates(text),
+    ];
+    const candidates: string[] = [];
+    for (const item of base) {
+      const clean = String(item ?? '').replace(/\s+/gu, ' ').trim();
+      if (!clean) continue;
+      candidates.push(clean);
+      const words = clean.split(' ').filter(Boolean);
+      for (let take = 1; take <= Math.min(4, words.length); take++) {
+        candidates.push(words.slice(words.length - take).join(' '));
+      }
+    }
+    const seen = new Set<string>();
+    for (const raw of candidates) {
+      const cand = String(raw ?? '').replace(/\s+/gu, ' ').trim();
+      if (!cand || seen.has(cand)) continue;
+      seen.add(cand);
+      const words = cand.split(' ').filter(Boolean);
+      // A street name is short. A full sentence that happens to contain one
+      // (a market wish with a landmark already tried by placesWish) is not
+      // reduced to the street — its own place lane owns it.
+      if (words.length === 0 || words.length > 4) continue;
+      if (!/\p{L}{3}/u.test(cand) || /[?!,;:]/u.test(cand)) continue;
+      const rows = map.addressRowsForStreet(cand);
+      if (rows.length < 2) continue;
+      // THREE POINTS ALONG THE STREET — both ends and the middle, never one
+      // centroid. Duplicate points are harmless; the consensus needs two
+      // agreeing areas and duplicates can only reinforce the same answer.
+      const pick = rows.length <= 3
+        ? rows
+        : [rows[0]!, rows[Math.floor((rows.length - 1) / 2)]!, rows[rows.length - 1]!];
+      const areas: Array<string | undefined> = [];
+      for (const row of pick) {
+        areas.push(await this.areaAtPlace({ lat: row.lat, lon: row.lon }));
+      }
+      const area = streetAreaConsensus(areas);
+      if (area) return area;
+    }
+    return undefined;
   }
 
   /** Remove the packaging around a place named as an AREA ANSWER: discourse
@@ -15716,6 +15803,18 @@ export class InboundHandler {
             return this.areaAnswerPlaces(text);
           })()
         : [];
+      // A STREET IS AN AREA ANSWER TOO (the «ЛЕНИНОВА» / «РУЗВЕЛТОВА» case):
+      // only while the funnel still OWES the location and no landmark/feed
+      // place was found. It fills the AREA slot only — never the anchor, so
+      // the street is never served back to the client.
+      if (wishScope && searchSignals && wishPlaces.length === 0 && !namedArea
+        && !locationCriterionKnown(session.slots)) {
+        const streetArea = await this.areaAnswerStreet(text);
+        if (streetArea) {
+          session.slots.location = streetArea;
+          areaRequested = true;
+        }
+      }
       // THE AREA AFTER «или» IS A GEOGRAPHY, NEVER AN ECHO (the [09:24]
       // capture): «СТАН … ВО БЛИЗИНА НА КАПИТОЛ ИЛИ ДЕБАР МААЛО». Both sides
       // of the alternation reach `placesWish` — the map carries Дебар Маало as

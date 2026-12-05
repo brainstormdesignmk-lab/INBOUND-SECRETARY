@@ -871,6 +871,18 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   `PLACE_CLASS_FAMILIES` the inflected forms; the class tail still drops only
   when the row declares that class, so «ВОЕНА БОЛНИЦА» keeps its refusal. A
   natural word order is never a different place.
+- A STREET IS GEOGRAPHY, NOT A LANDMARK (2026-12-05, «ЛЕНИНОВА» /
+  «РУЗВЕЛТОВА»): the map's `addresses` table is the street's extent
+  (`addressRowsForStreet`, both scripts through `streetKey`). The area is the
+  strict `streetAreaConsensus` of `areaAtPlace` at THREE rows — both ends and
+  the middle, never one centroid, because a long street crosses quarters
+  (Рузвелтова sits between Тафталиџе and Карпош 1). At least two samples must
+  produce an area and ALL must agree (`areaKey`, so «Центар (населба)» ≡
+  «Центар»); a split or unknown street stays the funnel's question. The street
+  fills `slots.location` ONLY — it is never a `poiAnchor` and is never spoken
+  back (the exact street is the funnel's secret). Wired only while discovery
+  still owes the location and no landmark/feed place was found. Pinned in
+  tests/street-area-answer.test.ts.
 
 ## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
 
