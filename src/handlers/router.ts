@@ -27,7 +27,7 @@ import {
   detectNeighborhoodAsk, detectSchedulingFlex, detectComparison, detectFeatureAsk,
   detectDrugAlternative, detectInvestmentOpinion, detectWorkdaysQuestion, detectPostBookingAck,
   detectFeeWhy, isDistanceQuestion, detectNearestOfShown, detectCloseRemarkToBatch,
-  detectMarketPriceAsk, detectMarketMemoryAsk, detectGeneralMarketClarify,
+  detectMarketPriceAsk, detectMarketMemoryAsk, detectGeneralMarketClarify, detectRemainderOrder,
   detectBusinessBudgetAsk,
   detectPriceEval, adviceLaneAdmits,
   detectNearbyAsk, detectSeenListingRecall, detectInventoryAsk, hasWhereWord,
@@ -871,6 +871,11 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'NEGOTIATE', note: 'price pushback — commercial states only, on a property that is on the table, never on fee traffic (contact_collection is in the executor\'s SIMPLE_DETECTORS list: a price pushback while the name is being collected still belongs to the price)',
     fires: (t, s, sl) => detectNegotiate(t)
       && ['closing', 'presentation', 'property_query', 'contact_collection'].includes(s)
+      // …AND A REMAINDER ORDER IS NOT A BID (the 2026-12-07 [15:11] capture):
+      // «ДАЈ ГИ И ТИЕ 2» asks for the rows the note had just counted, and
+      // MORE_STOCK owns it. The executor's fast path carries the same veto.
+      && !(detectRemainderOrder(t)
+        && ((sl.ladderQueue?.length ?? 0) > 0 || (sl.moreOfferPending?.length ?? 0) > 0))
       && !detectFeeComplaint(t) && !detectFeePaymentAgreement(t)
       && !isFeeTraffic(t)
       && !(inferPropertyId(t) !== undefined
@@ -1013,7 +1018,11 @@ export const ROUTING_ORDER: RouteRule[] = [
       // ПОСЛЕДНИОТ» after floor talk is still stock).
       const lastOne = detectLastOneAsk(t) && (sl.presentedIds?.length ?? 0) > 0
         && !(sl.lastReplyNamedFloor === true && isBareLastOneAnswer(t));
-      return (detectMoreStockRequest(t) || offered || lastOne)
+      // AN EXPLICIT ORDER OF THE REMAINDER NAMES ITS OWN REFERENT (the
+      // 2026-12-07 [15:11] capture): «ДАЈ ГИ И ТИЕ 2» needs no armed promise —
+      // the rows are still on the ladder the battery counted them from.
+      const ordered = detectRemainderOrder(t) && (sl.ladderQueue?.length ?? 0) > 0;
+      return (detectMoreStockRequest(t) || offered || lastOne || ordered)
       && (sl.presentedIds?.length ?? 0) > 0
       // AN EITHER-OR BUDGET HAS ITS OWN DRAIN (the [20:08] capture): «еден до
       // 80.000 или два до 140.000» leaves `countBudget` in the notebook, and the
@@ -1039,15 +1048,18 @@ export const ROUTING_ORDER: RouteRule[] = [
       && !sl.viewingFeeAgreed
       && detectVisitTime(t) === undefined && !proposesVisitTerm(t)
       && !detectCheaperSearch(t) && !detectPomaloAsk(t) && !detectBudgetUpAsk(t)
-      && (!detectAgreement(t) || offered || lastOne) && !detectExplicitCancel(t) && !detectBye(t)
+      && (ordered || !detectAgreement(t) || offered || lastOne) && !detectExplicitCancel(t) && !detectBye(t)
       && inferPropertyId(t) === undefined
-      && (() => {
+      // AN EXPLICIT REMAINDER ORDER CARRIES NO NEW CRITERIA: its «2» is the
+      // promise's own count (the [15:11] capture — `extractSlots` read the
+      // sentence as a bedroom ask), so the criteria gate stands down for it.
+      && (ordered || (() => {
         const es = extractSlots(t);
         return es.bedrooms === undefined && es.bedroomsMin === undefined && es.bedroomsMax === undefined
           && es.sqm === undefined && !es.budget && !es.priceMin && !es.location
           && es.house === undefined && !es.business && !es.plac && !es.garsonjera
           && !es.yard && !es.anywhere && !es.sizeWaived;
-      })();
+      })());
     } },
   // AN IDENTITY QUESTION ABOUT A FIGURE (defect #5 of the [05:20] capture):
   // «KOJ IMA 126 M2 ?» named a surface the served pair carried, and the turn

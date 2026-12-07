@@ -999,6 +999,15 @@ VARIATIONS"*.
   never turn the promise into «нема».
 - ONE OFFER PER MESSAGE: when the opener already asks the near-miss question,
   the remainder is stated as a COUNT only (no second «Дали…?»).
+- A COUNT-ONLY NOTE IS STILL ORDERABLE (the 2026-12-07 [15:11] capture): with
+  no second question there is no armed promise, so «ДАЈ ГИ И ТИЕ 2» fell to the
+  counter-offer grammar, whose bare «2» read as a bid — the owner-price pitch
+  answered a request for two rows the appliance had just counted.
+  `detectRemainderOrder` owns the explicit order (a show/give verb LEADS, plus
+  «тие/тиеве» or the count) and the MORE_STOCK row fires on it while
+  `ladderQueue` has rows — no arm needed; the NEGOTIATE fast path and row veto
+  it for exactly that stock. Pinned in
+  tests/capture-tui-2026-12-07-cbscl.test.ts.
 - THE LAST ONE NEEDS NO ARM (the [21:35] capture, 2026-12-02): «POKAZI MI GO I
   POSLEDNIOT» answered her own «Има уште еден стан» note and fell through every
   lane — `FALLTHROUGH`, classifier timeout, a model answer that asked for the
@@ -1839,6 +1848,15 @@ the locate ring all read it.
   separately (`placePairQueue`) and the pool is measured against the NEAREST
   named place, never against the first — otherwise the second place's stock is
   cut out of the pool and the rotation reports it empty.
+- **EVERY PLACE THE MESSAGE NAMES IS KEPT AT INTAKE** (the 2026-12-07 [15:08]
+  capture): «ТРОСОБЕН МИ ТРЕБА КАЈ КАПИТОЛ ИЛИ КАЈ ЛИСКА» still owed the
+  service, so the discovery block that writes `poiPlaces` never ran and
+  `applySlots` stored the event's ONE anchor — the pair served two cards
+  around Капитол and never measured Лиска. The slot applier now reads the
+  message's own list (`placesWish`, ≥2) and keeps it; a single place retires
+  an old pair. The pair then answers one card per place, and a place with no
+  matching card is SAID (`pairEmpty` — the near-miss/absent line), never
+  skipped.
 - **AN ADDRESS THAT NAMES THE PLACE *IS* THE PLACE.** A flat on «Ул. Буњаковец
   8» measured 1,4 km from the map's Буњаковец pin (a long street has ONE point)
   and under this ring became «nothing near Буњаковец». Address identity beats

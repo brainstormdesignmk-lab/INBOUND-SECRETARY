@@ -8460,6 +8460,11 @@ const SHOW_ANSWER_WORDS = new Set([
   'да', 'може', 'ајде', 'секако', 'ок', 'добро', 'уште',
   'ги', 'ми', 'и', 'ве', 'ви', 'сите', 'останатите', 'останати', 'другите',
   'со', 'листата',
+  // THE PROMISED REMAINDER, NAMED (the 2026-12-07 [15:11] capture): «ДАЈ ГИ И
+  // ТИЕ 2» answers her own «Има уште 2 станови кои одговараат… дали да
+  // продолжам со листата?». The referent is the pronoun and its count, not a
+  // bare yes, so they are answer words whenever the promise is armed.
+  'тие', 'тиеве', 'два', 'две', 'двата', 'двете', 'двајца',
 ]);
 // з/ж both, because the correct spelling (покажи) and the transliteration
 // (pokazi → покази) differ exactly there.
@@ -8475,7 +8480,32 @@ export function detectShowRemaining(text: string): boolean {
   // visit lane owns those words; the price-shy suite caught exactly this).
   const words = t.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/u).filter(Boolean);
   if (words.length === 0 || words.length > 5) return false;
-  return words.every(w => SHOW_ANSWER_WORDS.has(w) || SHOW_ANSWER_VERB.test(w));
+  // A COUNT IS THE PROMISE'S OWN NUMBER («…И ТИЕ 2»): one digit token belongs
+  // to the answer («the 2 you offered»), never to a new criterion — the promise
+  // the caller gates on is the referent.
+  return words.every(w => SHOW_ANSWER_WORDS.has(w) || /^\d$/u.test(w) || SHOW_ANSWER_VERB.test(w));
+}
+
+/** «ДАЈ ГИ И ТИЕ 2» — THE REMAINDER ORDERED BY NAME (the 2026-12-07 [15:11]
+ *  capture). The note above a batch is sometimes only a COUNT, because the
+ *  same message already carries the near-miss question («one question per
+ *  message»): no offer question, so no one-turn promise is armed — and the
+ *  client then asks for the two rows in words. The counter-offer grammar read
+ *  the «2» as a bid and served the fixed-price owner pitch over stock the
+ *  appliance had just counted off.
+ *
+ *  The order must BE an order: a show/give verb LEADS, and the promised rows
+ *  are named by «тие/тиеве» or by their count. The CALLER owns the stock gate
+ *  (a served batch or a ladder remainder), so «дај ми 2» with nothing promised
+ *  is never claimed here.
+ */
+export function detectRemainderOrder(text: string): boolean {
+  const t = normalizeMc(text).toLowerCase().trim();
+  if (!t) return false;
+  if (!/^(?:да[ји]|пока[зж]|прика[зж]|пушти|отвори)/u.test(t)) return false;
+  return /(?<![\p{L}\p{N}])(?:тие|тиеве)(?![\p{L}\p{N}])/u.test(t)
+    || /(?<![\p{L}\p{N}])(?:два|две|двата|двете|двајца)(?![\p{L}\p{N}])/u.test(t)
+    || /(?<![\p{L}\p{N}])\d{1,2}(?![\p{L}\p{N}])/u.test(t);
 }
 
 /** THE LAST ONE — «POKAZI MI GO I POSLEDNIOT» (the [21:35] live capture,
