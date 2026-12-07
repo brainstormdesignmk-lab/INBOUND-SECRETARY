@@ -77,6 +77,18 @@ test('a colliding skeleton names NOTHING — uniqueness is the gate', () => {
   assert.equal(pickFoldedStreetKey(['banica']), 'banica');
 });
 
+test('the house-number marker never eats the first letters of a street', () => {
+  // The 2026-12-07 audit caught this on EB 85: «КАЈ БРАНКА» normalized to
+  // «кај анка» because the free stem «бр» was stripped as the «Бр.» marker
+  // from the middle of a word. «Браќа …» lost its first two letters the same
+  // way, and a key that lost its opening syllable can never meet the map.
+  assert.equal(streetKey('КАЈ БРАНКА'), 'kaj branka');
+  assert.equal(streetKey('БРАЌА МИЛАДИНОВИ 8'), 'brakja miladinovi');
+  // The marker itself still works, before a Cyrillic or a Latin house number.
+  assert.equal(streetKey('Бул. АСНОМ Бр.134'), 'asnom');
+  assert.equal(streetKey('Leninova br. 9'), 'leninova');
+});
+
 test('an unknown street still resolves to nothing', () => {
   assert.deepEqual(map.addressRowsForStreet('НЕПОСТОЕЧКА'), []);
   assert.deepEqual(map.addressRowsForStreet(''), []);

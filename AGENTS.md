@@ -918,6 +918,14 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   an area) or `area-drift` (warning: the street's consensus contradicts the
   row's `naselba`), plus `place-address` for complexes. A clean report is
   never faked: no feed/map → exit 1. Pinned in tests/street-audit.test.ts.
+  Its live findings are an OPERATOR QUEUE, not a merge gate: the 2026-12-07
+  run (17 issues over 44 flats) is triaged in docs/fix-runbook-2026-11-30.md →
+  "The street queue (2026-12-07)" — placeholders → data entry, landmark
+  phrases → the place lane (the street reader must not guess behind one),
+  one-row streets → map coverage, split boulevards → keep the question.
+  THE HOUSE-NUMBER MARKER NEEDS ITS DIGIT: `normalizeStreet` strips «Бр.» /
+  «br.» only when a number follows; as a free stem it turned «КАЈ БРАНКА»
+  into «кај анка» and would turn «БРАЌА …» into «аќа …».
 
 ## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
 

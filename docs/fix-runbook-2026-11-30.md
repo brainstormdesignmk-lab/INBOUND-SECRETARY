@@ -493,3 +493,99 @@ Sibling sweep (the reason the mirror stopped lying):
 Verified: `tsc --noEmit`; `test:c` 365 files / 2838 pass / 0 fail (wall 2072 s);
 `npm test` (tsx) 2838/2838; `tui-frame-check`; `tui-pty-check`;
 `bank:audit-seeds` (0 contract violations, 0 offensive false positives).
+
+---
+
+# The street queue (2026-12-07) — the live audit's 17 findings
+
+`npm run audit:streets` over the 44 live flats (verdicts:
+`data/street-audit-2026-12-07.jsonl`) saw 32 distinct streets: 20 known to the
+map, 17 with a settled area, 0 bound through a spelling fold; **17 violations,
+23 warnings**. The eight `place-address` rows are NOT defects — «ТЦ ОЛИМПИКО»,
+«БИСЕР», «ЧАИР», «КОЗЛЕ» are complexes/municipalities and must keep the place
+lane.
+
+The 17 are three causes and one decision. Work them in this order.
+
+## S0 — FIXED while triaging: the house-number marker ate street names
+
+**Defect.** `normalizeStreet` stripped a bare «бр» anywhere after whitespace
+(`/(?:^|\s)бр\.?\s*/i`), so the feed's «КАЈ БРАНКА» (EB 85) normalized to
+«кај анка», and a «БРАЌА …» street lost its first two letters — a key the map
+can never hold. The audit surfaced it by printing a street string nobody wrote.
+
+**Fix.** The marker must be followed by the house-number DIGIT
+(`/(?:^|\s)(?:бр|br)\.?\s*(?=\d)/i`); Latin «br. 9» is the same marker in the
+feed. Pinned in `tests/street-spellings.test.ts` → *the house-number marker
+never eats the first letters of a street* (fails on the old regex on both
+«КАЈ БРАНКА» and «БРАЌА МИЛАДИНОВИ 8»).
+
+### S1 — two rows carry a placeholder instead of an address (data entry)
+
+| EB | address | audit verdict |
+| -- | ------- | ------------- |
+| 56 | «НЕПОЗНАТА» | `street-unknown`, 0 map rows |
+| 58 | «НЕПОЗНАТА» | `street-unknown`, 0 map rows |
+
+**Action (operator/Ana):** type the real street on both cards. Nothing in the
+product can infer it, and the audit must keep shouting until the field is true.
+
+### S2 — six addresses are PLACE DESCRIPTIONS, not streets (feed shape)
+
+| EB | address as typed | what it is |
+| -- | ---------------- | ---------- |
+| 41 | «ЃОРЧЕ КАЈ ПАЗАРЧЕТО» | landmark («Ѓорче» + «кај пазарчето») |
+| 42 | «КАЈ КАТОЛИЧКА» | landmark |
+| 46 | «ШАМПИОНЧЕ КАК КИПЕР МАРКЕТ» | landmark |
+| 48 | «РУСКИТЕ ЗГРАДИ (КАЈ СИТИ МОЛ), КАРПОШ III» | complex + quarter |
+| 69 | «СПРОТИ БРАЌА РИБАР» | landmark («спроти» = opposite) |
+| 85 | «КАЈ БРАНКА» | landmark |
+
+**Decision.** These rows are anchored by the landmark (the places lanes own
+«во близина на …»); a street answer is not applicable, so the reader stays
+silent and the funnel keeps asking. Do NOT teach the street reader to guess a
+street behind a landmark — that is the [22:03] class of bug (a landmark phrase
+answered as a place the client never asked about). **Action (operator/Ana):**
+where the real street is known, put it in `adresa` and keep the landmark in the
+description; otherwise leave it — an honest `street-unknown` is the correct
+verdict. S2 closes when the card's address is a street, OR the operator records
+the landmark here as the intended address for that card.
+
+### S3 — five real streets have ONE map address row (map coverage)
+
+| EB | address | map rows |
+| -- | ------- | -------- |
+| 38 | «РАМПА» | 1 (also verify: it reads like a landmark) |
+| 59 | «ПАЛОМА БЈАНКА» | 1 |
+| 70 | «ВЛАДИМИР ПОЛЕЖИНОВСКИ 23» | 1 |
+| 79 | «ВЛАДИМИР НАЗОР бр.26-2» | 1 |
+| 91 | «Гјуро Гјоновиќ Маџар Маало» | 1 |
+
+**Decision.** A street's area is a consensus of its extent (both ends + middle);
+one address row has no extent to sample, so the reader is right to refuse. The
+fix is map data, not a lower threshold (a threshold of one would answer a
+street's area from a single point and silently inherit that block's quarter).
+**Action (map owner):** add the missing address rows for these keys; each
+`street-unknown` clears as its rows arrive. S3 closes when `streetSampleRows`
+returns ≥2 for every key above.
+
+### S4 — three boulevards split across quarters (keep the question)
+
+| EB | street | what the map says |
+| -- | ------ | ----------------- |
+| 73, 89 | «АСНОМ» | 110 address rows along the boulevard; 3 samples in >1 area |
+| 75 | «КУЗМАН ЈОСИФОВСКИ ПИТУ» | split |
+| 51 | «МАЈКА ТЕРЕЗА» | split |
+
+**Decision — keep the question.** A boulevard that crosses quarters has no one
+area; the funnel asks which part of the city instead of inventing one. The
+where-is lane (2026-12-07) already names the quarters its samples cross. If a
+row-specific answer is ever needed, the card's own `naselba` is the fact to use
+(the operator sees it on the card) — never a centroid. No code change.
+
+## Done means for this queue
+
+- `npm run audit:streets` exits 0, or every remaining verdict has an accepted
+exception written next to its EB above (the S2 landmark form).
+- The audit is a work list, not a merge gate: it is not part of `npm test`.
+- Evidence anchor: `data/street-audit-2026-12-07.jsonl` (44 rows).
