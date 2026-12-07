@@ -2691,6 +2691,15 @@ market arm has an INNER gate the row never carried (inbound.ts 5691):
   answers. The mirror now reads `detectLocation(t, [])` (the detector's own
   known-neighbourhood pool; a place only the FEED knows is a known limit) and
   `isMarketRentWordAsk`.
+- A NAMED AREA IS THE MARKET'S QUESTION (the 2026-12-07 TUI chat): the per-м²
+  SUBJECT arm stands down when the message names an area —
+  `detectSubjectPerM2Ask` reads `detectLocation` (static pool), and the handler
+  adds the feed's own `areaLocs` for a micro-area only the rows know. «колку
+  одат становите по квадрат во Аеродром и Ново Лисиче» is the BAND, never «за
+  која недвижност / Евидентен број». And a GENERAL CLARIFICATION IS AN ANSWER:
+  «те прашувам општо» / «не прашувам за конкретен стан» after a subject
+  clarify re-enters the market lane (`detectGeneralMarketClarify`) and serves
+  the stored scope or the city — never the buy/rent opener.
 - `PRICE_EVAL_EXPENSIVE` is predicted by CALLING THE ARBITER
   (`arbitrateMoney(...).lane === 'expensive'`), not by re-deriving its evidence
   boundary (explicit price noun + property on the table + property_query/

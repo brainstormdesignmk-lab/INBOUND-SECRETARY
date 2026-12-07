@@ -3628,7 +3628,7 @@ export function detectBudget(text: string): string | undefined {
  *    • no per-m² marker at all (a plain «колку е цената?») is the price lane.
  *  The caller additionally requires a property the session is actually pointing
  *  at — the predicate is pure text, the subject is the caller's business. */
-export function detectSubjectPerM2Ask(text: string): boolean {
+export function detectSubjectPerM2Ask(text: string, feedLocations: readonly string[] = []): boolean {
   // A figure in the message is a cap/offer, never a question about a rate.
   if (collectMoneyMentions(text).length > 0) return false;
   const marker = /(?:^|[\s,.;:!?„“"'(])(?:po|za|na|по|за|на)\s*(?:m2|m²|м2|м²|kvadrat\p{L}*|квадрат\p{L}*)(?![\p{L}\p{N}])/iu;
@@ -3636,9 +3636,45 @@ export function detectSubjectPerM2Ask(text: string): boolean {
   // A market/area ask is a different question — it gets its own (band) answer.
   const market = /(?<![\p{L}\p{N}])(?:prosek\p{L}*|prosecn\p{L}*|просек\p{L}*|просечн\p{L}*|najevtin\p{L}*|најевтин\p{L}*|naselb\p{L}*|населб\p{L}*|opstin\p{L}*|општин\p{L}*|cel\s+grad|цел\s+град|vo\s+skopje|во\s+скопје|kako\s+se\s+dviz\p{L}*|како\s+се\s+движ\p{L}*|pazar\p{L}*|пазар\p{L}*)(?![\p{L}\p{N}])/iu;
   if (market.test(text)) return false;
+  // A NAMED AREA IS THE MARKET'S QUESTION (the 2026-12-07 TUI chat): «КОЛКУ
+  // ОДАТ СТАНОВИТЕ ПО КВАДРАТ СЕГА ВО АЕРОДРОМ И НОВО ЛИСИЧЕ» named two areas
+  // and asked the market level — the subject arm claimed it and asked for an
+  // Евидентен број, because the stand-down above only knew the WORD «населба».
+  // `detectLocation` is the market lane's own area reader (static pool plus the
+  // caller's feed vocabulary), so the two lanes agree on what "an area" is.
+  if (detectLocation(text, [...feedLocations]) !== undefined) return false;
   // THE ASK: a question word, or the noun «цената» used as the subject of one.
   const ask = /(?<![\p{L}\p{N}])(?:kolku|koja|koj|koe|kolkav\p{L}*|колку|која|кој|кое|колкав\p{L}*)(?![\p{L}\p{N}])/iu;
   return ask.test(text);
+}
+
+/** «ТЕ ПРАШУВАМ ОПШТО» — the client's answer to a SUBJECT CLARIFY, and it
+ *  means the MARKET question, not a flat. The 2026-12-07 TUI chat: after
+ *  «за која недвижност?» the client said «ТЕ ПРАШУВАМ ОПШТО»; no lane owned it,
+ *  the classifier timed out, and the idle responder served the buy/rent opener —
+ *  the market question he had asked twice was thrown away.
+ *
+ *  NARROW ON PURPOSE: a general word alone is not enough («ОПШТО ДА» is not a
+ *  market ask). The message must either ASK in general (the ask verb) or name
+ *  the market subject (цени/пазар/квадрат), and it must not carry a specific
+ *  referent — no Евидентен број, no money, no named area — because those keep
+ *  their own lanes. The caller is the market lane (inbound.ts), which owns the
+ *  scope (the stored area or the whole city).
+ */
+export function detectGeneralMarketClarify(text: string): boolean {
+  if (firstEbNumber(text) !== undefined) return false;
+  if (collectMoneyMentions(text).length > 0) return false;
+  if (detectLocation(text, []) !== undefined) return false;
+  const t = normalizeMc(text);
+  const general = /(?<![\p{L}\p{N}])(?:opsto|општо|generalno|генерално|voopsto|воопшто)(?![\p{L}\p{N}])/iu.test(t);
+  const askVerb = /(?<![\p{L}\p{N}])(?:te|те|ve|ве)?\s*(?:prasuvam|прашувам|prasav|прашав)(?![\p{L}\p{N}])/iu.test(t);
+  const marketNoun = /(?<![\p{L}\p{N}])(?:ceni|цени|cenite|цените|pazar|пазар|pazarot|пазарот|kvadrat|квадрат)(?![\p{L}\p{N}])/iu.test(t);
+  // «НЕ ПРАШУВАМ ЗА КОНКРЕТЕН СТАН» is the same statement in its negative form.
+  const notSpecific = /(?<![\p{L}\p{N}])(?:ne|не)\s+(?:prasuvam|прашувам|prasame|прашам)\s+(?:za|за)\s+(?:konkret\p{L}*|конкрет\p{L}*)(?![\p{L}\p{N}])/iu.test(t);
+  // A DEFINITE flat is a subject, not a general frame: «општо за станот» asks
+  // about the one on the table, and the price lane owns it.
+  const definiteFlat = /(?<![\p{L}\p{N}])(?:stanot|станот|kukjata|куќата|lokalot|локалот)(?![\p{L}\p{N}])/iu.test(t);
+  return notSpecific || (general && (askVerb || marketNoun) && !definiteFlat);
 }
 
 export function detectSqmRate(text: string): number | undefined {

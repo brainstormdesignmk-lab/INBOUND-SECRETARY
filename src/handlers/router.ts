@@ -27,7 +27,7 @@ import {
   detectNeighborhoodAsk, detectSchedulingFlex, detectComparison, detectFeatureAsk,
   detectDrugAlternative, detectInvestmentOpinion, detectWorkdaysQuestion, detectPostBookingAck,
   detectFeeWhy, isDistanceQuestion, detectNearestOfShown, detectCloseRemarkToBatch,
-  detectMarketPriceAsk, detectMarketMemoryAsk,
+  detectMarketPriceAsk, detectMarketMemoryAsk, detectGeneralMarketClarify,
   detectBusinessBudgetAsk,
   detectPriceEval, adviceLaneAdmits,
   detectNearbyAsk, detectSeenListingRecall, detectInventoryAsk, hasWhereWord,
@@ -508,7 +508,12 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'MARKET_MEMORY', note: '„ИМАШЕчЕ ЕДНА КУчА ПРЕД НЕКОЕ ВРЕМЕ КАЈ ВАС… ОКОЛУ 400 ЕВРА КИРИЈА” ([02:00]) — a recall of an OLD agency listing. Sits BEFORE MARKET_PRICE: the rent noun + the ask shape make the market mirror claim the row, while the market arm does not capture it (landmark ≠ feed area, singular noun, rent-only guard) — the turn then fell to the discovery funnel. The archive ack owns it: the old offer is not in the feed, so no figure is quoted as live, and the recollected type/segment/amount land in slots for the follow-up search',
     fires: t => detectMarketMemoryAsk(t) },
   { intent: 'SUBJECT_PER_M2', note: 'the €/m² of the FLAT on the table («колку му држи цената по квадрат?») — price ÷ m². Sits before MARKET_PRICE (the executor\'s arm at 5572 precedes the band at 5894) AND mirrors its certainty gate: with no bound subject and no area anchor the executor asks which flat instead of serving a band, so the mirror must not call that a market turn',
-    fires: (t, s, sl) => detectSubjectPerM2Ask(t) && inferPropertyId(t) === undefined
+    // …AND A NAMED AREA IS THE MARKET'S (the 2026-12-07 TUI chat). The
+    // executor stands the arm down for a static area inside the predicate and
+    // for a FEED-only micro-area through `areaLocs`; the mirror's second half
+    // is the probe's `marketAreaScope` (the same feed read).
+    fires: (t, s, sl, ev) => detectSubjectPerM2Ask(t) && inferPropertyId(t) === undefined
+      && ev?.marketAreaScope !== true
       && (resolvePropertyFocus(t, sl).certainty === 'bound' || !(sl.location || sl.poiAnchor)) },
   // …AND THE ARM'S OWN INNER GATE (inbound.ts 5691). Replaying «KOLKU MU E
   // KIRIJA ?» through the real handler showed the arm standing down there — an
@@ -518,7 +523,10 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'MARKET_PRICE', note: '"KAKO SE DVIZAT CENIVE ZA STANOVI VO AERODROM?" ([16:57]) — the €/m² range for a CATEGORY in an AREA, answered from the feed\'s own rows. Sits after WHERE_IS/DISTANCE (which own their questions) and before every property-price branch, which would otherwise quote the single flat on the table. Mirrors the arm\'s own three conditions: no both-services ask, no named Евидентен број, and a scope IN THE MESSAGE (an area/city/numbered sub-area), a plural category („станови“), or no anchored flat to speak for',
     fires: (t, s, sl, ev) => {
       const asked = detectMarketPriceAsk(t)
-        || (detectMarketLevelFollowUp(t) && !!(sl.poiAnchor || sl.location));
+        || (detectMarketLevelFollowUp(t) && !!(sl.poiAnchor || sl.location))
+        // The general clarification is the market lane's turn (the 2026-12-07
+        // TUI chat) — with no scope stored it measures the city.
+        || detectGeneralMarketClarify(t);
       if (!asked) return false;
       if (detectBothServices(t) || inferPropertyId(t) !== undefined) return false;
       const cityAsk = /(?<![\p{L}\p{N}])(?:скопје|skopje|скопју|skopju)(?![\p{L}\p{N}])/iu.test(t);
