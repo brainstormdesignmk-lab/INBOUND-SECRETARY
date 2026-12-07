@@ -883,6 +883,41 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   back (the exact street is the funnel's secret). Wired only while discovery
   still owes the location and no landmark/feed place was found. Pinned in
   tests/street-area-answer.test.ts.
+- ONE STREET READER, THREE LANES. `handlers/streetGeography.ts` is the only
+  rows → samples → areas → consensus definition (`streetEvidence`), and
+  `handlers/areaPlace.ts` is the only feed-area reader — the discovery answer,
+  the locate where-is and `scripts/sweep-feed-streets.ts` all call them, so the
+  sweep can never certify an answer the bot does not give. The candidate list
+  is one builder (`streetCandidates`); it STRIPS SENTENCE PUNCTUATION first,
+  because «КАДЕ Е ЛЕНИНОВА?» put the «?» on the last word and every trailing
+  window then failed the consumers' «?!,;:» filter.
+- STREET IN THE CARD STATES (the 2026-12-07 capture): a client holding a card
+  asking «ДАЛИ ИМАТЕ СТАН НА ЛЕНИНОВА?» was answered by the availability lane
+  («станот сè уште е активен… да го контактирам сопственикот?») about the flat
+  on the table. `streetStockReply` owns that turn: it matches the feed rows by
+  their OWN address (`streetKey`), narrows by service/category/budget, and
+  opens with the AREA — the street is never repeated (privacy). Nothing on the
+  street is «немам…»; an empty criteria match is its own honest line. It runs
+  only in locate/presentation/property_query/closing, never in discovery (the
+  funnel's street-area answer owns that) and never for a scheduling message
+  («ДОЈДИ НА ЛЕНИНОВА 12» keeps its visit lane and is never echoed).
+- A STREET WHERE-IS ANSWERS GEOGRAPHY: «КАДЕ Е ЛЕНИНОВА?» returns the street's
+  area (or, for a split extent, the quarters its samples cross) — never a pin,
+  never a house number, never an EB invitation. A message naming a FLAT or an
+  EB keeps the privacy ladder, and a POI with the same name stays a POI.
+- STREET SPELLINGS ARE FOLDED, EXACT KEY FIRST: `addressRowsForStreet` reads
+  the exact `streetKey` first and only then the sound skeleton
+  (`streetSkeleton`, `soundKey` per word). The fold is accepted only for the
+  ONE street a skeleton names (`pickFoldedStreetKey`): 39 of the map's 817
+  street skeletons collide, so uniqueness is what keeps «Баница»/«Банатска»
+  apart. A known exact key is never re-read through the fold. Pinned in
+  tests/street-spellings.test.ts.
+- THE STREET SWEEP (`npm run audit:streets`, data/street-audit-*.jsonl):
+  classifies every feed street as `street-unknown` (<2 map rows),
+  `street-split` (samples disagree), `street-unresolved` (no sample produced
+  an area) or `area-drift` (warning: the street's consensus contradicts the
+  row's `naselba`), plus `place-address` for complexes. A clean report is
+  never faked: no feed/map → exit 1. Pinned in tests/street-audit.test.ts.
 
 ## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
 

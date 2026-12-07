@@ -50,6 +50,7 @@ tests/type-normalize.test.ts
 # Live telemetry — appended JSONL written by the running bot and read by the
 # audit scripts. Runtime evidence, never source.
 data/place-misses-*.jsonl
+data/street-audit-*.jsonl
 data/route-drift*.jsonl
 data/route-model.json.next.rejected.json
 data/turn-eval-backlog.jsonl
