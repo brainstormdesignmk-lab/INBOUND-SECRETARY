@@ -5664,6 +5664,18 @@ export class InboundHandler {
    *  It is the message being answered (never the stored anchor), so an
    *  unattributed row honestly stays unattributed — the historical corpus has
    *  rows whose line is gone, and the report says so rather than guessing. */
+  /** A MAP HIT THAT IS A LANDMARK, NEVER A BARE STREET. `LandmarkService.findPlace`
+   *  answers an address-table street as `{type:'street'}` (the [10:02]
+   *  «ПАРТИЗАНСКА» capture, pinned by tests/capture-1002-partizanska.test.ts).
+   *  That fallback is for DISTANCE/reference answers; every ANCHOR reader in
+   *  this handler must refuse it. Without this one predicate the street became
+   *  a POI anchor, the street lanes vetoed themselves on their own name
+   *  (`findPlace(cand)` truthy), and the funnel echoed the exact street it must
+   *  keep secret (the 2026-12-07 «ЛЕНИНОВА» / «РУЗВЕЛТОВА» captures). */
+  private poiOnly<T extends { type?: string }>(hit: T | undefined): T | undefined {
+    return hit && hit.type !== 'street' ? hit : undefined;
+  }
+
   private resolvePlace(name: string | undefined, said?: string): { name: string; lat: number; lon: number; type?: string; place_url?: string; place_id?: string } | undefined {
     // SENTENCE GRAMMAR IS NOT THE PLACE (see PLACE_LEAD_FILLER): «moze vo
     // centar» must reach the map as «Центар», never as a token match on a bus
@@ -5687,7 +5699,7 @@ export class InboundHandler {
     // the map carries EXACTLY. The comparison is whole-name, not fuzzy: a
     // quantity phrase («ТРИ СОБИ») can never match a row, while a real name
     // headed by a number word binds. Same family: «ТРИ КУЛИ», «ДВЕ КУЛИ».
-    const exact = this.landmarks.findPlace(clean);
+    const exact = this.poiOnly(this.landmarks.findPlace(clean));
     if (exact && !isCityLevelPlace(exact.type)
       && placeLooseKey(normalizeLocation(exact.name)) === placeLooseKey(normalizeLocation(clean))) {
       return exact;
@@ -5722,7 +5734,7 @@ export class InboundHandler {
     // exists to stop fuzzy substitutions) does not apply to it.
     const official = officialPlaceName(clean);
     if (official) {
-      const aliased = this.landmarks.findPlace(official);
+      const aliased = this.poiOnly(this.landmarks.findPlace(official));
       if (aliased && !isCityLevelPlace(aliased.type)) return aliased;
       // The colloquial name is KNOWN to mean ANOTHER place, and that place is
       // not on the map. Falling through to the fuzzy passes here answered the
@@ -5740,7 +5752,7 @@ export class InboundHandler {
     const genericKey = genericPlaceKey(clean);
     for (const [re, canonical] of PLACE_CANON) {
       if (!re.test(genericKey)) continue;
-      const canon = this.landmarks.findPlace(canonical);
+      const canon = this.poiOnly(this.landmarks.findPlace(canonical));
       if (canon && !isCityLevelPlace(canon.type)) return canon;
     }
     const variants = (s: string): string[] => [s, translitToLatin(s), toCyrillic(s)];
@@ -5830,7 +5842,7 @@ export class InboundHandler {
     // blur them.
     let refused: string | undefined;
     for (const t of tries) {
-      const hit = this.landmarks.findPlace(t);
+      const hit = this.poiOnly(this.landmarks.findPlace(t));
       // A CITY ROW IS GEOGRAPHY, NOT A LANDMARK (the [09:50] capture — see
       // isCityLevelPlace). The words may reach a city row through any pass
       // («VO SKOPJE» from the extractor's tail), and an anchor built on it
@@ -6281,8 +6293,12 @@ export class InboundHandler {
     for (const cand of this.streetCandidates(text)) {
       if (!this.streetNameShaped(cand)) continue;
       // A PLACE THE MAP HOLDS STAYS A PLACE: «каде е Капитол?» is the mall even
-      // if an address key shares a word with it.
-      if (this.landmarks?.findPlace(cand)) continue;
+      // if an address key shares a word with it. The POI table is asked
+      // DIRECTLY: findPlace() also consults the address table and would count
+      // a geocode lookup for every street-shaped candidate — a where-is for a
+      // trusted-coords flat must stay DB-only and touch no geocoder
+      // (tests/phase13-whereis-live.test.ts).
+      if (map.findPoiByName?.(cand)) continue;
       const ev = await streetEvidence(cand, map, (lat, lon) => this.areaAtPlace({ lat, lon }));
       if (ev.rows.length < 2) continue;
       const name = (ev.rows[0]?.street || cand).trim();
@@ -6341,7 +6357,9 @@ export class InboundHandler {
     for (const cand of this.streetCandidates(text)) {
       if (!this.streetNameShaped(cand)) continue;
       if (namedArea && areaKey(cand) === areaKey(namedArea)) continue;
-      if (this.landmarks?.findPlace(cand)) continue;
+      // POI table only, never findPlace()'s address fallback — see
+      // streetWhereAnswer: the veto may not geocode.
+      if (map.findPoiByName?.(cand)) continue;
       const ev = await streetEvidence(cand, map, (lat, lon) => this.areaAtPlace({ lat, lon }));
       if (ev.rows.length < 2) continue;
       const keys = new Set(ev.rows.map(r => streetKey(r.street)));
@@ -7379,8 +7397,13 @@ export class InboundHandler {
     // број named anywhere in the chat that still resolves (the mention binder
     // reads the history). With none the executor falls through to the funnel,
     // so the row must not claim the turn.
+    // A €/м² CEILING IS A SEARCH CRITERION, NOT A YARDSTICK (the [14:23]
+    // capture): the probes read the SAME `detectValueAsk` options as the
+    // executor's `choiceAboutTable`, or the mirror predicts a judgment over a
+    // turn that searches.
+    const valueAskProbe = detectValueAsk(text, { rateCeiling: detectSqmRate(text) !== undefined });
     if (ev.recommendChoice === undefined
-      && (detectRecommendAsk(text) || detectValueAsk(text))
+      && (detectRecommendAsk(text) || valueAskProbe)
       && ['idle', 'intent', 'discovery', 'property_query', 'presentation', 'closing'].includes(session.state)) {
       if ((session.slots.presentedIds?.length ?? 0) > 0 || session.slots.propertyId != null) {
         ev.recommendChoice = true;
@@ -7611,6 +7634,27 @@ export class InboundHandler {
       return;
     }
     let session = this.deps.sessions.get(chatId) ?? freshSession(channel, chatId);
+    // A SOLVED ROUTE IS IN ACCEPTANCE, WHATEVER STATE A LATE OWNER LINE LEFT
+    // (the [15:45] capture): `visitPlan.assignments` is written only by
+    // finishChain, one line before the client is put in `time_confirm` and
+    // asked to accept the route. A later owner follow-up on that already-solved
+    // route re-opened `owner_checking` (ownerFollowup) and left the plan with
+    // no `asked` stop, so `applyChainVerdict` could never re-open anything: the
+    // chat sat in owner_checking with a route on the table, the client's own
+    // «во ред» was answered by the patience lane, the FIRST owner was re-armed
+    // at the OLD hour (a connect question about 18:00 while the client was
+    // asking about 19:00) and the visit was never booked. The assignments ARE
+    // the phase — restore it at the turn boundary so the classifier (whose
+    // time_confirm overrides read acceptance and counters), the FSM and the
+    // reply chain all see the message for what it is. `pending`/`queued`/
+    // `escalated` are terminal for the route and keep their own lanes.
+    if (session.state !== 'time_confirm' && session.state !== 'pending'
+      && session.state !== 'queued' && session.state !== 'escalated'
+      && session.state !== 'terminated'
+      && (session.slots.visitPlan?.assignments?.length ?? 0) > 0) {
+      session.state = 'time_confirm';
+      this.deps.sessions.set(session);
+    }
     // A «ДА» THAT ANSWERS THE PIVOT QUESTION IS NOT OPTIONS-CONSENT (the
     // [00:47] capture): the pendingPivot branch sets this, and the
     // exhausted-escape — which otherwise reads any agreement over an empty pool
@@ -8555,7 +8599,12 @@ export class InboundHandler {
       if (placeName && this.landmarks) {
         const center = anchorProp?.lat != null && anchorProp?.lon != null
           ? { lat: anchorProp.lat as number, lon: anchorProp.lon as number } : undefined;
-        const hit = this.landmarks.findPlace(placeName, center);
+        // A STREET IS NOT A LANDMARK (see poiOnly): the address-table fallback
+        // would answer «KADE E ЛЕНИНОВА?» with the SHOWN FLAT's distance line,
+        // while the street's own area is the street lane's business (the
+        // WHERE_IS block below). Falling through here is what lets that lane
+        // run; a real POI is untouched.
+        const hit = this.poiOnly(this.landmarks.findPlace(placeName, center));
         if (hit) {
           // The place's own district rides along: a distance with no geography
           // still leaves the client guessing WHICH part of town (the [17:26]
@@ -11347,7 +11396,11 @@ export class InboundHandler {
     // turn: a choice question with a price yardstick. It only counts when
     // properties are actually on the table — „kolku e cenata za m2?“ in the
     // cold funnel is a price question, not a comparison.
-    const choiceAboutTable = detectRecommendAsk(text) || (detectValueAsk(text) && propsOnTable);
+    // …and the rate phrase is a yardstick only when the message does NOT set a
+    // €/м² ceiling — a search is not a judgment on the table (see
+    // detectValueAsk's [14:23] note).
+    const choiceAboutTable = detectRecommendAsk(text)
+      || (detectValueAsk(text, { rateCeiling: detectSqmRate(text) !== undefined }) && propsOnTable);
     if (moneyArb.lane === 'nag' && !choiceAboutTable) {
       // OPTIONS-ASK VETO stays INSIDE the arbiter's nag claim (the [22:2x]
       // joined burst): "pari za poseta / nesto novo" carries a fee jab AND a
@@ -21064,7 +21117,16 @@ ${contactReminder}`;
     // client's acceptance, and the owner's new word supersedes the term on the
     // table — so the funnel goes back through the SAME applyOwnerVerdict that
     // served his first sentence (it owns the whole relay protocol).
-    if (session.state === 'time_confirm') {
+    // ONLY A ROUTE THAT STILL HAS A QUESTION MAY LEAVE ACCEPTANCE (the [15:45]
+    // capture): `applyChainVerdict` moves a stop that is still `asked`, and a
+    // solved route (`assignments` written by finishChain) has none — so a late
+    // verdict knocked the chat into owner_checking, where the client's «во ред»
+    // is not an acceptance and the patience lane re-asked the owner of the
+    // FIRST flat at the OLD hour. The duplicate changes nothing, so the state
+    // must not move either: the route stays on the table for the client.
+    const route = session.slots.visitPlan;
+    const routeHasOpenStop = !!route && route.stops.some(s => s.status === 'asked');
+    if (session.state === 'time_confirm' && (!route || routeHasOpenStop)) {
       session.state = 'owner_checking';
       this.deps.sessions.set(session);
     }
@@ -25487,8 +25549,18 @@ ${contactReminder}`;
       // exhausted area still gets its honest «nothing with those rooms here».
       if (session.slots.bedrooms !== undefined && session.slots.garsonjera !== true) {
         const wantRooms = session.slots.bedrooms;
+        // A UNION ASKS FOR A FAMILY, NOT FOR A ROOM COUNT (the V16K11
+        // «dvosoben ili kukja» capture): the type guard above keeps the house
+        // for `residential`, and this lock must not drop it again here — nor
+        // the flat with NO room tag, which candidates() already admits as a
+        // wildcard. A STUDIO stays a known one-room home and still fails a
+        // 2-room ask (the [10:03] guard: a гарсоњера must not lead «DVE
+        // SPALNI»); a plain room search keeps the strict reading.
+        const union = session.slots.residential === true;
         const roomOk = (p: Property): boolean => p.studio === true
-          ? wantRooms === 1 : p.bedrooms === wantRooms;
+          ? wantRooms === 1
+          : union && (p.house === true || p.bedrooms === undefined) ? true
+          : p.bedrooms === wantRooms;
         const strict = pool.filter(roomOk);
         if (strict.length > 0) pool.splice(0, pool.length, ...strict);
       }

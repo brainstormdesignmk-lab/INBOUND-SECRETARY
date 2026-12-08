@@ -106,14 +106,22 @@ test('[06:34] the second owner\'s answer lands on HIS stop, not the answered one
   const h = makeHandler();
   h.seed();
   await h.say('ПЕТОК ВО 17:00, САКАМ ДА ГИ ВИДАМ СИТЕ');
-  assert.deepEqual(h.stops().map(s => s.eb).sort(), [82, 88, 89], 'the route asks all three');
-  assert.equal(h.stops().every(s => s.status === 'asked'), true,
-    `every stop is waiting on its owner: ${JSON.stringify(h.stops())}`);
+  assert.deepEqual(h.stops().map(s => s.eb), [82, 88, 89], 'the route covers all three, in his order');
+  // ONE OWNER AT A TIME (the owner's 2026-12-07 protocol): the first stop is
+  // asked and each verdict releases the next question. A burst of three asks
+  // is the old parallel round this capture is no longer about — what it pins
+  // is that an answer lands on the stop its owner was asked about.
+  assert.deepEqual(h.stops().map(s => [s.eb, s.status]),
+    [[82, 'asked'], [88, 'pending'], [89, 'pending']],
+    `the first stop only is waiting: ${JSON.stringify(h.stops())}`);
 
   // The FIRST owner answers, as in the capture (a counter, his own hour).
   await h.ownerSays('ВО 6 БИ МОЖЕЛО');
-  // The SECOND owner answers. Before the fix this sentence was applied to EB 82
-  // (the chat's live eb), where no stop waited any more — and was dropped.
+  // …which releases the SECOND owner's question. Before the fix his answer was
+  // applied to EB 82 (the chat's live eb), where no stop waited any more — and
+  // was dropped.
+  assert.equal(h.stops().find(s => s.status === 'asked')?.eb, 88,
+    `the next question is EB 88: ${JSON.stringify(h.stops())}`);
   const served = await h.ownerSays('МОЖЕ ВО 18:00');
 
   const stops = h.stops();
@@ -125,7 +133,7 @@ test('[06:34] the second owner\'s answer lands on HIS stop, not the answered one
     `the owner who said «може во 18» is EB 88, not the first flat: ${JSON.stringify(stops)}`);
   assert.deepEqual(byEb.get(88)?.hours, [18],
     `EB 88 carries HIS hour: ${JSON.stringify(stops)}`);
-  assert.equal(byEb.get(89)?.status, 'asked', `EB 89 is still being asked: ${JSON.stringify(stops)}`);
+  assert.equal(byEb.get(89)?.status, 'asked', `EB 89 is asked next: ${JSON.stringify(stops)}`);
   assert.equal(served.includes('нема активна проверка'), false,
     `no «no pending check» while his stop IS pending: ${served}`);
 });
@@ -169,8 +177,13 @@ test('[06:34] the client hears one status bump while the other owners are out', 
   // quiet right behind it. Expecting both was expecting the client to be told
   // the same news twice; the honest wait (no answer at all for ten minutes) is
   // still covered by the filter below and by the [09:04] timer contract.
-  assert.match(first, /Сè уште го чекам одговорот за Евидентен број 88 и Евидентен број 89/u,
-    `the flats still being checked are named: ${first}`);
+  // ONE OWNER AT A TIME: after 82's counter, 88 is the question in flight and
+  // 89 has not been asked yet. Naming 89 too would promise a check nobody
+  // started — the old parallel-round expectation.
+  assert.match(first, /Сè уште го чекам одговорот за Евидентен број 88/u,
+    `the flat still being checked is named: ${first}`);
+  assert.doesNotMatch(first, /Евидентен број 89/u,
+    `a stop nobody has asked is not «being checked»: ${first}`);
   assert.match(first, /даде друг предлог/u,
     `and what the answered owner actually said: ${first}`);
   assert.doesNotMatch(first, /\?/u, `a status is not a question: ${first}`);

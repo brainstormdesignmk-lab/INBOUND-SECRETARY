@@ -28,6 +28,7 @@ import { InboundHandler } from '../src/handlers/inbound';
 import { LandmarkService } from '../src/geo/landmarks';
 import { OfflineMapStore } from '../src/geo/offlineMap';
 import { VisitScheduler } from '../src/visits/scheduler';
+import { detectOwnerVerdict } from '../src/llm/deterministic';
 
 export const FEED_URL = 'https://qkgioqotxjxffiaufgwd.supabase.co/functions/v1/public-properties?format=json';
 
@@ -64,6 +65,9 @@ export type TranscriptLine =
  * Directives apply before the next client line:
  *   !state visit_scheduling        · !eb 62
  *   !arranged 47 сабота во 12:00   · !owner [eb] <name> <phone>
+ *   !owner-reply <eb> <verdict>    an owner's answer — the ONLY way a
+ *                                  sequential round can reach the next ask
+ *                                  (the 2026-12-07 one-owner-at-a-time rule)
  *   !clock 2026-10-23T21:56        · !rewind 90   (minutes — simulates TTL expiry)
  *   !feed sjo-pair                 rows from tests/fixtures/feeds/<name>.json
  *                                  (a capture that quotes a card needs the card)
@@ -81,8 +85,9 @@ export type TranscriptLine =
  *   # EXPECT no-cancel                 nothing was cancelled
  *   # EXPECT owner-asked <eb> [текст]  an owner of that ЕБ was asked (and his
  *                                     ask says this) — a route asks ONE OWNER
- *                                     PER STOP, so «the second owner was never
- *                                     asked» is only visible here
+ *                                     AT A TIME, so «the second owner was never
+ *                                     asked» is only visible here (and a
+ *                                     fixture needs !owner-reply to reach him)
  *   # EXPECT ask-which                 the which-visit question was asked
  *   # EXPECT final-state <state>
  */
@@ -91,7 +96,10 @@ export function parseTranscript(text: string): TranscriptLine[] {
   for (const raw of text.split('\n')) {
     const line = raw.replace(/\r$/, '');
     if (!line.trim() || line.trim().startsWith('#')) continue;
-    const directive = line.match(/^\s*!(\w+)\s*(.*)$/);
+    // HYPHENS ARE PART OF A DIRECTIVE NAME (`!owner-reply`): without them the
+    // name parsed as `owner` with the arg «-reply …», and the owner seeding
+    // threw on a valid line.
+    const directive = line.match(/^\s*!([\w-]+)\s*(.*)$/);
     if (directive) { out.push({ kind: 'directive', name: directive[1], arg: directive[2].trim() }); continue; }
     const stamped = line.match(/^\s*\[?(\d{1,2}:\d{2})\]?\s*(.*)$/);
     const at = stamped ? stamped[1] : '--:--';
@@ -253,6 +261,36 @@ export async function runTranscript(lines: TranscriptLine[], opts: ReplayOptions
           const rows = JSON.parse(readFileSync(file, 'utf8')) as Property[];
           feed.push(...rows);
           seeds.push(`feed ${arg}: ${rows.length} rows`);
+          break;
+        }
+        case 'owner-reply': {
+          // ADVANCE A SEQUENTIAL OWNER ROUND (the owner's 2026-12-07 protocol:
+          // one owner at a time). A fixture that promises «each flat's own
+          // owner was asked» must answer the first owner, or the second ask
+          // can never happen inside the replay. The ask's own term completes a
+          // bare «MOZE» — the same merge the live owner thread does.
+          const m = arg.match(/^(\d+)\s+(.+)$/);
+          if (!m) throw new Error(`!owner-reply needs "<eb> <verdict>" — got «${arg}»`);
+          const eb = Number(m[1]);
+          const why = m[2].trim();
+          const lastAsk = turns.flatMap(t => t.ownerMsgs).filter(a => a.eb === eb).at(-1);
+          const term = lastAsk?.text.match(/(?:Понеделник|Вторник|Среда|Четврток|Петок|Сабота|Недела)[^,]*во \d{2}:\d{2}/u)?.[0]
+            ?? lastAsk?.text.match(/во \d{2}:\d{2}/u)?.[0] ?? '';
+          clientMsgs = [];
+          ownerMsgs = [];
+          operatorLogs = [];
+          handler.ownerAnswer(chatId, eb, detectOwnerVerdict(why, term));
+          // The next question is released asynchronously (advanceChain); wait
+          // for it to reach the owner hook before the turn is recorded.
+          for (let i = 0; i < 60 && ownerMsgs.length === 0; i++) {
+            await new Promise(r => setTimeout(r, 20));
+          }
+          turns.push({
+            at: '--:--', text: `!owner-reply ${eb} ${why}`,
+            clientMsgs: [...clientMsgs], ownerMsgs: [...ownerMsgs],
+            operatorLogs: [...operatorLogs], state: sessions.get(chatId)!.state,
+          });
+          seeds.push(`owner ${eb} answered «${why}»`);
           break;
         }
         case 'clock':

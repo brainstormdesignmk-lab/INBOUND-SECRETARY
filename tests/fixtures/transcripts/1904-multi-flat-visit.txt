@@ -11,7 +11,10 @@
 [19:09] VO IST DEN E VO RED
 [19:10] DA , TOJ TERMIN E VO RED
 # The visit is promised for BOTH flats, the term he confirmed is the term the
-# owners are asked about, and each flat's own owner gets his own question.
+# owners are asked about, and each flat's own owner gets his own question —
+# ONE AT A TIME (the owner's 2026-12-07 protocol): 66 is asked first, and his
+# answer is what releases 84's own question.
+!owner-reply 66 MOZE
 # EXPECT first-mentions 66 и 84
 # EXPECT owner-asked 66 18:00
 # EXPECT owner-asked 84 19:00

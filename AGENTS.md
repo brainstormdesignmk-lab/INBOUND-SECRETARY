@@ -927,6 +927,20 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   «br.» only when a number follows; as a free stem it turned «КАЈ БРАНКА»
   into «кај анка» and would turn «БРАЌА …» into «аќа …».
 
+### A €/м² CEILING IS A SEARCH, NOT A VALUE JUDGMENT (the [14:23] capture)
+
+«ПРОВЕРИ ТРОСОБНИ СТАНОВИ ВО АЕРОДРОМ ДО 1800Е ЗА М2» was answered with a
+comparison of the two flats already on the table plus the clientela close. The
+cause was in the detector: `detectValueAsk`'s RATE arm read the «ЗА М2» of a
+CEILING as a price yardstick, so `choiceAboutTable` claimed the turn and the
+funnel never saw the criteria. A figure beside the rate unit is a SEARCH
+CRITERION — every caller passes
+`detectValueAsk(text, { rateCeiling: detectSqmRate(text) !== undefined })`, and
+one predicate then serves the executor (`choiceAboutTable`), the recommend
+block and the routing mirror. Assessment words (`vrednost`, `isplati`) and a
+bare «koja e cenata za m2?» keep ranking. Pinned in
+`tests/capture-1423-1545.test.ts`.
+
 ## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
 
 The owner's rule, verbatim: *"NEAR means until 1 km from the mentioned
@@ -1070,6 +1084,20 @@ Two field turns from the [21:10]–[21:44] batch, both pinned in
   capture: «MOZAM VO PETOK VO 5» re-served EB 76 after rerouting the client to
   «стан во близина на Универзална Сала» — the answer to Lina's own question
   read as a new search.
+
+- A STREET IS NOT A LANDMARK. `LandmarkService.findPlace()` answers a bare
+  street from the address table as `{type:'street'}` (the [10:02] ПАРТИЗАНСКА
+  fix, pinned by `tests/capture-1002-partizanska.test.ts`). That fallback is for
+  DISTANCE/reference answers only: every ANCHOR reader must refuse it through
+  `poiOnly()` (`resolvePlace` and its callers, the where-landmark lane), and
+  the street lanes must ask the POI table directly
+  (`offlineMap.findPoiByName`) instead of `findPlace`. Both halves matter: a
+  street hit in the anchor reader made «ЛЕНИНОВА»/«РУЗВЕЛТОВА» a POI anchor
+  and the funnel echoed the exact street it must keep secret (the 2026-12-07
+  captures), while `findPlace`'s address fallback also runs `geocodeAddress` —
+  the trusted-coords where-is must stay DB-only
+  (`tests/phase13-whereis-live.test.ts`). Pins: `tests/street-area-answer.test.ts`,
+  `tests/street-in-locate.test.ts`, `tests/discovery-area-answer.test.ts`.
 
 THE AUDIT THAT FOLLOWED, AND THE FOUR RULES IT LEFT BEHIND (each failed before
 its fix, each pinned in `tests/batch-2110.test.ts`):
@@ -1487,6 +1515,28 @@ The visit ping-pong ran four defects in one session; each is now a rule:
     lane) — the availability ack is for a STATEMENT only.
   Pins: `tests/owner-relay.test.ts` (the [23:41] and [09:57 sibling] tests),
   `tests/hermesApi.test.ts` (the transport seam, idempotency, `confirm_time`).
+
+### A SOLVED ROUTE IS IN ACCEPTANCE, WHATEVER STATE A LATE OWNER LINE LEFT (the [15:45] capture)
+
+`visitPlan.assignments` is written by `finishChain` one line before the client
+is put in `time_confirm` and asked to accept the route. An owner follow-up then
+re-opened `owner_checking` (`ownerFollowup`) although a solved route has no
+`asked` stop for `applyChainVerdict` to move — the chat sat in the patience lane
+with the route on the table, the client's «ДА ВИ РЕКОВ ДЕКА Е ВО РЕД» was not
+an acceptance, the FIRST owner was re-armed at the OLD hour (the reversed
+connect question) and no visit was booked. Three rules:
+
+- `ownerFollowup` re-opens `time_confirm` ONLY when a stop is still `asked`
+  (or no route exists); a duplicate verdict leaves the state alone.
+- `processTurn` restores `time_confirm` at the turn boundary whenever
+  `assignments` are on file (any pre-booking state), so the classifier's
+  time_confirm overrides (TIME_ACCEPTED / counter) own the message.
+- `ASSENT_HOUR_RE` (visits/time.ts) reads the «ќе може да 7» frame as a clock,
+  so a client moving the route to 19:00 is a COUNTER: the owner is re-asked at
+  19:00 with the date, never at the old hour, and the money/room tail veto still
+  keeps «може да 5 стана» a stock answer.
+
+Pinned in `tests/capture-1423-1545.test.ts`.
 
 ## 4i. THE SERVICE QUESTION PRESUMES NO PROPERTY TYPE (the [21:20] capture)
 
@@ -1920,6 +1970,14 @@ bedroom question, because «NE STAN» armed the flat flag and vetoed
   `detectPlac`) must read the stripped text. Symmetric on purpose: «NE SAKAM
   DUKJAN, BARAM STAN» releases the business category the same way.
   Pins: `tests/type-unknown-ask-and-correction.test.ts`.
+- **A RESIDENTIAL UNION IS A FAMILY, NOT A ROOM COUNT.** «dvosoben ili kukja»
+  (`slots.residential`) asks for a flat OR a house: `poolHouse()` returns
+  `'both'`, the criteria-type guard keeps the house, and the stored-room lock
+  must keep both the house and the flat with NO room tag (the wildcard
+  `candidates()` already admits). A STUDIO is still a known one-room home and
+  still fails a 2-room ask; a plain room search keeps the strict reading. The
+  V16K11 capture lost the flat at the room lock after the type guard had kept
+  it — pinned by `tests/stock-absence-ask.test.ts`.
 
 ## 4m. A NAMED ЕВИДЕНТЕН БРОЈ IS NOT AN AMOUNT (the [19:12] capture)
 
@@ -2297,6 +2355,15 @@ The [22:51]–[22:55] capture, three answers to one pair of flats:
 
 ## 4d. Owner rounds: the subject is a STOP, the status is a WAIT
 
+- **ONE OWNER AT A TIME** (the owner's 2026-12-07 protocol: «FIRST SHE ASKS THE
+  FIRST OWNER AND CHATS WITH HIM … OK HE ASKS THE SECOND ONE»). `advanceChain`
+  asks the first stop and `break`s; every verdict re-enters the chain and
+  releases the NEXT question, so two owners are never in flight. A test or a
+  fixture that expects all asks in one burst is testing the retired protocol:
+  drive the round (`answerAll` in `tests/multi-visit-set.test.ts`, and
+  `!owner-reply <eb> <verdict>` in the transcript fixtures) — never assert the
+  burst. Pins: `tests/field-1713-kapitol-visit.test.ts`,
+  `tests/multi-visit-set.test.ts` and the [19:04] multi-flat fixture.
 - THE OWNER'S ANSWER BELONGS TO A STOP, NOT TO THE CHAT (`ownerSubjectEb`).
   The [06:34] capture died here: every owner seam resolved its subject from the
   chat's `propertyId`, which points at ONE stop — the first owner who answered.

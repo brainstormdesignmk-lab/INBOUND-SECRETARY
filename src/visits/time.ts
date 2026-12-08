@@ -247,8 +247,16 @@ export const DAY_TRAILING_HOUR_RE =
 // The visit window decides AM/PM downstream (5 → 17:00, see visitClockHour),
 // and a money/room tail is vetoed so «neka bide 5 iljadi» or «neka bide 5
 // spalni» can never become an appointment.
+// …AND THE «ЌЕ МОЖЕ ДА 7» FRAME (the [14:43] capture): «ЌЕ МОЖЕ ДА 7 СУМ
+// СЛОБОДЕН» answers the route ask with a POSSIBILITY frame + a naked digit.
+// No family read the digit (the «да» looked like plain agreement), so the
+// client's move to 19:00 was answered with the patience line and the owner of
+// the first flat was re-asked at the OLD hour. The frame («ќе може да / може
+// да», optionally «во») anchors the digit exactly like «нека биде» does; the
+// same money/room tail veto keeps «може да 5 стана» a stock answer. One group,
+// so every reader (`exec(...)[1]`, `hasClockHint`) sees the same digit.
 export const ASSENT_HOUR_RE =
-  /(?<![\p{L}\p{N}])(?:(?:pa|па)\s+)?(?:(?:ajde|ајде)\s+)?(?:neka|нека)\s+(?:bide|биде|e|е)\s+(?:(?:vo|во|na|на|okolu|околу)\s+)?(\d{1,2})(?![\d:.,])(?!\s*(?:евр|evr|eur|€|ден|den|илјад|iljad|хилјад|спалн|spaln|соби|sobi|%|кат|спрат|м2|m2|кв|kv))/iu;
+  /(?<![\p{L}\p{N}])(?:(?:(?:pa|па)\s+)?(?:(?:ajde|ајде)\s+)?(?:neka|нека)\s+(?:bide|биде|e|е)|(?:(?:ke|ќе|kje)\s+)?(?:moze|може)\s+(?:da|да))\s+(?:(?:vo|во|na|на|okolu|околу)\s+)?(\d{1,2})(?![\d:.,])(?!\s*(?:евр|evr|eur|€|ден|den|илјад|iljad|хилјад|спалн|spaln|соби|sobi|стан|stan|гарсон|garson|куќ|kuk|дуќан|dukjan|%|кат|спрат|м2|m2|кв|kv))/iu;
 
 /** True when the phrase carries a PART-OF-DAY word (попладне, утрово,
  *  вечер…). A day+period term ("утре попладне") resolves to a concrete

@@ -149,8 +149,13 @@ test('[12:01] owners are asked BEFORE the client hears a stagger', async () => {
   const h = makeHandler();
   h.seed('Среда, 02.12.2026 во 17:00');
   const reply = await h.say('MI ODGOVARA VO SREDA VO 5');
-  assert.deepEqual([...h.pending()].sort((a, b) => a - b), [53, 66, 88],
-    `every owner of the route is asked at once: ${JSON.stringify(h.pending())}`);
+  // ONE OWNER AT A TIME (the owner's 2026-12-07 protocol): the first stop in
+  // HIS order is asked, and each verdict releases the next question — the
+  // round is no longer a burst. The client still hears only a holding line,
+  // never a stagger no owner has confirmed (the [12:01] contract this test
+  // exists for).
+  assert.deepEqual(h.pending(), [53],
+    `the first owner only is asked: ${JSON.stringify(h.pending())}`);
   assert.doesNotMatch(reply, /Дали Ви одговара вака/u,
     `no approval question about an unconfirmed stagger: ${reply}`);
   assert.match(reply, /договарам|известам/u, `a holding line instead: ${reply}`);
@@ -163,8 +168,10 @@ test('[12:01] his «ДА» to the confirmed hour starts the owners', async () =>
   assert.equal(h.pending().length, 0, `nobody is asked before he confirms the hour: ${ask}`);
   await h.say('DA');
   // The yes answers the hour the ask named — the route goes out on 17:00.
-  assert.deepEqual([...h.pending()].sort((a, b) => a - b), [53, 66, 88],
-    `the confirmed hour releases the owners: ${JSON.stringify(h.pending())}`);
+  // ONE OWNER AT A TIME: 53 (the first in his order) is asked now; the next
+  // question waits for his answer.
+  assert.deepEqual(h.pending(), [53],
+    `the confirmed hour releases the first owner: ${JSON.stringify(h.pending())}`);
   assert.match(h.state().slots.visitTime ?? '', /17:00/u,
     `the confirmed instant is the term: ${h.state().slots.visitTime}`);
 });

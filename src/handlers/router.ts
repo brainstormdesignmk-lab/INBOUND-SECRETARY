@@ -255,9 +255,27 @@ export interface RouteRule {
  *  remembered-property flow while the mirror predicted FALLTHROUGH, so the
  *  drift log blamed the lane that was right. Narrow on purpose: a price word or
  *  a currency, and a property already on the table. */
+/** Does the message carry its OWN search criteria (rooms, м², €/м², a type or
+ *  a category)? A turn that does is a SEARCH: the closing fee-disclosure
+ *  fallback and the bare-price reference must both stand down (the [14:23]
+ *  capture: «ТРОСОБНИ СТАНОВИ ВО АЕРОДРОМ ДО 1800Е ЗА М2» — the amount is a
+ *  CRITERION, not a reference to the flat in play). */
+function ownSearchCriteria(t: string): boolean {
+  const s = extractSlots(t);
+  return s.bedrooms !== undefined || s.bedroomsMin !== undefined || s.bedroomsMax !== undefined
+    || s.sqm !== undefined || s.sqmRate !== undefined || !!s.garsonjera
+    || !!s.house || !!s.business || !!s.plac || !!s.yard;
+}
+
 function isBarePriceReference(t: string, sl: RouteSlots): boolean {
   if (/\?/.test(t)) return false;
   if (!/\b\d{4,7}\b/u.test(t) || EB_NAMED_RE.test(t)) return false;
+  // A SIZED OR RATED ASK IS A SEARCH, NEVER A BARE REFERENCE (the [14:23]
+  // capture): a room count or a €/м² ceiling turns the amount into a
+  // criterion, and the locate flow would read it as the flat in play. A bare
+  // «околу 130000 беше» (the [12:26] case this helper exists for) has none and
+  // keeps the row.
+  if (ownSearchCriteria(t)) return false;
   // The executor\'s locate entry is decided by the ABSENCE of everything else
   // (no EB, no question, no service), not by a slot — so the mirror\'s gate is
   // the same shape: a bare amount is a reference, and the flat it refers to is
@@ -1124,7 +1142,8 @@ export const ROUTING_ORDER: RouteRule[] = [
   // here while the executor sends that turn to the funnel.
   { intent: 'RECOMMEND_ASK', note: '“koj bi mi go preporacale?” — the pick among the flats already discussed, with the reason, never the same cards again. EVIDENCE: a choice set exists (a flat on the table, or an Евидентен број named earlier that still resolves)',
     fires: (t, s, sl, ev) => (detectRecommendAsk(t)
-      || (detectValueAsk(t) && ((sl.presentedIds?.length ?? 0) > 0 || sl.propertyId != null)))
+      || (detectValueAsk(t, { rateCeiling: detectSqmRate(t) !== undefined })
+        && ((sl.presentedIds?.length ?? 0) > 0 || sl.propertyId != null)))
       && ['idle', 'intent', 'discovery', 'property_query', 'presentation', 'closing'].includes(s)
       // Without a probe a unit harness keeps the old prediction; WITH one the
       // probe's answer is the truth (it only runs for these very texts, so a
@@ -1430,6 +1449,11 @@ export const ROUTING_ORDER: RouteRule[] = [
   { intent: 'FEE_ASK', note: 'the deterministic visit-fee DISCLOSURE, served by the responder in closing when no money lane claimed the turn (inbound.ts, the `FEE_ASK` log next to the responder call). Never a rung, never a why-question (the digression guard falls those through to the LLM)',
     fires: (t, s, sl) => s === 'closing'
       && !(sl.feeRejections ?? 0)
+      // A NEW SEARCH IS NOT THE FEE DISCLOSURE (the [14:23] capture): a turn
+      // that names its own rooms/rate/type re-opens the funnel and serves the
+      // rows — it must not be predicted as the closing fee pitch. A bare
+      // amount, a visit ask or a remark still falls here as before.
+      && !ownSearchCriteria(t)
       && !detectFeeWhy(t) && !detectInvestmentOpinion(t) && !detectRemark(t) },
   // AN EYE-CATCH REACTION is a SIMPLE_DISPATCH lane, served late in the turn:
   // it holds only when nothing else claimed the text, so its row sits LAST but

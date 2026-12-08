@@ -138,15 +138,26 @@ const VALUE_SEARCH_RE =
 
 /** True when the client asks which of the options is better VALUE — the
  *  choice question with a price-per-m² yardstick. Tested raw AND normalized
- *  for the same reason as detectRecommendAsk: Latin input folds to Cyrillic. */
-export function detectValueAsk(text: string): boolean {
+ *  for the same reason as detectRecommendAsk: Latin input folds to Cyrillic.
+ *
+ *  A RATE UNIT ALONE IS NOT A JUDGMENT (the [14:23] capture): «ПРОВЕРИ
+ *  ТРОСОБНИ СТАНОВИ ВО АЕРОДРОМ ДО 1800Е ЗА М2» names a €/м² CEILING the
+ *  client wants — «за м2» was read as the value yardstick, so a SEARCH was
+ *  answered with a comparison of the two flats already on the table and the
+ *  clientela close, and the funnel never saw the criteria. The ceiling is a
+ *  SEARCH CRITERION; a caller that has proven one (`detectSqmRate`, the same
+ *  grammar the funnel stores) suppresses the rate arm for that turn. The
+ *  ASSESSMENT words (vrednost/isplati) and the cheaper-comparative are
+ *  untouched: «koja e podobra vrednost, do 1800 za m2?» still ranks. */
+export function detectValueAsk(text: string, opts?: { rateCeiling?: boolean }): boolean {
   const forms = [text, normalizeMc(text)];
   const singleRate = forms.some(f => SINGLE_RATE_ANAPHOR_RE.test(f));
   return forms.some(f =>
     VALUE_ASSESS_CLASSES.some(re => re.test(f))
     // A rate phrase is a yardstick only when the client is NOT asking the rate
-    // of the one flat the sentence points at.
-    || (!singleRate && VALUE_RATE_CLASSES.some(re => re.test(f)))
+    // of the one flat the sentence points at — and not when the sentence sets
+    // a ceiling the funnel must search under.
+    || (!singleRate && !opts?.rateCeiling && VALUE_RATE_CLASSES.some(re => re.test(f)))
     // „poevtino" counts only as a JUDGMENT, never as a stock request —
     // otherwise a cheaper search would be answered with the visit close
     // instead of the cheaper pool (the [14:46] capture).

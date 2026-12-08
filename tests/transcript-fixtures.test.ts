@@ -46,10 +46,11 @@ test('capture fixtures: no turn sends more than one client message unless it is 
     for (const turn of result.turns) {
       assert.ok(turn.clientMsgs.length <= 1,
         `${file}: ${turn.clientMsgs.length} client messages on «${turn.text}»: ${turn.clientMsgs.join(' || ')}`);
-      // ONE QUESTION PER OWNER, not one per turn: a visit route asks every stop
-      // in PARALLEL (one message each), so the cap is per Евидентен број — two
-      // messages to the SAME owner is the defect this guards, two stops are the
-      // feature (see the [19:04] multi-flat capture).
+      // ONE QUESTION PER OWNER, not one per turn: a sequential route asks one
+      // stop at a time (the 2026-12-07 protocol), so the cap is per Евидентен
+      // број — two messages to the SAME owner is the defect this guards, two
+      // stops are the feature (see the [19:04] multi-flat capture, which drives
+      // the round with !owner-reply).
       const perEb = new Map<number, number>();
       for (const m of turn.ownerMsgs) perEb.set(m.eb, (perEb.get(m.eb) ?? 0) + 1);
       for (const [eb, n] of perEb) {

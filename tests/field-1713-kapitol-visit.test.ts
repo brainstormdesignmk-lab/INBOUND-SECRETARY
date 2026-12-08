@@ -129,16 +129,26 @@ test('[17:13] the owner who offers 18:00 keeps his flat and the route goes on', 
 
   sent.length = 0;
   await handler.handle('test', chatId, 'ВТОРНИК ВО 18:00, САКАМ ДА ГИ ВИДАМ СИТЕ');
-  const asked = stops().filter(st => st.status === 'asked');
-  assert.equal(asked.length, 2, `both owners are asked: ${JSON.stringify(stops())}`);
+  // ONE OWNER AT A TIME (the owner's 2026-12-07 protocol): the first flat's
+  // owner is asked now; his verdict is what releases the next question. A
+  // round must never put two owners on the same negotiation.
+  const firstAsked = stops().filter(st => st.status === 'asked');
+  assert.equal(firstAsked.length, 1, `one owner at a time: ${JSON.stringify(stops())}`);
+  assert.equal(firstAsked[0]!.eb, 78,
+    `the client's first flat is asked first: ${JSON.stringify(firstAsked)}`);
 
-  // The second owner was asked 19:00 (one agent, sequential slots) — and his
-  // answer accepts 18:00 while refusing 19:00. The parser fix must carry 18:00.
-  const second = asked[1]!;
   // The first owner answers his own hour cleanly, so the route has both men.
   sent.length = 0;
   await handler.ownerMessage(chatId, 'МОЖЕ ВО 18:00');
-  await new Promise(res => setTimeout(res, 200));
+  await new Promise(res => setTimeout(res, 250));
+  // …and ONLY NOW is the second owner asked 19:00. His answer accepts 18:00
+  // while refusing 19:00; the parser fix must carry 18:00.
+  const nextAsked = stops().filter(st => st.status === 'asked');
+  assert.equal(nextAsked.length, 1,
+    `the next owner is asked after the first answers: ${JSON.stringify(stops())}`);
+  const second = nextAsked[0]!;
+  assert.equal(second.eb, 75, `the other flat's owner: ${JSON.stringify(nextAsked)}`);
+  assert.deepEqual(second.askedHours, [19], `his slot is 19:00: ${JSON.stringify(second)}`);
   sent.length = 0;
   await handler.ownerMessage(chatId, 'НЕ МОЖЕ ВО 7 . КАСНО МИЕ. 6 АКО САКАТЕ');
   await new Promise(res => setTimeout(res, 250));

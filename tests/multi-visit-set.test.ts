@@ -91,10 +91,21 @@ function makeHandler() {
     const term = ask.q.match(/(?:Понеделник|Вторник|Среда|Четврток|Петок|Сабота|Недела)[^,]*во \d{2}:\d{2}/u)?.[0]
       ?? ask.q.match(/во \d{2}:\d{2}/u)?.[0] ?? '';
     handler.ownerAnswer(chatId, ask.eb, detectOwnerVerdict('MOZE', term));
-    await new Promise(r => setTimeout(r, 150));
+    await new Promise(r => setTimeout(r, 200));
     return sent.at(-1) ?? '';
   };
-  return { handler, sessions, sent, asks, chatId, seed, say, answerOwner, appointments };
+  /** Walk the SEQUENTIAL round (the owner's 2026-12-07 protocol): answering a
+   *  stop is what releases the next owner's question, so the harness answers
+   *  whatever is in flight until no stop is left to ask. */
+  const answerAll = async (): Promise<void> => {
+    for (let i = 0; i < 6; i++) {
+      const ask = asks.shift();
+      if (!ask) break;
+      await answerOwner(ask);
+      await new Promise(r => setTimeout(r, 250));
+    }
+  };
+  return { handler, sessions, sent, asks, chatId, seed, say, answerOwner, answerAll, appointments };
 }
 
 test('[10:19] the fee quoted for three books three viewings', async () => {
@@ -117,10 +128,13 @@ test('[10:19] the fee quoted for three books three viewings', async () => {
   await h.say('Дејан Узунов 076845234');
   await h.say('ponedelnik vo 6');
 
-  // ONE round, THREE owners — every stop of the set, no flat silently dropped.
-  assert.equal(h.asks.length, 3, `every flat is asked: ${JSON.stringify(h.asks)}`);
-  assert.deepEqual(h.asks.map(a => a.eb).sort((a, b) => a - b), [56, 57, 58]);
-  for (const ask of [...h.asks]) await h.answerOwner(ask);
+  // ONE OWNER AT A TIME, EVERY stop of the set — the first is asked now and
+  // each answer releases the next (the owner's 2026-12-07 protocol); no flat
+  // is silently dropped.
+  assert.deepEqual(h.asks.map(a => a.eb), [56],
+    `the first owner is asked, in the client's order: ${JSON.stringify(h.asks)}`);
+  await h.answerAll();
+  assert.deepEqual(h.asks, [], 'every stop was released by the previous answer');
   const routeAsk = h.sent.at(-1) ?? '';
   assert.match(routeAsk, /Дали да ги потврдам посетите/u, `the route ask: ${routeAsk}`);
   assert.match(routeAsk, /56/u, routeAsk);
@@ -139,7 +153,7 @@ test('[10:26] after the visit is booked, «ќе го контактирам со
   await h.say('da se soglasuvam');
   await h.say('Дејан Узунов 076845234');
   await h.say('ponedelnik vo 6');
-  for (const ask of [...h.asks]) await h.answerOwner(ask);
+  await h.answerAll();
   await h.say('ДА');
   assert.equal(h.sessions.get(h.chatId)!.state, 'pending');
 
