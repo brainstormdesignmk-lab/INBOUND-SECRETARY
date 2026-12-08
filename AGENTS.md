@@ -2570,6 +2570,62 @@ The [12:27–12:28] capture showed the [10:24] fix was only half applied:
   `tests/where-is-reply.test.ts` / `tests/twin-centre.test.ts` (link form, card
   first).
 
+## 4d. A DEADLINE THAT ONLY ABANDONS A PROMISE IS NOT A DEADLINE
+
+The 2026-12-07 TUI log, after the 08:55 greeting turn had already been
+answered, showed a provider ladder still running detached:
+
+```
+[gemini] attempt 1 failed: This operation was aborted   08:58:21
+[gemini] attempt 2 failed: …                             08:59:22
+[gemini] attempt 3 failed: …                             09:00:23
+[rotate] backend #1 failed
+… the second key repeats 09:01:23 – 09:03:24
+```
+
+`classify()` raced the call against `classifyTimeoutMs` (8 s) and moved on, but
+the CLIENT kept its own 3 × 60 s retries per key and `RotatingClient` kept
+trying the next key: ~6 minutes of work for a turn that was over. Same shape in
+`Responder`, which had no budget at all.
+
+- `CompleteOpts.deadlineAt` is an ABSOLUTE epoch-ms budget threaded through
+  every layer. `GeminiClient` caps its per-attempt abort timer by it, refuses to
+  start an attempt once it is spent, and never sleeps past it; `GroqClient`
+  refuses to start and passes `timeout` to the SDK; `RotatingClient` stops
+  rotating and `HybridClient` does not fall back when the budget is gone.
+- `GeminiClient` is 2 attempts × 25 s (not 3 × 60 s): the live keys answer in
+  2.6–7.7 s, so a stalled endpoint must cost one failover delay, not minutes.
+- The caller still RACES its own budget (`withDeadline`), because a backend that
+  ignores `deadlineAt` must never hold a client waiting — and it passes the same
+  absolute value down, so both halves agree.
+- The budgets are config, never literals in a client: `CLASSIFY_TIMEOUT_MS`
+  (8 s, verdict → STAY + `degraded`) and `RESPOND_TIMEOUT_MS` (30 s, turn → the
+  code-built answer). Every model call of one responder turn shares the
+  responder deadline: the arbiter menu pick, the dynamic generation and the
+  prose call.
+- Pinned in `tests/llm-deadline.test.ts`: the abort is bounded by the deadline
+  (and no second attempt opens), rotation never touches the next key, and the
+  classifier hands its own budget to the leaf.
+
+## 4e. A GREETING IS NEVER SMALL TALK
+
+`GREETING_ONLY_RE` is the shared whitelist for what a "pure" hello is: the
+classifier's greeting ownership, the handler's reset consumer and the owner
+re-open. The 2026-12-07 [08:55] capture `ЗДРАВО КАКО СТЕ` matched it and was
+still answered by the off-topic redirect, because `detectOfftopic` also fired on
+its «како сте» arm and OFFTOPIC is the FIRST simple fast-path row — it runs
+BEFORE the classifier, so the greeting lane never saw the turn.
+
+- `detectOfftopic` stands down when `GREETING_ONLY_RE` matches: the fix lives in
+  the shared predicate, so the router mirror and the executor agree by
+  construction. Small talk proper («ШТО ПРАВИШ?», «КОЈ СИ ТИ?») still
+  redirects.
+- The whitelist carries the SPACED forms — `добро\s*утро` / `добро\s*вечер` /
+  `добро\s*попладне` (the fused `доброутро` alone left «ДОБРО УТРО» unknown).
+- Pinned in `tests/greeting-misroute.test.ts`: the predicates and the served
+  copy end to end through `InboundHandler` (greeting opener, never
+  `offtopic.redirect`, and no model call).
+
 ## 5. Tests and expectations
 
 - Every fix ships with a regression test that FAILS before it and passes after.

@@ -349,7 +349,12 @@ test('eye-catch idiom supplies the EB ("mi fati oko 94" bug)', () => {
 // --- dispatchSimple table tests ---
 
 test('dispatchSimple: OFFTOPIC fires in idle state', () => {
-  const r = dispatchSimple('како си', 'idle');
+  // «како си» IS a pure greeting (GREETING_ONLY_RE): the 2026-12-07 [08:55]
+  // capture was «ЗДРАВО КАКО СТЕ» answered by the offtopic redirect because
+  // this row ran before the greeting lane. Small talk proper still redirects.
+  assert.notEqual(dispatchSimple('како си', 'idle')?.intent, 'OFFTOPIC',
+    'a how-are-you is a greeting, not small talk');
+  const r = dispatchSimple('што правиш', 'idle');
   assert.equal(r?.intent, 'OFFTOPIC');
 });
 

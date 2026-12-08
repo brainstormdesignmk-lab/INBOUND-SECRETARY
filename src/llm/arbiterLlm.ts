@@ -115,6 +115,9 @@ export async function llmArbitrateKey(
   text: string,
   state: string,
   arb: MoneyVerdict,
+  /** The turn's absolute deadline (CompleteOpts.deadlineAt) — this menu pick
+   *  must never outlive the answer the caller is already preparing. */
+  deadlineAt?: number,
 ): Promise<ArbiterPick | undefined> {
   if (!llm) return undefined;
   const opts: CompleteOpts = {
@@ -129,6 +132,7 @@ export async function llmArbitrateKey(
     temperature: 0,
     maxTokens: 160,
     topP: 1,
+    deadlineAt,
   };
   let reply: string;
   try {

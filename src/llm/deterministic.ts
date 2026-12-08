@@ -2865,7 +2865,7 @@ const NEED_NEGATION_RE = /(не|не)\s+(ми\s+треба|треба\s+ми|б�
 // «why dynamic». Same for the bare «KAKO SI». A how-are-you token is a greeting
 // ONLY as the WHOLE message (the anchored regex below still guarantees that),
 // so «како да стигнам до Капитол» is untouched.
-const _GREET_TOKENS = 'здраво|здр|доброутро|добро\\s*вечер|добро\\s*попладне|добро\\s*ноќ|добар\\s*вечер|добродојдо|добродојдовте|добар\\s*ден|како\\s*сте|како\\s*си|како\\s*иде|како\\s*оди|како\\s*е|еј|zdravo|zdr|dobro\\s*utro|dobro\\s*vece[r]?|dobro\\s*popladne|dobro\\s*nok|dobar\\s*vece[r]?|dobro|dobar\\s*den|kako\\s*ste|kako\\s*si|kako\\s*ide|kako\\s*odi|kako\\s*e|hello|hi|hey|ej|pozdrav|pozz|poz';
+const _GREET_TOKENS = 'здраво|здр|добро\\s*утро|добро\\s*вечер|добро\\s*попладне|добро\\s*ноќ|добар\\s*вечер|добродојдо|добродојдовте|добар\\s*ден|како\\s*сте|како\\s*си|како\\s*иде|како\\s*оди|како\\s*е|еј|zdravo|zdr|dobro\\s*utro|dobro\\s*vece[r]?|dobro\\s*popladne|dobro\\s*nok|dobar\\s*vece[r]?|dobro|dobar\\s*den|kako\\s*ste|kako\\s*si|kako\\s*ide|kako\\s*odi|kako\\s*e|hello|hi|hey|ej|pozdrav|pozz|poz';
 const _GREET_FILLER = "[\\s!.,?\\-:)('\"\\u00A0\\p{Extended_Pictographic}]";
 export const GREETING_ONLY_RE = new RegExp(`^(?:${_GREET_TOKENS}|${_GREET_FILLER})(?:${_GREET_FILLER}*(?:${_GREET_TOKENS}))?${_GREET_FILLER}*$`, 'iu');
 
@@ -8878,6 +8878,14 @@ export function detectOfftopic(text: string): boolean {
   // redirect to a parking question (queue #161/#164). The feature family owns
   // that text; the redirect must not claim it.
   if (detectFeatureAsk(text)) return false;
+  // A PURE GREETING IS NOT SMALL TALK (the 2026-12-07 [08:55] TUI capture):
+  // «ЗДРАВО КАКО СТЕ» is the greeting's own turn — the classifier's shared
+  // whitelist owns it and the discovery responder answers greeting.open. But
+  // this detector's «како (си|сте)» arm also fires, and OFFTOPIC is the FIRST
+  // simple fast-path row, which runs BEFORE the classifier — so the greeting
+  // was answered with the off-topic redirect. The whitelist decides here, in
+  // the shared predicate, so the router mirror and the executor agree.
+  if (GREETING_ONLY_RE.test(text.trim())) return false;
   // A SEARCH IS NEVER SMALL TALK (the [22:34] lane sweep): a message carrying
   // specs (rooms/м²/money/category) is doing business, however many stray
   // small-talk words ride on it — the redirect must not answer it. The policy

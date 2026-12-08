@@ -1173,6 +1173,10 @@ export class Classifier {
     let provider: string | undefined;
     let attempts = 0;
     const t0 = Date.now();
+    // ONE deadline for BOTH halves: the race that guarantees the verdict, and
+    // the client ladder that must STOP when it fires (without the second half
+    // the 60 s Gemini attempts kept running detached for minutes).
+    const deadlineMs = Math.max(500, this.cfg.classifyTimeoutMs ?? 8_000);
     try {
       const raw = await withDeadline(this.llm.complete({
         role: 'classify',
@@ -1185,7 +1189,8 @@ export class Classifier {
         // whose provider rotated three times is a quota story, and the ledger
         // is where that story has to be visible.
         onProvider: (p: string) => { provider = p; attempts++; },
-      }), Math.max(500, this.cfg.classifyTimeoutMs ?? 8_000));
+        deadlineAt: t0 + deadlineMs,
+      }), deadlineMs);
       parsed = parseClassified(raw);
     } catch (e) {
       console.error('[classify] LLM failed:', (e as Error).message);

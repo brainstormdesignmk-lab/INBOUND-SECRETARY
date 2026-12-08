@@ -177,7 +177,10 @@ test('parking: the ask becomes a parking facet — and not a price facet', () =>
   assert.equal(detectOfftopic('KAKO E RESENO PARKIRANJETO ?'), false);
   assert.equal(dispatchSimple('KAKO E RESENO PARKIRANJETO ?', 'property_query')?.intent, 'FEATURE_ASK');
   assert.equal(detectOfftopic('HI HOW ARE YOU ?'), true);
-  assert.equal(detectOfftopic('KAKO SI ?'), true);
+  // «KAKO SI ?» is a PURE GREETING (GREETING_ONLY_RE) — the greeting lane owns
+  // it since the 2026-12-07 [08:55] fix; the redirect must stand down.
+  assert.equal(detectOfftopic('KAKO SI ?'), false);
+  assert.equal(detectOfftopic('ШТО ПРАВИШ?'), true);
   assert.equal(dispatchSimple('HI HOW ARE YOU ?', 'property_query')?.intent, 'OFFTOPIC');
 });
 

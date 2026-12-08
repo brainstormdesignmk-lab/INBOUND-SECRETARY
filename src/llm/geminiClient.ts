@@ -68,7 +68,7 @@ export class GeminiClient implements LlmClient {
     private apiKey: string,
     private model: string,
     private classifyModel: string,
-    private timeoutMs = 60_000,
+    private timeoutMs = 25_000,
     /** Stable identity reported via CompleteOpts.onProvider (factory labels the
      *  three keys 'gemini:1'/'gemini:2'/'gemini:3'). */
     private provider = 'gemini',
@@ -82,9 +82,20 @@ export class GeminiClient implements LlmClient {
   async complete(o: CompleteOpts): Promise<string> {
     const model = o.role === 'classify' ? this.classifyModel : this.model;
     let lastErr: unknown;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    // TWO attempts, not three: a stalled provider costs the caller a failover
+    // delay, and the live keys answer in 2.6–7.7 s (p100). The caller's
+    // `deadlineAt` caps whatever is left; without one this bound is the only
+    // thing standing between a dead endpoint and a minutes-long silence.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      // THE WHOLE LADDER OBEYS THE CALLER'S DEADLINE (see CompleteOpts): a
+      // budget that is already spent must not even open a request, and the
+      // per-attempt timer may never outlive it.
+      const budget = o.deadlineAt === undefined ? this.timeoutMs : Math.min(this.timeoutMs, o.deadlineAt - Date.now());
+      if (budget <= 0) {
+        throw lastErr instanceof Error ? lastErr : new Error('gemini deadline exceeded');
+      }
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+      const timer = setTimeout(() => controller.abort(), budget);
       try {
         const res = await fetch(GEMINI_BASE, {
           method: 'POST',
@@ -125,7 +136,15 @@ export class GeminiClient implements LlmClient {
           console.warn(`[gemini] quota exhausted — key blocked for ${QUOTA_COOLDOWN_MS / 60_000} min (rotation will skip it)`);
           throw e;
         }
-        if (attempt < 3) await sleep(500 * attempt);
+        // THE DEADLINE ENDS THE LADDER: retrying (or sleeping) past the
+        // caller's budget is work nobody is waiting for any more.
+        if (o.deadlineAt !== undefined && Date.now() >= o.deadlineAt) throw e;
+        if (attempt < 2) {
+          const pause = 500 * attempt;
+          const left = o.deadlineAt === undefined ? Number.POSITIVE_INFINITY : o.deadlineAt - Date.now();
+          if (left <= pause) throw e;
+          await sleep(pause);
+        }
       } finally {
         clearTimeout(timer);
       }

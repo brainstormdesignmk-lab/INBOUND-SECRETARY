@@ -37,6 +37,13 @@ export interface AppConfig {
    *  the verdict is STAY + `degraded`, which the ledger counts, instead of a
    *  silent STAY that looks like a decision. */
   classifyTimeoutMs: number;
+  /** Absolute budget for ONE responder turn's model work — the arbiter menu
+   *  pick, the dynamic generation and the prose call share it, and every leaf
+   *  client receives it as `deadlineAt` (CompleteOpts). On expiry the turn
+   *  serves its code-built answer instead of waiting out the provider ladder:
+   *  the 2026-12-07 TUI log had a stalled key burning 3 × 60 s per attempt
+   *  AFTER the turn was answered, then rotating to the next key for six more. */
+  respondTimeoutMs: number;
   topP: number;
   topK: number;
   maxTokens: number;
@@ -139,6 +146,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     localModelPath: process.env.LINA_LOCAL_MODEL || path.join(process.cwd(), 'data', 'route-model.json'),
     localConfidenceFloor: num(process.env.LINA_LOCAL_FLOOR, 0.72),
     classifyTimeoutMs: num(process.env.CLASSIFY_TIMEOUT_MS, 8_000),
+    respondTimeoutMs: num(process.env.RESPOND_TIMEOUT_MS, 30_000),
     topP: num(process.env.TOP_P, 0.95),
     topK: num(process.env.TOP_K, 40),
     maxTokens: num(process.env.MAX_TOKENS, 1024),

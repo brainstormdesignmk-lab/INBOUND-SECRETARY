@@ -12,6 +12,10 @@ export class HybridClient implements LlmClient {
     try {
       return await this.primary.complete(o);
     } catch (e) {
+      // A SPENT DEADLINE IS NOT A FALLBACK (see CompleteOpts): the caller's
+      // turn is already being answered without a model, and opening another
+      // request would only extend detached work.
+      if (o.deadlineAt !== undefined && Date.now() >= o.deadlineAt) throw e;
       console.error('[hybrid] primary LLM failed — falling back to Groq:', (e as Error).message);
       return this.fallback.complete(o);
     }

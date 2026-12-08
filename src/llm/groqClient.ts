@@ -33,6 +33,12 @@ export class GroqClient implements LlmClient {
     const model = o.role === 'classify' ? this.classifyModel : this.model;
     let lastErr: unknown;
     for (let attempt = 1; attempt <= 3; attempt++) {
+      // THE WHOLE LADDER OBEYS THE CALLER'S DEADLINE (see CompleteOpts) — a
+      // fallback backend must not start (or sleep into) a budget already spent.
+      const budget = o.deadlineAt === undefined ? undefined : o.deadlineAt - Date.now();
+      if (budget !== undefined && budget <= 0) {
+        throw lastErr instanceof Error ? lastErr : new Error('groq deadline exceeded');
+      }
       try {
         const params: Record<string, unknown> = {
           model,
@@ -63,7 +69,10 @@ export class GroqClient implements LlmClient {
           params.max_tokens = o.maxTokens;
         }
 
-        const res = await this.client.chat.completions.create(params as any);
+        const res = await this.client.chat.completions.create(
+          params as any,
+          budget === undefined ? undefined : { timeout: Math.min(25_000, budget) },
+        );
         let text = res.choices[0]?.message?.content?.trim() ?? '';
         if (!text) throw new Error('empty completion');
 
@@ -78,7 +87,13 @@ export class GroqClient implements LlmClient {
       } catch (e) {
         lastErr = e;
         console.error(`[groq] attempt ${attempt} failed:`, (e as Error).message);
-        if (attempt < 3) await sleep(500 * attempt);
+        if (o.deadlineAt !== undefined && Date.now() >= o.deadlineAt) throw e;
+        if (attempt < 3) {
+          const pause = 500 * attempt;
+          const left = o.deadlineAt === undefined ? Number.POSITIVE_INFINITY : o.deadlineAt - Date.now();
+          if (left <= pause) throw e;
+          await sleep(pause);
+        }
       }
     }
     throw lastErr instanceof Error ? lastErr : new Error('groq failed');

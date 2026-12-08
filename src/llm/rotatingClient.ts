@@ -20,9 +20,13 @@ export class RotatingClient implements LlmClient {
     const blocked = (c: LlmClient): boolean => (c as { quotaBlocked?: boolean }).quotaBlocked === true;
     const start = this.idx;
     let lastErr: unknown;
+    // THE LADDER STOPS AT THE CALLER'S DEADLINE (see CompleteOpts): once the
+    // budget is spent, trying the next key is work no caller is waiting for.
+    const expired = (): boolean => o.deadlineAt !== undefined && Date.now() >= o.deadlineAt;
     // Pass 1: healthy backends only — skip keys on a 429 quota cooldown so an
     // exhausted key costs ZERO attempts (no wasted rejected requests, no latency).
     for (let i = 0; i < this.clients.length; i++) {
+      if (expired()) break;
       const pos = (start + i) % this.clients.length;
       if (blocked(this.clients[pos])) continue;
       this.idx = (pos + 1) % this.clients.length; // next request starts on the next backend
@@ -38,6 +42,7 @@ export class RotatingClient implements LlmClient {
     // Pass 2: ALL backends are on cooldown — probe them anyway (one request
     // each; the 429 refreshes the cooldown) so failover to the fallback is honest.
     for (let i = 0; i < this.clients.length; i++) {
+      if (expired()) break;
       const pos = (start + i) % this.clients.length;
       if (!blocked(this.clients[pos])) continue;
       this.idx = (pos + 1) % this.clients.length;
@@ -50,6 +55,7 @@ export class RotatingClient implements LlmClient {
         console.error(`[rotate] backend #${pos + 1} (quota) failed — trying next:`, (e as Error).message);
       }
     }
+    if (expired()) throw lastErr instanceof Error ? lastErr : new Error('rotating deadline exceeded');
     throw lastErr instanceof Error ? lastErr : new Error('all rotating backends failed');
   }
 }

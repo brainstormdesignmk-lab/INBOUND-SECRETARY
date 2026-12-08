@@ -39,6 +39,20 @@ const FEE_RE = /(?<![\d.,])(300|500|600)\s*(мкд|ден\.?|денари)(?![\p
 const OWNER_JUMP_RE = /(морам да го контактирам|ќе го контактирам|да го контактирам|контактирам со сопственикот|прашам го сопственикот|телефонски број|телефон за контакт|број за контакт|кажете ми го вашиот телефон|дајте ми го вашиот телефон|име и телефонски|име и презиме и телефон)/i;
 const OWNER_JUMP_ALLOWED = new Set(['contact_collection', 'visit_scheduling', 'owner_checking', 'time_confirm', 'pending', 'queued']);
 
+/** Bound ONE turn's model work. The clients also receive the absolute deadline
+ *  (CompleteOpts.deadlineAt) so their ladders stop; this race is the guarantee
+ *  for the CALLER — a backend that ignores its budget can never hold a client
+ *  waiting. The catch in escalate() turns the expiry into the LLM-less answer. */
+function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`respond deadline ${ms}ms exceeded`)), ms);
+    p.then(
+      v => { clearTimeout(timer); resolve(v); },
+      e => { clearTimeout(timer); reject(e); },
+    );
+  });
+}
+
 // ── PLACE-CLAIM GROUNDING (the [18:59] V16K11 capture) ───────────────────────
 //
 //   ZA NEJZE MI TREBAAT INFORMACII
@@ -314,7 +328,10 @@ export class Responder {
     // GENERATE only: the caller already ran the exact, state-scoped recall. The
     // fuzzy recall inside dynamicAnswer is state-agnostic and would let a
     // `closing` answer serve in `idle` through this door.
-    return generateDynamic(this.escalationLlm, session, userText, store);
+    // Same turn budget as escalate(): this door is called at the classify seam,
+    // where nobody else holds a deadline.
+    const deadlineAt = Date.now() + Math.max(1_000, this.cfg.respondTimeoutMs ?? 30_000);
+    return generateDynamic(this.escalationLlm, session, userText, store, deadlineAt);
   }
 
   /** Pin the brain that handles BANK/DETECTOR MISSES. Called once at boot
@@ -371,6 +388,12 @@ export class Responder {
     userText: string,
     opts: { answerAll?: boolean } = {},
   ): Promise<RespondResult> {
+    // ONE BUDGET FOR EVERY MODEL CALL THIS TURN MAY MAKE (arbiter, dynamic
+    // generation, prose). The 2026-12-07 TUI log showed a stalled Gemini key
+    // costing 3 × 60 s per attempt beyond the caller's patience; a turn must
+    // degrade to the code-built answer in a browseable time, not minutes.
+    const deadlineMs = Math.max(1_000, this.cfg.respondTimeoutMs ?? 30_000);
+    const deadlineAt = Date.now() + deadlineMs;
     // P5.2 OPTION 3 — LLM AS LAST-RESORT ARBITER, money residue ONLY.
     // When the deterministic money region left the turn unclaimed (the explicit
     // unknown.<topic>.<act> bucket), one constrained attempt precedes free-form
@@ -393,7 +416,7 @@ export class Responder {
       provisionBlocked: arbStore?.neverServes(userText, 'provision.') ?? false,
     });
     if (arb.lane === null && arb.bucket) {
-      const pick = await llmArbitrateKey(this.escalationLlm, userText, session.state, arb);
+      const pick = await llmArbitrateKey(this.escalationLlm, userText, session.state, arb, deadlineAt);
       if (pick) {
         const line = pickVariant(pick.key, { recent: assistantTexts(session) });
         const arbText = line ? this.served(session, line, grounding) : undefined;
@@ -420,7 +443,7 @@ export class Responder {
     // the `shouldTryDynamic` gate makes at the handler seam, asked here too.
     const bank = dynamicAllowedHere(session) ? getLearnedBank() : undefined;
     if (bank) {
-      const dyn = await dynamicAnswer(this.escalationLlm, session, userText, bank);
+      const dyn = await dynamicAnswer(this.escalationLlm, session, userText, bank, deadlineAt);
       const dynText = dyn ? this.served(session, dyn.text, grounding) : undefined;
       if (dyn && dynText) {
         console.log(`[timing] dynamic ${dyn.source} → ${dyn.key ?? '—'}`);
@@ -453,14 +476,15 @@ export class Responder {
     let provider: string | undefined;
     const t0 = Date.now();
     try {
-      const text = await this.escalationLlm.complete({
+      const text = await withDeadline(this.escalationLlm.complete({
         role: 'respond',
         messages,
         temperature: this.cfg.personaTemp,
         maxTokens: this.cfg.maxTokens,
         topP: this.cfg.topP,
         onProvider: p => { provider = p; },
-      });
+        deadlineAt,
+      }), deadlineMs);
       const ms = Date.now() - t0;
       // THE BORROWED TERM (the [01:51] capture): inside the visit/fee/contact
       // ladder the protocol owns terms. Free prose there invented «четврток во

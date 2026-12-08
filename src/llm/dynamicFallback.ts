@@ -426,6 +426,9 @@ export async function generateDynamic(
   store: {
     addDynamic: (key: string, state: string, msg: string, answer: string, meta?: { template?: string; place?: string; unreviewed?: boolean }) => boolean;
   },
+  /** The caller's absolute deadline (CompleteOpts.deadlineAt), threaded onto
+   *  the one generation call so a stalled backend cannot outlive the turn. */
+  deadlineAt?: number,
 ): Promise<DynamicResult | undefined> {
   const facts = knownFacts(session);
   const factBlock = facts.length > 0
@@ -459,6 +462,7 @@ export async function generateDynamic(
       temperature: 0.3,
       maxTokens: 300,
       topP: 0.95,
+      deadlineAt,
     });
     const answer = res.trim();
     const typeKnown = typeEstablished(session.slots, userMsg);
@@ -516,8 +520,9 @@ export async function dynamicAnswer(
     retrieveDynamic: (m: string) => { key: string; answer: string; msg?: string } | undefined;
     addDynamic: (key: string, state: string, msg: string, answer: string, meta?: { template?: string; place?: string; unreviewed?: boolean }) => boolean;
   },
+  deadlineAt?: number,
 ): Promise<DynamicResult | undefined> {
   const recalled = recallDynamic(store, userMsg, typeEstablished(session.slots, userMsg), sessionPlaces(session));
   if (recalled) return recalled;
-  return generateDynamic(llm, session, userMsg, store);
+  return generateDynamic(llm, session, userMsg, store, deadlineAt);
 }

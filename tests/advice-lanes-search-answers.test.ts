@@ -112,8 +112,11 @@ test('genuine advice questions keep their lanes', () => {
   // having documents («ne treba li…?» is still an ask).
   assert.equal(detectDocumentsAsk('KAKVI DOKUMENTI TREBAAT ZA KUPUVANJE?'), true);
   assert.equal(detectDocumentsAsk('NE TREBA LI DA NOSAM DOKUMENTI?'), true);
-  // Small talk without criteria still redirects.
-  assert.equal(detectOfftopic('KAKO SI ?'), true);
+  // Small talk without criteria still redirects — but «KAKO SI ?» is a PURE
+  // GREETING (GREETING_ONLY_RE; the 2026-12-07 [08:55] fix): it belongs to the
+  // greeting lane, not the offtopic redirect. Real small talk still redirects.
+  assert.equal(detectOfftopic('KAKO SI ?'), false);
+  assert.equal(detectOfftopic('ШТО ПРАВИШ?'), true);
 });
 
 const ROWS: Property[] = [
@@ -217,8 +220,10 @@ test('production route-drift replay: no advice lane claims these captures', () =
   }
   // A recommendation ask is never a price negotiation:
   assert.equal(detectNegotiate('koj stan bi mi go preporacale 54 ili 63 i zosto ?'), false);
-  // …and the genuine lanes still fire on their own shapes.
-  assert.equal(detectOfftopic('KAKO SI ?'), true);
+  // …and the genuine lanes still fire on their own shapes. A pure greeting is
+  // NOT small talk (the [08:55] fix) — use a non-greeting courtesy here.
+  assert.equal(detectOfftopic('KAKO SI ?'), false);
+  assert.equal(detectOfftopic('ШТО ПРАВИШ?'), true);
   assert.equal(detectNeighborhoodAsk('VO KOJA NASELBA IMA NAJDOBRI STANOVI?'), true);
   assert.equal(detectFeatureAsk('DALI IMA TERASA VO STANOT ?'), true);
   assert.equal(detectFeatureAsk('kolku kvadrati ima ?'), true);
