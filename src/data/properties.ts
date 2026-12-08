@@ -769,6 +769,18 @@ const _modAdjacent = (ws: string[], i: number): boolean =>
  *  does NOT contain 'vo lisice' — the match starts inside 'novo') and overlaps
  *  preceded by a settlement modifier ('novo lisice, karpos' does not contain
  *  bare 'lisice' — that token names the SIBLING settlement). */
+const LOC_INFLECTION_TAIL_RE = /^(?:ata|eto|ite|oto|ot|ta|to|te|va|vo|a|e|i)$/u;
+/** THE DEFINITE/PLURAL FORM OF A PLACE NAME IS THE BASE + AN ARTICLE: the
+ *  [10:07] ask «KAKO ODAT STANOVITE VO KARPOSITE?» is «Карпош» + «ите», but
+ *  locKeys keeps the whole inflected word, so neither containment nor the
+ *  5-char word overlap could see it. Only a real article tail counts, on a
+ *  stem of 4+ letters — short words («вода», «влае») never fold into names. */
+function _inflectedLoc(stem: string, form: string): boolean {
+  if (stem.length < 4 || form.length <= stem.length) return false;
+  if (!form.startsWith(stem)) return false;
+  return LOC_INFLECTION_TAIL_RE.test(form.slice(stem.length));
+}
+
 function _containsLoc(small: string, big: string): boolean {
   if (!small || small.length > big.length) return false;
   const isWordCh = (ch: string) => /[\p{L}\p{N}]/u.test(ch);
@@ -817,6 +829,8 @@ export function locMatches(query: string, feedLoc: string): boolean {
       // Sibling settlements (Ново Лисиче vs Лисиче) are distinct places —
       // neither containment nor word-overlap may merge them.
       if (_siblingSettlements(a, b)) continue;
+      // The client's definite/plural form names the same place (КАРПОШИТЕ).
+      if (_inflectedLoc(a, b) || _inflectedLoc(b, a)) return true;
       if (_containsLoc(a, b) || _containsLoc(b, a)) return true;
       // Word-level: "sto imas vo karpos" contains the word "karpos", which is
       // a transliterated word of "Карпош III" — a client naming just the base
@@ -834,7 +848,9 @@ export function locMatches(query: string, feedLoc: string): boolean {
         .map(x => x.w);
       const aw = bare(aw0);
       const bw = bare(bw0);
-      if (aw.some(w => bw.includes(w))) return true;
+      // …and the inflected WORD is the same word (КАРПОШИТЕ → Карпош III): the
+      // full-key fold above cannot see it because «Карпош III» keeps its space.
+      if (aw.some(w => bw.some(x => w === x || _inflectedLoc(w, x) || _inflectedLoc(x, w)))) return true;
     }
   }
   return false;

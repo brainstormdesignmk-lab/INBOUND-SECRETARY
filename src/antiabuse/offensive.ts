@@ -516,6 +516,12 @@ const LEXICON: LexiconEntry[] = [
       'si ti normalna', 'si ti normalen', 'dali si ti normalna', 'dali si normalen',
       'normalna li si', 'normalen li si'],
     reason: 'dali si ti normalna (are you normal — directed 2nd-person only)' },
+  // «ЛЕШИНАРИ» (vultures) — the [10:16] burst: «МА КАКВА ПОЧИТ , ЛЕШИНАРИ
+  // ЕДНИ». The word has no innocent real-estate reading, so the stem needs no
+  // boundary; the plural/definite forms all embed «lesinar».
+  { id: 'H21', category: 'heavy_insult', severity: 2, confidence: 0.9,
+    stems: ['lesinar', 'lesinari', 'lesinarite', 'lesinarka'],
+    reason: 'lesinari (лешинари — vultures, a directed insult)' },
 
   // "GLUPERDO" — the [20:54] capture: «PRASUVAM ZA GARSONJERA KAJ KATOLICKA
   // GLUPERDO» was served as an ordinary question about a flat. A direct jab at

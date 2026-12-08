@@ -5019,7 +5019,16 @@ export function detectRecallCategory(text: string): { house?: boolean; garsonjer
   // THE SHARED READER, not another list: this function and the recall detector
   // used to hold two copies of the same category vocabulary («куќ[аи]» here,
   // «куќа|куќата|кука…» there), and two copies drift.
-  const named = propertyCategoriesIn(text.replace(/\s+/g, ' '));
+  let named = propertyCategoriesIn(text.replace(/\s+/g, ' '));
+  // A DOUBLED LETTER IS A TYPO, NOT A DIFFERENT WORD (the [10:11] capture:
+  // «А ОНАА ГААРСОЊЕРАТА КАЈ ЦРНОГОРСКА АМБАСАДА» named the category twice and
+  // the doubled «а» left the reader empty, so the serve fell back to the
+  // landmark batch with a двособен and a деловен простор). Only retried when
+  // the direct read found NOTHING, so a real category is never altered.
+  if (named.length === 0) {
+    const folded = text.replace(/([\p{L}])\1+/gu, '$1').replace(/\s+/g, ' ');
+    if (folded !== text.replace(/\s+/g, ' ')) named = propertyCategoriesIn(folded);
+  }
   const out: { house?: boolean; garsonjera?: boolean; plac?: boolean; business?: boolean } = {};
   if (named.includes('house')) out.house = true;
   if (named.includes('garsonjera')) out.garsonjera = true;
