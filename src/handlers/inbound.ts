@@ -2965,13 +2965,26 @@ export class InboundHandler {
         const rows = shown
           .map(c => all.find(p => p.eb === c.eb))
           .filter((p): p is Property => !!p);
-        const countWord = ['', 'една', 'две', 'три'][rows.length] ?? String(rows.length);
+        // THE CATEGORY THE CLIENT NAMED LOCKS THE BATCH (the [10:11] capture:
+        // «ГААРСОЊЕРАТА КАЈ ЦРНОГОРСКА АМБАСАДА» was answered with a двособен
+        // and a деловен простор beside the гарсоњера). The place's ring holds
+        // every type; the recall names one. A category hit never widens back
+        // to the mixed batch — only a batch with NO row of that category does.
+        const wantCat = detectRecallCategory(text);
+        const catOk = (p: Property): boolean => wantCat.garsonjera
+          ? (p.studio === true || p.bedrooms === 1)
+          : wantCat.house ? !!p.house
+            : wantCat.business ? !!p.business
+              : wantCat.plac ? !!p.plac : true;
+        const typedRows = rows.filter(catOk);
+        const shownRows = typedRows.length > 0 ? typedRows : rows;
+        const countWord = ['', 'една', 'две', 'три'][shownRows.length] ?? String(shownRows.length);
         // The place is the one the client named: the map's resolved POI when it
         // exists, else the feed row's OWN landmark (a replay or a map-less run
         // must not lose the name the ad already carries).
-        const placeName = poi?.name ?? rows[0]?.landmarks?.[0]?.landmark ?? rows[0]?.landmark;
+        const placeName = poi?.name ?? shownRows[0]?.landmarks?.[0]?.landmark ?? shownRows[0]?.landmark;
         const place = placeName ? ` близу ${displayPlaceName(placeName)}` : ' во тој дел од градот';
-        const lines = rows.map(p => {
+        const lines = shownRows.map(p => {
           // THE ROW'S OWN FACTS, structured columns first (тераса, лифт, кат,
           // реновирање) and the ad's first sentence only when it has none — the
           // client must be able to answer «таа со терасата» from this line.
@@ -2991,16 +3004,16 @@ export class InboundHandler {
           clarify: `Имам ${countWord} недвижности${place}:\n\n${lines}\n\n`
             + 'Дали некоја од нив е таа што ја баравте? Ако не, продолжувам да барам.',
           fromFeed: true,
-          clarifyEbs: rows.map(p => p.eb),
+          clarifyEbs: shownRows.map(p => p.eb),
           // The place the hunt is locked to: the map's POI when it resolved, else
           // the matched row's OWN coordinates and landmark (a map-less run —
           // replay, fixture — must scope the continuation the same way).
           clarifyAnchor: poi
             ? { name: poi.name, lat: poi.lat, lon: poi.lon }
-            : (rows[0]?.lat !== undefined && rows[0]?.lon !== undefined
+            : (shownRows[0]?.lat !== undefined && shownRows[0]?.lon !== undefined
               ? {
-                  name: rows[0]?.landmarks?.[0]?.landmark ?? rows[0]?.landmark ?? placeName ?? '',
-                  lat: rows[0].lat, lon: rows[0].lon,
+                  name: shownRows[0]?.landmarks?.[0]?.landmark ?? shownRows[0]?.landmark ?? placeName ?? '',
+                  lat: shownRows[0].lat, lon: shownRows[0].lon,
                 }
               : undefined),
         };
@@ -9850,7 +9863,15 @@ export class InboundHandler {
           && (!!session.slots.business || session.slots.house !== undefined
             || !!session.slots.plac || !!session.slots.yard || !!session.slots.dualService);
         const namedArea = numbered.length > 0 ? numbered.join(', ') : await this.areaNamed(text);
-        const areaRaw = cityAsk ? undefined : namedArea ?? (pinnedTypedFunnel ? session.slots.location : undefined);
+        // THE PLACE HE NAMED IS THE SCOPE (the [10:09] capture): «…KUKJA KAJ
+        // OLIMPIKO» was answered «во сите населби» because Олимпико is a POI,
+        // not a feed area. The POI's own OSM quarter (Тафталиџе) fills the
+        // area, so the ranking is measured where the client pointed.
+        const poiWish = cityAsk ? undefined : this.placeWish(text);
+        const placeArea = !cityAsk && namedArea === undefined && poiWish
+          ? await this.areaAtPlace(poiWish) : undefined;
+        const areaRaw = cityAsk ? undefined
+          : namedArea ?? placeArea ?? (pinnedTypedFunnel ? session.slots.location : undefined);
         // A bare family word in the message („KARPOS“) must rank the WHOLE
         // family, not whichever numbered row the feed happens to hold first —
         // the same collapse the band lane makes. An explicit numeral (named in
