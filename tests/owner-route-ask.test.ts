@@ -98,18 +98,25 @@ test('[route ask] every stop’s owner hears why the hour is tight', async () =>
   h.seed([82, 84]);
   await h.say('ПЕТОК ВО 17:00, САКАМ ДА ГИ ВИДАМ ДВАТА');
 
-  assert.equal(h.asks.length, 2, `both owners asked in one round: ${JSON.stringify(h.asks)}`);
-  for (const ask of h.asks) {
-    assert.match(ask.text, ROUTE_REASON, `the route is stated to EB ${ask.eb}: ${ask.text}`);
-    assert.match(ask.text, new RegExp(`број ${ask.eb}`, 'u'), `his own flat is named: ${ask.text}`);
-    assert.match(ask.text, /\?$/u, `it still ends with a question: ${ask.text}`);
-    assert.doesNotMatch(ask.text, FEE_RE, `no agency fee to an owner: ${ask.text}`);
-    assert.doesNotMatch(ask.text, /\{eb\}|\{time\}/u, `placeholders are filled: ${ask.text}`);
-  }
-  // The two stops are asked different hours (the chain), and each ask carries
-  // HIS hour — a shared hour would promise a double booking.
-  assert.match(h.asks[0]!.text, /17:00/u, h.asks[0]!.text);
-  assert.match(h.asks[1]!.text, /18:00/u, h.asks[1]!.text);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first owner hears the
+  // route reason and his own hour; the next question waits for his answer.
+  assert.equal(h.asks.length, 1, `the first owner only: ${JSON.stringify(h.asks)}`);
+  const first = h.asks[0]!;
+  assert.match(first.text, ROUTE_REASON, `the route is stated to EB ${first.eb}: ${first.text}`);
+  assert.match(first.text, new RegExp(`број ${first.eb}`, 'u'), `his own flat is named: ${first.text}`);
+  assert.match(first.text, /\?$/u, `it still ends with a question: ${first.text}`);
+  assert.doesNotMatch(first.text, FEE_RE, `no agency fee to an owner: ${first.text}`);
+  assert.doesNotMatch(first.text, /\{eb\}|\{time\}/u, `placeholders are filled: ${first.text}`);
+  assert.match(first.text, /17:00/u, first.text);
+  // His answer releases the second question, one hour later (a shared hour
+  // would promise a double booking).
+  await h.answer(82, 'MOZE', 'Петок во 17:00');
+  assert.equal(h.asks.length, 2, `the answer releases the next ask: ${JSON.stringify(h.asks)}`);
+  const second = h.asks[1]!;
+  assert.match(second.text, ROUTE_REASON, `the route is stated to EB ${second.eb}: ${second.text}`);
+  assert.match(second.text, new RegExp(`број ${second.eb}`, 'u'), `his own flat is named: ${second.text}`);
+  assert.match(second.text, /\?$/u, `it still ends with a question: ${second.text}`);
+  assert.match(second.text, /18:00/u, second.text);
 });
 
 test('[route ask] a lone visit keeps the single-visit intro', async () => {
@@ -161,17 +168,17 @@ test('[route re-arm] an availability-only answer is filed against HIS stop', asy
   const h = makeHandler();
   h.seed([82, 84]);
   await h.say('ПЕТОК ВО 17:00, САКАМ ДА ГИ ВИДАМ ДВАТА');
-  // The SECOND stop's owner answers only the availability half («DOSTAPNA E DA»)
-  // — the operator pane has his card open, so he is the chat's current property
-  // while the client's term is still the START of the route (17:00).
+  // The FIRST stop's owner (the one this round asked) answers only the
+  // availability half («DOSTAPNA E DA»). ONE owner is in flight at a time, so
+  // his hour is the route's 17 — the second stop's chained 18 is not his.
   const s = h.sessions.get(h.chatId)!;
   assert.match(s.slots.visitTime ?? '', /17:00/u, `the client's start: ${s.slots.visitTime}`);
-  s.slots.propertyId = 84;
+  s.slots.propertyId = 82;
   s.state = 'owner_checking';
   h.sessions.set(s);
   const ack = h.handler.ownerQuestionReply(h.chatId, 'DOSTAPNA E DA');
   assert.ok(ack, 'the owner must be answered');
-  assert.match(ack!, /Евидентен број 84/u, `his flat is named: ${ack}`);
-  assert.match(ack!, /18:00/u, `his stop's hour: ${ack}`);
-  assert.doesNotMatch(ack!, /17:00/u, `never the other stop's hour: ${ack}`);
+  assert.match(ack!, /Евидентен број 82/u, `his flat is named: ${ack}`);
+  assert.match(ack!, /17:00/u, `his stop's hour: ${ack}`);
+  assert.doesNotMatch(ack!, /18:00/u, `never the other stop's hour: ${ack}`);
 });

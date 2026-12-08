@@ -109,11 +109,14 @@ const TERM = 'PETOK VO 5';
 test('[21:45] the asks start at the client\'s 5 and chain to 6, in the announced order', async () => {
   const h = makeHandler();
   const reply = await h.say(TERM);
-  assert.equal(h.asks.length, 2, `one question per owner: ${JSON.stringify(h.asks)}`);
-  // 5 FIRST — the client's own hour goes to the first stop of the route…
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first stop's owner is
+  // asked at the client's hour; the next question waits for his answer.
+  assert.equal(h.asks.length, 1, `the first owner only: ${JSON.stringify(h.asks)}`);
   assert.match(h.asks[0] ?? '', /број 66/u, `the first stop is asked first: ${h.asks[0]}`);
   assert.match(h.asks[0] ?? '', /во 17:00/u, `and at HIS hour: ${h.asks[0]}`);
-  // …and the second stop one hour later.
+  // …and the second stop is asked one hour later once the first answers.
+  await h.answer(66, 'OK', 'Петок во 17:00');
+  assert.equal(h.asks.length, 2, `the answer releases the next ask: ${JSON.stringify(h.asks)}`);
   assert.match(h.asks[1] ?? '', /број 82/u, `the next stop is asked second: ${h.asks[1]}`);
   assert.match(h.asks[1] ?? '', /во 18:00/u, `chained to 6: ${h.asks[1]}`);
   // The promise names the flats in the order they are asked, so the operator

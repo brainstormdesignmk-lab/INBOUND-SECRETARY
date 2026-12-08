@@ -138,8 +138,10 @@ test('[deferral] the flat that cannot share the day gets its OWN term next', asy
   const h = makeHandler([82, 84, 88]);
   h.seed();
   await h.say(`${DAY1} ВО 17:00, САКАМ ДА ГИ ВИДАМ ТРИТЕ`);
-  // Three owners asked in one parallel round: 17, 18, 19.
-  assert.equal(h.asks.length, 3, `one round: ${JSON.stringify(h.asks)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): 82 is asked 17 first, and
+  // each answer releases the next question (17, 18, 19).
+  assert.equal(h.asks.length, 1, `the first owner only: ${JSON.stringify(h.asks)}`);
+  assert.match(h.asks[0] ?? '', /број 82/u, h.asks[0] ?? '');
 
   // 82 and 84 agree; 88 can only do 12:00. The negotiator first tries ONE hour
   // that would still fit him into the route, then settles for his own term.

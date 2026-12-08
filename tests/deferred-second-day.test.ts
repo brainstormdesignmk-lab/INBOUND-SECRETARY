@@ -141,7 +141,7 @@ test('[second miss] a day nobody can do is a miss; the second one goes solo and 
   const h = makeHandler();
   h.seed();
   await h.say(`${DAY1} ВО 17:00, САКАМ ДА ГИ ВИДАМ СИТЕ ТРИ`);
-  assert.equal(h.asks.length, 3, `one parallel round: ${JSON.stringify(h.asks.map(a => a.eb))}`);
+  assert.equal(h.asks.length, 1, `one owner at a time: ${JSON.stringify(h.asks.map(a => a.eb))}`);
   // 82 can do the day; 84 and 88 cannot («not that day» carries no alternative
   // hour, so there is nothing to solve them onto this day).
   await h.answer(82, 'MOZE', `${titleDay(DAY1)} во 17:00`);
@@ -160,8 +160,10 @@ test('[second miss] a day nobody can do is a miss; the second one goes solo and 
   const before = h.asks.length;
   await h.say(`${DAY2} ВО 14:00`);
   const day2 = h.asks.slice(before);
-  assert.deepEqual(day2.map(a => a.eb).sort((x, y) => x - y), [84, 88],
-    `one parallel round for the owed pair: ${JSON.stringify(day2)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first owed flat is
+  // asked; `answerRound` below drives the rest of the round.
+  assert.deepEqual(day2.map(a => a.eb), [84],
+    `one owner at a time for the owed pair: ${JSON.stringify(day2)}`);
   const secondMiss = await h.answerRound({ 84: 'НЕ МОЖАМ ТОЈ ДЕН', 88: 'НЕ МОЖАМ ТОЈ ДЕН' });
   assert.match(secondMiss, /84/u, `the owed flats are named: ${secondMiss}`);
   assert.match(secondMiss, /88/u, secondMiss);

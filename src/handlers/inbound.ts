@@ -4196,6 +4196,13 @@ export class InboundHandler {
       stop.askedHours = [...(stop.askedHours ?? []), ask.hour];
       stop.pendingHour = undefined;
       asked.push({ eb: ask.eb, hour: ask.hour, priorTerm });
+      // ONE OWNER AT A TIME (the owner's 2026-12-07 protocol: «FIRST SHE ASKS
+      // THE FIRST OWNER AND CHATS WITH HIM … OK HE ASKS THE SECOND ONE»). The
+      // whole round used to go out in one burst, which put two owners on the
+      // same negotiation and gave the client a plan built from answers he had
+      // not seen. Every verdict re-enters advanceChain and releases the next
+      // question, so each hour is chained to the one already agreed.
+      break;
     }
     plan.assignments = undefined; // the route is being re-solved
     plan.roundAt = Date.now(); // every round stamps its own wait
@@ -4225,6 +4232,13 @@ export class InboundHandler {
     }
     this.armChainWatchdog(session.chatId);
     this.armRouteStatusTimer(session);
+    // THE CLIENT HEARS WHAT IS CONFIRMED WHILE THE NEXT OWNER IS ASKED (the
+    // [21:45] contract survives the one-at-a-time change): without this line
+    // the chat went silent after the first owner's «ок» until the last one
+    // answered, which read as «she freezes after he says ok».
+    if (asked.length > 0 && plan.stops.some(s => s.status === 'ok' || s.status === 'counter')) {
+      void this.routeProgressLine(session, plan, plan.stops.filter(s => s.status !== 'dropped'));
+    }
   }
 
   /** One owner's answer for the stop he was asked about. */
@@ -25465,6 +25479,19 @@ ${contactReminder}`;
       // candidates() already locks to the selected area(s) and never spills —
       // an exhausted area returns [] here, which routes to the "different area?"
       // ask instead of silently offering another neighborhood.
+      // EVERY SERVE OBEYS THE STORED ROOM CRITERION (the [10:03] capture: «DVE
+      // SPALNI» was on file, and the batch near Буњаковец led with a
+      // гарсоњера). A place-narrowed pool used to be able to drop the rooms
+      // the funnel had already collected; the criterion now holds on the pool
+      // itself. Only an EMPTY strict set falls back to the wider pool, so an
+      // exhausted area still gets its honest «nothing with those rooms here».
+      if (session.slots.bedrooms !== undefined && session.slots.garsonjera !== true) {
+        const wantRooms = session.slots.bedrooms;
+        const roomOk = (p: Property): boolean => p.studio === true
+          ? wantRooms === 1 : p.bedrooms === wantRooms;
+        const strict = pool.filter(roomOk);
+        if (strict.length > 0) pool.splice(0, pool.length, ...strict);
+      }
       // PRESENTATION LADDER: every batch is a PAIR of 2, walked as
       //   1st: price-closest to budget (the best-guess top picks)
       //   2nd: the CHEAPEST pair

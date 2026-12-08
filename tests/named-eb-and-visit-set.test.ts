@@ -209,11 +209,12 @@ test('[06:52] the term arranges the WHOLE set he named, not only the last one', 
   assert.equal(s.state, 'owner_checking', `the route opens the owners: ${s.state}`);
   assert.ok(s.slots.visitPlan, 'the term starts a ROUTE over the set');
   assert.deepEqual(s.slots.visitPlan!.stops.map(x => x.eb), [52, 51], 'every flat in the set is a stop');
-  assert.equal(s.slots.visitPlan!.stops.filter(x => x.status === 'asked').length, 2,
-    `both owners are asked in the same round: ${JSON.stringify(s.slots.visitPlan!.stops)}`);
-  assert.equal(ownerAsks.length, 2, `one question per owner: ${JSON.stringify(ownerAsks)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first flat's owner is
+  // asked now; the second waits for his answer (so the hour can be chained).
+  assert.equal(s.slots.visitPlan!.stops.filter(x => x.status === 'asked').length, 1,
+    `one owner at a time: ${JSON.stringify(s.slots.visitPlan!.stops)}`);
+  assert.equal(ownerAsks.length, 1, `the first question only: ${JSON.stringify(ownerAsks)}`);
   assert.match(ownerAsks.join('\n'), /број 52/u, ownerAsks.join('\n'));
-  assert.match(ownerAsks.join('\n'), /број 51/u, ownerAsks.join('\n'));
   assert.doesNotMatch(sent.at(-1) ?? '', /Кој термин/u,
     `the term is not re-asked once both owners have it: ${sent.at(-1)}`);
 });

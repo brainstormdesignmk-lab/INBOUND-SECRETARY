@@ -100,14 +100,15 @@ test('[chain] two flats, two owners, one route: 16:00 and 17:00', async () => {
   // at once, each about the hour the route gives him — owner 1 16:00, owner 2
   // 17:00. One honest question per owner, never a queue.
   assert.equal(s.state, 'owner_checking');
-  assert.equal(h.asks.length, 2, `one round, two asks: ${JSON.stringify(h.asks)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): 42 is asked his 16 first.
+  assert.equal(h.asks.length, 1, `one ask: ${JSON.stringify(h.asks)}`);
   assert.match(h.asks[0] ?? '', /број 42/u, `owner 1 is the first ask: ${h.asks[0]}`);
   assert.match(h.asks[0] ?? '', /16:00/u, h.asks[0] ?? '');
-  assert.match(h.asks[1] ?? '', /број 59/u, `owner 2 is asked in the same round: ${h.asks[1]}`);
-  assert.match(h.asks[1] ?? '', /17:00/u, h.asks[1] ?? '');
-  // His yes does not re-ask the other owner — the round was already sent.
+  // His yes releases the second question, chained at 17.
   await h.answer(42, 'MOZE', 'Петок во 16:00');
-  assert.equal(h.asks.length, 2, `no duplicate ask: ${JSON.stringify(h.asks)}`);
+  assert.equal(h.asks.length, 2, `the next ask goes out: ${JSON.stringify(h.asks)}`);
+  assert.match(h.asks[1] ?? '', /број 59/u, `owner 2 is asked next: ${h.asks[1]}`);
+  assert.match(h.asks[1] ?? '', /17:00/u, h.asks[1] ?? '');
   // Both agreed → the client gets the whole route in one ask.
   const asked = await h.answer(59, 'MOZE', 'Петок во 17:00');
   const session = h.sessions.get(h.chatId)!;
@@ -191,13 +192,12 @@ test('[chain] a new term mid-route restarts the asks on the new day', async () =
   const h = makeHandler();
   h.seed();
   await h.say('ПЕТОК ВО 16:00, САКАМ ДА ГИ ВИДАМ ДВАТА');
-  assert.equal(h.asks.length, 2, `the parallel round asked both owners: ${JSON.stringify(h.asks)}`);
+  assert.equal(h.asks.length, 1, `one owner at a time: ${JSON.stringify(h.asks)}`);
 
   const before = h.asks.length;
   await h.say('ПОНЕДЕЛНИК ВО 12:00, САКАМ ДА ГИ ВИДАМ ДВАТА');
-  assert.equal(h.asks.length, before + 2, 'both owners are asked about the NEW term');
-  assert.match(h.asks.at(-2) ?? '', /12:00/u, `the new hour reaches the owners: ${h.asks.slice(-2)}`);
-  assert.match(h.asks.at(-1) ?? '', /13:00/u, `and the next stop one hour later: ${h.asks.slice(-2)}`);
+  assert.equal(h.asks.length, before + 1, 'the first owner is asked about the NEW term');
+  assert.match(h.asks.at(-1) ?? '', /12:00/u, `the new hour reaches the owner: ${h.asks.slice(-1)}`);
   const plan = h.sessions.get(h.chatId)!.slots.visitPlan!;
   assert.equal(plan.targetHour, 12, 'the route starts at the new hour');
   const day = new Date(plan.dayMs);
@@ -263,7 +263,7 @@ test('[chain] a later start that links them is OFFERED, never fabricated', async
   // A PARALLEL round asks both stops: the client's 12:00 reaches the first
   // owner and the chained 13:00 the second, so the tail holds BOTH (asserting
   // only the last ask pinned the second stop's hour and went blind to the start).
-  assert.match(h.asks.at(-2) ?? '', /12:00/u, `the new hour reaches an owner: ${h.asks.slice(-2)}`);
+  assert.match(h.asks.at(-1) ?? '', /12:00/u, `the new hour reaches an owner: ${h.asks.slice(-1)}`);
 });
 
 test('[chain] a single flat keeps the ordinary single-visit flow', async () => {

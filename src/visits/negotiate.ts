@@ -105,6 +105,33 @@ function effective(view: NegotiateView): NegotiateView {
   };
 }
 
+/** THE NEXT OWNER IS ASKED THE HOUR THAT LINKS THE ROUTE (the owner's
+ *  2026-12-07 protocol: owner 1 can only do 18 after the client said 17, so
+ *  owner 2 is asked 17 — 17 + 18, not 16 + 18 with a dead hour between). The
+ *  solver keeps its own objective; only the QUESTION prefers the contiguous
+ *  hour, and only when such a route exists. */
+function contiguousAskedHour(view: NegotiateView, plan: ChainPlan, eb: number, fallback: number): number {
+  const answered = view.stops.filter(s => !s.out && s.can !== undefined);
+  if (answered.length === 0) return fallback;
+  let best: { hour: number; plan: ChainPlan } | undefined;
+  for (const hour of WINDOW) {
+    if ((view.busy ?? []).includes(hour)) continue;
+    const next = solve(view, { eb, add: [hour] });
+    if (!next || next.stops.length < plan.stops.length) continue;
+    if (!best) { best = { hour, plan: next }; continue; }
+    const a = next;
+    const b = best.plan;
+    const aScore = [a.totalGap, Math.abs(a.shiftedBy), -a.shiftedBy, a.inversions];
+    const bScore = [b.totalGap, Math.abs(b.shiftedBy), -b.shiftedBy, b.inversions];
+    for (let i = 0; i < aScore.length; i++) {
+      if (aScore[i]! === bScore[i]!) continue;
+      if (aScore[i]! < bScore[i]!) best = { hour, plan: next };
+      break;
+    }
+  }
+  return best && best.plan.totalGap === 0 ? best.hour : fallback;
+}
+
 export function planAsks(view: NegotiateView): NegotiateAsk[] {
   const budget = view.maxAsks ?? 3;
   const scope = effective(view);
@@ -137,7 +164,7 @@ export function planAsks(view: NegotiateView): NegotiateAsk[] {
     // know his real one. Both are still questions, never a placement.
     const prefer = (stop.prefer ?? []).find(h => h >= VISIT_FIRST_HOUR && h <= VISIT_LAST_HOUR
       && !(scope.busy ?? []).includes(h));
-    const hour = prefer ?? placed.hour;
+    const hour = prefer ?? contiguousAskedHour(scope, plan, stop.eb, placed.hour);
     if ((stop.askedHours ?? []).includes(hour)) continue;
     firstRound.push({ eb: stop.eb, hour, reason: 'first' });
   }

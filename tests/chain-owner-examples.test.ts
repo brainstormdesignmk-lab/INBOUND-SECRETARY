@@ -97,21 +97,16 @@ test('[example 1] the second owner fills the client’s hour (17 + 18)', async (
   h.seed();
   await h.say('ПЕТОК ВО 17:00, САКАМ ДА ГИ ВИДАМ ДВАТА');
 
-  // ONE round: owner 82 is asked 17:00, owner 84 is asked 18:00.
-  assert.equal(h.asks.length, 2, `both owners, one round: ${JSON.stringify(h.asks)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): 82 is asked the client's 17.
+  assert.equal(h.asks.length, 1, `the first owner only: ${JSON.stringify(h.asks)}`);
   assert.match(h.asks[0] ?? '', /17:00/u, h.asks[0] ?? '');
-  assert.match(h.asks[1] ?? '', /18:00/u, h.asks[1] ?? '');
 
   // Owner 1 cannot do 17 and offers 18.
   await h.answer(82, 'MOZE VO 18:00', 'Петок во 17:00');
-  assert.equal(h.asks.length, 2, `owner 2 is not re-asked while his answer is out: ${JSON.stringify(h.asks)}`);
-
-  // Owner 2 accepted HIS 18:00 — which now clashes with owner 1's 18:00. The
-  // negotiator asks him for the CLIENT's hour (17) instead of deferring a flat.
-  await h.answer(84, 'MOZE', 'Петок во 18:00');
-  assert.equal(h.asks.length, 3, `the clash produces one connecting question: ${JSON.stringify(h.asks)}`);
-  assert.match(h.asks[2] ?? '', /Клиентот не е во можност/u, `the follow-up shape: ${h.asks[2]}`);
-  assert.match(h.asks[2] ?? '', /17:00/u, `owner 2 is asked for 17:00: ${h.asks[2]}`);
+  // The second owner is asked the LINKING hour (17), not 18: 17 + 18 keeps the
+  // client's own hour, and his yes is what fills the chain.
+  assert.equal(h.asks.length, 2, `the next owner is asked after the counter: ${JSON.stringify(h.asks)}`);
+  assert.match(h.asks[1] ?? '', /17:00/u, `owner 2 is asked for 17:00: ${h.asks[1]}`);
   assert.equal(h.appointments.count(), 0, 'nothing is booked from owners alone');
 
   // His yes completes the route: 84@17, 82@18 — the client’s own hour kept.
@@ -128,36 +123,28 @@ test('[example 2] a 16 answer is not a 16/18 route: she keeps asking for a link'
   const h = makeHandler();
   h.seed();
   await h.say('ПЕТОК ВО 17:00, САКАМ ДА ГИ ВИДАМ ДВАТА');
-  assert.equal(h.asks.length, 2, JSON.stringify(h.asks));
+  assert.equal(h.asks.length, 1, JSON.stringify(h.asks));
 
   // Owner 1 can only do 18.
   await h.answer(82, 'MOZE VO 18:00', 'Петок во 17:00');
-  // Owner 2 cannot do 18 and offers 16.
-  await h.answer(84, 'MOZE VO 16:00', 'Петок во 18:00');
+  // The second owner is asked the client's linking hour first, NOT his own 18.
+  assert.equal(h.asks.length, 2, `the next question: ${JSON.stringify(h.asks)}`);
+  assert.match(h.asks[1] ?? '', /17:00/u, `she asks him for the client’s hour: ${h.asks[1]}`);
 
-  // NOT "16 + 18 with a pause": the client's own hour (17) is the question
-  // that links them, so she asks it.
-  assert.equal(h.asks.length, 3, `the connecting question: ${JSON.stringify(h.asks)}`);
-  assert.match(h.asks[2] ?? '', /Клиентот не е во можност/u, `the follow-up shape: ${h.asks[2]}`);
-  assert.match(h.asks[2] ?? '', /17:00/u, `she asks him for the client’s hour: ${h.asks[2]}`);
-
-  // He cannot do 17 either — only 16. NOW the remaining link is 19:00, and the
-  // brief's own arithmetic applies (18 + 19, the start one hour later).
-  await h.answer(84, 'SAMO VO 16:00', 'Петок во 17:00');
-  assert.equal(h.asks.length, 4, `the second connecting question: ${JSON.stringify(h.asks)}`);
-  assert.match(h.asks[3] ?? '', /Клиентот не е во можност/u, `the follow-up shape: ${h.asks[3]}`);
-  assert.match(h.asks[3] ?? '', /19:00/u, `she asks him for 19:00: ${h.asks[3]}`);
-  assert.equal(h.appointments.count(), 0, 'still nothing booked');
-
-  // He agrees to 19 → the client hears the linked route and the moved start.
+  // He cannot do 17 — only 16. The negotiator tries the hour that LINKS the
+  // owners (19, after 82's 18) before accepting a dead hour.
+  await h.answer(84, 'MOZE VO 16:00', 'Петок во 17:00');
+  assert.match(h.asks.at(-1) ?? '', /19:00/u, `the linking hour is asked: ${h.asks.at(-1)}`);
+  // He agrees to 19 → the client hears 18 + 19 and the moved start.
   const asked = await h.answer(84, 'MOZE', 'Петок во 19:00');
-  assert.match(asked, /18:00/u, `the route is offered: ${asked}`);
   assert.match(asked, /19:00/u, asked);
   assert.match(asked, /подоцна за 1 час/u, `the moved start is disclosed: ${asked}`);
-  assert.doesNotMatch(asked, /пауза/u, `no pause is accepted while a link exists: ${asked}`);
+  assert.doesNotMatch(asked, /пауза/u, `no pause while a link exists: ${asked}`);
+  assert.match(asked, /18:00/u, `the route is offered: ${asked}`);
+  assert.match(asked, /19:00/u, asked);
   assert.match(asked, /Дали да ги потврдам посетите/u, asked);
+  assert.equal(h.appointments.count(), 0, 'still nothing booked');
 
-  // …and his yes books BOTH visits at those hours.
   await h.say('ДА, ГИ ПОТВРДУВАМ');
   const rows = h.appointments.listByChat(h.chatId);
   assert.equal(rows.length, 2, `both visits are booked: ${JSON.stringify(rows)}`);

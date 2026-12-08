@@ -110,8 +110,10 @@ test('[21:45] the bus request is a check even when this process holds none', asy
   // A RESTART: a fresh handler over the same database — its promise map is empty.
   const restarted = makeHandler(db, sent);
 
-  assert.deepEqual(restarted.handler.pendingOwnerEbs(CHAT), EBS,
-    'both open checks are read from the bus, not from this process\' memory');
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the bus holds the check
+  // that is out — the first stop — even though this process never asked it.
+  assert.deepEqual(restarted.handler.pendingOwnerEbs(CHAT), [EBS[0]!],
+    'the open check is read from the bus, not from this process\' memory');
 });
 
 test('[21:45] a verdict with no in-process check still reaches the funnel', async () => {
@@ -120,28 +122,30 @@ test('[21:45] a verdict with no in-process check still reaches the funnel', asyn
   await routeWaiting(db, sent);
   const restarted = makeHandler(db, sent);
   const plan = restarted.sessions.get(CHAT)!.slots.visitPlan!;
-  const stop82 = plan.stops.find(s => s.eb === 82)!;
-  assert.notEqual(stop82.status, undefined);
+  const firstEb = EBS[0]!;
+  const otherEb = EBS[1]!;
+  assert.notEqual(plan.stops.find(s => s.eb === firstEb)!, undefined);
 
-  // THE TERM IS THE STOP'S (rule 2): the client asked for 17:00, EB 82 was asked
-  // 18:00 — a bare «ок» must mean 18:00 for this flat, not the client's start.
-  const term = restarted.handler.ownerAskTerm(CHAT, 82);
-  assert.match(term, /18:00/u, `EB 82's own hour, not the client's 17:00: ${term}`);
-
-  const effect = restarted.handler.ownerVerdict(CHAT, 82, { status: 'ok', ownerTime: term });
-  assert.equal(effect, 'relayed',
+  // THE FIRST OWNER ANSWERS FIRST, then the chained second is asked ITS OWN
+  // hour — a bare «ок» for him must mean 18:00, never the client's start.
+  const firstTerm = restarted.handler.ownerAskTerm(CHAT, firstEb);
+  const effect0 = restarted.handler.ownerVerdict(CHAT, firstEb, { status: 'ok', ownerTime: firstTerm });
+  assert.equal(effect0, 'relayed',
     'no promise held here — the funnel still takes the answer (the restart shape)');
-  await new Promise(r => setTimeout(r, 150));
+  await new Promise(r => setTimeout(r, 400));
 
   const after = restarted.sessions.get(CHAT)!.slots.visitPlan!;
-  const answered = after.stops.find(s => s.eb === 82)!;
-  assert.notEqual(answered.status, 'asked', `EB 82 is answered: ${JSON.stringify(after.stops)}`);
-  assert.equal(restarted.handler.pendingOwnerEbs(CHAT).includes(82), false,
+  const answered = after.stops.find(s => s.eb === firstEb)!;
+  assert.notEqual(answered.status, 'asked', `EB ${firstEb} is answered: ${JSON.stringify(after.stops)}`);
+  assert.equal(restarted.handler.pendingOwnerEbs(CHAT).includes(firstEb), false,
     'the answered check is settled — it is no longer outstanding owner work');
-  assert.deepEqual(restarted.handler.pendingOwnerEbs(CHAT), [66],
-    'the other flat is still being waited on');
-  assert.equal(restarted.sessions.get(CHAT)!.slots.visitPlan!.stops.find(s => s.eb === 66)!.status,
-    'asked', 'one owner\'s answer does not silence the other stop');
+  // THE ANSWER RELEASES THE NEXT OWNER (the one-at-a-time protocol).
+  assert.equal(after.stops.find(s => s.eb === otherEb)!.status, 'asked',
+    'the first answer asks the second owner');
+  assert.deepEqual(restarted.handler.pendingOwnerEbs(CHAT), [otherEb],
+    'the second stop is now the outstanding check');
+  assert.match(restarted.handler.ownerAskTerm(CHAT, otherEb), /18:00/u,
+    'and it carries the chained hour, not the client start');
 });
 
 test('[21:45] a verdict for a flat nobody is waiting on is refused, not filed', async () => {
@@ -186,16 +190,15 @@ test('[13:58] the pane answers the check asked LAST, and a typed number still ro
   await routeWaiting(db, sent);
   const restarted = makeHandler(db, sent);
   const open = restarted.handler.pendingOwnerEbs(CHAT);
-  assert.deepEqual(open, [66, 82], 'both stops are open');
-  // The route asked 66 then 82, so 82 is the check in front of him.
-  assert.equal(restarted.handler.ownerLastAskedEb(CHAT), 82,
+  assert.deepEqual(open, [EBS[0]!], 'the first stop is open (one at a time)');
+  // The check in front of him is the one just asked — never a number prompt.
+  assert.equal(restarted.handler.ownerLastAskedEb(CHAT), EBS[0]!,
     'the newest ask is the subject — never a prompt for a number');
-  // An older check is still answerable EXPLICITLY (the number is routing).
   assert.equal(namedOpenEb('66 ok', open), 66);
   assert.equal(namedOpenEb('ok', open), null, 'a bare sentence names no flat — the pane supplies it');
-  // And when the newest check is settled, the default moves to the one left.
-  assert.equal(restarted.handler.ownerVerdict(CHAT, 82, { status: 'ok', ownerTime: restarted.handler.ownerAskTerm(CHAT, 82) }), 'relayed');
+  // When this check is settled, the NEXT stop is asked and becomes the default.
+  assert.equal(restarted.handler.ownerVerdict(CHAT, EBS[0]!, { status: 'ok', ownerTime: restarted.handler.ownerAskTerm(CHAT, EBS[0]!) }), 'relayed');
   await new Promise(r => setTimeout(r, 150));
-  assert.equal(restarted.handler.ownerLastAskedEb(CHAT), 66,
-    'the remaining check becomes the default answer target');
+  assert.equal(restarted.handler.ownerLastAskedEb(CHAT), EBS[1]!,
+    'the next check becomes the default answer target');
 });

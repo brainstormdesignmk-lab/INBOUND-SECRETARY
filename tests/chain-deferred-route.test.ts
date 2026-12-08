@@ -113,7 +113,10 @@ test('[deferred route] the flats that missed the day are chained on the NEXT ter
   const h = makeHandler();
   h.seed();
   await h.say('ПЕТОК ВО 17:00, САКАМ ДА ГИ ВИДАМ СИТЕ ЧЕТИРИ');
-  assert.equal(h.asks.length, 4, `every owner asked in one round: ${JSON.stringify(h.asks)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first flat's owner is
+  // asked now; each answer releases the next question.
+  assert.equal(h.asks.length, 1, `the first owner only: ${JSON.stringify(h.asks)}`);
+  assert.match(h.asks[0]?.text ?? '', /број 82/u, h.asks[0]?.text ?? '');
 
   // Two flats fit the day (17 + 18); the other two can only do the morning, so
   // every question about a linking hour is refused and they stay out of it.
@@ -139,16 +142,19 @@ test('[deferred route] the flats that missed the day are chained on the NEXT ter
   // HIS NEXT TERM IS A ROUTE OVER THE DEFERRED PAIR — not two separate visits.
   const before = h.asks.length;
   await h.say('ВТОРНИК ВО 14:00');
-  const round = h.asks.slice(before);
-  assert.equal(round.length, 2, `one parallel round for the deferred pair: ${JSON.stringify(round)}`);
-  assert.deepEqual(round.map(a => a.eb).sort((a, b) => a - b), [59, 88], 'exactly the deferred flats');
-  const asked = new Map(round.map(a => [a.eb, a.text]));
-  assert.match(asked.get(88)!, /12:00/u, `his own earlier hour leads: ${asked.get(88)}`);
-  assert.match(asked.get(59)!, /13:00/u, `…and so does his: ${asked.get(59)}`);
-  assert.doesNotMatch(asked.get(88)!, /14:00/u, `the anchor hour he refused is not re-asked: ${asked.get(88)}`);
-  for (const a of round) {
-    assert.doesNotMatch(a.text, /број (?:82|84)/u, `a booked flat is never re-asked: ${a.text}`);
-  }
+  const firstRound = h.asks.slice(before);
+  assert.equal(firstRound.length, 1, `one owner at a time: ${JSON.stringify(firstRound)}`);
+  assert.equal(firstRound[0]!.eb, 88, 'his own earlier hour leads');
+  assert.match(firstRound[0]!.text, /12:00/u, `his own earlier hour leads: ${firstRound[0]!.text}`);
+  assert.doesNotMatch(firstRound[0]!.text, /14:00/u, `the anchor hour he refused is not re-asked: ${firstRound[0]!.text}`);
+  assert.doesNotMatch(firstRound[0]!.text, /број (?:82|84)/u, `a booked flat is never re-asked: ${firstRound[0]!.text}`);
+  // His answer releases the second deferred flat, at its own hour.
+  await h.answer(88, 'MOZE', 'Вторник во 12:00');
+  const secondRound = h.asks.slice(before + 1);
+  assert.equal(secondRound.length, 1, `the next deferred owner: ${JSON.stringify(secondRound)}`);
+  assert.equal(secondRound[0]!.eb, 59);
+  assert.match(secondRound[0]!.text, /13:00/u, `…and so does his: ${secondRound[0]!.text}`);
+  assert.doesNotMatch(secondRound[0]!.text, /број (?:82|84)/u, `a booked flat is never re-asked: ${secondRound[0]!.text}`);
   // The first day's bookings are untouched by the new negotiation.
   const booked = h.appointments.listByChat(h.chatId);
   assert.deepEqual(booked.map((a: { propertyId: number }) => a.propertyId).sort((x: number, y: number) => x - y), [82, 84]);
@@ -160,7 +166,20 @@ test('[deferred route] the flats that missed the day are chained on the NEXT ter
   // following question is answered yes until the client hears the offer.
   await h.answer(88, 'MOZE', 'Вторник во 12:00');
   await h.answer(59, 'MOZE', 'Вторник во 13:00');
-  let secondOffer = h.sent.at(-1) ?? '';
+  // The offer is composed after the last verdict; drive any stop still in
+  // flight (the sequential round may have asked the other one first).
+  let secondOffer = '';
+  for (let i = 0; i < 6; i++) {
+    const last = h.sent.at(-1) ?? '';
+    if (/Посети по ред/ui.test(last)) { secondOffer = last; break; }
+    const plan = h.sessions.get(h.chatId)!.slots.visitPlan;
+    const open = plan?.stops.filter(z => z.status === 'asked' && z.askedHour !== undefined) ?? [];
+    if (open.length > 0) {
+      await h.answer(open[0]!.eb, 'MOZE', `Вторник во ${String(open[0]!.askedHour).padStart(2, '0')}:00`);
+      continue;
+    }
+    await new Promise(r => setTimeout(r, 250));
+  }
   for (let i = 0; i < 6 && secondOffer === ''; i++) {
     const plan = h.sessions.get(h.chatId)!.slots.visitPlan;
     const open = plan?.stops.filter(z => z.status === 'asked' && z.askedHour !== undefined) ?? [];
@@ -203,7 +222,7 @@ test('[cross-day] re-solving the second day never moves a booking from the first
   // pause, not a shift. The re-solve is the SECOND day's business only.
   const before = h.asks.length;
   await h.say('ВТОРНИК ВО 14:00');
-  assert.equal(h.asks.length - before, 2, 'the owed pair asked in one round');
+  assert.equal(h.asks.length - before, 1, 'the owed pair is asked one owner at a time');
   const secondOffer = await h.refuseUntilOffer({ 88: '12:00', 59: '15:00' });
   assert.match(secondOffer, /12:00/u, `the pause route is offered: ${secondOffer}`);
   assert.match(secondOffer, /15:00/u, secondOffer);

@@ -145,9 +145,10 @@ test('[04:41] a two-flat route tells the client which hours it is asking the own
   });
   await h.send('VTORNIK NEKA BIDE 6');
   const line = h.sent.at(-1) ?? '';
-  assert.equal(h.asks.length, 2, `both owners are asked: ${JSON.stringify(h.asks)}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first stop's owner hears
+  // his hour now; the second question follows his answer.
+  assert.equal(h.asks.length, 1, `the first owner only: ${JSON.stringify(h.asks)}`);
   assert.match(h.asks[0]!, /18:00/u, h.asks[0]);
-  assert.match(h.asks[1]!, /19:00/u, h.asks[1]);
   // SHE WORKS IT OUT WITH THE OWNERS FIRST, THEN INFORMS (the owner's
   // 2026-12-02 answer, from the [12:01] live capture): the stagger used to be
   // put to him as a question before any owner had confirmed it, he answered

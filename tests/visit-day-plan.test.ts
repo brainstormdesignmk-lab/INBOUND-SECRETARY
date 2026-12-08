@@ -140,7 +140,9 @@ test('split answer: which flats first, and the term for them', async () => {
   // He names the first group AND a term: the route starts on THOSE flats, the
   // third one is left for another day (never described as an info ask).
   const route = await say('PRVO 88 I 82, ZADUTRE OD 5');
-  assert.equal(route.asks.length, 2, `only the named group is asked: ${route.asks.join(' | ')}`);
+  // ONE OWNER AT A TIME (the 2026-12-07 protocol): the first of the named
+  // group is asked now; the next question follows his answer.
+  assert.equal(route.asks.length, 1, `only the named group is asked: ${route.asks.join(' | ')}`);
   assert.ok(route.asks[0]!.startsWith('[88]'), `the first flat he named leads: ${route.asks[0]}`);
   assert.ok(!route.asks.some(a => a.startsWith('[77]')), `the third flat is NOT asked today: ${route.asks.join(' | ')}`);
   // THE HOURS ARE NOT ANNOUNCED BEFORE THE OWNERS ANSWER (the owner's
@@ -177,7 +179,7 @@ test('the day he named survives the hour: «ZADUTRE POPLADNE» → «OD 5»', as
   // A start hour after a named afternoon is an ANSWER, not a vague window (the
   // capture asked «точно во колку часот?» a second time here).
   const start = await say('OD 5');
-  assert.equal(start.asks.length, 3, `the route goes out at once: ${start.asks.join(' | ')}`);
+  assert.equal(start.asks.length, 1, `the route starts one owner at a time: ${start.asks.join(' | ')}`);
   assert.match(start.slots.visitTime ?? '', /17:00|од 5|OD 5/iu, `the hour is kept on file: ${start.slots.visitTime}`);
   assert.match(start.reply, new RegExp(dayAfterTomorrow().replace(/\./g, '\\.'), 'u'),
     `the day he named is the day arranged: ${start.reply}`);
