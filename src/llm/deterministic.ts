@@ -6037,6 +6037,11 @@ export function detectFeePaymentAgreement(text: string): boolean {
   // agreement must too, or detectFeeNag's first guard ("consent is never
   // resistance") silently swallows every negated-red nag.
   if (detectNegatedAgreement(text)) return false;
+  // «А БЕ АЈДЕ» IS A SNEER, NOT A GO-AHEAD (the [15:39] burst): the concessive
+  // «ајде» read as consent while the sentence went on to price the door-opening
+  // at 5 евра and accuse her of getting rich by showing flats. A message
+  // opened with «а бе»/«a be» is resisting, whatever follows.
+  if (/(?:^|[^\p{L}])а\s+бе(?:$|[^\p{L}])|(?:^|[^\p{L}])a\s+be(?:$|[^\p{L}])/iu.test(text)) return false;
   if (/(?:^|[^\p{L}])dali(?:$|[^\p{L}])/iu.test(text)
       // The question gap may cross sentence punctuation: "KAKO TOA ? DA PLATAM
       // ZA POSETA ?" is a HOW-QUESTION even though a "?" splits the clause —
@@ -9691,6 +9696,16 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
   // fee-funnel state, and defaults DOWN here rather than serving fee copy.
   const feeValueReferent = hasVisit || hasFeeReferent(cyr);
   const doubt = NAG_DOUBT_RE.test(cyr);
+  // THE FEE MODEL IS MOCKED (the [15:37]–[15:40] burst): «ОД КОГА ОВИЕ
+  // ГЛУПОСТИ?» questions the practice itself, «ЗА ДА МИ ГО ОТВОРИТЕ СТАНОТ, 5
+  // ЕВРА» ties the charge to opening the door, and «ПА ВИЕ ЌЕ СЕ ЗБОГАТИТЕ
+  // САМО ОД ПОКАЖУВАЊЕ» says the agency profits from showing alone. All three
+  // carry no pay verb, so the pay/object arms read them as noise and the
+  // ladder stalled until the client repeated himself.
+  if (/(?:glupost|глупост)/iu.test(cyr) && /(?:od\s*koga|од\s*кога)/iu.test(cyr)) return true;
+  if (/(?:otvori|отвори)\p{L}*\s+(?:stan|станот|vratata|вратата)/iu.test(cyr)
+    && /(?:evra|евра|denari|денари)/iu.test(cyr)) return true;
+  if (/(?:збогат)/iu.test(cyr) && /(?:пока[жз]|гледа)/iu.test(cyr)) return true;
 
   // 1) NEGATED PAY/ACCEPT. The verb is required — a bare "не" is never
   //    resistance — and an explicit doubt ("не знам дали да платам") is a
