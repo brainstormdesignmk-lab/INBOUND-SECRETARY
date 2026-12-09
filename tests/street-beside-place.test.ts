@@ -57,6 +57,13 @@ class FakeProps extends PropertyService {
 const ROWS: Property[] = [
   { eb: 66, id: 66, location: 'Центар', address: 'Ул. Рузвелтова 20', price: 137000, bedrooms: 2, sqm: 65, size: '65 м²', service: 'buy', lat: 42.0000, lon: 21.4140 },
   { eb: 54, id: 54, location: 'Карпош III', address: 'Ул. Роберт Кох 3', price: 69500, bedrooms: 2, sqm: 35, size: '35 м²', service: 'buy', lat: 42.0062, lon: 21.4000 },
+  // District mates 1,5–2,5 km OFF the street: they skew a Центар centroid
+  // towards themselves, but they are not answers to «Рузвелтова».
+  // EB 64 is deliberately LOWER than the street's EB 66: on an area-centroid
+  // draw (or an EB tie-break) it would win the leg, while the street ring
+  // excludes it — that is what makes this test prove the ring.
+  { eb: 64, id: 64, location: 'Центар', address: 'Ул. Мирче Оровчанец 86', price: 150000, bedrooms: 2, sqm: 55, size: '55 м²', service: 'buy', lat: 42.0080, lon: 21.4140 },
+  { eb: 79, id: 79, location: 'Центар', address: 'Ул. Црвена Вода 5', price: 160000, bedrooms: 2, sqm: 58, size: '58 м²', service: 'buy', lat: 42.0120, lon: 21.4140 },
   { eb: 70, id: 70, location: 'Аеродром', address: 'Ул. Јане Сандански 35', price: 120000, bedrooms: 2, sqm: 60, size: '60 м²', service: 'buy', lat: 41.9882, lon: 21.4665 },
 ];
 
@@ -114,4 +121,12 @@ test('the street\'s own flat enters the pool despite the place area lock', async
   const s = sessions.get(chatId)!;
   assert.ok((s.slots.presentedIds ?? []).includes(66) || reply.includes('Евидентен број 66'),
     `the flat ON the named street is served, not only the mall's quarter: ${reply}`);
+  // THE RING, NOT THE DISTRICT: 78/79 share the feed area with the street but
+  // stand 1,5–2,5 km off it (and nearer the area centroid), so they may not fill
+  // the street's leg of the pair.
+  assert.doesNotMatch(reply, /Евидентен број (?:64|79)(?!\d)/u,
+    `a district mate off the street never answers the street leg: ${reply}`);
+  // …and no false distance to the area centroid is claimed for the street card.
+  assert.doesNotMatch(reply, /\d[.,]\d km од Центар/u,
+    `the street leg states no area-centroid distance: ${reply}`);
 });

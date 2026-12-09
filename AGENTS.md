@@ -925,7 +925,13 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   twice. Rows whose address IS the street are unioned into the pool and into
   the market-price sample regardless of the place's area lock (identity, not
   geometry); a split street uses its rows' filing, never a centroid consensus.
-  Pinned in tests/street-beside-place.test.ts.
+  THE STREET LEG IS MEASURED AS A LINE, NOT AS THE AREA'S CENTROID: the pair
+  leg carries the hidden street name (`poiPlaces[].street`), draws only rows on
+  the street or within the 1 km ring of its address rows, measures with
+  `placeDistM`, and carries no distance claim (its visible name is the area, and
+  «на 300 м од Центар» would measure a district centroid). A district mate off
+  the street never fills the street's leg, and the leg is never called empty by
+  the area's name. Pinned in tests/street-beside-place.test.ts.
 - THE CLASS LIVES ON THE PLACE, NOT ON THE OBJECT COPY. `placeDistM` asks the
   map by name when a place arrives without `type` (a session persisted before
   the street class, or a slot that keeps only `{name,lat,lon}`) and caches the

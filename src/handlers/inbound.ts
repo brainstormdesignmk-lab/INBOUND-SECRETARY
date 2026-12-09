@@ -5272,7 +5272,7 @@ export class InboundHandler {
 
   private placePairQueue(
     pool: Property[],
-    places: Array<{ name: string; lat: number; lon: number }>,
+    places: Array<{ name: string; lat: number; lon: number; street?: string }>,
     slots: SlotData,
   ): number[] {
     /** A FLAT ON THE PLACE THE CLIENT NAMED IS AT THAT PLACE (the ring's own
@@ -5284,7 +5284,18 @@ export class InboundHandler {
      *  turn re-carved the two real Аеродром rows into an empty queue and claimed
      *  the search was drained. The row's own address/location NAMING the place
      *  is identity, not geometry (the [13:29] Буњаковец rule). */
-    const distTo = (p: Property, a: { name?: string; lat: number; lon: number }): number => {
+    const distTo = (p: Property, a: { name?: string; lat: number; lon: number; street?: string }): number => {
+      // THE STREET LEG IS MEASURED AS A LINE, NOT AS THE AREA'S CENTROID (the
+      // [15:13] street-pair ring): its identity is the street address rows,
+      // and its distance is the nearest row. A district-mate 2 km off the
+      // street is not an answer to «Рузвелтова» just because the feed files it
+      // under the same area.
+      if (a.street) {
+        if (recallStreetMatches(p, a.street)) return 0;
+        return typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
+          ? this.placeDistM({ name: a.street, lat: a.lat, lon: a.lon, type: 'street' }, p.lat, p.lon)
+          : Number.POSITIVE_INFINITY;
+      }
       // …AND THE STREET ALONE IS ENOUGH (the [21:44] capture): a two-token venue
       // («ТЦ Бисер», «Трговски центар Капитол») needs BOTH tokens in one run to
       // satisfy textNamesPlace, so a row whose address is «Буњаковац 6» — or
@@ -5300,10 +5311,14 @@ export class InboundHandler {
     const remaining = new Map(pool.map(p => [p.id, p] as const));
     const queue: number[] = [];
     const anchorOf: Record<string, { name: string; lat: number; lon: number }> = {};
-    const takeRow = (row: Property, place: { name: string; lat: number; lon: number }): void => {
+    const takeRow = (row: Property, place: { name: string; lat: number; lon: number; street?: string }): void => {
       queue.push(row.id);
       remaining.delete(row.id);
-      anchorOf[String(row.id)] = { name: place.name, lat: place.lat, lon: place.lon };
+      // A STREET LEG CARRIES NO DISTANCE CLAIM: the card's visible anchor would
+      // be the AREA name, and «на 300 м од Центар» would measure a district
+      // centroid — a number the client cannot use. The card is still the
+      // street's answer; it simply states no distance to an unnamed pin.
+      if (!place.street) anchorOf[String(row.id)] = { name: place.name, lat: place.lat, lon: place.lon };
     };
     /** Rows still inside a place's honest radius, nearest first. */
     const optionsFor = (place: { name: string; lat: number; lon: number }): Property[] =>
@@ -5316,7 +5331,10 @@ export class InboundHandler {
     // search — that is the honest line, not a place merely drained by earlier
     // turns (the used-up case just yields one card for that chunk).
     const empty = places
-      .filter(pl => !pool.some(p => distTo(p, pl) <= LANDMARK_NEAR_M))
+      // …and a STREET leg is never called empty by its AREA's name: absence is
+      // the street's, and saying «во Центар немам ништо» would deny the stock
+      // standing across the district. Its silence is the honest card set.
+      .filter(pl => !pl.street && !pool.some(p => distTo(p, pl) <= LANDMARK_NEAR_M))
       .map(pl => pl.name);
     const turns = Math.max(1, places.length * 6);
     for (let turn = 0; turn < turns && remaining.size > 0; turn++) {
@@ -16210,6 +16228,7 @@ export class InboundHandler {
           session.slots.streetAnchor = street.name;
           const streetArea = street.area ?? street.stockArea;
           if (streetArea) {
+            session.slots.streetArea = streetArea;
             if (wishPlaces.length > 0) {
               // THE PLACE'S AREA IS ALREADY THE LOCK; the street's own filing
               // is the SECOND geography — even when the lock was just derived
@@ -25134,8 +25153,19 @@ ${contactReminder}`;
         const areaRows = await this.deps.properties.candidates({ location: areaAltName });
         const located = areaRows.filter(r => typeof r.lat === 'number' && typeof r.lon === 'number'
           && r.lat !== 0 && r.lon !== 0);
+        // A STREET'S FEED AREA IS NOT AN AREA PIN: when this alternative came
+        // from a named street (streetArea), the leg carries the hidden street
+        // name, so the pair draws it from the street's own rows/ring and never
+        // from a district centroid. The visible name stays the area — the exact
+        // street is never echoed.
+        const streetLeg = session.slots.streetAnchor && session.slots.streetArea
+          && locMatches(areaAltName, session.slots.streetArea)
+          ? session.slots.streetAnchor : undefined;
         const append = (lat: number, lon: number): void => {
-          session.slots.poiPlaces = [...session.slots.poiPlaces!, { name: areaAltName, lat, lon }];
+          const leg = streetLeg
+            ? { name: areaAltName, lat, lon, street: streetLeg }
+            : { name: areaAltName, lat, lon };
+          session.slots.poiPlaces = [...session.slots.poiPlaces!, leg];
         };
         if (located.length > 0) {
           append(

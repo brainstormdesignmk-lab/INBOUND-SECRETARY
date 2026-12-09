@@ -225,6 +225,10 @@ export interface SlotData {
    *  the second geography (`areaAlternative`) beside a named place, and keeps
    *  the street's own rows in the pool regardless of the place's area lock. */
   streetAnchor?: string;
+  /** The area the named street's OWN stock files under (see namedStreet). It
+   *  marks the street's feed area as a STREET geography, so the pair draws its
+   *  card from the street's rows/ring — never from the whole district. */
+  streetArea?: string;
   alternativesExhausted?: boolean;
   ladderKey?: string;           // presentation ladder: the search key (loc|service|budget) the queue was built for
   ladderQueue?: number[];       // presentation ladder: remaining EB ids in ladder order (top → cheapest → middle → rest)
@@ -499,7 +503,7 @@ export interface SlotData {
    *  pair then SPANS the places: one card near each, cycling two at a time
    *  (1/2, 3/1, 2/3 for three places). Absent or a single entry keeps the
    *  single-anchor serve (the two nearest to that place). */
-  poiPlaces?: Array<{ name: string; lat: number; lon: number }>;
+  poiPlaces?: Array<{ name: string; lat: number; lon: number; street?: string }>;
   /** AN AREA THE CLIENT OFFERED AS AN ALTERNATIVE TO A PLACE («кај X ИЛИ ВО
    *  Аеродром», the [10:20] capture): both sides of the «или» keep their stock.
    *  The area stays in `location` for the wording, but it is ALSO a geography —
