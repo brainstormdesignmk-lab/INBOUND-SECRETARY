@@ -2786,7 +2786,7 @@ export class InboundHandler {
       // the map is asked about (same seam as the text evidence above).
       const hit = descriptorPhrases(sig.descriptor)
         .filter(p => p.trim().length >= MIN_POI_DESCRIPTOR)
-        .map(p => this.landmarks?.findPlace(p))
+        .map(p => this.poiOnly(this.landmarks?.findPlace(p)))
         // A CITY ROW IS NOT THE FLAT'S NEIGHBOURHOOD (the [09:50] family): the
         // descriptor pass may fuzz onto «Скопје» and sign off a mention bind on
         // a landmark the client never meant.
@@ -2800,7 +2800,9 @@ export class InboundHandler {
     // fresh search asked him how many bedrooms he wants in a flat he had
     // already seen, at a price he had already quoted.
     if (!poi && ANCHOR_ADVERB_RE.test(text) && typeof session.slots.poiAnchor === 'string') {
-      const held = this.landmarks?.findPlace(session.slots.poiAnchor);
+      // …and a STREET is not that place either (see poiOnly): a legacy session
+      // holding an address-table street must not become this turn's anchor.
+      const held = this.poiOnly(this.landmarks?.findPlace(session.slots.poiAnchor));
       if (held) poi = { name: held.name, lat: held.lat, lon: held.lon };
     }
     const offerAtPlace = opts?.offerAtPlace === true
@@ -4046,11 +4048,21 @@ export class InboundHandler {
    *  the client is looking at, in the order they were put on the table, each
    *  with its own price ÷ м². A row without a price or an area cannot carry a
    *  rate and is left out (the answer then names only what it can prove). */
-  private async perM2TableSet(session: ChatSession): Promise<Array<{ p: Property; rate: number }>> {
-    const ebs = [...new Set([
-      ...(session.slots.describedEbs ?? []),
-      ...this.onScreenEbs(session),
-    ])].slice(0, 3);
+  private async perM2TableSet(session: ChatSession, opts?: { scope?: 'batch' | 'chat' }): Promise<Array<{ p: Property; rate: number }>> {
+    // THE SCOPE IS THE QUESTION. «становиве» (the plural rate ask) is the PAGE
+    // on the table; «споредба на становите што ги разгледавме» is EVERY card
+    // served in this chat. The old single set took the union and silently
+    // sliced it to three — the [21:09] capture dropped EB 82, a flat the client
+    // had been shown and had a viewing booked for, while the copy promised the
+    // flats «што ги разгледавме». No cap: the set is answered for every member.
+    const described = session.slots.describedEbs ?? [];
+    const current = session.slots.currentBatch ?? [];
+    const served = session.slots.presentedIds ?? [];
+    const ebs = [...new Set(opts?.scope === 'chat'
+      ? [...described, ...current, ...served]
+      // A session that never recorded a page (older stores) still has the
+      // served ids; the last two are the cards on its screen.
+      : [...described, ...(current.length > 0 ? current : served.slice(-2))])];
     const rows = await Promise.all(ebs.map(eb =>
       this.deps.properties.getById(eb).catch(() => undefined)));
     const out: Array<{ p: Property; rate: number }> = [];
@@ -4699,11 +4711,15 @@ export class InboundHandler {
    *  anchor resolves to the map's `city` row, so it is dropped here once, and
    *  the derived area goes with it (only when it IS the derived one — a district
    *  the client named himself is his own answer and stays). */
-  private dropCityAnchor(session: ChatSession): void {
+  private dropNonPoiAnchor(session: ChatSession): void {
     const anchor = session.slots.poiAnchor;
     if (!anchor || !this.landmarks) return;
     const row = this.landmarks.findPlace(anchor);
-    if (!row || !isCityLevelPlace(row.type)) return;
+    // A CITY IS NOT A LANDMARK, AND A BARE STREET IS NOT ONE EITHER (§4x).
+    // Sessions stored before the street rule can still carry an address-table
+    // street as their anchor; dropping it here means no card, ring or pair can
+    // measure from it after this turn.
+    if (!row || (!isCityLevelPlace(row.type) && row.type !== 'street')) return;
     const derived = !!session.slots.poiArea && session.slots.poiArea === session.slots.location;
     session.slots.poiAnchor = undefined;
     session.slots.poiArea = undefined;
@@ -4724,10 +4740,11 @@ export class InboundHandler {
   private cardAnchor(session: ChatSession): { name: string; lat: number; lon: number } | undefined {
     const name = session.slots.poiAnchor;
     if (!name || !this.landmarks) return undefined;
-    const place = this.landmarks.findPlace(name);
-    // A PERSISTED CITY ANCHOR MEASURES NOTHING (the [09:50] capture): a session
-    // stored before the city veto can still hold «Скопје», and a card must never
-    // carry «890 m од Скопје». The row-type guard is the one truth for that.
+    // …and a persisted CITY or STREET anchor measures nothing (the [09:50]
+    // capture): a session stored before those vetoes can still hold «Скопје» or
+    // «Партизанска», and a card must never carry «890 m од Скопје» or a distance
+    // to a street centroid. `poiOnly` is the one truth for both classes.
+    const place = this.poiOnly(this.landmarks.findPlace(name));
     if (!place || isCityLevelPlace(place.type)) return undefined;
     return { name: displayPlaceName(name), lat: place.lat, lon: place.lon };
   }
@@ -5672,6 +5689,11 @@ export class InboundHandler {
    *  a POI anchor, the street lanes vetoed themselves on their own name
    *  (`findPlace(cand)` truthy), and the funnel echoed the exact street it must
    *  keep secret (the 2026-12-07 «ЛЕНИНОВА» / «РУЗВЕЛТОВА» captures). */
+  /** THE ADDRESS-TABLE FALLBACK CLASS. `findPlace()` answers a bare street as
+   *  `{type:'street'}` — a DISTANCE REFERENCE, never an anchor (see the comment
+   *  above). The class lives in the GEO layer's row type, so the comparison is
+   *  the map's own string; the responder carries the same one-line refusal for
+   *  its LLM-less card pin (it never sees this private helper). */
   private poiOnly<T extends { type?: string }>(hit: T | undefined): T | undefined {
     return hit && hit.type !== 'street' ? hit : undefined;
   }
@@ -6804,7 +6826,7 @@ export class InboundHandler {
   private areaRing(session: ChatSession): NearRing | undefined {
     const loc = session.slots.location;
     if (!loc || !this.landmarks) return undefined;
-    const p = this.landmarks.findPlace(loc);
+    const p = this.poiOnly(this.landmarks.findPlace(loc));
     return p ? { lat: p.lat, lon: p.lon } : undefined;
   }
 
@@ -7124,9 +7146,9 @@ export class InboundHandler {
       if (poiProp?.location) {
         const candidate = extractPoiConfirmPlace(text);
         if (candidate && this.landmarks) {
-          const hit = this.landmarks.findPlace(candidate,
+          const hit = this.poiOnly(this.landmarks.findPlace(candidate,
             poiProp.lat != null && poiProp.lon != null
-              ? { lat: poiProp.lat, lon: poiProp.lon } : undefined);
+              ? { lat: poiProp.lat, lon: poiProp.lon } : undefined));
           if (hit && !isCityLevelPlace(hit.type) && !namesOnlyTheCity(candidate)) ev.poiConfirm = true;
         }
         // The neighbourhood reading («da ne e vo karpos ?») — only with a real
@@ -7674,7 +7696,7 @@ export class InboundHandler {
     // centroid derived a district, so the poisoned session would keep measuring
     // cards from the city and area-locking the search to that invented district
     // for the rest of the chat. Clear it once, at the turn boundary.
-    this.dropCityAnchor(session);
+    this.dropNonPoiAnchor(session);
     // THE TYPE LOCK for this turn: every pool built below inherits the type the
     // client chose (see categoryLock). Installed here, once, so no lane can
     // serve another category — a studio under a house ask, an office under a
@@ -9430,7 +9452,9 @@ export class InboundHandler {
     if (detectComparisonRequest(text) && inferPropertyId(text) === undefined
       && !isFeeTraffic(text) && !detectSeeOffers(text) && !detectExplicitWiden(text)
       && !detectCheaperSearch(text) && !detectVisitRequest(text) && !detectVisitInterest(text)) {
-      const rows = await this.perM2TableSet(session);
+      // «ги разгледавме» is the whole chat, not the latest page (see the [21:09]
+      // note in perM2TableSet).
+      const rows = await this.perM2TableSet(session, { scope: 'chat' });
       // TWO IS THE MINIMUM FOR A «SPOREDBA»: one row has nothing to be compared
       // with, and the single-flat question already has its own lane (the rate /
       // the card), so this one only answers a set.
@@ -10892,8 +10916,8 @@ export class InboundHandler {
         const placeCandidate = extractPoiConfirmPlace(text);
         let answer: string | undefined;
         if (placeCandidate && this.landmarks) {
-          const hit = this.landmarks.findPlace(placeCandidate,
-            poiProp.lat != null && poiProp.lon != null ? { lat: poiProp.lat, lon: poiProp.lon } : undefined);
+          const hit = this.poiOnly(this.landmarks.findPlace(placeCandidate,
+            poiProp.lat != null && poiProp.lon != null ? { lat: poiProp.lat, lon: poiProp.lon } : undefined));
           // «ДА НЕ Е ВО СКОПЈЕ?» ASKS ABOUT THE CITY, NOT ABOUT A LANDMARK (the
           // [09:50] family): a city row is not a distance claim — answering
           // «Да, директно до Скопје» is the same defect one lane over.
@@ -12595,7 +12619,7 @@ export class InboundHandler {
       // resolve, so the reply says the client's own words.
       const anchor = session.slots.clarifyAnchor
         ?? (session.slots.poiAnchor
-          ? (this.landmarks?.findPlace(session.slots.poiAnchor) ?? this.resolvePlace(session.slots.poiAnchor))
+          ? (this.poiOnly(this.landmarks?.findPlace(session.slots.poiAnchor)) ?? this.resolvePlace(session.slots.poiAnchor))
           : undefined);
       const offered = session.slots.currentBatch?.length
         ? session.slots.currentBatch
@@ -13493,7 +13517,7 @@ export class InboundHandler {
       // describes is the one at the place the chat already holds, so the recall
       // is anchored even though this sentence names no place of its own.
       const heldAnchor = ANCHOR_ADVERB_RE.test(text) && typeof session.slots.poiAnchor === 'string'
-        ? this.landmarks?.findPlace(session.slots.poiAnchor)
+        ? this.poiOnly(this.landmarks?.findPlace(session.slots.poiAnchor))
         : undefined;
       const recallPlace = this.placeWish(text)
         ?? (forgotTheNumber ? this.resolvePlace(recalledQuery!.place) : undefined)
@@ -15297,7 +15321,14 @@ export class InboundHandler {
       // that's a budget statement, NOT a price question. Guard: exclude messages
       // that contain a budget number (detectBudget fires) so they reach the
       // classifier as DETAILS_PROVIDED instead of being swallowed here.
-      if (detectPriceAsk(text) && !detectBudget(text)
+      // A RATE CEILING IS THE MONEY ANSWER, NEVER A PRICE QUESTION (the [21:19]
+      // capture): «ЦЕНА ДО 2000Е ЗА КВАДРАТ» answers the funnel's budget ask,
+      // and `detectPriceAsk` reads only the word «ЦЕНА». Because a rate is
+      // never a total budget, the old guard let the turn through and the
+      // client — who had named no listing at all — was asked for an Евидентен
+      // број mid-discovery. `detectSqmRate` proves the ceiling, so the price
+      // lane stands down exactly like the value ask does (the [14:23] rule).
+      if (detectPriceAsk(text) && !detectBudget(text) && detectSqmRate(text) === undefined
           && !detectProvisionAsk(text) && !detectProvisionWho(text) && !detectDrugAlternative(text)
           && !detectFeeComplaint(text)
           // PRICE-SHY VETO (the [14:46] capture): "REALNA CENA ZA OVOJ REON
@@ -16272,7 +16303,7 @@ export class InboundHandler {
       // The market is the CLIENT's word only — a pin taken from a served row is
       // marked `serviceInferred` and does not count as an answer.
       const marketKnown = session.slots.service !== undefined && session.slots.serviceInferred !== true;
-      const shown = this.landmarks?.findPlace(session.slots.poiAnchor as string)?.name
+      const shown = this.poiOnly(this.landmarks?.findPlace(session.slots.poiAnchor as string))?.name
         ?? session.slots.poiAnchor as string;
       let reply: string | undefined;
       if (!marketKnown) {
@@ -19451,7 +19482,7 @@ ${contactReminder}`;
       }
     } else if (session.state === 'queued') {
       reply = QUEUED_STAY_LINE;
-    } else if (detectPriceAsk(text) && !detectBudget(text)
+    } else if (detectPriceAsk(text) && !detectBudget(text) && detectSqmRate(text) === undefined
         && !detectService(text) && !detectBothServices(text)
         && !detectProvisionAsk(text) && !detectProvisionWho(text)
         && !detectDrugAlternative(text)
@@ -20446,7 +20477,7 @@ ${contactReminder}`;
         // Distance is the ONLY thing that makes such a pair judgeable, so the
         // cards carry it ("на 303 m од ТЦ Лептокарија") — the [17:26] rule.
         const anchorPlace = session.slots.poiAnchor
-          ? this.landmarks?.findPlace(session.slots.poiAnchor) : undefined;
+          ? this.poiOnly(this.landmarks?.findPlace(session.slots.poiAnchor)) : undefined;
         // CROSS-PLACE PAIR (the [18:48] capture): the batch answers the places
         // the client named, one card each. Each card carries the distance to
         // ITS OWN place (perCardAnchor) and the opener names both, so the pair
@@ -23124,7 +23155,7 @@ ${contactReminder}`;
     const name = session.slots.poiAnchor;
     if (!name) return undefined;
     try {
-      return this.landmarks?.findPlace(name) ?? this.resolvePlace(name) ?? undefined;
+      return this.poiOnly(this.landmarks?.findPlace(name)) ?? this.resolvePlace(name) ?? undefined;
     } catch { return undefined; }
   }
 
@@ -24915,7 +24946,7 @@ ${contactReminder}`;
           // kept one pin, `searchLocation` stayed the area, and the landmark
           // the client named as its alternative was filtered out of its own
           // batch.
-          const mapPin = this.landmarks?.findPlace(areaAltName);
+          const mapPin = this.poiOnly(this.landmarks?.findPlace(areaAltName));
           if (mapPin) append(mapPin.lat, mapPin.lon);
         }
       }
@@ -25279,7 +25310,7 @@ ${contactReminder}`;
       // real POI, order the pool NEAREST-FIRST; when nothing in the pool is
       // within the honest 1.5 km walk radius, say so instead of pretending.
       if (session.slots.poiAnchor && this.landmarks && pool.length > 0) {
-        const anchor = this.landmarks.findPlace(session.slots.poiAnchor);
+        const anchor = this.poiOnly(this.landmarks.findPlace(session.slots.poiAnchor));
         if (anchor) {
           const R = 6371000;
           const dist = (a: { lat?: number | null; lon?: number | null }, b: { lat: number; lon: number }): number | undefined => {
@@ -25630,7 +25661,7 @@ ${contactReminder}`;
           // A category that runs out hands the batch to the survivor, and the
           // drain note (categoryDrainNote) names the one that is gone.
           const catAnchor = session.slots.poiAnchor && this.landmarks
-            ? this.landmarks.findPlace(session.slots.poiAnchor) : undefined;
+            ? this.poiOnly(this.landmarks.findPlace(session.slots.poiAnchor)) : undefined;
           const catPairs = categoryPairQueue(pool, session.slots.categoryBudgets ?? {}, catAnchor);
           queue = catPairs.queue;
           session.slots.categoryDrained = catPairs.drained;
@@ -25679,7 +25710,7 @@ ${contactReminder}`;
           // round-robin decides the order inside it, and a far card never
           // shares a pair with a near one just to alternate room counts.
           const anchorPoint = session.slots.poiAnchor && this.landmarks
-            ? this.landmarks.findPlace(session.slots.poiAnchor) : undefined;
+            ? this.poiOnly(this.landmarks.findPlace(session.slots.poiAnchor)) : undefined;
           const mToAnchor = (p: Property): number => (anchorPoint
             && typeof p.lat === 'number' && typeof p.lon === 'number'
             && p.lat !== 0 && p.lon !== 0

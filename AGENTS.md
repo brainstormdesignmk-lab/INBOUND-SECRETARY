@@ -941,6 +941,16 @@ block and the routing mirror. Assessment words (`vrednost`, `isplati`) and a
 bare «koja e cenata za m2?» keep ranking. Pinned in
 `tests/capture-1423-1545.test.ts`.
 
+THE SAME CEILING STANDS THE PRICE LANE DOWN (the [21:19] capture):
+«ЦЕНА ДО 2000Е ЗА КВАДРАТ» — the client ANSWERING the funnel's budget
+question — carries «ЦЕНА» but no total budget, so the fast PRICE_ASK branch (and
+its FSM leg, and the router row) asked «За кое конкретно станува збор? Кажете
+ми Евидентен број…» mid-discovery, for a listing the client had never named.
+All three readers require `detectSqmRate(text) === undefined`: a rate is the
+money ANSWER (`buildDiscoveryAsk` already counts it as one), and a bare
+«КОЛКУ Е ЦЕНАТА?» keeps the Евидентен-број invite. Pinned in
+`tests/capture-2118-table-and-rate.test.ts`.
+
 ## 4c-ter. The landmark ring NAMES the distance — it never hides the stock
 
 The owner's rule, verbatim: *"NEAR means until 1 km from the mentioned
@@ -1096,8 +1106,19 @@ Two field turns from the [21:10]–[21:44] batch, both pinned in
   and the funnel echoed the exact street it must keep secret (the 2026-12-07
   captures), while `findPlace`'s address fallback also runs `geocodeAddress` —
   the trusted-coords where-is must stay DB-only
-  (`tests/phase13-whereis-live.test.ts`). Pins: `tests/street-area-answer.test.ts`,
-  `tests/street-in-locate.test.ts`, `tests/discovery-area-answer.test.ts`.
+  (`tests/phase13-whereis-live.test.ts`). The address fallback is the row's
+  own `street` class: `poiOnly()` refuses it on the handler side and the
+  LLM-less responder's card pin refuses the same string (the responder never
+  sees the handler's private helper). Every ANCHOR reader passes through it — the
+  mention descriptor and «таму» hold, `cardAnchor`, `areaRing`, the POI-confirm
+  probe and its executor answer, the close-remark and recall anchors, the
+  presentation opener, `poiPlaceOf`, the pair/neighbourhood ordering and the
+  alternative-area map pin — while DISTANCE/reference reads (a card's measured
+  distance clause, the where-is place answer) still accept a street. A session
+  persisted with a street anchor is repaired at the turn boundary
+  (`dropNonPoiAnchor`). Pins: `tests/street-area-answer.test.ts`,
+  `tests/street-in-locate.test.ts`, `tests/discovery-area-answer.test.ts`,
+  `tests/findplace-anchor-sweep.test.ts`.
 
 THE AUDIT THAT FOLLOWED, AND THE FOUR RULES IT LEFT BEHIND (each failed before
 its fix, each pinned in `tests/batch-2110.test.ts`):
@@ -3835,7 +3856,12 @@ pinned by `tests/capture-0924-v16k11.test.ts`, which drives the real handler:
   вредност?» must not become a table diff) — and `buildTableComparison` serves
   price, м² and
   €/м² per shown flat, marks the best rate, and asks one way forward. Never
-  fires for a named EB, fee traffic, a search/widen or a visit request.
+  fires for a named EB, fee traffic, a search/widen or a visit request. THE SET
+  IS THE WHOLE CHAT (`perM2TableSet(session, { scope: 'chat' })`), with NO
+  `.slice()`: the [21:09] capture dropped EB 82 — a flat with a booked viewing —
+  from «становите што ги разгледавме» only because the union of described and
+  served ids was cut to three. The plural rate ask («становиве») keeps the
+  PAGE scope, where «these» means the batch on the table.
 - **A REQUEST FOR THE FLAT'S FACTS IS THE CARD, NEVER THE FEE.** «КОИ
   ИНФОРМАЦИИ МОЖЕТЕ ДА МИ КАЖЕТЕ ЗА 66 ?» put «да ми кажете» between the modal
   and its object and named the flat by NUMBER — neither shape was in the

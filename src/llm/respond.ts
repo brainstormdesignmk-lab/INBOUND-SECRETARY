@@ -537,7 +537,13 @@ export class Responder {
         // catalogue dump the [02:16] contract forbids. The distance is what
         // makes the pair judgeable; the questions are the funnel's own.
         const anchorName = session.slots.poiAnchor;
-        const pin = anchorName && this.placeResolver ? this.placeResolver(anchorName) : undefined;
+        // A STREET IS A DISTANCE REFERENCE, NEVER AN ANCHOR (the §4x rule): the
+        // resolver answers the address table's `{type:'street'}` fallback for a
+        // bare street, and a card must never carry «530 м од Партизанска».
+        const resolvedPin = anchorName && this.placeResolver ? this.placeResolver(anchorName) : undefined;
+        // The GEO row's own class string, the same refusal `poiOnly` makes on
+        // the handler side (this module never sees that private helper).
+        const pin = resolvedPin && resolvedPin.type !== 'street' ? resolvedPin : undefined;
         const anchor = pin && anchorName
           ? { name: displayPlaceName(anchorName), lat: pin.lat, lon: pin.lon }
           : undefined;

@@ -1307,8 +1307,9 @@ export const ROUTING_ORDER: RouteRule[] = [
   // gate is the executor\'s whole veto list (a budget statement, the
   // commission ask, a drug alternative, a fee complaint, a cheaper search, fee
   // traffic) because `detectPriceAsk` matches on the currency word alone.
-  { intent: 'PRICE_ASK', note: 'direct price ask — the flat named or the one on the table, else the Евидентен број question (never a fee disclosure)',
+  { intent: 'PRICE_ASK', note: 'direct price ask — the flat named or the one on the table, else the Евидентен број question (never a fee disclosure). A €/м² CEILING stands the lane down: «ЦЕНА ДО 2000Е ЗА КВАДРАТ» is the funnel\'s money ANSWER (the [21:19] capture), and only `detectSqmRate` can tell the two apart',
     fires: t => !fsmRequired(t) && detectPriceAsk(t) && !detectBudget(t)
+      && detectSqmRate(t) === undefined
       && !detectProvisionAsk(t) && !detectProvisionWho(t) && !detectDrugAlternative(t)
       && !detectFeeComplaint(t) && !detectCheaperSearch(t) && !isFeeTraffic(t) },
   { intent: 'OFFTOPIC', note: 'small talk redirect — not while owner handshake pending',
