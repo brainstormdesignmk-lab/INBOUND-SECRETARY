@@ -33,6 +33,7 @@ import { OfflineMapStore } from '../src/geo/offlineMap';
 import { Classifier } from '../src/llm/classify';
 import { Responder } from '../src/llm/respond';
 import { LlmClient } from '../src/llm/types';
+import { skipWithoutMap } from './support/map';
 
 const cfg = loadConfig();
 const map = new OfflineMapStore(cfg.skopjePoisDb);
@@ -99,7 +100,7 @@ function makeHandler(rows: Property[]) {
 
 test('the representative point cannot stand for a 5,5 km boulevard', (t) => {
   const e = ends();
-  if (!e) { t.skip('no shipped map in this checkout'); return; }
+  if (!e) { if (skipWithoutMap(t, map)) return; t.skip('the shipped map has no boulevard rows'); return; }
   const lm = new LandmarkService(new Db(':memory:'), { osm: false, offlineMap: map });
   const point = lm.findPlace('Партизанска');
   assert.ok(point, 'the alias resolves the boulevard');
@@ -126,7 +127,7 @@ function rowsAtEnds(e: { west: { lat: number; lon: number; housenumber: string }
 
 test('the batch lane measures each flat to ITS end of the named street', async (t) => {
   const e = ends();
-  if (!e) { t.skip('no shipped map in this checkout'); return; }
+  if (!e) { if (skipWithoutMap(t, map)) return; t.skip('the shipped map has no boulevard rows'); return; }
   const { say, sessions, chatId } = makeHandler(rowsAtEnds(e));
   const s = freshSession('test', chatId);
   s.state = 'presentation';
@@ -148,7 +149,7 @@ test('the batch lane measures each flat to ITS end of the named street', async (
 
 test('a street answer names every quarter it runs through, not the centroid\'s', async (t) => {
   const e = ends();
-  if (!e) { t.skip('no shipped map in this checkout'); return; }
+  if (!e) { if (skipWithoutMap(t, map)) return; t.skip('the shipped map has no boulevard rows'); return; }
   const { say, sessions, chatId } = makeHandler(rowsAtEnds(e));
   const s = freshSession('test', chatId);
   s.state = 'presentation';
@@ -168,7 +169,7 @@ test('a street answer names every quarter it runs through, not the centroid\'s',
 
 test('a where-is pin for a street lands on its nearest part, not the centroid', async (t) => {
   const e = ends();
-  if (!e) { t.skip('no shipped map in this checkout'); return; }
+  if (!e) { if (skipWithoutMap(t, map)) return; t.skip('the shipped map has no boulevard rows'); return; }
   const { say, sessions, chatId } = makeHandler(rowsAtEnds(e));
   const s = freshSession('test', chatId);
   s.state = 'presentation';
@@ -185,7 +186,7 @@ test('a where-is pin for a street lands on its nearest part, not the centroid', 
 
 test('the single-flat lane measures the same way and says «околу»', async (t) => {
   const e = ends();
-  if (!e) { t.skip('no shipped map in this checkout'); return; }
+  if (!e) { if (skipWithoutMap(t, map)) return; t.skip('the shipped map has no boulevard rows'); return; }
   const { say, sessions, chatId } = makeHandler(rowsAtEnds(e));
   const s = freshSession('test', chatId);
   s.state = 'presentation';

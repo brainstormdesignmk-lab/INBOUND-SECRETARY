@@ -106,6 +106,13 @@ leaves it out; it MUST run before a deploy, together with the full `npm test`.
 Every one of these must pass. `npm run bank:audit-seeds` also runs the P5
 offensive sweep over all seeds and learned variants.
 
+MAP-DEPENDENT TESTS MUST NOT SKIP IN CI. `tests/support/map.ts`
+(`skipWithoutMap`) turns a missing `skopje-pois.db` into a FAILURE whenever `CI`
+is set or `LINA_REQUIRE_MAP=1`, and `tests/map-required.test.ts` asserts the env
+var and the street rows the geo lanes need. A green suite whose geo checks all
+skipped is the `/state` lesson one level up: locally skipping is fine, CI must
+set `SKOPJE_POIS_DB`.
+
 When the question is "are the LLMs actually connected?" (the answer lives
 outside the repo — see §6), run the LIVE check instead of inferring it from the
 code. It needs keys + network, so it is deliberately NOT part of `npm test`:

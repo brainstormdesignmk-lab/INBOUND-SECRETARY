@@ -23,6 +23,7 @@ import { Property, PropertyService } from '../src/data/properties';
 import { AppointmentStore } from '../src/store/appointments';
 import { EscalationStore } from '../src/store/escalations';
 import { MetaStore } from '../src/store/meta';
+import { skipWithoutMap } from './support/map';
 import { ChannelRegistry } from '../src/channels/types';
 import { InboundHandler } from '../src/handlers/inbound';
 import { LandmarkService } from '../src/geo/landmarks';
@@ -86,7 +87,7 @@ function makeHandler() {
 }
 
 test('a persisted street anchor is dropped at the turn boundary — never measured on a card', async (t) => {
-  if (!hasMap) { t.skip('no shipped map in this checkout'); return; }
+  if (!hasMap) { skipWithoutMap(t, map); return; }
   const probe = new LandmarkService(new Db(':memory:'), { osm: false, offlineMap: map });
   const street = probe.findPlace('Партизанска');
   assert.ok(street, 'the address table carries the boulevard');
