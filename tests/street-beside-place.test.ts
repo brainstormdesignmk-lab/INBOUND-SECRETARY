@@ -20,6 +20,10 @@
  *     (`slots.areaAlternative`), which the pair queue already serves;
  *   • rows whose ADDRESS is the street are unioned into the pool regardless of
  *     the place's area lock.
+ *
+ * The [22:48] capture adds two precision rules: a street named MID-SENTENCE
+ * («STANCE NA RUZVELTOVA ILI KAJ BEVERLI HILS») is read from a place
+ * preposition, and a name the map tags as a suburb (Влае/Козле) stays an area.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -109,6 +113,54 @@ test('a street beside a landmark is recorded and gives the search its second geo
     `the exact street is never echoed: ${reply}`);
   assert.match(reply, /спални|буџет|цена|износ/iu,
     `the funnel moves on to the missing criteria, not the area: ${reply}`);
+});
+
+// THE [22:48] CAPTURE'S OWN ROWS: the flat beside Beverly Hills (the place the
+// message names), the flat ON Ruzveltova (the street named BEFORE the «или»),
+// and a Vodno row far from both — the one the broken fallback described.
+const CAPTURE_ROWS: Property[] = [
+  { eb: 78, id: 78, location: 'Капиштец', address: 'Ул. Беверли Хилс 8', price: 185000, bedrooms: 2, sqm: 82, size: '82 м²', service: 'buy', lat: 41.9938, lon: 21.4162 },
+  { eb: 66, id: 66, location: 'Центар', address: 'Ул. Рузвелтова 20', price: 137000, bedrooms: 2, sqm: 65, size: '65 м²', service: 'buy', lat: 41.9991, lon: 21.4131 },
+  { eb: 51, id: 51, location: 'Водно', address: 'Ул. Кочо Рацин 5', price: 99000, bedrooms: 2, sqm: 71, size: '71 м²', service: 'buy', lat: 41.9650, lon: 21.4000 },
+];
+
+test('the street named BEFORE the «или» is still a geography (the [22:48] capture)', async (t) => {
+  if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
+  const { say, sessions, chatId } = makeHandler(CAPTURE_ROWS, 'street-before-or');
+  const first = await say('SAKAM DA KUPAM STANCE NA RUZVELTOVA ILI KAJ BEVERLI HILS');
+  const s = sessions.get(chatId)!;
+  // THE STREET IS MID-SENTENCE, not the clause tail: the window builder only
+  // read the trailing words, so «BEVERLI HILS» was the only candidate and
+  // Ruzveltova vanished from a sentence that named it as plainly as «КАЈ
+  // РУЗВЕЛТОВА» does.
+  assert.match(s.slots.streetAnchor ?? '', /Рузвелт/u,
+    `a street named before the «или» is on file: ${JSON.stringify(s.slots)}`);
+  assert.ok(s.slots.streetArea,
+    `the street's own filing is read: ${JSON.stringify(s.slots)}`);
+  assert.equal(s.slots.areaAlternative, s.slots.streetArea,
+    `the street is the second geography beside the place: ${JSON.stringify(s.slots)}`);
+  // The funnel still asks for the missing criteria (bedrooms, price).
+  assert.match(first, /спални|буџет|цена|износ/iu, `the funnel moves on: ${first}`);
+
+  await say('EDNA ILI DVE SPALNI');
+  const reply = await say('DO 2600E ZA M2');
+  const after = sessions.get(chatId)!;
+  assert.ok((after.slots.presentedIds ?? []).includes(66) || reply.includes('Евидентен број 66'),
+    `the flat ON Ruzveltova is served beside the Beverly Hills one: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 51(?!\d)/u,
+    `a Vodno row 4 km away does not answer the pair: ${reply}`);
+});
+
+test('a quarter the map also holds as a street stays the AREA', async (t) => {
+  if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
+  const { say, sessions, chatId } = makeHandler(ROWS, 'street-quarter-name');
+  // «Влае», «Козле» and «Ѓорче Петров» are neighbourhoods AND address keys.
+  // The wider street reader must not narrow a hunt for the neighbourhood to
+  // the address rows of the one street that shares its name.
+  await say('SAKAM DA KUPAM STAN NA VLAE');
+  const s = sessions.get(chatId)!;
+  assert.equal(s.slots.streetAnchor, undefined,
+    `a quarter is not a street anchor: ${JSON.stringify(s.slots)}`);
 });
 
 test('the street\'s own flat enters the pool despite the place area lock', async (t) => {

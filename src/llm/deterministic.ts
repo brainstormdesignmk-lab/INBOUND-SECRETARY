@@ -8545,7 +8545,10 @@ export function detectRemainderOrder(text: string): boolean {
  *  TWO SHAPES, one adjective:
  *    • the whole message is the answer/command — «покажи го и последниот»,
  *      «дај ми го последниот», «и последниот», «да, последниот»;
- *    • a show/give verb governs it — «покажи ми го последниот што го имате».
+ *    • a show/give/TELL verb governs it — «покажи ми го последниот што го
+ *      имате», «кажи ми за последниот» (the [22:50] field capture: the
+ *      tell-about phrasing fell to the LLM-less fallback, which described a
+ *      Vodno flat 600 m from Beverly Hills instead of the promised row).
  *  The adjective is the OBJECT («последниот/последната/последното/последните»),
  *  never a bare «последен», which is also the floor and the time:
  *    • «DALI E NA POSLEDNIOT?» / «POSLEDEN SPRAT ?» ask about the TOP FLOOR —
@@ -8555,8 +8558,11 @@ export function detectRemainderOrder(text: string): boolean {
 const LAST_ONE_ADJ = /(?<![\p{L}\p{N}])(?:последниот|последната|последното|последните|последниов|последнава|последниве)(?![\p{L}\p{N}])/u;
 const LAST_ONE_LOOSE = /^(?:последниот|последната|последното|последните|последниов|последнава|последниве)$/u;
 // The verbs that can ORDER the last flat. Latin is normalised to Cyrillic
-// before the test (normalizeMc), so «pokazi» already reads «покази».
-const LAST_ONE_ASK_VERB = /(?<![\p{L}\p{N}])(?:пока[зж]\p{L}*|прика[зж]\p{L}*|да[ји]\p{L}*|пушти\p{L}*|отвори\p{L}*)(?![\p{L}\p{N}])/u;
+// before the test (normalizeMc), so «pokazi» already reads «покази». The
+// TELL family («кажи/кажете/кажува/раскажи/опиши») is the same ask in words —
+// «KAZI MI ZA POSLEDNIOT» — and it used to be the one show-adjacent verb the
+// lane could not read (the [22:50] capture fell to the LLM-less fallback).
+const LAST_ONE_ASK_VERB = /(?<![\p{L}\p{N}])(?:пока[зж]\p{L}*|прика[зж]\p{L}*|да[ји]\p{L}*|пушти\p{L}*|отвори\p{L}*|ка[зж]\p{L}*|раска[зж]\p{L}*|опи[шс]\p{L}*)(?![\p{L}\p{N}])/u;
 // The connectives a short answer/command carries («да, само последниот», «а
 // последниот», «последниот од листата»). They name nothing, so they can never
 // make an unrelated sentence read as the ask — the adjective is still

@@ -130,6 +130,13 @@ test('[21:35] the last-one ask is read in every spelling and both scripts', () =
     'DAJ GI POSLEDNITE',
     // a relative clause must not hide the object
     'POKAZI MI GO POSLEDNIOT STO GO IMATE',
+    // THE [22:50] FIELD CAPTURE: «KAZI MI ZA POSLEDNIOT» was answered by the
+    // LLM-less fallback with a Vodno card 600 m from Beverly Hills. A tell-about
+    // verb is an ask for the same flat the show/give family names.
+    'KAZI MI ZA POSLEDNIOT',
+    'КАЖИ МИ ЗА ПОСЛЕДНИОТ',
+    'RASKazi mi za posledniot',
+    'OPISI MI GO POSLEDNIOT',
   ]) {
     assert.equal(detectLastOneAsk(text), true, `the last remaining flat must be read: ${text}`);
   }
@@ -180,6 +187,17 @@ test('[21:35] «POKAZI MI GO I POSLEDNIOT» serves the one flat she said she sti
   // …and never the owner/contact ask the model produced and the guard blocked.
   assert.doesNotMatch(reply, /телефон|контакт|сопственик/u,
     `the stock ask is not a contact ask: ${reply}`);
+});
+
+test('[22:50] «KAZI MI ZA POSLEDNIOT» serves the promised row, never a fallback', async () => {
+  const { say, sessions, chatId } = makeHandler(ROWS, 'last-one-tell');
+  await servePair(say);
+  const reply = await say('KAZI MI ZA POSLEDNIOT');
+  assert.match(reply, /Евидентен број 90/u,
+    `the last remaining flat is described: ${reply}`);
+  assert.doesNotMatch(reply, /Еве ги најблиските опции|Најблиски опции/iu,
+    `the ask is not a nearby search: ${reply}`);
+  assert.deepEqual(sessions.get(chatId)!.slots.currentBatch, [90]);
 });
 
 test('[21:35] «останатиот» — the singular remainder — is the same ask', async () => {

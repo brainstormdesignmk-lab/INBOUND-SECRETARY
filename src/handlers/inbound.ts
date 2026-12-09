@@ -11,7 +11,7 @@ import { shouldLogForEnrichment, shouldRecordTurn } from '../llm/enrichPolicy';
 import { buildRouteSig, sigKey } from '../llm/routeSig';
 import { findRoute, routeVerdict, noteShadowAgreement } from '../llm/routeServe';
 import { localVerdict, localDecision, loadLocalModel } from '../llm/localClassify';
-import { routeNorm } from '../llm/normalize';
+import { routeNorm, normalizeMc } from '../llm/normalize';
 import { sessionPlaces, shouldTryDynamic, validateDynamicAnswer, typeEstablished } from '../llm/dynamicFallback';
 import { PLACE_PROMOTE_AFTER, PLACE_TEMPLATE_KEY, assertsStockAtPlace, placeTemplateFrom, renderPlaceTemplate } from '../llm/placeTemplate';
 import { detectPersonalAsk, personalReply } from '../llm/personal';
@@ -6368,6 +6368,35 @@ export class InboundHandler {
         out.push(words.slice(words.length - take).join(' '));
       }
     }
+    // A STREET NAMED MID-SENTENCE IS STILL THE STREET (the [22:48] capture):
+    // «SAKAM DA KUPAM STANCE NA RUZVELTOVA ILI KAJ BEVERLI HILS» names the
+    // street BEFORE the «или», so every window above starts from the END of a
+    // base item — «BEVERLI HILS» was the only candidate Ruzveltova's sentence
+    // ever produced, and a street named as plainly as «КАЈ РУЗВЕЛТОВА» did not
+    // exist for the intake. A PLACE PREPOSITION opens a geography, and the
+    // words after it up to the clause boundary are its NAME windows. The MAP
+    // LOOKUP stays the gate in every consumer (`namedStreet` needs at least
+    // two address rows with a shaped name), so this adds candidates, never an
+    // answer. «во» is deliberately absent: it introduces the NEIGHBOURHOOD
+    // («во Капиштец»), which the feed's own area lane owns — the address table's
+    // spelling fold would otherwise match the quarter's lookalike key
+    // («Капештец») and record a street nobody named.
+    const STREET_OPENER_RE = /(?<![\p{L}\p{N}])(?:на|кај|до|накај|наспроти|спроти|покрај|бли[зж]у|околу|ул\.?|улица|бул\.?|булевар)(?![\p{L}\p{N}])/giu;
+    const STREET_OPENER_CUT_RE = /[,;:!?()[\]"«»]|\s+(?:или|ili|or|и|i|and)\s+/iu;
+    for (const src of [text, normalizeMc(text)]) {
+      STREET_OPENER_RE.lastIndex = 0;
+      for (let m = STREET_OPENER_RE.exec(src); m; m = STREET_OPENER_RE.exec(src)) {
+        const rest = src.slice(m.index + m[0].length).replace(/^[\s'"«]+/u, '');
+        if (!rest.trim()) continue;
+        const cut = STREET_OPENER_CUT_RE.exec(rest);
+        const run = (cut ? rest.slice(0, cut.index) : rest)
+          .trim().split(/\s+/u).filter(Boolean).slice(0, 4);
+        // A NUMBER IS NOT A NAME (an hour, a price, a size after the same
+        // preposition) — streetNameShaped re-checks the 2+-digit shapes.
+        if (run.length === 0 || /^\d+$/u.test(run[0]!)) continue;
+        for (let take = 1; take <= run.length; take++) out.push(run.slice(0, take).join(' '));
+      }
+    }
     return [...new Set(out)];
   }
 
@@ -6413,6 +6442,25 @@ export class InboundHandler {
       const ev = await streetEvidence(cand, map, (lat, lon) => this.areaAtPlace({ lat, lon }));
       if (ev.rows.length < 2) continue;
       const name = (ev.rows[0]?.street || cand).trim();
+      // A NEIGHBOURHOOD IS NOT A STREET: the address table's spelling fold can
+      // bind a quarter to a lookalike street key («Капиштец» → «Капештец»), and
+      // a word the FEED files stock under is the area lane's, never a street
+      // anchor. The guard runs only on real address evidence (≥2 rows), so it
+      // costs one lookup per street-shaped candidate — and it is defence in
+      // depth for the opener windows above and for the POI tails that already
+      // feed this reader.
+      if (await this.areaInFeed(name) || await this.areaInFeed(cand)) continue;
+      // …AND A QUARTER IS NOT A STREET EVEN WHEN THE MAP HOLDS A STREET OF ITS
+      // NAME (Влае, Козле, Ѓорче Петров and Шуто Оризари are all both): the
+      // client's word names the NEIGHBOURHOOD, and narrowing a search to one
+      // street's address rows is a different search. The map's own suburb tag
+      // on the street's rows is the evidence — the same tag the area answer
+      // speaks, so the two readers cannot disagree. A street that merely CROSSES
+      // a quarter (Рузвелтова through Тафталиџе/Карпош 1) keeps its name here.
+      const suburb = ev.samples
+        .map(s => map.areaAt?.(s.lat, s.lon)?.name)
+        .find((n): n is string => !!n && !!n.trim());
+      if (suburb && areaKey(suburb) === areaKey(cand)) continue;
       const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
       const areas = [...new Set(all
         .filter(p => recallStreetMatches(p, name))
