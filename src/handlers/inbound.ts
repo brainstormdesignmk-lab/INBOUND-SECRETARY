@@ -2909,7 +2909,7 @@ export class InboundHandler {
       const placeName = poi?.name ?? sig.descriptor;
       const placed = !placeName ? typedCands : typedCands.filter(c => {
         const coordsOk = !!poi && c.lat !== undefined && c.lon !== undefined
-          && distM(poi.lat, poi.lon, c.lat, c.lon) <= NEAR_ANCHOR_SCOPE_M;
+          && this.placeDistM(poi, c.lat, c.lon) <= NEAR_ANCHOR_SCOPE_M;
         const row = all.find(p => p.eb === c.eb);
         const namedOk = !!row && textNamesPlace(adText(row), placeName);
         // THE ROW'S STREET IS THE PLACE HE NAMED (the [21:21] capture): «ИМАВТЕ
@@ -2948,7 +2948,7 @@ export class InboundHandler {
       // ask WHICH one (the [09:59] contract).
       const atPlace = poi && LANDMARK_OPPOSITE_RE.test(text)
         ? placedCands.filter(c => c.lat !== undefined && c.lon !== undefined
-          && distM(poi.lat, poi.lon, c.lat, c.lon) <= LANDMARK_REF_M)
+          && this.placeDistM(poi, c.lat, c.lon) <= LANDMARK_REF_M)
         : [];
       const feedHit = resolveMention(text, atPlace.length > 0 ? atPlace : placedCands, { poi });
       if (feedHit?.kind === 'unique' && feedHit.eb !== undefined) match = feedHit;
@@ -3220,7 +3220,7 @@ export class InboundHandler {
     const inScope = (p: Property): boolean => {
       if (session.slots.location && locMatches(String(p.location ?? ''), session.slots.location)) return true;
       if (anchor && p.lat !== undefined && p.lon !== undefined) {
-        return distM(anchor.lat, anchor.lon, p.lat, p.lon) <= NEAR_ANCHOR_SCOPE_M;
+        return this.placeDistM(anchor, p.lat, p.lon) <= NEAR_ANCHOR_SCOPE_M;
       }
       return !session.slots.location && !anchor;
     };
@@ -5056,7 +5056,10 @@ export class InboundHandler {
           const center = c ?? (session.slots.nearbyLandmarkCoords?.[0]) ?? undefined;
           const poi = this.landmarks.findPlace(landmark, center);
           if (poi) {
-            if (!c) c = { lat: poi.lat, lon: poi.lon };
+            // A street slot without coords pins its NEAREST part (see
+            // streetPointNear), never the representative point.
+            if (!c) c = (center ? this.streetPointNear(poi, center.lat, center.lon) : undefined)
+              ?? { lat: poi.lat, lon: poi.lon };
             placeUrl = poi.place_url ?? placeUrl;
             placeId = poi.place_id ?? placeId;
           }
@@ -5292,7 +5295,7 @@ export class InboundHandler {
       if (a.name && (textNamesPlace(`${p.address ?? ''} ${p.location ?? ''}`, a.name)
         || recallStreetMatches(p, a.name))) return 0;
       return typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
-        ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+        ? this.placeDistM(a, p.lat, p.lon) : Number.POSITIVE_INFINITY;
     };
     const remaining = new Map(pool.map(p => [p.id, p] as const));
     const queue: number[] = [];
@@ -5508,7 +5511,7 @@ export class InboundHandler {
       const near = rows
         .filter(p => typeof p.lat === 'number' && typeof p.lon === 'number'
           && p.lat !== 0 && p.lon !== 0 && !seen.has(p.id))
-        .map(p => ({ p, d: distM(place.lat, place.lon, p.lat as number, p.lon as number) }))
+        .map(p => ({ p, d: this.placeDistM(place, p.lat as number, p.lon as number) }))
         .filter(x => x.d <= LANDMARK_NEAR_M)
         .sort((a, b) => a.d - b.d || a.p.eb - b.p.eb);
       const hit = near[0];
@@ -5715,8 +5718,8 @@ export class InboundHandler {
    *  street class takes this path; a POI, suburb or an anaphoric landmark keeps
    *  the one point it was resolved to. When the street is unknown to the exact
    *  key the caller still gets the resolved point rather than no answer. */
-  private placeDistM(place: { name: string; lat: number; lon: number; type?: string }, lat: number, lon: number): number {
-    if (place.type === 'street') {
+  private placeDistM(place: { name?: string; lat: number; lon: number; type?: string }, lat: number, lon: number): number {
+    if (place.type === 'street' && place.name) {
       const d = this.landmarks?.offlineMap?.streetDistanceM(place.name, lat, lon);
       if (d != null && Number.isFinite(d)) return d;
     }
@@ -7718,7 +7721,7 @@ export class InboundHandler {
           : undefined);
       const atPlace = !!lock && !!rejectedProp
         && rejectedProp.lat != null && rejectedProp.lon != null
-        && distM(lock.lat, lock.lon, rejectedProp.lat, rejectedProp.lon) <= NEAR_ANCHOR_SCOPE_M;
+        && this.placeDistM(lock, rejectedProp.lat, rejectedProp.lon) <= NEAR_ANCHOR_SCOPE_M;
       if (atPlace && lock) ev.locateRejectPlace = true;
     }
     // VISIT_TIME_PROVIDED (the [21:29] capture): the term answer inside
@@ -9361,7 +9364,7 @@ export class InboundHandler {
         const recalledPrice = amount ? Number(String(amount).replace(/[^\d]/g, '')) : undefined;
         const distTo = (p: Property): number => (typeof p.lat === 'number' && typeof p.lon === 'number'
           && p.lat !== 0 && p.lon !== 0)
-          ? distM(recalledPlace.lat, recalledPlace.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+          ? this.placeDistM(recalledPlace, p.lat, p.lon) : Number.POSITIVE_INFINITY;
         const live = (await this.deps.properties.closestMatches({
           location: recalledArea,
           house: noun === 'куќа' ? true : undefined,
@@ -9684,7 +9687,7 @@ export class InboundHandler {
         const placeRows = marketPlace
           ? allRows.filter(p => typeof p.lat === 'number' && typeof p.lon === 'number'
             && p.lat !== 0 && p.lon !== 0
-            && distM(marketPlace.lat, marketPlace.lon, p.lat, p.lon) <= LANDMARK_NEAR_M)
+            && this.placeDistM(marketPlace, p.lat, p.lon) <= LANDMARK_NEAR_M)
           : [];
         // rowsInArea(): a numbered sub-area is matched EXACTLY (digits, roman
         // and ordinal words all normalize), so „Карпош II“ can never absorb
@@ -10505,7 +10508,7 @@ export class InboundHandler {
       const cards: Property[] = [];
       if (catKnown && (a || areaOnly)) {
         const distTo = (p: Property): number => (a && typeof p.lat === 'number' && typeof p.lon === 'number'
-          && p.lat !== 0 && p.lon !== 0) ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+          && p.lat !== 0 && p.lon !== 0) ? this.placeDistM(a, p.lat, p.lon) : Number.POSITIVE_INFINITY;
         const rememberedPrice = session.slots.budget
           ? Number(session.slots.budget.replace(/[^\d]/g, '')) : undefined;
         const pool = await this.deps.properties.closestMatches({
@@ -10634,7 +10637,7 @@ export class InboundHandler {
         const anchors = bizPlaces.length > 0 ? bizPlaces : (bizAnchor ? [bizAnchor] : []);
         const distToAny = (p: Property): number => Math.min(...anchors
           .filter(a => typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0)
-          .map(a => distM(a.lat, a.lon, p.lat as number, p.lon as number)));
+          .map(a => this.placeDistM(a, p.lat as number, p.lon as number)));
         const pool = await this.deps.properties.closestMatches({
           business: true,
           service: session.slots.service ?? 'rent',
@@ -11023,7 +11026,7 @@ export class InboundHandler {
           // «Да, директно до Скопје» is the same defect one lane over.
           if (hit && !isCityLevelPlace(hit.type) && !namesOnlyTheCity(placeCandidate)) {
             const d = poiProp.lat != null && poiProp.lon != null
-              ? Math.round(distM(poiProp.lat, poiProp.lon, hit.lat, hit.lon))
+              ? Math.round(this.placeDistM(hit, poiProp.lat, poiProp.lon))
               : null;
             const near = d != null && d <= 500;
             const distPhrase = d == null ? ''
@@ -12676,7 +12679,7 @@ export class InboundHandler {
           } as PropertyRow);
           if (!c || !Number.isFinite(c.lat) || !Number.isFinite(c.lon)
             || (c.lat === 0 && c.lon === 0)) return undefined;
-          return { eb: p.eb, d: Math.round(distM(c.lat, c.lon, place.lat, place.lon)), trusted: c.trusted };
+          return { eb: p.eb, d: Math.round(this.placeDistM(place, c.lat, c.lon)), trusted: c.trusted };
         }).filter((x): x is { eb: number; d: number; trusted: boolean } => !!x)
           .sort((a, b) => a.d - b.d);
         if (measured.length > 0) {
@@ -12736,7 +12739,7 @@ export class InboundHandler {
           } as PropertyRow);
           if (!c || !Number.isFinite(c.lat) || !Number.isFinite(c.lon)
             || (c.lat === 0 && c.lon === 0)) return undefined;
-          return { eb: p.eb, d: Math.round(distM(c.lat, c.lon, anchor.lat, anchor.lon)), trusted: c.trusted };
+          return { eb: p.eb, d: Math.round(this.placeDistM(anchor, c.lat, c.lon)), trusted: c.trusted };
         }).filter((x): x is { eb: number; d: number; trusted: boolean } => !!x)
           .sort((a, b) => a.d - b.d);
         // Two measured rows at minimum: with one row there is nothing to
@@ -13747,7 +13750,7 @@ export class InboundHandler {
           const dualDeal = svc === 'rent' ? ' за издавање' : svc === 'buy' ? ' за продажба' : '';
           const nearDist = (p: Property): number => (recallPlace
             && typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0)
-            ? distM(recallPlace.lat, recallPlace.lon, p.lat, p.lon)
+            ? this.placeDistM(recallPlace, p.lat, p.lon)
             : Number.POSITIVE_INFINITY;
           const picks: Property[] = [];
           const found: string[] = [];
@@ -13836,7 +13839,7 @@ export class InboundHandler {
         const priceLabel = recallPrice !== undefined ? recallPrice.toLocaleString('mk-MK') : undefined;
         const distTo = (p: Property): number => (recallPlace
           && typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0)
-          ? distM(recallPlace.lat, recallPlace.lon, p.lat, p.lon)
+          ? this.placeDistM(recallPlace, p.lat, p.lon)
           : Number.POSITIVE_INFINITY;
         const pool = await this.deps.properties.closestMatches({
           location: recallArea, price: recallPrice, sqm: recallSlots.sqm,
@@ -14846,7 +14849,7 @@ export class InboundHandler {
           : undefined);
       const atPlace = !!lock && !!rejectedProp
         && rejectedProp.lat != null && rejectedProp.lon != null
-        && distM(lock.lat, lock.lon, rejectedProp.lat, rejectedProp.lon) <= NEAR_ANCHOR_SCOPE_M;
+        && this.placeDistM(lock, rejectedProp.lat, rejectedProp.lon) <= NEAR_ANCHOR_SCOPE_M;
       if (atPlace && lock) {
         routeLog(chatId, text, 'LOCATE_REJECT_PLACE');
         session.state = 'property_locate';
@@ -18131,7 +18134,7 @@ export class InboundHandler {
           || session.slots.plac === true)) {
       const a = this.resolvePlace(session.slots.poiAnchor);
       const distTo = (p: Property): number => (a && typeof p.lat === 'number' && typeof p.lon === 'number'
-        && p.lat !== 0 && p.lon !== 0) ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+        && p.lat !== 0 && p.lon !== 0) ? this.placeDistM(a, p.lat, p.lon) : Number.POSITIVE_INFINITY;
       const rememberedPrice = session.slots.budget
         ? Number(session.slots.budget.replace(/[^\d]/g, '')) : undefined;
       const hits = a ? await this.deps.properties.closestMatches({
@@ -18445,7 +18448,7 @@ export class InboundHandler {
         // anchored entry that already disclaimed the number turns HERE
         // instead of the specs grill above.
         const distTo = (p: Property): number => (typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0)
-          ? distM(anchor.lat, anchor.lon, p.lat, p.lon)
+          ? this.placeDistM(anchor, p.lat, p.lon)
           : Number.POSITIVE_INFINITY;          // Order: CATEGORY first (the [13:28] complaint), then the client's
           // OWN price when he gave one (the detail he remembers best), then
           // how close it is to the place. The category tier is the rooms he
@@ -20618,7 +20621,7 @@ ${contactReminder}`;
           if (!anchorPlace) return undefined;
           if (textNamesPlace(adText(p), session.slots.poiAnchor as string)) return 0;
           return typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
-            ? distM(anchorPlace.lat, anchorPlace.lon, p.lat, p.lon) : undefined;
+            ? this.placeDistM(anchorPlace, p.lat, p.lon) : undefined;
         };
         const everyCardAnchored = !!anchorPlace
           && props.every(p => { const d = placeOfCard(p); return d !== undefined && d <= LANDMARK_NEAR_M; });
@@ -20660,7 +20663,7 @@ ${contactReminder}`;
           if (anchorPlace) {
             for (const p of props) {
               if (typeof p.lat !== 'number' || typeof p.lon !== 'number' || p.lat === 0 || p.lon === 0) continue;
-              const d = distM(anchorPlace.lat, anchorPlace.lon, p.lat, p.lon);
+              const d = this.placeDistM(anchorPlace, p.lat, p.lon);
               if (Number.isFinite(d) && (nearestM === undefined || d < nearestM)) nearestM = d;
             }
           }
@@ -23222,7 +23225,7 @@ ${contactReminder}`;
     const place = this.poiPlaceOf(session);
     const distTo = (p: Property): number | undefined => (place
       && typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0)
-      ? distM(place.lat, place.lon, p.lat, p.lon) : undefined;
+      ? this.placeDistM(place, p.lat, p.lon) : undefined;
     const inRing = (p: Property): boolean => {
       const d = distTo(p);
       return d !== undefined && d <= LANDMARK_NEAR_M;
@@ -25819,7 +25822,7 @@ ${contactReminder}`;
           const mToAnchor = (p: Property): number => (anchorPoint
             && typeof p.lat === 'number' && typeof p.lon === 'number'
             && p.lat !== 0 && p.lon !== 0
-            ? distM(anchorPoint.lat, anchorPoint.lon, p.lat, p.lon)
+            ? this.placeDistM(anchorPoint, p.lat, p.lon)
             : Number.POSITIVE_INFINITY);
           if (anchorPoint) {
             const bands = new Map<number, Property[]>();
