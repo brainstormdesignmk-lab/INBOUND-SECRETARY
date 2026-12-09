@@ -5018,9 +5018,11 @@ export class InboundHandler {
         const home = center.trusted && center.lat != null && center.lon != null
           ? { lat: center.lat, lon: center.lon } : undefined;
         const poi = this.landmarks?.findPlace(landmark, home);
-        const claimM = home && poi && poi.lat != null && poi.lon != null
-          ? distM(home.lat, home.lon, poi.lat, poi.lon)
-          : undefined;
+        // A feed landmark that resolves as a STREET is measured to its nearest
+        // address row too (see placeDistM) — otherwise a flat on the boulevard
+        // would be told its own street is kilometres away and the claim would
+        // be denied on that wrong number.
+        const claimM = home && poi ? this.placeDistM(poi, home.lat, home.lon) : undefined;
         if (claimM !== undefined && claimM > FEED_LANDMARK_MAX_M) {
           session.slots.landmarkIndex = idx + 1;
           return buildWhereIsAnswer(place ?? '', {
@@ -5696,6 +5698,85 @@ export class InboundHandler {
    *  its LLM-less card pin (it never sees this private helper). */
   private poiOnly<T extends { type?: string }>(hit: T | undefined): T | undefined {
     return hit && hit.type !== 'street' ? hit : undefined;
+  }
+
+  /** THE DISTANCE TO A PLACE, WITH A STREET MEASURED AS A LINE.
+   *
+   *  `findPlace()` answers a bare street as ONE point — the address table's ББ
+   *  centroid (or its first building) — and its `center` argument is only a
+   *  POI tie-break: it never moves a street. Measuring a flat to that single
+   *  point told a flat at the west end of Булевар Партизански Одреди it was
+   *  1,8 km from «Партизанска» and one at the east end 3,7 km — for a street
+   *  they both sit on (the boulevard is 5,5 km long with 126 address rows),
+   *  and two flats at opposite ends got two numbers cast from the same point.
+   *
+   *  A street's honest distance is to its NEAREST address row, which the
+   *  offline map already computes (`streetDistanceM`, exact key). Only the
+   *  street class takes this path; a POI, suburb or an anaphoric landmark keeps
+   *  the one point it was resolved to. When the street is unknown to the exact
+   *  key the caller still gets the resolved point rather than no answer. */
+  private placeDistM(place: { name: string; lat: number; lon: number; type?: string }, lat: number, lon: number): number {
+    if (place.type === 'street') {
+      const d = this.landmarks?.offlineMap?.streetDistanceM(place.name, lat, lon);
+      if (d != null && Number.isFinite(d)) return d;
+    }
+    return distM(lat, lon, place.lat, place.lon);
+  }
+
+  /** THE QUARTERS A STREET ACTUALLY RUNS THROUGH.
+   *
+   *  `areaAt` answers ONE point's OSM quarter, and the street's representative
+   *  point is only one point on it. Булевар Партизански Одреди passes through
+   *  Ѓорче Петров, Карпош 4, Тафталиџе and Центар; answering the centroid's
+   *  quarter alone names the wrong district for most of a 5,5 km street. The
+   *  map's own address rows are the street's real extent, so sample them evenly
+   *  (both ends included) and keep the distinct quarters in address order.
+   *  Undefined for a non-street or when the map files no rows — the caller
+   *  keeps its single-area line.
+   */
+  /** The point on a street NEAREST a reference point — its nearest address
+   *  row. A single map PIN must stand for a street somewhere; the honest
+   *  somewhere is the part the client is actually near, never the representative
+   *  point kilometres up the same boulevard. Undefined for a non-street or an
+   *  unknown street (the caller then keeps the resolved point). */
+  private streetPointNear(hit: { name: string; type?: string }, lat: number, lon: number): { lat: number; lon: number } | undefined {
+    if (hit.type !== 'street') return undefined;
+    const rows = this.landmarks?.offlineMap?.addressRowsForStreet(hit.name) ?? [];
+    let best: { lat: number; lon: number } | undefined;
+    let bestD = Number.POSITIVE_INFINITY;
+    for (const r of rows) {
+      const d = distM(lat, lon, r.lat, r.lon);
+      if (d < bestD) { bestD = d; best = r; }
+    }
+    return best;
+  }
+
+  private streetQuarters(hit: { name: string; type?: string }, max = 12): string[] | undefined {
+    if (hit.type !== 'street') return undefined;
+    const rows = this.landmarks?.offlineMap?.addressRowsForStreet(hit.name) ?? [];
+    if (rows.length === 0) return undefined;
+    // THE ORDER IS THE STREET'S GEOMETRY, NOT ITS HOUSE-NUMBER STRINGS: the
+    // address table orders «1, 10, 100, 177, 2…», so a stride through that list
+    // skips whole ends (the first try lost Ѓорче Петров on the boulevard). The
+    // dominant axis (longitude for an east-west street, latitude otherwise)
+    // gives an even walk from one end to the other, both ends included.
+    const lats = rows.map(r => r.lat);
+    const lons = rows.map(r => r.lon);
+    const spreadLat = Math.max(...lats) - Math.min(...lats);
+    const spreadLon = Math.max(...lons) - Math.min(...lons);
+    const along = [...rows].sort((a, b) => (spreadLon >= spreadLat ? a.lon - b.lon : a.lat - b.lat));
+    const step = Math.max(1, Math.floor(along.length / Math.max(1, max - 1)));
+    const picks: Array<{ lat: number; lon: number }> = [];
+    for (let i = 0; i < along.length; i += step) picks.push(along[i]!);
+    if (along[along.length - 1] && picks[picks.length - 1] !== along[along.length - 1]) {
+      picks.push(along[along.length - 1]!);
+    }
+    const names: string[] = [];
+    for (const r of picks) {
+      const a = this.landmarks?.areaAt(r.lat, r.lon);
+      if (a && !names.includes(a.name)) names.push(a.name);
+    }
+    return names.length > 0 ? names : undefined;
   }
 
   private resolvePlace(name: string | undefined, said?: string): { name: string; lat: number; lon: number; type?: string; place_url?: string; place_id?: string } | undefined {
@@ -6492,8 +6573,8 @@ export class InboundHandler {
       const rows = (await Promise.all(session.slots.currentBatch
         .map(id => this.deps.properties.getById(id).catch(() => undefined))))
         .filter((p): p is Property => !!p && hasPoint(p));
-      prop = rows.sort((a, b) => distM(a.lat as number, a.lon as number, hit.lat, hit.lon)
-        - distM(b.lat as number, b.lon as number, hit.lat, hit.lon))[0];
+      prop = rows.sort((a, b) => this.placeDistM(hit, a.lat as number, a.lon as number)
+        - this.placeDistM(hit, b.lat as number, b.lon as number))[0];
     }
     if (!prop) {
       const eb = session.slots.presentedIds?.[session.slots.presentedIds.length - 1];
@@ -6505,7 +6586,14 @@ export class InboundHandler {
     // «Центар се наоѓа во Центар» — a tautology dressed as an answer. The
     // honest line names the class the client asked about.
     const isNaselba = isSettlementPlace(hit.type);
-    if (isNaselba && (!area || placeLooseKey(normalizeLocation(displayAreaName(area.name))).trim()
+    // A STREET IS A LINE (see streetQuarters): name every quarter its own
+    // address rows sit in, never the representative point's alone.
+    const quarters = this.streetQuarters(hit);
+    const quarterNames = quarters?.map(q => displayAreaName(q)) ?? [];
+    if (quarterNames.length > 1) {
+      const list = `${quarterNames.slice(0, -1).join(', ')} и ${quarterNames[quarterNames.length - 1]}`;
+      parts.push(`${hit.name} минава низ ${list}.`);
+    } else if (isNaselba && (!area || placeLooseKey(normalizeLocation(displayAreaName(area.name))).trim()
       === placeLooseKey(normalizeLocation(displayAreaName(hit.name))).trim())) {
       parts.push(`${hit.name} е населба во Скопје.`);
     } else if (area) {
@@ -6516,7 +6604,9 @@ export class InboundHandler {
       parts.push(`${hit.name} го имам на картата, но немам означено во која населба е.`);
     }
     if (prop && hasPoint(prop)) {
-      const d = Math.round(distM(prop.lat as number, prop.lon as number, hit.lat, hit.lon));
+      // A street is a LINE (see placeDistM): the nearest address row, never
+      // the representative point the map answered the name with.
+      const d = Math.round(this.placeDistM(hit, prop.lat as number, prop.lon as number));
       const distPhrase = d < 1000
         ? `${Math.max(10, Math.round(d / 10) * 10)} метри`
         : `${(d / 1000).toFixed(1).replace('.', ',')} километри`;
@@ -8721,8 +8811,11 @@ export class InboundHandler {
         return resolved;
       };
       /** A place lookup for this lane: the served class first, then the map. */
+      // The MAP hit carries its row class (`type: 'street'`), which decides
+      // whether the distance is a point or a line (see placeDistM). The
+      // anaphoric served landmark has no class — it was a POI when served.
       const placeAt = (raw: string, c: { lat: number; lon: number }):
-        { name: string; lat: number; lon: number; place_id?: string | null } | undefined =>
+        { name: string; lat: number; lon: number; place_id?: string | null; type?: string } | undefined =>
         anaphoricPlace(raw) ?? this.landmarks?.findPlace(raw, c);
       // THE EB NAMED IN THIS MESSAGE OUTRANKS THE ONE ON THE TABLE (the [21:22]
       // capture): «A OVOJ PRVIOT 95 NA KOLKAVO RASTOJANIE E OD BROZ KAFE?» asked
@@ -8870,8 +8963,11 @@ export class InboundHandler {
           const parts: string[] = [];
           for (const rawPlace of placeNames) {
             const h = placeAt(rawPlace, { lat: c.lat, lon: c.lon });
+            // A street destination is measured to its nearest address row, and
+            // the number is approximate (`say`'s «околу») — never a precise
+            // figure from the street's representative point.
             parts.push(h
-              ? `до ${placeLabel(h.name)} — ${say(Math.round(distM(c.lat, c.lon, h.lat, h.lon)), c.trusted)}`
+              ? `до ${placeLabel(h.name)} — ${say(Math.round(this.placeDistM(h, c.lat, c.lon)), c.trusted && h.type !== 'street')}`
               : `до ${rawPlace} — не можам да го пронајдам на картата`);
           }
           lines.push(`• Евидентен број ${p.eb}${p.location ? ` (${locPrep(p.location)} ${p.location.replace(/\s*\([^)]*\)\s*$/u, '')})` : ''}: ${parts.join('; ')}`);
@@ -8941,8 +9037,8 @@ export class InboundHandler {
             if (!h) continue;
             placeShown = placeShown ?? h.name;
             measured.push({
-              eb: p.eb, d: Math.round(distM(c.lat, c.lon, h.lat, h.lon)),
-              trusted: c.trusted, loc: p.location,
+              eb: p.eb, d: Math.round(this.placeDistM(h, c.lat, c.lon)),
+              trusted: c.trusted && h.type !== 'street', loc: p.location,
             });
             // …remembered for a bare «a do <place>?» follow-up.
             session.slots.lastDistanceEb = p.eb;
@@ -8973,19 +9069,23 @@ export class InboundHandler {
       if (placeName && anchorProp && center && hasPoint) {
         const hit = placeAt(placeName, { lat: center.lat, lon: center.lon });
         if (hit) {
-          const d = Math.round(distM(center.lat, center.lon, hit.lat, hit.lon));
+          // A street destination is a LINE: the nearest address row, not the
+          // representative point (see placeDistM).
+          const d = Math.round(this.placeDistM(hit, center.lat, center.lon));
           const distPhrase = d < 1000
             ? `${Math.max(10, Math.round(d / 10) * 10)} метри`
             : `${(d / 1000).toFixed(1).replace('.', ',')} километри`;
           // „околу“ only when the point is not a trusted building: a
-          // street-centroid/geocode point is a estimate and must say so.
-          const approx = center.trusted ? '' : 'околу ';
+          // street-centroid/geocode point is an estimate and must say so — and
+          // a street DESTINATION is approximate by nature (nearest address row).
+          const approx = center.trusted && hit.type !== 'street' ? '' : 'околу ';
           const prep = locPrep(anchorProp.location ?? '');
           // Walking time only when it is honest (a real walk, not a 3-hour
           // one) AND the start point is trusted — never a minute figure built
           // on an estimate.
           const mins = walkMinutes(d);
-          const walk = center.trusted && d >= 100 && d <= 2000 ? ` (околу ${mins} минути пешки)` : '';
+          const walk = center.trusted && hit.type !== 'street' && d >= 100 && d <= 2000
+            ? ` (околу ${mins} минути пешки)` : '';
           // SEVERAL FLATS HAVE BEEN ON THE TABLE → NAME THE ONE MEASURED (the
           // [09:09] capture): «од недвижноста» with two other cards behind it
           // left the client asking «TE PRASAV ZA 66» twice. One card needs no
@@ -13139,7 +13239,12 @@ export class InboundHandler {
           const center = ctxProp?.lat && ctxProp?.lon ? { lat: ctxProp.lat, lon: ctxProp.lon } : undefined;
           const poi = this.landmarks.findPlace(whereIs.place, center);
           if (poi) {
-            answer = `${poi.name}:\n${landmarkLink(poi.name, poi.place_id ?? null, poi.lat, poi.lon, poi.place_url)}`;
+            // A STREET'S PIN IS ITS NEAREST PART (see streetPointNear): the
+            // representative point can be kilometres from the property the
+            // client is standing at.
+            const near = center ? this.streetPointNear(poi, center.lat, center.lon) : undefined;
+            const pin = near ?? poi;
+            answer = `${poi.name}:\n${landmarkLink(poi.name, poi.place_id ?? null, pin.lat, pin.lon, poi.place_url)}`;
           } else {
             // (c) Neighborhood / unknown — property-neighborhood or honest miss.
             // BUT: if we have a currently-shown property, the client is likely

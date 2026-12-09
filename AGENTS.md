@@ -728,9 +728,12 @@ not. `/state` renders exactly three short rows from the live `SessionStore`:```
 Keep every row SHORT (48 columns, `STATE_ROW_MAX_WIDTH`; a 24-row terminal
 leaves the chat pane ~10 rows, so a taller dump scrolls the newest reply and its
 own first rows off) and never wrap a value: the harness asserts these rows, so a
-scrolled-away counter is a check that silently stops checking. The funnel asserts
-`fee=4` after the ladder (three rungs + the [22:03] challenge) and
-`any=true bud=80000` after the discovery pass. `route=` is a SUMMARY on purpose —
+scrolled-away counter is a check that silently stops checking. The funnel asserts `fee=4` after the ladder (three
+  rungs + the [22:03] challenge) and `any=true bud=80000` after the discovery pass.
+  Read a specific chat BY ID (`/state client-N`): a late owner notice can move
+  the ACTIVE chat, and a bare `/state` then reads the owner's notebook — the
+  anchor burst once read `fee=0` from the owner thread instead of the anchor's
+  `fee=1`. `route=` is a SUMMARY on purpose —
 `2stops` / `live` (being negotiated) / `-`, plus the deferred flats, because a
 route whose hours are printed there would wrap; the hours live in the plan event
 and in `/state full`.
@@ -1116,9 +1119,32 @@ Two field turns from the [21:10]–[21:44] batch, both pinned in
   alternative-area map pin — while DISTANCE/reference reads (a card's measured
   distance clause, the where-is place answer) still accept a street. A session
   persisted with a street anchor is repaired at the turn boundary
-  (`dropNonPoiAnchor`). Pins: `tests/street-area-answer.test.ts`,
+  (  `dropNonPoiAnchor`). Pins: `tests/street-area-answer.test.ts`,
   `tests/street-in-locate.test.ts`, `tests/discovery-area-answer.test.ts`,
   `tests/findplace-anchor-sweep.test.ts`.
+
+  A STREET'S DISTANCE IS A LINE, NOT THE REPRESENTATIVE POINT.
+  `findPlace(name, center)` answers a street with ONE point (the address
+  table's ББ centroid / first building) and its `center` is a POI tie-break
+  only. Булевар Партизански Одреди is 5,5 km with 126 address rows, and that
+  point is ~1,8 km from its west end and ~3,7 km from its east end — so every
+  place→distance read goes through `placeDistM`, which measures a
+  `type:'street'` hit with `OfflineMapStore.streetDistanceM` (nearest address
+  row, exact key) and marks it approximate («околу»); POIs, suburbs and
+  anaphoric served landmarks keep their resolved point. The matrix, batch,
+  single-flat, place-where and feed-landmark-claim lanes all use the helper.
+  Pinned by `tests/street-distance.test.ts` (the old path reports «1,8
+  километри» for a flat standing on the boulevard).
+
+  THE SAME ROWS ANSWER «ВО КОЈА НАСЕЛБА»: `placeWhereAnswer` uses
+  `streetQuarters`, which samples the street's own address rows along its
+  dominant axis (both ends included — house-number strings put «177» before
+  «2» and skip whole ends) and names every distinct OSM quarter. A boulevard
+  that runs through Ѓорче Петров, Карпош 4, Тафталиџе and Центар must not be
+  filed under the representative point's single district. The where-is PIN
+  follows the same rule (`streetPointNear`): it lands on the address row
+  nearest the property under discussion, never the representative point.
+  Pinned in the same test file.
 
 THE AUDIT THAT FOLLOWED, AND THE FOUR RULES IT LEFT BEHIND (each failed before
 its fix, each pinned in `tests/batch-2110.test.ts`):

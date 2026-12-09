@@ -799,6 +799,29 @@ export async function runPtyFunnel(opts: FunnelOptions = {}): Promise<FunnelRepo
     //     price (133.000).
     await session.key(' ');                                    // [Space] = new client
     await session.typeLine('Анкор-Клиент');
+    // THE ANCHOR'S CHAT ID, captured while it is the active lead. A bare
+    // `/state` reads the ACTIVE chat — and an owner notice landing mid-burst
+    // moves focus to the owner thread (the [20:xx load] run typed `/state`
+    // there and read the OWNER's `fee=0` as the anchor's). The leads pane
+    // prints `client-N` under the client's name; that id addresses this chat
+    // for the rest of the burst, focused or not (step 7g uses the same form).
+    const anchorChatId = (): string | undefined => {
+      const rows = (session.terminal.paneText('КЛИЕНТИ') ?? '').split('\n');
+      const at = rows.findIndex(r => r.includes('Анкор-Клиент'));
+      if (at < 0) return undefined;
+      const near = [rows[at], ...rows.slice(at + 1, at + 4), ...rows.slice(Math.max(0, at - 3), at).reverse()];
+      for (const r of near) {
+        const m = r.match(/\b(client-\d+)\b/u);
+        if (m) return m[1];
+      }
+      return undefined;
+    };
+    let anchorId: string | undefined;
+    try {
+      await session.waitForScreen(() => (anchorId = anchorChatId()) !== undefined,
+        { timeoutMs: 15_000, label: 'the anchor chat id in the leads pane' });
+    } catch { /* asserted below */ }
+    if (!anchorId) failures.push('the anchor client never showed its chat id in the leads pane');
     await turn('ZA EB 88', 'the EB 88 card', /Евидентен број\s*88/iu);
     await turn('E OVOJ MOZE', 'the choice', /500\s*денари/u);
     const choiceReply = lastReply();
@@ -831,10 +854,12 @@ export async function runPtyFunnel(opts: FunnelOptions = {}): Promise<FunnelRepo
       failures.push(`the fee objection was answered with the FLAT's price: ${anchorFeeReply.slice(0, 160)}`);
     }
     // End on the notebook: the final-screen invariant expects the newest thing
-    // on the pane to be the /state dump row.
-    await session.typeLine('/state');
+    // on the pane to be the /state dump row. By ID — see anchorChatId: the
+    // ACTIVE chat is not guaranteed to still be this client's.
+    await session.typeLine(`/state ${anchorId ?? 'client-0'}`);
     await session.waitForScreen(
       () => /\[slots\] eb=88/.test(session.terminal.paneText('РАЗГОВОР') ?? '')
+        && /\[slots\] fee=1 /.test(session.terminal.paneText('РАЗГОВОР') ?? '')
         && /\[slots\] dump=/.test(session.terminal.paneText('РАЗГОВОР') ?? ''),
       { timeoutMs: 15_000, label: 'the notebook (anchor burst)' },
     );
