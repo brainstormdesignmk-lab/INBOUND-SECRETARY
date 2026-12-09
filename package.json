@@ -40,6 +40,7 @@
     "test:profile": "node scripts/test-run.mjs --profile",
     "place:misses": "tsx scripts/place-misses.ts",
     "test:fast": "bash scripts/run-tests-compiled.sh --skip-slow",
+    "gate": "bash scripts/release-gate.sh",
     "tui": "tsx src/tui/run.ts",
     "tui:frame-check": "tsx scripts/tui-frame-check.ts",
     "tui:pty-check": "tsx scripts/tui-pty-check.ts",

@@ -106,12 +106,28 @@ leaves it out; it MUST run before a deploy, together with the full `npm test`.
 Every one of these must pass. `npm run bank:audit-seeds` also runs the P5
 offensive sweep over all seeds and learned variants.
 
+BATCH THE FIXES, ONE GATE (owner's standing rule, 2026-12-09): when a batch of
+related defects is on the table, implement ALL of them first, then run the gate
+ONCE over the whole batch. Do not run a 65-minute suite after each individual
+fix — a green run on half the batch proves nothing about the other half, and a
+second full run wastes an hour. Targeted tests while iterating are fine; the
+AUTHORITATIVE run is one, at the end, on every fix that ships together.
+
 MAP-DEPENDENT TESTS MUST NOT SKIP IN CI. `tests/support/map.ts`
 (`skipWithoutMap`) turns a missing `skopje-pois.db` into a FAILURE whenever `CI`
 is set or `LINA_REQUIRE_MAP=1`, and `tests/map-required.test.ts` asserts the env
 var and the street rows the geo lanes need. A green suite whose geo checks all
 skipped is the `/state` lesson one level up: locally skipping is fine, CI must
 set `SKOPJE_POIS_DB`.
+
+THE DEPLOY GATE IS ONE COMMAND: `npm run gate` (`scripts/release-gate.sh`)
+refuses to start without a real map (process env, else `~/.lina/lina.env`),
+exports `LINA_REQUIRE_MAP=1`, then runs typecheck, `npm test`, both TUI checks
+and `bank:audit-seeds` under one exit status. `.github/workflows/deploy-gate.yml`
+runs that same script on the appliance's SELF-HOSTED runner — a GitHub-hosted
+runner cannot build this checkout (`src/geo` is an untracked symlink into the
+maps repo and the DB is not in git), so the workflow re-links the geo checkout
+and calls the gate instead of re-listing its checks.
 
 When the question is "are the LLMs actually connected?" (the answer lives
 outside the repo — see §6), run the LIVE check instead of inferring it from the
@@ -458,6 +474,13 @@ looked like a criteria fit.
 - The pricier/similar serve never inherits the anchor's room count when size was
   waived (`slots.sizeWaived`), and when NOTHING is pricier it says so and serves
   the closest same-characteristics rows instead of going silent.
+- THE UPWARD ASK IS THE WHOLE INFLECTED FAMILY: `detectBudgetUpAsk` matches the
+  `поскап-` / `poskap-` stem (`поскапо`, `ПОСКАПИ`, `поскап`), not only the
+  neuter singular. The [14:41] capture's «ПОСКАПИ ТРОСОБНИ?» was the same ask
+  and fell through to the ordinary ring serve («најблиску 1,2 km», Водно) while
+  3-room flats 688–734 m away sat above the cap. A pricier ask lifts the money,
+  keeps the place ring, and serves the near above-budget pair
+  (`tests/budget-up.test.ts`, the [14:41] e2e).
 - An answer that NAMES another neighbourhood re-runs the PRIMARY request THERE
   (area = the named one, budget = the primary one), never a silent city-wide
   widen.
@@ -893,6 +916,22 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   back (the exact street is the funnel's secret). Wired only while discovery
   still owes the location and no landmark/feed place was found. Pinned in
   tests/street-area-answer.test.ts.
+- A STREET NAMED BESIDE A PLACE IS STILL A SEARCH GEOGRAPHY (2026-12-09,
+  «РУЗВЕЛТОВА ИЛИ ЛЕПТОКАРИЈА»): `slots.streetAnchor` records every named
+  street (never echoed). The street fills the area only when the funnel owes
+  one; beside a place, its own stock's feed area becomes the SECOND geography
+  (`areaAlternative`). The intake used to require `wishPlaces.length === 0`, and
+  the beside-place assignment then overwrote the slot — the street vanished
+  twice. Rows whose address IS the street are unioned into the pool and into
+  the market-price sample regardless of the place's area lock (identity, not
+  geometry); a split street uses its rows' filing, never a centroid consensus.
+  Pinned in tests/street-beside-place.test.ts.
+- THE CLASS LIVES ON THE PLACE, NOT ON THE OBJECT COPY. `placeDistM` asks the
+  map by name when a place arrives without `type` (a session persisted before
+  the street class, or a slot that keeps only `{name,lat,lon}`) and caches the
+  verdict. Without it a restart turned the boulevard back into one pin and
+  ranked a flat 300 m off it ahead of one ON it. Pinned in
+  tests/street-distance.test.ts («a persisted anchor without its row class…»).
 - ONE STREET READER, THREE LANES. `handlers/streetGeography.ts` is the only
   rows → samples → areas → consensus definition (`streetEvidence`), and
   `handlers/areaPlace.ts` is the only feed-area reader — the discovery answer,

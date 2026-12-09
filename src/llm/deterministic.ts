@@ -5695,7 +5695,13 @@ export function detectAgreement(text: string): boolean {
 // instruction (broaden the budget), never a negotiation. Token forms: the
 // two spellings "poskapo" and "поскапо" cover the queue's captures; 
 // '\p{L}' boundaries replace ASCII \b (which never binds Cyrillic).
-const POSKAPO_TOKEN_RE = /(?<![\p{L}\p{N}])(?:poskap?o|поскапо)(?![\p{L}\p{N}])/iu;
+// THE WHOLE INFLECTED FAMILY, not just the neuter singular: the client's
+// «ПОСКАПИ ТРОСОБНИ?» is the same upward ask as «ПОСКАПО», and the old token
+// matched only поскапо/poskapo — so the exact sentence from the [14:41] capture
+// was read as an ordinary search and answered with the far-city ring line
+// while 3-room flats 688–734 m away sat above his budget. «поскапи»,
+// «поскап», «poskapi», «poskap» all name the direction.
+const POSKAPO_TOKEN_RE = /(?<![\p{L}\p{N}])(?:poskap|поскап)\p{L}*(?![\p{L}\p{N}])/iu;
 
 /** True when the message is a bare upward-priced search ask (budget UP). */
 /** THE PRICE FLOOR — «ПОСКАПИ ОД 180.000», «над 180 000 евра», «од 180 000

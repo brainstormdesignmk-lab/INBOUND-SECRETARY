@@ -82,7 +82,14 @@ function makeHandler(rows: Property[], id: string) {
   return { say, sessions, chatId: id };
 }
 
-const AREA_ASK = /во која (?:населба|градска населба)|(?:на|која) (?:која )?локација|за кој дел од градот|дел од градот/iu;
+// The bank rotates several wordings of the area question; «…во некоја
+// конкретна населба или област во градот?» is one of them and the first
+// wording missed it, so the assertion failed on the VARIANT, not the lane.
+// The bank rotates several wordings of the area question («…во некоја
+// конкретна населба или област во градот?», «Дали имате одредена населба…»),
+// and both slipped the first, literal regex — the assertion failed on the
+// VARIANT, not the lane. One family: the neighbourhood/location question.
+const AREA_ASK = /(?:во која|конкретна|одредена|некоја)[^?.!]*населба|(?:на|која)\s+(?:која\s+)?локација|дел од градот/iu;
 const NEXT_CRITERION = /спални|буџет|износ|цена/iu;
 
 for (const [street, answer] of [

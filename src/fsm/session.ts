@@ -220,6 +220,11 @@ export interface SlotData {
    *  THERE, and only the client's «да» to the other-neighbourhoods question
    *  releases it (a place-locked hunt must not silently change places). */
   clarifyAnchor?: { name: string; lat: number; lon: number };
+  /** A STREET THE CLIENT NAMED (the canonical map name, never echoed): a search
+   *  geography of its own. It fills `location` when the funnel owes one, becomes
+   *  the second geography (`areaAlternative`) beside a named place, and keeps
+   *  the street's own rows in the pool regardless of the place's area lock. */
+  streetAnchor?: string;
   alternativesExhausted?: boolean;
   ladderKey?: string;           // presentation ladder: the search key (loc|service|budget) the queue was built for
   ladderQueue?: number[];       // presentation ladder: remaining EB ids in ladder order (top → cheapest → middle → rest)

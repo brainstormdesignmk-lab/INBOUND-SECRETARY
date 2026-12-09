@@ -15,7 +15,8 @@
  * lat, lon)` = distance to the NEAREST address row of the exact street key.
  * `InboundHandler.placeDistM` now uses it for every street-class place hit;
  * the matrix, batch, single-flat, place-where answer and feed-landmark claim
- * all go through that one helper.
+ * all go through that one helper. A persisted anchor that lost its `type` is
+ * still classed by name, so the honest measure survives a restart.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -197,4 +198,38 @@ test('the single-flat lane measures the same way and says «околу»', async
   assert.match(reply, /околу \d+ метри/u,
     `a street destination is approximate and measured to the nearest row: ${reply}`);
   assert.doesNotMatch(reply, /километри/u, `the west end is not 1,8 km from its own street: ${reply}`);
+});
+
+test('a persisted anchor without its row class is still measured as a street', async (t) => {
+  if (skipWithoutMap(t, map)) return;
+  const e = ends();
+  if (!e) { t.skip('the shipped map has no boulevard rows'); return; }
+  // THE RESTART/ROLLBACK SHAPE: a session stored before the street class
+  // existed keeps {name,lat,lon} only, and the point is the old representative
+  // one. The class is a property of the PLACE — the map is asked by name — so
+  // the ranking must still measure the line, not this point.
+  const westNorth = { lat: e.west.lat + 0.0027, lon: e.west.lon }; // ≈300 m north of the west end
+  const rows: Property[] = [
+    // No resolvable address: the feed point must stand as stored, or the map's
+    // own building row would snap it back onto the boulevard (the centre
+    // cross-check), and the test would measure 0 m for both rows.
+    { eb: 82, id: 82, location: 'Карпош', price: 143000, bedrooms: 2, sqm: 77, size: '77 м²', service: 'buy', lat: westNorth.lat, lon: westNorth.lon, geo_source: 'google_cached' } as Property,
+    { eb: 85, id: 85, address: `БУЛЕВАР ПАРТИЗАНСКИ ОДРЕДИ ${e.east.housenumber}`, location: 'Центар', price: 133000, bedrooms: 2, sqm: 100, size: '100 м²', service: 'buy', lat: e.east.lat, lon: e.east.lon, geo_source: 'google_cached' } as Property,
+  ];
+  const { say, sessions, chatId } = makeHandler(rows);
+  const s = freshSession('test', chatId);
+  s.state = 'presentation';
+  s.slots = {
+    service: 'buy', currentBatch: [82, 85], presentedIds: [82, 85],
+    clarifyAnchor: { name: 'Партизанска', lat: 42.0050186, lon: 21.3834081 },
+  };
+  sessions.set(s);
+
+  const reply = await say('КОЈ ОД ОВИЕ Е НАЈБЛИСКУ ДО НЕА?');
+  const at = (eb: number): number => reply.indexOf(`Евидентен број ${eb}`);
+  assert.ok(at(85) >= 0 && at(82) >= 0, `both rows are ranked: ${reply}`);
+  assert.ok(at(85) < at(82),
+    `east end is ON the boulevard; west-north is 300 m off it (the point said 1,8 vs 3,7 km): ${reply}`);
+  assert.match(reply, /Евидентен број 85 — на (?:околу )?10 метри/u,
+    `the nearest part of the street is the flat's own address row: ${reply}`);
 });

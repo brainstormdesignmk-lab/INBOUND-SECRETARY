@@ -5694,6 +5694,10 @@ export class InboundHandler {
    *  a POI anchor, the street lanes vetoed themselves on their own name
    *  (`findPlace(cand)` truthy), and the funnel echoed the exact street it must
    *  keep secret (the 2026-12-07 «ЛЕНИНОВА» / «РУЗВЕЛТОВА» captures). */
+  /** Street-row verdicts by place name (see streetRowFor); the map is fixed
+   *  for the life of the process, so the verdict is too. */
+  private streetRowCache = new Map<string, { name: string; lat: number; lon: number; type?: string } | null>();
+
   /** THE ADDRESS-TABLE FALLBACK CLASS. `findPlace()` answers a bare street as
    *  `{type:'street'}` — a DISTANCE REFERENCE, never an anchor (see the comment
    *  above). The class lives in the GEO layer's row type, so the comparison is
@@ -5718,9 +5722,31 @@ export class InboundHandler {
    *  street class takes this path; a POI, suburb or an anaphoric landmark keeps
    *  the one point it was resolved to. When the street is unknown to the exact
    *  key the caller still gets the resolved point rather than no answer. */
+  /** The street row behind a place, when it is one.
+   *
+   *  A session persisted BEFORE the street class existed (or a slot that only
+   *  keeps `{name,lat,lon}`) carries no `type`, and measuring it to its point is
+   *  the 1,8 km bug again. The map's own lookup restores the class from the
+   *  name, so the class is a property of the PLACE, not of the object copy the
+   *  caller happens to hold. Cached: the row class cannot change while the map
+   *  is open, and the ranking loops call this once per candidate. */
+  private streetRowFor(place: { name?: string; lat: number; lon: number; type?: string }):
+    { name: string; lat: number; lon: number; type?: string } | undefined {
+    if (place.type) return place.type === 'street' && place.name ? { ...place, name: place.name } : undefined;
+    const key = place.name?.trim();
+    if (!key || !this.landmarks) return undefined;
+    const cached = this.streetRowCache.get(key);
+    if (cached !== undefined) return cached ?? undefined;
+    const row = this.landmarks.findPlace(key);
+    const street = row?.type === 'street' ? row : null;
+    this.streetRowCache.set(key, street);
+    return street ?? undefined;
+  }
+
   private placeDistM(place: { name?: string; lat: number; lon: number; type?: string }, lat: number, lon: number): number {
-    if (place.type === 'street' && place.name) {
-      const d = this.landmarks?.offlineMap?.streetDistanceM(place.name, lat, lon);
+    const street = this.streetRowFor(place);
+    if (street) {
+      const d = this.landmarks?.offlineMap?.streetDistanceM(street.name, lat, lon);
       if (d != null && Number.isFinite(d)) return d;
     }
     return distM(lat, lon, place.lat, place.lon);
@@ -6351,6 +6377,33 @@ export class InboundHandler {
     const key = streetKey(cand);
     if (!key || key.replace(/[^\p{L}]/gu, '').length < 4) return false;
     return true;
+  }
+
+  /** THE STREET THE MESSAGE NAMES, as a SEARCH GEOGRAPHY (see the intake).
+   *
+   *  The strict consensus area is only one of its two evidences: a street that
+   *  straddles quarters (Рузвелтова: Тафталиџе / Карпош 1) has NO consensus, so
+   *  the old reader returned nothing and the named street vanished whenever a
+   *  landmark was mentioned beside it. Its OWN feed stock files the area the
+   *  feed actually uses («Ул. Рузвелтова» rows are filed under Центар), which is
+   *  evidence about that street's listings, never a centroid guess. */
+  private async namedStreet(text: string): Promise<{ name: string; area?: string; stockArea?: string } | undefined> {
+    const map = this.landmarks?.offlineMap;
+    if (!map?.addressRowsForStreet) return undefined;
+    for (const cand of this.streetCandidates(text)) {
+      if (!this.streetNameShaped(cand)) continue;
+      const ev = await streetEvidence(cand, map, (lat, lon) => this.areaAtPlace({ lat, lon }));
+      if (ev.rows.length < 2) continue;
+      const name = (ev.rows[0]?.street || cand).trim();
+      const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
+      const areas = [...new Set(all
+        .filter(p => recallStreetMatches(p, name))
+        .map(p => (p.location ?? '').trim())
+        .filter(Boolean))];
+      // Several areas among its own rows is still no single answer.
+      return { name, area: ev.area, stockArea: areas.length === 1 ? areas[0] : undefined };
+    }
+    return undefined;
   }
 
   /** A STREET AS THE AREA ANSWER (the [2026-12-05] «ЛЕНИНОВА» / «РУЗВЕЛТОВА»
@@ -9689,6 +9742,19 @@ export class InboundHandler {
             && p.lat !== 0 && p.lon !== 0
             && this.placeDistM(marketPlace, p.lat, p.lon) <= LANDMARK_NEAR_M)
           : [];
+        // …AND THE NAMED STREET'S OWN STOCK IS PART OF «ТАМУ» (the [14:40]
+        // capture): «НА РУЗВЕЛТОВА ИЛИ КАЈ БУЊАКОВЕЦ ПАЗАРЧЕТО» then «КАКО ОДАТ
+        // ЦЕНИТЕ ТАМУ?» priced only the market's ring, so the street's listing
+        // never entered the sample. Identity, not distance: the rows filed on
+        // that street, unioned once.
+        if (session.slots.streetAnchor) {
+          const have = new Set(placeRows.map(p => p.id));
+          for (const p of allRows) {
+            if (!have.has(p.id) && recallStreetMatches(p, session.slots.streetAnchor as string)) {
+              placeRows.push(p);
+            }
+          }
+        }
         // rowsInArea(): a numbered sub-area is matched EXACTLY (digits, roman
         // and ordinal words all normalize), so „Карпош II“ can never absorb
         // „Карпош III“ rows; everything else keeps the fuzzy place matcher.
@@ -16131,16 +16197,32 @@ export class InboundHandler {
             return this.areaAnswerPlaces(text);
           })()
         : [];
-      // A STREET IS AN AREA ANSWER TOO (the «ЛЕНИНОВА» / «РУЗВЕЛТОВА» case):
-      // only while the funnel still OWES the location and no landmark/feed
-      // place was found. It fills the AREA slot only — never the anchor, so
-      // the street is never served back to the client.
-      if (wishScope && searchSignals && wishPlaces.length === 0 && !namedArea
-        && !locationCriterionKnown(session.slots)) {
-        const streetArea = await this.areaAnswerStreet(text);
-        if (streetArea) {
-          session.slots.location = streetArea;
-          areaRequested = true;
+      // A STREET IS A SEARCH GEOGRAPHY OF ITS OWN (the [15:13] capture): the
+      // old gate required NO place, so «СТАН КАЈ РУЗВЕЛТОВА ИЛИ ЛЕПТОКАРИЈА»
+      // dropped the street entirely and the hunt ran only from the mall — every
+      // card, every distance, every price answer was the mall's quarter. The
+      // street is recorded on every naming (never spoken); it fills the area
+      // when the funnel owes one, and beside a named place it becomes the
+      // SECOND geography, which the pair queue already serves.
+      if (wishScope && searchSignals && !namedArea) {
+        const street = await this.namedStreet(text);
+        if (street) {
+          session.slots.streetAnchor = street.name;
+          const streetArea = street.area ?? street.stockArea;
+          if (streetArea) {
+            if (wishPlaces.length > 0) {
+              // THE PLACE'S AREA IS ALREADY THE LOCK; the street's own filing
+              // is the SECOND geography — even when the lock was just derived
+              // from the landmark (the first version required the location to
+              // be unknown, which is never true after the place arbitration).
+              if (!session.slots.location || !locMatches(streetArea, session.slots.location)) {
+                session.slots.areaAlternative = streetArea;
+              }
+            } else if (!locationCriterionKnown(session.slots)) {
+              session.slots.location = streetArea;
+              areaRequested = true;
+            }
+          }
         }
       }
       // THE AREA AFTER «или» IS A GEOGRAPHY, NEVER AN ECHO (the [09:24]
@@ -16219,7 +16301,18 @@ export class InboundHandler {
       })();
       const placeAlternative = placeAfterOr && wishPlace && namedArea && !areaIsEcho
         && !placeIsTheArea(wishPlace) ? wishPlace : undefined;
-      const areaBesidePlace = areaAlternative ?? (placeAlternative ? namedArea : undefined);
+      // …AND THE STREET'S OWN FILING IS A GEOGRAPHY BESIDE THE PLACE (the
+      // [15:13] capture): the intake above recorded it in the slot, but this
+      // assignment used to overwrite the slot with `undefined` whenever the
+      // message's own alternatives were empty — the named street vanished
+      // again one line after being read. A value equal to the current lock is
+      // not an alternative; a different one is the second pin (loadProps).
+      const streetBeside = session.slots.areaAlternative
+        && (!session.slots.location || !locMatches(session.slots.areaAlternative, session.slots.location))
+        ? session.slots.areaAlternative : undefined;
+      const areaBesidePlace = areaAlternative
+        ?? (placeAlternative ? namedArea : undefined)
+        ?? streetBeside;
       // A TURN THAT NAMES NO GEOGRAPHY DOES NOT DISSOLVE THE PAIR (the [21:32]
       // capture): the client answered the bedroom and price questions after
       // naming «Дебар Маало ИЛИ Капитол Мол», and this line cleared the area
@@ -17253,7 +17346,10 @@ export class InboundHandler {
       // with the same-price-elsewhere batch. "да" with no other ask stays
       // the elsewhere answer only when it names neither direction.
       const bareAgree = detectAgreement(text) && !detectExplicitWiden(text);
-      const pricierWord = /(?:poskap?o|поскапо|по(?:дирек|голем)|podir?ek|pogolem)/iu.test(text)
+      // The same INFLECTED stem as detectBudgetUpAsk's token (поскапи/поскапо/
+      // poskapi) — the [14:41] capture's «ПОСКАПИ ТРОСОБНИ?» is the pricier
+      // direction, never an ordinary search.
+      const pricierWord = /(?<![\p{L}\p{N}])(?:poskap|поскап)\p{L}*|по(?:дирек|голем)|podir?ek|pogolem/iu.test(text)
         || detectBudgetUpAsk(text);
       // More-word answers ("drugi", "nesto novo", "pokazi drugi") name
       // NEITHER direction — they answer the ask's own “или” clause, i.e.
@@ -25113,6 +25209,34 @@ ${contactReminder}`;
         // widened search keeps the price-distance ladder contract.
         sortByPopularity: !!session.slots.anywhere && !session.slots.location,
       });
+      // A NAMED STREET'S OWN ROWS ARE NEVER OUTSIDE THE SEARCH (the [15:13]
+      // capture): the pool was built from the PLACE's area lock, so a flat ON
+      // Рузвелтова (feed area Центар) could not enter a Лептокарија (Карпош III)
+      // hunt at all. Identity, not geometry: rows whose address IS the named
+      // street are eligible wherever the feed files them, through the SAME
+      // criteria call (city-wide, no location), so every filter still applies.
+      if (session.slots.streetAnchor) {
+        const streetPool = await this.deps.properties.candidates({
+          bedrooms: session.slots.bedrooms,
+          bedroomsMin: session.slots.bedroomsMin,
+          bedroomsMax: session.slots.bedroomsMax,
+          sqm: session.slots.sqm,
+          business: session.slots.business,
+          house: this.poolHouse(session.slots),
+          garsonjera: session.slots.garsonjera,
+          plac: session.slots.plac,
+          yard: session.slots.yard,
+          service: session.slots.service,
+          budget: session.slots.budget,
+          minPrice: session.slots.priceMin,
+          rate: session.slots.sqmRate,
+          exclude: shown,
+        });
+        const already = new Set(candidates.map(p => p.id));
+        const onStreet = streetPool.filter(p => !already.has(p.id)
+          && recallStreetMatches(p, session.slots.streetAnchor as string));
+        if (onStreet.length > 0) candidates = [...onStreet, ...candidates];
+      }
       // FIELD DIAGNOSTIC, off unless asked for: a search that says «нема» while
       // stock exists is only debuggable at the seams where the pool shrinks.
       if (process.env.LINA_DEBUG_POOL) {

@@ -1,0 +1,45 @@
+# THE DEPLOY GATE, WIRED. The gate itself is `npm run gate`
+# (scripts/release-gate.sh): typecheck, the full suite, both TUI checks and the
+# bank audit, with the shipped map REQUIRED. This workflow only provides the
+# environment it cannot invent:
+#
+#   • a SELF-HOSTED runner on the appliance host — `src/geo` is an untracked
+#     symlink into the external maps repo and `skopje-pois.db` is not in git,
+#     so a GitHub-hosted runner cannot build or verify this checkout;
+#   • the maps repo at $LINA_MAPS_REPO (default ~/Documents/maps-realestate);
+#   • ~/.lina/lina.env with SKOPJE_POIS_DB (mode 600, never a workflow secret
+#     copied into the repo).
+#
+# A missing map is a REFUSED gate (exit 2), never a green run full of skips.
+name: deploy gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-gate
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: [self-hosted, lina]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Link the external geo repo
+        run: |
+          maps="${LINA_MAPS_REPO:-$HOME/Documents/maps-realestate}"
+          if [ ! -d "$maps/src/geo" ]; then
+            echo "::error::maps repo not found at $maps — set LINA_MAPS_REPO on the runner"
+            exit 1
+          fi
+          ln -sfn "$maps/src/geo" src/geo
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Deploy gate
+        run: npm run gate
