@@ -910,12 +910,16 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   strict `streetAreaConsensus` of `areaAtPlace` at THREE rows — both ends and
   the middle, never one centroid, because a long street crosses quarters
   (Рузвелтова sits between Тафталиџе and Карпош 1). At least two samples must
-  produce an area and ALL must agree (`areaKey`, so «Центар (населба)» ≡
+  produce an area and ALL must agree (  `areaKey`, so «Центар (населба)» ≡
   «Центар»); a split or unknown street stays the funnel's question. The street
-  fills `slots.location` ONLY — it is never a `poiAnchor` and is never spoken
-  back (the exact street is the funnel's secret). Wired only while discovery
-  still owes the location and no landmark/feed place was found. Pinned in
-  tests/street-area-answer.test.ts.
+  fills `slots.location` ONLY and is never a `poiAnchor` (the discovery
+  funnel's answer is the AREA, never the street — tests/street-area-answer).
+  A street the client NAMES AS HIS SEARCH, however, is a first-class search
+  geography (2026-12-10 owner rule: «make every street like a landmark, not a
+  neighbourhood»): it is named back in the serve, one leg per street
+  (`slots.streetAnchors`), and never replaced by its area. Only the house
+  number stays unspoken. Pinned in tests/capture-0846-street-list.test.ts and
+  tests/capture-1429-referent-and-streets.test.ts.
 - A STREET NAMED BESIDE A PLACE IS STILL A SEARCH GEOGRAPHY (2026-12-09,
   «РУЗВЕЛТОВА ИЛИ ЛЕПТОКАРИЈА»): `slots.streetAnchor` records every named
   street (never echoed). The street fills the area only when the funnel owes
@@ -926,12 +930,13 @@ SAME question again (the [23:47]/[23:48] capture: "во кој дел од гр�
   the market-price sample regardless of the place's area lock (identity, not
   geometry); a split street uses its rows' filing, never a centroid consensus.
   THE STREET LEG IS MEASURED AS A LINE, NOT AS THE AREA'S CENTROID: the pair
-  leg carries the hidden street name (`poiPlaces[].street`), draws only rows on
-  the street or within the 1 km ring of its address rows, measures with
-  `placeDistM`, and carries no distance claim (its visible name is the area, and
-  «на 300 м од Центар» would measure a district centroid). A district mate off
-  the street never fills the street's leg, and the leg is never called empty by
-  the area's name. Pinned in tests/street-beside-place.test.ts.
+  leg `poiPlaces[].street` draws only rows on the street (identity, never a
+  district mate), and carries NO distance claim («на 300 м од Центар» would
+  measure a district centroid). Its VISIBLE name is the STREET itself, like a
+  landmark leg (2026-12-10 owner rule) — the opener says «на Рузвелтова», and
+  a named street's own rows are never dropped. The leg is never called empty by
+  the area's name. Pinned in tests/street-beside-place.test.ts and
+  tests/capture-1429-referent-and-streets.test.ts.
 - THE CLASS LIVES ON THE PLACE, NOT ON THE OBJECT COPY. `placeDistM` asks the
   map by name when a place arrives without `type` (a session persisted before
   the street class, or a slot that keeps only `{name,lat,lon}`) and caches the
@@ -1044,6 +1049,83 @@ KAPISTEC. IF THERE ARE MULTIPLE SHE SERVES A PAIR"*.
   DVOSOBEN … BUT SHE SAID SHE HAS NO PROPERTIES NEAR LEPTOKARIJA» — the ring
   said «nothing near» over a flat 300 m from ТЦ Лептокарија.
 
+## 4c-ter-2. A stated radius IS the ring, and a named street IS a geography
+
+The [18:28] capture, verbatim: *"SHE SAID THAT SHE HAS PROPERTIES FURTHER THAN
+1KM FROM PARTIZANSKA BUT HAD MESSED UP WHILE SHOWING THEM"*. Three turns of
+«ДО 2KM» were answered with the 1 km paragraph and nothing was ever shown.
+
+- **A STATED RADIUS IS A SEARCH CONSTRAINT, NOT A MEASUREMENT.** «ДО 2KM
+  РАСТОЈАНИЕ», «ДО 2 км», «до 1,5 km», «SITE STO SE DO 2KM OD X» all carry the
+  distance NOUN, and `isDistanceQuestion` therefore read the turn as «how far
+  is it» — the reply was «Булевар Партизански Одреди се наоѓа на околу 790
+  метри од ЕБ 52» instead of the flats inside 2 km. `detectStatedRadiusM`
+  (`src/llm/deterministic.ts`) is the ONE reader; a message with its own
+  interrogative or distance adjective («КОЛКУ СЕ ОДДАЛЕЧЕНИ ДО 2KM?», «дали е
+  блиску») is still a measurement. A bare «на 2 km од…» / «подалеку од 1km»
+  is NOT a radius.
+- The radius lives in `slots.poiRadiusM` (metres, written once per turn) and
+  `ringRadiusM(slots)` is the ONLY radius the ring logic may read — the pool's
+  `nearRing`, the kept/far split, `nearRingRow`, the ring rescue and the two
+  locate lanes. `poiWidenAskLine` PRINTS that number: it may never say «(до 1
+  km)» to a client who asked for 2 km.
+- **A STREET WITH A STATED RADIUS IS A RING, NOT AN IDENTITY LEG.** The street
+  leg measures by `recallStreetMatches` (the row's address must BE the street),
+  which is right for «на Рузвелтова» and impossible for a boulevard the feed
+  files nothing on: `location` stayed empty, the funnel asked «во која
+  населба?» on every turn, and 200 m / 1,4 km flats were never shown.
+  `anchorStatedRadiusStreet` anchors the street's own map point, and `poiOnly`
+  may accept a `street` hit ONLY on that path — a street point never answers
+  «во близина на» without a radius.
+- **THE RADIUS NEVER LOCKS AN AREA.** The ring is a measurement (§4c-ter), so a
+  Козле anchor must not withhold a Центар flat standing 1,4 km from the same
+  boulevard.
+- **THE RING MOVES WITH A PLACE NAMED IN A CARD STATE** (the 2026-12-11 [17:17]
+  capture): after «Најблиску до Ленинова имам на 1,2 km», «ПОКАЖИ МИ ШТО ИМАШ
+  ДО 2КМ ОД ЛЕНИНОВА» was answered «На таа улица немам објавено недвижност».
+  `streetStockReply` is the OWN-ADDRESS lane by design, so it STANDS DOWN on a
+  stated radius (§4c-ter-2: the radius is the measurement); the MORE_STOCK
+  carve then calls `reanchorStatedRadius`, which re-centres the ring on the
+  place THIS message names (street first, then a wish, then `fromPlaceWish` —
+  the wish extractor's openers do not include «од»), clears the area lock and
+  the old place's geometry, names the radius in the opener («Еве ги опциите во
+  радиус од 2 km од X:»), and `cardAnchor` may carry a STREET centre only when
+  a radius is stated. Pinned in tests/capture-1717-street-radius-ring.test.ts,
+  including the POI sibling («… ДО 2КМ ОД СИТИ МОЛ»).
+- **A NAMED STREET IS A LOCATION ANSWER** (`locationCriterionKnown`) — the
+  owner's 2026-12-10 rule: every street is a landmark-like search geography.
+  Without it the discovery ask repeated forever over a street the client had
+  named twice.
+- **A CRITERION FILED AS «STAY» STILL COUNTS.** «DVOSOBEN ILI TROSOBEN» and
+  «STAN SAKAM DA KUPAM NA PARTIZANSKA» arrive as fieldless STAYs while
+  `applySlots` records the criteria; every discovery arm keyed on the EVENT TYPE
+  then declined, and the responder's generic ask went out — «Во ред, ги
+  забележав Вашите критериуми.», twice, with the search complete and nothing
+  served. `turnCarriedCriteria` (radius, or `extractSlots` non-empty) lets such
+  a STAY be served, and a complete SEARCH_REQUESTED in discovery moves to
+  `presentation` like DETAILS_PROVIDED already did.
+- THE DEMONSTRATIVE IS NOT PART OF A PLACE NAME: «КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД
+  РУЗВЕЛТОВА ОВИЕ ?» glued «ОВИЕ» to the street, the lookup failed and the turn
+  said «Не можам да го пронајдам тоа место». `DISTANCE_TAIL_DEMONSTRATIVES` is
+  trimmed in `pickDistancePlace`; the confirm lane's
+  `POI_CONFIRM_TAIL_WORDS` is a different vocabulary and must stay separate.
+- **THE SUBJECT PHRASE ENDS THE PLACE** (the 2026-12-11 [08:06] capture):
+  «СПОРЕДИ МИ РАСТОЈАНИЕ ДО РУЗВЕЛТОВА НА ОВИЕ 4 СТАН ШТО МИ ГИ ПОКАЖА И
+  ЦЕНА ПО КВАДРАТ» captured «РУЗВЕЛТОВА НА ОВИЕ 4 СТАН …» as the destination;
+  the quantity guard saw the count `4` and rejected the whole tail, so no place
+  resolved and the no-place arm answered ONE flat's own landmark roster. A tail
+  ends at the demonstrative or the property noun (`DISTANCE_SUBJECT_PHRASE_RE`),
+  a dangling preposition is trimmed, and a trailing EB frame («ЖЕЛЕЗНИЧКА Е 75»)
+  is cut there too — before the cap guard, which must judge the tail's ENDS
+  (`^\d`, `\d$`, money/unit words), never merely «contains a digit»: a NUMBER
+  INSIDE a name («Кеј 13 Ноември», «ТЦ 26 Јули») is part of the name.
+- **«ОВИЕ 4 СТАН» IS THE WHOLE SHOWN SET** (the same capture): the batch arm
+  measured `currentBatch` (the LAST pair) for a client who pointed at all four
+  cards. `detectShownBatchCount` reads the count attached to the demonstrative
+  and the arm (and its router probe) sizes the set from `presentedIds`. The
+  answer measures every row and states the price rate per row (`€, м², €/м²`);
+  a row with no map point is NAMED as unmeasured, never silently dropped.
+
 ## 4c-quater. The remainder is a QUESTION, and the promise is the batch
 
 The owner's 2026-11-30 note on «Уште 2 станови одговараат на барањето —
@@ -1087,6 +1169,18 @@ VARIATIONS"*.
   `ladderQueue` has rows — no arm needed; the NEGOTIATE fast path and row veto
   it for exactly that stock. Pinned in
   tests/capture-tui-2026-12-07-cbscl.test.ts.
+- A SEE-ASK IS A SHOW-ASK (the 2026-12-11 [08:01] capture): «АЈДЕ ДА ВИДАМ ШТО
+  СЕ ТИЕ ДВА» answered «Има уште 2 станови … Дали да Ви ги презентирам?» and
+  was six words long, so the whole-message whitelist refused it and the turn
+  was classified INTERESTED on the flat on the table — the client was quoted
+  the VISIT FEE for a flat he already had instead of seeing the two promised
+  rows. `SHOW_REFERENT_RE` (interrogative + copula + «тие/тиеве/овие» [+ count])
+  is the same answer, and `detectRemainderOrder` accepts the see-ask lead
+  («ајде да видам») with the «тие» referent for a count-only note. The PAIR IS
+  THE CARVE'S: the ladder's order, the per-landmark rotation and its drain
+  notes live in `loadProps`/`moreStockBatch`, so a promise must never be served
+  directly over them (tests/two-landmark-interleave.test.ts); `moreOfferPending`
+  stays the fallback for an empty carve.
 - THE LAST ONE NEEDS NO ARM (the [21:35] capture, 2026-12-02): «POKAZI MI GO I
   POSLEDNIOT» answered her own «Има уште еден стан» note and fell through every
   lane — `FALLTHROUGH`, classifier timeout, a model answer that asked for the

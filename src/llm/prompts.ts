@@ -1234,7 +1234,15 @@ const CITY_LEVEL_LOCATIONS = /^(?:Скопје|Skopje|скопjе|skopje)$/iu;
 export function locationCriterionKnown(slots: SlotData): boolean {
   return (!!slots.location && !CITY_LEVEL_LOCATIONS.test(slots.location))
     || !!slots.anywhere
-    || !!(slots.poiAnchor || slots.poiArea);
+    || !!(slots.poiAnchor || slots.poiArea)
+    // A NAMED STREET IS A LOCATION ANSWER (the owner's 2026-12-10 rule: every
+    // street is a landmark-like search geography). `streetAnchors` is where the
+    // street legs are kept, so «СТАН САКАМ ДА КУПАМ НА ПАРТИЗАНСКА» recorded
+    // the street and this predicate still said «no place» — the discovery
+    // funnel then asked «во која населба?» on every turn, forever, because the
+    // street never fills `location` (it is not a feed naselba). Only an empty
+    // list means «no street».
+    || !!(slots.streetAnchors?.length);
 }
 
 /** THE SERVICE CRITERION — same one reader. Only the CLIENT's own declaration
@@ -2457,10 +2465,21 @@ export function buildPropertyCard(p: Property, opts: {
     const distText = (d: number): string => (d < 1000
       ? `${Math.max(10, Math.round(d / 10) * 10)} m`
       : `${(d / 1000).toFixed(1).replace('.', ',')} km`);
-    const parts = anchors
-      .map(a => ({ name: a.name, d: distM(a.lat, a.lon, p.lat as number, p.lon as number) }))
-      .filter(x => Number.isFinite(x.d))
-      .map(x => `${distText(x.d)} од ${x.name}`);
+    // ONE PLACE, ONE DISTANCE (the [13:27] capture): a card drawn for ONE leg
+    // can also stand inside the other leg's ring, and the renderer used to
+    // receive the same place twice — «Се наоѓа на 320 m од Универзална Сала и
+    // на 320 m од Универзална Сала.» Two spellings are one place too, so the
+    // key is the DISPLAY name; the nearest occurrence wins (a pair partner is
+    // never duplicated and a wider spelling can never inflate the clause).
+    const byPlace = new Map<string, { name: string; d: number }>();
+    for (const a of anchors) {
+      const d = distM(a.lat, a.lon, p.lat as number, p.lon as number);
+      if (!Number.isFinite(d)) continue;
+      const key = displayPlaceName(a.name).toLowerCase();
+      const prev = byPlace.get(key);
+      if (!prev || d < prev.d) byPlace.set(key, { name: a.name, d });
+    }
+    const parts = [...byPlace.values()].map(x => `${distText(x.d)} од ${x.name}`);
     if (parts.length > 0) s += ` Се наоѓа на ${parts.join(' и на ')}.`;
   }
   // Landmark line restORED — but from the FEED's own ranked list, not a live
@@ -2510,7 +2529,11 @@ export function buildPropertyCards(properties: Property[], state: State, closerI
   // of it. perCardAnchor wins over the shared anchor, card by card.
   const cards = properties.slice(0, 2)
     .map((p, i) => buildPropertyCard(p, {
-      anchor: opts.perCardAnchor?.[i] ?? opts.anchor,
+      // A PER-CARD PAIR OWNS ITS ANCHORS: an undefined entry is a card the pair
+      // did NOT draw for a named place (a street leg, an alternative), and the
+      // shared session anchor must not re-attach the other leg to it — that is
+      // how the same place reached one card twice in the [13:27] capture.
+      anchor: opts.perCardAnchor ? opts.perCardAnchor[i] : opts.anchor,
       alsoAnchors: opts.perCardAlsoAnchors?.[i],
     })).join('\n\n');
   const closer = state === 'presentation'
@@ -2568,15 +2591,34 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   // that merely STANDS near a third place still states that distance (see
   // alsoAnchors) without claiming the batch was drawn for it: naming every
   // radius neighbour made a 3/1 serve read as a three-place answer.
+  // …AND A STREET LEG'S VISIBLE LOCATION IS PART OF THE ANSWER (the [13:27]
+  // capture: «на Рузвелтова и околу Универзална» opened with the hall alone).
+  // The street itself is the funnel's secret — its leg is named by its AREA,
+  // the same visible name every street serve uses (streetArea). The leg carries
+  // no distance anchor, so the opener is the one place its geography surfaces;
+  // without this the client reads his street side as skipped.
+  const streetLegOf = properties.map(p => session.slots.pairStreetOf?.[String(p.id)]);
   const names: string[] = [];
-  for (const a of anchors) if (a && !names.includes(a.name)) names.push(a.name);
+  const streetNames = new Set<string>();
+  const addName = (raw: string, isStreet: boolean): void => {
+    const n = displayPlaceName(raw);
+    if (isStreet) streetNames.add(n);
+    if (!names.includes(n)) names.push(n);
+  };
+  for (const a of anchors) if (a) addName(a.name, false);
+  for (const leg of streetLegOf) if (leg) addName(leg.name, true);
   // EVERY card must be an ANSWER. A batch that also carries an ALTERNATIVE —
   // a row outside every named place's radius, which carries no anchor — must
   // not be introduced as «по една опција до X и до Y» (the [15:36] capture:
   // the second card sat 3,1 km from the nearer place while the opener claimed
   // it answered the pair). Such a batch keeps the ordinary presentation
   // opener and lets each card state only the distances it really has.
-  const allAnswered = anchors.every((a, i) => !!a || alsoOf[i].length > 0);
+  // A STREET-DRAWN CARD IS AN ANSWER TOO: it carries no distance anchor by
+  // design (a street is a line, not a centroid), so the street leg recorded at
+  // queue time is its proof of answer — otherwise the honest opener was
+  // suppressed and the batch fell back to the generic «избор» line, hiding the
+  // very geography the client named (the [10:38] replay).
+  const allAnswered = anchors.every((a, i) => !!a || alsoOf[i].length > 0 || !!streetLegOf[i]);
   const said = new Set(session.slots.pairEmptySaid ?? []);
   const empty = (session.slots.pairEmpty ?? []).filter(n => !said.has(n));
   if (empty.length > 0) session.slots.pairEmptySaid = [...said, ...empty];
@@ -2587,7 +2629,14 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   // A place is only called empty when the nearest card really is elsewhere (the
   // 4,5 km ТЦ Џевахир case); inside the near band the lead names the distance
   // instead — a fact, measured from the pins, never an inventory claim.
-  const placeById = new Map((session.slots.poiPlaces ?? []).map(pl => [pl.name, pl] as const));
+  // A STREET LEG IS KEYED BY BOTH NAMES: `pairEmpty` reports a street's absence
+  // by the STREET (never its area), while the leg's visible name is the area.
+  // Without this the street's own label found no pin, so its honest near-band
+  // distance could never be stated.
+  const placeById = new Map((session.slots.poiPlaces ?? []).flatMap(pl => [
+    [pl.name, pl] as const,
+    ...(pl.street ? [[pl.street, pl] as const] : []),
+  ]));
   const nearestTo = (name: string): number | undefined => {
     const pl = placeById.get(name);
     if (!pl) return undefined;
@@ -2637,8 +2686,11 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   return {
     opener: !allAnswered ? undefined
       : names.length >= 2
-        ? `Еве по една опција до ${names.map(n => displayPlaceName(n)).join(' и до ')}:`
-        : names.length === 1 ? `Еве ја најблиската опција до ${displayPlaceName(names[0])}:`
+        // A street leg is a PLACE, not a neighbourhood (the owner's 2026-12-10
+        // rule): «на Рузвелтова», like a landmark's «до X»; an all-landmark pair
+        // reads exactly as before («до X и до Y»).
+        ? `Еве по една опција ${names.map(n => streetNames.has(n) ? `на ${n}` : `до ${n}`).join(' и ')}:`
+        : names.length === 1 ? `Еве ја најблиската опција ${streetNames.has(names[0]) ? 'на' : 'до'} ${names[0]}:`
         : undefined,
     emptyLine: lineParts.join(' ') || undefined,
     // …and the `ownArea` mark survives the rename: the card builder drops a

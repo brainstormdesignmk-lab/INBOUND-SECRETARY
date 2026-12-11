@@ -4,7 +4,7 @@ import { Service } from '../fsm/machine';
 import { LANDLORD_DATA } from './landlords';
 import { stripPoiAnnotation, FEED_LANDMARK_MAX_M } from '../geo/landmarks';
 import { allowedLandmarkUrl, distM } from '../geo/precision';
-import { identityKey } from '../geo/offlineMap';
+import { identityKey, streetKey } from '../geo/offlineMap';
 
 // How a property's coordinates were obtained. Determines whether the
 // runtime may TRUST them as the search center:
@@ -1093,9 +1093,12 @@ const STREET_STOP = new Set(['амбасада', 'амбасадата', 'амб
 // A STREET IS NOT A LABEL: «Скопјанка» used as an address is a NAME, not a
 // street, and treating it as one made a row 1,5 km from ТЦ Скопјанка count as
 // being AT the mall — the ring stopped stating its measured distance
-// (tests/capture-0414-four-turns.test.ts pins that). A street address, or a
-// place named AS a street, carries one of these words.
-const STREET_FORM = /(?<![\p{L}])(?:ул|улица|улицата|бул|булевар|булеварот|плоштад|плоштадот|кеј|кејот|ul|ulica|bulevar|bulevarot|plostad|plostadot|kej)(?![\p{L}])/iu;
+// (tests/capture-0414-four-turns.test.ts pins that). The form carries a street
+// word OR the feed's own address grammar: a name followed by a house number
+// («Рузвелтова 51 2-10», «Народен Фронт 23», «Владимир Назор бр.26-2»). The
+// live feed does NOT write the «Ул.» prefix, and the old form gate refused
+// every such row — see recallStreetMatches for the unified identity rule.
+const STREET_FORM = /(?<![\p{L}])(?:ул|улица|улицата|бул|булевар|булеварот|плоштад|плоштадот|кеј|кејот|ul|ulica|bulevar|bulevarot|plostad|plostadot|kej)(?![\p{L}])|(?<![\p{L}\p{N}])\p{L}[\p{L}\p{N}.'’-]*(?:\s+\p{L}[\p{L}\p{N}.'’-]*){0,3}\s+(?:бр\.?\s*)?\d{1,5}(?![\p{L}\p{N}])/iu;
 
 export function hasStreetForm(text: string | null | undefined): boolean {
   return !!text && STREET_FORM.test(text);
@@ -1106,6 +1109,18 @@ export function recallStreetMatches(
 ): boolean {
   const p = placeTokens(place).filter(w => w.length >= 5 && !STREET_STOP.has(w));
   if (p.length === 0) return false;
+  // STREET IDENTITY IS THE KEY, NOT THE SPELLING FORM (the [08:47] capture):
+  // the live feed writes «Рузвелтова 51 2-10» with NO «Ул.» prefix, and the old
+  // form gate refused it — so the ONE street predicate said no to the feed's
+  // real addresses and every consumer (the street's area, the pair leg, the
+  // pool union, the recall) lost the row at once. `streetKey` is the same key
+  // the street lookups use; when the row's address and the place reduce to the
+  // SAME street key they are the same street, whatever prefix the feed used.
+  // The form gate below still governs PARTIAL matches («Црногорска» vs
+  // «Црногорската»), which is the label-vs-street case it was written for.
+  const rowKey = streetKey(row.address ?? '');
+  const placeKey = streetKey(place);
+  if (rowKey && placeKey && rowKey === placeKey) return true;
   // Only a street can vouch for a location: without a street form on one side
   // the word is a label («Скопјанка» as an address) and the distance stands.
   if (!hasStreetForm(row.address) && !hasStreetForm(place)) return false;

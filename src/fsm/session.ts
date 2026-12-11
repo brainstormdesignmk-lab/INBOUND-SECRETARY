@@ -225,6 +225,11 @@ export interface SlotData {
    *  the second geography (`areaAlternative`) beside a named place, and keeps
    *  the street's own rows in the pool regardless of the place's area lock. */
   streetAnchor?: string;
+  /** EVERY street this search named, in the client's order (the owner's
+   *  2026-12-10 rule: a street is a LANDMARK-like search geography, never its
+   *  neighbourhood). The first one mirrors `streetAnchor` for the singular
+   *  lanes; the pair queue appends one leg per entry, each NAMED BY THE STREET. */
+  streetAnchors?: string[];
   /** The area the named street's OWN stock files under (see namedStreet). It
    *  marks the street's feed area as a STREET geography, so the pair draws its
    *  card from the street's rows/ring — never from the whole district. */
@@ -482,6 +487,10 @@ export interface SlotData {
   /** The measured distance to the nearest in-criteria row on the last anchored
    *  load — the ask states it instead of saying «далеку». */
   poiNearestM?: number;
+  /** THE CLIENT'S STATED RADIUS in metres («ДО 2KM РАСТОЈАНИЕ»). The ring and
+   *  the in-radius pool use it instead of the default 1 km walk. Unset means
+   *  the default. */
+  poiRadiusM?: number;
   /** WHICH row that distance belongs to (the [04:05] capture): the ring line
    *  says «најблиску што имам е на 1,4 km», and the client's next question is
    *  «кој е тој стан?». Without the row id the only answer was the same
@@ -529,6 +538,13 @@ export interface SlotData {
    *  од Болница 8-ми Септември и на 720 m од Сити Мол") instead of the pair
    *  pretending one of the places has nothing. */
   pairAlsoNearOf?: Record<string, Array<{ name: string; lat: number; lon: number; ownArea?: boolean }>>;
+  /** id → the STREET leg this card was drawn for: the hidden street name plus
+   *  the VISIBLE name of its leg (the street's area — the street itself is
+   *  never spoken). A street leg carries no distance anchor (an area centroid
+   *  is not a street measurement), so the opener needs this separate record to
+   *  name the geography the card answers (the [13:27] capture: «на Рузвелтова
+   *  и околу Универзална» opened with the hall alone). */
+  pairStreetOf?: Record<string, { street: string; name: string }>;
   /** Places in the current search with NOTHING that matches the criteria —
    *  said plainly once each instead of silently dropping them from the pair. */
   pairEmpty?: string[];

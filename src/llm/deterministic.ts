@@ -8485,14 +8485,36 @@ const SHOW_ANSWER_WORDS = new Set([
   // продолжам со листата?». The referent is the pronoun and its count, not a
   // bare yes, so they are answer words whenever the promise is armed.
   'тие', 'тиеве', 'два', 'две', 'двата', 'двете', 'двајца',
+  // «ДАЉЕ» IS «GO ON» (the [13:27] capture): the client answered her own
+  // «Има уште 4 станови… Дали да Ви ги презентирам?» with the Serbian colloquial
+  // continuation, the visit-answer whitelist did not know it, and the live
+  // brain turned it into a CONTACT ask. It is an answer word only while the
+  // promise is armed (the caller's gate), so it can never command a search by
+  // itself. Both scripts: normalizeMc may or may not fold the digraph.
+  'даље', 'dalje', 'далје',
 ]);
 // з/ж both, because the correct spelling (покажи) and the transliteration
 // (pokazi → покази) differ exactly there.
 const SHOW_ANSWER_VERB = /^(?:пока[зж]|прика[зж]|продол[зж]|презентир|да[ји])/u;
 
+// «ШТО СЕ ТИЕ ДВА» — THE PROMISE'S OWN REFERENT (the 2026-12-11 [08:01]
+// capture): the note said «Има уште 2 станови кои одговараат на Вашите барања.
+// Дали да Ви ги презентирам?» and the client answered «АЈДЕ ДА ВИДАМ ШТО СЕ ТИЕ
+// ДВА». The sentence is six words, so the whole-message whitelist below refused
+// it (the limit is five), nothing else read the referent either, and the turn
+// was classified INTERESTED on the flat on the table: the client asked to see
+// two MORE flats and was sold a viewing of the one he already had.
+//
+// The shape is an interrogative + copula + the demonstrative she used («тие»,
+// «тиеве», «овие») with the optional count. It is an ANSWER, so the caller's
+// armed-promise gate stays the referent; the pattern only reads it.
+const SHOW_REFERENT_RE =
+  /(?<!\p{L}\p{N})(?:што|сто|кои|кој|koi|koj|sto|what|which)\s+(?:се|se|are)\s+(?:тие|тиеве|овие|овиеве|tie|ovie)(?:\s+(?:два|две|двата|двете|dva|dve|dvata|dvete)|\s+\d{1,2})?(?!\p{L}\p{N})/u;
+
 export function detectShowRemaining(text: string): boolean {
   const t = normalizeMc(text).toLowerCase().trim();
   if (!t) return false;
+  if (SHOW_REFERENT_RE.test(t)) return true;
   // THE ANSWER IS THE WHOLE MESSAGE: every word must BE the answer («да»,
   // «може», «покажи ги», «продолжи со листата»…). A sentence that carries its
   // own verb or object is a different turn — «SAKAM DA JA VIDAM» is the VISIT
@@ -8522,10 +8544,36 @@ export function detectShowRemaining(text: string): boolean {
 export function detectRemainderOrder(text: string): boolean {
   const t = normalizeMc(text).toLowerCase().trim();
   if (!t) return false;
-  if (!/^(?:да[ји]|пока[зж]|прика[зж]|пушти|отвори)/u.test(t)) return false;
-  return /(?<![\p{L}\p{N}])(?:тие|тиеве)(?![\p{L}\p{N}])/u.test(t)
-    || /(?<![\p{L}\p{N}])(?:два|две|двата|двете|двајца)(?![\p{L}\p{N}])/u.test(t)
+  // A SEE-ASK IS A SHOW-ASK («АЈДЕ ДА ВИДАМ ШТО СЕ ТИЕ ДВА», the [08:01]
+  // capture): the client answers a counted note by asking to SEE the rows it
+  // counted. It keeps its own referent arm below (the demonstrative «тие»),
+  // because «да видам 2» with nothing promised is not an order of the remainder.
+  const seeLead = /^(?:ајде\s+|ajde\s+)?(?:да\s+|da\s+)?(?:видам|vidam|видиме|vidime|погледам|pogledam|погледнам|poglednam)(?![\p{L}\p{N}])/u.test(t);
+  const showLead = /^(?:да[ји]|пока[зж]|прика[зж]|пушти|отвори)/u.test(t);
+  if (!showLead && !seeLead) return false;
+  const referred = /(?<![\p{L}\p{N}])(?:тие|тиеве)(?![\p{L}\p{N}])/u.test(t);
+  if (referred) return true;
+  // The count arm belongs to the SHOW verb: «покажи ми 2» names them by count,
+  // while a bare «да видам 2» could be a request for any two.
+  if (seeLead) return false;
+  return /(?<![\p{L}\p{N}])(?:два|две|двата|двете|двајца)(?![\p{L}\p{N}])/u.test(t)
     || /(?<![\p{L}\p{N}])\d{1,2}(?![\p{L}\p{N}])/u.test(t);
+}
+
+/** HOW MANY FLATS THE CLIENT MEANS WHEN HE POINTS AT THE WHOLE SHOWN SET
+ *  («ОВИЕ 4 СТАН ШТО МИ ГИ ПОКАЖА»). The [08:06] capture asked for a
+ *  comparison over «this 4» while `currentBatch` held only the LAST pair (two
+ *  rows) — the distance lane would have measured half the set the client named.
+ *
+ *  The count is the client's OWN number attached to a demonstrative (or
+ *  «сите») and optionally the stock noun: «овие 4 стана», «тие 4», «сите 4
+ *  станови». A bare digit anywhere else («до 2.500 за м²») is never this. */
+export function detectShownBatchCount(text: string): number | undefined {
+  const m = text.match(/(?<![\p{L}\p{N}])(?:овие|овиеве|тие|тиеве|овиеве|ovie|tie|site|сите)(?:\s+-?\p{L}*)?\s+(\d{1,2})(?=\s*(?:стан|stan|куќ|kukj|недвижност|nedviznost|опци|opci|имо|imo)\p{L}*)(?![\p{L}\p{N}])/iu)
+    ?? text.match(/(?<![\p{L}\p{N}])(?:овие|овиеве|тие|тиеве|ovie|tie|site|сите)\s+(\d{1,2})(?![\p{L}\p{N}])/iu);
+  if (!m) return undefined;
+  const n = parseInt(m[1]!, 10);
+  return Number.isFinite(n) && n >= 2 && n <= 20 ? n : undefined;
 }
 
 /** THE LAST ONE — «POKAZI MI GO I POSLEDNIOT» (the [21:35] live capture,
@@ -11296,6 +11344,17 @@ export function isDistanceQuestion(text: string): boolean {
   // constrain the match.
   const W = '(?:^|[\\s,.;:!?„“"(])';
   const E = '(?:[\\s,.;:!?„“")]|$)';
+  // A STATED RADIUS IS A SEARCH CONSTRAINT, NOT A MEASUREMENT (the [18:28]
+  // capture): «DAJ MI STANOVI DO PARTIZANSKA DO 2KM RASTOJANIE» carries the
+  // distance NOUN «растојание», so this function said «measurement» and the
+  // turn answered «Булевар Партизански Одреди се наоѓа на околу 790 метри од
+  // ЕБ 52» instead of the flats inside 2 km — the client had to ask three more
+  // times and never got them. «до N km» filters the SEARCH; the noun only
+  // names the unit. A message with its own interrogative or distance adjective
+  // («КОЛКУ СЕ ОДДАЛЕЧЕНИ ДО 2KM?», «дали е блиску») is still a measurement.
+  if (detectStatedRadiusM(text) !== undefined
+    && !new RegExp(`${W}(?:kolku|колку)${E}`, 'iu').test(text)
+    && !/(?:razdalec|раздалеч|oddalec|оддалеч|daleku|далеку|dalecn|далечн|distanc|дистанц|blisk|блиск|blizu|близу|близ|блис)/iu.test(text)) return false;
   // „kolku ima/e od X do Y“ / „КОЛКУ ИМА ОД X ДО Y“ — the transcript's
   // phrasing. BOTH prepositions must be present; a lone „од“ is a statement.
   if (matchesBoth(new RegExp(`${W}(?:kolku|колку)${E}[^.?!\\n]{0,30}${W}(?:od|од)${E}[^.?!\\n]{0,40}${W}(?:do|до)${E}`, 'iu'), text)) return true;
@@ -11604,6 +11663,26 @@ export function detectRentTermsAsk(text: string): boolean {
 
 // The preposition slots. Both capture the place tail in the client's own
 // script; the matchAll clone keeps no lastIndex state between calls.
+/** THE CLIENT'S OWN RADIUS (the [18:28] capture: «ДАЈ МИ СТАНОВИ ДО ПАРТИЗАНСКА
+ *  ДО 2KM РАСТОЈАНИЕ», «СИТЕ ШТО СЕ ДО 2KM ОД ПАРТИЗАНСКА»). The ring asked
+ *  «до 1 km» whatever the client said, so a client who asked for 2 km got the
+ *  one-kilometre paragraph again and again. Only a DISTANCE is read here:
+ *  «до N km» / «N km растојание» (and the Cyrillic unit). A bare «N km» with
+ *  no within-word is NOT a radius («на 2 km од…» is a measured fact, and
+ *  «подалеку од 1km» means FURTHER than). Returns metres, bounded to a
+ *  credible city radius; undefined when the text states none. */
+export function detectStatedRadiusM(text: string): number | undefined {
+  const num = '(\\d{1,2}(?:[.,]\\d{1,2})?)';
+  const unit = '(?:km|км|kilometri|километри|kilometar|километар)';
+  const within = new RegExp(`(?:^|[\\s,;(])(?:do|до)\\s*${num}\\s*${unit}(?!\\p{L})`, 'iu');
+  const distance = new RegExp(`${num}\\s*${unit}\\s*(?:rastojanie|растојание|radius|радиус)`, 'iu');
+  const m = text.match(within) ?? text.match(distance);
+  if (!m) return undefined;
+  const km = parseFloat(m[1]!.replace(',', '.'));
+  if (!Number.isFinite(km) || km < 0.1 || km > 20) return undefined;
+  return Math.round(km * 1000);
+}
+
 const PLACE_TO_RE = /(?:^|[\s,;])(?:do|до)\s+([\p{L}][\p{L}\p{N}'’\- ]{1,60})/giu;
 const PLACE_FROM_RE = /(?:^|[\s,;])(?:od|од)\s+([\p{L}][\p{L}\p{N}'’\- ]{1,60})/giu;
 
@@ -11641,6 +11720,32 @@ function scanDistanceTail(text: string, re: RegExp, stop: Set<string> | undefine
   return pickDistancePlace([...normalizeMc(text).matchAll(re)], stop);
 }
 
+/** Demonstratives a client puts AFTER a street or place in a distance question
+ *  («КОЛКУ СЕ ОДДАЛЕЧЕНИ ОД РУЗВЕЛТОВА ОВИЕ ?» — «these flats»). They point at
+ *  the property, never at the place, so the distance tail drops them. Kept
+ *  separate from POI_CONFIRM_TAIL_WORDS so the confirm lane's scaffold set is
+ *  unchanged. Both scripts: the raw tail and its normalised fallback. */
+const DISTANCE_TAIL_DEMONSTRATIVES = new Set([
+  'ovie', 'ovii', 'ovoj', 'ovoi', 'ova', 'ovaa', 'ovde', 'tie', 'onie', 'toj',
+  'овие', 'овој', 'ова', 'оваа', 'овде', 'тие', 'оние', 'тој',
+]);
+
+/** WHERE THE PLACE STOPS AND THE SUBJECT BEGINS (the 2026-12-11 [08:06]
+ *  capture): «СПОРЕДИ МИ РАСТОЈАНИЕ ДО РУЗВЕЛТОВА НА ОВИЕ 4 СТАН ШТО МИ ГИ
+ *  ПОКАЖА И ЦЕНА ПО КВАДРАТ» captured «РУЗВЕЛТОВА НА ОВИЕ 4 СТАН …» as the
+ *  destination — the COUNT and the flat noun rode into the place name, then the
+ *  quantity guard below saw the digit and rejected the whole tail. No place
+ *  resolved, and the no-place arm answered ONE flat's own landmark roster
+ *  (140 m to a social-work institute, 80 m to a school) to a client asking for
+ *  a four-flat comparison against a street.
+ *
+ *  A tail ends where the client turns back to the FLATS: a demonstrative
+ *  («овие 4», «тие два») or a property noun («стан/станови/куќа/недвижност»).
+ *  Street and landmark names never carry these words, and the lookarounds keep
+ *  a stem from matching inside a longer name («Станица» is not «стан»). */
+const DISTANCE_SUBJECT_PHRASE_RE =
+  /(?<![\p{L}\p{N}])(?:овие|овиеве|тие|тиеве|ovie|tie|овој|тој|оваа|таа|ovoj|toj|ovaa|taa|становите|станови|станот|стан|stanovite|stanovi|stanot|stan|куќите|куќата|куќи|kukjite|kukjata|kuki|недвижностите|недвижности|недвижноста|nedviznostite|nedviznosti|nedviznosta|имотот|imotot)(?![\p{L}\p{N}])/iu;
+
 function pickDistancePlace(tails: RegExpMatchArray[], stop: Set<string> | undefined): string | undefined {
   for (let i = tails.length - 1; i >= 0; i--) {
     let place = (tails[i][1] ?? '').trim().replace(/[.?!,:;]+$/u, '').trim();
@@ -11650,16 +11755,37 @@ function pickDistancePlace(tails: RegExpMatchArray[], stop: Set<string> | undefi
     // flat, the FROM arm would hand the map a phrase nobody typed. Cutting at
     // the next od/do keeps the place the client actually named.
     place = place.split(/\s+(?:do|od|до|од)\s+/iu)[0]!.trim();
+    // THE SUBJECT PHRASE ENDS THE PLACE (the [08:06] capture — see
+    // DISTANCE_SUBJECT_PHRASE_RE): «… ДО РУЗВЕЛТОВА НА ОВИЕ 4 СТАН ШТО МИ ГИ
+    // ПОКАЖА» is the STREET plus the client's own referent to the flats. Cutting
+    // there leaves «РУЗВЕЛТОВА НА», so a dangling preposition is trimmed next.
+    place = place.split(DISTANCE_SUBJECT_PHRASE_RE)[0]!.trim()
+      .replace(/(?<![\p{L}\p{N}])(?:на|за|од|во|и|na|za|od|vo|i)$/iu, '').trim();
+    // …AND A TRAILING EB FRAME IS THE FLAT, NOT THE ADDRESS (the same rule
+    // `trimAsk` applies to the FINAL tail — «… ДО ЖЕЛЕЗНИЧКА Е 75»): the digits
+    // must be cut HERE as well, because the quantity guard below judges the
+    // tail's ends and would otherwise reject a street followed by the flat's
+    // number (the [04:04] mirror test). The copula that opened the frame is a
+    // scaffold word and falls off in the loop below.
+    place = place.replace(/(?<![\p{L}\p{N}])(?:e|е|ev|eb|ев|еб)\.?\s*(?:(?:br|бр|broj|број)\.?\s*)?\d{1,3}(?![\p{N}])[?.!]*\s*$/iu, '').trim();
     // Drop trailing scaffold words („do centar li e“ → „centar“)
     let words = place.split(/\s+/);
     while (words.length > 1
-      && POI_CONFIRM_TAIL_WORDS.has((words[words.length - 1] ?? '').toLowerCase())) {
+      && (POI_CONFIRM_TAIL_WORDS.has((words[words.length - 1] ?? '').toLowerCase())
+        || DISTANCE_TAIL_DEMONSTRATIVES.has((words[words.length - 1] ?? '').toLowerCase()))) {
       words = words.slice(0, -1);
     }
     place = words.join(' ');
     if (place.length < 3) continue;
     // A quantity tail is a cap, not a place: money, area, metres, minutes.
-    if (/(?:^|\s)(?:\d|evra|evro|евра|евро|eur|denari|денари|ден|m2|m²|м2|квадрат|metri|метри|minuti|минути)(?:\s|$)/iu.test(place)) continue;
+    // THE DIGIT ARM IS ABOUT POSITION, NOT EXISTENCE (the [08:06] sweep): the
+    // old arm rejected ANY tail carrying a digit, so «КОЛКУ Е ОД КЕЈ 13 НОЕМВРИ?»
+    // and «КОЛКУ Е ДО ТЦ 26 ЈУЛИ?» resolved no place at all — a cap OPENS the
+    // tail («до 300 евра») or CLOSES it («до Центар 300»), while a number INSIDE
+    // a multi-word name is part of the name (and the unit words below catch the
+    // «до 2 км» shapes).
+    if (/(?:^|\s)(?:evra|evro|евра|евро|eur|denari|денари|ден|m2|m²|м2|квадрат|metri|метри|minuti|минути|km|км|kilometri|километри)(?:\s|$)/iu.test(place)) continue;
+    if (/^\s*\d/iu.test(place) || /\d\s*$/u.test(place)) continue;
     // A FROM-tail naming the property itself is the SUBJECT of the question.
     if (stop?.has((words[0] ?? '').toLowerCase())) continue;
     return place;
