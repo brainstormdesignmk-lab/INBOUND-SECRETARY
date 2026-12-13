@@ -2390,13 +2390,25 @@ export function conversationalDetails(p: Property): string | undefined {
  * path reads professional instead of robotic. Grammar is hand-written, so it
  * is always correct.
  */
+/** A card anchor: the place whose measured distance the card states.
+ *  `distanceM` carries the PLACE-AWARE measure (a street is measured as a line,
+ *  §4c-ter), so a card around a named street states an honest number instead
+ *  of the straight line to the street's representative point. */
+export type CardAnchor = {
+  name: string;
+  lat: number;
+  lon: number;
+  ownArea?: boolean;
+  distanceM?: (lat: number, lon: number) => number;
+};
+
 export function buildPropertyCard(p: Property, opts: {
   /** `ownArea` = this anchor IS (or contains) the flat's own naselba — the map
    *  marked it at the serve site, and the distance says nothing (§4p). */
-  anchor?: { name: string; lat: number; lon: number; ownArea?: boolean };
+  anchor?: CardAnchor;
   /** OTHER places the SAME flat also stands near (two named places 1 km apart
    *  routinely share one card) — each distance is stated, never dropped. */
-  alsoAnchors?: Array<{ name: string; lat: number; lon: number; ownArea?: boolean }>;
+  alsoAnchors?: CardAnchor[];
 } = {}): string {
   // Strip internal feed disambiguator: "Центар (населба)" → "Центар"
   const loc = p.location?.replace(/\s*\([^)]*\)\s*$/, '') ?? '';
@@ -2442,7 +2454,7 @@ export function buildPropertyCard(p: Property, opts: {
     displayPlaceName(s).replace(/\s*\((?:населба|општина|naselba|opstina)\)\s*$/iu, '').trim().toLowerCase();
   const ownPlaces = new Set([p.location].filter((x): x is string => !!x && !!x.trim()).map(placeKey));
   const anchors = [opts.anchor, ...(opts.alsoAnchors ?? [])]
-    .filter((a): a is { name: string; lat: number; lon: number; ownArea?: boolean } => !!a)
+    .filter((a): a is CardAnchor => !!a)
     // `ownArea` is marked by the bean counter at the serve site (the map knows
     // which anchors are RESIDENTIAL AREAS — suburb/quarter rows — and which
     // row's own naselba centre is at least as close to it as the anchor): a
@@ -2473,7 +2485,8 @@ export function buildPropertyCard(p: Property, opts: {
     // never duplicated and a wider spelling can never inflate the clause).
     const byPlace = new Map<string, { name: string; d: number }>();
     for (const a of anchors) {
-      const d = distM(a.lat, a.lon, p.lat as number, p.lon as number);
+      const d = a.distanceM ? a.distanceM(p.lat as number, p.lon as number)
+        : distM(a.lat, a.lon, p.lat as number, p.lon as number);
       if (!Number.isFinite(d)) continue;
       const key = displayPlaceName(a.name).toLowerCase();
       const prev = byPlace.get(key);
@@ -2522,7 +2535,7 @@ export function buildPropertyCard(p: Property, opts: {
   return s;
 }
 
-export function buildPropertyCards(properties: Property[], state: State, closerIndex = 0, recent: string[] = [], opts: { anywhere?: boolean; budget?: string; noOpener?: boolean; anchor?: { name: string; lat: number; lon: number; ownArea?: boolean }; perCardAnchor?: Array<{ name: string; lat: number; lon: number; ownArea?: boolean } | undefined>; perCardAlsoAnchors?: Array<Array<{ name: string; lat: number; lon: number; ownArea?: boolean }> | undefined> } = {}): string {
+export function buildPropertyCards(properties: Property[], state: State, closerIndex = 0, recent: string[] = [], opts: { anywhere?: boolean; budget?: string; noOpener?: boolean; anchor?: CardAnchor; perCardAnchor?: Array<CardAnchor | undefined>; perCardAlsoAnchors?: Array<CardAnchor[] | undefined> } = {}): string {
   // A CROSS-PLACE PAIR states each card's OWN distance: the first offer stands
   // near one place the client named, the second near the other («1,2 km од
   // ТЦ Буњаковец»), so one anchor for the whole batch would be a lie for half
@@ -2579,8 +2592,8 @@ const PAIR_NEAR_BAND_M = 2000;
 export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   opener?: string;
   emptyLine?: string;
-  perCardAnchor?: Array<{ name: string; lat: number; lon: number; ownArea?: boolean } | undefined>;
-  perCardAlsoAnchors?: Array<Array<{ name: string; lat: number; lon: number; ownArea?: boolean }> | undefined>;
+  perCardAnchor?: Array<CardAnchor | undefined>;
+  perCardAlsoAnchors?: Array<CardAnchor[] | undefined>;
 } {
   const places = (session.slots.poiPlaces?.length ?? 0) >= 2 ? session.slots.poiPlaces : undefined;
   if (!places) return {};

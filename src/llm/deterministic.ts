@@ -7506,7 +7506,19 @@ export function detectWhereIs(text: string): WhereIsQuestion | undefined {
   if (extFires('where-is', text)) return { place: '', generic: true };
   if (matchesBoth(WHERE_BARE_RE, text)) return { place: '', generic: true };
   // "што има во близина?" / "what's nearby?" — treated as "where is it?" for the last shown property.
-  if (matchesBoth(NEARBY_RE, text)) return { place: '', generic: true };
+  // …UNLESS THE ASK NAMES ITS OWN PLACE (the 2026-12-11 [19:21] capture):
+  // «ШТО ИМА ВО БЛИЗИНА НА ПАРТИЗАНСКА» names a street, and this generic
+  // reading answered it with the last flat's landmark («Евидентен број 66 се
+  // наоѓа во близина на СЈО»). The object after the proximity phrase decides:
+  // a property/deictic word («зградата», «станот») is still about the flat on
+  // the table, anything else is a PLACE ask and belongs to the place or
+  // street lane (which own the map the suburb/street needs).
+  if (matchesBoth(NEARBY_RE, text)) {
+    const obj = text.match(/(?:бли[зж]ин\p{L}*|близу|околу)\s*(?:на|до|кај)?\s+(.+)$/iu)?.[1] ?? '';
+    const firstWord = obj.split(/[^\p{L}\p{N}]+/u)[0] ?? '';
+    if (firstWord && !matchesBoth(WHERE_IS_GENERIC, firstWord)) return undefined;
+    return { place: '', generic: true };
+  }
   // "drugo nesto poznato?" / "nesto poznato?" / "poznato mesto?" — the client
   // wants the NEXT recognizable nearby landmark: advance the rotation.
   if (matchesBoth(NEARBY_ALT_RE, text)) return { place: '', generic: true };
@@ -8526,6 +8538,30 @@ export function detectShowRemaining(text: string): boolean {
   // to the answer («the 2 you offered»), never to a new criterion — the promise
   // the caller gates on is the referent.
   return words.every(w => SHOW_ANSWER_WORDS.has(w) || /^\d$/u.test(w) || SHOW_ANSWER_VERB.test(w));
+}
+
+/** THE BARE CONTINUATION IMPERATIVE — «ПРОДОЛЖИ» (the 2026-12-11 [19:19]
+ *  capture). Her note said «Има уште 3 станови кои одговараат на Вашите
+ *  барања» — the COUNT with no question, because the same message already
+ *  asked the near-miss one — and the client answered «ПРОДОЛЖИ». Every lane
+ *  stood down: the count-only note arms no one-turn promise, so the router's
+ *  `offered` arm was false; `detectMoreStockRequest` needs a stock object; and
+ *  the turn fell to the LLM, which answered «Ова се сите достапни опции во
+ *  моментов» — contradicting the count one message above it.
+ *
+ *  The referent is the LADDER's remainder (`slots.ladderQueue`), never a fresh
+ *  recount: the CALLER gates on it, so a «продолжи» with nothing left is not a
+ *  stock ask and keeps its own lane. The whole message must BE the imperative
+ *  (optionally «со листата» / «понатаму»): a sentence that carries its own
+ *  object or verb is a different turn. */
+export function detectRemainderContinue(text: string): boolean {
+  const t = normalizeMc(text).toLowerCase().trim();
+  if (!t) return false;
+  // THE STEM, NOT THE NOMINATIVE: normalizeMc renders the Latin «PRODOLZI» as
+  // «продолзи» (z→з), so the verb is `продол[зж]…` — the same pair
+  // `SHOW_ANSWER_VERB` uses. Enumerating forms missed the spelling clients
+  // actually type.
+  return /^(?:ајде\s+|ajde\s+)?(?:продол[зж]\p{L}*|prodolz\p{L}*)(?:\s+(?:со|so)\s+(?:листата|listata)|\s+(?:понатаму|ponatamu|натаму|natamu))?[.!]?$/u.test(t);
 }
 
 /** «ДАЈ ГИ И ТИЕ 2» — THE REMAINDER ORDERED BY NAME (the 2026-12-07 [15:11]

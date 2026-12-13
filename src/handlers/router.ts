@@ -58,10 +58,11 @@ import {
   detectBareEbFollowup, detectAvailabilityPlural, detectLocationNag,
   detectNegatedAgreement, detectRejection, detectVisitInterest,
   detectStockContradiction, detectStockAbsenceAsk, detectContactMechanicsChallenge, detectOwnerContactHold,
-  detectRingNearestAsk, detectIdentifyByFigure,
+  detectRingNearestAsk, detectIdentifyByFigure, detectStatedRadiusM,
   isAreaOfPlaceQuestion, extractAreaOfPlaceQuestion,
   isWhereLandmarkQuestion, extractWhereLandmarkPlace, isPoiConfirmQuestion, extractPoiConfirmPlace,
   detectPropertyInterest, detectPropertySelection, detectFeeUniversalClaim,
+  detectRemainderContinue,
 } from '../llm/deterministic';
 import { detectInfoFacets } from '../llm/infoAnswer';
 import { detectNamedEbReference, ebNumbersInText } from '../llm/ebNumber';
@@ -1040,7 +1041,14 @@ export const ROUTING_ORDER: RouteRule[] = [
       // 2026-12-07 [15:11] capture): «ДАЈ ГИ И ТИЕ 2» needs no armed promise —
       // the rows are still on the ladder the battery counted them from.
       const ordered = detectRemainderOrder(t) && (sl.ladderQueue?.length ?? 0) > 0;
-      return (detectMoreStockRequest(t) || offered || lastOne || ordered)
+      // A BARE «ПРОДОЛЖИ» IS THE COUNT'S ANSWER (the 2026-12-11 [19:19]
+      // capture): the note said «Има уште 3 станови кои одговараат», armed no
+      // one-turn promise (its message already asked the near-miss question), and
+      // the imperative reached no lane — the LLM then said «Ова се сите
+      // достапни опции», contradicting the count. The ladder queue IS the
+      // remainder the note counted, so that is the referent and the gate.
+      const continued = detectRemainderContinue(t) && (sl.ladderQueue?.length ?? 0) > 0;
+      return (detectMoreStockRequest(t) || offered || lastOne || ordered || continued)
       && (sl.presentedIds?.length ?? 0) > 0
       // AN EITHER-OR BUDGET HAS ITS OWN DRAIN (the [20:08] capture): «еден до
       // 80.000 или два до 140.000» leaves `countBudget` in the notebook, and the
@@ -1066,7 +1074,7 @@ export const ROUTING_ORDER: RouteRule[] = [
       && !sl.viewingFeeAgreed
       && detectVisitTime(t) === undefined && !proposesVisitTerm(t)
       && !detectCheaperSearch(t) && !detectPomaloAsk(t) && !detectBudgetUpAsk(t)
-      && (ordered || !detectAgreement(t) || offered || lastOne) && !detectExplicitCancel(t) && !detectBye(t)
+      && (ordered || continued || !detectAgreement(t) || offered || lastOne) && !detectExplicitCancel(t) && !detectBye(t)
       && inferPropertyId(t) === undefined
       // AN EXPLICIT REMAINDER ORDER CARRIES NO NEW CRITERIA: its «2» is the
       // promise's own count (the [15:11] capture — `extractSlots` read the
@@ -1117,10 +1125,14 @@ export const ROUTING_ORDER: RouteRule[] = [
       && sl.sqmRate !== undefined && sl.service === 'buy'
       && (/(?:^|[\\s,.:;!?])(?:uste|уште|ushte|poveke|повеќе|povece|повече)(?![\\p{L}\\p{N}])/iu.test(t)
         || (/(?:^|[\\s,.:;!?])(?:drugi|други|drugite|другите)(?![\\p{L}\\p{N}])/iu.test(t) && /\\d/u.test(t))) },
-  { intent: 'PLACE_RING_ROW', note: '«STO TI E TOA NA 1.4KM?» / «KOJ E TOJ STAN?» after the 1 km ring line (inbound.ts 12640) — the row the ring measured, named with its facts. Gate: a pending ring ask whose anchor has not moved, a measured row, and the identity wording — all of it in the slots',
-    fires: (t, s, sl) => !!sl.poiTooFarAsk
-      && (sl.poiTooFarAnchor === undefined || sl.poiTooFarAnchor === sl.poiAnchor)
-      && sl.poiNearestId !== undefined && detectRingNearestAsk(t) },
+  { intent: 'PLACE_RING_ROW', note: '«STO TI E TOA NA 1.4KM?» / «KOJ E TOJ STAN?» after the 1 km ring line (inbound.ts 12640) — the row the ring measured, named with its facts. Gate: a pending ring ask whose anchor has not moved, a measured row, and the identity wording — all of it in the slots. The same sentence after a NEAR-MISS PROMISE (the [19:56] capture: «Околу Партизанска … најблиску што имам е трисобен стан на 50 m» → «КОЈ Е ТОЈ НА 50М ОД ПАРТИЗАНСКА?») names that promised row under the same intent',
+    fires: (t, s, sl) => detectRingNearestAsk(t) && detectStatedRadiusM(t) === undefined
+      && !detectWhereIs(t) && !detectExactAddressAsk(t) && !detectSeenListingRecall(t)
+      && ((!!sl.poiTooFarAsk
+        && (sl.poiTooFarAnchor === undefined || sl.poiTooFarAnchor === sl.poiAnchor)
+        && sl.poiNearestId !== undefined)
+        || ((sl.pendingOffer ?? sl.mirrorPendingOffer)?.kind === 'show'
+          && sl.pairNearMiss?.eb === (sl.pendingOffer ?? sl.mirrorPendingOffer)?.eb)) },
   { intent: 'PRICE_EXTREME', note: 'an EXTREME price ask (“do 1000 evra kuca”, “koj ti e toj stan po … po m2”) — the cheapest/dearest listing under the client\'s own criteria, never the plain price ask (inbound.ts 6455); an empty or surface-less pool gets its own honest line under this same tag',
     fires: (t, s, sl) => detectPriceExtremeAsk(t)
       && inferPropertyId(t) === undefined && !isFeeFrame(t)

@@ -1092,6 +1092,46 @@ The [18:28] capture, verbatim: *"SHE SAID THAT SHE HAS PROPERTIES FURTHER THAN
   радиус од 2 km од X:»), and `cardAnchor` may carry a STREET centre only when
   a radius is stated. Pinned in tests/capture-1717-street-radius-ring.test.ts,
   including the POI sibling («… ДО 2КМ ОД СИТИ МОЛ»).
+- **THE RADIUS IS A CRITERION FOR THE WHOLE SEARCH** (the [17:17] follow-up):
+  the next «ПОКАЖИ ГИ УШТЕ» was carved with no anchor — `dropNonPoiAnchor`
+  forgot every street at the turn boundary, so `poiRadiusM` survived with no
+  centre: the ladder carved an unmeasured city pool under the «радиус од 2 km
+  од Ленинова» opener (nothing bounded it), and the cards lost their
+  «… m од Ленинова» line.
+  `dropNonPoiAnchor` forgets CITIES only; a street anchor is a landmark-like
+  geography. Every carve applies `insideStatedRing` (`loadProps` for the
+  presentation ladder, `moreStockBatch` for closing/owner_checking), and
+  `poolSignature` includes `poiRadiusM` and the street slots so a same-turn
+  re-read cannot reuse an unringed pool.
+- **EVERY NAMED STREET IS A LANDMARK-LIKE GEOGRAPHY** (the owner's 2026-12-11
+  rule; the [19:56] capture): stock within 1 km of the street, measured FROM
+  THE STREET, is NEAR BY. `streetStockReply` resolves the street through the
+  shared `namedStreets` reader (the short form «ПАРТИЗАНСКА» reaches «Булевар
+  Партизански Одреди»; the old exact-key-only loop fell to the generic
+  fallback), serves the ring through `serveBatch` with the street as the card
+  anchor, and applies the FUNNEL'S criteria (a flat search never gets a
+  house/office/plot; the room band and the budget hold). The card's distance is
+  the LINE measure (`cardAnchor.distanceM` → `placeDistM`), never the straight
+  line to one representative point. When the criteria empty the ring, the
+  nearest excluded row is NAMED with its measured distance (`nearMissSentence`,
+  the offer armed) — never a plain «немам». The absence line belongs only to a
+  street whose ring is empty. THE OWNER SAID «SHE SAYS SHE HAS ONE», so the
+  promise must be cashable: a question pointing at the promised row («КОЈ Е ТОЈ
+  НА 50М ОД ПАРТИЗАНСКА?») names it under `PLACE_RING_ROW` — the same intent as
+  the ring's measured row — with the same distance, and makes it the flat under
+  discussion. Pinned in tests/capture-1956-street-nearby.test.ts and the
+  rewritten street-in-locate/capture-0846 contracts.
+- **ONE STREET READER, EVERY LANE** (the sweep): `namedStreets` is the ONLY
+  place a message's words become a street. THE PRICE BAND scopes to the street
+  an ask names — «КОЛКУ ОДАТ ЦЕНИТЕ ЗА СТАНОВИТЕ НА РУЗВЕЛТОВА?» measures the
+  rows FILED ON Рузвелтова («На Рузвелтова, … 1.734 евра за м²»), never the
+  district's wider spread — and keeps the street on file for the «таму»
+  follow-up. THE DISCOVERY/PAIR INTAKE reads the street even when an area is
+  named beside it (the old `!namedArea` gate dropped «НА РУЗВЕЛТОВА ИЛИ ВО
+  АЕРОДРОМ»'s street): the area keeps the lock, the street's own rows join the
+  pool by identity (`poolStreetNames`) and lead it, and a place pair answers it
+  via `pairStreetNames`. The second, dead reader (`areaAnswerStreet`) is gone.
+  Pinned in tests/street-reader-sweep.test.ts.
 - **A NAMED STREET IS A LOCATION ANSWER** (`locationCriterionKnown`) — the
   owner's 2026-12-10 rule: every street is a landmark-like search geography.
   Without it the discovery ask repeated forever over a street the client had

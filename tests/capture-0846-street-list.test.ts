@@ -155,14 +155,27 @@ test('the list HEAD and the later bare ask both serve the street (the [08:47]/[0
 
   const reply = await say('NESTO NA RUZVELTOVA ?');
   s = sessions.get(chatId)!;
-  assert.equal(s.slots.poiAnchor, undefined,
-    `the old place lock is retired: the client moved to a street: ${JSON.stringify(s.slots)}`);
-  assert.ok(!!s.slots.location && locMatches('Центар', s.slots.location),
-    `the street's filing is the search geography: ${JSON.stringify(s.slots)}`);
+  // THE OWNER'S 2026-12-11 RULE: a street is a LANDMARK-like geography — the
+  // ring is centred on it and its cards are measured from it. The old place
+  // anchor (Пазарче) is still retired, but the street REPLACES it as the ring
+  // anchor instead of dissolving into its naselba; the ring is a MEASUREMENT
+  // and carries no area lock (§4c-ter-2), while the feed filing stays on file.
+  assert.equal(s.slots.poiAnchor, 'Рузвелтова',
+    `the street is the ring anchor the client moved to: ${JSON.stringify(s.slots)}`);
+  assert.equal(s.slots.location, undefined,
+    `the ring does not join the street's naselba: ${JSON.stringify(s.slots)}`);
+  assert.ok(!!s.slots.streetArea && locMatches('Центар', s.slots.streetArea),
+    `the street's feed filing is read: ${JSON.stringify(s.slots)}`);
   assert.match(reply, /Евидентен број 66/u,
     `the street's own flat answers the street ask: ${reply}`);
-  assert.doesNotMatch(reply, /Евидентен број 78(?!\d)/u,
-    `the old landmark's card is not re-served: ${reply}`);
+  // THE RING IS THE GEOGRAPHY (the owner's 2026-12-11 rule): every flat within
+  // 1 km of Рузвелтова is near-by — EB 78 (580 m) legitimately returns with its
+  // measured distance. What may never answer a street ask is a row kilometres
+  // away (the Водно flat the old landmark's search had served).
+  assert.doesNotMatch(reply, /Евидентен број 51(?!\d)/u,
+    `a Водно row answers nothing about Рузвелтова: ${reply}`);
+  assert.match(reply, /на \d+ m од Рузвелтова/u,
+    `every card states its measured distance from the street: ${reply}`);
   assert.doesNotMatch(reply, /цената е важна|Пазарче|во таа населба/iu,
     `a geography question is not answered as a money complaint: ${reply}`);
 });

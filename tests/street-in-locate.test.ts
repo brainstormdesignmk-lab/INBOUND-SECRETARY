@@ -25,10 +25,17 @@ import { LlmClient } from '../src/llm/types';
  * scheduling instruction could be misread as a stock/area query.
  *
  * Three behaviours, one reader (handlers/streetGeography.streetEvidence):
- *   • stock on the street — filtered by the ROW'S OWN ADDRESS, opened by the
- *     AREA (the street is never repeated), an honest «немам» when empty;
+ *   • stock at the street — the 1 km ring, measured FROM THE STREET, with the
+ *     street named as the search geography and on every card (the owner's
+ *     2026-12-11 rule: TREAT STREETS LIKE LANDMARKS — stock within 1 km of the
+ *     street is NEAR BY, measured from the street). The old shape filtered by
+ *     the row's own address and kept the street secret; that rule is reversed
+ *     by the [19:56] capture, where a flat 50 m from the boulevard the sentence
+ *     had just measured was denied with «на таа улица немам објавено»;
  *   • a street where-is — the street's area, never a pin or a house number;
  *   • a scheduling mention — no stock serve, no echo, the visit lane keeps it.
+ * An honest «немам» belongs to the street whose RING is empty (one fixture
+ * street here is 4 km from every row), never to a street with near stock.
  */
 
 const cfg = loadConfig();
@@ -89,7 +96,7 @@ function primeLocate(sessions: SessionStore, chatId: string, eb: number): void {
   sessions.set(s);
 }
 
-test('stock on the street: the street\'s OWN rows are served, the street is never repeated', async () => {
+test('stock at the street: the 1 km ring is served, named and measured from the street', async () => {
   const { say, sessions, chatId } = makeHandler(ROWS, 'loc-stock');
   await say('ZDRAVO');
   primeLocate(sessions, chatId, 31);
@@ -98,25 +105,33 @@ test('stock on the street: the street\'s OWN rows are served, the street is neve
   const s = sessions.get(chatId)!;
   assert.equal(s.state, 'presentation', reply);
   assert.deepEqual([...(s.slots.currentBatch ?? [])].sort(), [31, 32],
-    `only the rows whose own address is on the street: ${reply}`);
-  assert.doesNotMatch(reply, /Ленинова|Leninova/iu,
-    `the exact street is never served back: ${reply}`);
-  assert.match(reply, /Центар/u, `the opener names the area: ${reply}`);
+    `the rows inside the street's ring: ${reply}`);
+  // THE OWNER'S 2026-12-11 RULE: the street IS the geography, named once and
+  // measured from — the card's distance line is the honest part of the claim.
+  assert.match(reply, /Ленинова/iu, `the searched street is named: ${reply}`);
+  assert.match(reply, /на \d+ m од Ленинова/u,
+    `every card states its measured distance from the street: ${reply}`);
+  assert.match(reply, /Центар/u, `the cards keep their own area: ${reply}`);
   assert.doesNotMatch(reply, /Прашка/u, 'another street\'s row is not mixed in');
 });
 
-test('nothing on the street is said honestly, with no street echo and no card', async () => {
-  const { say, sessions, chatId } = makeHandler(ROWS, 'loc-empty');
+test('a street with no addresses of its own is answered by its ring, never by absence', async () => {
+  const { say, sessions, chatId } = makeHandler(ROWS, 'loc-ring');
   await say('ZDRAVO');
   primeLocate(sessions, chatId, 31);
 
+  // Рузвелтова files nothing of EB 31/32, but both stand ~800 m from it.
   const reply = await say('DALI IMATE STAN NA РУЗВЕЛТОВА');
   const s = sessions.get(chatId)!;
-  assert.match(reply, /немам/iu, reply);
-  assert.doesNotMatch(reply, /Рузвелтова/iu, `the street is not repeated: ${reply}`);
-  assert.equal(s.state, 'property_locate', 'an empty street does not hijack the funnel');
-  assert.deepEqual(s.slots.currentBatch, [31], 'the batch is untouched');
+  assert.doesNotMatch(reply, /немам/iu, `near-by stock is not denied: ${reply}`);
+  assert.match(reply, /Рузвелтова/iu, `the street is the geography: ${reply}`);
+  assert.match(reply, /Евидентен број 31/u, reply);
+  assert.match(reply, /Евидентен број 32/u, reply);
+  assert.match(reply, /на \d+ m од Рузвелтова/u,
+    `the measured distance is on the card: ${reply}`);
+  assert.equal(s.state, 'presentation');
 });
+
 
 test('a where-is about a street answers its area, never a pin or an EB invite', async () => {
   const { say, sessions, chatId } = makeHandler(ROWS, 'loc-where');

@@ -23,6 +23,7 @@
     "audit:landmarks": "tsx scripts/audit-feed-landmarks.ts",
     "audit:places": "tsx scripts/sweep-feed-places.ts",
     "audit:streets": "tsx scripts/sweep-feed-streets.ts",
+    "audit:street-bands": "tsx scripts/sweep-street-bands.ts",
     "audit:pin-location": "tsx scripts/audit-pin-location.ts",
     "map:pull": "tsx src/scripts/skopjeMap.ts",
     "enrich:run": "tsx src/scripts/enrichBank.ts",

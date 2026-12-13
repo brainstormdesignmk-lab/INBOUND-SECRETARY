@@ -86,7 +86,7 @@ function makeHandler() {
   return { handler, sessions, sent, chatId, say };
 }
 
-test('a persisted street anchor is dropped at the turn boundary — never measured on a card', async (t) => {
+test('a persisted street anchor SURVIVES the turn boundary — and is still never measured on a card', async (t) => {
   if (!hasMap) { skipWithoutMap(t, map); return; }
   const probe = new LandmarkService(new Db(':memory:'), { osm: false, offlineMap: map });
   const street = probe.findPlace('Партизанска');
@@ -105,10 +105,16 @@ test('a persisted street anchor is dropped at the turn boundary — never measur
 
   const reply = await say('ДО 200000 ЕВРА');
   const after = sessions.get(chatId)!;
-  assert.equal(after.slots.poiAnchor, undefined,
-    'the street anchor is not a landmark — the turn boundary drops it');
+  // THE OWNER'S 2026-12-11 RULE (§4c-ter-2): a street IS a landmark-like
+  // geography, so the turn boundary KEEPS the anchor — dropping it left a
+  // stated radius with no centre (the [17:17] «ПОКАЖИ ГИ УШТЕ» defect).
+  assert.equal(after.slots.poiAnchor, 'Партизанска',
+    'the street anchor is geography — the turn boundary keeps it');
+  // …BUT A BARE STREET PIN IS STILL NEVER A CARD MEASUREMENT: `cardAnchor`
+  // allows the street only when the client stated a radius or named it as his
+  // search street, so this legacy session's cards and opener carry nothing.
   assert.doesNotMatch(reply, /Партизанска/u,
-    `no card, ring or opener may measure from a street: ${reply}`);
+    `no card, ring or opener may measure from a bare street pin: ${reply}`);
   // The search still happens — the repair is the anchor, never the turn.
   assert.match(reply, /Евидентен број \d+/u, `the criteria still serve stock: ${reply}`);
 });

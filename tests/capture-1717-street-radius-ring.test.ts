@@ -23,7 +23,9 @@
  *  • the radius is a MEASUREMENT, never an area membership: the area lock the
  *    chat came from stands down, or the ring would be measured inside it;
  *  • the reply names the radius and the place, and every card states its
- *    measured distance from the street.
+ *    measured distance from the street;
+ *  • the ring is a CRITERION FOR THE WHOLE SEARCH: the next «ПОКАЖИ ГИ УШТЕ»
+ *    is carved inside the same radius, never from a re-anchored city.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +70,8 @@ class FakeProps extends PropertyService {
 }
 
 // The capture's stock: 78 and 84 are what the [17:16] serve put on the table;
-// 74 and 66 stand inside 2 km of Ленинова; 73 and 52 are the city's far side.
+// 74, 66 and 91 stand inside 2 km of Ленинова; 73, 52 and 51 are the city's
+// far side (51 is the Водно row the unanchored ladder used to serve).
 const ROWS: Property[] = [
   { eb: 78, id: 78, location: 'Капиштец', address: 'УЛ. БЕВЕРЛИ ХИЛС', price: 185000, bedrooms: 3, sqm: 82, size: '82 м²', service: 'buy', lat: 42.0006, lon: 21.4129 },
   { eb: 84, id: 84, location: 'Центар', address: 'УЛ. ЦРНОГОРСКА', price: 117000, bedrooms: 3, sqm: 48, size: '48 м²', service: 'buy', lat: 42.0031, lon: 21.4170 },
@@ -76,12 +79,17 @@ const ROWS: Property[] = [
   { eb: 66, id: 66, location: 'Центар', address: 'РУЗВЕЛТОВА 51', price: 137000, bedrooms: 3, sqm: 79, size: '79 м²', service: 'buy', lat: 42.0018, lon: 21.4148 },
   { eb: 73, id: 73, location: 'Ново Лисиче', address: 'УЛ. ЈАНЕ САНДАНСКИ', price: 170000, bedrooms: 3, sqm: 70, size: '70 м²', service: 'buy', lat: 41.9870, lon: 21.4680 },
   { eb: 52, id: 52, location: 'Козле', address: 'УЛ. КОЗЛЕ', price: 132000, bedrooms: 3, sqm: 62, size: '62 м²', service: 'buy', lat: 42.0034, lon: 21.3818 },
+  // 91 is the next row inside the 2 km ring (1,4 km from the street's own
+  // point); 51 is a 3,4 km row the follow-up branch below must never serve
+  // under the same opener.
+  { eb: 91, id: 91, location: 'Центар', address: 'УЛ. МАКЕДОНИЈА', price: 178000, bedrooms: 3, sqm: 71, size: '71 м²', service: 'buy', lat: 42.0030, lon: 21.4100 },
+  { eb: 51, id: 51, location: 'Водно', address: 'УЛ. ВОДНО', price: 99000, bedrooms: 3, sqm: 71, size: '71 м²', service: 'buy', lat: 41.9800, lon: 21.4000 },
 ];
 
-function makeHandler(chatId: string) {
+function makeHandler(chatId: string, rows: Property[] = ROWS) {
   const db = new Db(':memory:');
   const sessions = new SessionStore(db);
-  const properties = new FakeProps(ROWS);
+  const properties = new FakeProps(rows);
   const llm = new FailingLlm();
   const channels = new ChannelRegistry();
   const sent: string[] = [];
@@ -149,7 +157,7 @@ test('«ДО 2КМ ОД ЛЕНИНОВА» serves the stock inside the ring, nev
 
 test('the same «ДО 2КМ ОД …» ring works for a POI (the [17:17] sibling)', async (t) => {
   if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
-  const { say, sessions, chatId } = makeHandler('radius-poi-ring');
+  const { say, sessions, chatId } = makeHandler('radius-poi-ring', ROWS.filter(r => r.eb !== 91 && r.eb !== 51));
   const session = sessions.get(chatId) ?? freshSession('test', chatId);
   session.state = 'presentation';
   session.slots.service = 'buy';
@@ -174,4 +182,40 @@ test('the same «ДО 2КМ ОД …» ring works for a POI (the [17:17] sibling
   assert.doesNotMatch(reply, /На таа улица немам објавено недвижност/iu, reply);
   assert.match(reply, /Евидентен број 52/u, `EB 52 (Козле) is inside 2 km of the mall: ${reply}`);
   assert.doesNotMatch(reply, /Евидентен број 73/u, `EB 73 (Ново Лисиче) is outside it: ${reply}`);
+});
+
+test('the stated radius is a criterion for the WHOLE search — the next ladder turn stays inside it', async (t) => {
+  if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
+  const { say, sessions, chatId } = makeHandler('radius-street-followup');
+  const session = sessions.get(chatId) ?? freshSession('test', chatId);
+  session.state = 'presentation';
+  session.slots.service = 'buy';
+  session.slots.budget = '190000';
+  session.slots.bedroomsMin = 3;
+  session.slots.bedroomsMax = 4;
+  session.slots.location = 'Капиштец';
+  session.slots.poiArea = 'Капиштец';
+  session.slots.poiAnchor = 'Беверли Хилс';
+  session.slots.presentedIds = [78, 84];
+  session.slots.currentBatch = [78, 84];
+  sessions.set(session);
+
+  // The ring turn: 74 + 66 on the table, 91 armed for «уште».
+  await say(ASK);
+  const reply = await say('ПОКАЖИ ГИ УШТЕ');
+  const after = sessions.get(chatId)!;
+  // THE ANCHOR AND THE RADIUS SURVIVE THE TURN BOUNDARY: `dropNonPoiAnchor`
+  // forgets CITIES, not the street the client's radius is measured from.
+  assert.equal(after.slots.poiAnchor, 'Ленинова',
+    `the ring centre survives the turn: ${JSON.stringify(after.slots.poiAnchor)}`);
+  assert.equal(after.slots.poiRadiusM, 2000);
+  // THE NEXT BATCH IS INSIDE THE SAME RING.
+  assert.match(reply, /Евидентен број 91/u, `EB 91 (1,4 km) is inside 2 km: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 51/u, `EB 51 (Водно) is 3,4 km out, outside the ring: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 73/u, `EB 73 (Ново Лисиче) is outside the ring: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 52/u, `EB 52 (Козле) is outside the ring: ${reply}`);
+  // …AND EVERY CARD STILL STATES ITS MEASURED DISTANCE FROM THE STREET
+  // (the copy renders metres under 1 km and kilometres above it).
+  assert.match(reply, /\d+(?:[.,]\d+)? (?:m|km) од Ленинова/u,
+    `the card keeps the street distance: ${reply}`);
 });
