@@ -33,12 +33,26 @@ test('precedence: a named EB wins, then the card just served, then the slot, the
   assert.equal(named.source, 'named');
 
   // THE LAST SERVE OUTRANKS A STALE SLOT ([04:15] capture): the pointer still
-  // holds 44 while 55 is the card on screen.
+  // holds 44 and the conversation has moved on — 44 is NOT among the cards on
+  // the table any more, while 63 is the card just served.
+  // (The original fixture kept 44 INSIDE presentedIds, which encodes the [14:29]
+  // field capture the other way round: «КОЛКУ ЌЕ ДОЈДЕ ТОА ЗА КВАДРАТ?» was
+  // answered for the batch tail although the flat the chat had just priced was
+  // still on the table. In that shape the LIVE POINTER is the subject — pinned
+  // by the next assertion — so a stale pointer must be expressed by a pointer
+  // that is no longer presented, which is what this fixture now does.)
   const served = resolvePropertyFocus('дали е достапна?', slots({
+    propertyId: 44, presentedIds: [55, 63], currentBatch: [55, 63],
+  }));
+  assert.equal(served.eb, 63, 'the last presented card');
+  assert.equal(served.source, 'last-presented');
+
+  // …WHILE A POINTER STILL ON THE TABLE IS THE SUBJECT (the [14:29] capture).
+  const livePointer = resolvePropertyFocus('дали е достапна?', slots({
     propertyId: 44, presentedIds: [44, 55], currentBatch: [44, 55],
   }));
-  assert.equal(served.eb, 55, 'the last presented card');
-  assert.equal(served.source, 'last-presented');
+  assert.equal(livePointer.eb, 44, 'a live pointer outranks the last served card');
+  assert.equal(livePointer.source, 'slot');
 
   const slotOnly = resolvePropertyFocus('дали е достапна?', slots({ propertyId: 44, interestedPropertyId: 44 }));
   assert.equal(slotOnly.eb, 44);

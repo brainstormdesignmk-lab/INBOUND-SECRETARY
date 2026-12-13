@@ -159,11 +159,21 @@ export function resolvePropertyFocus(text: string, slots: FocusSlots): PropertyF
     return { predicate, certainty: 'ambiguous', candidates, source: 'last-presented' };
   }
 
+  // A POINTER THAT IS STILL ON THE TABLE IS THE SUBJECT (the [14:29] live
+  // capture): «КОЛКУ ЌЕ ДОЈДЕ ТОА ЗА КВАДРАТ?» about EB 66 was answered for
+  // EB 51 — the tail of presentedIds outranked the flat the chat had just
+  // priced. The last-presented rule exists to defeat a STALE pointer (a flat
+  // the conversation has left), so it applies only while the pointer is no
+  // longer among the cards on the table.
+  const pointer = slots.propertyId ?? slots.interestedPropertyId;
+  if (pointer !== undefined && (presented.includes(pointer) || batch.includes(pointer))) {
+    return { predicate, certainty: 'bound', eb: pointer, candidates, source: 'slot' };
+  }
+
   // A card she just served outranks a stale pointer.
   if (presented.length > 0) {
     return { predicate, certainty: 'bound', eb: presented[presented.length - 1], candidates, source: 'last-presented' };
   }
-  const pointer = slots.propertyId ?? slots.interestedPropertyId;
   if (pointer !== undefined) {
     return { predicate, certainty: 'bound', eb: pointer, candidates, source: 'slot' };
   }
