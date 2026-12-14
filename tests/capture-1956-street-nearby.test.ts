@@ -10,15 +10,16 @@
  *
  * She had just measured a flat 50 m from the street and offered it; the client
  * pointed at it, and the street-stock lane's own-address filter denied there was
- * anything on the street at all. The owner's standing rule (2026-12-11):
- * TREAT STREETS LIKE LANDMARKS — stock within 1 km of the street counts as NEAR
- * BY, measured from the street.
+ * anything on the street at all. The owner's rule (2026-12-13): a street is
+ * NEAR BY up to 200 m from its line — not the landmark's 1 km. Stock between
+ * 200 and 500 m is offered only after the client says yes to «нешто подалеку
+ * од <street>?».
  *
  * The contracts pinned here:
  *  • a question that points at the promised row («кој е тој на 50 м од …»)
  *    names THAT row with its measured distance — never a street-absence line;
- *  • a plain street ask serves the ring: the flats within 1 km of the street,
- *    with the street on every card as the measured anchor;
+ *  • a plain street ask serves the 200 m band, with the street on every card
+ *    as the measured anchor; the 200–500 m stock is a question, never a serve;
  *  • the ring's criteria are the funnel's: a flat search gets no house/office,
  *    the room band and the budget hold;
  *  • the colloquial street form («ПАРТИЗАНСКА») resolves through the shared
@@ -85,10 +86,14 @@ const ROWS: Property[] = [
   { eb: 205, id: 205, location: 'Карпош', address: 'УЛ. КУЌНА 2', price: 120000, bedrooms: 3, sqm: 140, size: '140 м²', service: 'buy', house: true, lat: near.lat, lon: near.lon },
 ];
 
-function makeHandler(chatId: string, seed?: (s: ReturnType<typeof freshSession>) => void) {
+function makeHandler(
+  chatId: string,
+  seed?: (s: ReturnType<typeof freshSession>) => void,
+  rows: Property[] = ROWS,
+) {
   const db = new Db(':memory:');
   const sessions = new SessionStore(db);
-  const properties = new FakeProps(ROWS);
+  const properties = new FakeProps(rows);
   const llm = new FailingLlm();
   const channels = new ChannelRegistry();
   const sent: string[] = [];
@@ -146,20 +151,25 @@ test('the promised row named by its distance is NAMED, not denied (the [19:56] c
   assert.equal(after.slots.askedEb, 201);
 });
 
-test('a plain street ask serves the 1 km ring, with the street on every card', async (t) => {
+test('a plain street ask serves the 200 m band — 450 m is not «на Партизанска»', async (t) => {
+  // THE OWNER'S 2026-12-13 RULE: the street band is 200 m, not the landmark's
+  // 1 km. EB 202 stands ~450 m from the boulevard, so it is NOT an answer to
+  // «што имаш на Партизанска» — it is the stock the widen question offers when
+  // nothing stands inside the band (the next test).
   if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
   const { say, sessions, chatId } = makeHandler('street-nearby-ring');
 
   const reply = await say('ШТО ИМАШ НА ПАРТИЗАНСКА?');
   const after = sessions.get(chatId)!;
   assert.doesNotMatch(reply, /На таа улица немам објавено недвижност/iu,
-    `a street with stock inside 1 km is NEAR BY, not empty: ${reply}`);
+    `a street with stock inside its band is NEAR BY, not empty: ${reply}`);
   assert.match(reply, /во близина на Булевар Партизански Одреди/iu,
     `the reply names the street it measured: ${reply}`);
-  // THE RING'S CRITERIA ARE THE FUNNEL'S.
-  assert.match(reply, /Евидентен број 201/u, `EB 201 is inside the ring: ${reply}`);
-  assert.match(reply, /Евидентен број 202/u, `EB 202 is inside the ring: ${reply}`);
-  assert.doesNotMatch(reply, /Евидентен број 203/u, `EB 203 is over the 200.000 budget: ${reply}`);
+  // THE BAND'S CRITERIA ARE THE FUNNEL'S.
+  assert.match(reply, /Евидентен број 201/u, `EB 201 (~40 m) is inside the band: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 202/u,
+    `EB 202 (~450 m) is outside the 200 m band: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 203/u, `EB 203 is outside the band: ${reply}`);
   assert.doesNotMatch(reply, /Евидентен број 204/u, `EB 204 is 3 km away: ${reply}`);
   assert.doesNotMatch(reply, /Евидентен број 205/u, `a flat search is never served a house: ${reply}`);
   // THE MEASUREMENT IS ON THE CARD, and it is the street's own (line) distance.
@@ -168,6 +178,29 @@ test('a plain street ask serves the 1 km ring, with the street on every card', a
   // The street is the search geography now, with no area lock riding it.
   assert.equal(after.slots.poiAnchor, STREET);
   assert.equal(after.slots.location, undefined);
+});
+
+test('an empty 200 m band asks «нешто подалеку од Партизанска?» — a yes serves 500 m', async (t) => {
+  if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
+  // Only the 450 m flat and the 3 km flat exist: nothing stands in the band.
+  const { say, sessions, chatId } = makeHandler('street-band-ask', undefined,
+    ROWS.filter(r => r.eb !== 201 && r.eb !== 203 && r.eb !== 205));
+
+  const ask = await say('ШТО ИМАШ НА ПАРТИЗАНСКА?');
+  const s = sessions.get(chatId)!;
+  assert.doesNotMatch(ask, /Евидентен број 202/u, `nothing is served past the band: ${ask}`);
+  assert.match(ask, /Дали би Ви одговарало нешто подалеку од Булевар Партизански Одреди\?$/u,
+    `the widen question ends the turn: ${ask}`);
+  assert.ok((s.slots.streetBandAsk ?? []).some(a => a.street === STREET),
+    `the pending answer is the street: ${JSON.stringify(s.slots.streetBandAsk)}`);
+  assert.equal(s.slots.streetWidenScope, undefined, `no silent widen: ${ask}`);
+
+  const yes = await say('DA');
+  const after = sessions.get(chatId)!;
+  assert.deepEqual(after.slots.streetWidenScope, [STREET], `the yes moves the band to 500 m: ${yes}`);
+  assert.match(yes, /Евидентен број 202/u, `the 450 m flat is served after the yes: ${yes}`);
+  assert.match(yes, /на \d+ m од Булевар Партизански Одреди/u,
+    `the widened card measures from the street: ${yes}`);
 });
 
 test('the radius stays a SEARCH — it never becomes the identity lane ([17:17] regression)', async (t) => {

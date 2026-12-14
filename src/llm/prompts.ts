@@ -5,6 +5,7 @@ import { pickVariant } from '../data/responseBank';
 import { PURCHASE_MIN_PLAUSIBLE_EUR } from './deterministic';
 import { Property, locPrep, mkTimePhrase, normalizeTimePhrase, latinToCyrillicDisplay, stripLatinDiacritics, knownPlaceWordCyrillic, monthlyRent, availabilityOf, pricePerM2 } from '../data/properties';
 import { firstLandmarkProblem } from '../geo/landmarks';
+import { STREET_AT_M } from '../handlers/streetBand';
 import { distM } from '../geo/precision';
 import { parseVisitDateTime, formatVisitDate, formatDateOnly, weekdayName, hasClockHint, extractDayWord, namesADay } from '../visits/time';
 
@@ -735,6 +736,22 @@ export function buildRateComparison(subject: Property, peers: Property[]): strin
  *
  *  Rows without both a price and an area cannot carry a rate and are left out
  *  (the sentence never compares a figure it cannot compute). */
+/** THE CHEAPEST PER М² OF THE ROWS ON THE TABLE — the flat a comparison closes
+ *  on. `buildTableComparison` prints it («Најдобра цена за м² има Евидентен
+ *  број N … да Ви го закажам разгледувањето за него»), so the turn that serves
+ *  the sentence must remember which flat «него» means: the [09:51]/[09:52]
+ *  capture answered «ЗАКАЖИ ЗА НЕГО И ЗА 91» with EB 91 — the slot that was
+ *  live before the comparison — and the cheapest offer (EB 66) left the visit.
+ *  One arithmetic, read by both the sentence and the binder. */
+export function bestRateEb(rows: Property[]): number | undefined {
+  const usable = rows
+    .map(p => ({ p, rate: pricePerM2(p) }))
+    .filter((r): r is { p: Property; rate: number } =>
+      r.rate !== undefined && r.p.price !== undefined && r.p.sqm !== undefined)
+    .sort((a, b) => a.rate - b.rate || a.p.eb - b.p.eb);
+  return usable[0]?.p.eb;
+}
+
 export function buildTableComparison(rows: Property[]): string {
   const money = (n: number): string => n.toLocaleString('mk-MK');
   const usable = rows
@@ -2592,6 +2609,11 @@ const PAIR_NEAR_BAND_M = 2000;
 export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   opener?: string;
   emptyLine?: string;
+  /** THE STREET BAND'S QUESTION, appended LAST by every serve (the owner's
+   *  2026-12-13 rule): «ДАЛИ БИ ВИ ОДГОВАРАЛО НЕШТО ПОДАЛЕКУ ОД X?». It must
+   *  be the turn's final question — the visit closer and a missing-criteria
+   *  ask come before it — or a bare «да» answers the wrong thing. */
+  bandAskLine?: string;
   perCardAnchor?: Array<CardAnchor | undefined>;
   perCardAlsoAnchors?: Array<CardAnchor[] | undefined>;
 } {
@@ -2664,14 +2686,40 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   const distText = (d: number): string => (d < 1000
     ? `${Math.max(10, Math.round(d / 10) * 10)} m`
     : `${(d / 1000).toFixed(1).replace('.', ',')} km`);
+  // A STREET WITH NO STOCK INSIDE ITS 200 m BAND GETS THE WIDEN QUESTION (the
+  // owner's 2026-12-13 rule), never the generic absence line: the flat exists,
+  // it is just farther than the street's honest band, and only the client can
+  // say whether 500 m is still «на Ленинова» for him. The ask is recorded by
+  // `placePairQueue`, which measured every row by the street's LINE.
+  const bandAsk = new Map((session.slots.streetWidenScope?.length ? [] : session.slots.streetBandAsk ?? [])
+    .map(a => [displayPlaceName(a.street), a.d] as const));
+  const bandEmpty = empty.filter(n => bandAsk.has(displayPlaceName(n)));
+  const otherEmpty = empty.filter(n => !bandAsk.has(displayPlaceName(n)));
   const near: Array<{ label: string; d: number }> = [];
   const far: string[] = [];
-  for (const n of empty) {
+  for (const n of otherEmpty) {
+    // A STREET IS NEVER MEASURED FROM ITS PIN (the [13:34] capture: «најблиску
+    // до Ленинова имам на 360 m» was the distance to the street's centroid, not
+    // to its line). No band ask (no row this street OWNS in 200–500 m) means
+    // the honest sentence is the plain absence, without a number.
+    if (placeById.get(n)?.street) { far.push(displayPlaceName(n)); continue; }
     const d = properties.length > 0 ? nearestTo(n) : undefined;
     if (d !== undefined && d <= PAIR_NEAR_BAND_M) near.push({ label: displayPlaceName(n), d });
     else far.push(displayPlaceName(n));
   }
   const lineParts: string[] = [];
+  if (bandEmpty.length > 0) {
+    lineParts.push(bandEmpty.map(n => {
+      const said = displayPlaceName(n);
+      return `Околу ${said} во моментов немам ништо во ${STREET_AT_M} m, а најблиску што имам е на ${distText(bandAsk.get(said)!)}.`;
+    }).join(' '));
+  }
+  // …THE QUESTION ITSELF IS THE LAST SENTENCE OF THE TURN, never a prefix (see
+  // the return type): the closer asks about a visit, and two questions in one
+  // message make a bare «да» ambiguous.
+  const bandAskLine = bandEmpty.length > 0
+    ? `Дали би Ви одговарало нешто подалеку од ${bandEmpty.map(n => displayPlaceName(n)).join(' и од ')}?`
+    : undefined;
   if (near.length > 0) {
     const closest = near.reduce((a, b) => (b.d < a.d ? b : a));
     lineParts.push(`Најблиску до ${near.map(x => x.label).join(' и ')} имам на ${distText(closest.d)}:`);
@@ -2706,10 +2754,24 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
         : names.length === 1 ? `Еве ја најблиската опција ${streetNames.has(names[0]) ? 'на' : 'до'} ${names[0]}:`
         : undefined,
     emptyLine: lineParts.join(' ') || undefined,
+    bandAskLine,
     // …and the `ownArea` mark survives the rename: the card builder drops a
     // marked anchor's distance (the district the flat already sits in).
-    perCardAnchor: anchors.map(a => a
-      ? { ...a, name: displayPlaceName(a.name) } : undefined),
+    // A STREET CARD'S DISTANCE IS THE LINE, NOT THE STREET'S PIN (the [13:34]
+    // capture): the queue stored the row's own line distance to the street it
+    // answers, so the card states that number. Street cards carry no
+    // `anchorOf` by design (a pin is not the street), which is why this is
+    // built from `pairStreetOf`.
+    perCardAnchor: anchors.map((a, i) => {
+      if (a) return { ...a, name: displayPlaceName(a.name) };
+      const leg = streetLegOf[i];
+      if (!leg || typeof leg.d !== 'number') return undefined;
+      const d = leg.d;
+      return {
+        name: displayPlaceName(leg.street), lat: 0, lon: 0,
+        distanceM: () => d,
+      };
+    }),
     perCardAlsoAnchors: alsoOf.map(list => (list.length > 0
       ? list.map(a => ({ ...a, name: displayPlaceName(a.name) }))
       : undefined)),

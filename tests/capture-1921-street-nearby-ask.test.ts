@@ -104,7 +104,7 @@ function makeHandler(chatId: string, rows: Property[], seed?: (s: ReturnType<typ
   return { say, sessions, chatId };
 }
 
-test('«ШТО ИМА ВО БЛИЗИНА НА ПАРТИЗАНСКА» serves the STREET RING, never the flat\'s landmark', async (t) => {
+test('«ШТО ИМА ВО БЛИЗИНА НА ПАРТИЗАНСКА» serves the STREET BAND, never the flat\'s landmark', async (t) => {
   if (!hasMap) { t.skip('the shipped Skopje map is absent in this checkout'); return; }
   const { say, sessions, chatId } = makeHandler('nearby-street-ask', BASE, (s) => {
     s.slots.poiAnchor = STREET;
@@ -119,12 +119,16 @@ test('«ШТО ИМА ВО БЛИЗИНА НА ПАРТИЗАНСКА» serves t
 
   const reply = await say(ASK);
   const after = sessions.get(chatId)!;
-  // THE ASK IS ABOUT THE STREET, so the ring answers: the street is named as
-  // the measurement, and a flat the client never discussed (EB 202) is there.
+  // THE ASK IS ABOUT THE STREET, so its band answers: the street is named as
+  // the measurement, and the row at the street (EB 201) is served.
   assert.match(reply, /во близина на Булевар Партизански Одреди/iu,
     `the reply names the street the client asked about: ${reply}`);
-  assert.match(reply, /Евидентен број 201/u, `EB 201 is inside the ring: ${reply}`);
-  assert.match(reply, /Евидентен број 202/u, `EB 202 is inside the ring: ${reply}`);
+  assert.match(reply, /Евидентен број 201/u, `EB 201 is inside the band: ${reply}`);
+  // THE BAND IS 200 m, NOT THE LANDMARK'S 1 km (the owner's 2026-12-13 rule):
+  // EB 202 stands 450 m away — the stock the widen question offers when the
+  // band is empty, never a silent answer to «во близина на Партизанска».
+  assert.doesNotMatch(reply, /Евидентен број 202/u,
+    `EB 202 (450 m) is outside the street band: ${reply}`);
   assert.match(reply, /на \d+ m од Булевар Партизански Одреди/u,
     `every card states its measured distance from the street: ${reply}`);
   // …AND IT IS NEVER THE ONE-FLAT IDENTITY ANSWER («Евидентен број 201 се

@@ -591,7 +591,10 @@ export class Responder {
             perCardAnchor: pair.perCardAnchor ?? perCardAnchor,
             perCardAlsoAnchors: pair.perCardAlsoAnchors,
           })
-          + (ask ? `\n\n${ask}` : ''),
+          + (ask ? `\n\n${ask}` : '')
+          // THE STREET BAND'S QUESTION IS LAST (see pairBatchMeta): it is the
+          // one the handler reads a bare «да» as answering.
+          + (pair.bandAskLine ? `\n\n${pair.bandAskLine}` : ''),
           this.cfg.publicSiteUrl, assistantTexts(session)), source: 'fallback' };
       }
       return {

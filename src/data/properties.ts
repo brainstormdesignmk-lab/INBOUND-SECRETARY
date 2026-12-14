@@ -2174,11 +2174,15 @@ export function interleaveMixedPairs(regular: Property[], studios: Property[]): 
     const seen = new Set<number>();
     return pool.filter(p => (seen.has(p.eb) ? false : (seen.add(p.eb), true)));
   };
-  const [xs, ys] = (() => {
-    const a = sqmOfRow(dedup(regular)[0]) ?? -1;
-    const b = sqmOfRow(dedup(studios)[0]) ?? -1;
-    return a >= b ? [dedup(regular), dedup(studios)] : [dedup(studios), dedup(regular)];
-  })();
+  const regularPool = dedup(regular);
+  const studioPool = dedup(studios);
+  // AN EMPTY POOL IS A VALID SIDE (the [08:30] capture): the studio pass can
+  // find nothing under the budget while the regular pass has rows, and the
+  // old head read `sqmOfRow(pool[0])` — undefined — so the whole turn threw
+  // and the client heard the outage line. The surviving pool IS the pair list.
+  const a = regularPool[0] ? sqmOfRow(regularPool[0]) ?? -1 : -1;
+  const b = studioPool[0] ? sqmOfRow(studioPool[0]) ?? -1 : -1;
+  const [xs, ys] = a >= b ? [regularPool, studioPool] : [studioPool, regularPool];
   const out: Property[] = [];
   const emitted = new Set<number>();
   let i = 0, j = 0, big = true;

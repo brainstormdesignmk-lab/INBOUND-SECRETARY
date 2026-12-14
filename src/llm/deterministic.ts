@@ -11638,7 +11638,7 @@ export function distanceAskIsPlural(text: string): boolean {
   // discrimination, so the copula is read where it belongs, not anywhere.)
   if (matchesBoth(new RegExp(`${W}(?:rastojan\\p{L}*|растојан\\p{L}*|dalecin\\p{L}*|далечин\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)${E}\\s*(?:se|се)${E}`, 'iu'), text)) return true;
   // An explicit plural SUBJECT.
-  if (matchesBoth(new RegExp(`${W}(?:dvata|dvete|двата|двете|ovie|овие|tie|тие|site|сите|stanovite|становите|neizvnostite|неизвесностите)${E}`, 'iu'), text)) return true;
+  if (matchesBoth(new RegExp(`${W}(?:dvata|dvete|двата|двете|ovie|овие|tie|тие|site|сите|stanovite|становите|stanovive|становиве|neizvnostite|неизвесностите)${E}`, 'iu'), text)) return true;
   // THE PLURAL ADJECTIVE IS THE PLURAL SUBJECT (the operator's 2026-11-13
   // [02:51] capture): «KOLKU SE RAZDALECENI OD KATOLICKA ?» asks about BOTH
   // served offers — «раздалечени» is the plural of «раздалечен», exactly like

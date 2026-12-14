@@ -38,7 +38,16 @@ import { normalizeMc } from './normalize';
 // the money scanner: the Cyrillic «е» is the copula («DA, 63 E TAA» = "63 IS
 // that") and a trailing word («1286E PO M2») is a rate.
 const UNIT_TAIL =
-  '(?:м2|м²|m2|m²|кв\\.?\\s*м|kvadrat|квадрат|спалн|соби|sob|евра|евро|evra|evro|€|[eEеЕ](?!\\s*[\\p{L}\\p{N}])|денар|денари|den|%|кат|спрат|саат|час)';
+  '(?:м2|м²|m2|m²|кв\\.?\\s*м|kvadrat|квадрат|спалн|соби|sob|евра|евро|evra|evro|€|[eEеЕ](?!\\s*[\\p{L}\\p{N}])|денар|денари|den|%|кат|спрат|саат|час'
+  // A DISTANCE FIGURE IS A MEASUREMENT, NEVER A LISTING (the [12:24] capture):
+  // the street band said «најблиску што имам е на 490 m», and the client's
+  // «КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА» read 490 as an Евидентен број — «490 не
+  // се појавува во моменталната листа» over the row the sentence had just
+  // measured. normalizeMc folds m→м and km→км, so the arms are Cyrillic; the
+  // bare «м» must END its word, so «метри» is read by its own arm (and «м²» by
+  // the area arm above, which runs first).
+  + '|километ\\p{L}*|км|мет(?:ар|ри|ра)\\p{L}*|м(?![\\p{L}\\p{N}])'
+  + ')';
 
 // A GLUED «E» IS ALWAYS THE CURRENCY (the [22:27] capture): «A GARSONJERATA ZA
 // 200E DALI E DOSTAPNA USTE ?» — the client typed 200 euros, and the reader

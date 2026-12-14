@@ -6,6 +6,20 @@ import { Db } from '../store/db';
 // it is asking about). Erased at runtime — no module cycle.
 import type { TurnAudit } from '../handlers/turn';
 
+/** ONE FACT AN ANSWER NAMED, AS TYPED DATA (the [12:25]/[14:20] captures).
+ *  The lane that writes the answer KNOWS these; the next turn must not guess
+ *  them from a batch or a booking. `property` names a card or a row the answer
+ *  referred to; `distance` binds a measured row to the anchor and metres the
+ *  answer stated; `street`/`price` are the other named facts. */
+export interface ServedEntity {
+  type: 'property' | 'price' | 'distance' | 'street';
+  propertyId?: number;
+  anchor?: string;
+  distanceM?: number;
+  value?: number;
+  unit?: string;
+}
+
 export interface SlotData {
   service?: Service;
   location?: string;
@@ -190,6 +204,20 @@ export interface SlotData {
                                  // never used to arm the funnel
    presentedIds?: number[];      // ALL EBs shown so far (excluded from later batches)
   currentBatch?: number[];      // EBs in the CURRENT presentation batch
+  /** WHAT HER LAST ANSWER NAMED, AS TYPED DATA (the [12:25]/[14:20] captures):
+   *  «that one at 490 m» and «both» must resolve against the answer the client
+   *  is reading, not against a batch or a booking from another day. Written
+   *  ONCE in `sendRaw`, from what the lane passes — never parsed from the reply
+   *  text unless a lane passed nothing (that logs a parse miss). Additive: no
+   *  existing reader changes semantics. */
+  lastServedEntities?: ServedEntity[];
+  /** The last five answers' entities, oldest first (a 5-turn ring: a referent
+   *  older than that is not found — acceptable for V1, see the records note). */
+  recentServedEntities?: ServedEntity[][];
+  /** The property set ONE answer served — the «двата»/«both» referent, read
+   *  before `presentedIds` and `visitEbs` because those can name an older
+   *  turn's cards. */
+  servedSet?: number[];
   /** The EBs she just DESCRIBED in the which-one ask (the [09:59] capture).
    *  Two things read it: «опиши ми ги?» serves the bank's own data for THESE
    *  flats (the records she has — never «немам детали»), and a pick of one of
@@ -297,6 +325,21 @@ export interface SlotData {
    *  very fact the rate/show lanes are gated on — it predicted a lower row
    *  for every answer to her own question. Never read by a serving path. */
   mirrorPendingOffer?: { kind: 'compare' | 'show'; eb: number };
+  /** MIRROR-ONLY MEMORY: her last line ended with the street band's widen
+   *  question. The band-row identity lane is gated on that fact (a question is
+   *  answerable only while it is the one that just ended the turn), and the
+   *  mirror needs it too. Never read by a serving path. */
+  mirrorBandAsked?: boolean;
+  /** MIRROR-ONLY MEMORY: the resume bridge just asked «Дали организираме
+   *  посета?». Its agreement turn serves the visit fee for the flats on the
+   *  table (see `serveResumeVisitAgreement`), and the mirror needs the same
+   *  fact. Never read by a serving path. */
+  mirrorResumeVisitAsk?: boolean;
+  /** THE RESUME BRIDGE ASKED «Дали организираме посета?» (the [14:20] capture)
+   *  while flats were on the table. The question is a promise: the next turn's
+   *  agreement is the visit for THOSE flats and discloses the fee first. Any
+   *  other message clears it — a stale yes must never revive it. */
+  resumeVisitAsk?: boolean;
   /** THE FEE HAS BEEN TOLD ONCE (the [20:40] capture): the visit-fee figure
    *  (300/500 денари) was disclosed and the client has not answered yet. This
    *  is what makes the NEXT «да» the agreement — without it the funnel
@@ -502,6 +545,9 @@ export interface SlotData {
    *  lane needs to know which flat to measure from — otherwise the follow-up is
    *  answered with the card again. */
   lastDistanceEb?: number;
+  /** The last distance answer covered the WHOLE served set (a plural ask).
+   *  A bare «A OD <place>?» follow-up repeats that set, never one flat. */
+  lastDistancePlural?: boolean;
   /** The AREA the landmark anchor gave the locate funnel (Broz Cafe → Центар).
    *  While slots.location still equals it, later details ("околу 200.000 беше")
    *  keep ranking from that landmark; a NEW neighborhood in the message means
@@ -544,11 +590,24 @@ export interface SlotData {
    *  is not a street measurement), so the opener needs this separate record to
    *  name the geography the card answers (the [13:27] capture: «на Рузвелтова
    *  и околу Универзална» opened with the hall alone). */
-  pairStreetOf?: Record<string, { street: string; name: string }>;
+  pairStreetOf?: Record<string, { street: string; name: string; d?: number }>;
   /** Places in the current search with NOTHING that matches the criteria —
    *  said plainly once each instead of silently dropping them from the pair. */
   pairEmpty?: string[];
   pairEmptySaid?: string[];
+  /** A STREET BAND ASK, WAITING FOR THE CLIENT'S YES (the owner's 2026-12-13
+   *  rule): these streets held no in-criteria row inside 200 m, but stock
+   *  sits between 200 and 500 m. The pair serve asked «дали би Ви одговарало
+   *  нешто подалеку од X?»; a yes moves exactly these streets to
+   *  `streetWidenScope`. One question, one answer, never a silent widen.
+   *  `eb` is the row that distance was MEASURED on: the client points at it as
+   *  «тој на 490 м» (the [12:24] capture), and without it the mention lane had
+   *  no row to name. */
+  streetBandAsk?: Array<{ street: string; d: number; eb?: number; from?: 'pair' | 'stock' }>;
+  /** THE STREETS THE CLIENT WIDENED (the answer above). Their leg measures to
+   *  `STREET_FAR_M` instead of `STREET_AT_M`; every other street keeps 200 m,
+   *  and a new street/place search clears the list. */
+  streetWidenScope?: string[];
   /** THE NEAREST STOCK AROUND AN EMPTY PLACE (the [16:44] field capture): the
    *  pair said «околу ТЦ Лептокарија немам ништо што одговара на овие
    *  критериуми» while a two-room flat stood 300 m from it. The ring rule says

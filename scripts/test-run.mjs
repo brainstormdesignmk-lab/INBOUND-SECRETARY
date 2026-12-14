@@ -29,6 +29,8 @@
 //   node scripts/test-run.mjs --level smoke
 //   node scripts/test-run.mjs --level integration
 //   node scripts/test-run.mjs tests/a.test.ts tests/b.test.ts
+//   node scripts/test-run.mjs --changed             # only tests that reach git diff
+//   node scripts/test-run.mjs --changed --base origin/main
 //   node scripts/test-run.mjs --profile             # + per-file timings table
 //   node scripts/test-run.mjs --list --level smoke  # resolve a level, run nothing
 //   node scripts/test-run.mjs --match "fee ladder"  # node --test-name-pattern
@@ -45,13 +47,28 @@
 //                         that emits no TAP for this long is KILLED and reported
 //                         FAILED, never skipped. Silence is the signal, not wall
 //                         time — a slow file with passing subtests is not hung.
+//   TEST_FILE_FIRST_RESULT_TIMEOUT=s
+//                         grace before the FIRST completed test (default 900).
+//                         The TAP header is not progress: a file with ONE long
+//                         sweep test prints `TAP version 13` at once, then
+//                         nothing until the test ends. Measured 2026-12-13:
+//                         street-band-anchor-sweep takes 154 s alone, >300 s
+//                         under the 8-way pool, and was killed as a "hang"
+//                         even though it was working. After the first result,
+//                         silence is a hang again (TEST_FILE_TIMEOUT).
 //   TEST_FILE_CEILING=s   hard cap on one file (default 1800) for the
 //                         pathological case that keeps printing forever
 //   TEST_NO_BUNDLE=1      run the .ts files through tsx instead of bundling
 //
+// --skip-slow reads scripts/test-slow.json (data, not a hardcoded regex): the
+// measured pre-deploy-only files. The gate never passes the flag.
+// --changed reads `git diff <base>` plus untracked files, follows STATIC
+// relative imports upward, and runs every test that reaches a changed file —
+// plus the smoke set, so a no-op diff still proves the core is alive.
+//
 // Exit: 0 only when every selected file passed.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -86,13 +103,15 @@ const MARKERS_INTEGRATION = [
 ];
 
 const argv = process.argv.slice(2);
-const opts = { level: 'full', profile: false, list: false, match: null, skipSlow: false, files: [] };
+const opts = { level: 'full', profile: false, list: false, match: null, skipSlow: false, changed: false, base: 'HEAD', files: [] };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--level') opts.level = argv[++i];
   else if (a === '--profile') opts.profile = true;
   else if (a === '--list') opts.list = true;
   else if (a === '--skip-slow') opts.skipSlow = true;
+  else if (a === '--changed') opts.changed = true;
+  else if (a === '--base') opts.base = argv[++i] || 'HEAD';
   else if (a === '--match') opts.match = argv[++i];
   else if (a === '-h' || a === '--help') opts.help = true;
   else if (a.startsWith('-')) { console.error(`unknown flag: ${a}`); process.exit(2); }
@@ -134,6 +153,94 @@ function select() {
   process.exit(2);
 }
 
+// ── changed mode: git diff → the tests that reach the changed files ─────────
+// Static relative imports only: that is how this repo wires tests to modules.
+// A runtime path (e.g. the classifier's `require(scripts/route-nightly.ts)`) is
+// not in the graph, so the smoke set always rides along and a changed TEST file
+// always runs itself.
+const IMPORT_RE = /\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]/g;
+
+function listTs(dir, out = []) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  for (const e of entries) {
+    if (e.name === 'node_modules' || e.name === '.git' || e.name === 'dist' || e.name === 'dist-test' || e.name === '.test-run-tmp') continue;
+    const p = path.join(dir, e.name);
+    // A symlink is a DIFFERENT repo (src/geo → maps-realestate): never walk out.
+    if (e.isSymbolicLink()) continue;
+    if (e.isDirectory()) { listTs(p, out); continue; }
+    if (/\.[cm]?[jt]s$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+/** Resolve a relative specifier to a real file, the way Node/tsx does it:
+ *  extensionless, an explicit `.js` that means `.ts`, or an index file. */
+function resolveImport(from, spec) {
+  if (!spec.startsWith('.')) return null;
+  const base = path.resolve(path.dirname(from), spec);
+  const cands = [base, `${base}.ts`, `${base}.tsx`, `${base}.mts`, `${base}.cts`,
+    `${base}.js`, `${base}.mjs`, `${base}.cjs`,
+    path.join(base, 'index.ts'), path.join(base, 'index.tsx'), path.join(base, 'index.js')];
+  if (/\.js$/.test(base)) cands.push(base.replace(/\.js$/, '.ts'), base.replace(/\.js$/, '.tsx'));
+  for (const c of cands) {
+    try { if (fs.statSync(c).isFile()) return c; } catch { /* try next */ }
+  }
+  return null;
+}
+
+function gitChangedFiles() {
+  const run = (args) => {
+    const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+    if (r.status !== 0) { console.error(`git ${args.join(' ')} failed: ${(r.stderr || '').trim()}`); process.exit(2); }
+    return r.stdout.split('\n').map(s => s.trim()).filter(Boolean);
+  };
+  const tracked = run(['diff', '--name-only', opts.base, '--']);
+  const untracked = run(['ls-files', '--others', '--exclude-standard']);
+  return [...new Set([...tracked, ...untracked])]
+    .map(f => path.resolve(ROOT, f))
+    .filter(f => f.startsWith(`${ROOT}${path.sep}`) && /\.[cm]?[jt]s$/.test(f) && fs.existsSync(f));
+}
+
+function changedSelection() {
+  const changed = gitChangedFiles();
+  // Build the importer graph once, then walk UP from every changed file.
+  const graphFiles = [
+    ...listTs(path.join(ROOT, 'src')),
+    ...listTs(path.join(ROOT, 'tests')),
+    ...listTs(path.join(ROOT, 'scripts')),
+  ];
+  const importers = new Map();
+  for (const f of graphFiles) {
+    let text;
+    try { text = fs.readFileSync(f, 'utf8'); } catch { continue; }
+    for (const m of text.matchAll(IMPORT_RE)) {
+      const spec = m[1] ?? m[2] ?? m[3] ?? m[4];
+      const target = spec ? resolveImport(f, spec) : null;
+      if (!target) continue;
+      if (!importers.has(target)) importers.set(target, new Set());
+      importers.get(target).add(f);
+    }
+  }
+  const reached = new Set(changed);
+  const queue = [...changed];
+  while (queue.length) {
+    const f = queue.pop();
+    for (const imp of importers.get(f) ?? []) {
+      if (reached.has(imp)) continue;
+      reached.add(imp);
+      queue.push(imp);
+    }
+  }
+  const changedTests = allFiles.filter(f => reached.has(f));
+  const smoke = allFiles.filter(f => SMOKE.includes(path.basename(f)));
+  const picked = [...new Set([...changedTests, ...smoke])];
+  console.error(`[test] changed: ${changed.length} changed file(s) vs ${opts.base} ` +
+    `(+untracked) → ${changedTests.length} reaching test(s) + ${smoke.length} smoke = ${picked.length}`);
+  if (!picked.length) { console.error('[test] changed: no test reaches the diff'); process.exit(2); }
+  return picked;
+}
+
 if (opts.help) {
   // Print the header comment, from Usage: to the end of the comment block —
   // sliced by MARKER, not by line numbers, so editing the header cannot make
@@ -146,9 +253,19 @@ if (opts.help) {
 }
 
 let files = select();
-// --skip-slow: the PTY funnel boots the real TUI twice (~25 s of wall) — it is
-// the pre-deploy check, not the inner loop. It is the ONLY file this drops.
-if (opts.skipSlow) files = files.filter(f => !/tui-pty-funnel/.test(f));
+if (opts.changed) files = changedSelection();
+// --skip-slow: the pre-deploy-only files live in scripts/test-slow.json — a
+// DATA list measured by `npm run test:profile`, never a guess and never the
+// gate. Missing/invalid data falls back to the PTY funnel (the original rule).
+if (opts.skipSlow) {
+  let slow = ['tests/tui-pty-funnel.test.ts'];
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'test-slow.json'), 'utf8'));
+    if (Array.isArray(list.files) && list.files.length > 0) slow = list.files;
+  } catch { /* keep the fallback */ }
+  const slowAbs = new Set(slow.map(f => path.resolve(ROOT, f)));
+  files = files.filter(f => !slowAbs.has(f));
+}
 if (!files.length) { console.error('no test files selected'); process.exit(2); }
 
 // EVERY selected file must exist: a typo in a path must not pass as "green".
@@ -166,6 +283,7 @@ const CONCURRENCY = Number(process.env.TEST_CONCURRENCY || Math.max(2, os.cpus()
 // watches that file grow: no growth for TEST_FILE_TIMEOUT = a hang; the ceiling
 // bounds a pathological file that dribbles output forever.
 const IDLE_TIMEOUT_MS = Number(process.env.TEST_FILE_TIMEOUT || 300) * 1000;
+const FIRST_RESULT_TIMEOUT_MS = Number(process.env.TEST_FILE_FIRST_RESULT_TIMEOUT || 900) * 1000;
 const FILE_TIMEOUT_MS = IDLE_TIMEOUT_MS;
 const FILE_CEILING_MS = Number(process.env.TEST_FILE_CEILING || 1800) * 1000;
 const NO_BUNDLE = process.env.TEST_NO_BUNDLE === '1';
@@ -239,19 +357,34 @@ function runFile(file, bundleRuntime) {
     let killed = false;
     let killedWhy = '';
     let settled = false;
-    // Idle-based: every byte the child appends to its TAP file is progress.
+    // Idle-based, but the TAP HEADER is not progress. A file with ONE long
+    // sweep test prints `TAP version 13` immediately and then nothing until the
+    // test ends (street-band-anchor-sweep: 154 s alone, >300 s under the pool),
+    // so silence before the FIRST completed test is a slow start, not a hang.
+    // After that first `ok`/`not ok`, growth is progress and TEST_FILE_TIMEOUT
+    // is the hang guard again.
     let lastSize = 0;
     let lastGrowth = Date.now();
+    let firstResult = false;
     const timer = setInterval(() => {
       let size = 0;
       try { size = fs.statSync(tapPath).size; } catch { /* not created yet */ }
-      if (size > lastSize) { lastSize = size; lastGrowth = Date.now(); }
+      if (size > lastSize) {
+        lastSize = size;
+        lastGrowth = Date.now();
+        if (!firstResult) {
+          try { firstResult = /^\s*(?:not )?ok \d+ - /m.test(fs.readFileSync(tapPath, 'utf8')); } catch { /* still none */ }
+        }
+      }
       const idle = Date.now() - lastGrowth;
       const total = Date.now() - t0;
-      if (idle >= IDLE_TIMEOUT_MS || total >= FILE_CEILING_MS) {
+      const idleLimit = firstResult ? IDLE_TIMEOUT_MS : FIRST_RESULT_TIMEOUT_MS;
+      if (idle >= idleLimit || total >= FILE_CEILING_MS) {
         killedWhy = total >= FILE_CEILING_MS
           ? `watchdog killed after ${Math.round(total / 1000)}s (ceiling — still printing)`
-          : `watchdog killed after ${Math.round(idle / 1000)}s with no output (hang)`;
+          : firstResult
+            ? `watchdog killed after ${Math.round(idle / 1000)}s with no output (hang)`
+            : `watchdog killed after ${Math.round(idle / 1000)}s before the first completed test (slow start)`;
         killed = true;
         try { child.kill('SIGKILL'); } catch { /* already gone */ }
       }

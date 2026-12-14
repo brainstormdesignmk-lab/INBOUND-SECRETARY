@@ -25,13 +25,13 @@ import { LlmClient } from '../src/llm/types';
  * scheduling instruction could be misread as a stock/area query.
  *
  * Three behaviours, one reader (handlers/streetGeography.streetEvidence):
- *   • stock at the street — the 1 km ring, measured FROM THE STREET, with the
- *     street named as the search geography and on every card (the owner's
- *     2026-12-11 rule: TREAT STREETS LIKE LANDMARKS — stock within 1 km of the
- *     street is NEAR BY, measured from the street). The old shape filtered by
- *     the row's own address and kept the street secret; that rule is reversed
- *     by the [19:56] capture, where a flat 50 m from the boulevard the sentence
- *     had just measured was denied with «на таа улица немам објавено»;
+ *   • stock at the street — the 200 m band, measured FROM THE STREET, with
+ *     the street named as the search geography and on every card (the owner's
+ *     2026-12-13 rule; a stated radius is the client's own exception). Stock
+ *     between 200 and 500 m is offered only after the client says yes to
+ *     «нешто подалеку од <street>?»; the old shape filtered by the row's own
+ *     address and kept the street secret, and the [19:56] capture denied a flat
+ *     50 m from the boulevard with «на таа улица немам објавено»;
  *   • a street where-is — the street's area, never a pin or a house number;
  *   • a scheduling mention — no stock serve, no echo, the visit lane keeps it.
  * An honest «немам» belongs to the street whose RING is empty (one fixture
@@ -96,7 +96,7 @@ function primeLocate(sessions: SessionStore, chatId: string, eb: number): void {
   sessions.set(s);
 }
 
-test('stock at the street: the 1 km ring is served, named and measured from the street', async () => {
+test('stock at the street: the 200 m band is served, named and measured from the street', async () => {
   const { say, sessions, chatId } = makeHandler(ROWS, 'loc-stock');
   await say('ZDRAVO');
   primeLocate(sessions, chatId, 31);
@@ -115,21 +115,22 @@ test('stock at the street: the 1 km ring is served, named and measured from the 
   assert.doesNotMatch(reply, /Прашка/u, 'another street\'s row is not mixed in');
 });
 
-test('a street with no addresses of its own is answered by its ring, never by absence', async () => {
+test('a street with no addresses and nothing inside 500 m is an honest absence', async () => {
+  // THE BAND IS 200 m, AND THE WIDEN REACHES 500 m (the owner's 2026-12-13
+  // rule). Рузвелтова files nothing of EB 31/32 and both stand ~800 m from it,
+  // so neither is stock AT the street — the 1 km landmark ring no longer lends
+  // them the street's name. The absence is the honest answer, and no card is
+  // dressed as «на Рузвелтова».
   const { say, sessions, chatId } = makeHandler(ROWS, 'loc-ring');
   await say('ZDRAVO');
   primeLocate(sessions, chatId, 31);
 
-  // Рузвелтова files nothing of EB 31/32, but both stand ~800 m from it.
   const reply = await say('DALI IMATE STAN NA РУЗВЕЛТОВА');
-  const s = sessions.get(chatId)!;
-  assert.doesNotMatch(reply, /немам/iu, `near-by stock is not denied: ${reply}`);
-  assert.match(reply, /Рузвелтова/iu, `the street is the geography: ${reply}`);
-  assert.match(reply, /Евидентен број 31/u, reply);
-  assert.match(reply, /Евидентен број 32/u, reply);
-  assert.match(reply, /на \d+ m од Рузвелтова/u,
-    `the measured distance is on the card: ${reply}`);
-  assert.equal(s.state, 'presentation');
+  assert.match(reply, /немам/iu, `nothing is inside the street's reach: ${reply}`);
+  assert.doesNotMatch(reply, /Евидентен број 31|Евидентен број 32/u,
+    `800 m is not «на Рузвелтова»: ${reply}`);
+  assert.doesNotMatch(reply, /од Рузвелтова/u,
+    `no card measures from a street it does not answer: ${reply}`);
 });
 
 

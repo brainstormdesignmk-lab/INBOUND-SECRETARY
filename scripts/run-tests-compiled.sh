@@ -10,7 +10,7 @@
 #
 # Usage (unchanged):
 #   scripts/run-tests-compiled.sh                 # every test file, sharded
-#   scripts/run-tests-compiled.sh --skip-slow     # drop the PTY-funnel file
+#   scripts/run-tests-compiled.sh --skip-slow     # drop the files in scripts/test-slow.json
 #   scripts/run-tests-compiled.sh tests/a.test.ts tests/b.test.ts
 #
 # Exit code: 0 only when every selected file passed.

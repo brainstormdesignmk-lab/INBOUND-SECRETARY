@@ -3,7 +3,7 @@ import { Db } from '../store/db';
 import { ChatLogStore } from '../store/chatLog';
 import { decideCapture } from '../store/capture';
 import {
-  ChatSession, SessionStore, freshSession, isExpired, resetToIdle, SlotData,
+  ChatSession, SessionStore, freshSession, isExpired, resetToIdle, SlotData, ServedEntity,
   touchInbound, touchOutbound, canSend, pushHistory, buildGreeting, assistantTexts,
 } from '../fsm/session';
 import { pickVariant, noMatchLine, exhaustedLine, fallbackVariant, relaxedCategoryLine } from '../data/responseBank';
@@ -66,7 +66,7 @@ import { OwnerAgent, DeferredOwnerAgent, LocalOwnerAgent, OwnerVerdict, verdictF
 import { AgentDispatcher } from '../backoffice/agentDispatcher';
 import { LandmarkService, propertyAreaLink, landmarkLink, canServeLandmark, extractDetailsLandmark, resolveSearchCenter, FEED_LANDMARK_MAX_M, type PropertyRow, type Center } from '../geo/landmarks';
 import { toLatin, toCyrillic, translitToLatin, officialPlaceName, canonicalWordKey, wordsAlmostEqual, marketAbbreviationForms, SETTLEMENT_TYPES, isSettlementType, streetKey } from '../geo/offlineMap';
-import { STREET_AT_M, isStreetAnchor, nearMissLine, streetNameAgrees, streetPointFromAddress } from './streetBand';
+import { STREET_AT_M, STREET_FAR_M, isStreetAnchor, nearMissLine, streetNameAgrees, streetPointFromAddress } from './streetBand';
 import { walkMinutes, distM } from '../geo/precision';
 import { routeLog, resolveIntent, resolveRoute, refinePrediction, dispatchSimple, type RouteEvidence } from './router';
 import { ambientTurn, clipReply, currentTurn, currentTurnAudit, noteTurnFact, runInTurn, startTurn, type TurnContext } from './turn';
@@ -97,7 +97,7 @@ import {
   BYE_GRACEFUL, BYE_AGAIN, SOFT_REFUSAL_CLOSE, VISIT_CONFIRM_ASK, EXIT_CRITERIA_CHECK,
   buildDiscoveryAsk, discoveryAskCriteria, locationCriterionKnown, serviceCriterionKnown,
   type DiscoveryCriterion,
-  buildPropertyCard, buildPropertyCards, pickCloser, waiverAck, PRESENTATION_CLOSERS_ALL,
+  buildPropertyCard, buildPropertyCards, pickCloser, waiverAck, PRESENTATION_CLOSERS_ALL, type CardAnchor,
   PROPERTY_QUERY_CLOSERS_ALL, conversationalDetails,
   buildExactAddressAnswer, displayPlaceName, displayAreaName,
   buildSideAnswer,
@@ -106,6 +106,7 @@ import {
   SCHED_FLEX_ANSWER, ESCALATION_ANSWER, DOCUMENTS_ANSWER, MORTGAGE_ANSWER,
   NEIGHBORHOOD_ANSWER, COMPARISON_ANSWER, FEATURE_ANSWER,
   provisionLadder, type ProvisionRung, missingCriteriaAsk, buildSearchMatchCards, buildRateComparison, buildTableComparison,
+  bestRateEb,
 } from '../llm/prompts';
 import { detectRecommendAsk, detectValueAsk, collectMentionedEbs, buildRecommendation, buildValueRanking } from '../llm/recommend';
 
@@ -277,6 +278,26 @@ function categoryPairQueue(
   return { queue, drained };
 }
 
+/** THE STREET GEOGRAPHY OF A NAMED PLACE SET — ONE definition for every lane
+ *  that serves around more than one place (the pair queue, the category×place
+ *  queue, and the per-card anchors of any later batch).
+ *
+ *  The owner's 2026-12-13 rule: a row is linked to the CLOSEST named street,
+ *  and a street's band is measured on its LINE (200 m, or 500 m after the
+ *  widen; a stated radius is the client's own band). Every copy of this rule
+ *  drifted in a different lane — the [09:33] category pair still measured a
+ *  street from its PIN, so EB 66 (130 m from the boulevard, 970 m from
+ *  Ленинова) was filed under Ленинова and the card printed the pin distance. */
+interface StreetPairGeometry {
+  streetPlaces: Array<{ name: string; lat: number; lon: number; street?: string }>;
+  /** The row's distance to the place's LINE (a street's nearest address row). */
+  lineDist: (p: Property, a: { name?: string; lat: number; lon: number; street?: string }) => number;
+  /** True when this street is the CLOSEST one named for the row. */
+  owns: (p: Property, street: string) => boolean;
+  /** 200 m, 500 m after the widen, or the client's stated radius. */
+  capOf: (street: string) => number;
+}
+
 /**
  * CATEGORY × LANDMARK PAIR QUEUE — the [09:14] V16K11 contract.
  *
@@ -306,19 +327,33 @@ function categoryPairQueue(
 function categoryPlaceQueue(
   pool: Property[],
   caps: Record<string, string>,
-  places: Array<{ name: string; lat: number; lon: number }>,
+  places: Array<{ name: string; lat: number; lon: number; street?: string }>,
+  geo: StreetPairGeometry,
 ): {
   queue: number[];
   anchorOf: Record<string, { name: string; lat: number; lon: number }>;
   alsoNearOf: Record<string, Array<{ name: string; lat: number; lon: number }>>;
+  /** id → the street leg the card answers, with its LINE distance. */
+  streetOf: Record<string, { street: string; name: string; d?: number }>;
   emptyCells: Array<{ place: string; rooms: number }>;
   emptyPlaces: string[];
 } {
   const rooms = Object.keys(caps).map(Number).filter(r => Number.isFinite(r)).sort((a, b) => a - b);
   const capOf = (r: number): number => Number(String(caps[String(r)] ?? '').replace(/[^\d]/g, ''));
-  const distTo = (p: Property, a: { lat: number; lon: number }): number => (
-    typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
-      ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY);
+  // A STREET IS A LINE WITH A BAND, NOT A PIN (the [09:33] capture): the row
+  // belongs to the closest named street, and a street only answers stock
+  // inside its own band (200 m, or 500 m after the widen). A named radius is
+  // the client's own band. The old pin measure filed EB 66 under Ленинова at
+  // 970 m while it stood 130 m from the boulevard, and no band applied at all.
+  const distTo = (p: Property, a: { name: string; lat: number; lon: number; street?: string }): number => {
+    if (a.street) {
+      if (!geo.owns(p, a.street)) return Number.POSITIVE_INFINITY;
+      const line = geo.lineDist(p, a);
+      return line <= geo.capOf(a.street) ? line : Number.POSITIVE_INFINITY;
+    }
+    return typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
+      ? distM(a.lat, a.lon, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+  };
   const byName = new Map(places.map(pl => [pl.name, pl] as const));
   const cellKey = (r: number, name: string): string => `${r}|${name}`;
   const buckets = new Map<string, Property[]>();
@@ -327,7 +362,7 @@ function categoryPlaceQueue(
     if (!pool.some(p => distTo(p, pl) <= LANDMARK_NEAR_M)) emptyPlaces.push(pl.name);
   }
   for (const p of pool) {
-    let nearest: { name: string; lat: number; lon: number } | undefined;
+    let nearest: { name: string; lat: number; lon: number; street?: string } | undefined;
     let best = Number.POSITIVE_INFINITY;
     for (const pl of places) {
       const d = distTo(p, pl);
@@ -357,10 +392,20 @@ function categoryPlaceQueue(
   }
   const queue: number[] = [];
   const anchorOf: Record<string, { name: string; lat: number; lon: number }> = {};
+  const streetOf: Record<string, { street: string; name: string; d?: number }> = {};
   const take = (r: number, name: string): Property | undefined => {
     const row = buckets.get(cellKey(r, name))?.shift();
     if (!row) return undefined;
-    anchorOf[String(row.id)] = byName.get(name)!;
+    const pl = byName.get(name)!;
+    if (pl.street) {
+      // THE STREET IS THE CARD'S GEOGRAPHY (never an anchor pin): the card
+      // states this row's own LINE distance, and the opener names «на X».
+      streetOf[String(row.id)] = {
+        street: pl.street, name: pl.street, d: Math.round(geo.lineDist(row, pl)),
+      };
+    } else {
+      anchorOf[String(row.id)] = pl;
+    }
     return row;
   };
   let progressed = true;
@@ -394,10 +439,15 @@ function categoryPlaceQueue(
     const row = byId.get(id);
     if (!row) continue;
     const own = anchorOf[String(id)];
-    const others = places.filter(pl => pl.name !== own?.name && distTo(row, pl) <= LANDMARK_NEAR_M);
+    // A STREET IS NEVER AN «ALSO NEAR» ANCHOR (the owner's 2026-12-13 rule):
+    // the closest street already owns the row, and a second street measured
+    // from its pin is the «970 m од Ленинова» claim the band rule exists to
+    // stop. The street's own line distance is on the card instead.
+    const others = places.filter(pl => !pl.street && pl.name !== own?.name
+      && distTo(row, pl) <= LANDMARK_NEAR_M);
     if (others.length > 0) alsoNearOf[String(id)] = others;
   }
-  return { queue, anchorOf, alsoNearOf, emptyCells, emptyPlaces };
+  return { queue, anchorOf, alsoNearOf, streetOf, emptyCells, emptyPlaces };
 }
 
 /**
@@ -428,7 +478,11 @@ function placeCategoryDrainNote(
   const anchorOf = session.slots.pairAnchorOf ?? {};
   const byId = new Map(pool.map(p => [p.id, p] as const));
   const cellOf = (p: Property): string | undefined => {
-    const anchor = anchorOf[String(p.id)];
+    // A STREET CARD'S CELL IS ITS STREET (the [09:33] capture): street cards
+    // live in `pairStreetOf` (their measure is the line), not in `anchorOf`, so
+    // the drain note could not see which street's category had served them and
+    // re-announced the same cell as empty.
+    const anchor = anchorOf[String(p.id)] ?? session.slots.pairStreetOf?.[String(p.id)];
     return anchor && typeof p.bedrooms === 'number' ? `${p.bedrooms}|${anchor.name}` : undefined;
   };
   // STOCK STILL TO COME and CELLS ALREADY SEEN — the two facts the sentences
@@ -459,10 +513,16 @@ function placeCategoryDrainNote(
     return caps2.length === 0 ? '' : ` до ${caps2.map(n => n.toLocaleString('mk-MK')).join(' и ')} евра`;
   };
   const lines: string[] = [];
+  const named: string[] = [];
   for (const pl of places) {
     const gone = rooms
       .filter(r => !stocked.has(`${r}|${pl.name}`) && !onTable.has(`${r}|${pl.name}`) && !said.has(`${r}|${pl.name}`));
     if (gone.length === 0) continue;
+    // A PLACE WITH A PENDING BAND QUESTION IS SPOKEN BY THAT SENTENCE (its
+    // absence, the nearest distance and the question) — never by this note.
+    // Marking it said here would suppress the band line that carries the ask.
+    if ((session.slots.streetBandAsk ?? []).some(a => placeLooseKey(a.street) === placeLooseKey(pl.name))) continue;
+    named.push(pl.name);
     for (const r of gone) said.add(`${r}|${pl.name}`);
     const label = gone.map(roomCategoryLabel).join(' и ');
     const place = displayPlaceName(pl.name);
@@ -476,6 +536,10 @@ function placeCategoryDrainNote(
   }
   if (lines.length === 0) return undefined;
   session.slots.placeCategorySaid = [...said];
+  // ONE ABSENCE, ONE SENTENCE: this note already names the place and its
+  // missing categories, so the pair's generic «околу X немам ништо» must not
+  // follow it in the same turn (the [09:33] replay said Ленинова twice).
+  session.slots.pairEmptySaid = [...new Set([...(session.slots.pairEmptySaid ?? []), ...named])];
   return lines.join(' ');
 }
 
@@ -928,7 +992,7 @@ function leadingSchoolTypeRun(raw: string[]): number {
  *  the VIEWING words and the CHECK words: «проверете за него и за 94» asks about
  *  two flats exactly as «посети го и 94» does (the [21:10] capture). */
 const DEICTIC_FLAT_VERB_RE =
-  /(?<![\p{L}])(?:vidi|види|vidam|видам|poseti|посети|posetam|посетам|dogovori|договори|gleda|гледа|vidime|видeme|proveri|провери|proverete|проверете|proveram|проверам|proverime|провериме)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:vidi|види|vidam|видам|poseti|посети|posetam|посетам|dogovori|договори|gleda|гледа|vidime|видeme|proveri|провери|proverete|проверете|proveram|проверам|proverime|провериме|zakazi|закажи|zakazuvam|закажувам|zakazuvame|закажуваме|organizira|организира|organizirame|организираме|rezervira|резервира|rezervirame|резервираме)(?![\p{L}])/iu;
 const DEICTIC_WORD_RE =
   /(?<![\p{L}])(?:nego|него|nea|неа|toa|тоа|ovoj|овој|ovaa|оваа|ovie|овие|tie|тие|onoj|оној)(?![\p{L}])/iu;
 /** THE SINGULAR CLITIC («го», «ја») — the pronoun the client actually types
@@ -2739,6 +2803,15 @@ export class InboundHandler {
   }
 
   private async bindMention(text: string, session: ChatSession, opts?: { historyFallback?: boolean; offerAtPlace?: boolean; namedAtPlace?: boolean }): Promise<{ prop?: Property; clarify?: string; fromFeed?: boolean; clarifyEbs?: number[]; clarifyAnchor?: { name: string; lat: number; lon: number } } | undefined> {
+    // THE LAST ANSWER OUTRANKS THE SLOTS FOR A DEICTIC (the [12:25] capture):
+    // «that one at 490 m» is the row the previous answer measured. Only a
+    // unique typed match binds; no match falls through to the existing chain.
+    const servedRef = this.servedEntityReference(session, text);
+    if (servedRef?.clarify) return { clarify: servedRef.clarify };
+    if (servedRef?.eb !== undefined) {
+      const prop = await this.deps.properties.getByEb(servedRef.eb).catch(() => undefined);
+      if (prop) return { prop, fromFeed: true };
+    }
     const ebSet = new Set<number>();
     for (const eb of [
       ...(session.slots.presentedIds ?? []),
@@ -3709,8 +3782,77 @@ export class InboundHandler {
     return undefined;
   }
 
+  /** A LIVE VISIT SET, RESTATED BY NUMBER — NOT AN INFO ASK (the [09:53]
+   *  capture): «ЗА 66 И ЗА 91 ТИ РЕКОВ» named the two flats of the visit he had
+   *  already ordered, and the pair-identity lane answered «Еве ги и двата: …
+   *  За кој од нив сакате повеќе детали?» — a details question to a client who
+   *  had just said «I told you, 66 and 91». The money ladder owned the turn
+   *  right behind it (the fee question was still open), so the identity card
+   *  stands down whenever the numbers he types are the visit's own set.
+   *
+   *  Deliberately narrow: a visit wish must be live, the remembered set must
+   *  hold at least two flats, and EVERY number he named must belong to it (a
+   *  new number is a new flat, and asking about a new pair is a real info
+   *  ask). */
+  private visitSetRestated(session: ChatSession, text: string): boolean {
+    if (session.slots.visitWanted !== true) return false;
+    const set = session.slots.visitEbs ?? [];
+    if (set.length < 2) return false;
+    const named = namedVisitEbs(text,
+      [...new Set([...this.onScreenEbs(session), ...set])]);
+    return named.length >= 2 && named.every(eb => set.includes(eb));
+  }
+
+  /** STORE A TERM WHILE THE VISIT IS LIVE — ONE SEAM FOR EVERY LANE (the
+   *  [09:52] capture). The term belongs to the protocol, not to the lane that
+   *  happens to answer the sentence: a day/clock given while the fee question
+   *  is open (closing), during contact collection, or in the scheduling state
+   *  is the same fact, and losing it makes the funnel ask the client for an
+   *  answer he already gave. `visitTime` keeps his own words (the [00:49]
+   *  contract); every reader renders it through `parseVisitDateTime`.
+   *
+   *  Excluded on purpose: a weekend term (the agency refuses it and the
+   *  scheduling lane clears the slot itself), fee traffic/nags (money owns
+   *  those rungs), and a cancellation (the visit is being called off). */
+  private rememberVisitTerm(session: ChatSession, text: string): void {
+    const live = session.slots.visitWanted === true
+      || session.slots.viewingFeeAgreed === true
+      || (session.slots.visitEbs?.length ?? 0) > 0
+      || session.slots.feeDisclosed === true
+      || session.slots.visitPlan !== undefined
+      || ['closing', 'contact_collection', 'visit_scheduling', 'owner_checking', 'time_confirm', 'pending']
+        .includes(session.state);
+    if (!live) return;
+    const said = detectVisitTime(text);
+    if (said === undefined) return;
+    // A PARTIAL TERM NEVER REPLACES A COMPLETE ONE (the [12:01] contract): the
+    // classifier merges a bare hour into the stored day («ZADUTRE POPLADNE» +
+    // «OD 5») and a same-time phrase into the clock on file («CETVRTOK ISTO
+    // VREME»), and this seam runs after it — writing the raw phrase here would
+    // undo the merge and the funnel would ask for the day or the hour again.
+    // Only a term that carries the piece may replace one that already parses.
+    const onFile = (session.slots.visitTime ?? '').trim();
+    if (onFile && parseVisitDateTime(onFile) !== undefined
+      && missingTermPiece(said) !== undefined) return;
+    if (isWeekendTerm(said)) return;
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return;
+    if (parseVisitDateTime(said) === undefined) return;
+    session.slots.visitTime = said;
+  }
+
   private multiVisitEbs(session: ChatSession, text: string, knownEbs?: Set<number>): number[] {
     const onScreen = this.onScreenEbs(session);
+    // «ДВАТА»/«BOTH» IS THE SET THE LAST ANSWER SERVED (the [14:20] capture):
+    // the panel showed EB 66 + EB 82 (a booking from 10.12) while the answer on
+    // screen had served 66 + 74. The record wins over the stale slots; when the
+    // last answer had no set, the newest ring entry that did answers.
+    if (InboundHandler.SERVED_SET_MARKER_RE.test(text)) {
+      const set = this.servedSetFor(session);
+      if (set.length >= 2) {
+        session.slots.visitEbs = set.slice(0, 4);
+        return session.slots.visitEbs;
+      }
+    }
     // A FLAT HE ASKED ABOUT BY NUMBER IS A FLAT HE KNOWS (the [07:09]/[07:14]
     // field capture): «А 78 ?» → «ДОГОВОРИ МИ ПОСЕТА ЗА 78 И 75» named the
     // pair, and the fee script kept ONE because 75 had left the batch and the
@@ -3939,6 +4081,14 @@ export class InboundHandler {
         session.slots.visitDayChoice = choice;
         session.slots.visitDayAsked = true;
       }
+      // A TERM HE ALREADY GAVE IS THE DAY (the [09:52] capture): «ЗА СРЕДА ВО
+      // 6» was given while the fee question stood open, and after the contact
+      // the funnel asked the day shape («во ист ден или различни денови?»)
+      // about a day he had already named — then the confirmation. A stored
+      // term IS the route's day; the only open question is his yes, so the
+      // confirmation stands in front of the shape question.
+      const onFile = this.termOnFileAsk(session);
+      if (onFile) return onFile;
       // AN ANSWERED QUESTION IS NEVER ASKED AGAIN (the [10:25] V16K11 turn):
       // the first version keyed the ask on `visitDayAsked` alone, so a client
       // who VOLUNTEERED the shape («ајде во ист ден») before the question was
@@ -4008,6 +4158,11 @@ export class InboundHandler {
     // "answer for both" would answer a booking with property facts.
     if (detectVisitInterest(text) || detectVisitRequest(text) || detectMultiVisitIntent(text)
       || detectPluralViewingWish(text) || detectAgreement(text) || detectContactRequest(text)
+      // A RESTATED VISIT SET IS A DECISION, NOT A FACT QUESTION (the [09:53]
+      // capture): «ЗА 66 И ЗА 91 ТИ РЕКОВ» built the pair frame, the money
+      // lane served the fee question, and `repairPairReply` appended «За
+      // Евидентен број 66 немам податок…» to a booking turn.
+      || this.visitSetRestated(session, text)
       || detectArrangementRecall(text) || detectArrangementPlanning(text)
       || detectAvailabilityAsk(text) || detectExactAddressAsk(text) || detectWhereIs(text)) {
       return undefined;
@@ -4772,6 +4927,8 @@ export class InboundHandler {
     session.slots.poiAutoArea = undefined;
     session.slots.poiNearestM = undefined;
     session.slots.poiNearestId = undefined;
+    session.slots.streetBandAsk = undefined;
+    session.slots.streetWidenScope = undefined;
     if (derived) session.slots.location = undefined;
   }
 
@@ -4803,6 +4960,52 @@ export class InboundHandler {
       name: displayPlaceName(name), lat: place.lat, lon: place.lon,
       distanceM: place.type === 'street' ? (lat: number, lon: number) => this.placeDistM(place, lat, lon) : undefined,
     };
+  }
+
+  /** THE CLOSEST STREET THE CLIENT ASKED — the card's own geography (the
+   *  owner's 2026-12-13 rule). Any batch served during a street search must
+   *  say which of the named streets the flat stands by: the cheaper/pricier
+   *  pivots carve their own pool and carry no `pairStreetOf`, so their cards
+   *  lost every distance (the [09:35] capture: two cards, no geography).
+   *  Measured on the street's LINE, never its pin. */
+  private streetCardAnchor(session: ChatSession, p: Property): CardAnchor | undefined {
+    const names = session.slots.streetAnchors?.length
+      ? session.slots.streetAnchors
+      : (session.slots.streetAnchor ? [session.slots.streetAnchor] : []);
+    if (names.length === 0) return undefined;
+    if (typeof p.lat !== 'number' || typeof p.lon !== 'number' || p.lat === 0 || p.lon === 0) return undefined;
+    let bestName: string | undefined;
+    let best = Number.POSITIVE_INFINITY;
+    for (const name of names) {
+      const d = this.streetLineDist(name, p.lat, p.lon);
+      if (d !== undefined && d < best) { best = d; bestName = name; }
+    }
+    if (!bestName) return undefined;
+    const d = Math.round(best);
+    return { name: displayPlaceName(bestName), lat: 0, lon: 0, distanceM: () => d };
+  }
+
+  /** Merge the request-street fallback into a batch's per-card anchors: a card
+   *  the pair did NOT draw (the widen, the pricier/cheaper pivot, the FSM
+   *  batch) still names the closest street the client asked about. The pair's
+   *  own per-card anchor always wins; with no street search on file the list
+   *  is returned untouched (a landmark search keeps its shared anchor). */
+  private withStreetCardAnchors(
+    session: ChatSession, props: Property[], perCard?: Array<CardAnchor | undefined>,
+  ): Array<CardAnchor | undefined> | undefined {
+    const street = props.map(p => this.streetCardAnchor(session, p));
+    if (!street.some(Boolean)) return perCard;
+    return props.map((_, i) => perCard?.[i] ?? street[i]);
+  }
+
+  /** A street measured as a LINE: the map's nearest-address-row distance for
+   *  the exact street key, and only when that table does not hold the street,
+   *  the resolved point. Never a POI that happens to share the name. */
+  private streetLineDist(name: string, lat: number, lon: number): number | undefined {
+    const exact = this.landmarks?.offlineMap?.streetDistanceM(name, lat, lon);
+    if (exact != null && Number.isFinite(exact)) return exact;
+    const row = this.landmarks?.findPlace?.(name);
+    return row ? distM(row.lat, row.lon, lat, lon) : undefined;
   }
 
   /** Sends the clarify line for an ambiguous mention; reports that it did. */
@@ -5326,6 +5529,96 @@ export class InboundHandler {
     }
   }
 
+  /** THE STREET GEOGRAPHY OF A NAMED PLACE SET — the ONE reader every lane
+   *  shares (the [09:33] capture: the category×place queue measured a street
+   *  from its PIN, so EB 66 stood 130 m from the boulevard and 970 m from
+   *  Ленинова, yet was filed under Ленинова and the card printed 970 m).
+   *
+   *  A row is linked to the CLOSEST named street (identity always wins: the
+   *  address IS the street). A street's band is its LINE: 200 m, or 500 m only
+   *  after the widen question was answered with a yes; a stated radius is the
+   *  client's own band. */
+  private streetPairGeometry(
+    pool: Property[],
+    places: Array<{ name: string; lat: number; lon: number; street?: string }>,
+    slots: SlotData,
+  ): StreetPairGeometry {
+    const streetPlaces = places.filter(pl => !!pl.street);
+    const lineDist = (p: Property, a: { name?: string; lat: number; lon: number; street?: string }): number => {
+      // Identity (the address IS the street) is always 0 and wins the owner
+      // vote — the row stands ON that street whatever its coordinates say.
+      if (a.street && recallStreetMatches(p, a.street)) return 0;
+      if (typeof p.lat !== 'number' || typeof p.lon !== 'number'
+        || p.lat === 0 || p.lon === 0) return Number.POSITIVE_INFINITY;
+      // THE LINE, NOT THE PIN: the map's nearest-address-row measure. The pin
+      // of a 5,5 km boulevard is one arbitrary point on it; `placeDistM` would
+      // report the distance to that point for a POI shade of the street name.
+      const exact = a.street
+        ? this.landmarks?.offlineMap?.streetDistanceM(a.street, p.lat, p.lon) : undefined;
+      if (exact != null && Number.isFinite(exact)) return exact;
+      return this.placeDistM(a, p.lat, p.lon);
+    };
+    const ownerOf = new Map<number, string>();
+    for (const p of pool) {
+      let owner: string | undefined;
+      let best = Number.POSITIVE_INFINITY;
+      for (const pl of streetPlaces) {
+        const d = lineDist(p, pl);
+        if (d < best) { best = d; owner = pl.street; }
+      }
+      if (owner) ownerOf.set(p.id, owner);
+    }
+    const widened = new Set((slots.streetWidenScope ?? []).map(s => placeLooseKey(s)));
+    const capOf = (street: string): number => slots.poiRadiusM !== undefined
+      ? ringRadiusM(slots)
+      : widened.has(placeLooseKey(street)) ? STREET_FAR_M : STREET_AT_M;
+    const owns = (p: Property, street: string): boolean => {
+      const owner = ownerOf.get(p.id);
+      return owner === undefined || placeLooseKey(owner) === placeLooseKey(street);
+    };
+    return { streetPlaces, lineDist, owns, capOf };
+  }
+
+  /** THE BAND QUESTION'S CANDIDATES: a named street with no stock inside its
+   *  200 m band but owned, in-criteria stock between 200 and 500 m. Said once
+   *  per serve as the LAST sentence; the client's yes moves exactly these
+   *  streets to `streetWidenScope` (the one question, one answer contract).
+   *  Shared by the pair queue and the category×place queue so the two lanes
+   *  can never ask differently. */
+  private streetBandAsks(
+    geo: StreetPairGeometry,
+    empty: string[],
+    pool: Property[],
+    from: 'pair' | 'stock',
+  ): Array<{ street: string; d: number; eb?: number; from: 'pair' | 'stock' }> {
+    const out: Array<{ street: string; d: number; eb?: number; from: 'pair' | 'stock' }> = [];
+    for (const pl of geo.streetPlaces) {
+      const street = pl.street as string;
+      // A widened street or a stated radius already measures wider than 200 m:
+      // its far stock was either served or is honestly absent.
+      if (geo.capOf(street) > STREET_AT_M) continue;
+      if (!empty.some(n => placeLooseKey(n) === placeLooseKey(street))) continue;
+      let best: number | undefined;
+      // THE ROW THE DISTANCE BELONGS TO, kept beside it (the [12:24] capture):
+      // the client points at it as «тој на 490 м», and a number with a distance
+      // unit is never an Евидентен број — so the ask record must carry the row
+      // or the mention has nothing to name.
+      let bestEb: number | undefined;
+      for (const p of pool) {
+        if (!geo.owns(p, street)) continue;
+        const d = geo.lineDist(p, pl);
+        if (d > STREET_AT_M && d <= STREET_FAR_M && (best === undefined || d < best)) {
+          best = d;
+          bestEb = p.eb;
+        }
+      }
+      if (best !== undefined) {
+        out.push({ street, d: Math.max(10, Math.round(best / 10) * 10), eb: bestEb, from });
+      }
+    }
+    return out;
+  }
+
   private placePairQueue(
     pool: Property[],
     places: Array<{ name: string; lat: number; lon: number; street?: string }>,
@@ -5340,22 +5633,30 @@ export class InboundHandler {
      *  turn re-carved the two real Аеродром rows into an empty queue and claimed
      *  the search was drained. The row's own address/location NAMING the place
      *  is identity, not geometry (the [13:29] Буњаковец rule). */
+    /** THE CLOSEST NAMED STREET OWNS THE ROW (the owner's 2026-12-13 rule):
+     *  two streets in one naselba share almost every surrounding block, so
+     *  «60 m from Ленинова / 105 m from Рузвелтова» is Ленинова's flat — the
+     *  serving loop must not hand it to whichever leg still needs a card and
+     *  then print the other street's distance on the card (the [13:34]
+     *  capture: EB 66 stood by Рузвелтова and was served with «970 m од
+     *  Ленинова»). Identity (the address IS the street) is always 0 and wins.
+     *  A street leg is a LINE (placeDistM → the street's nearest address row),
+     *  never the area's centroid. */
+    const geo = this.streetPairGeometry(pool, places, slots);
+    const streetPlaces = geo.streetPlaces;
     const distTo = (p: Property, a: { name?: string; lat: number; lon: number; street?: string }): number => {
-      // THE STREET LEG IS MEASURED AS A LINE, NOT AS THE AREA'S CENTROID (the
-      // [15:13] street-pair ring): its identity is the street address rows,
-      // and its distance is the nearest row. A district-mate 2 km off the
-      // street is not an answer to «Рузвелтова» just because the feed files it
-      // under the same area.
+      // THE STREET'S OWN BAND, NOT THE LANDMARK RING (the owner's 2026-12-13
+      // rule): stock AT a street is within 200 m of its line; 500 m only when
+      // the client said yes to «нешто подалеку од X?». The old 1 km cap served
+      // a flat 970 m away under the street and let the card claim the walk.
       if (a.street) {
-        // IDENTITY, NOT PROXIMITY (the [10:38] capture): the honest ring around
-        // a LANDMARK is 3 km, and Bukva's 5,5 km boulevard put flats 2,6–3,1 km
-        // away in the leg — they were never on it, yet the batch claimed they
-        // were «од Булевар Партизански Одреди» and the leg could never be
-        // reported empty. A row answers a STREET only when its address IS that
-        // street (recallStreetMatches); the nearest address row remains the
-        // distance measure for a card that does stand on it, never an entry
-        // ticket for a district mate.
-        return recallStreetMatches(p, a.street) ? 0 : Number.POSITIVE_INFINITY;
+        if (!geo.owns(p, a.street)) return Number.POSITIVE_INFINITY;
+        const line = geo.lineDist(p, a);
+        // A STATED RADIUS IS THE CLIENT'S OWN BAND (the [18:28] capture):
+        // «ДО 2 KM ОД ЛЕНИНОВА» is a ring, so the 200 m street band stands
+        // down — capping it to 200 would silently shrink the radius he named.
+        // It is inside `capOf`, the ONE definition every lane shares.
+        return line <= geo.capOf(a.street) ? line : Number.POSITIVE_INFINITY;
       }
       // …AND THE STREET ALONE IS ENOUGH (the [21:44] capture): a two-token venue
       // («ТЦ Бисер», «Трговски центар Капитол») needs BOTH tokens in one run to
@@ -5372,12 +5673,11 @@ export class InboundHandler {
     const remaining = new Map(pool.map(p => [p.id, p] as const));
     const queue: number[] = [];
     const anchorOf: Record<string, { name: string; lat: number; lon: number }> = {};
-    // A STREET LEG CARRIES NO DISTANCE CLAIM (a district centroid is not a
-    // street measurement), but it MUST still name the geography it answered:
-    // the opener says which search locations the batch covers, and the street
-    // is represented there by its AREA — never by the street itself. Recorded
-    // separately so the visible name never becomes a distance anchor.
-    const streetOf: Record<string, { street: string; name: string }> = {};
+    // A STREET LEG'S NAME IS THE STREET (the owner's 2026-12-10 rule), and its
+    // distance is the LINE measured here — never the area's or the street
+    // pin's centroid. `streetOf` keeps the row's own measured `d` so the card
+    // can state «на 300 m од Ленинова» without a second geometry lookup.
+    const streetOf: Record<string, { street: string; name: string; d?: number }> = {};
     const takeRow = (row: Property, place: { name: string; lat: number; lon: number; street?: string }): void => {
       queue.push(row.id);
       remaining.delete(row.id);
@@ -5385,7 +5685,15 @@ export class InboundHandler {
         // THE STREET IS THE VISIBLE NAME (the owner's 2026-12-10 rule: a
         // street is a landmark-like search geography, never its neighbourhood).
         // The house number never is — the leg carries only the street name.
-        streetOf[String(row.id)] = { street: place.street, name: place.street };
+        // THE BAND IS MEASURED ON THE LINE, so the card can state the true
+        // distance from the street it answers (the [13:34] capture: the card
+        // said «970 m од Ленинова» because it was measured from the street's
+        // pin). `d` is this row's own line distance to this leg's street.
+        streetOf[String(row.id)] = {
+          street: place.street,
+          name: place.street,
+          d: Math.round(geo.lineDist(row, place)),
+        };
       } else {
         anchorOf[String(row.id)] = { name: place.name, lat: place.lat, lon: place.lon };
       }
@@ -5408,6 +5716,15 @@ export class InboundHandler {
       // client named; the queue keys the leg by the same string below.
       .filter(pl => !pool.some(p => distTo(p, pl) <= LANDMARK_NEAR_M))
       .map(pl => pl.street ?? pl.name);
+    // NO STREET STOCK IN THE BAND IS A QUESTION, NOT A SILENCE (the owner's
+    // 2026-12-13 rule): when an empty street leg still has in-criteria rows
+    // between 200 and 500 m, the serve asks «дали би Ви одговарало нешто
+    // подалеку од X?». Only the client's yes moves that street to
+    // `streetWidenScope`, and only then does its leg measure to 500 m. The
+    // nearest such row is recorded so the question can state the distance
+    // instead of saying «далеку».
+    const bandAsk = slots.poiRadiusM === undefined
+      ? this.streetBandAsks(geo, empty, pool, 'pair') : [];
     const turns = Math.max(1, places.length * 6);
     for (let turn = 0; turn < turns && remaining.size > 0; turn++) {
       const chunk = [places[(2 * turn) % places.length], places[(2 * turn + 1) % places.length]];
@@ -5536,7 +5853,17 @@ export class InboundHandler {
       queue.push(p.id);
       remaining.delete(p.id);
       if (bestD <= LANDMARK_NEAR_M) {
-        anchorOf[String(p.id)] = { name: nearest.name, lat: nearest.lat, lon: nearest.lon };
+        // A STREET LEG IS NEVER A CENTROID ANCHOR (the [13:34] capture): its
+        // measure is the line (200 / 500 m), so the card says which street it
+        // was drawn for — a street PIN distance is the «970 m од Ленинова»
+        // claim the band rule exists to stop.
+        if (nearest.street) {
+          streetOf[String(p.id)] = {
+            street: nearest.street, name: nearest.street,
+            d: Math.round(geo.lineDist(p, nearest)),
+          };
+        }
+        else anchorOf[String(p.id)] = { name: nearest.name, lat: nearest.lat, lon: nearest.lon };
       }
     }
     // BOTH PLACES, ONE FLAT: two places a kilometre apart often share every
@@ -5551,19 +5878,26 @@ export class InboundHandler {
       const row = byId.get(id);
       if (!row) continue;
       const own = anchorOf[String(id)];
-      const ownStreet = streetOf[String(id)]?.street;
       // THE LEG THE CARD WAS DRAWN FOR IS NOT ITS OWN «ALSO NEAR» (the [13:27]
       // capture): a street card's own leg carried no anchor, so the loop put it
       // back in the also-near list and the card measured itself from the street
       // leg's AREA centroid — the exact claim the street leg refuses to make.
-      const others = places.filter(pl => pl.name !== own?.name
-        && !(pl.street && ownStreet && pl.street === ownStreet)
+      // …AND A STREET IS NEVER AN «ALSO NEAR» FOR ANOTHER LEG (the [13:34]
+      // capture): a street answers through its OWN card (`pairStreetOf`), and
+      // the card builder can only measure a street's PIN, which is exactly the
+      // centroid claim the street band refuses. The closest street already
+      // owns the row (`streetOwnerOf`), so no other street may ride its card.
+      const others = places.filter(pl => !pl.street && pl.name !== own?.name
         && distTo(row, pl) <= LANDMARK_NEAR_M);
       if (others.length > 0) alsoNearOf[String(id)] = others;
     }
     // A card drawn FOR the district it already sits in must not measure itself
     // from it (§4p): marked here, where the map is at hand.
     this.markOwnAreaAnchors(anchorOf, alsoNearOf, pool);
+    // THE QUESTION RIDES A SERVE, NEVER A BLANK TURN (see the answer block in
+    // processMessage): with no cards on the table the docker line would ask the
+    // client to widen a search that showed him nothing.
+    slots.streetBandAsk = queue.length > 0 && bandAsk.length > 0 ? bandAsk : undefined;
     slots.pairAnchorOf = anchorOf;
     slots.pairAlsoNearOf = alsoNearOf;
     slots.pairStreetOf = streetOf;
@@ -5606,6 +5940,11 @@ export class InboundHandler {
     for (const name of empty) {
       const place = places.find(p => p.name === name || p.street === name);
       if (!place) continue;
+      // A STREET'S FAR STOCK IS THE BAND QUESTION, NEVER THIS NEAR-MISS (the
+      // owner's 2026-12-13 rule): `streetBandAsk` already offers «нешто
+      // подалеку од X?» with the street's LINE distance, and a criterion-miss
+      // row measured from the street's pin would be a second, wrong number.
+      if (place.street) continue;
       const near = rows
         .filter(p => typeof p.lat === 'number' && typeof p.lon === 'number'
           && p.lat !== 0 && p.lon !== 0 && !seen.has(p.id))
@@ -5654,6 +5993,141 @@ export class InboundHandler {
       geocode: (n: string) => map?.geocodeAddress(n),
       findPoi: (n: string) => map?.findPoiByName?.(n),
     };
+  }
+
+  /** Did the LAST assistant turn END with the street band's question? (the
+   *  owner's 2026-12-13 rule.) Only that question's «да» widens a street: a
+   *  «да» to the visit closer keeps its own lane, and the band ask is spent.
+   *  The serve sites append the question LAST, so the test is on the tail. */
+  private lastReplyAsksStreetBand(session: ChatSession): boolean {
+    const last = assistantTexts(session).at(-1) ?? '';
+    return /Дали би Ви одговарало нешто подалеку од[^?\n]*\?\s*$/u.test(last.trimEnd());
+  }
+
+  /** THE FLAT A STREET-BAND QUESTION MEASURED, when the client points at it by
+   *  the distance the question stated (the [12:24] capture: «КОЈ ТИ Е ТОЈ НА
+   *  490М ОД ЛЕНИНОВА»). A quoted figure binds exactly the ask it matches; with
+   *  no figure a single pending ask is named (two asks are ambiguous and fall
+   *  through to the ordinary lanes). An ask written before `eb` existed has no
+   *  row and is left alone. */
+  private bandAskRow(
+    band: Array<{ street: string; d: number; eb?: number; from?: 'pair' | 'stock' }>,
+    text: string,
+  ): { street: string; d: number; eb: number } | undefined {
+    const rows = band.filter((a): a is { street: string; d: number; eb: number; from?: 'pair' | 'stock' } =>
+      typeof a.eb === 'number');
+    if (rows.length === 0) return undefined;
+    const quoted = this.quotedDistanceM(text);
+    if (quoted !== undefined) return rows.find(a => Math.abs(a.d - quoted) <= 10);
+    return rows.length === 1 ? rows[0] : undefined;
+  }
+
+  /** ANSWER «КОЈ Е ТОЈ НА 490 М?» FROM THE BAND ASK (the [12:24] capture).
+   *  Runs at the turn boundary, before any lane can re-anchor on the street the
+   *  question repeats. The row the band sentence measured is in the ask (`eb`),
+   *  and the client's own distance binds it; the widen question stays open —
+   *  naming the flat is not a yes/no to it (the ring row's own rule). */
+  private async serveBandRowIdentity(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    const band = session.slots.streetBandAsk ?? [];
+    if (band.length === 0) return false;
+    // ONLY THE TURN'S OWN LAST QUESTION IS ANSWERABLE (see pairBatchMeta): the
+    // band question is appended last by every serve.
+    if (!this.lastReplyAsksStreetBand(session)) return false;
+    if (!detectRingNearestAsk(text)) return false;
+    // A STATED RADIUS IS A SEARCH, NOT AN IDENTITY ASK (the [17:17] rule).
+    if (detectStatedRadiusM(text) !== undefined) return false;
+    if (detectAgreement(text) || detectNegatedAgreement(text)) return false;
+    if (detectWhereIs(text) || detectExactAddressAsk(text) || detectSeenListingRecall(text)) return false;
+    if (detectVisitRequest(text) || detectVisitTime(text) || detectMeetingSpotAsk(text)) return false;
+    if (detectFeeNag(text) || detectFeeWhy(text) || detectProvisionResistance(text)) return false;
+    const askedRow = this.bandAskRow(band, text);
+    if (!askedRow) return false;
+    const row = await this.deps.properties.getByEb(askedRow.eb).catch(() => undefined);
+    if (!row) return false;
+    const distText = askedRow.d < 1000
+      ? `на ${Math.max(10, Math.round(askedRow.d / 10) * 10)} метри`
+      : `на ${(askedRow.d / 1000).toFixed(1).replace('.', ',')} km`;
+    const answer = `Тоа е недвижноста ${distText} од ${displayPlaceName(askedRow.street)}:\n\n`
+      + `${buildLocateMatchLine(row)}\n\n`
+      + 'Сакате ли да Ви ја опишам подетално, или да закажеме посета?';
+    session.slots.propertyId = row.eb;
+    session.slots.askedEb = row.eb;
+    this.noteAskedEb(session, row.eb);
+    session.slots.describedEbs = [row.eb];
+    session.slots.currentBatch = [row.id];
+    session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), row.id])];
+    routeLog(chatId, text, 'PLACE_RING_ROW');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, answer, 'deterministic:place-ring-row', [
+      { type: 'property', propertyId: row.eb },
+      { type: 'distance', propertyId: row.eb, anchor: askedRow.street, distanceM: askedRow.d },
+    ]);
+    return true;
+  }
+
+  /** ANSWER THE RESUME BRIDGE'S «Дали организираме посета?» (the [14:20]
+   *  capture). The bridge asked it, the client said «ДА», and the turn used to
+   *  be parsed as ordinary presentation traffic (a NEW batch, or the contact
+   *  ask before any fee). The flats on the table ARE the visit; the answer is
+   *  the visit fee for them, fee-first. Any other message clears the ask — a
+   *  promise lives for one reply. */
+  private async serveResumeVisitAgreement(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (session.slots.resumeVisitAsk !== true) return false;
+    session.slots.resumeVisitAsk = undefined;
+    const agree = (detectAgreement(text) || detectVisitRequest(text))
+      && !detectNegatedAgreement(text) && !detectRejection(text) && !detectSoftRefusal(text)
+      && !detectFeeNag(text) && !detectFeeWhy(text) && !detectProvisionResistance(text)
+      && !detectVisitTime(text) && !detectVisitTimingQuestion(text);
+    if (!agree) return false;
+    const onTable = this.onScreenEbs(session);
+    if (onTable.length === 0) return false;
+    session.slots.visitWanted = true;
+    if (onTable.length >= 2) session.slots.visitEbs = onTable.slice(-4);
+    const svc = session.slots.service ?? 'buy';
+    let reply = pickVariant(svc === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy', { recent: assistantTexts(session) })
+      ?? buildFeeAsk(svc);
+    const trip = this.multiVisitEbs(session, text);
+    if (trip.length >= 2) {
+      reply = `${await this.pluralVisitSubject(trip, session)}\n\n`
+        + extendFeeAskForCount(reply, svc, trip.length);
+    } else if (trip.length === 1) {
+      const prop = await this.deps.properties.getByEb(trip[0]!).catch(() => undefined);
+      const type = prop?.house ? 'куќата' : prop?.business ? 'деловниот простор' : 'станот';
+      const loc = displayAreaName(prop?.location ?? session.slots.location ?? '');
+      reply = `Посетата е за ${type} со Евидентен број ${trip[0]}${loc ? ` (${loc})` : ''}.\n\n${reply}`;
+    }
+    // FEE-FIRST, NEVER THE CONTACT ASK: the disclosure turn is never consent.
+    session.slots.feeDisclosed = true;
+    session.slots.ownerContactPending = false;
+    session.state = 'closing';
+    routeLog(chatId, text, 'FEE_ASK');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic', trip.map(eb => ({ type: 'property' as const, propertyId: eb })));
+    return true;
+  }
+
+  /** THE DISTANCE FIGURE THE CLIENT QUOTES («на 490 м», «на 1,4 km»), in metres.
+   *  A number carrying a distance unit is a MEASUREMENT — never an Евидентен
+   *  број (the same rule now lives in `ebNumber.ts`). */
+  private quotedDistanceM(text: string): number | undefined {
+    const m = /(?<![\p{L}\p{N}])(\d{1,4}(?:[.,]\d{1,2})?)\s*(километ\p{L}*|км|мет(?:ар|ри|ра)\p{L}*|м)(?![\p{L}\p{N}])/u
+      .exec(normalizeMc(text));
+    if (!m) return undefined;
+    const value = Number((m[1] ?? '').replace(',', '.'));
+    if (!Number.isFinite(value) || value <= 0) return undefined;
+    return /^(?:километ|км)/u.test(m[2] ?? '') ? Math.round(value * 1000) : Math.round(value);
   }
 
   private nearMissSentence(session: ChatSession, row: Property, d: number): string {
@@ -6662,8 +7136,14 @@ export class InboundHandler {
    *  identity for the stock lane, and no card may be ranked from the place it
    *  moved away from. */
   private adoptStreetGeography(session: ChatSession, street: string, area?: string, anchors?: string[]): void {
+    // THE BAND BELONGS TO THE STREET SET (the owner's 2026-12-13 rule): a
+    // re-adoption of the SAME street (the widen serve runs this lane again)
+    // keeps `streetWidenScope`; only a different set starts a new 200 m band.
+    const nextAnchors = anchors?.length ? anchors : [street];
+    const changed = (session.slots.streetAnchors ?? []).join('>')
+      !== nextAnchors.join('>');
     session.slots.streetAnchor = street;
-    session.slots.streetAnchors = anchors?.length ? anchors : [street];
+    session.slots.streetAnchors = nextAnchors;
     if (area) {
       session.slots.streetArea = area;
       session.slots.location = area;
@@ -6677,6 +7157,21 @@ export class InboundHandler {
     session.slots.pairAlsoNearOf = undefined;
     session.slots.pairEmpty = undefined;
     session.slots.pairEmptySaid = undefined;
+    if (changed) {
+      // A NEW STREET GEOGRAPHY STARTS AT THE 200 m BAND (the owner's 2026-12-13
+      // rule): a widen the client picked for a previous street set is not an
+      // answer about this one, and its pending question is about a search the
+      // chat has left. …A QUESTION ABOUT THE STREET BEING ADOPTED IS THE
+      // STREET'S OWN (the [12:24] capture): the client answering «кој ти е тој
+      // на 490 м од Ленинова» NAMES that street, so the intake adopts it — and
+      // that adoption used to erase the band ask (with the row it measured)
+      // before the identity lane could read it. Keep exactly the asks that
+      // belong to the adopted set; another street's question still goes.
+      const kept = (session.slots.streetBandAsk ?? []).filter(a =>
+        nextAnchors.some(n => placeLooseKey(n) === placeLooseKey(a.street)));
+      session.slots.streetBandAsk = kept.length > 0 ? kept : undefined;
+      session.slots.streetWidenScope = undefined;
+    }
     session.slots.ladderQueue = undefined;
     session.slots.ladderKey = undefined;
     session.slots.poiTooFarAsk = undefined;
@@ -6740,6 +7235,24 @@ export class InboundHandler {
    *  the AREA, never the street: the exact street is the funnel's secret. */
   private async streetStockReply(text: string, session: ChatSession): Promise<string | true | undefined> {
     if (!['property_locate', 'presentation', 'property_query', 'closing'].includes(session.state)) return undefined;
+    // THE STREET BAND'S YES (the owner's 2026-12-13 rule): the last turn asked
+    // «дали би Ви одговарало нешто подалеку од X?». This lane owns the answer
+    // because it owns the street-stock question — the remembered street runs
+    // again with `streetWidenScope`, so its ring measures 200–500 m instead of
+    // the 200 m band, and the flat the question named is served.
+    // ONLY A STOCK-BAND ASK IS THIS LANE'S (the [13:34] pair owns its own):
+    // `placePairQueue` records `from:'pair'`, and its yes must rebuild the pair
+    // (both streets, one card each), not re-enter this single-street lane.
+    const band = (session.slots.streetBandAsk ?? []).filter(a => a.from === 'stock');
+    const bandYes = band.length > 0 && this.lastReplyAsksStreetBand(session)
+      && detectAgreement(text) && !detectNegatedAgreement(text);
+    if (bandYes) {
+      session.slots.streetWidenScope = [...new Set([
+        ...(session.slots.streetWidenScope ?? []),
+        ...band.map(a => a.street),
+      ])];
+      session.slots.streetBandAsk = undefined;
+    }
     // Every sibling lane owns its turn first: where-is/address privacy, a seen
     // recall, the shown flat's availability, visit scheduling (a meeting
     // instruction is never a stock query and is never echoed), the money
@@ -6802,7 +7315,7 @@ export class InboundHandler {
     // the turn was answered from the OTHER place of the pair (the cathedral) —
     // the client named the street he wants. The lane only reaches this point
     // with a street the map resolved, so the nearby grammar is enough.
-    const stockAsk = ex.service !== undefined || detectAvailabilityAsk(text)
+    const stockAsk = bandYes || ex.service !== undefined || detectAvailabilityAsk(text)
       || detectInventoryAsk(text) || detectNearbyAsk(text)
       || /(?:^|[^\p{L}])(?:imate|imash|имате|имаш|baram|barame|барам|бараме|sakam|sakame|сакам|сакаме|kupam|kupuvam|kupi|купам|купувам|купи|iznajmuvam|iznajmam|изнајмувам|изнајмам)(?=$|[^\p{L}])/iu.test(text);
     // A BARE STREET QUESTION IS A STOCK ASK (the [08:48] capture): «NESTO NA
@@ -6821,8 +7334,10 @@ export class InboundHandler {
     if (this.placesWish(text).length > 0) return undefined;
     const map = this.landmarks?.offlineMap;
     if (!map?.addressRowsForStreet) return undefined;
-    const streets = await this.namedStreets(text);
-    const namedArea = await this.areaNamed(text);
+    const streets: Array<{ name: string; area?: string; stockArea?: string }> = bandYes
+      ? band.map(a => ({ name: a.street }))
+      : await this.namedStreets(text);
+    const namedArea = bandYes ? undefined : await this.areaNamed(text);
     // THE STREET READER IS THE SHARED ONE (`namedStreets`, the [10:38]
     // capture): it resolves the colloquial form through `findPlace`'s address
     // key, so «ПАРТИЗАНСКА» reaches «Булевар Партизански Одреди». This lane
@@ -6882,13 +7397,23 @@ export class InboundHandler {
       // school sharing the street's name put the ring's centre in the wrong
       // place — the band then could not see the street it was measuring from.
       const streetPoint = streetPointFromAddress(streetName, this.streetBandLook());
-      const ring = streetPoint
+      // THE STREET'S BAND IS 200 m, NOT THE LANDMARK'S 1 km (the owner's
+      // 2026-12-13 rule): a row 450 m from the street is not «на Партизанска»,
+      // and serving it under the street's name made the street a district. A
+      // stated radius (the client's own number) still rules; the 500 m cap
+      // applies only after the widen question below was answered with a yes.
+      const widened = (session.slots.streetWidenScope ?? [])
+        .some(s => placeLooseKey(s) === placeLooseKey(streetName));
+      const bandM = session.slots.poiRadiusM !== undefined
+        ? ringRadiusM(session.slots)
+        : widened ? STREET_FAR_M : STREET_AT_M;
+      const measured = streetPoint
         ? all.filter(p => typeof p.lat === 'number' && typeof p.lon === 'number'
           && p.lat !== 0 && p.lon !== 0)
           .map(p => ({ p, d: this.placeDistM(streetPoint, p.lat as number, p.lon as number) }))
-          .filter(x => x.d <= LANDMARK_NEAR_M)
           .sort((a, b) => a.d - b.d || a.p.eb - b.p.eb)
         : [];
+      const ring = measured.filter(x => x.d <= bandM);
       const anchorStreetRing = (): void => {
         this.adoptStreetGeography(session, streetName, st.area);
         if (streetPoint) {
@@ -6902,7 +7427,7 @@ export class InboundHandler {
       // it — the near-miss sentence naming the closest row, never a claim that
       // it fits. `true` means `serveBatch` already sent the reply.
       const ringAnswer = async (): Promise<string | true | undefined> => {
-        if (!streetPoint || ring.length === 0) return undefined;
+        if (!streetPoint) return undefined;
         anchorStreetRing();
         const fitting = ring.filter(x => fits(x.p)).slice(0, 2);
         if (fitting.length > 0) {
@@ -6921,15 +7446,41 @@ export class InboundHandler {
             'STREET_RING', 'street.ring');
           return true;
         }
-        const closest = ring[0]!;
-        this.armNearMissOffer(session, closest.p, closest.d);
-        return this.nearMissSentence(session, closest.p, closest.d);
+        if (ring.length > 0) {
+          const closest = ring[0]!;
+          this.armNearMissOffer(session, closest.p, closest.d);
+          return this.nearMissSentence(session, closest.p, closest.d);
+        }
+        // NOTHING INSIDE THE BAND IS A QUESTION, NOT A 1 km SERVE (the owner's
+        // 2026-12-13 rule): in-criteria stock between 200 and 500 m is named
+        // with its measured distance and offered as the widen; only a yes
+        // re-runs this lane at `STREET_FAR_M` (the `bandYes` arm above).
+        if (bandM === STREET_AT_M) {
+          const far = measured.filter(x => x.d > STREET_AT_M && x.d <= STREET_FAR_M && fits(x.p));
+          if (far.length > 0) {
+            anchorStreetRing();
+            session.state = 'presentation';
+            session.slots.streetBandAsk = [{
+              street: streetName,
+              d: Math.max(10, Math.round(far[0].d / 10) * 10),
+              eb: far[0].p.eb,
+              from: 'stock',
+            }];
+            const dText = far[0].d < 1000
+              ? `${Math.max(10, Math.round(far[0].d / 10) * 10)} m`
+              : `${(far[0].d / 1000).toFixed(1).replace('.', ',')} km`;
+            return `Околу ${displayPlaceName(streetName)} во моментов немам ништо во ${STREET_AT_M} m,`
+              + ` а најблиску што имам е на ${dText}.`
+              + ` Дали би Ви одговарало нешто подалеку од ${displayPlaceName(streetName)}?`;
+          }
+        }
+        return undefined;
       };
-      // THE STREET IS A RING, NOT ONLY ITS OWN ADDRESSES (the owner's rule):
-      // the rows addressed on the street are a subset of what stands within
-      // 1 km of it, so the ring answers whenever it can — with the street named
-      // and every card measured from it. The own-address batch below survives
-      // only for a street the map cannot place.
+      // THE STREET'S BAND, NOT ONLY ITS OWN ADDRESSES (the owner's rule): the
+      // rows addressed on the street are a subset of what stands within its
+      // band, so the band answers whenever it can — with the street named and
+      // every card measured from it. The own-address batch below survives only
+      // for a street the map cannot place.
       const ringed = await ringAnswer();
       if (ringed !== undefined) return ringed;
       if (matches.length === 0) {
@@ -7917,8 +8468,9 @@ export class InboundHandler {
       && (!!detectVisitTime(text) || hasDayWord(text) || hasClockHint(text));
     const narrowingRoute = choosingVisitGroup || (!!session.slots.visitPlan
       && (!!detectVisitTime(text) || hasDayWord(text) || hasClockHint(text)));
+    const restatedVisitSet = this.visitSetRestated(session, text);
     if ((text.match(/\d{1,3}/gu)?.length ?? 0) >= 2
-      && !narrowingRoute
+      && !narrowingRoute && !restatedVisitSet
       && !detectAvailabilityAsk(text) && !detectExactAddressAsk(text)
       && !isFeeTraffic(text) && !detectPriceAsk(text) && !detectBudget(text)
       && !detectVisitRequest(text) && !detectMultiVisitIntent(text)
@@ -8576,7 +9128,13 @@ export class InboundHandler {
       // continuation the bridge must not overwrite.
       const locationAsk = !!detectWhereIs(text) || detectExactAddressAsk(text)
         || hasProximityAnchor(text);
-      if (funnelOpen && !locationAsk && !askStillLive) {
+      // A PLURAL VISIT WISH IS NOT SMALL TALK (the [14:20] capture): «ДВАТА БИ
+      // ГИ ПОСЕТИЛ» is the client picking up the visit for the pair on the
+      // table after a silent gap. The bridge answered it with «Дали
+      // организираме посета?» and the wish was lost; the visit lane owns it
+      // (a SINGLE-flat visit command still bridges — the [22:18] path).
+      const pluralVisitAsk = this.pluralWishHere(text);
+      if (funnelOpen && !locationAsk && !pluralVisitAsk && !askStillLive) {
         touchInbound(session);
         // The TTL gap restarted the conversation socially — a fresh farewell
         // should thank again, so the second-bye swap never fires here.
@@ -8586,6 +9144,13 @@ export class InboundHandler {
         delete session.slots.exitCheckServed;
         const bridge = pickVariant('session.resume', { recent: assistantTexts(session) })
           ?? 'Се враќаме на вашиот избор. Дали организираме посета?';
+        // THE QUESTION IS A PROMISE (the [14:20] capture): «Дали организираме
+        // посета?» had no reader, so the «ДА» that followed was parsed as
+        // presentation traffic and a NEW batch went out. Record that the
+        // question was asked, for the flats on the table; the next turn's
+        // agreement is the visit for THEM (fee-first, see
+        // `serveResumeVisitAgreement`). No cards → nothing to ask about.
+        if (this.onScreenEbs(session).length > 0) session.slots.resumeVisitAsk = true;
         pushHistory(session, { role: 'assistant', text: bridge }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
         await this.sendRaw(session, bridge, 'deterministic:resume');
@@ -8692,6 +9257,11 @@ export class InboundHandler {
         // message (see `promisedOffer`): the mirror must see it, or every
         // answer to her own question is predicted as a lower row.
         mirrorPendingOffer: promisedOffer,
+        // HER OWN LAST QUESTION (the [12:24] band ask): the mirror needs the
+        // same fact the band-row lane is gated on, or every answer to that
+        // question is predicted as a lower row.
+        mirrorBandAsked: this.lastReplyAsksStreetBand(session),
+        mirrorResumeVisitAsk: session.slots.resumeVisitAsk === true,
       }, routeEvidence);
       // The resolved row decides whether the prediction may ALSO authorize the
       // fast path (routeLog records `authorized = null` when it may not).
@@ -8724,6 +9294,22 @@ export class InboundHandler {
       await this.sendRaw(session, warning);
       return;
      }
+
+    // THE BAND'S MEASURED ROW IS NAMED BEFORE ANY SEARCH LANE (the [12:24]
+    // capture): «КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА» repeats the street, so the
+    // place lane re-anchored on Ленинова and served a generic batch, while the
+    // row the band sentence had measured was never identified. The answer needs
+    // no search, so it runs here — after the routing prediction, ahead of every
+    // lane that could re-anchor on the street.
+    // THE PREVIOUS ANSWER IS THE FIRST REFERENT (the [12:25] capture): «that
+    // one at 490 m» resolves against what the last answer NAMED, before any
+    // search lane and before the visit-resume path.
+    if (await this.serveServedReference(session, chatId, text)) return;
+    if (await this.serveBandRowIdentity(session, chatId, text)) return;
+    // THE BRIDGE'S OWN QUESTION (the [14:20] capture): «Дали организираме
+    // посета?» + «ДА» discloses the visit fee for the flats on the table, never
+    // a new batch and never the contact ask before the fee.
+    if (await this.serveResumeVisitAgreement(session, chatId, text)) return;
 
     // PERSONAL LANE — the client asking about LINA HERSELF: her name, her age,
     // or paying her a compliment. Closed-class, deterministic, 0 ms. It runs
@@ -9674,11 +10260,22 @@ export class InboundHandler {
         // reads `presentedIds`; without one the last page keeps its old rule.
         const shownCount = detectShownBatchCount(text);
         const shownIds = [...new Set(session.slots.presentedIds ?? [])];
-        const batchEbs = shownCount !== undefined && shownIds.length >= shownCount
-          ? shownIds.slice(-shownCount)
-          : [...new Set(session.slots.currentBatch?.length
-            ? session.slots.currentBatch
-            : (session.slots.presentedIds ?? []))].slice(-4);
+        // A PLURAL ASK IS THE WHOLE SET THE SEARCH SERVED (the [11:50]
+        // capture): «DAJ MI RASTOJANIE NA STANOVIVE» asked about the flats on
+        // the table and heard only the last pair's tail. An explicit count
+        // still sizes the set; a bare «A OD X?» repeats the SAME plural set
+        // through lastDistancePlural instead of collapsing to one flat.
+        const pluralAsk = distanceAskIsPlural(text)
+          || (bareDistancePlace !== undefined && session.slots.lastDistancePlural === true);
+        const batchEbs = pluralAsk
+          ? (shownCount !== undefined && shownIds.length >= shownCount
+            ? shownIds.slice(-shownCount)
+            : (shownIds.length > 0 ? shownIds : [...new Set(session.slots.currentBatch ?? [])]))
+          : shownCount !== undefined && shownIds.length >= shownCount
+            ? shownIds.slice(-shownCount)
+            : [...new Set(session.slots.currentBatch?.length
+              ? session.slots.currentBatch
+              : (session.slots.presentedIds ?? []))].slice(-4);
         // THE FLAT UNDER DISCUSSION OWNS THE QUESTION (the [09:09] capture):
         // «66 DALI E DOSTAPEN USTE?» pinned 66, the next turn asked the
         // distance without naming it, and this batch arm answered with the two
@@ -9699,7 +10296,7 @@ export class InboundHandler {
         // than one card has been shown); the PLURAL form
         // («NA KOLKAVO RASTOJANIE SE DO …», «KOLKU SE OD …», «dvata/ovie»)
         // is the comparison and keeps the per-row answer.
-        const singularAsk = discussedEb !== undefined && !distanceAskIsPlural(text);
+        const singularAsk = discussedEb !== undefined && !pluralAsk;
         // …AND THE FLATS THE MESSAGE ITSELF NAMES, even when the batch on the
         // table has moved on (the [18:03] capture named 88 and 82 while the
         // lane measured the first alone). TWO names IS the plural comparison,
@@ -9754,6 +10351,7 @@ export class InboundHandler {
             // The nearest flat of the batch is the one a "да" continues on —
             // same rule as the nearest-of-batch lane.
             session.slots.propertyId = measured[0]!.eb;
+            session.slots.lastDistancePlural = pluralAsk;
             routeLog(chatId, text, 'DISTANCE_BATCH');
             pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
             pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
@@ -9797,6 +10395,7 @@ export class InboundHandler {
           // not fall back to the pair she was showing before.
           if (namedProp) session.slots.propertyId = namedProp.eb;
           session.slots.lastDistanceEb = anchorProp.eb;
+          session.slots.lastDistancePlural = false;
           routeLog(chatId, text, 'DISTANCE');
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
@@ -10260,6 +10859,17 @@ export class InboundHandler {
         routeLog(chatId, text, 'TABLE_COMPARE');
         for (const { p, rate } of rows) noteTurnFact(this.turn.audit, `compare:${p.eb}`, rate);
         session.slots.compareEbs = rows.map(r => r.p.eb);
+        // «ЗА НЕГО» IS THE CHEAPEST THE SENTENCE NAMED (the [09:51]/[09:52]
+        // capture): the comparison closed on «…го закажам разгледувањето за
+        // него, или сакате да го видите и другиот?», and the client answered
+        // «ЗАКАЖИ ЗА НЕГО И ЗА 91» — the visit went to EB 91 (the slot that
+        // happened to be live before the comparison) and the flat the offer
+        // was about (EB 66, 1.734 евра за м²) dropped out of the protocol. The
+        // best rate the answer just marked IS the live subject from here on,
+        // so the deictic reader resolves «него» into it exactly as it resolves
+        // any card the client points at.
+        const cheapest = bestRateEb(rows.map(r => r.p));
+        if (cheapest !== undefined) session.slots.propertyId = cheapest;
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
@@ -12481,8 +13091,18 @@ export class InboundHandler {
     // 300 m. Дали сакате да Ви го покажам?» — the yes is one card, introduced
     // as the near-miss it is (no claim that it fits). It is never served as a
     // search answer: the client asked for THIS flat.
+    // THE ANSWER IS THE QUESTION'S OWN VERB (the [08:30] capture): «Дали
+    // сакате да Ви го покажам?» → «ПОКАЖИ» is the show-answer family
+    // (`detectShowRemaining`), never only the agreement reader — the bare
+    // imperative fell through every lane into a dead brain and the outage
+    // line answered a row that was in the feed the whole time.
+    // A MESSAGE THAT ORDERS THE REST IS THE REMAINDER'S (the [16:45] offer and
+    // the [15:10] count-only note): «ПОКАЖИ ГИ И ОСТАНАТИТЕ» / «ДАЈ ГИ И ТИЕ 2»
+    // name the more-stock/queued rows, not this one near-miss — they keep the
+    // MORE_STOCK lane that serves them.
     if (promisedOffer?.kind === 'show'
-      && detectAgreement(text)
+      && (detectAgreement(text) || (detectShowRemaining(text)
+        && !detectMoreStockRequest(text) && !detectRemainderOrder(text)))
       && !detectNegatedAgreement(text) && !detectRejection(text) && !detectSoftRefusal(text)
       && !detectVisitRequest(text) && !detectVisitInterest(text)
       && !isFeeTraffic(text) && !detectFeeNag(text) && !detectProvisionResistance(text)
@@ -12974,7 +13594,8 @@ export class InboundHandler {
       && (!!detectVisitTime(text) || hasDayWord(text) || hasClockHint(text));
     const narrowingRoute = choosingVisitGroup || (!!session.slots.visitPlan
       && (!!detectVisitTime(text) || hasDayWord(text) || hasClockHint(text)));
-    if (!narrowingRoute
+    const restatedVisitSet = this.visitSetRestated(session, text);
+    if (!narrowingRoute && !restatedVisitSet
       && !detectAvailabilityAsk(text) && !detectExactAddressAsk(text)
       && !isFeeTraffic(text) && !detectPriceAsk(text) && !detectBudget(text)
       && !detectVisitRequest(text) && !detectMultiVisitIntent(text)
@@ -16666,6 +17287,19 @@ export class InboundHandler {
         ? { ...slotsEvent, bedrooms: undefined, bedroomsMin: undefined, bedroomsMax: undefined, budget: undefined } as Event
         : slotsEvent, text);
     }
+    // 0-a0) THE TERM HE ALREADY NAMED IS REMEMBERED FROM ANY LIVE-VISIT TURN
+    // (the [09:52] capture): «ЗА СРЕДА ВО 6» arrived while the fee question
+    // stood open, so the money lane owned the reply — and the term was never
+    // written. Six turns later, with the name and phone collected, the funnel
+    // asked «Кој термин би Ви одговарал за посета?» and the client answered
+    // «СРЕДА ВО 6 ТИ КАЖАВ ДВА ПАТИ». A day and a clock are a FACT about the
+    // visit, not a lane: while a viewing is under arrangement, every turn that
+    // carries a term stores it, whatever lane serves the sentence.
+    // AFTER applySlots, NEVER BEFORE IT: the classifier has already merged a
+    // bare clock into the stored day and written that value; a seam ahead of it
+    // would pre-empt the write, the event would look like an echo, and a
+    // mid-route term change would fall through to a patience line.
+    this.rememberVisitTerm(session, text);
     // ALTERNATIVE BUDGET (the [20:08] capture): «MOZE SO EDNA DO 80000 ILI DVE
     // DO 140000» is ONE flat up to 80.000 OR TWO whose total stays inside
     // 140.000 — never "the budget is 140.000". This runs AFTER applySlots on
@@ -16990,8 +17624,17 @@ export class InboundHandler {
         const streets = await this.namedStreets(text);
         const street = streets[0];
         if (street) {
+          // A DIFFERENT STREET SET IS A NEW BAND (the owner's 2026-12-13 rule):
+          // the widen the client picked belongs to the streets it was asked
+          // about, never to the ones this message names. A street named BESIDE
+          // a place skips `adoptStreetGeography`, so the reset lives here too.
+          const nextStreets = streets.map(s => s.name);
+          if ((session.slots.streetAnchors ?? []).join('>') !== nextStreets.join('>')) {
+            session.slots.streetBandAsk = undefined;
+            session.slots.streetWidenScope = undefined;
+          }
           session.slots.streetAnchor = street.name;
-          session.slots.streetAnchors = streets.map(s => s.name);
+          session.slots.streetAnchors = nextStreets;
 
           const streetArea = streets.map(s => s.area ?? s.stockArea).find((a): a is string => !!a);
           if (streetArea) {
@@ -17026,7 +17669,11 @@ export class InboundHandler {
               // state that belongs to the OLD geography is retired. A where-is
               // / address / recall / refusal turn is a question ABOUT the
               // street, not a move to it, and keeps its own lane.
-              this.adoptStreetGeography(session, street.name, streetArea);
+              // EVERY street the message named stays on file (the [11:47]
+              // capture): «ПАРТИЗАНСКА ИЛИ ЛЕНИНОВА» is two geographies, and
+              // the singular call collapsed them to the first, so the pair
+              // serve and the ladder saw only the boulevard.
+              this.adoptStreetGeography(session, street.name, streetArea, streets.map(s => s.name));
               areaRequested = true;
               lateStreet = true;
             }
@@ -18392,6 +19039,39 @@ export class InboundHandler {
         && !detectNegatedAgreement(text)
         && !detectFeeNag(text)) {
       if (await this.presentPricierBatch(session, text, ev.location)) return;
+    }
+
+    // THE STREET BAND'S ANSWER (the owner's 2026-12-13 rule): the last pair
+    // asked «дали би Ви одговарало нешто подалеку од X?» because no flat stood
+    // inside the street's 200 m band. A yes moves exactly those streets to
+    // 500 m; every other message is a new ask and leaves the band alone. The
+    // queue is rebuilt on this turn's serve, so the widened legs are measured
+    // from scratch (`placePairQueue` clears its ask when the scope is set).
+    if ((session.slots.streetBandAsk?.length ?? 0) > 0) {
+      const band = session.slots.streetBandAsk!;
+      // ONLY THE TURN'S OWN LAST QUESTION IS ANSWERABLE (see pairBatchMeta):
+      // the band question is appended last by every serve, so a bare «да» is
+      // the widen ONLY while it really ended the last reply. A «да» to a visit
+      // closer keeps its visit lane and spends the ask untouched.
+      const askedLast = this.lastReplyAsksStreetBand(session);
+      const yes = askedLast && detectAgreement(text) && !detectNegatedAgreement(text)
+        && !detectExplicitWiden(text) && !detectSameAreaWiden(text);
+      if (yes) {
+        session.slots.streetWidenScope = [...new Set([
+          ...(session.slots.streetWidenScope ?? []),
+          ...band.map(a => a.street),
+        ])];
+        // ONLY THE STREETS THAT WERE ASKED ABOUT reopen: another place's
+        // honest absence line stays said.
+        const widenedKeys = new Set(band.map(a => placeLooseKey(a.street)));
+        session.slots.pairEmpty = (session.slots.pairEmpty ?? [])
+          .filter(n => !widenedKeys.has(placeLooseKey(n)));
+        session.slots.pairEmptySaid = (session.slots.pairEmptySaid ?? [])
+          .filter(n => !widenedKeys.has(placeLooseKey(n)));
+        session.slots.ladderQueue = undefined;
+        session.slots.ladderKey = undefined;
+      }
+      session.slots.streetBandAsk = undefined;
     }
 
     // THE ONE-KILOMETRE RING'S ANSWER (see loadProps): the last turn said
@@ -21044,10 +21724,11 @@ ${contactReminder}`;
           // own anchor must NOT inherit the shared one — that is the false
           // distance claim the [15:36] contract forbids.
           anchor: pair.perCardAnchor ? undefined : this.cardAnchor(session),
-          perCardAnchor: pair.perCardAnchor,
+          perCardAnchor: this.withStreetCardAnchors(session, props, pair.perCardAnchor),
           perCardAlsoAnchors: pair.perCardAlsoAnchors,
         });
-        reply = prefix ? `${prefix.trimEnd()}\n\n${cards}` : cards;
+        reply = (prefix ? `${prefix.trimEnd()}\n\n${cards}` : cards)
+          + (pair.bandAskLine ? `\n\n${pair.bandAskLine}` : '');
       } else {
         // FEED-DOWN GUARD: healthy=false means a failed fetch with NO cache —
         // we cannot know whether the EB is gone. Serve the outage line and
@@ -21631,7 +22312,7 @@ ${contactReminder}`;
           assistantTexts(session), {
           anywhere: session.slots.anywhere, budget: session.slots.budget, noOpener: !!prefix,
           anchor: anchorPlace,
-          perCardAnchor: pair.perCardAnchor,
+          perCardAnchor: this.withStreetCardAnchors(session, props, pair.perCardAnchor),
           perCardAlsoAnchors: pair.perCardAlsoAnchors,
         });
         reply = prefix ? `${prefix.trimEnd()}\n\n${cards}` : cards;
@@ -21652,6 +22333,10 @@ ${contactReminder}`;
           const ask = this.criteriaAsk(session);
           if (ask) reply = `${reply}\n\n${ask}`;
         }
+        // THE STREET BAND'S QUESTION IS THE TURN'S LAST SENTENCE (see
+        // pairBatchMeta): a closer or a criteria ask before it would make a
+        // bare «да» ambiguous.
+        if (pair.bandAskLine) reply = `${reply}\n\n${pair.bandAskLine}`;
       }
     } else if ((detectBothServices(text) || detectBareBothAnswer(text))
         && ['idle', 'intent', 'discovery'].includes(before)
@@ -24027,14 +24712,20 @@ ${contactReminder}`;
       // only the per-card legs it was actually drawn for, plus its own
       // also-near list. Inheriting the shared anchor here is how a far card
       // wore a place's distance.
-      anchor: pair.perCardAnchor ? pair.perCardAnchor[i] : sessionAnchor,
+      // A STREET SEARCH'S CARD ALWAYS NAMES ITS CLOSEST ASKED STREET (the
+      // owner's 2026-12-13 rule, [09:35] capture): a cheaper/pricier pivot
+      // carves its own pool and has no `pairStreetOf`, so those cards used to
+      // carry no geography at all. The closest named street, measured on its
+      // LINE, is the card's own anchor.
+      anchor: this.withStreetCardAnchors(session, batch, pair.perCardAnchor)?.[i] ?? sessionAnchor,
       alsoAnchors: pair.perCardAlsoAnchors?.[i],
-    })).join('\n\n')}\n\n${pickCloser(PRESENTATION_CLOSERS_ALL, session.history.length)}`;
+    })).join('\n\n')}\n\n${pickCloser(PRESENTATION_CLOSERS_ALL, session.history.length)}`
+      + (pair.bandAskLine ? `\n\n${pair.bandAskLine}` : '');
     pushHistory(session, { role: 'user', text: this.lastUserText ?? '' }, this.cfg.maxHistory);
     pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
     if (this.deps.enrichment) { try { this.deps.enrichment.insert({ chatId: session.chatId, state: 'closing', eventType, userMsg: this.lastUserText ?? '', replyText: reply, replySource: 'deterministic', bankKey }); } catch { /* ignore */ } }
-    await this.sendRaw(session, reply, 'deterministic');
+    await this.sendRaw(session, reply, 'deterministic', this.servedEntitiesForBatch(session, batch));
     return true;
   }
 
@@ -26071,11 +26762,15 @@ ${contactReminder}`;
       const pairStreetNames = session.slots.streetAnchors?.length
         ? session.slots.streetAnchors
         : (session.slots.streetAnchor ? [session.slots.streetAnchor] : []);
-      if (pairStreetNames.length > 0 && !(pairPlaces ?? []).some(p => !!p.street)
-        && ((pairPlaces?.length ?? 0) >= 1 || loneAnchor)) {
-        const base = pairPlaces ?? [{
-          name: session.slots.poiAnchor as string, lat: loneAnchor!.lat, lon: loneAnchor!.lon,
-        }];
+      // …AND STREETS ALONE ARE ENOUGH (the [11:47] capture): the old gate
+      // required a named place or a lone place anchor, so «НА ПАРТИЗАНСКА ИЛИ
+      // ЛЕНИНОВА» — a cold search with no landmark at all — built no street
+      // legs, and the serve was the generic area pair. The streets are the
+      // search: with no base place, the legs are the whole pair list.
+      if (pairStreetNames.length > 0 && !(pairPlaces ?? []).some(p => !!p.street)) {
+        const base = pairPlaces ?? (loneAnchor ? [{
+          name: session.slots.poiAnchor as string, lat: loneAnchor.lat, lon: loneAnchor.lon,
+        }] : []);
         const streetLegs: Array<{ name: string; lat: number; lon: number; street: string }> = [];
         for (const street of pairStreetNames) {
           const geo = this.landmarks?.offlineMap?.geocodeAddress?.(street)
@@ -26801,11 +27496,23 @@ ${contactReminder}`;
           // CATEGORY × LANDMARK (the [09:14] V16K11 contract): two places AND
           // two room categories with a cap each — one category per turn, one
           // card per landmark, looping until both places are out of stock.
-          const built = categoryPlaceQueue(pool, catCaps, multiPlaces);
+          // THE STREETS OBEY THE SAME RULE HERE (the [09:33] capture): the
+          // category lane is a pair lane too, so the closest named street owns
+          // the row and the street is measured on its line with its own band.
+          // Without the shared geometry this queue filed EB 66 under Ленинова
+          // (970 m, its PIN distance) though it stood 130 m from the boulevard.
+          const streetGeo = this.streetPairGeometry(pool, multiPlaces, session.slots);
+          const built = categoryPlaceQueue(pool, catCaps, multiPlaces, streetGeo);
           queue = built.queue;
           this.markOwnAreaAnchors(built.anchorOf, built.alsoNearOf, pool);
           session.slots.pairAnchorOf = built.anchorOf;
           session.slots.pairAlsoNearOf = built.alsoNearOf;
+          session.slots.pairStreetOf = built.streetOf;
+          session.slots.streetBandAsk = queue.length > 0
+            ? (() => {
+              const asks = this.streetBandAsks(streetGeo, built.emptyPlaces, pool, 'pair');
+              return asks.length > 0 ? asks : undefined;
+            })() : undefined;
           session.slots.pairEmpty = built.emptyPlaces;
           session.slots.placeCategoryEmpty = built.emptyCells;
           session.slots.placeCategorySaid = undefined;
@@ -27065,7 +27772,231 @@ ${contactReminder}`;
     return this.nearMissSentence(session, row, session.slots.poiNearestM as number) + tail;
   }
 
-  private async sendRaw(session: ChatSession, text: string, source = 'deterministic'): Promise<void> {
+  /** THE TYPED DEICTIC/SET MARKERS (the [12:25]/[14:20] captures). */
+  private static readonly SERVED_SET_MARKER_RE =
+    /(?<![\p{L}\p{N}])(?:двата|двете|dvata|dvete|obidvata|obidvete|обидвата|обидвете|ovie|овие|tie|тие|both|the\s+two)(?![\p{L}\p{N}])/iu;
+  private static readonly SERVED_DEICTIC_RE =
+    /(?<![\p{L}\p{N}])(?:toj|тој|toa|тоа|onoj|оној|that\s+one|the\s+one|ovoj|овој)(?![\p{L}\p{N}])/iu;
+
+  /** THE ANSWER REMEMBERS WHAT IT NAMED (the [12:25]/[14:20] captures): the
+   *  last turn is stored as typed entities, and the newest five answers are
+   *  kept in a ring. `servedSet` is the SET of cards the answer served — the
+   *  «двата»/«both» referent. */
+  private recordServedEntities(session: ChatSession, entities: ServedEntity[]): void {
+    const list = entities.filter(e => e.propertyId !== undefined
+      || e.anchor !== undefined || e.value !== undefined);
+    session.slots.lastServedEntities = list.length > 0 ? list : undefined;
+    const set = [...new Set(list
+      .filter(e => e.type === 'property' && e.propertyId != null)
+      .map(e => e.propertyId!))];
+    session.slots.servedSet = set.length > 0 ? set : undefined;
+    if (list.length > 0) {
+      session.slots.recentServedEntities = [...(session.slots.recentServedEntities ?? []), list].slice(-5);
+    }
+  }
+
+  /** THE FALLBACK PARSER IS A SAFETY NET, NOT THE SOURCE: if a reply names an
+   *  Евидентен број but the lane passed no entities, the EB is recorded and a
+   *  parse miss is logged — the log names the lane that must be fixed. Anchors
+   *  and distances are NEVER guessed here (the reply can state two streets and
+   *  two numbers in one sentence; only the lane knows which owns which). */
+  private entitiesFromReply(text: string, source: string): ServedEntity[] {
+    const ebs = [...new Set([...text.matchAll(/Евидентен број\s+(\d{1,6})/gu)]
+      .map(m => Number(m[1])))];
+    if (ebs.length === 0) return [];
+    console.log(`[entity] parse-miss source=${source} ebs=${ebs.join(',')}`
+      + ' — this lane did not pass served entities');
+    return ebs.map(eb => ({ type: 'property' as const, propertyId: eb }));
+  }
+
+  /** THE SESSION'S OWN ANSWER, for the reply-building lanes that predate the
+   *  typed parameter: `currentBatch` IS the answer's card set (every serve
+   *  assigns it), `pairStreetOf` carries the street each card was drawn for,
+   *  and `streetBandAsk` carries the row the band measured. Used only when the
+   *  text really names a card — a fee line must not re-record the batch. */
+  private async servedEntitiesFromSession(session: ChatSession): Promise<ServedEntity[]> {
+    const out: ServedEntity[] = [];
+    const seen = new Set<string>();
+    const add = (e: ServedEntity): void => {
+      const key = `${e.type}|${e.propertyId ?? ''}|${e.anchor ?? ''}|${e.distanceM ?? ''}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(e);
+    };
+    for (const id of session.slots.currentBatch ?? []) {
+      const p = await this.deps.properties.getById(id).catch(() => undefined);
+      if (!p) continue;
+      add({ type: 'property', propertyId: p.eb });
+      const street = session.slots.pairStreetOf?.[String(id)];
+      if (street) {
+        add({ type: 'street', propertyId: p.eb, anchor: street.street });
+        if (typeof street.d === 'number') {
+          add({ type: 'distance', propertyId: p.eb, anchor: street.street, distanceM: street.d });
+        }
+      }
+    }
+    for (const a of session.slots.streetBandAsk ?? []) {
+      if (typeof a.eb !== 'number') continue;
+      add({ type: 'street', anchor: a.street });
+      add({ type: 'distance', propertyId: a.eb, anchor: a.street, distanceM: a.d });
+    }
+    // A SINGLE-FLAT ANSWER NEEDS NO BATCH (the direct-EB lane): the subject is
+    // the named property, and the card in the text is its EB.
+    if (!out.some(e => e.type === 'property') && session.slots.propertyId != null) {
+      add({ type: 'property', propertyId: session.slots.propertyId });
+    }
+    return out;
+  }
+
+  /** THE CARDS, THEIR STREETS AND THE BAND'S MEASURED ROW — the typed data the
+   *  card choke passes to `sendRaw`. The band row is a DISTANCE entity only:
+   *  the answer named it and measured it, but it is not a card of the set. */
+  private servedEntitiesForBatch(session: ChatSession, batch: Property[]): ServedEntity[] {
+    const out: ServedEntity[] = [];
+    const seen = new Set<string>();
+    const add = (e: ServedEntity): void => {
+      const key = `${e.type}|${e.propertyId ?? ''}|${e.anchor ?? ''}|${e.distanceM ?? ''}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(e);
+    };
+    for (const p of batch) {
+      add({ type: 'property', propertyId: p.eb });
+      const street = session.slots.pairStreetOf?.[String(p.id)];
+      if (street) {
+        add({ type: 'street', propertyId: p.eb, anchor: street.street });
+        if (typeof street.d === 'number') {
+          add({ type: 'distance', propertyId: p.eb, anchor: street.street, distanceM: street.d });
+        }
+      }
+    }
+    for (const a of session.slots.streetBandAsk ?? []) {
+      if (typeof a.eb !== 'number') continue;
+      add({ type: 'street', anchor: a.street });
+      add({ type: 'distance', propertyId: a.eb, anchor: a.street, distanceM: a.d });
+    }
+    return out;
+  }
+
+  /** THE SET A «ДВАТА»/«BOTH» POINTS AT: this turn's set, else the newest ring
+   *  entry that served one (the last answer may have been a fee line or a
+   *  single-flat identity answer). */
+  private servedSetFor(session: ChatSession): number[] {
+    if ((session.slots.servedSet?.length ?? 0) >= 2) return session.slots.servedSet!;
+    const ring = session.slots.recentServedEntities ?? [];
+    for (let i = ring.length - 1; i >= 0; i--) {
+      const set = [...new Set(ring[i]!
+        .filter(e => e.type === 'property' && e.propertyId != null)
+        .map(e => e.propertyId!))];
+      if (set.length >= 2) return set;
+    }
+    return [];
+  }
+
+  /** RESOLVE «THAT ONE» AGAINST THE LAST ANSWER (the [12:25] capture). Only a
+   *  UNIQUE match binds: the distance the client quotes, or the anchor he
+   *  names, must single out ONE row the answer measured. No match → undefined
+   *  (the existing readers keep the turn); more than one → one clarifying
+   *  question, never a guess. A set marker is not this lane's (the visit set
+   *  reads `servedSet`). */
+  private servedEntityReference(
+    session: ChatSession,
+    text: string,
+  ): { eb?: number; clarify?: string } | undefined {
+    const entities = session.slots.lastServedEntities ?? [];
+    if (entities.length === 0) return undefined;
+    if (InboundHandler.SERVED_SET_MARKER_RE.test(text)) return undefined;
+    if (!InboundHandler.SERVED_DEICTIC_RE.test(text)) return undefined;
+    // THE IDENTITY SHAPE (which/what is that one …), never a judgement.
+    if (!detectRingNearestAsk(text)) return undefined;
+    if (inferPropertyId(text) !== undefined) return undefined;
+    const quoted = this.quotedDistanceM(text);
+    const form = normalizeMc(text);
+    const anchorHit = entities.find(e => !!e.anchor && form.includes(normalizeMc(e.anchor)));
+    // A BARE DEICTIC IS NOT A DISTANCE MATCH: without the client's figure or a
+    // street, every measured row of the answer would "match", and the lane
+    // would turn an ordinary «кој е тој?» into a clarify. Only a quoted
+    // distance / named anchor narrows the measured rows.
+    const hasFigure = quoted !== undefined || !!anchorHit;
+    let matches = hasFigure
+      ? entities.filter(e => e.type === 'distance' && typeof e.distanceM === 'number')
+      : [];
+    if (quoted !== undefined) {
+      matches = matches.filter(e => Math.abs((e.distanceM as number) - quoted) <= 10);
+    }
+    if (anchorHit) {
+      matches = matches.filter(e => !!e.anchor
+        && normalizeMc(e.anchor) === normalizeMc(anchorHit.anchor as string));
+    }
+    const ebs = [...new Set(matches
+      .map(e => e.propertyId)
+      .filter((n): n is number => typeof n === 'number'))];
+    if (ebs.length === 1) return { eb: ebs[0] };
+    if (ebs.length > 1) {
+      return { clarify: `Има повеќе недвижности на тој опис. Кој Евидентен број мислите (${ebs.join(', ')})?` };
+    }
+    // A BARE DEICTIC IS NOT THIS LANE'S TURN: without a quoted figure or a
+    // street it has no unique referent, and the existing identity lanes answer
+    // it with the richer sentence (the [Vodno]/lane-coverage captures). The
+    // record only binds what the client NAMED in figures.
+    return undefined;
+  }
+
+  /** SERVE «КОЈ ТИ Е ТОЈ НА 490М?» FROM THE RECORD (the [12:25] capture). Runs
+   *  at the turn boundary, before any search/visit lane — the answer is the row
+   *  the previous answer measured, with the same distance and anchor. */
+  private async serveServedReference(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    const ref = this.servedEntityReference(session, text);
+    if (!ref) return false;
+    if (ref.clarify) {
+      routeLog(chatId, text, 'PLACE_RING_ROW');
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: ref.clarify }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, ref.clarify, 'deterministic');
+      return true;
+    }
+    if (ref.eb === undefined) return false;
+    if (detectFeeNag(text) || detectFeeWhy(text) || detectProvisionResistance(text)) return false;
+    if (detectVisitRequest(text) || detectVisitTime(text) || detectMeetingSpotAsk(text)) return false;
+    if (detectWhereIs(text) || detectExactAddressAsk(text) || detectSeenListingRecall(text)) return false;
+    const row = await this.deps.properties.getByEb(ref.eb).catch(() => undefined);
+    if (!row) return false;
+    // The quoted figure is the one the client repeated; state it with the row's
+    // own anchor (the same sentence the band lane uses).
+    const quoted = this.quotedDistanceM(text);
+    const hit = (session.slots.lastServedEntities ?? []).find(e => e.type === 'distance'
+      && e.propertyId === row.eb
+      && (quoted === undefined || Math.abs((e.distanceM ?? 0) - quoted) <= 10));
+    const distText = hit?.distanceM === undefined ? ''
+      : hit.distanceM < 1000
+        ? ` на ${Math.max(10, Math.round(hit.distanceM / 10) * 10)} метри`
+        : ` на ${(hit.distanceM / 1000).toFixed(1).replace('.', ',')} km`;
+    const answer = `Тоа е недвижноста${distText}${hit?.anchor ? ` од ${displayPlaceName(hit.anchor)}` : ''}:\n\n`
+      + `${buildLocateMatchLine(row)}\n\n`
+      + 'Сакате ли да Ви ја опишам подетално, или да закажеме посета?';
+    session.slots.propertyId = row.eb;
+    session.slots.askedEb = row.eb;
+    this.noteAskedEb(session, row.eb);
+    session.slots.describedEbs = [row.eb];
+    session.slots.currentBatch = [row.id];
+    session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), row.id])];
+    routeLog(chatId, text, 'PLACE_RING_ROW');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, answer, 'deterministic:served-entity', [
+      { type: 'property', propertyId: row.eb },
+      ...(hit?.anchor ? [{ type: 'distance' as const, propertyId: row.eb, anchor: hit.anchor, distanceM: hit.distanceM }] : []),
+    ]);
+    return true;
+  }
+
+  private async sendRaw(session: ChatSession, text: string, source = 'deterministic', entities?: ServedEntity[]): Promise<void> {
     // THE REMAINDER OFFER IS A ONE-TURN PROMISE: it was armed by the message
     // that carried the question, so a reply on any LATER client message spends
     // it (the bare «да» must never open rows two turns old).
@@ -27152,6 +28083,18 @@ ${contactReminder}`;
       audit.replies.push(clipReply(text));
       if (!audit.source) audit.source = source;
     }
+    // THE ANSWER REMEMBERS WHAT IT NAMED (the [12:25]/[14:20] captures): the
+    // lane passed the typed facts it already knows; the record is what the NEXT
+    // turn resolves «that one» and «both» against, before any older slot.
+    let named = entities;
+    if ((!named || named.length === 0) && /Евидентен број/u.test(text)) {
+      // Older lanes pass no typed parameter; the session already knows the
+      // cards of this answer. Still a miss to fix (logged below when even the
+      // session cannot name the answer), but the record stays truthful.
+      named = await this.servedEntitiesFromSession(session);
+    }
+    if (!named || named.length === 0) named = this.entitiesFromReply(text, source);
+    this.recordServedEntities(session, named);
     // PERSIST the outbound clock ([01:17]/[01:20]): the ping-pong's ask window
     // is measured from lastOutboundAt on the NEXT read — a non-persisted clock
     // reads as 0 and the resume bridge swallowed the client's answer to an ask

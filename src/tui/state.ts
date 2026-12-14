@@ -124,7 +124,14 @@ export function sessionStateFullRows(s: ChatSession | null | undefined, dumpStat
   const ordered = sessionStateFullOrder(s.slots);
   return [
     `[slots] full state=${s.state} svc=${s.slots.service ?? '-'} n=${ordered.length}`,
-    ...ordered.map(k => `[slots] ${k}=${formatSlotValue(s.slots[k as keyof typeof s.slots])}`),
+    // A ROW THE PANE CAN READ IS A ROW THAT DOES NOT WRAP (AGENTS §3): a slot
+    // that grew objects (the served-entity ring) must not push its own key off
+    // the visible tail. The PANE value is clipped to the 48-column row; the
+    // dump record carries it whole.
+    ...ordered.map(k => {
+      const room = Math.max(4, STATE_ROW_MAX_WIDTH - 9 - k.length);
+      return `[slots] ${k}=${clip(formatSlotValue(s.slots[k as keyof typeof s.slots]), room)}`;
+    }),
     `[slots] dump=${clip(dumpStatus, 34)}`,
   ];
 }

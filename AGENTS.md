@@ -63,28 +63,46 @@ The owner has said this twice and it is not negotiable:
 
 ## 1. Verification before declaring anything done
 
+THE GATE IS SPLIT BY MOMENT, NOT BY COVERAGE. Every file and every assertion
+still runs before a deploy; the per-change run is the SHARDED runner over the
+same files, so a fix is not paid for with an hour of `tsx` boot per file.
+
 ```bash
 npm run typecheck                       # tsc --noEmit
-npm test                                # the whole suite (tsx, authoritative)
+npm run test:changed                    # DEFAULT per-change run: diff-reaching tests + smoke
+npm run test:fast                       # broad run: every file but the measured slow list
 npx tsx scripts/tui-frame-check.ts      # headless layout/painter invariants
-npx tsx scripts/tui-pty-check.ts        # the REAL TUI under a REAL pty
 npm run bank:audit-seeds                # contracts + offensive false positives
 npm run exam:offline -- --strict        # the free-mode measurement (Phase 7)
 ```
 
-### The fast loop (do NOT spend 5 minutes per fix)
-
-`npm test` stays the authoritative gate and is untouched: it is the original
-command (`tsx --test tests/*.test.ts`, all 276 files) and the independent path
-the safety net is measured on. It pays `tsx` boot + transpile per file and takes
-~30 min. The four levels below are the door you actually use daily:
+Before a deploy, or whenever the owner asks for the authoritative run:
 
 ```bash
-npm run test:smoke                                     # ~7 s  grammar/lexicon/router core
+npm test                                # the original tsx path, every file, ~78 min (2026-12-13)
+npx tsx scripts/tui-pty-check.ts        # the REAL TUI under a REAL pty
+npm run gate                            # chains typecheck + npm test + frame + pty + seeds
+```
+
+`npm test` STAYS the independent safety net: it is deliberately NOT routed
+through the runner, and `npm run gate` calls it by name. The runner is the same
+execution model (one process per file, same esbuild `require.main` define), just
+with one TAP file per file so parallel output cannot shred a failure. Measured
+2026-12-13 on this 4-core box, WITH `LINA_REQUIRE_MAP=1`: `npm test` ran 3,108
+tests in 78 min; the sharded runner ran the same 3,108 tests in 54 min (416
+files, 57 s bundle, 8 slots busy 7.7x). `npm test` pays one `tsx` boot +
+transpile per file; the runner bundles once and runs plain node. Do NOT quote
+the 839 s / 14 min figure: that was 276 files with the geo lanes not enforced.
+
+### The fast loop (do NOT spend 5 minutes per fix)
+
+```bash
+npm run test:smoke                                     # ~30 s  grammar/lexicon/router core
 npm run test:t -- tests/<the files you touched>.test.ts # seconds, exactly those files
+npm run test:changed                                    # only the tests the diff reaches (+ smoke)
 npm run test:integration                               # handler + sqlite + geo + net
-npm run test:c                                         # ALL files, sharded, ~14 min
-npm run test:fast                                      # all but the PTY-funnel file
+npm run test:c                                         # ALL files, sharded, includes the slow list
+npm run test:fast                                      # all but scripts/test-slow.json
 ```
 
 All levels run through `scripts/test-run.mjs`: esbuild bundles the selected
@@ -92,16 +110,31 @@ files (one invocation, the `require.main` define keeps CLI bodies from running),
 then each FILE runs in its own process with its own TAP file under
 `.bench/tap/` — so a parallel run can never shred a `not ok` block between two
 files' output, which is why the gate used to be run serially at ~55 min. The
-runner also kills any file that overruns `TEST_FILE_TIMEOUT` (default 300 s)
-and reports it FAILED, so a hang cannot wedge the gate, and it reports a file
-that produced zero passing subtests as FAILED, so a crash cannot read as green.
-`TEST_CONCURRENCY=n` sets files in flight (default `cores*2`).
+runner also kills any file that goes SILENT for `TEST_FILE_TIMEOUT` (default
+300 s) after its first completed test and reports it FAILED, so a hang cannot
+wedge the gate. Before that first result a single long sweep test gets 900 s:
+the TAP header is not progress (street-band-anchor-sweep prints it at once and
+then works for 150-510 s), and a file that produced zero passing subtests is
+FAILED, so a crash cannot read as green.
+`TEST_CONCURRENCY=n` sets files in flight (default `cores*2`; measured at 7.6x
+of the 8 slots, so raising it further buys little).
+
+`--changed` follows STATIC relative imports upward from `git diff <base>` (plus
+untracked files) and runs every test that reaches a changed file, plus the
+smoke set — a one-file leaf fix is seconds, while a core file (`inbound.ts`) is
+most of the suite because almost every handler test imports it. Runtime paths
+(the classifier's `require(scripts/route-nightly.ts)`) are not in the graph, so
+the smoke set is the floor, never a single guessed file.
 
 `npm run test:profile` runs the full suite and writes `.bench/test-profile.json`
 (per-file wall time) — use it to pick the next target instead of guessing.
 
-The PTY funnel file boots the real TUI twice (~25 s) — that is why `test:fast`
-leaves it out; it MUST run before a deploy, together with the full `npm test`.
+THE SLOW LIST IS DATA, NOT PROSE: `scripts/test-slow.json` names the measured
+pre-deploy-only files that `test:fast` drops. The gate and `test:c` always run
+them; adding a file there is a measurement, never a convenience. The 2026-12-13
+profile (>250 s per file) put 11 files there; the PTY funnel alone boots the real
+TUI for 218 s under the loaded pool and MUST run before a deploy, together with
+the full `npm test`.
 
 Every one of these must pass. `npm run bank:audit-seeds` also runs the P5
 offensive sweep over all seeds and learned variants.
@@ -1104,8 +1137,10 @@ The [18:28] capture, verbatim: *"SHE SAID THAT SHE HAS PROPERTIES FURTHER THAN
   `poolSignature` includes `poiRadiusM` and the street slots so a same-turn
   re-read cannot reuse an unringed pool.
 - **EVERY NAMED STREET IS A LANDMARK-LIKE GEOGRAPHY** (the owner's 2026-12-11
-  rule; the [19:56] capture): stock within 1 km of the street, measured FROM
-  THE STREET, is NEAR BY. `streetStockReply` resolves the street through the
+  rule; the [19:56] capture): stock within the street's own band, measured FROM
+  THE STREET'S LINE, is NEAR BY — 200 m (`STREET_AT_M`), or 500 m
+  (`STREET_FAR_M`) only when the client said yes to «нешто подалеку од X?»; a
+  stated radius is the client's own band. `streetStockReply` resolves the street through the
   shared `namedStreets` reader (the short form «ПАРТИЗАНСКА» reaches «Булевар
   Партизански Одреди»; the old exact-key-only loop fell to the generic
   fallback), serves the ring through `serveBatch` with the street as the card
@@ -1121,6 +1156,22 @@ The [18:28] capture, verbatim: *"SHE SAID THAT SHE HAS PROPERTIES FURTHER THAN
   the ring's measured row — with the same distance, and makes it the flat under
   discussion. Pinned in tests/capture-1956-street-nearby.test.ts and the
   rewritten street-in-locate/capture-0846 contracts.
+- **THE CLOSEST NAMED STREET OWNS THE ROW, AND EVERY CARD NAMES IT** (the
+  owner's 2026-12-13 rule; the [09:33]/[09:35] capture): when the client asks
+  about two streets, a row belongs to the CLOSEST one (an address on a street
+  is identity and wins), never to whichever leg still needs a card. EB 66
+  stands 130 m from Булевар Партизански Одреди and 970 m from Ленинова, so it
+  is the boulevard's — the card said «970 m од Ленинова» because the
+  category×place lane still measured the street from its PIN. The rule lives
+  in ONE reader, `streetPairGeometry` (`src/handlers/inbound.ts`): the line
+  distance, the owner vote and the band cap (`capOf`). `placePairQueue`, the
+  category×place queue and the shared `streetBandAsks` all read it. Any later
+  batch of a street search (the pricier/cheaper pivot, the widen, the FSM
+  carve) gives each card the closest asked street via `streetCardAnchor` —
+  measured on the line — because those lanes carry no `pairStreetOf` and used
+  to serve cards with no geography at all. A street is never another card's
+  «also near» anchor (that is the pin distance the band rule forbids). Pinned
+  in tests/capture-0933-closest-asked-street.test.ts.
 - **ONE STREET READER, EVERY LANE** (the sweep): `namedStreets` is the ONLY
   place a message's words become a street. THE PRICE BAND scopes to the street
   an ask names — «КОЛКУ ОДАТ ЦЕНИТЕ ЗА СТАНОВИТЕ НА РУЗВЕЛТОВА?» measures the
@@ -1858,6 +1909,39 @@ served the property's landmark + a maps pin. Two rules keep that from returning:
   `slots.ownerTime` first, then from a day-only stored slot — a stored CLOCK
   never resurrects. The owner is re-asked with the client's hour, and the
   follow-up names his refused term (that is why 18:00 must appear in the ask).
+
+## 4e-bis. THE VISIT'S SUBJECT AND ITS TERM SURVIVE EVERY LANE (the [09:51] capture)
+
+The comparison closed on «…да Ви го закажам разгледувањето за него»; the client
+answered «ЗАКАЖИ ЗА НЕГО И ЗА 91», then «ЗА СРЕДА ВО 6», then «ЗА 66 И ЗА 91 ТИ
+РЕКОВ». The reply named EB 91 alone, the term died, the pair got a details
+card, and only EB 66's owner was ever asked. Four rules, all pinned in
+`tests/capture-0952-visit-pair-and-term.test.ts`:
+
+- **«НЕГО» IS THE FLAT THE OFFER NAMED, NOT THE SLOT THAT WAS LIVE.** A table
+  comparison marks its best rate; `bestRateEb` is that one arithmetic, and the
+  TABLE_COMPARE lane writes it to `propertyId` so the deictic reader resolves
+  it. The booking verbs (`закажи/zakazi/организира/резервира`) are in
+  `DEICTIC_FLAT_VERB_RE` — «закажи за него и за 91» names two flats exactly as
+  «посети го и 91» does.
+- **A RESTATED VISIT SET IS A DECISION, NEVER A DETAILS CARD.**
+  `visitSetRestated` is the one predicate (live `visitWanted`, >= 2 remembered
+  flats, every number he names belongs to that set) and stands down BOTH
+  identity gates (executor + router probe) and the pair frame. The money or the
+  contact gate owns the turn; `repairPairReply` must never append «немам
+  податок» lines to a booking.
+- **A TERM GIVEN WHILE ANOTHER LANE ANSWERS IS STILL THE VISIT'S TERM.**
+  `rememberVisitTerm` runs AFTER `applySlots` (never before: a pre-empted write
+  makes the classifier's event look like an echo and a mid-route change falls
+  to a patience line) and stores `detectVisitTime` whenever the visit is live —
+  fee on the table, contact collection, any scheduling state. A PARTIAL term
+  never replaces a complete one on file (the classifier already merged «OD 5»
+  into the stored day and «ISTO VREME» into the stored clock).
+- **THE TERM ON FILE IS CONFIRMED AFTER THE CONTACT, NOT RE-ASKED.** In a
+  plural visit `visitTermAsk` reads `termOnFileAsk` BEFORE the day-shape
+  question: a day he already named is the route's day, and his yes starts it.
+  `startChainIfNeeded` then asks ONE owner at a time, and every verdict releases
+  the next stop (EB 91 must be asked after EB 66).
 
 ## 4f. ROOMS ARE NOT BEDROOMS, AND A RECALL IS NOT A SEARCH
 

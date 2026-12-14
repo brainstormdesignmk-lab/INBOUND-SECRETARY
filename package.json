@@ -35,6 +35,7 @@
     "backup:restore": "tsx scripts/restore.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:c": "bash scripts/run-tests-compiled.sh",
+    "test:changed": "node scripts/test-run.mjs --changed",
     "test:smoke": "node scripts/test-run.mjs --level smoke",
     "test:integration": "node scripts/test-run.mjs --level integration",
     "test:t": "node scripts/test-run.mjs --level targeted",

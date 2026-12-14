@@ -26,7 +26,7 @@ import {
   detectProvisionAsk, detectProvisionWho, detectEscalation, detectDocumentsAsk, detectMortgageAsk,
   detectNeighborhoodAsk, detectSchedulingFlex, detectComparison, detectFeatureAsk,
   detectDrugAlternative, detectInvestmentOpinion, detectWorkdaysQuestion, detectPostBookingAck,
-  detectFeeWhy, isDistanceQuestion, detectNearestOfShown, detectCloseRemarkToBatch,
+  detectFeeWhy, isDistanceQuestion, extractBareDistancePlace, detectNearestOfShown, detectCloseRemarkToBatch,
   detectMarketPriceAsk, detectMarketMemoryAsk, detectGeneralMarketClarify, detectRemainderOrder,
   detectBusinessBudgetAsk,
   detectPriceEval, adviceLaneAdmits,
@@ -455,8 +455,10 @@ export const ROUTING_ORDER: RouteRule[] = [
     // proximity anchor), but the mirror predicted WHERE_IS for «ПОКАЖИ УШТЕ
     // ШТО ИМА» — a drift that hid the wrong serve behind a "prediction" gap.
     fires: t => !!detectWhereIs(t) && !detectNearbyAsk(t) && !detectMoreStockRequest(t) },
-  { intent: 'DISTANCE_BATCH', note: 'the same ask with SEVERAL flats on the table — one measured line per flat, nearest first (the [11:28] capture: two cards were served and only one flat\'s number came back). EVIDENCE: at least two rows of the batch measure against the named place',
-    fires: (t, s, sl, ev) => ev?.distanceBatch === true },
+  { intent: 'DISTANCE_BATCH', note: 'the same ask with SEVERAL flats on the table — one measured line per flat, nearest first (the [11:28] capture: two cards were served and only one flat\'s number came back). EVIDENCE: at least two rows of the batch measure against the named place; a bare «A OD X?» repeats the plural set the answer just measured',
+    fires: (t, _s, sl, ev) => ev?.distanceBatch === true
+      || (sl.lastDistanceEb !== undefined && sl.lastDistancePlural === true
+        && !!extractBareDistancePlace(t)) },
   // THE TARGET MUST BE A PLACE (the 2026-11-15 replay): «kolku e daleku od
   // stanot?» names the FLAT, not a destination — the executor finds no place,
   // no map hit and falls through to the near-by read. Same extractor the
@@ -475,7 +477,15 @@ export const ROUTING_ORDER: RouteRule[] = [
     // cannot see. `DISTANCE_FLAT_REF_RE` enumerates the inflections on purpose:
     // the bare stem «стан» also opens «станица» (the station), which is a PLACE.
     fires: (t, _s, sl) => {
-      if (!isDistanceQuestion(t)) return false;
+      if (!isDistanceQuestion(t)) {
+        // A BARE «A OD X?» AFTER A MEASUREMENT IS THE SAME LANE (the [11:50]
+        // capture): the follow-up names only the second street, so the
+        // question test is false and the mirror predicted FALLTHROUGH while
+        // the executor measured the batch again. Singular measurements keep
+        // DISTANCE; the plural follow-up is claimed by DISTANCE_BATCH above.
+        return sl.lastDistanceEb !== undefined && sl.lastDistancePlural !== true
+          && !!extractBareDistancePlace(t);
+      }
       const places = extractDistancePlaces(t);
       if (places.length === 0) return false;
       if (sl.propertyId != null || sl.interestedPropertyId != null
@@ -840,9 +850,10 @@ export const ROUTING_ORDER: RouteRule[] = [
       && !detectVisitRequest(t) && !detectVisitInterest(t)
       && !isFeeTraffic(t) && !detectFeeNag(t) && !detectProvisionResistance(t)
       && !detectCheaperSearch(t) && !detectWhereIs(t) && !detectExactAddressAsk(t) },
-  { intent: 'SHOW_PENDING', note: 'the «да» that answers «Дали сакате да Ви го покажам?» about the nearest offer around a place that had no matching card (the owner\'s [16:44] note) — one card, introduced as the near-miss it is, never contact collection. `pendingOffer.kind === \'show\'`, so the yes has a referent; money/visit/place traffic keeps its own lane',
+  { intent: 'SHOW_PENDING', note: 'the answer that cashes «Дали сакате да Ви го покажам?» about the nearest offer around a place that had no matching card (the owner\'s [16:44] note) — one card, introduced as the near-miss it is, never contact collection. `pendingOffer.kind === \'show\'`, so the answer has a referent; the show imperative «ПОКАЖИ» is the question\'s own verb (the [08:30] capture), so `detectShowRemaining` rides beside `detectAgreement`. Money/visit/place traffic keeps its own lane',
     fires: (t, s, sl) => (sl.pendingOffer ?? sl.mirrorPendingOffer)?.kind === 'show'
-      && detectAgreement(t)
+      && (detectAgreement(t) || (detectShowRemaining(t)
+        && !detectMoreStockRequest(t) && !detectRemainderOrder(t)))
       && !detectNegatedAgreement(t) && !detectRejection(t) && !detectSoftRefusal(t)
       && !detectVisitRequest(t) && !detectVisitInterest(t)
       && !isFeeTraffic(t) && !detectFeeNag(t) && !detectProvisionResistance(t)
@@ -1125,14 +1136,16 @@ export const ROUTING_ORDER: RouteRule[] = [
       && sl.sqmRate !== undefined && sl.service === 'buy'
       && (/(?:^|[\\s,.:;!?])(?:uste|уште|ushte|poveke|повеќе|povece|повече)(?![\\p{L}\\p{N}])/iu.test(t)
         || (/(?:^|[\\s,.:;!?])(?:drugi|други|drugite|другите)(?![\\p{L}\\p{N}])/iu.test(t) && /\\d/u.test(t))) },
-  { intent: 'PLACE_RING_ROW', note: '«STO TI E TOA NA 1.4KM?» / «KOJ E TOJ STAN?» after the 1 km ring line (inbound.ts 12640) — the row the ring measured, named with its facts. Gate: a pending ring ask whose anchor has not moved, a measured row, and the identity wording — all of it in the slots. The same sentence after a NEAR-MISS PROMISE (the [19:56] capture: «Околу Партизанска … најблиску што имам е трисобен стан на 50 m» → «КОЈ Е ТОЈ НА 50М ОД ПАРТИЗАНСКА?») names that promised row under the same intent',
+  { intent: 'PLACE_RING_ROW', note: '«STO TI E TOA NA 1.4KM?» / «KOJ E TOJ STAN?» after the 1 km ring line (12640) — the row the ring measured, named with its facts. Gate: a pending ring ask whose anchor has not moved, a measured row, and the identity wording — all of it in the slots. The same sentence after a NEAR-MISS PROMISE (the [19:56] capture: «Околу Партизанска … најблиску што имам е трисобен стан на 50 m» → «КОЈ Е ТОЈ НА 50М ОД ПАРТИЗАНСКА?») names that promised row under the same intent, and so does the [12:24] STREET-BAND ask («најблиску што имам е на 490 m» → «КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА»), whose record carries the measured row (`streetBandAsk[].eb`)',
     fires: (t, s, sl) => detectRingNearestAsk(t) && detectStatedRadiusM(t) === undefined
       && !detectWhereIs(t) && !detectExactAddressAsk(t) && !detectSeenListingRecall(t)
       && ((!!sl.poiTooFarAsk
         && (sl.poiTooFarAnchor === undefined || sl.poiTooFarAnchor === sl.poiAnchor)
         && sl.poiNearestId !== undefined)
         || ((sl.pendingOffer ?? sl.mirrorPendingOffer)?.kind === 'show'
-          && sl.pairNearMiss?.eb === (sl.pendingOffer ?? sl.mirrorPendingOffer)?.eb)) },
+          && sl.pairNearMiss?.eb === (sl.pendingOffer ?? sl.mirrorPendingOffer)?.eb)
+        || (sl.mirrorBandAsked === true && !detectFeeNag(t) && !detectVisitTime(t)
+          && (sl.streetBandAsk ?? []).some(a => typeof a.eb === 'number'))) },
   { intent: 'PRICE_EXTREME', note: 'an EXTREME price ask (“do 1000 evra kuca”, “koj ti e toj stan po … po m2”) — the cheapest/dearest listing under the client\'s own criteria, never the plain price ask (inbound.ts 6455); an empty or surface-less pool gets its own honest line under this same tag',
     fires: (t, s, sl) => detectPriceExtremeAsk(t)
       && inferPropertyId(t) === undefined && !isFeeFrame(t)
@@ -1459,15 +1472,19 @@ export const ROUTING_ORDER: RouteRule[] = [
         && !detectFeeWhy(t) && !detectRejection(t) && !detectInvestmentOpinion(t)
         && !detectNegatedAgreement(t) && !detectNegatedFeePay(t)
         && !detectFeeNag(t) && !detectFeeAmountAsk(t)) },
-  { intent: 'FEE_ASK', note: 'the deterministic visit-fee DISCLOSURE, served by the responder in closing when no money lane claimed the turn (inbound.ts, the `FEE_ASK` log next to the responder call). Never a rung, never a why-question (the digression guard falls those through to the LLM)',
-    fires: (t, s, sl) => s === 'closing'
+  { intent: 'FEE_ASK', note: 'the deterministic visit-fee DISCLOSURE, served by the responder in closing when no money lane claimed the turn (inbound.ts, the `FEE_ASK` log next to the responder call). Never a rung, never a why-question (the digression guard falls those through to the LLM). The RESUME BRIDGE’s own question is the same disclosure (the [14:20] capture: «Дали организираме посета?» → «ДА» → the fee for the flats on the table, whatever state the bridge resumed from)',
+    fires: (t, s, sl) => (s === 'closing'
       && !(sl.feeRejections ?? 0)
       // A NEW SEARCH IS NOT THE FEE DISCLOSURE (the [14:23] capture): a turn
       // that names its own rooms/rate/type re-opens the funnel and serves the
       // rows — it must not be predicted as the closing fee pitch. A bare
       // amount, a visit ask or a remark still falls here as before.
       && !ownSearchCriteria(t)
-      && !detectFeeWhy(t) && !detectInvestmentOpinion(t) && !detectRemark(t) },
+      && !detectFeeWhy(t) && !detectInvestmentOpinion(t) && !detectRemark(t))
+      || (sl.mirrorResumeVisitAsk === true
+        && (detectAgreement(t) || detectVisitRequest(t))
+        && !detectNegatedAgreement(t) && !detectRejection(t)
+        && !detectFeeNag(t) && !detectFeeWhy(t) && !detectVisitTime(t)) },
   // AN EYE-CATCH REACTION is a SIMPLE_DISPATCH lane, served late in the turn:
   // it holds only when nothing else claimed the text, so its row sits LAST but
   // one — any question in the same sentence owns the turn.

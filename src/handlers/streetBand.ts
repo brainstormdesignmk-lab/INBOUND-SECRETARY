@@ -25,6 +25,14 @@ import { streetKey } from '../geo/offlineMap';
  *  the 1 km ring) the row is «во близина на» the street, never AT it. */
 export const STREET_AT_M = 200;
 
+/** THE WIDEN THE CLIENT CAN PICK (the owner's 2026-12-13 rule): when no row
+ *  sits inside the 200 m band, the serve ASKS «дали би Ви одговарало нешто
+ *  подалеку од X?» and only a yes measures to this cap. 500 m is never the
+ *  default: a street answer is stock AT the street unless the client released
+ *  the band himself (the [13:34] capture: a flat 970 m away was served under
+ *  the street, and the card stated the walk as if it were the street's). */
+export const STREET_FAR_M = 500;
+
 /** The map capabilities the rule needs (OfflineMapStore satisfies it
  *  structurally; a test may pass a stub). */
 export interface StreetBandLook {
