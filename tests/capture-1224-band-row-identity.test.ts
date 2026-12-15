@@ -157,8 +157,11 @@ test('the [12:24] capture: «КОЈ ТИ Е ТОЈ НА 490М» names EB 66, not
   let s = sessions.get(chatId)!;
   // The turn serves the flat at its own street and ASKS about Ленинова.
   assert.equal(ebIn(first, 92), true, `Рузвелтова's own flat is served: ${first}`);
-  assert.equal(ebIn(first, 66), false,
-    `a flat 490 m from Ленинова is not «на Ленинова»: ${first}`);
+  // THE BAND'S SENTENCE NAMES THE FLAT (the [21:25] contract): the 490 m row
+  // is the near-miss the sentence measures, so its EB IS in the copy. What the
+  // assertion keeps is the original intent: it is not SERVED as a street card.
+  assert.doesNotMatch(first, /Станот под Евидентен број 66/u,
+    `a flat 490 m from Ленинова is not served as «на Ленинова»: ${first}`);
   assert.match(first.trimEnd(), /Дали би Ви одговарало нешто подалеку од Ленинова\?$/u,
     `the band question ends the turn: ${first}`);
   // THE ROW THE DISTANCE BELONGS TO IS KEPT WITH THE ASK.
@@ -167,7 +170,7 @@ test('the [12:24] capture: «КОЈ ТИ Е ТОЈ НА 490М» names EB 66, not
   assert.equal(ask!.eb, 66,
     `the band ask keeps the measured row: ${JSON.stringify(s.slots.streetBandAsk)}`);
   assert.ok(ask!.d >= 480 && ask!.d <= 500, `the stated distance is ~490 m: ${ask!.d}`);
-  const said = Number(/а најблиску што имам е на (\d+)\s*m/u.exec(first)?.[1]);
+  const said = Number(/а најблиску што имам е (?:Евидентен број \d+ )?на (\d+)\s*m/u.exec(first)?.[1]);
   assert.equal(said, ask!.d, `the sentence states the ask's own distance: ${first}`);
 
   // THE FOLLOW-UP NAMES THAT ROW — the distance is not an EB.

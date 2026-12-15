@@ -134,7 +134,7 @@ test('nothing inside 1 km but 1,8 km in the SAME naselba: the place, the distanc
   assert.equal(s.slots.poiTooFarAsk, undefined, `no question is left hanging: ${answer}`);
   // Both facts first: the place is named, and the distance is MEASURED.
   assert.match(answer, /во непосредна близина на Градежен Факултет/u, `the place is named: ${answer}`);
-  assert.match(answer, /најблиску што имам е на [\d.,]+ km/u, `the distance is measured: ${answer}`);
+  assert.match(answer, /најблиску што имам е (?:Евидентен број \d+ )?на [\d.,]+ km/u, `the distance is measured: ${answer}`);
   // Then the proposal itself — the 1,8 km row in that naselba, with its
   // distance on the card, and never the 3,2 km row from Аеродром.
   assert.match(answer, /Евидентен број 902/u, `the same-naselba stock is proposed: ${answer}`);
@@ -157,12 +157,14 @@ test('nothing inside 1 km and nothing in the anchor naselba either: the binary q
   // The rule is named with its number, so the client knows what "near" meant.
   assert.match(answer, /во непосредна близина на Градежен Факултет/u, `the place is named: ${answer}`);
   assert.match(answer, /\(до 1 km\)/u, `the ring is one kilometre: ${answer}`);
-  assert.match(answer, /најблиску што имам е на [\d.,]+ km/u, `the distance is measured: ${answer}`);
+  assert.match(answer, /најблиску што имам е (?:Евидентен број \d+ )?на [\d.,]+ km/u, `the distance is measured: ${answer}`);
   // Both ways out, in one question.
   assert.match(answer, /истата населба/u, `the same-naselba option: ${answer}`);
   assert.match(answer, /друга населба/ui, `the other-naselba option: ${answer}`);
-  // Nothing was served — the whole point of the ask.
-  assert.doesNotMatch(answer, /Евидентен број/u, `no card rides the ring question: ${answer}`);
+  // Nothing was served as a CARD — the whole point of the ask. The nearest EB
+  // is named in the measured sentence (the [21:25] contract), not served.
+  assert.doesNotMatch(answer, /Станот под Евидентен број/u,
+    `no card rides the ring question: ${answer}`);
 });
 
 test('a near flat filed under ANOTHER naselba is measured, never hidden by the area lock', async () => {

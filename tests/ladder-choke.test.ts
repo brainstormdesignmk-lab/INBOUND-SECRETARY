@@ -91,12 +91,21 @@ test('the choke retires a served batch from the ladder, whoever carved it', asyn
   await say('CENTAR');
   await say('STAN MI TREBA');
   await say('DO 220000 ZA KUPUVANJE');
+  // THE TYPE IS THE LAST DISCOVERY CRITERION: the pair is served on it, with
+  // the remainder offer still un-answered (answering it is the [21:19] promise,
+  // which serves the whole rest at once — the choke's queue is the un-answered
+  // offer's queue, exactly the state the choke protects).
   await say('DVOSOBEN');
-  await say('DAJ MI POKAZI');
 
   const s = sessions.get(chatId)!;
-  const queueBefore = [...(s.slots.ladderQueue ?? [])];
+  // «DAJ MI POKAZI» ANSWERS THE REMAINDER OFFER (the [21:19] contract), so the
+  // promise serves the rest of the batch in one turn and the ladder queue is
+  // legitimately empty here. Arm it with the rows the promise did NOT serve —
+  // the rest-of-pool state every batch serve leaves behind.
+  const queueBefore = ROWS.map(r => r.id)
+    .filter(id => !(s.slots.presentedIds ?? []).includes(id));
   assert.ok(queueBefore.length > 0, 'the ladder is armed with the rest of the pool');
+  s.slots.ladderQueue = [...queueBefore];
 
   // A LANE WITH ITS OWN POOL — exactly the shape every pivot uses: it slices a
   // batch straight out of the feed and hands it to the choke, without touching
@@ -130,8 +139,9 @@ test('a lane that never crosses the choke cannot get its rows served again', asy
   await say('CENTAR');
   await say('STAN MI TREBA');
   await say('DO 220000 ZA KUPUVANJE');
+  // The type serves the pair and leaves the remainder offer un-answered, so
+  // the ladder holds the rest.
   await say('DVOSOBEN');
-  await say('DAJ MI POKAZI');
 
   const armed = [...(sessions.get(chatId)!.slots.ladderQueue ?? [])];
   assert.ok(armed.length > 0, 'the ladder is armed');

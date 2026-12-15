@@ -1434,7 +1434,10 @@ export function detectPluralFlatAsk(text: string): boolean {
   // «становите се…» sentence is an assertion about the flats, not a pair
   // reference — the copula arm that read it as one answered evaluations with
   // geography.
-  return /(?<![\p{L}\p{N}])(?:двата|двете|двава|двеве|овие\s+(?:два|две|двата|двете)|становиве|обидвата|обидвете|obidvata|obidvete|obidva|i\s+dvata|и\s+двата|и\s+двете|dvata|dvete|stanovive|both|the\s+two)(?![\p{L}\p{N}])/iu.test(text);
+  // THE SET-SIZE PHRASINGS (the [19:22] capture): «овие три», «сите три»,
+  // «these three», «all three» — the number is part of the marker, so a
+  // question about the set must read as a set, never as one flat.
+  return /(?<![\p{L}\p{N}])(?:двата|двете|двава|двеве|овие\s+(?:два|две|двата|двете|три|четири|пет)|становиве|обидвата|обидвете|obidvata|obidvete|obidva|i\s+dvata|и\s+двата|и\s+двете|dvata|dvete|stanovive|both|the\s+two|these\s+(?:two|three|four|five)|all\s+(?:two|three|four|five)|site\s+(?:tri|dva|dve|cetiri|pet)|сите\s+(?:три|два|две|четири|пет))(?![\p{L}\p{N}])/iu.test(text);
 }
 
 export function detectAvailabilityAsk(text: string): boolean {
@@ -3628,9 +3631,27 @@ export function detectBudget(text: string): string | undefined {
  *    • no per-m² marker at all (a plain «колку е цената?») is the price lane.
  *  The caller additionally requires a property the session is actually pointing
  *  at — the predicate is pure text, the subject is the caller's business. */
+/** «НАПРАВИ МИ ЛИСТА НА СТАНОВИВЕ СО ЦЕНА ЗА М2» — THE IMPERATIVE LIST ASK
+ *  (the [21:59] capture). The per-m² lane required a колку/кој question, so
+ *  the imperative fell to the dynamic fallback, which answered «Во моите
+ *  записи ги немам точните пресметки» — a false non-answer: the rate is
+ *  arithmetic from the feed. The list verb plus the rate noun IS the ask. */
+export function detectPerM2ListAsk(text: string): boolean {
+  if (ebNumbersInText(text).length >= 2) return false;
+  const t = normalizeMc(text).toLowerCase();
+  // «СПОРЕДИ» IS THE COMPARISON LANE'S VERB (the [19:19] capture): that lane
+  // builds the table and records the visit proposal. The list family here is
+  // the imperative list («направи ми листа», «дај ми листа»), never «спореди».
+  const list = /(?<![\p{L}\p{N}])(?:lista|листа|napravi|направи|daj|дај|prikazi|прикажи|izlistaj|излистај)/u.test(t);
+  const rateNoun = /(?<![\p{L}\p{N}])(?:cena|cenaта|цена|цената|ceni|цени|m2|м2|m²|м²|kvadrat\p{L}*|квадрат\p{L}*)/u.test(t);
+  return list && rateNoun;
+}
+
 export function detectSubjectPerM2Ask(text: string, feedLocations: readonly string[] = []): boolean {
   // A figure in the message is a cap/offer, never a question about a rate.
   if (collectMoneyMentions(text).length > 0) return false;
+  // THE IMPERATIVE LIST ASK (the [21:59] capture) is the same question.
+  if (detectPerM2ListAsk(text)) return true;
   const marker = /(?:^|[\s,.;:!?„“"'(])(?:po|za|na|по|за|на)\s*(?:m2|m²|м2|м²|kvadrat\p{L}*|квадрат\p{L}*)(?![\p{L}\p{N}])/iu;
   if (!marker.test(text)) return false;
   // A market/area ask is a different question — it gets its own (band) answer.

@@ -133,7 +133,10 @@ test('the band lane writes EB 66 / Ленинова / 490 m as a typed entity; t
   let s = h.sessions.get(h.chatId)!;
   // Рузвелтова's own card is served; Ленинова's 490 m row is the band question.
   assert.equal(ebIn(first, 74), true, `the 170 m card is served: ${first}`);
-  assert.equal(ebIn(first, 66), false, `a 490 m row is not «на Ленинова»: ${first}`);
+  // THE BAND NAMES ITS MEASURED ROW (the [21:25] contract): EB 66 is in the
+  // sentence as the near-miss, never served as a card on Ленинова.
+  assert.doesNotMatch(first, /Станот под Евидентен број 66/u,
+    `a 490 m row is not served as «на Ленинова»: ${first}`);
   assert.match(first.trimEnd(), /Дали би Ви одговарало нешто подалеку од Ленинова\?$/u,
     `the band question ends the turn: ${first}`);
   const ask = (s.slots.streetBandAsk ?? []).find(a => a.street === LEN);

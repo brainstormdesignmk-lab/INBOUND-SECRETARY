@@ -2691,8 +2691,11 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   // it is just farther than the street's honest band, and only the client can
   // say whether 500 m is still «на Ленинова» for him. The ask is recorded by
   // `placePairQueue`, which measured every row by the street's LINE.
+  // THE ROW IS KEPT WITH THE DISTANCE (the [21:25] capture): the sentence
+  // named «490 m» and not the flat it measured, so the client had to ask
+  // «кој е тој стан?». The band ask already carries the EB from its write site.
   const bandAsk = new Map((session.slots.streetWidenScope?.length ? [] : session.slots.streetBandAsk ?? [])
-    .map(a => [displayPlaceName(a.street), a.d] as const));
+    .map(a => [displayPlaceName(a.street), { d: a.d, eb: a.eb }] as const));
   const bandEmpty = empty.filter(n => bandAsk.has(displayPlaceName(n)));
   const otherEmpty = empty.filter(n => !bandAsk.has(displayPlaceName(n)));
   const near: Array<{ label: string; d: number }> = [];
@@ -2711,7 +2714,8 @@ export function pairBatchMeta(session: ChatSession, properties: Property[]): {
   if (bandEmpty.length > 0) {
     lineParts.push(bandEmpty.map(n => {
       const said = displayPlaceName(n);
-      return `Околу ${said} во моментов немам ништо во ${STREET_AT_M} m, а најблиску што имам е на ${distText(bandAsk.get(said)!)}.`;
+      const ask = bandAsk.get(said)!;
+      return `Околу ${said} во моментов немам ништо во ${STREET_AT_M} m, а најблиску што имам е Евидентен број ${ask.eb} на ${distText(ask.d)}.`;
     }).join(' '));
   }
   // …THE QUESTION ITSELF IS THE LAST SENTENCE OF THE TURN, never a prefix (see

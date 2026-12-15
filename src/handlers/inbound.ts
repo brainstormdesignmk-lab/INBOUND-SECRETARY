@@ -4,6 +4,7 @@ import { ChatLogStore } from '../store/chatLog';
 import { decideCapture } from '../store/capture';
 import {
   ChatSession, SessionStore, freshSession, isExpired, resetToIdle, SlotData, ServedEntity,
+  PendingActionProposal, ActionProposalInput,
   touchInbound, touchOutbound, canSend, pushHistory, buildGreeting, assistantTexts,
 } from '../fsm/session';
 import { pickVariant, noMatchLine, exhaustedLine, fallbackVariant, relaxedCategoryLine } from '../data/responseBank';
@@ -24,14 +25,14 @@ import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAd
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectBareLocationAsk, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectDeicticAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, detectGeneralMarketClarify, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
 import { areaAtPlace as areaAtPlaceFor, mapAreaInFeed as mapAreaInFeedFor } from './areaPlace';
 import { streetEvidence } from './streetGeography';
 // The street reader lives in handlers/streetGeography.ts (one definition shared
 // with the street sweep); re-exported for the handler's own tests and callers.
 export { streetAreaConsensus } from './streetGeography';
-import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
+import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectPerM2ListAsk, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
 import { hasClockHint, hasPeriodHint, extractDayWord, namesADay, outsideVisitWindow, parseVisitDateTime, formatVisitDate, formatDateOnly, formatVisitClock, weekdayName, pad2, isWeekendTerm,
   isCompleteVisitTerm, missingTermPiece, sameVisitInstant,
@@ -2216,6 +2217,11 @@ export interface OwnerMessageResult {
   replay?: boolean;
 }
 
+/** The action proposal's TTL (AGENTS.md / the [19:19] contract): five turns
+ *  or thirty minutes of client silence, whichever comes first. */
+const ACTION_PROPOSAL_TTL_MS = 30 * 60_000;
+const ACTION_PROPOSAL_MAX_TURNS = 5;
+
 export class InboundHandler {
   readonly ownerAgent: OwnerAgent;
   readonly agents: AgentStore;
@@ -3847,6 +3853,15 @@ export class InboundHandler {
     // screen had served 66 + 74. The record wins over the stale slots; when the
     // last answer had no set, the newest ring entry that did answers.
     if (InboundHandler.SERVED_SET_MARKER_RE.test(text)) {
+      // THE PENDING PROPOSAL'S SET WINS OVER THE CARDS (the [19:19] capture):
+      // «двата» answers the pair the fee question proposed, not the three flats
+      // the comparison printed. `servedSet` stays the ordinary deictic's set.
+      const proposed = this.pendingProposalSet(session);
+      if (proposed.length >= 2) {
+        session.slots.visitEbs = proposed.slice(0, 4);
+        console.log('[proposal] visit set resolved from pending proposal, not presentedIds');
+        return session.slots.visitEbs;
+      }
       const set = this.servedSetFor(session);
       if (set.length >= 2) {
         session.slots.visitEbs = set.slice(0, 4);
@@ -4235,11 +4250,22 @@ export class InboundHandler {
     ])];
   }
 
+  /** ONE RATE LINE, shared by every €/м² set answer: the labels, the money,
+   *  the area and the rate — one wording, so the three-flat answer cannot
+   *  drift from the two-flat answer. */
+  private perM2RateLine(p: Property, rate: number, session: ChatSession): string {
+    const money = (n: number): string => n.toLocaleString('mk-MK');
+    const labels = ownerPropertyLabels(p);
+    return (session.slots.service ?? p.service) === 'rent'
+      ? `${labels.type} со Евидентен број ${p.eb} — кирија ${money(p.price as number)} евра, односно ${money(rate)} евра за м² (${p.sqm} м²).`
+      : `${labels.type} со Евидентен број ${p.eb} — ${money(p.price as number)} евра, односно ${money(rate)} евра за м² (${p.sqm} м²).`;
+  }
+
   /** THE FLATS A PLURAL RATE QUESTION IS ABOUT (the [09:14] capture): the two
    *  the client is looking at, in the order they were put on the table, each
    *  with its own price ÷ м². A row without a price or an area cannot carry a
    *  rate and is left out (the answer then names only what it can prove). */
-  private async perM2TableSet(session: ChatSession, opts?: { scope?: 'batch' | 'chat' }): Promise<Array<{ p: Property; rate: number }>> {
+  private async perM2TableSet(session: ChatSession, opts?: { scope?: 'batch' | 'chat'; ids?: number[] }): Promise<Array<{ p: Property; rate: number }>> {
     // THE SCOPE IS THE QUESTION. «становиве» (the plural rate ask) is the PAGE
     // on the table; «споредба на становите што ги разгледавме» is EVERY card
     // served in this chat. The old single set took the union and silently
@@ -4249,11 +4275,11 @@ export class InboundHandler {
     const described = session.slots.describedEbs ?? [];
     const current = session.slots.currentBatch ?? [];
     const served = session.slots.presentedIds ?? [];
-    const ebs = [...new Set(opts?.scope === 'chat'
+    const ebs = [...new Set(opts?.ids ?? (opts?.scope === 'chat'
       ? [...described, ...current, ...served]
       // A session that never recorded a page (older stores) still has the
       // served ids; the last two are the cards on its screen.
-      : [...described, ...(current.length > 0 ? current : served.slice(-2))])];
+      : [...described, ...(current.length > 0 ? current : served.slice(-2))]))];
     const rows = await Promise.all(ebs.map(eb =>
       this.deps.properties.getById(eb).catch(() => undefined)));
     const out: Array<{ p: Property; rate: number }> = [];
@@ -6091,12 +6117,32 @@ export class InboundHandler {
     if (!agree) return false;
     const onTable = this.onScreenEbs(session);
     if (onTable.length === 0) return false;
+    const trip = this.multiVisitEbs(session, text);
+    await this.discloseVisitFee(session, chatId, text, trip.length > 0 ? trip : onTable,
+      onTable.length >= 2 ? onTable.slice(-4) : undefined, 'served_set');
+    return true;
+  }
+
+  /** THE FEE DISCLOSURE FOR A RESOLVED SET — one seam for the resume bridge,
+   *  the action-proposal resolution and every caller that already knows the
+   *  set. It writes `visitEbs` from the SET the caller resolved (never the
+   *  cards), serves the fee, and records the NEXT proposal (`fee_agreement`)
+   *  for the flats it named. */
+  private async discloseVisitFee(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+    ebs: number[],
+    keepSet?: number[],
+    source: ActionProposalInput['source'] = 'proposal',
+  ): Promise<void> {
+    const trip = [...new Set(ebs)].slice(0, 4);
+    const set = (keepSet && keepSet.length > 0 ? keepSet : trip).slice(0, 4);
     session.slots.visitWanted = true;
-    if (onTable.length >= 2) session.slots.visitEbs = onTable.slice(-4);
+    if (set.length > 0) session.slots.visitEbs = set;
     const svc = session.slots.service ?? 'buy';
     let reply = pickVariant(svc === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy', { recent: assistantTexts(session) })
       ?? buildFeeAsk(svc);
-    const trip = this.multiVisitEbs(session, text);
     if (trip.length >= 2) {
       reply = `${await this.pluralVisitSubject(trip, session)}\n\n`
         + extendFeeAskForCount(reply, svc, trip.length);
@@ -6114,7 +6160,196 @@ export class InboundHandler {
     pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
     pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
-    await this.sendRaw(session, reply, 'deterministic', trip.map(eb => ({ type: 'property' as const, propertyId: eb })));
+    await this.sendRaw(session, reply, 'deterministic',
+      trip.map(eb => ({ type: 'property' as const, propertyId: eb })),
+      {
+        action: 'fee_agreement',
+        propertyIds: set.length > 0 ? set : trip,
+        recommended: session.slots.propertyId,
+        source,
+      });
+  }
+
+  /** THE PROPOSAL'S OWN AGE: five turns or thirty minutes of client silence.
+   *  An expired record is cleared here, at the turn boundary, before any lane
+   *  can answer it. */
+  private liveActionProposal(
+    session: ChatSession,
+    inboundGapMs: number,
+  ): PendingActionProposal | undefined {
+    const p = session.pendingActionProposal;
+    if (!p) return undefined;
+    const expired = Date.now() > p.expiresAt
+      || inboundGapMs > ACTION_PROPOSAL_TTL_MS
+      || (session.turnSeq ?? 0) > p.expiresTurn;
+    if (!expired) return p;
+    session.pendingActionProposal = undefined;
+    this.deps.sessions.set(session);
+    console.log(`[proposal] expired: ${p.action}([${p.propertyIds.join(', ')}])`);
+    return undefined;
+  }
+
+  /** THE SET A «ДВАТА»/«BOTH» POINTS AT when an action proposal is on file.
+   *  The proposal's set wins over `servedSet` (the cards of the comparison),
+   *  which is exactly the 19:19 drift to three flats. */
+  private pendingProposalSet(session: ChatSession): number[] {
+    const p = session.pendingActionProposal;
+    if (!p) return [];
+    if (Date.now() > p.expiresAt || (session.turnSeq ?? 0) > p.expiresTurn) return [];
+    return [...new Set(p.propertyIds)];
+  }
+
+  /** A REPLY TO THE LAST ACTION PROPOSAL — resolved BEFORE any action handler.
+   *  Affirmative: dispatch the pending action with the pending set plus any
+   *  names the message adds. Negative: mark it answered, dispatch nothing.
+   *  Correction/narrowing: resolve the current message against the pending
+   *  set. Unrelated: leave it pending for the TTL. */
+  private async resolveActionProposal(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+    inboundGapMs: number,
+  ): Promise<boolean> {
+    const p = this.liveActionProposal(session, inboundGapMs);
+    if (!p) return false;
+    const form = normalizeMc(text).trim();
+    // THE PROMISED SET OWNS ITS ANSWER (the [21:18]→[21:19] capture): the
+    // previous reply offered rows it did not serve, so «ПОКАЖИ ГИ» / «ДА» is
+    // that offer's answer. Serve it HERE — before the action dispatchers and
+    // before the state gate — and advance the FSM with the serve it already
+    // made (the cards were on screen while the state still said discovery).
+    if (p.promisedAction === 'show_promised_set') {
+      const promised = p.promisedSet ?? p.propertyIds;
+      const wantsThem = detectShowRemaining(text) || detectAgreement(text)
+        || detectRemainderOrder(text) || detectRemainderContinue(text);
+      // A YES WITH ITS OWN INSTRUCTION IS THAT INSTRUCTION'S ANSWER (the
+      // [20:08] count-budget capture): «DA, POKAZI POSKAPO» is consent to the
+      // pricier offer, not «show the promised set» — resolving the promise
+      // served EB 34 + 33 (both under the spent cap) instead of the pricier
+      // pair. A named flat, a named area, a price-direction or a rate ask
+      // belongs to its own lane; the promise owns only a bare answer.
+      const sideInstruction = detectBudgetUpAsk(text) || detectCheaperSearch(text)
+        || detectLocation(text, []) !== undefined || firstEbNumber(text) !== undefined
+        || detectSubjectPerM2Ask(text) || detectPerM2ListAsk(text);
+      // A PENDING PLACE PIVOT OWNS THE «ДА» (the [18:51] capture): the confirm
+      // question («истите критериуми… да?») precedes the pair the pivot will
+      // serve, so a remainder promise left on the table must not answer it with
+      // the OLD area's rows.
+      if (wantsThem && !sideInstruction && !session.slots.pendingPivot
+        && promised.length > 0) {
+        const rows = (await Promise.all(promised.map(id =>
+          this.deps.properties.getById(id).catch(() => undefined))))
+          .filter((r): r is Property => !!r);
+        if (rows.length > 0) {
+          session.pendingActionProposal = undefined;
+          session.state = 'presentation';
+          pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+          const intro = pickVariant('batch.more', { recent: assistantTexts(session) })
+            ?? 'Секако — еве ги следните опции што одговараат на вашето барање:';
+          console.log(`[proposal] promised set resolved: ${rows.length} cards`);
+          await this.serveBatch(session, rows, intro, 'PROMISED_SET', 'batch.more');
+          return true;
+        }
+      }
+    }
+    // A SET QUESTION IS NOT A YES/NO (the [19:22] capture): «колку е овие три
+    // по м2» asks the rate of the set the proposal presented. Resolve the set
+    // against the proposal and let the rate lane answer it; the visit question
+    // stays pending for a later answer.
+    const marker = InboundHandler.setMarkerSize(text);
+    if (marker !== undefined && (detectSubjectPerM2Ask(text) || detectComparisonRequest(text))) {
+      const setNow = this.servedSetForMarker(session, marker);
+      if (setNow) {
+        session.slots.currentBatch = setNow;
+        session.slots.describedEbs = setNow;
+        this.deps.sessions.set(session);
+        console.log(`[proposal] set marker resolved to served_set [${setNow.join(', ')}]`);
+      }
+      return false;
+    }
+    // A REFUSAL OF THE PROPOSAL IS NOT A GOODBYE (test 3). A bare «не» answered
+    // the visit question; the BYE lane used to swallow it.
+    const negative = /^(?:ne|no|не|nope)(?:\s+(?:fala|фала|sakam|сакам|moze|може))?[.!]*$/iu.test(form);
+    if (negative) {
+      p.answered = 'no';
+      this.deps.sessions.set(session);
+      const reply = 'Во ред, не ја закажувам посетата. Ако се предомислите или сакате друга недвижност, тука сум.';
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+      console.log(`[proposal] answered NO: ${p.action}([${p.propertyIds.join(', ')}]) — nothing dispatched`);
+      await this.sendRaw(session, reply, 'deterministic:proposal-refused');
+      return true;
+    }
+    const narrowing = /(?<![\p{L}])(?:samo|само)(?![\p{L}])/iu.test(form);
+    const replacement = /(?:ne|не)\s+\d{1,5}\s+(?:tuku|туку)\s+(\d{1,5})/iu.exec(form);
+    const setMarker = InboundHandler.SERVED_SET_MARKER_RE.test(text);
+    const affirmative = detectAgreement(text) || detectVisitRequest(text)
+      || detectMultiVisitIntent(text) || detectPluralViewingWish(text) || setMarker;
+    const deictic = /(?:него|nego|тој|toj|оној|onoj)/iu.test(form);
+    // A NUMBER INSIDE A QUESTION («колку чини 66?») is not an answer: only an
+    // affirmative, a correction, a set marker or a «за 78» shape resolves.
+    const namesAsAnswer = affirmative || narrowing || replacement !== null || setMarker
+      || /(?:\bza\b|\bза\b)/iu.test(form);
+    if (!namesAsAnswer) return false;
+    const known = new Set<number>([
+      ...p.propertyIds,
+      ...(p.recommended !== undefined ? [p.recommended] : []),
+      ...(session.slots.askedEbs ?? []),
+    ]);
+    const named = namedVisitEbs(text, [...known]);
+    const corrected = replacement ? Number(replacement[1]) : undefined;
+    if (corrected !== undefined && !named.includes(corrected)) named.push(corrected);
+    let set: number[];
+    if (corrected !== undefined) set = [corrected];
+    else if (narrowing && named.length > 0) set = named;
+    else if (named.length > 0) {
+      set = [...new Set([
+        ...(deictic && p.recommended !== undefined ? [p.recommended] : []),
+        ...named,
+      ])];
+    } else set = [...p.propertyIds];
+    if (set.length === 0) return false;
+    // A BARE «ДА» TO A PRESENTATION IS NOT A VISIT (the [19:22] contract): a
+    // present_set proposal is answered by a set question (handled above) or by
+    // a member pick («само 78»), never by a plain yes to the closer. Arming a
+    // visit on every affirmative would turn a remainder «да» into a booking.
+    if (p.action === 'present_set' || p.action === 'compare_properties') {
+      const pickedMember = narrowing || corrected !== undefined || (named.length > 0 && !setMarker);
+      if (!pickedMember) return false;
+    }
+    const current = session.slots.visitEbs ?? [];
+    const already = session.slots.visitWanted === true
+      && current.length === set.length
+      && current.every((eb, i) => eb === set[i]);
+    if (already) {
+      // THE TWO-MESSAGE SEQUENCE BOOKS ONCE (test 7): the repeat keeps the
+      // proposal's set and lets the lane answer it — no second disclosure.
+      p.answered = 'yes';
+      this.deps.sessions.set(session);
+      return false;
+    }
+    p.answered = 'yes';
+    // THE ACTION'S OWN HANDLER OWNS THE REPLY; IT MUST READ THIS SET. A fee,
+    // contact or term proposal already has a lane that knows what to say, so
+    // the resolution hands it the set and falls through (never a re-disclosure
+    // after the fee is on file).
+    if (p.action !== 'book_visit' && p.action !== 'present_set'
+      && p.action !== 'compare_properties') {
+      session.slots.visitWanted = true;
+      session.slots.visitEbs = set;
+      this.deps.sessions.set(session);
+      console.log(`[proposal] resolved for the ${p.action} lane: [${set.join(', ')}] from ${p.source}, not presentedIds`);
+      return false;
+    }
+    if (session.slots.feeDisclosed === true) {
+      session.slots.visitWanted = true;
+      session.slots.visitEbs = set;
+      this.deps.sessions.set(session);
+      console.log(`[proposal] resolved for the ${p.action} lane: [${set.join(', ')}] from ${p.source}, not presentedIds`);
+      return false;
+    }
+    console.log(`[proposal] pending proposal resolved: ${p.action}([${set.join(', ')}]) from ${p.source}, not presentedIds`);
+    await this.discloseVisitFee(session, chatId, text, set, set, 'proposal');
     return true;
   }
 
@@ -7464,13 +7699,14 @@ export class InboundHandler {
               street: streetName,
               d: Math.max(10, Math.round(far[0].d / 10) * 10),
               eb: far[0].p.eb,
+              id: far[0].p.id,
               from: 'stock',
             }];
             const dText = far[0].d < 1000
               ? `${Math.max(10, Math.round(far[0].d / 10) * 10)} m`
               : `${(far[0].d / 1000).toFixed(1).replace('.', ',')} km`;
             return `Околу ${displayPlaceName(streetName)} во моментов немам ништо во ${STREET_AT_M} m,`
-              + ` а најблиску што имам е на ${dText}.`
+              + ` а најблиску што имам е Евидентен број ${far[0].p.eb} на ${dText}.`
               + ` Дали би Ви одговарало нешто подалеку од ${displayPlaceName(streetName)}?`;
           }
         }
@@ -7792,9 +8028,13 @@ export class InboundHandler {
       ? `на ${name} или во ${alsoNamed.join(' или во ')}`
       : name ? `на ${name}` : '';
     const m = session.slots.poiNearestM;
+    // THE MEASURED ROW IS NAMED, NOT ONLY ITS DISTANCE (the [21:25] capture):
+    // «најблиску што имам е на 490 m» made the client ask «кој е тој стан?».
+    const eb = session.slots.poiNearestEb;
     const nearestText = m === undefined ? ''
-      : m < 1000 ? ` на ${Math.max(10, Math.round(m / 10) * 10)} метри`
-        : ` на ${(m / 1000).toFixed(1).replace('.', ',')} km`;
+      : `${eb !== undefined ? ` Евидентен број ${eb}` : ''}${m < 1000
+        ? ` на ${Math.max(10, Math.round(m / 10) * 10)} метри`
+        : ` на ${(m / 1000).toFixed(1).replace('.', ',')} km`}`;
     // THE RADIUS IS THE CLIENT'S OWN NUMBER (the [18:30] capture): the ring
     // said «(до 1 km)» after the client had asked for 2 km, and then offered
     // a flat 1,4 km away — the copy must name the radius it actually searched.
@@ -8892,6 +9132,12 @@ export class InboundHandler {
       return;
     }
     let session = this.deps.sessions.get(chatId) ?? freshSession(channel, chatId);
+    // THE PROPOSAL'S AGE (the [19:19] capture): one increment per client turn
+    // and the silence measured BEFORE this turn touches the clock. A proposal
+    // older than 5 turns or 30 minutes of silence is not an answer anymore.
+    const inboundGapMs = Date.now() - session.lastInboundAt;
+    session.turnSeq = (session.turnSeq ?? 0) + 1;
+    this.liveActionProposal(session, inboundGapMs);
     // THE CLIENT'S STATED RADIUS (the [18:28] capture): «ДО 2KM» widens the
     // ring for the rest of the search. A message that states none leaves the
     // slot alone; only an explicit radius writes it.
@@ -9304,6 +9550,11 @@ export class InboundHandler {
     // THE PREVIOUS ANSWER IS THE FIRST REFERENT (the [12:25] capture): «that
     // one at 490 m» resolves against what the last answer NAMED, before any
     // search lane and before the visit-resume path.
+    // A REPLY TO THE LAST ACTION PROPOSAL IS AN ACTION (the [19:19] capture):
+    // «за него и за 78», «двата», «само 66», «не» answer the question the
+    // previous reply asked. Resolve it BEFORE any lane re-derives the subject
+    // from the cards on screen.
+    if (await this.resolveActionProposal(session, chatId, text, inboundGapMs)) return;
     if (await this.serveServedReference(session, chatId, text)) return;
     if (await this.serveBandRowIdentity(session, chatId, text)) return;
     // THE BRIDGE'S OWN QUESTION (the [14:20] capture): «Дали организираме
@@ -10727,7 +10978,21 @@ export class InboundHandler {
     // NAMES an area is the band lane's question, not the table's. The predicate
     // already reads the static pool; the FEED's vocabulary (a micro-area only
     // the rows know) is checked here, because that list is this caller's fact.
-    const subjectPerM2Ask = detectSubjectPerM2Ask(text);
+    // THE ALL-SERVED FOLLOW-UP (the [21:59] capture): «НА СИТЕ» after a
+    // per-m² list has no rate noun and no question word — it is the same ask
+    // over the whole set. The marker alone is the answer, and only the reply
+    // that carried the rates can make it one (never a bare «сите» after any
+    // other turn).
+    const lastReplyText = assistantTexts(session).at(-1) ?? '';
+    const lastWasRateList = /(?:за|по)\s*м[²2]/iu.test(lastReplyText);
+    const allServedFollowUp = lastWasRateList
+      && InboundHandler.setMarkerSize(text) !== undefined
+      && !isFeeTraffic(text) && !detectVisitInterest(text);
+    // THE COMPARISON LANE OWNS «СПОРЕДБА» (the [19:19]/[21:09] contracts): the
+    // table lane calculates every served flat and records the visit proposal,
+    // so the per-m² subject branch stands down on its verb.
+    const subjectPerM2Ask = (detectSubjectPerM2Ask(text) || allServedFollowUp)
+      && !detectComparisonRequest(text);
     const subjectPerM2Area = subjectPerM2Ask
       ? detectLocation(text, await this.areaLocs(text)) : undefined;
     if (subjectPerM2Ask && subjectPerM2Area === undefined
@@ -10738,22 +11003,68 @@ export class InboundHandler {
       // the focus module's single-subject rule), so the client had to ask again
       // to hear the other. A definite plural («становиве», «двата», «овие два»)
       // is a set, and a rate question about a set is a rate per member.
-      const pluralRates = detectPluralFlatAsk(text) ? await this.perM2TableSet(session) : [];
+      // A SET-SIZE MARKER IS THE SET ASKED ABOUT (the [19:22] capture):
+      // «овие три» resolves against the set the last reply presented, never
+      // against the last single card. No matching set → ASK, never pick one.
+      // THE LIST ASK IS THE ALL-SERVED MARKER (the [21:59] capture): «направи
+      // ми листа на становиве со цена за м²» names the whole set on the table,
+      // exactly like «на сите» one turn later.
+      const marker = InboundHandler.setMarkerSize(text)
+        ?? (detectPerM2ListAsk(text) && !detectComparisonRequest(text) ? 'any' : undefined);
+      if (marker !== undefined) {
+        const set = this.servedSetForMarker(session, marker);
+        if (!set) {
+          const ask = 'Кој станови ги имате предвид? Кажете ми ги Евидентните броеви, за да Ви ја кажам цената за м².';
+          routeLog(chatId, text, 'SUBJECT_PER_M2');
+          pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+          pushHistory(session, { role: 'assistant', text: ask }, this.cfg.maxHistory);
+          this.deps.sessions.set(session);
+          await this.sendRaw(session, ask, 'deterministic');
+          return;
+        }
+        const setRates = await this.perM2TableSet(session, { ids: set });
+        if (setRates.length > 0) {
+          routeLog(chatId, text, 'SUBJECT_PER_M2');
+          const linesSet = setRates.map(({ p, rate }) => {
+            noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
+            return this.perM2RateLine(p, rate, session);
+          });
+          // THE RATE ANSWER IS THE COMPARISON the client asked for: no
+          // «shall I compare them?» tail over the question he just made.
+          const answerSet = linesSet.join('\n');
+          pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+          pushHistory(session, { role: 'assistant', text: answerSet }, this.cfg.maxHistory);
+          this.deps.sessions.set(session);
+          await this.sendRaw(session, answerSet, 'deterministic',
+            setRates.map(({ p }) => ({ type: 'property' as const, propertyId: p.eb })));
+          return;
+        }
+      }
+      // THE SERVED SET IS THE LIST (the [21:59] capture): «становиве» names the
+      // flats the presentation served — every one of them, not the single
+      // focus card. The ids are the record's own set; the fallback table read
+      // stays for a chat with no recorded set.
+      const servedIds = (session.slots.servedSet ?? []).filter(id => id > 0);
+      const pluralRates = detectPluralFlatAsk(text)
+        ? (servedIds.length >= 2
+          ? await this.perM2TableSet(session, { ids: servedIds })
+          : await this.perM2TableSet(session))
+        : [];
       if (pluralRates.length >= 2) {
         routeLog(chatId, text, 'SUBJECT_PER_M2');
-        const moneyP = (n: number): string => n.toLocaleString('mk-MK');
         const linesP = pluralRates.map(({ p, rate }) => {
           noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
-          const labelsP = ownerPropertyLabels(p);
-          return (session.slots.service ?? p.service) === 'rent'
-            ? `${labelsP.type} со Евидентен број ${p.eb} — кирија ${moneyP(p.price as number)} евра, односно ${moneyP(rate)} евра за м² (${p.sqm} м²).`
-            : `${labelsP.type} со Евидентен број ${p.eb} — ${moneyP(p.price as number)} евра, односно ${moneyP(rate)} евра за м² (${p.sqm} м²).`;
+          return this.perM2RateLine(p, rate, session);
         });
-        const answerP = `${linesP.join('\n')}\n\nДали сакате да ги споредам страна по страна — цена, квадратура и цена за м²?`;
+        // THE LIST IS THE ANSWER (the [19:22] contract): a computable list of
+        // rates never ends with «shall I compare them?» — the client just
+        // asked for exactly that comparison.
+        const answerP = linesP.join('\n');
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: answerP }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
-        await this.sendRaw(session, answerP, 'deterministic');
+        await this.sendRaw(session, answerP, 'deterministic',
+          pluralRates.map(({ p }) => ({ type: 'property' as const, propertyId: p.eb })));
         return;
       }
       // THE SUBJECT OF «колку му доаѓа» IS THE FLAT ON THE TABLE — resolved by
@@ -10869,11 +11180,23 @@ export class InboundHandler {
         // so the deictic reader resolves «него» into it exactly as it resolves
         // any card the client points at.
         const cheapest = bestRateEb(rows.map(r => r.p));
+        // THE QUESTION OFFERS THE RECOMMENDED FLAT OR THE NEXT BEST ONE (the
+        // [19:19] contract): the proposal's ACTION set is the pair the close
+        // named, never the three cards the table also held. The third row stays
+        // in `servedSet` for an ordinary deictic; it is not part of the action.
+        const alternative = cheapest === undefined ? undefined
+          : bestRateEb(rows.map(r => r.p).filter(p => p.eb !== cheapest));
         if (cheapest !== undefined) session.slots.propertyId = cheapest;
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
-        await this.sendRaw(session, answer, 'deterministic');
+        await this.sendRaw(session, answer, 'deterministic', undefined, {
+          action: 'book_visit',
+          propertyIds: [cheapest, alternative].filter((n): n is number => n !== undefined),
+          recommended: cheapest,
+          alternatives: alternative === undefined ? [] : [alternative],
+          source: 'comparison',
+        });
         return;
       }
     }
@@ -11326,7 +11649,15 @@ export class InboundHandler {
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
-        await this.sendRaw(session, answer, 'deterministic');
+        // THE CARDS ARE A SET THE CLIENT MAY ANSWER (the [19:22] capture):
+        // record what this reply presented, as typed data, so «овие три» is
+        // the set on the screen — never the last single card.
+        await this.sendRaw(session, answer, 'deterministic',
+          this.servedEntitiesForBatch(session, batch), {
+            action: 'present_set',
+            propertyIds: batch.map(p => p.eb),
+            source: 'served_set',
+          });
         return;
       }
     }
@@ -19411,7 +19742,19 @@ export class InboundHandler {
         } catch { /* advisory */ }
       }
       this.detGaveUp = false;
-      await this.sendRaw(session, ringAsk, 'deterministic:place-ring');
+      // THE MEASURED ROW IS AN ENTITY (the [21:25] capture): the sentence names
+      // it; the record binds it to the place and the metres, so the next
+      // «кој е тој на 490 м?» resolves against the same measurement.
+      await this.sendRaw(session, ringAsk, 'deterministic:place-ring',
+        session.slots.poiNearestId !== undefined && session.slots.poiNearestM !== undefined
+          && session.slots.poiAnchor
+          ? [{
+            type: 'distance',
+            propertyId: session.slots.poiNearestId,
+            anchor: String(session.slots.poiAnchor),
+            distanceM: session.slots.poiNearestM,
+          }]
+          : undefined);
       return;
     }
 
@@ -24725,7 +25068,14 @@ ${contactReminder}`;
     pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
     if (this.deps.enrichment) { try { this.deps.enrichment.insert({ chatId: session.chatId, state: 'closing', eventType, userMsg: this.lastUserText ?? '', replyText: reply, replySource: 'deterministic', bankKey }); } catch { /* ignore */ } }
-    await this.sendRaw(session, reply, 'deterministic', this.servedEntitiesForBatch(session, batch));
+    await this.sendRaw(session, reply, 'deterministic', this.servedEntitiesForBatch(session, batch), {
+      // EVERY PRESENTATION IS A SET ON OFFER (the [19:22] capture): the cards
+      // and their closer are recorded as one present_set proposal, so the next
+      // «овие три»/«двата» resolves against the cards the reply printed.
+      action: 'present_set',
+      propertyIds: batch.map(p => p.eb),
+      source: 'served_set',
+    });
     return true;
   }
 
@@ -27248,6 +27598,7 @@ ${contactReminder}`;
             const rest = withDist.filter(x => x.d === undefined).map(x => x.p);
             const nearest = known[0].d as number;
             session.slots.poiNearestM = nearest;
+            session.slots.poiNearestEb = known[0].p.eb;
             // THE NEAREST ROW IS REMEMBERED WHETHER OR NOT THE RING REFUSES IT
             // (the [08:23] field capture): `poiNearestId` was written only on
             // the far branch, so when a LATER carve emptied the batch the serve
@@ -27774,7 +28125,57 @@ ${contactReminder}`;
 
   /** THE TYPED DEICTIC/SET MARKERS (the [12:25]/[14:20] captures). */
   private static readonly SERVED_SET_MARKER_RE =
-    /(?<![\p{L}\p{N}])(?:двата|двете|dvata|dvete|obidvata|obidvete|обидвата|обидвете|ovie|овие|tie|тие|both|the\s+two)(?![\p{L}\p{N}])/iu;
+    /(?<![\p{L}\p{N}])(?:двата|двете|dvata|dvete|obidvata|obidvete|обидвата|обидвете|ovie|овие|tie|тие|both|the\s+two|сите\s+(?:три|два|две|четири|пет)|site\s+(?:tri|dva|dve|cetiri|pet)|all\s+(?:two|three|four|five)|these\s+(?:two|three|four|five))(?![\p{L}\p{N}])/iu;
+
+  /** THE SIZE A SET MARKER NAMES (the [19:22] capture): «овие три» is three,
+   *  «двата» is two, «овие»/«these» is any set. Undefined when the message
+   *  names no set. */
+  private static setMarkerSize(text: string): number | 'any' | undefined {
+    const t = normalizeMc(text);
+    const num = /(?<![\p{L}\p{N}])(?:овие|ovie|these|сите|site|all)\s+(два|две|три|четири|пет|two|three|four|five)(?![\p{L}\p{N}])/iu.exec(t);
+    if (num) {
+      const map: Record<string, number> = {
+        'два': 2, 'две': 2, 'три': 3, 'четири': 4, 'пет': 5,
+        two: 2, three: 3, four: 4, five: 5,
+      };
+      const n = map[(num[1] ?? '').toLowerCase()];
+      if (n !== undefined) return n;
+    }
+    if (/(?<![\p{L}\p{N}])(?:двата|двете|dvata|dvete|both|the\s+two)(?![\p{L}\p{N}])/iu.test(t)) return 2;
+    // THE ALL-SERVED MARKERS (the [21:59] capture): «НА СИТЕ» / «all» / «all
+    // of them» is the whole set on the table, regardless of its size. The
+    // caller resolves it against the served set and abstains when more than
+    // one candidate exists — never against one card.
+    if (/(?<![\p{L}\p{N}])(?:на\s+сите|na\s+site|сите\s+станови|site\s+stanovi|all\s+(?:of\s+them|the\s+flats?)|for\s+all\s+of\s+them|сите|site|all)(?![\p{L}\p{N}])/iu.test(t)) return 'any';
+    if (/(?<![\p{L}\p{N}])(?:овие|ovie|these|ова|ova|this)(?![\p{L}\p{N}])/iu.test(t)) return 'any';
+    return undefined;
+  }
+
+  /** THE SET A MARKER NAMES, from the pending proposal first (the 19:22
+   *  contract), else the newest served set of the SAME size. A mismatch is
+   *  undefined — the caller must ask, never pick the last presented. */
+  private servedSetForMarker(session: ChatSession, marker: number | 'any'): number[] | undefined {
+    const p = session.pendingActionProposal;
+    const live = !!p && Date.now() <= p.expiresAt && (session.turnSeq ?? 0) <= p.expiresTurn;
+    const matches = (ids: number[]): boolean =>
+      marker === 'any' ? ids.length > 0 : ids.length === marker;
+    if (live && p && matches(p.propertyIds)) return [...p.propertyIds];
+    const sets: number[][] = [];
+    const push = (ids?: number[]): void => {
+      if (!ids || ids.length === 0) return;
+      const set = [...new Set(ids)];
+      if (!sets.some(s => s.join(',') === set.join(','))) sets.push(set);
+    };
+    push(session.slots.servedSet);
+    const ring = session.slots.recentServedEntities ?? [];
+    for (let i = ring.length - 1; i >= 0; i--) {
+      push((ring[i] ?? [])
+        .filter(e => e.type === 'property' && e.propertyId !== undefined)
+        .map(e => e.propertyId as number));
+    }
+    if (marker === 'any') return sets.length === 1 ? sets[0] : undefined;
+    return sets.find(s => s.length === marker);
+  }
   private static readonly SERVED_DEICTIC_RE =
     /(?<![\p{L}\p{N}])(?:toj|тој|toa|тоа|onoj|оној|that\s+one|the\s+one|ovoj|овој)(?![\p{L}\p{N}])/iu;
 
@@ -27996,7 +28397,65 @@ ${contactReminder}`;
     return true;
   }
 
-  private async sendRaw(session: ChatSession, text: string, source = 'deterministic', entities?: ServedEntity[]): Promise<void> {
+  /** THE ACTION QUESTION THE REPLY ASKS, if any — the PARSER FALLBACK for a
+   *  lane that passed no typed proposal. It reads the ACTION only; the SET
+   *  comes from the typed entities the reply already recorded, never from the
+   *  prose (a sentence can name two streets and two figures, and only the lane
+   *  knows which owns which). A miss is logged. */
+  private actionQuestionIn(text: string): ActionProposalInput['action'] | undefined {
+    const form = normalizeMc(text);
+    if (/дали[^?]{0,140}(?:закаж|zakaz|разглед|razgled|посет|poset)/iu.test(form)) return 'book_visit';
+    if (/дали[^?]{0,140}(?:kontaktiram|контактирам|soglasuvate|согласувате|prifat|прифат)/iu.test(form)) {
+      return 'fee_agreement';
+    }
+    if (/(?:кој|koj)\s+(?:термин|termin)/iu.test(form)) return 'visit_time';
+    return undefined;
+  }
+
+  /** RECORD WHAT THE REPLY PROPOSED, at send time (the [19:19] contract).
+   *  Typed lane data is the primary source; the parser is a narrow fallback
+   *  over the recorded typed entities, and every miss is logged. */
+  private recordActionProposal(
+    session: ChatSession,
+    text: string,
+    input: ActionProposalInput | undefined,
+  ): void {
+    if (!input) {
+      // THE PARSER IS NOT THE PRIMARY SOURCE (CODER_MEMORY §6): a reply that
+      // asks an action question without typed lane data is a MISS to fix in
+      // that lane, never a set guessed from the cards. Guessing here re-opened
+      // fee asks over booked visits and narrowed «овие два» to one flat, so the
+      // miss is logged and no record is written.
+      const action = this.actionQuestionIn(text);
+      if (action) {
+        console.log(`[proposal] parse-miss: ${action} question served without typed proposal data — not recorded`);
+      }
+      return;
+    }
+    const ids = [...new Set(input.propertyIds)].slice(0, 4);
+    if (ids.length === 0) {
+      console.log(`[proposal] parse-miss: ${input.action} proposal with an empty set — not recorded`);
+      return;
+    }
+    const turnId = session.turnSeq ?? 0;
+    session.pendingActionProposal = {
+      action: input.action,
+      question: text,
+      chatId: session.chatId,
+      turnId,
+      expiresTurn: turnId + ACTION_PROPOSAL_MAX_TURNS,
+      expiresAt: Date.now() + ACTION_PROPOSAL_TTL_MS,
+      recommended: input.recommended,
+      alternatives: input.alternatives,
+      propertyIds: ids,
+      promisedSet: input.promisedSet ? [...new Set(input.promisedSet)] : undefined,
+      promisedAction: input.promisedAction,
+      source: input.source,
+    };
+    console.log(`[proposal] recorded: ${input.action}([${ids.join(', ')}]) src=${input.source}`);
+  }
+
+  private async sendRaw(session: ChatSession, text: string, source = 'deterministic', entities?: ServedEntity[], proposal?: ActionProposalInput): Promise<void> {
     // THE REMAINDER OFFER IS A ONE-TURN PROMISE: it was armed by the message
     // that carried the question, so a reply on any LATER client message spends
     // it (the bare «да» must never open rows two turns old).
@@ -28046,6 +28505,11 @@ ${contactReminder}`;
     // from another lane must never inherit a previous carve's number; the note
     // is consumed either way, so a stale count cannot outlive its batch.
     const rem = session.slots.batchRemainder;
+    // THE PROMISE IS RECORDED LAST (the [21:18]→[21:19] capture): the batch
+    // lane also passes its typed `present_set`, and recording the promise
+    // before it let that record overwrite the offer. The question this reply
+    // ends with IS the promise, so it is the proposal the next turn answers.
+    let promisedNow: number[] = [];
     if (rem) {
       session.slots.batchRemainder = undefined;
       const batchNow = session.slots.currentBatch ?? [];
@@ -28072,6 +28536,7 @@ ${contactReminder}`;
         if ((rem.queue?.length ?? 0) > 0) {
           session.slots.moreOfferPending = [...rem.queue!];
           session.slots.moreOfferInbound = session.lastInboundAt;
+          promisedNow = [...rem.queue!];
         }
       }
     }
@@ -28094,7 +28559,54 @@ ${contactReminder}`;
       named = await this.servedEntitiesFromSession(session);
     }
     if (!named || named.length === 0) named = this.entitiesFromReply(text, source);
+    // A CARD'S PER-PLACE DISTANCE IS A TYPED ENTITY (the [21:17] capture): the
+    // pair opener measured each card to the landmark AND the street; the record
+    // must carry the landmark measurement too, or «која е на 300 м од
+    // Католичка?» has nothing to resolve against. The card copy is the truth
+    // already sent; the parse only lifts the facts the card builder wrote.
+    for (const m of text.matchAll(/Евидентен број (\d+)[\s\S]{0,160}?на (\d+) m од ([^.\n]{2,60})/gu)) {
+      const id = Number(m[1]);
+      const d = Number(m[2]);
+      const anchor = m[3]!.trim();
+      if (!Number.isFinite(id) || !Number.isFinite(d) || !anchor) continue;
+      if ((named ?? []).some(e => e.type === 'distance' && e.propertyId === id && e.anchor === anchor)) continue;
+      named = [...(named ?? []), { type: 'distance', propertyId: id, anchor, distanceM: d }];
+      console.log(`[served] per-card distance recorded: EB ${id} at ${d} m from ${anchor}`);
+    }
+    // THE BAND'S MEASURED ROW IS A TYPED ENTITY (the [12:24]/[21:25] captures):
+    // the sentence says «најблиску што имам е Евидентен број N на D m». The
+    // lane built it from the row, so the record must carry the distance, not
+    // only the EB a prose reader can see. The ask holds the row and metres.
+    const bandSaid = /најблиску што имам е (?:Евидентен број )?(\d+)[^\n]{0,24}?на (\d+)\s*(?:m|метри)/u.exec(text);
+    if (bandSaid) {
+      const eb = Number(bandSaid[1]);
+      const d = Number(bandSaid[2]);
+      const ask = (session.slots.streetBandAsk ?? [])
+        .find(a => a.eb === eb && Math.abs(a.d - d) <= 20);
+      if (ask) {
+        const id = ask.id ?? ask.eb ?? eb;
+        named = [...(named ?? []).filter(e => !(e.type === 'distance' && e.propertyId === id)),
+          { type: 'distance', propertyId: id, anchor: ask.street, distanceM: ask.d }];
+        console.log(`[served] band distance recorded: EB ${eb} at ${ask.d} m from ${ask.street}`);
+      }
+    }
     this.recordServedEntities(session, named);
+    this.recordActionProposal(session, text, proposal);
+    // THE PROMISE IS THE REFERENT (the [21:18]→[21:19] capture): the reply
+    // asks «Дали би сакале да Ви ги покажам?», so its answer («ПОКАЖИ ГИ»)
+    // is resolved against THIS set before any lane and before the state gate.
+    // The old one-turn arm reached the MORE_STOCK lane, whose batch serve is
+    // denied in `discovery` — the state the two-card reply had left behind —
+    // and the generic ack answered the question Lina asked herself.
+    if (promisedNow.length > 0) {
+      this.recordActionProposal(session, text, {
+        action: 'present_set',
+        propertyIds: promisedNow,
+        promisedSet: promisedNow,
+        promisedAction: 'show_promised_set',
+        source: 'promised_set',
+      });
+    }
     // PERSIST the outbound clock ([01:17]/[01:20]): the ping-pong's ask window
     // is measured from lastOutboundAt on the NEXT read — a non-persisted clock
     // reads as 0 and the resume bridge swallowed the client's answer to an ask

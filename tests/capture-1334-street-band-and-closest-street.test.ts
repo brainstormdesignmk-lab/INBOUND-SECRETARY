@@ -130,7 +130,10 @@ test('the [13:34] capture: 200 m band, the widen question, 500 m on yes', async 
   const first = await say('SAKAM DA KUPAM DVOSOBEN STAN NA LENINOVA ILI RUZVELTOVA DO 180000');
   let s = sessions.get(chatId)!;
   assert.equal(ebIn(first, 92), true, `the Рузвелтова flat is at its street: ${first}`);
-  assert.equal(ebIn(first, 91), false,
+  // THE BAND NAMES ITS MEASURED ROW (the [21:25] contract): EB 91 is in the
+  // widen question as the near-miss, but it is not SERVED as a card on the
+  // street before the widen.
+  assert.doesNotMatch(first, /Станот под Евидентен број 91/u,
     `a flat 300 m from Ленинова is not «на Ленинова»: ${first} / ask=${JSON.stringify(s.slots.streetBandAsk)}`);
   assert.equal(ebIn(first, 93), false, `a flat 600 m away is not the street's: ${first}`);
   // The card never measures from the OTHER street's pin (the 970 m defect).

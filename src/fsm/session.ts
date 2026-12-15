@@ -20,6 +20,54 @@ export interface ServedEntity {
   unit?: string;
 }
 
+/** THE ACTION A REPLY PROPOSED, AS TYPED DATA (the [19:19] capture).
+ *  «Дали да Ви го закажам разгледувањето за него, или сакате да го видите и
+ *  другиот?» is a yes/no question over a SET. The next turn's «него», «за 78»,
+ *  «двата» or «не» answer THAT question — never the cards that happen to be on
+ *  screen. Written at send time from what the lane knows; resolved before any
+ *  action handler. Additive: no existing slot changes meaning. */
+export interface PendingActionProposal {
+  action: 'book_visit' | 'contact_owner' | 'fee_agreement' | 'visit_time'
+    | 'present_set' | 'compare_properties';
+  /** The question the client is answering, verbatim. */
+  question: string;
+  chatId: string;
+  /** The turn the proposal was sent on (see ChatSession.turnSeq). */
+  turnId: number;
+  /** 5 turns after `turnId` (AGENTS.md: the proposal TTL is 5 turns). */
+  expiresTurn: number;
+  /** 30 minutes after send. */
+  expiresAt: number;
+  /** The flat the question recommended («него» in the 19:19 capture). */
+  recommended?: number;
+  /** The alternatives the question named. */
+  alternatives?: number[];
+  /** THE SET the action acts on. Never `presentedIds`, never the cards on
+   *  screen: the 19:19 proposal is the pair [66, 78], not the three compared. */
+  propertyIds: number[];
+  /** THE SET THE REPLY OFFERED BUT DID NOT SERVE (the [21:18]→[21:19] capture):
+   *  «Има уште 3 станови … Дали би сакале да Ви ги покажам?». The client's
+   *  «ПОКАЖИ ГИ» answers the offer — the rows are the referent, not the state
+   *  the funnel happens to be in. */
+  promisedSet?: number[];
+  /** The action the offer promised. `show_promised_set` is served by the
+   *  resolution step itself, before any lane and its state gate. */
+  promisedAction?: 'show_promised_set';
+  source: 'comparison' | 'served_set' | 'served_entities' | 'reply_fallback' | 'proposal' | 'promised_set';
+  answered?: 'yes' | 'no';
+}
+
+/** What a lane passes to `sendRaw` for the proposal it just asked. */
+export interface ActionProposalInput {
+  action: PendingActionProposal['action'];
+  propertyIds: number[];
+  recommended?: number;
+  alternatives?: number[];
+  promisedSet?: number[];
+  promisedAction?: PendingActionProposal['promisedAction'];
+  source: PendingActionProposal['source'];
+}
+
 export interface SlotData {
   service?: Service;
   location?: string;
@@ -539,6 +587,11 @@ export interface SlotData {
    *  «кој е тој стан?». Without the row id the only answer was the same
    *  paragraph again. */
   poiNearestId?: number;
+  /** THE ROW'S ЕВИДЕНТЕН БРОЈ for the same answer (the [21:25] capture): the
+   *  reply named the distance (490 m) and not the flat, so the client heard a
+   *  number with no listing. Written with `poiNearestId` at every measurement
+   *  site and named in the sentence. */
+  poiNearestEb?: number;
   /** The flat whose distance was LAST measured for a named place (the [04:46]
    *  capture). «48 NA KOLKU METRA E DO SITI MOL?» measures EB 48; the next
    *  sentence is only the destination («A DO LEPTOKARIJA?»), so the measurement
@@ -603,7 +656,7 @@ export interface SlotData {
    *  `eb` is the row that distance was MEASURED on: the client points at it as
    *  «тој на 490 м» (the [12:24] capture), and without it the mention lane had
    *  no row to name. */
-  streetBandAsk?: Array<{ street: string; d: number; eb?: number; from?: 'pair' | 'stock' }>;
+  streetBandAsk?: Array<{ street: string; d: number; eb?: number; id?: number; from?: 'pair' | 'stock' }>;
   /** THE STREETS THE CLIENT WIDENED (the answer above). Their leg measures to
    *  `STREET_FAR_M` instead of `STREET_AT_M`; every other street keeps 200 m,
    *  and a new street/place search clears the list. */
@@ -729,6 +782,12 @@ export interface ChatSession {
    *  to see past the immediate predecessor. Each entry's own `previous` is
    *  dropped for storage — the chain lives here, not nested inside records. */
   recentTurns?: TurnAudit[];
+  /** THE ACTION THE LAST REPLY PROPOSED (the [19:19] capture): a yes/no
+   *  question over a SET. The next turn resolves «него», «за 78», «двата»
+   *  against THIS record before any action handler runs. */
+  pendingActionProposal?: PendingActionProposal;
+  /** One increment per client turn — the proposal's 5-turn TTL. */
+  turnSeq?: number;
 }
 
 export function freshSession(channel: string, chatId: string): ChatSession {
@@ -772,6 +831,8 @@ export function resetToIdle(s: ChatSession): void {
   s.history = [];
   s.returnState = undefined;
   s.terminatedAt = undefined;
+  s.pendingActionProposal = undefined;
+  s.turnSeq = undefined;
   s.resetGreeting = true; // next inbound gets a fresh greeting (prototype resetSession)
   s.resetFromTerminated = fromTerminated;
 }

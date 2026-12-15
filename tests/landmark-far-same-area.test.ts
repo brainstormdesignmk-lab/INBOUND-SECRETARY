@@ -142,6 +142,9 @@ test('[landmark ring] with nothing in the anchor naselba either, the binary ques
   assert.match(answer, /немам[^\n]*непосредна близина на Трговски центар Капитол/u, answer);
   assert.match(answer, /подалеку во истата населба|друга населба/u,
     `the client is asked which way to widen: ${answer}`);
-  assert.doesNotMatch(answer, /Евидентен број/u,
+  // THE WIDEN QUESTION NAMES ITS MEASURED ROW (the [21:25] contract): the
+  // nearest EB appears in the sentence, but no card is served from another
+  // area.
+  assert.doesNotMatch(answer, /Станот под Евидентен број/u,
     `no card is served when nothing near or in the naselba exists: ${answer}`);
 });

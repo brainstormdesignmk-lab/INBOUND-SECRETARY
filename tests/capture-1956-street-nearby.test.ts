@@ -188,7 +188,10 @@ test('an empty 200 m band asks «нешто подалеку од Партиза
 
   const ask = await say('ШТО ИМАШ НА ПАРТИЗАНСКА?');
   const s = sessions.get(chatId)!;
-  assert.doesNotMatch(ask, /Евидентен број 202/u, `nothing is served past the band: ${ask}`);
+  // THE BAND NAMES ITS MEASURED ROW (the [21:25] contract): EB 202 is in the
+  // sentence as the near-miss, but it is not SERVED as a card past the band.
+  assert.doesNotMatch(ask, /Станот под Евидентен број 202/u,
+    `nothing is served past the band: ${ask}`);
   assert.match(ask, /Дали би Ви одговарало нешто подалеку од Булевар Партизански Одреди\?$/u,
     `the widen question ends the turn: ${ask}`);
   assert.ok((s.slots.streetBandAsk ?? []).some(a => a.street === STREET),

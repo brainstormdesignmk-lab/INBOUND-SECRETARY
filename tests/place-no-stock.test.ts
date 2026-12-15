@@ -95,14 +95,16 @@ test('stock exists but only kilometres away: the place is named, the distance is
     `the absence is stated about the place he named: ${reply}`);
   // 2. the ring is the owner's number, and the distance is MEASURED
   assert.match(reply, /\(до 1 km\)/u, `the one-kilometre ring is stated: ${reply}`);
-  assert.match(reply, /најблиску што имам е на [\d.,]+\s*(?:km|км|метри)/u,
+  assert.match(reply, /најблиску што имам е (?:Евидентен број \d+ )?на [\d.,]+\s*(?:km|км|метри)/u,
     `the nearest option comes with its distance: ${reply}`);
   assert.match(reply, /3,2\s*(?:km|км)/iu, `the real distance (≈3.2 km): ${reply}`);
   // 3. BOTH ways out, as ONE question — and the choice is the client's
   assert.match(reply, /истата населба/u, `the same-naselba option is offered: ${reply}`);
   assert.match(reply, /друга населба/ui, `the other-neighbourhoods option is offered: ${reply}`);
   // 4. NOTHING is served: the far rows are not the answer to «близу до X»
-  assert.doesNotMatch(reply, /Евидентен број 50[12]/u, `no far card rides the ask: ${reply}`);
+  // The nearest EB is named in the measured sentence (the [21:25] contract);
+  // no far row is SERVED as a card.
+  assert.doesNotMatch(reply, /Станот под Евидентен број 50[12]/u, `no far card rides the ask: ${reply}`);
   assert.equal(s.slots.poiTooFarAsk, true, `the ring question is open: ${reply}`);
   assert.equal(s.state, 'presentation', `the funnel stays where it is: ${reply}`);
 });
