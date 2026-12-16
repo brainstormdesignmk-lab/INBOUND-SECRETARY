@@ -29,6 +29,7 @@ import { OwnerStore } from '../store/owners';
 import { PropertyService } from '../data/properties';
 import type { OfflineMapStore } from '../geo/offlineMap';
 import { parseVisitDateTime, formatDateOnly, formatTimeOnly } from './time';
+import { lifecycleSchedule, buildLifecycleTurn2, buildLifecycleTurn3, buildLifecycleOperatorCopy, lifecycleRecipients, type LifecycleVisit } from './lifecycle';
 import {
   buildAddressConfirm, ADDRESS_CONFIRM_BUMP, buildAddressConfirmed,
   buildMorningConfirm, CLIENT_LOCATION_FOLLOWUP, buildLocationMsg, mapsLinkFor,
@@ -134,10 +135,24 @@ export class VisitScheduler {
   /** When the morning confirmation goes out on the visit day: 09:00 for a
    *  morning visit (first visit hour gets the first message, so due visits are
    *  processed in visit-hour order), 10:00 for an afternoon one. */
+  /** Turn 2 (the day-before confirmation) is sent at 18:00 the day before the
+   *  visit (lifecycle protocol, 13:42–13:45). */
   private confirmTime(visit: Date): Date {
-    const d = new Date(visit.getFullYear(), visit.getMonth(), visit.getDate());
-    d.setHours(visit.getHours() < 12 ? 9 : 10, 0, 0, 0);
-    return d;
+    return lifecycleSchedule(visit).turn2;
+  }
+
+  /** Build the lifecycle view of this visit for the Turn 2/3 messages and the
+   *  complete operator copy. */
+  private lifecycleVisitFor(
+    eb: number, visit: Date, row: { clientName?: string; clientPhone?: string; agentPhone?: string | null },
+    address: string, location: string | undefined, ownerParty?: Party,
+  ): LifecycleVisit {
+    return {
+      eb, when: visit, agentPhone: row.agentPhone ?? '—',
+      clientName: row.clientName ?? '—', clientPhone: row.clientPhone ?? '—',
+      ownerName: ownerParty?.name, ownerPhone: ownerParty?.phone,
+      address, location,
+    };
   }
 
   private lookupTurn(appointmentId: number, turn: TurnName): TurnRow | undefined {
@@ -275,6 +290,10 @@ export class VisitScheduler {
     await this.deps.notifyOperator(buildOperatorLog(input.eb, 'arranged',
       input.owner, client, { owner: '-//-', client: 'OK' },
       { when: visit, agentPhone: input.agentPhone }));
+    console.log("[visit-recipients] Turn 1 → client_individual + owner_individual + operator; client's chat with Lina: excluded");
+    await this.deps.notifyOperator(buildLifecycleOperatorCopy(1,
+      this.lifecycleVisitFor(input.eb, visit, { clientName: input.clientName, clientPhone: input.clientPhone, agentPhone: input.agentPhone },
+        address, prop?.location, input.owner)));
     await this.deps.notifyOperator(buildOperatorLog(input.eb, 'address_confirm',
       input.owner, client, { owner: ownerOk ? 'OK' : 'FAIL', client: '-//-' },
       { when: visit, address }));
@@ -294,8 +313,9 @@ export class VisitScheduler {
     }
 
     // Turns 2+3 are scheduled; both stay blocked until addressConfirmed().
-    const confirmAt = this.confirmTime(visit).getTime();
-    const locationAt = visit.getTime() - 2 * 3600_000;
+    const schedTimes = lifecycleSchedule(visit);
+    const confirmAt = schedTimes.turn2.getTime();
+    const locationAt = schedTimes.turn3.getTime();
     const skipGraceMs = 30 * 60_000;
     this.upsertTurn(input.appointmentId, 'confirm', confirmAt,
       confirmAt < this.now.getTime() - skipGraceMs);
@@ -309,7 +329,7 @@ export class VisitScheduler {
     // turn. The dispatch decides instead: a day that ended up with a single
     // visit is skipped there (Turn 2 covers it).
     {
-      const dayBefore = new Date(visit.getFullYear(), visit.getMonth(), visit.getDate() - 1, 10, 0, 0, 0);
+      const dayBefore = new Date(visit.getFullYear(), visit.getMonth(), visit.getDate() - 1, 18, 0, 0, 0);
       this.upsertTurn(input.appointmentId, 'plan_day_before', dayBefore.getTime(),
         dayBefore.getTime() < this.now.getTime() - skipGraceMs);
     }
@@ -561,7 +581,7 @@ export class VisitScheduler {
         const at = turn === 'address_confirm' || turn === 'plan_day_before'
           ? new Date(t.scheduled_at)
           : turn === 'confirm' ? this.confirmTime(visit)
-          : new Date(visit.getTime() - 2 * 3600_000);
+          : lifecycleSchedule(visit).turn3;
         const dueNow = at.getTime() <= this.now.getTime();
         // THE VISIT-END SWEEP runs BEFORE the address gate, because a blocked
         // turn could never reach it: this branch used to sit behind
@@ -599,16 +619,26 @@ export class VisitScheduler {
           if (dueNow) await this.blockedDisclosure(row, turn, visit);
           continue;
         }
+        // A chain gets ONE day-before client message: the route plan. The
+        // per-stop Turn 2 confirm is superseded by plan_day_before when the
+        // day has >=2 stops (single visits keep Turn 2).
+        if (turn === 'confirm' && this.chainForDay(row.chatId, visit).length >= 2
+          && this.lookupTurn(row.id, 'plan_day_before')) {
+          this.db.db.prepare(
+            `UPDATE visit_turns SET status = 'skipped' WHERE appointment_id = ? AND turn = ? AND status = 'pending'`
+          ).run(row.id, turn);
+          continue;
+        }
         // A MORNING confirmation that arrives after Turn 3 is due is stale:
         // the location message supersedes it, and sending both would tell the
         // client «утринска потврда» + «ќе бидете известени 2 часа пред» +
         // «локација» one after another (visit audit #3's second half).
-        if (turn === 'confirm' && this.now.getTime() >= visit.getTime() - 2 * 3600_000) {
+        if (turn === 'confirm' && this.now.getTime() >= visit.getTime() - 4 * 3600_000) {
           this.db.db.prepare(
             `UPDATE visit_turns SET status = 'skipped' WHERE appointment_id = ? AND turn = ? AND status = 'pending'`
           ).run(row.id, turn);
           await this.escalateOnce(row.id, turn, ESC_DELIVERY_FAILED,
-            `[ЛОГ ПОСЕТА ЕБ ${row.propertyId}] TURN 2 SUPERSEDED — утринската потврда стана бесмислена (посетата е за помалку од 2 часа); Turn 3 го носи целиот термин.`);
+            `[ЛОГ ПОСЕТА ЕБ ${row.propertyId}] TURN 2 SUPERSEDED — потврдата стана бесмислена (посетата е за помалку од 4 часа); Turn 3 го носи целиот термин.`);
           continue;
         }
         if (dueNow) due.push({ row, turn, visit });
@@ -798,16 +828,34 @@ export class VisitScheduler {
       return;
     }
 
-    // ── Turn 2: morning confirmation, NO street (Turn 3 owns the disclosure).
+    // ── Turn 2: day-before confirmation (18:00), NO street (Turn 3 owns the
+    // disclosure). Turn 3: exact location at 4 hours before the visit.
+    //
+    // RECIPIENT CONTRACT (the 08:42 class): Turn 2 goes to the client's and
+    // owner's INDIVIDUAL channels plus the operator copy; Turn 3 goes to the
+    // OPERATOR ONLY. The client's chat with Lina is never a recipient.
+    const lifecycleVisit = this.lifecycleVisitFor(eb, d.visit, row, addr, prop?.location, ownerParty);
+    const lifecycleTurn = d.turn === 'confirm' ? 2 : 3;
+    const recips = lifecycleRecipients(lifecycleTurn);
+    console.log(`[visit-recipients] Turn ${lifecycleTurn} → ${recips.join(' + ')}; client's chat with Lina: excluded`);
     const text = d.turn === 'confirm'
-      ? buildMorningConfirm(eb, d.visit, row.agentPhone ?? '')
-      : buildLocationMsg(eb, d.visit, row.agentPhone ?? '', addr, mapsUrl);
+      ? buildLifecycleTurn2(lifecycleVisit)
+      : buildLifecycleTurn3(lifecycleVisit);
 
-    const status = await this.sendBoth({
-      appointmentId: row.id, chatId: row.chatId, eb,
-      time: row.time, agentPhone: row.agentPhone ?? '',
-      clientName: row.clientName, clientPhone: row.clientPhone, owner: ownerParty,
-    }, text);
+    let status: { owner: 'OK' | 'FAIL' | 'SKIP'; client: 'OK' | 'FAIL' | 'SKIP' } = { owner: 'SKIP', client: 'SKIP' };
+    if (lifecycleTurn === 2) {
+      const sent = await this.sendBoth({
+        appointmentId: row.id, chatId: row.chatId, eb,
+        time: row.time, agentPhone: row.agentPhone ?? '',
+        clientName: row.clientName, clientPhone: row.clientPhone, owner: ownerParty,
+      }, text);
+      status = { owner: sent.owner, client: sent.client };
+    } else {
+      // Turn 3 is operator-only: never call notifyClient / notifyOwner.
+      if (recips.includes('client_individual') || recips.includes('owner_individual')) {
+        throw new Error('Turn 3 recipient contract violated');
+      }
+    }
     if (d.turn === 'confirm' && status.client === 'OK') {
       await this.deps.notifyClient(row.chatId, CLIENT_LOCATION_FOLLOWUP);
     }
@@ -815,26 +863,29 @@ export class VisitScheduler {
     this.db.db.prepare(
       `UPDATE visit_turns SET status = 'sent', owner_status = ?, client_status = ?, sent_at = ?
        WHERE appointment_id = ? AND turn = ?`
-    ).run(status.owner === 'OK' ? 'sent' : 'failed', status.client === 'OK' ? 'sent' : 'failed',
+    ).run(status.owner === 'OK' ? 'sent' : status.owner === 'FAIL' ? 'failed' : 'operator_only',
+      status.client === 'OK' ? 'sent' : status.client === 'FAIL' ? 'failed' : 'operator_only',
       Date.now(), row.id, d.turn);
 
     const detail = d.turn === 'confirm'
       ? { when: d.visit, agentPhone: row.agentPhone ?? undefined }
       : { when: d.visit, address: addr, agentPhone: row.agentPhone ?? undefined };
     await this.deps.notifyOperator(buildOperatorLog(eb, d.turn, ownerParty, client,
-      { owner: status.owner === 'OK' ? 'OK' : 'FAIL', client: status.client === 'OK' ? 'OK' : '-//-' },
-      detail));
+      { owner: status.owner === 'OK' ? 'OK' : status.owner === 'FAIL' ? 'FAIL' : '-//-',
+        client: status.client === 'OK' ? 'OK' : status.client === 'FAIL' ? 'FAIL' : '-//-' },
+      { ...detail, ...(lifecycleTurn === 3 ? { note: 'ОПЕРАТОР (Turn 3 е само за оператор)' } : {}) }));
+    await this.deps.notifyOperator(buildLifecycleOperatorCopy(lifecycleTurn, lifecycleVisit));
 
     // Turn 3 carries the FINAL dossier to whoever walks the flat.
     if (d.turn === 'location') {
       await this.briefAgent(eb, d.visit, row.agentPhone ?? '', addr, mapsUrl, client);
     }
 
-    if (status.owner !== 'OK') {
+    if (status.owner === 'FAIL') {
       await this.escalateOnce(row.id, d.turn, ESC_DELIVERY_FAILED,
         `[ЛОГ ПОСЕТА ЕБ ${eb}] OWNER TURN ${d.turn === 'confirm' ? 2 : 3} NOT DELIVERED — сопственикот не ја доби пораката. Проверете го рачно.`);
     }
-    if (status.client !== 'OK') {
+    if (status.client === 'FAIL') {
       await this.escalateOnce(row.id, d.turn, ESC_DELIVERY_FAILED,
         `[ЛОГ ПОСЕТА ЕБ ${eb}] CLIENT TURN ${d.turn === 'confirm' ? 2 : 3} NOT DELIVERED — клиентот не ја доби пораката. Јавете му се.`);
     }

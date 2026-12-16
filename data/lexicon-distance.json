@@ -1,0 +1,197 @@
+{
+  "class": "distance",
+  "structural_forms": [
+    "distance_question",
+    "which_distance",
+    "deictic_distance",
+    "anchor_distance"
+  ],
+  "variants": {
+    "cyrillic": {
+      "distance_question": [
+        "што е тоа на 490 м од Ленинова",
+        "што е тоа на 490 метри од Ленинова",
+        "што е тоа на 80 м од Рузвелтова"
+      ],
+      "which_distance": [
+        "кој е тој стан на 490 м од Ленинова",
+        "кој е тој стан на 490 метри од Ленинова",
+        "кој е тој стан на 80 м од Рузвелтова",
+        "КОЈ Е ТОЈ НА 50М ОД ПАРТИЗАНСКА",
+        "КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА"
+      ],
+      "deictic_distance": [
+        "тој на 490 м од Ленинова",
+        "тоа на 490 метри од Ленинова",
+        "тој стан на 490 м од Ленинова"
+      ],
+      "anchor_distance": [
+        "кој е тој од Ленинова",
+        "кој е тој стан од Ленинова",
+        "што е тоа од Ленинова"
+      ]
+    },
+    "latin": {
+      "distance_question": [
+        "sto e toa na 490 m od Leninova",
+        "sto e toa na 490 metri od Leninova",
+        "sto e toa na 80 m od Ruzveltova"
+      ],
+      "which_distance": [
+        "koj e toj stan na 490 m od Leninova",
+        "koj e toj stan na 490 metri od Leninova",
+        "koj e toj stan na 80 m od Ruzveltova"
+      ],
+      "deictic_distance": [
+        "toj na 490 m od Leninova",
+        "toa na 490 metri od Leninova",
+        "toj stan na 490 m od Leninova"
+      ],
+      "anchor_distance": [
+        "koj e toj od Leninova",
+        "koj e toj stan od Leninova",
+        "sto e toa od Leninova"
+      ]
+    },
+    "english": {
+      "distance_question": [
+        "what is that one at 490 m from Leninova",
+        "what is that flat at 490 m from Leninova",
+        "what is that one at 80 m from Ruzveltova"
+      ],
+      "which_distance": [
+        "which flat is at 490 m from Leninova",
+        "which one is at 490 m from Leninova",
+        "which flat is at 80 m from Ruzveltova"
+      ],
+      "deictic_distance": [
+        "that one at 490 m from Leninova",
+        "the one at 490 m from Leninova",
+        "that flat at 490 m from Leninova"
+      ],
+      "anchor_distance": [
+        "which one from Leninova",
+        "which flat from Leninova",
+        "what is that one from Leninova"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "тој на 490 м од Ленинова",
+    "кој е тој",
+    "that one",
+    "the one from Leninova"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13540,
+    "agents_md_lines": 4205,
+    "tests_files": 435,
+    "drift_lines": 190433,
+    "chat_rows": 455,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {
+    "drift": [
+      {
+        "variant": "КОЈ Е ТОЈ НА 50М ОД ПАРТИЗАНСКА",
+        "form": "which_distance",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "drift"
+      }
+    ],
+    "chat_log": [
+      {
+        "variant": "КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА",
+        "form": "which_distance",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      }
+    ]
+  }
+}

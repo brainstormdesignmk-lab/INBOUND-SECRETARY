@@ -1,0 +1,305 @@
+{
+  "class": "slot-offer",
+  "generated": "2026-12-15",
+  "variants": {
+    "cyrillic": {
+      "owner_all_day": [
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "цел ден",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "целиот ден",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "секој ден",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "било кога",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "секогаш",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "се кога",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "owner_window": [
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "од 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "по 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "после 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "од 10 до 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "до 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "пред 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "client_yes": [
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 18",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 6",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "6 часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "од 10 часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 17",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "client_mismatch": [
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 7",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 22",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 8",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    },
+    "latin": {},
+    "english": {
+      "owner_all_day": [
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "all day",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "bilo koga",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "any time",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "owner_window": [
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "after 16",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "10-14",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "16:00-19:00",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "client_yes": [
+        {
+          "form": "client_yes",
+          "bucket": "english",
+          "variant": "18:00",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "english",
+          "variant": "17:00",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    }
+  }
+}

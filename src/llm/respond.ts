@@ -23,7 +23,9 @@ import { llmArbitrateKey } from './arbiterLlm';
 import type { BankStore } from '../store/bank';
 import { anchorIsOwnArea } from './ownArea';
 import { SYSTEM_PROMPT, stateTask, FALLBACKS, buildPropertyContext, buildPropertyCards, buildDiscoveryAsk, missingCriteriaAsk, displayPlaceName, buildFeeAsk, buildContactAsk, feeLadder, waiverAck, FIRST_QUESTIONS_PREFIX, LAST_INFO_PREFIX, pairBatchMeta } from './prompts';
-import { detectInvestmentOpinion, detectFeeWhy, detectRemark } from './deterministic';
+import { detectInvestmentOpinion, detectFeeWhy, detectRemark, detectVisitTime, hasDayWord, hasClockHint } from './deterministic';
+import { isFeeLaneContent } from './feeEntry';
+import { detectMoreInfoAsk, buildMoreInfoAnswer } from './moreInfo';
 
 // Anchored so a property price like "68.300 евра" never trips it — only a
 // STANDALONE 300/500/600 in денари (the viewing fee; buy is 500, rent 300)
@@ -412,8 +414,8 @@ export class Responder {
       propertyOnTable: !!(session.slots.propertyId || session.slots.interestedPropertyId
         || session.slots.lastPrice || session.slots.presentedIds?.length),
       feeAgreed: !!session.slots.viewingFeeAgreed,
-      feeBlocked: arbStore?.neverServes(userText, 'fee.') ?? false,
-      provisionBlocked: arbStore?.neverServes(userText, 'provision.') ?? false,
+      feeBlocked: typeof arbStore?.neverServes === 'function' ? arbStore.neverServes(userText, 'fee.') : false,
+      provisionBlocked: typeof arbStore?.neverServes === 'function' ? arbStore.neverServes(userText, 'provision.') : false,
     });
     if (arb.lane === null && arb.bucket) {
       const pick = await llmArbitrateKey(this.escalationLlm, userText, session.state, arb, deadlineAt);
@@ -668,13 +670,33 @@ export class Responder {
     // LLM prose, so it can't be skipped or paraphrased. Refusals use the
     // persuasion ladder; agreement moves to contact_collection (owner contact).
     if (session.state === 'closing') {
+      // THE FEE LANE ENTRY CHECK (the 10:37 class): a fee lane may fire only
+      // when the MESSAGE is fee traffic. The closing state alone is not
+      // evidence — a client asking for more property details after a fee
+      // disclosure must get the details, never the persuasion ladder.
+      const moreReq = detectMoreInfoAsk(userText);
+      if (moreReq && properties.length > 0) {
+        return { text: buildMoreInfoAnswer(properties[0]!, moreReq), source: 'deterministic' };
+      }
       // Digression guard: investment opinions, fee-why questions, conversational
       // remarks ("dobra lokacija ima") and other non-funnel messages must NOT
       // get the fee disclosure — they fall through to the LLM for a contextual
       // response. Without this, the closing state acts as a fee-disclosure
       // black hole that swallows every message (the 22:05 bug).
       const isDigression = detectInvestmentOpinion(userText) || detectFeeWhy(userText) || detectRemark(userText);
-      if (!isDigression) {
+      // A VISIT TERM UNDER THE OPEN FEE QUESTION IS FEE-LANE CONTEXT (the
+      // [09:52] capture): «ZA SREDA VO 6» answers the open fee question with a
+      // time; the fee question stays open and is re-served, never an LLM
+      // fallback. This is message content (a day/clock term), not state alone.
+      const timeTermUnderFee = detectVisitTime(userText) !== undefined || hasDayWord(userText) || hasClockHint(userText);
+      // A RESTATED VISIT SET UNDER THE OPEN FEE QUESTION IS FEE CONTEXT (the
+      // [09:53] capture): «ZA 66 I ZA 91 TI REKOV» restates the live visit
+      // flats; the fee question stays open and is served for that set. This
+      // is message content (it names the visit EBs), not state alone.
+      const visitEbs = session.slots.visitEbs ?? [];
+      const restatedVisitSet = visitEbs.length > 0
+        && visitEbs.every(eb => new RegExp(`(?:^|\\D)${eb}(?:\\D|$)`).test(userText));
+      if (!isDigression && (isFeeLaneContent(userText) || timeTermUnderFee || restatedVisitSet || properties.length === 0)) {
       // The fee disclosure/persuasion is bank-backed but stays DETERMINISTIC in
       // spirit: every variant was validated at generation time to carry the
       // exact amounts (500/300 денари) and the 0%-commission / "Дали се

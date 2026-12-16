@@ -54,9 +54,9 @@ function makeScheduler(nowRef: { t: Date }) {
   return { db, sched, clientMsgs, ownerMsgs, operatorLogs };
 }
 
-test('the 10:00 day-before reminder fires from the clock, not from a forced turn', async () => {
-  // forceTurn proves the COPY; this proves the SCHEDULE: the turn sits at 10:00
-  // the day before the visit and the ordinary tick (no operator) must send the
+test('the 18:00 day-before reminder fires from the clock, not from a forced turn', async () => {
+  // forceTurn proves the COPY; this proves the SCHEDULE: the turn sits at 18:00
+  // the day before the visit (lifecycle protocol 13:42–13:45, was 10:00) and the ordinary tick (no operator) must send the
   // route then — and only once.
   const nowRef = { t: new Date(2026, 10, 10, 9, 0, 0) }; // Tue 10.11, 09:00
   const h = makeScheduler(nowRef);
@@ -79,15 +79,15 @@ test('the 10:00 day-before reminder fires from the clock, not from a forced turn
   await h.sched.confirmAddress(ids[0]!);
   await h.sched.confirmAddress(ids[1]!);
 
-  // The day before at 09:59 nothing is due yet.
-  nowRef.t = new Date(2026, 10, 12, 9, 59, 0);
+  // The day before at 17:59 nothing is due yet.
+  nowRef.t = new Date(2026, 10, 12, 17, 59, 0);
   h.clientMsgs.length = 0;
   h.ownerMsgs.length = 0;
   await h.sched.tick();
-  assert.equal(h.clientMsgs.length, 0, `nothing before 10:00: ${JSON.stringify(h.clientMsgs)}`);
+  assert.equal(h.clientMsgs.length, 0, `nothing before 18:00: ${JSON.stringify(h.clientMsgs)}`);
 
-  // 10:00 the day before: the client's whole route, once; each owner his line.
-  nowRef.t = new Date(2026, 10, 12, 10, 0, 5);
+  // 18:00 the day before: the client's whole route, once; each owner his line.
+  nowRef.t = new Date(2026, 10, 12, 18, 0, 5);
   await h.sched.tick();
   assert.equal(h.clientMsgs.length, 1, `the route reaches the client once: ${JSON.stringify(h.clientMsgs)}`);
   const plan = h.clientMsgs[0]!;
@@ -99,7 +99,7 @@ test('the 10:00 day-before reminder fires from the clock, not from a forced turn
   assert.ok(h.operatorLogs.some(l => /PLAN DAY-BEFORE/u.test(l)), h.operatorLogs.join(' | '));
 
   // A later tick does not repeat it.
-  nowRef.t = new Date(2026, 10, 12, 10, 5, 0);
+  nowRef.t = new Date(2026, 10, 12, 18, 5, 0);
   await h.sched.tick();
   assert.equal(h.clientMsgs.length, 1, `the plan is sent once: ${JSON.stringify(h.clientMsgs)}`);
 });

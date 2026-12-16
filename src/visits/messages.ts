@@ -102,7 +102,7 @@ export function buildAgentBrief(
 
 /** Turn 2 — the client's follow-up after the morning confirmation. */
 export const CLIENT_LOCATION_FOLLOWUP =
-  'Ќе бидете известени за деталите и локацијата 2 часа пред посетата.';
+  'Ќе бидете известени за деталите и локацијата 4 часа пред посетата.';
 
 /**
  * Turn 3 — the EXACT location, 2 hours before the visit, to BOTH. The maps

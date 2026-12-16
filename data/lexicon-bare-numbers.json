@@ -1,0 +1,264 @@
+{
+  "class": "bare-numbers",
+  "generated": "2026-12-15",
+  "variants": {
+    "cyrillic": {
+      "visit_time_bare": [
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "6 часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "во 6",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "во 18",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "шест",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "шест часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "bare_other": [
+        {
+          "form": "bare_other",
+          "bucket": "cyrillic",
+          "variant": "два",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "cyrillic",
+          "variant": "три",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "cyrillic",
+          "variant": "четири",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "cyrillic",
+          "variant": "пет",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    },
+    "latin": {
+      "visit_time_bare": [
+        {
+          "form": "visit_time_bare",
+          "bucket": "latin",
+          "variant": "6",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "latin",
+          "variant": "18",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "latin",
+          "variant": "18:00",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "latin",
+          "variant": "6:00",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "bare_other": [
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "2",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "3",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "4",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "5",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "7",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "10",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "latin",
+          "variant": "12",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    },
+    "english": {
+      "visit_time_bare": [
+        {
+          "form": "visit_time_bare",
+          "bucket": "english",
+          "variant": "six",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "english",
+          "variant": "6 pm",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "bare_other": [
+        {
+          "form": "bare_other",
+          "bucket": "english",
+          "variant": "two",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "bare_other",
+          "bucket": "english",
+          "variant": "three",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    }
+  }
+}

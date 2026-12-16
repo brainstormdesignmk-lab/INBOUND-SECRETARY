@@ -128,18 +128,22 @@ test('audit #1/#2: the scheduler never sends a second «ДОГОВОРЕНА П�
   assert.equal(h.clientMsgs.length, 0, `a second arranged message was sent: ${h.clientMsgs.join(' | ')}`);
 
   // Turn 2 = morning confirmation: agent + term, NO street.
-  h.setClock(new Date(2026, 7, 17, 10, 0));
+  h.setClock(new Date(2026, 7, 17, 10, 0)); // after the due hour; escalation already fired at 18:00
   await h.sched.tick();
   const morning = h.clientMsgs.find(m => m.includes('АГЕНТ ЗА КОНТАКТ'));
   assert.ok(morning, h.clientMsgs.join(' | '));
   assert.ok(!morning!.includes('Бисер'), `Turn 2 leaked the street: ${morning}`);
   assert.ok(!morning!.includes('Адреса'), `Turn 2 leaked the street: ${morning}`);
 
-  // Turn 3 = the ONE disclosure.
+  // Turn 3 = the ONE disclosure, OPERATOR ONLY (the recipient-routing
+  // contract: the client's chat/individual channel never receives Turn 3; the
+  // operator gets the complete copy with address + maps link).
   h.setClock(new Date(2026, 7, 17, 14, 0));
   await h.sched.tick();
-  const location = h.clientMsgs.find(m => m.includes('ЛОКАЦИЈА'));
-  assert.ok(location, h.clientMsgs.join(' | '));
+  assert.equal(h.clientMsgs.filter(m => m.includes('ЛОКАЦИЈА')).length, 0,
+    `Turn 3 must not reach the client's channel: ${h.clientMsgs.join(' | ')}`);
+  const location = h.operatorLogs.find(m => m.includes('[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]'));
+  assert.ok(location, h.operatorLogs.join(' | '));
   assert.ok(location!.includes('Адреса: Бисер'), location);
   assert.ok(location!.includes('google.com/maps'), location);
   h.db.close();
@@ -183,7 +187,7 @@ test('audit #3: the Turn-0 bump LOOPS, and Turns 2/3 stay blocked on an address 
 
   // VISIT DAY: the morning confirm is DUE — and must NOT fire on an address
   // nobody confirmed (this is the defect that let the client into the street).
-  h.setClock(new Date(2026, 7, 17, 10, 0));
+  h.setClock(new Date(2026, 7, 17, 10, 0)); // after the due hour; escalation already fired at 18:00
   await h.sched.tick();
   assert.equal(h.clientMsgs.filter(m => m.includes('АГЕНТ ЗА КОНТАКТ')).length, 0,
     `Turn 2 fired on an UNCONFIRMED address: ${h.clientMsgs.join(' | ')}`);
@@ -192,11 +196,15 @@ test('audit #3: the Turn-0 bump LOOPS, and Turns 2/3 stay blocked on an address 
   assert.equal(h.clientMsgs.filter(m => m.includes('ЛОКАЦИЈА')).length, 0,
     `Turn 3 fired on an UNCONFIRMED address: ${h.clientMsgs.join(' | ')}`);
 
-  // The owner finally confirms: the blocked turns are released.
+  // The owner finally confirms: the blocked turns are released. Turn 3 is
+  // operator-only (recipient-routing contract): the operator gets the full
+  // Turn 3 copy with address + maps; the client channel gets no location.
   await h.sched.confirmAddress(h.apptId);
   h.setClock(new Date(2026, 7, 17, 14, 5));
   await h.sched.tick();
-  assert.equal(h.clientMsgs.filter(m => m.includes('ЛОКАЦИЈА')).length, 1, h.clientMsgs.join(' | '));
+  assert.equal(h.clientMsgs.filter(m => m.includes('ЛОКАЦИЈА')).length, 0, h.clientMsgs.join(' | '));
+  assert.ok(h.operatorLogs.some(l => l.includes('[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]') && l.includes('Бисер')),
+    h.operatorLogs.join('\n'));
   h.db.close();
 });
 
@@ -224,11 +232,15 @@ test('audit #3b: a withheld turn that falls due escalates, and the client is nev
   assert.ok(!capLine!.includes('НЕ доби Turn 2'), `the cap claims a missed turn: ${capLine}`);
   assert.match(capLine!, /НЕМА да бидат испратени/u, `the cap names the consequence: ${capLine}`);
   assert.match(capLine!, /посета/u, `the cap names the visit: ${capLine}`);
-  assert.equal(h.clientMsgs.length, 0, 'the cap itself tells the client nothing yet');
+  // Lifecycle protocol (13:42–13:45): Turn 2 is due at 18:00 the day before,
+  // the same hour as the 4th bump. The cap line itself adds no client copy; the
+  // single hold comes from the now-due Turn 2, never from the cap.
+  assert.equal(h.clientMsgs.length, 1, 'at 18:00 the due Turn 2 sends the one holding line');
+  assert.match(h.clientMsgs[0]!, /го проверувам со сопственикот/u, h.clientMsgs[0]);
 
   // VISIT MORNING: Turn 2 is due and withheld — the operator is told WHICH step
   // the client is not getting, and the client gets one honest holding line.
-  h.setClock(new Date(2026, 7, 17, 10, 0));
+  h.setClock(new Date(2026, 7, 17, 10, 0)); // after the due hour; escalation already fired at 18:00
   await h.sched.tick();
   const blockedConfirm = h.operatorLogs.find(l => l.includes('TURN 2 MORNING CONFIRM') && l.includes('НЕ Е ИСПРАТЕН'));
   assert.ok(blockedConfirm, h.operatorLogs.join('\n'));
@@ -355,7 +367,7 @@ test('audit #7: ONE log vocabulary (TURN 0..3) and the dossier the operator need
   const h = makeScheduler();
   await arrangeVisit(h);
   await h.sched.confirmAddress(h.apptId);
-  h.setClock(new Date(2026, 7, 17, 10, 0));
+  h.setClock(new Date(2026, 7, 17, 10, 0)); // after the due hour; escalation already fired at 18:00
   await h.sched.tick();
   const log = h.operatorLogs.join('\n');
   for (const label of ['TURN 0 ADDRESS CONFIRM', 'TURN 1 ARRANGED', 'TURN 2 MORNING CONFIRM']) {

@@ -1,0 +1,323 @@
+{
+  "class": "answer-forms",
+  "structural_forms": [
+    "affirmative",
+    "negative",
+    "correction",
+    "addition",
+    "unrelated",
+    "promised_answer"
+  ],
+  "variants": {
+    "cyrillic": {
+      "affirmative": [
+        "да",
+        "закажи",
+        "може",
+        "во ред",
+        "добро",
+        "се согласувам",
+        "да закажи",
+        "секако",
+        "важи",
+        "да да"
+      ],
+      "negative": [
+        "не",
+        "не фала",
+        "не закажувај",
+        "откажи",
+        "не сакам"
+      ],
+      "correction": [
+        "само 66",
+        "само 74",
+        "само 78",
+        "не 66 туку 74",
+        "не 66 туку 78"
+      ],
+      "addition": [
+        "за него и за 78",
+        "него и 74",
+        "и за 78",
+        "него и 74 стана",
+        "двата"
+      ],
+      "unrelated": [
+        "која е површината на 66",
+        "колку чини 66 по м2",
+        "кој е тој стан",
+        "каде е станот"
+      ],
+      "promised_answer": [
+        "покажи ги",
+        "покажи",
+        "покажи ми ги",
+        "покажи ми",
+        "да покажи",
+        "прикажи ги",
+        "продолжи",
+        "ОК"
+      ]
+    },
+    "latin": {
+      "affirmative": [
+        "da",
+        "zakazi",
+        "moze",
+        "vo red",
+        "dobro",
+        "se soglasuvam",
+        "da zakazi",
+        "sekako",
+        "vazi",
+        "da, se soglasuvam",
+        "DA MOZE",
+        "PA MOZE",
+        "DA DA"
+      ],
+      "negative": [
+        "ne",
+        "ne fala",
+        "ne zakazuvaj",
+        "otkazi",
+        "ne sakam"
+      ],
+      "correction": [
+        "samo 66",
+        "samo 74",
+        "samo 78",
+        "ne 66 tuku 74",
+        "ne 66 tuku 78"
+      ],
+      "addition": [
+        "za nego i za 78",
+        "nego i 74",
+        "i za 78",
+        "nego i 74 stana",
+        "dvata"
+      ],
+      "unrelated": [
+        "koja e povrsinata na 66",
+        "kolku cini 66 po m2",
+        "koj e toj stan",
+        "kade e stanot"
+      ],
+      "promised_answer": [
+        "pokazi gi",
+        "pokazi",
+        "pokazi mi gi",
+        "pokazi mi",
+        "da pokazi",
+        "prikazi gi",
+        "prodolzi"
+      ]
+    },
+    "english": {
+      "affirmative": [
+        "yes",
+        "yes please",
+        "ok",
+        "okay",
+        "sure",
+        "book it",
+        "book the visit",
+        "go ahead",
+        "do it",
+        "please do"
+      ],
+      "negative": [
+        "no",
+        "nope",
+        "no thanks",
+        "no thank you",
+        "don't",
+        "do not",
+        "don't book",
+        "cancel",
+        "not now"
+      ],
+      "correction": [
+        "only 66",
+        "only 74",
+        "only 78",
+        "just 66",
+        "not 66 but 74",
+        "not 66 but 78"
+      ],
+      "addition": [
+        "him and 78",
+        "it and 78",
+        "him and 74",
+        "the one and 78",
+        "that one and 74",
+        "both"
+      ],
+      "unrelated": [
+        "what is the area of 66",
+        "how much is 66 per m2",
+        "which flat is that",
+        "where is the flat"
+      ],
+      "promised_answer": [
+        "show them",
+        "show me",
+        "show",
+        "show the rest",
+        "show me the rest",
+        "show the others",
+        "the rest",
+        "the others",
+        "all of them",
+        "continue"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "да",
+    "даа",
+    "yes",
+    "ok",
+    "nope"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13553,
+    "agents_md_lines": 4205,
+    "tests_files": 435,
+    "drift_lines": 190437,
+    "chat_rows": 476,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {
+    "drift": [
+      {
+        "variant": "da, se soglasuvam",
+        "form": "affirmative",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "DA MOZE",
+        "form": "affirmative",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "PA MOZE",
+        "form": "affirmative",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "ОК",
+        "form": "promised_answer",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "drift"
+      }
+    ],
+    "chat_log": [
+      {
+        "variant": "да да",
+        "form": "affirmative",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "DA DA",
+        "form": "affirmative",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "chat_log"
+      }
+    ]
+  }
+}

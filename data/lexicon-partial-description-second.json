@@ -1,0 +1,287 @@
+{
+  "class": "partial-description search (second instance: studio in the same area, basement, cheap, the agency had it)",
+  "structural_forms": [
+    "type_studio",
+    "type_one_bedroom",
+    "type_two_bedroom",
+    "type_three_bedroom",
+    "type_house",
+    "area_same",
+    "area_direct",
+    "price_cheap",
+    "price_max",
+    "floor_basement",
+    "floor_ground",
+    "floor_number",
+    "had_it",
+    "help_request",
+    "disclaimer_no_eb",
+    "disclaimer_no_sqm",
+    "disclaimer_no_memory",
+    "full_description_second",
+    "full_description_first"
+  ],
+  "variants": {
+    "cyrillic": {
+      "type_studio": [
+        "гарсоњера",
+        "студио"
+      ],
+      "type_one_bedroom": [
+        "еднособен",
+        "one-bedroom"
+      ],
+      "type_two_bedroom": [
+        "двособен",
+        "двособен стан"
+      ],
+      "type_three_bedroom": [
+        "трисобен",
+        "трисобен стан"
+      ],
+      "type_house": [
+        "куќа"
+      ],
+      "area_same": [
+        "во тој реон",
+        "во истиот реон",
+        "во тоа место",
+        "во истата населба"
+      ],
+      "area_direct": [
+        "во Центар",
+        "во Карпош",
+        "во Аеродром"
+      ],
+      "price_cheap": [
+        "ефтина",
+        "ефтино",
+        "поволна"
+      ],
+      "price_max": [
+        "под 300 евра",
+        "до 300 евра"
+      ],
+      "floor_basement": [
+        "во сутерен",
+        "во подрум"
+      ],
+      "floor_ground": [
+        "во приземје",
+        "на приземје"
+      ],
+      "floor_number": [
+        "на 2 кат",
+        "на прв кат"
+      ],
+      "had_it": [
+        "што ја имавте",
+        "што ја имавме",
+        "што го имавте",
+        "го видов",
+        "на сајтот"
+      ],
+      "help_request": [
+        "помогни ми",
+        "најди ми",
+        "покажи ми",
+        "дали имате"
+      ],
+      "disclaimer_no_eb": [
+        "не го знам бројот",
+        "не го памтам бројот",
+        "не се сеќавам на бројот"
+      ],
+      "disclaimer_no_sqm": [
+        "не знам колку м²",
+        "не знам квадратура",
+        "не знам колку квадрати"
+      ],
+      "disclaimer_no_memory": [
+        "не се сеќавам",
+        "не памтам"
+      ],
+      "full_description_second": [
+        "ПОМОГНИ МИ СО ЕДНА ГАРСОЊЕРА ВО ТОЈ РЕОН ШТО ЈА ИМАВТЕ",
+        "ИСТО ЕФТИНА ВО СУТЕРЕН БЕШЕ, ТОА СУМ УПАМТИЛ",
+        "ПОМОГНИ МИ СО ЕДНА ЕФТИНА ГАРСОЊЕРА ВО ТОЈ РЕОН ВО СУТЕРЕН ШТО ЈА ИМАВТЕ"
+      ],
+      "full_description_first": [
+        "ИМАВТЕ ЕДНА ЕФТИНА ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА ЗА ИЗНАЈМУВАЊЕ, НЕ ГО ЗНАМ БРОЈОТ",
+        "ЕФТИНА КИРИЈА ИМАШЕ, АМА БРОЈОТ НЕ ГО ПАМТАМ"
+      ]
+    },
+    "latin": {
+      "type_studio": [
+        "garsonjera",
+        "studio"
+      ],
+      "type_one_bedroom": [
+        "one-bedroom",
+        "ednosoben"
+      ],
+      "type_two_bedroom": [
+        "dvosoben",
+        "two-bedroom"
+      ],
+      "type_three_bedroom": [
+        "trosen",
+        "trisoben",
+        "three-bedroom"
+      ],
+      "type_house": [
+        "kukja",
+        "house"
+      ],
+      "area_same": [
+        "vo toj reon",
+        "vo istiot reon",
+        "in that area",
+        "in the same area"
+      ],
+      "area_direct": [
+        "vo Centar",
+        "in Centar",
+        "vo Aerodrom"
+      ],
+      "price_cheap": [
+        "eftina",
+        "eftino",
+        "cheap",
+        "affordable"
+      ],
+      "price_max": [
+        "pod 300 evra",
+        "do 300 evra",
+        "under 300 evra"
+      ],
+      "floor_basement": [
+        "vo suteren",
+        "basement"
+      ],
+      "floor_ground": [
+        "vo prizemje",
+        "ground floor"
+      ],
+      "floor_number": [
+        "na 2 kat",
+        "on the 2nd floor"
+      ],
+      "had_it": [
+        "shto ja imavte",
+        "that you had",
+        "that the agency had",
+        "go vidov",
+        "na sajtot",
+        "on the site"
+      ],
+      "help_request": [
+        "pomogni mi",
+        "najdi mi",
+        "pokazhi mi",
+        "dali imate",
+        "help me",
+        "find me",
+        "show me",
+        "do you have"
+      ],
+      "disclaimer_no_eb": [
+        "ne go znam brojot",
+        "I do not know the number"
+      ],
+      "disclaimer_no_sqm": [
+        "ne znam kolku m2",
+        "I do not know the m2"
+      ],
+      "disclaimer_no_memory": [
+        "ne se sekjavam",
+        "I do not remember"
+      ],
+      "full_description_second": [
+        "POMOGNI MI SO EDNA GARSONJERA VO TOJ REON SHTO JA IMAVTE",
+        "ISTO EFTINA VO SUTEREN BESHE, TOA SUM UPAMTIL"
+      ],
+      "full_description_first": [
+        "IMAVTE EDNA EFTINA GARSONJERA KAJ CRNOGORSKA AMBASADA ZA IZNAJMUVANJE, NE GO ZNAM BROJOT"
+      ]
+    },
+    "english": {
+      "type_studio": [
+        "studio"
+      ],
+      "type_one_bedroom": [
+        "one-bedroom"
+      ],
+      "type_two_bedroom": [
+        "two-bedroom"
+      ],
+      "type_three_bedroom": [
+        "three-bedroom"
+      ],
+      "type_house": [
+        "house"
+      ],
+      "area_same": [
+        "in that area",
+        "in the same area"
+      ],
+      "area_direct": [
+        "in Centar"
+      ],
+      "price_cheap": [
+        "cheap",
+        "affordable"
+      ],
+      "price_max": [
+        "under 300",
+        "up to 300"
+      ],
+      "floor_basement": [
+        "basement"
+      ],
+      "floor_ground": [
+        "ground floor"
+      ],
+      "floor_number": [
+        "on the 2nd floor"
+      ],
+      "had_it": [
+        "that you had",
+        "that the agency had",
+        "on the site",
+        "I saw it"
+      ],
+      "help_request": [
+        "help me",
+        "find me",
+        "show me",
+        "do you have"
+      ],
+      "disclaimer_no_eb": [
+        "I do not know the number"
+      ],
+      "disclaimer_no_sqm": [
+        "I do not know the m2"
+      ],
+      "disclaimer_no_memory": [
+        "I do not remember"
+      ],
+      "full_description_second": [
+        "HELP ME WITH A CHEAP STUDIO IN THAT AREA THAT YOU HAD",
+        "IT WAS CHEAP IN THE BASEMENT, THAT IS WHAT I REMEMBER"
+      ],
+      "full_description_first": [
+        "YOU HAD A CHEAP STUDIO NEAR THE MONTENEGRIN EMBASSY FOR RENT, I DO NOT KNOW THE NUMBER"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  }
+}

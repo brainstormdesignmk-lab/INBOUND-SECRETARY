@@ -1,9 +1,11 @@
 {
   "why": "Pre-deploy-only checks: too expensive for the local loop. `npm run test:fast` drops these; `npm run test:c`, `npm test` and `npm run gate` always run them. The list is measured, never a convenience: a file goes in only from a profile run.",
-  "measured": "2026-12-13 full compiled profile with LINA_REQUIRE_MAP=1: 416 files, 3,108 tests, 54 min wall. Threshold: >250 s of per-file wall, plus the PTY funnel (217 s under load; it boots the real TUI).",
+  "measured": "2026-12-13 full compiled profile with LINA_REQUIRE_MAP=1: 416 files, 3,108 tests, 54 min wall. Threshold: >250 s of per-file wall. Rule: every file that boots a real terminal (PtySession or the pty funnel) is slow-tier, because under batch load its timing fails without a code defect (the 2026-12-16 batch: tui-crash-restore and tui-pty-funnel timed out; both pass solo).",
   "profile": ".bench/test-profile.json",
   "files": [
     "tests/tui-pty-funnel.test.ts",
+    "tests/tui-crash-restore.test.ts",
+    "tests/bank-dynamic-tui.test.ts",
     "tests/stuck.test.ts",
     "tests/size-answer-sweep.test.ts",
     "tests/landmark-intake-discovery.test.ts",

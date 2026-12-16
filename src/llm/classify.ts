@@ -3,7 +3,7 @@ import { ChatSession } from '../fsm/session';
 import { AppConfig } from '../config';
 import { Event, EventType, isValidEvent } from '../fsm/machine';
 import { PropertyService } from '../data/properties';
-import { extractSlots, DetectedSlots, detectLocation, buildEvent, detectContact, detectVisitInterest, detectPropertyInterest, detectPropertySelection, detectAgreement, detectVisitTime, detectTimeRejection, detectRejection, detectSeenProperty, detectLocatePick, detectSeeOffers, detectSuggestAlternatives, detectDrugAlternative, mentionsMore, detectAvailabilityAsk, detectFeeWhy, detectInvestmentOpinion, isPlausibleName, isValidPhone, isValidVisitTime, detectEyeCatch, detectWidenIntent, detectBedrooms, detectBedroomsRange, detectBudget, detectBusiness, detectHouse, detectGarsonjera, detectPlac, detectYardNeed, detectPriceAsk, detectService,  detectProvisionAsk, detectProvisionWho, hasDayWord, isWhereLandmarkQuestion, extractPoiWish, detectFeePaymentAgreement, detectConditionalFeeAccept, detectMetaClarify, detectMoreOptions, detectFeeComplaint, detectFeeSurprise, extractRentMath, detectTotalCostAsk, detectNegatedAgreement, detectNegatedFeePay, detectFeeRules, detectFeeTotalCost, detectFeeNag, detectFeeAmountAsk, detectVisitRequest, GREETING_ONLY_RE } from './deterministic';
+import { extractSlots, DetectedSlots, detectLocation, buildEvent, detectContact, detectVisitInterest, detectPropertyInterest, detectPropertySelection, detectAgreement, detectVisitTime, detectTimeRejection, detectRejection, detectSeenProperty, detectLocatePick, detectSeeOffers, detectSuggestAlternatives, detectDrugAlternative, mentionsMore, detectAvailabilityAsk, detectFeeWhy, detectInvestmentOpinion, isPlausibleName, isValidPhone, isValidVisitTime, detectEyeCatch, detectWidenIntent, detectBedrooms, detectBedroomsRange, detectBudget, detectBusiness, detectHouse, detectGarsonjera, detectPlac, detectYardNeed, detectPriceAsk, detectService,  detectProvisionAsk, detectProvisionWho, hasDayWord, isWhereLandmarkQuestion, extractPoiWish, detectFeePaymentAgreement, detectConditionalFeeAccept, detectMetaClarify, detectMoreOptions, detectFeeComplaint, detectFeeSurprise, extractRentMath, detectTotalCostAsk, detectNegatedAgreement, detectNegatedFeePay, detectFeeRules, detectFeeTotalCost, detectFeeNag, detectFeeAmountAsk, detectFeeScalingAsk, detectVisitRequest, GREETING_ONLY_RE } from './deterministic';
 
 // AN EXPLICIT FEE ACCEPTANCE — the words a client uses when he says YES TO THE
 // MONEY (not to the viewing): «се согласувам», «прифаќам», «ќе платам», «во
@@ -819,6 +819,14 @@ export class Classifier {
       && !detectInvestmentOpinion(text)) {
       ev = { type: 'STAY' };
     }
+    // FEE-SCALING arithmetic in closing (the 13:25 class): «АКО РАЗГЛЕДАМ 10
+    // СТАНА ? 5000 ?» asks how the fee scales — fee traffic, STAY, never a
+    // criteria event (it used to ride the «стана» noun into a place lane).
+    if ((ev.type === 'STAY' || ev.type === 'DETAILS_PROVIDED' || ev.type === 'INTERESTED') && session.state === 'closing'
+      && detectFeeScalingAsk(text) && !detectFeeWhy(text) && !detectRejection(text)
+      && !detectInvestmentOpinion(text)) {
+      ev = { type: 'STAY' };
+    }
     // Negated FEE-PAY refusal (the [09:1x] V16K11 capture: "ne sakam da
     // plakjam za otvaranje na stan" — NO agreement stem, so the negated-
     // agreement branch skipped it and the REJECTED classifier verdict dumped
@@ -1592,6 +1600,11 @@ export class Classifier {
     }
     if ((llmDown || parsed.event.type === 'STAY' || parsed.event.type === 'INTERESTED') && session.state === 'closing'
       && detectFeeTotalCost(text) && !detectFeeWhy(text)
+      && !detectRejection(text) && !detectInvestmentOpinion(text)) {
+      parsed.event = { type: 'STAY' };
+    }
+    if ((llmDown || parsed.event.type === 'STAY' || parsed.event.type === 'INTERESTED') && session.state === 'closing'
+      && detectFeeScalingAsk(text) && !detectFeeWhy(text)
       && !detectRejection(text) && !detectInvestmentOpinion(text)) {
       parsed.event = { type: 'STAY' };
     }

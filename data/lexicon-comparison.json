@@ -1,0 +1,256 @@
+{
+  "class": "comparison",
+  "structural_forms": [
+    "comparison_command",
+    "list_ask",
+    "set_2",
+    "set_3",
+    "set_4"
+  ],
+  "variants": {
+    "cyrillic": {
+      "comparison_command": [
+        "спореди ги",
+        "направи споредба",
+        "направи ми споредба на цени по квадрат",
+        "споредба на цени по м²",
+        "споредба",
+        "спореди ги овие станови",
+        "СПОРЕДИ МИ КОЛКУ СЕ ПО КВАДРАТ"
+      ],
+      "list_ask": [
+        "направи ми листа на становиве со цена за м²",
+        "дај ми листа на станови со цени по м²",
+        "листа на цени по квадрат",
+        "излистај станови по м²",
+        "направи ми листа со цени"
+      ],
+      "set_2": [
+        "овие два по м²",
+        "двете по м²",
+        "овие два по квадрат",
+        "колку е овие два по м²"
+      ],
+      "set_3": [
+        "овие три по м²",
+        "овие три по квадрат",
+        "колку е овие три по м²",
+        "сите три по м²",
+        "КОЛКУ БИ ДОШЛЕ ОВИЕ ТРИ СТАНА ПО М2",
+        "НПРАВИ СПОРЕДБА НА СИТЕ ТРИ"
+      ],
+      "set_4": [
+        "овие четири по м²",
+        "сите четири по квадрат",
+        "колку е овие четири по м²"
+      ]
+    },
+    "latin": {
+      "comparison_command": [
+        "sporedi gi",
+        "napravi sporedba",
+        "napravi mi sporedba na ceni po kvadrat",
+        "sporedba na ceni po m2",
+        "sporedi gi ovie stanovi",
+        "SPOREDI GI PO CENA ZA KVADRAT",
+        "NAPRAJ MI SPOREDBA SO PONUDENITE PRETHODNO",
+        "NAPRAVI MI SPOREDBA SO CENA PO M2"
+      ],
+      "list_ask": [
+        "napravi mi lista na stanovive so cena za m2",
+        "daj mi lista na stanovi so ceni po m2",
+        "lista na ceni po kvadrat",
+        "izlistaj stanovi po m2",
+        "NAPRAVI MI LISTA NA STANOVIVE SO CENA ZA M2"
+      ],
+      "set_2": [
+        "ovie dva po m2",
+        "dvete po m2",
+        "ovie dva po kvadrat",
+        "kolku e ovie dva po m2"
+      ],
+      "set_3": [
+        "ovie tri po m2",
+        "ovie tri po kvadrat",
+        "kolku e ovie tri po m2",
+        "site tri po m2",
+        "OVIE TRI PO M2"
+      ],
+      "set_4": [
+        "ovie cetiri po m2",
+        "site cetiri po kvadrat",
+        "kolku e ovie cetiri po m2"
+      ]
+    },
+    "english": {
+      "comparison_command": [
+        "compare them",
+        "compare these flats",
+        "make a comparison",
+        "comparison of prices per square metre",
+        "compare these three flats"
+      ],
+      "list_ask": [
+        "list of flats with price per m²",
+        "make a list of flats with price per m²",
+        "list of properties with price per m²",
+        "give me the list with prices per square metre"
+      ],
+      "set_2": [
+        "these two by price per m²",
+        "both by price per m²",
+        "price per m² for these two"
+      ],
+      "set_3": [
+        "these three by price per m²",
+        "these three flats price per m²",
+        "price per m² for these three",
+        "these three by square metre"
+      ],
+      "set_4": [
+        "these four by price per m²",
+        "price per m² for these four"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "спореди ги",
+    "споредба",
+    "листа со цени",
+    "sporedi gi",
+    "lista so ceni"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13540,
+    "agents_md_lines": 4205,
+    "tests_files": 435,
+    "drift_lines": 190433,
+    "chat_rows": 455,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {
+    "drift": [
+      {
+        "variant": "NAPRAJ MI SPOREDBA SO PONUDENITE PRETHODNO",
+        "form": "comparison_command",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "NAPRAVI MI SPOREDBA SO CENA PO M2",
+        "form": "comparison_command",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      }
+    ],
+    "chat_log": [
+      {
+        "variant": "СПОРЕДИ МИ КОЛКУ СЕ ПО КВАДРАТ",
+        "form": "comparison_command",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "КОЛКУ БИ ДОШЛЕ ОВИЕ ТРИ СТАНА ПО М2",
+        "form": "set_3",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "НПРАВИ СПОРЕДБА НА СИТЕ ТРИ",
+        "form": "set_3",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      }
+    ]
+  }
+}

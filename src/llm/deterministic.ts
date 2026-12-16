@@ -30,6 +30,7 @@ import { firstEbNumber, ebNumbersInText, EB_NUMBER_SOURCE } from './ebNumber';
 // ask is never a price negotiation (the route-drift replay). recommend.ts
 // imports only data/prompts/normalize, so there is no cycle.
 import { detectRecommendAsk } from './recommend';
+import { resolveSetMarker } from './setReference';
 import { AVAILABILITY_LEXICON, toRegexAlt, expandAdjective, adjectiveFormsV2, nounFormsV2, formsRegex, hasParkingWord } from './morphology';
 import { buildAvailabilitySlots, buildVisitSlots, buildSeenSlots, buildSizeWaivedSlots, buildPricePrioritySlots, buildWidenSlots, buildWhySlots,
   buildFeeWhySlots, buildFeePracticeSlots, buildFeeTotalCostSlots, buildFeeRulesSlots,
@@ -115,6 +116,9 @@ const FILLER_BRIDGE = new Set([
   // the map answered «сајт» with a bakery).
   'sajt', 'сајт', 'sajtot', 'сајтот', 'stranica', 'страница',
   'stranicata', 'страницата', 'stranata', 'страната',
+  // English proximity openers leave the article and «to» before the name
+  // ("near the Catholic church", "close to the City Mall").
+  'the', 'to', 'a', 'an', 'next', 'close', 'beside',
 ]);
 
 // Grammar the greedy tail runs INTO at the END — the ask verb of «NESTO OKOLU
@@ -158,7 +162,7 @@ const TRAILING_ASK_WORD = new Set([
 // every caller and test expects — the fold is the one place a Latin opener is
 // read, not a second vocabulary to keep in sync.
 const PROXIMITY_OPENER_SRC =
-  '(?:во\\s+бли[зж]ин(?:а|ата|у)|бли[зж]у|околу|около|окло|оклу|окоу|околин(?:а|ата)|спроти|наспроти|накај|кај|во\\s+реон(?:от|а|ови|иве)?\\s+на|до|do)';
+  '(?:во\\s+бли[зж]ин(?:а|ата|у)|бли[зж]у|околу|около|окло|оклу|окоу|околин(?:а|ата)|спроти|наспроти|накај|покрај|pokraj|кај|во\\s+реон(?:от|а|ови|иве)?\\s+на|close\\s+to|next\\s+to|near|beside|до|do)';
 export const POI_WISH_RE =
   new RegExp(PROXIMITY_OPENER_SRC + '\\s+([\\p{L}.][\\p{L}. \'-]{2,47})', 'giu');
 
@@ -172,7 +176,7 @@ export const POI_WISH_RE =
 // [20:24] capture: an ad 5 km away in Кисела Вода). Returns the offset of the
 // FIRST whole-word opener inside `tail` that is not at its start, or -1.
 function embeddedOpenerAt(tail: string): number {
-  const re = /(?<![\p{L}\p{N}])(?:кај|бли[зж]у|околу|спроти|наспроти|до)(?![\p{L}\p{N}])/giu;
+  const re = /(?<![\p{L}\p{N}])(?:покрај|pokraj|кај|бли[зж]у|околу|спроти|наспроти|до)(?![\p{L}\p{N}])/giu;
   const m = re.exec(tail);
   if (!m || m.index === 0) return -1;
   return m.index;
@@ -285,8 +289,14 @@ export function extractPoiWishCandidates(text: string, opts: { withCriteria?: bo
   // it to «окоу»). One family, two readers — the whole-word test is what keeps
   // «okolucinar» out, not the vocabulary.
   const nf = ' ' + normalizeMc(t).replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
-  if (!/ (?:во|бли[зж]ин(?:а|ата|у)?|бли[зж]у|околу|около|окло|оклу|окоу|околин(?:а|ата)?|спроти|наспроти|накај|кај|до) /iu.test(nf)) {
-    return [];
+  const rawNf = ' ' + t.replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const hasOpener = / (?:во|бли[зж]ин(?:а|ата|у)?|бли[зж]у|околу|около|окло|оклу|окоу|околин(?:а|ата)?|спроти|наспроти|накај|покрај|pokraj|кај|до) /iu.test(nf)
+    || / (?:near|next to|close to|beside) /iu.test(rawNf);
+  if (!hasOpener) {
+    // The fused-space typo has no whole-word opener ("кајКатоличка"); its
+    // candidate is still read here, or the place is lost before the map.
+    const fusedOnly = extractFusedPoiCandidates(t);
+    return (opts.withCriteria || !TARGETING_RE.test(t)) ? fusedOnly.filter(c => !isAreaNegated(t, c)) : [];
   }
   // WHOLE-MESSAGE veto (default): a message carrying a price/size/EB is a
   // search with criteria, not a bare landmark wish (frozen: "SAKAM STAN OKOLU
@@ -305,7 +315,45 @@ export function extractPoiWishCandidates(text: string, opts: { withCriteria?: bo
   const deny = (list: string[]): string[] => list.filter(c => !isAreaNegated(t, c));
   const raw = deny(collect(POI_WISH_RE, t));
   if (raw.length > 0) return raw; // the raw-script candidates win
-  return deny(collect(POI_WISH_RE, normalizeMc(t)));
+  const folded = deny(collect(POI_WISH_RE, normalizeMc(t)));
+  if (folded.length > 0) return folded;
+  return deny(extractFusedPoiCandidates(t));
+}
+
+// THE FUSED-SPACE ANCHOR (the class table's spacing variant): «кајКатоличка»,
+// «near the...» typed without spaces ("neartheCatholicchurch"), «kajkammarket».
+// The opener is found as a prefix of one long token; the remainder is the
+// anchor phrase the map lookup receives. Conservative: the remainder must be
+// at least five letters, and a lower-case fused token must be long enough that
+// a common word ("dostava") cannot trigger it.
+function extractFusedPoiCandidates(text: string): string[] {
+  const OPENERS = ['closeto', 'nextto', 'близу', 'blizu', 'покрај', 'pokraj', 'beside', 'near', 'кај', 'kaj', 'до', 'do'];
+  const out: string[] = [];
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  for (let wi = 0; wi < words.length; wi++) {
+    const word = words[wi]!;
+    if (/\d/u.test(word)) continue;
+    const low = word.toLowerCase();
+    let prepLen = 0;
+    for (const op of OPENERS) {
+      if (low.startsWith(op)) { prepLen = op.length; break; }
+    }
+    if (prepLen === 0) continue;
+    let rest = word.slice(prepLen);
+    if (/^the/iu.test(rest) && rest.length > 5) rest = rest.slice(3);
+    const hasUpper = /[\p{Lu}]/u.test(rest);
+    if (rest.length < (hasUpper ? 4 : 5)) continue;
+    if (!hasUpper && word.length < 11) continue;
+    const pieces = [rest];
+    for (let k = wi + 1; k < Math.min(words.length, wi + 3); k++) {
+      const nxt = words[k]!;
+      if (/\d/u.test(nxt) || /^(?:the|to|a|an|na|во|во|со|so|и|i|или|ili|od|од|do|до|za|за|e|е|li|ли|ima|има|sakam|сакам|do)$/iu.test(nxt)) break;
+      pieces.push(nxt);
+    }
+    const cand = pieces.join(' ').replace(/[?!,.:;]+$/u, '').trim();
+    if (cand.length >= 3 && cand.length <= 48 && !/\d/u.test(cand)) out.push(cand);
+  }
+  return out;
 }
 
 export function extractPoiWish(text: string, opts: { withCriteria?: boolean } = {}): string | undefined {
@@ -1951,7 +1999,7 @@ const FEE_PAY_VERB_RE = /(?:plat|плат|plakj|плаќ|naplat|наплат)/iu
  *  for the flats on the table. Never true for resistance (see the vetoes), for
  *  a bare amount ask («500 denari?» — no unit, no plural) or for any amount
  *  above the fee band (a property price). */
-export function detectFeePerPropertyAsk(text: string): boolean {
+function detectFeePerPropertyAskLegacy(text: string): boolean {
   const flat = text.replace(/\n/g, ' ').trim();
   if (!flat) return false;
   if (detectFeeWhy(flat) || detectFeeComplaint(flat) || detectFeeSurprise(flat) || detectFeeRules(flat)) return false;
@@ -1988,8 +2036,9 @@ export function detectFeePerPropertyAsk(text: string): boolean {
     // a pay verb) + a COUNT of the things a visit is sold for + a viewing anchor
     // IS that question; the serve multiplies the per-property rule by the count
     // (`feeArithmeticCount`), so the total is stated, never guessed.
+    const legacyCount = feeArithmeticCount(flat);
     if ((FEE_QUESTION_RE.test(flat) || FEE_PAY_VERB_RE.test(flat))
-      && feeArithmeticCount(flat) !== undefined
+      && legacyCount !== undefined && legacyCount >= 1 && legacyCount <= 9
       && FEE_PER_VIEW_ANCHOR_RE.test(flat)) return true;
     // THE AMOUNTLESS PER-VISIT QUESTION (the [19:40] capture): a PER-UNIT marker
     // + a VIEWING anchor + a fee-sized bare number — «ZA SEKOJ STAN STO KE SE
@@ -2022,6 +2071,157 @@ export function detectFeePerPropertyAsk(text: string): boolean {
   return FEE_PER_PLURAL_RE.test(normalizeMc(flat));
 }
 
+// THE FEE-SCALING / FEE-ARITHMETIC GRAMMAR (the 13:25 class): the client
+// asks HOW THE VIEWING FEE SCALES with the number of flats (or visits) — the
+// total for N flats, whether the fee is per flat or per visit, N × 500. It is
+// a GRAMMAR (not a resolver): any script/case/diacritic/spacing/typo form of
+// the fee-arithmetic phrasings. The policy the answer states is the agency's
+// actual one: 500 денари (10 евра) per property for BUY, 300 денари (5 евра) per
+// property for RENT, 0% buyer commission (AGENTS.md §2 + buildFeePerProperty).
+//
+// The class table rows include the reported live message:
+//   «АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 ?»
+// The old predicate missed it because (a) it required a currency or a viewing
+// NOUN beside a bare total (the phrase says «разгледам» — a VERB), (b) the
+// count arm capped digits at 9 (so 10/20 never returned a count), and (c) the
+// per-unit/multiplication forms had no grammar at all. The predicate also
+// vetoes the pinned property-price shapes (measurement words, price nouns,
+// EUR > 100, complaints/refusals) so the price and ladder lanes keep theirs.
+const FEE_SCALE_OBJ_CYR_SRC = '(?:стан\\p{L}*|недвижн\\p{L}*|недвизн\\p{L}*|некретнин\\p{L}*|посет\\p{L}*|објект\\p{L}*|ку[ќк]\\p{L}*|плац\\p{L}*|деловн\\p{L}*(?:\\s*простор\\p{L}*)?|простор\\p{L}*)';
+const FEE_SCALE_OBJ_CYR_RE = new RegExp(FEE_SCALE_OBJ_CYR_SRC, 'u');
+const FEE_SCALE_EN_OBJ_SRC = '(?:flats?|properties|apartments?|units?|visits?|viewings?)';
+const FEE_SCALE_EN_OBJ_RE = new RegExp(FEE_SCALE_EN_OBJ_SRC, 'u');
+const FEE_SCALE_CYR_WORDS: Record<string, number> = {
+  еден: 1, една: 1, едно: 1, два: 2, две: 2, три: 3, четири: 4, пет: 5,
+  шест: 6, седум: 7, осум: 8, девет: 9, десет: 10, единаесет: 11,
+  дванаесет: 12, тринаесет: 13, четиринаесет: 14, петнаесет: 15,
+  шеснаесет: 16, седумнаесет: 17, осумнаесет: 18, деветнаесет: 19, дваесет: 20,
+};
+const FEE_SCALE_EN_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
+  nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+  fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+};
+const FEE_SCALE_CYR_WORDS_SORTED = Object.entries(FEE_SCALE_CYR_WORDS).sort((a, b) => b[0].length - a[0].length);
+const FEE_SCALE_EN_WORDS_SORTED = Object.entries(FEE_SCALE_EN_WORDS).sort((a, b) => b[0].length - a[0].length);
+
+function feeScaleWordCount(word: string): number | undefined {
+  const low = word.toLowerCase();
+  if (FEE_SCALE_CYR_WORDS[low] !== undefined) return FEE_SCALE_CYR_WORDS[low];
+  if (FEE_SCALE_EN_WORDS[low] !== undefined) return FEE_SCALE_EN_WORDS[low];
+  const stripped = low.replace(/(?:те|та|то|от)$/u, '');
+  return FEE_SCALE_CYR_WORDS[stripped];
+}
+
+/** Fee-acceptance grammar (13:36 class): DOBRO / OK / DA / VO RED / FINE / YES /
+ *  MOŽE / SE SOGLASUVAM / PRIFAЌAM — a positive acceptance token, never a
+ *  negated agreement, refusal, complaint, why-question or fee objection. */
+export function detectFeeAcceptance(text: string): boolean {
+  const flat = text.replace(/\n/g, ' ').trim();
+  if (!flat) return false;
+  if (detectNegatedAgreement(flat) || detectNegatedFeePay(flat) || detectRejection(flat)) return false;
+  if (detectFeeWhy(flat) || detectFeeComplaint(flat) || detectFeeSurprise(flat)) return false;
+  if (detectFeeNag(flat) || detectProvisionResistance(flat) || detectFeeChargePushback(flat)) return false;
+  const cyr = normalizeMc(flat).toLowerCase();
+  return /^[^\p{L}]*(?:добро|добар|во\s*ред|ок|океј|да|може|се\s+согласувам|согласувам|прифаќам|fine|yes|ok|okay|moze|soglasuvam|prifakjam)(?![\p{L}])/iu.test(cyr)
+    || /^[^\p{L}]*(?:dobro|vo\s+red|okej|moze|soglasuvam|prifakjam|fine|yes|ok|okay)(?![\p{L}])/iu.test(flat);
+}
+
+/** Explicit EB numbers a booking request names («63 I 89», «EB 63 and EB 89»). */
+export function extractNamedEbs(text: string): number[] {
+  const flat = text.replace(/\n/g, ' ');
+  const out: number[] = [];
+  for (const m of flat.matchAll(/(?<![\d.])(\d{2,3})(?![\d.])/gu)) {
+    const n = Number(m[1]);
+    if (Number.isFinite(n) && n >= 10 && n <= 299 && !out.includes(n)) out.push(n);
+  }
+  return out;
+}
+
+/** True when the client asks about the fee ARITHMETIC — per property, the
+ *  total for N flats, N × the fee, or whether the fee is per flat/per visit.
+ *  State-free (the handler gates the serve; the class table seeds fee context). */
+export function detectFeeScalingAsk(text: string): boolean {
+  const flat = text.replace(/\n/g, ' ').trim();
+  if (!flat) return false;
+  if (detectFeeWhy(flat) || detectFeeComplaint(flat) || detectFeeSurprise(flat) || detectFeeRules(flat)) return false;
+  if (detectFeeNag(flat)) return false;
+  if (detectNegatedFeePay(flat) || detectNegatedAgreement(flat) || detectRejection(flat)) return false;
+  if (detectProvisionResistance(flat) || detectFeeChargePushback(flat)) return false;
+  if (detectFeePaymentAgreement(flat) && !/\?/.test(flat)) return false;
+  const raw = flat.toLowerCase();
+  const cyr = normalizeMc(flat).toLowerCase();
+  const cyrCompact = cyr.replace(/[^\p{L}\p{N}]/gu, '');
+  const rawCompact = raw.replace(/[^\p{L}\p{N}]/gu, '');
+  // Property measurements and price nouns keep their lanes (pinned siblings:
+  // "1000 kvadrata za dva stana", "KOLKU E CENATA ZA 3 STANA ?").
+  if (/(?:(?<![\p{L}])(?:квадрат|kvadrat|спалн|spaln)|(?<![\p{L}])(?:м|m)\s*[²2](?![\p{L}\d]))/u.test(cyr)) return false;
+  const hasView = FEE_PER_VIEW_ANCHOR_RE.test(cyr)
+    || /\b(?:visit|visits|view|views|viewing|viewings)\b/iu.test(raw)
+    || /(?:visit|viewing)/u.test(rawCompact);
+  if (/(?:цена|цени|cena|ceni|price|prices)/u.test(cyr) && !hasView) return false;
+  const count = feeArithmeticCount(flat);
+  // Fee-sized amounts: a fee unit/total in denars (50..20 000) or a fee-sized
+  // EUR amount (≤100). A EUR figure above 100 is property money, not the fee
+  // (pinned: "500 evra po stan", "1000 eur za gledanje na dva stana").
+  let hasFeeAmount = false;
+  // Grouped thousands may use a space («130 000»), a dot or a comma. Read the
+  // whole grouped figure so a property price is never split into a fake
+  // fee-sized «130». Bare figures below 300 are listing numbers/EBs («VIDAM 75
+  // I 78»), not fee amounts; explicit denar currency keeps the 50..20 000 band.
+  for (const m of raw.matchAll(/(?<![\d.,])(\d{1,3}(?:[\s.,]\d{3})+|\d{1,6})(?![\d.,])/gu)) {
+    const n = Number(m[1].replace(/[\s.,]/g, ''));
+    if (!Number.isFinite(n)) continue;
+    const at = m.index ?? 0;
+    const tail = raw.slice(at + m[0].length, at + m[0].length + 12);
+    const head = raw.slice(Math.max(0, at - 3), at);
+    const tailCur = tail.match(/^\s*(€|евра|евр|евро|evra|evr|evro|eur|мкд|mkd|денари|денар|ден|denari|denar|den)(?![\p{L}])/u);
+    const cur = tailCur ? tailCur[1]! : (/€\s*$/u.test(head) ? '€' : '');
+    const eur = /^(?:€|евр|evr|eur)/u.test(cur);
+    const den = /^(?:мкд|mkd|денари|денар|ден|denari|denar|den)/u.test(cur);
+    if (eur) {
+      if (n > 100) return false;
+      if (n >= 1) hasFeeAmount = true;
+    } else if (den && n >= 50 && n <= 20000) {
+      hasFeeAmount = true;
+    } else if (!cur && n >= 300 && n <= 20000) {
+      hasFeeAmount = true;
+    }
+  }
+  const hasObject = FEE_SCALE_OBJ_CYR_RE.test(cyr) || FEE_SCALE_EN_OBJ_RE.test(raw) || FEE_SCALE_EN_OBJ_RE.test(rawCompact);
+  // Flat/property noun only (not a visit noun): «колку за 10 станови» is
+  // arithmetic, while «КОЛКУ ЌЕ МЕ КОСТА 10 ПОСЕТИ?» is the pinned fee-amount
+  // disclosure ask and keeps the feeAmount lane.
+  const hasFlatObject = /(?:стан\p{L}*|недви[жз]\p{L}*|некретнин\p{L}*|ку[ќк]\p{L}*|плац\p{L}*|објект\p{L}*|простор\p{L}*)/u.test(cyr)
+    || /(?:flat|property|properties|apartment|unit)/u.test(raw)
+    || /(?:flat|property|apartment|unit)/u.test(rawCompact);
+  const perUnit = /(?:(?:по|за)\s*(?:секој|секоја|секое)\s*(?:стан|недви[жз]\p{L}*|посета|разглед\p{L}*|куќ)|по\s*(?:стан|недви[жз]\p{L}*|посета|разглед\p{L}*|куќ)|(?:секој|секоја|секое)\s*(?:стан|недви[жз]\p{L}*|посета|куќ)|за\s*(?:посетата|разглед\p{L}*))/u.test(cyr)
+    || /\b(?:per|each|every)\s*(?:flat|property|apartment|unit|visit|viewing)s?\b|\bfor\s+the\s+(?:visit|viewing)\b/iu.test(raw)
+    || /(?:per|each|every)(?:flat|property|apartment|unit|visit|viewing)|forthe(?:visit|viewing)/u.test(rawCompact);
+  const conditional = /(?:^|[^\p{L}])ако(?![^\p{L}])/u.test(cyr) || cyrCompact.startsWith('ако')
+    || /(?:^|[^a-z])if(?:[^a-z]|$)/u.test(raw) || rawCompact.startsWith('if');
+  const howMuch = /колку/u.test(cyr) || cyrCompact.includes('колку')
+    || /\bhow\s+much\b/iu.test(raw) || rawCompact.includes('howmuch');
+  const hasVisitVerb = /(?:посетам|посетиме|посети|разгледам|разгледувам|гледам|видам|погледнам)/u.test(cyr)
+    || /(?:look|see|view|visit)/u.test(rawCompact);
+  const hasDvata = /(?<![\p{L}])(?:двата|двете)(?![\p{L}])/u.test(cyr);
+  if (hasFeeAmount && perUnit) return true;
+  if (hasFeeAmount && count !== undefined && count >= 1 && count <= 20
+    && (hasObject || hasVisitVerb || perUnit || hasDvata || /[xх*×]/u.test(raw)
+      || /[xх*×]|(?<![\p{L}])кс(?![\p{L}])/u.test(cyr))) return true;
+  if (count !== undefined && count >= 1 && count <= 20 && conditional
+    && (hasObject || hasVisitVerb)) return true;
+  if (count !== undefined && count >= 1 && count <= 20 && howMuch
+    && (hasFlatObject || perUnit)) return true;
+  return false;
+}
+
+/** The legacy entry point: the class predicate plus the narrow legacy grammar
+ *  for forms outside the class table (twelve old field families). */
+export function detectFeePerPropertyAsk(text: string): boolean {
+  return detectFeeScalingAsk(text) || detectFeePerPropertyAskLegacy(text);
+}
+
 /** True when the burst names the ACT a visit fee is paid for — «посета»,
  *  «гледање», «видам» — the same anchor family the per-property arithmetic
  *  uses. A COUNT ALONE IS NOT A FEE QUESTION (the [11:47] value-compare turn):
@@ -2038,43 +2238,61 @@ export function namesVisitAnchor(text: string): boolean {
  *  → 2, «3 poseti» → 3. Undefined when the burst names no count: the serve
  *  then states the per-property rule without inventing a total. */
 export function feeArithmeticCount(text: string): number | undefined {
-  const cyr = normalizeMc(text.replace(/\n/g, ' ')).toLowerCase();
+  const raw = text.replace(/\n/g, ' ').trim().toLowerCase();
+  const cyr = normalizeMc(raw);
+  if (!raw) return undefined;
   if (/(?<![\p{L}])(?:двата|двете)(?![\p{L}])/u.test(cyr)) return 2;
+  const feeAmt = (n: number) => n >= 50 && n <= 20000;
+  // N × fee (verbatim arithmetic, any script/operator spelling; spacing-safe).
+  const OP = '(?:[xх*×]|кс|пати|pati)';
+  const op = raw.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${OP}\\s*(\\d{2,5})(?!\\d)`, 'u'))
+    ?? cyr.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${OP}\\s*(\\d{2,5})(?!\\d)`, 'u'));
+  if (op && feeAmt(Number(op[2]))) { const c = Number(op[1]); if (c >= 1 && c <= 20) return c; }
+  const opRev = raw.match(new RegExp(`(?<!\\d)(\\d{2,5})\\s*${OP}\\s*(\\d{1,2})(?!\\d)`, 'u'))
+    ?? cyr.match(new RegExp(`(?<!\\d)(\\d{2,5})\\s*${OP}\\s*(\\d{1,2})(?!\\d)`, 'u'));
+  if (opRev && feeAmt(Number(opRev[1]))) { const c = Number(opRev[2]); if (c >= 1 && c <= 20) return c; }
   // THE OBJECT IS ANY THING A VISIT IS PAID FOR (the [05:13] field capture):
   // «KOLKU TREBA DA PLATAM ZA 3 KUKJI DA VIDAM?» is three visits — 3 × 500 —
   // and the count missed it because the noun list held only стан/посета/објект
-  // words. The whole family the agency sells a visit for belongs here: flats,
-  // houses, plots, business premises. Copied nouns are a bug by construction,
-  // so the list is ONE constant used by both arms below.
-  const VISIT_OBJECTS = '(?:недвижности|недвижност|стана|станот|станови|посети|посета|објекти|објект|куќи|куќа|куќата|плацови|плацот|плац|деловни простори|деловен простор)';
-  // «dva stana» / «две посети» / «две куќи» — the count the client multiplies.
-  if (new RegExp(`(?<![\\p{L}])(?:два|две)\\s+${VISIT_OBJECTS}`, 'u').test(cyr)) return 2;
-  const m = cyr.match(new RegExp(`(?<![\\p{L}])(\\d{1,2})\\s*${VISIT_OBJECTS}`, 'u'));
+  // words. The list is a grammar (stems + inflections) shared by every arm,
+  // including the decapitalised/misspelled forms of the class table.
+  const VISIT_OBJECTS = FEE_SCALE_OBJ_CYR_SRC;
+  // English count rows (class table): "10 flats 5000", "ten visits", ...
+  const enDigit = raw.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${FEE_SCALE_EN_OBJ_SRC}`, 'u'));
+  if (enDigit) { const n = Number(enDigit[1]); if (n >= 1 && n <= 20) return n; }
+  const enWord = raw.match(new RegExp(`(?<![\\p{L}])([a-z]+)\\s*${FEE_SCALE_EN_OBJ_SRC}`, 'u'));
+  if (enWord) { const n = FEE_SCALE_EN_WORDS[enWord[1]]; if (n !== undefined) return n; }
+  const rawCompact = raw.replace(/[^\p{L}\p{N}]/gu, '');
+  for (const [w, n] of FEE_SCALE_EN_WORDS_SORTED) {
+    if (new RegExp(`${w}${FEE_SCALE_EN_OBJ_SRC}`, 'u').test(rawCompact)) return n;
+  }
+  // «2 стана» / «3 стана» / «10 станов…» — digits 1..20 (was capped at 9,
+  // which made the live 10-flat fee question lose its count).
+  const m = cyr.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${VISIT_OBJECTS}`, 'u'));
   if (m) {
     const n = Number(m[1]);
-    if (n >= 1 && n <= 9) return n;
+    if (n >= 1 && n <= 20) return n;
   }
   // WORDED COUNTS COUNT TOO (the [12:00] capture): «АКО ПОСЕТАМ ТРИ ?» is the
-  // same question as «АКО ПОСЕТАМ 3 ?», and «три посети» the same as «3 посети».
-  // A COUNT IS A DIGIT OR ITS WORD — reading only the digit is the same defect
-  // as listing one spelling of a word family.
-  const WORDS: Record<string, number> = {
-    еден: 1, една: 1, едно: 1, два: 2, две: 2, три: 3, четири: 4, пет: 5,
-    шест: 6, седум: 7, осум: 8, девет: 9,
-  };
-  const wordObject = cyr.match(new RegExp(`(?<![\\p{L}])([\\p{L}]+)\\s+${VISIT_OBJECTS}`, 'u'));
-  if (wordObject && WORDS[wordObject[1]] !== undefined) return WORDS[wordObject[1]];
+  // same as «3 ?», and «три посети» the same as «3 посети». 10/20 included.
+  const wordObject = cyr.match(new RegExp(`(?<![\\p{L}])([\\p{L}]+)\\s*${VISIT_OBJECTS}`, 'u'));
+  if (wordObject) { const n = feeScaleWordCount(wordObject[1]); if (n !== undefined && n >= 1 && n <= 20) return n; }
+  // Fused spacing typo of a worded count ("акоразгледамдесетстана").
+  const cyrCompact = cyr.replace(/[^\p{L}\p{N}]/gu, '');
+  for (const [w, n] of FEE_SCALE_CYR_WORDS_SORTED) {
+    if (new RegExp(`${w}(?:те|та|то|от)?${VISIT_OBJECTS}`, 'u').test(cyrCompact)) return n;
+  }
   // THE BARE VISIT-COUNT QUESTION (the [12:00] capture): «АКО ПОСЕТАМ 3 ?» names
   // the visits with a VERB and a figure — no object noun at all, because the
   // subject is the visits already on the table. A MONEY word anywhere keeps the
   // amount lanes (a rate question is not arithmetic), and a figure outside 1–9
   // is an Евидентен број («АКО ПОСЕТАМ 82») — a visit TO 82, not eighty-two
   // visits.
-  if (/(?:€|евр|evr|ден|den)/u.test(cyr)) return undefined;
+  if (/(?:€|евр|evr|ден|den|квадрат|kvadrat|(?:м|m)\s*[²2])/u.test(cyr)) return undefined;
   const bare = cyr.match(/(?<![\p{L}])(?:посетам|посетиме|посети|посетил|посетиле|посетувам|посетуваме|posetam|posetime|poseti|posetil|posetile|posetuvam|posetuvame|видам|vidam|видиме|vidime)\s+(?:уште\s+|uste\s+)?(\d{1,2}|[\p{L}]+)(?![\p{L}\d])/u);
   if (!bare) return undefined;
-  const raw = bare[1];
-  const n = /^\d+$/u.test(raw) ? Number(raw) : WORDS[raw];
+  const rawCount = bare[1];
+  const n = /^\d+$/u.test(rawCount) ? Number(rawCount) : feeScaleWordCount(rawCount);
   return n !== undefined && n >= 1 && n <= 9 ? n : undefined;
 }
 
@@ -2755,7 +2973,7 @@ export function detectFeeSurprise(text: string): boolean {
 // capture: a client asking for dearer flats got the fee rationale). The
 // lookbehind keeps every real complaint ("скапо е", "многу скупо") while
 // «по/нај/пре+скап» comparatives stay out.
-const FEE_COMPLAINT_RE = /(?:(?<![\p{L}])(?:скуп|скап|скупо)\p{L}*|надомест\w*[^.!?\n]{0,40}(?:зошто|што|која|вклуч|содржи|поент|постиг|смисла)\w*|(?:надомест|посета|платим|плаќам|платам)(?:.*?(?:скуп|скап|неприступн|премал|повеќе|недостат))|(?:5\d{2}|3\d{2})\s*(?:ден|денар|евр|еура|мкд|denari).*?(?:скуп|скап|повеќе|неприступн)|(?:50\s+стан|стан.*50|50.*стан).*(?:\d+\s*(?:ден|денар|евр|мкд))|надомест.*(?:\d+)\s*(?:денари).*?(?:скуп|скап|повеќе|непостиг))/iu;
+const FEE_COMPLAINT_RE = /(?:(?<![\p{L}])(?:скуп|скап|скупо)\p{L}*|надомест\w*[^.!?\n]{0,40}(?:зошто|што|која|вклуч|содржи|поент|постиг|смисла)\w*|(?:надомест|посета|платим|плаќам|платам)(?:.*?(?:скуп|скап|неприступн|премал|повеќе|недостат))|(?:5\d{2}|3\d{2})\s*(?:ден|денар|евр|еура|мкд|denari).*?(?:скуп|скап|повеќе|неприступн)|(?:(?<![\p{L}\p{N}])50\s+стан|стан.*(?<![\p{L}\p{N}])50(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])50(?![\p{L}\p{N}]).*стан).*(?:\d+\s*(?:ден|денар|евр|мкд))|надомест.*(?:\d+)\s*(?:денари).*?(?:скуп|скап|повеќе|непостиг))/iu;
 // Also catch direct price-complaint markers: the fee amount + "too expensive"
 const FEE_PRICE_COMPLAINT_RE = /(?:(?:500|300)\s*(?:денари|ден|мкд|mkd|ден\.))[^.!?\n]{0,60}(?:скуп|скап|неприступн|премал|повеќе|жеш|недостат|nadvoz)/iu;
 
@@ -2822,7 +3040,15 @@ export function detectFeeComplaint(text: string): boolean {
   // property price → the fee-why rationale lane. BOTH scripts (the Cyrillic
   // forms are literal here; the Latin source constant never rides through
   // matchesBoth).
-  if (_feeTotalCostSlotsRe.test(flat)) return true;
+  // Total-cost arithmetic is a COMPLAINT only when the client pins their own
+  // spend ("na gladno", "od moj djeb") or adds another complaint marker; the
+  // neutral total ("10 flats = 3000") is the fee-arithmetic class and keeps
+  // the arithmetic answer. Pinned gripe shapes stay complaints.
+  if (_feeTotalCostSlotsRe.test(flat)) {
+    return /(?<![\p{L}\p{N}])(?:џеб\p{L}*|dj?z?eb\w*|на\s+гладно|na\s+gladno|за\s+ништо|za\s+nishto|за\s+нисо|za\s+нисо|бадава|badava)(?![\p{L}\p{N}])/iu.test(flat)
+      || FEE_COMPLAINT_RE.test(flat) || matchesBoth(FEE_PRICE_COMPLAINT_RE, flat)
+      || FEE_AMOUNT_COUNTER_RE.test(flat) || matchesBoth(FEE_GRAMMAR_RE, flat);
+  }
   return FEE_COMPLAINT_RE.test(flat) || matchesBoth(FEE_PRICE_COMPLAINT_RE, flat) || FEE_AMOUNT_COUNTER_RE.test(flat) || matchesBoth(FEE_GRAMMAR_RE, flat);
 }
 
@@ -3639,12 +3865,19 @@ export function detectBudget(text: string): string | undefined {
 export function detectPerM2ListAsk(text: string): boolean {
   if (ebNumbersInText(text).length >= 2) return false;
   const t = normalizeMc(text).toLowerCase();
+  const low = text.toLowerCase();
+  const compact = low.replace(/[^\p{L}\p{N}²]/gu, '');
   // «СПОРЕДИ» IS THE COMPARISON LANE'S VERB (the [19:19] capture): that lane
   // builds the table and records the visit proposal. The list family here is
   // the imperative list («направи ми листа», «дај ми листа»), never «спореди».
-  const list = /(?<![\p{L}\p{N}])(?:lista|листа|napravi|направи|daj|дај|prikazi|прикажи|izlistaj|излистај)/u.test(t);
-  const rateNoun = /(?<![\p{L}\p{N}])(?:cena|cenaта|цена|цената|ceni|цени|m2|м2|m²|м²|kvadrat\p{L}*|квадрат\p{L}*)/u.test(t);
-  return list && rateNoun;
+  const listMk = /(?<![\p{L}\p{N}])(?:lista|листа|napravi|направи|daj|дај|prikazi|прикажи|izlistaj|излистај)/u.test(t)
+    || /(?:листа|направи|дај|излистај)/u.test(t);
+  const listEn = /(?<![\p{L}\p{N}])(?:list|make|give|show)/u.test(low)
+    || /(?:list|makealist|givealist)/u.test(compact);
+  const rateNoun = /(?:m2|м2|m²|м²|kvadrat\p{L}*|квадрат\p{L}*)/u.test(t)
+    || /(?:per\s*(?:square\s*)?(?:m[²2]?|м[²2]?|met(?:re|er)s?)|square\s*met(?:re|er))/u.test(low)
+    || /(?:цена|цени|цената|cena|ceni)/u.test(low);
+  return (listMk || listEn) && rateNoun;
 }
 
 export function detectSubjectPerM2Ask(text: string, feedLocations: readonly string[] = []): boolean {
@@ -3653,7 +3886,14 @@ export function detectSubjectPerM2Ask(text: string, feedLocations: readonly stri
   // THE IMPERATIVE LIST ASK (the [21:59] capture) is the same question.
   if (detectPerM2ListAsk(text)) return true;
   const marker = /(?:^|[\s,.;:!?„“"'(])(?:po|za|na|по|за|на)\s*(?:m2|m²|м2|м²|kvadrat\p{L}*|квадрат\p{L}*)(?![\p{L}\p{N}])/iu;
-  if (!marker.test(text)) return false;
+  const lowRaw = text.toLowerCase();
+  const compact = lowRaw.replace(/[^\p{L}\p{N}²]/gu, '');
+  const rateMarker = marker.test(text)
+    // English «price per m² / by square metre», including the fused spacing
+    // variant ("…bypriceperm²" → "…bypriceperm²" compact has «perm²»).
+    || /(?:po|za|na|по|за|на|per|by)(?:цена|price)?(?:m|м)[²2]/u.test(compact)
+    || /(?:po|za|na|по|за|на|per|by)(?:цена|price)?(?:kvadrat|квадрат|squaremet(?:re|er)|met(?:re|er))/u.test(compact);
+  if (!rateMarker) return false;
   // A market/area ask is a different question — it gets its own (band) answer.
   const market = /(?<![\p{L}\p{N}])(?:prosek\p{L}*|prosecn\p{L}*|просек\p{L}*|просечн\p{L}*|najevtin\p{L}*|најевтин\p{L}*|naselb\p{L}*|населб\p{L}*|opstin\p{L}*|општин\p{L}*|cel\s+grad|цел\s+град|vo\s+skopje|во\s+скопје|kako\s+se\s+dviz\p{L}*|како\s+се\s+движ\p{L}*|pazar\p{L}*|пазар\p{L}*)(?![\p{L}\p{N}])/iu;
   if (market.test(text)) return false;
@@ -3664,8 +3904,25 @@ export function detectSubjectPerM2Ask(text: string, feedLocations: readonly stri
   // `detectLocation` is the market lane's own area reader (static pool plus the
   // caller's feed vocabulary), so the two lanes agree on what "an area" is.
   if (detectLocation(text, [...feedLocations]) !== undefined) return false;
+  // A SET MARKER + A RATE MARKER IS THE SET ASK ("these three by price per
+  // m²", "both by price per m²") — the marker names the subject, the rate
+  // marker names the question. A comparison, availability ask, or a rate
+  // ceiling search keeps its own lane: the new definite/numeral lexicon forms
+  // (станови, становите, становиве) are also ordinary property nouns.
+  const markerHit = resolveSetMarker(text);
+  if (markerHit) {
+    if (detectComparisonRequest(text) || detectAvailabilityAsk(text)
+      || detectAvailabilityPlural(text) || detectSqmRate(text) !== undefined) return false;
+    // A SINGULAR demonstrative (тоа/ова/this/that) is a weak marker: it only
+    // names a set as a bare rate phrase («тоа по м²») or in a rate question
+    // («kolku ide toa po kvadrat?»). Inside a different question about the
+    // subject itself («kako mu doagja toa po kvadrat?») it keeps that lane.
+    if (!markerHit.strong
+      && /(?:kako|како|doagja|доаѓа|how)/iu.test(text)) return false;
+    return true;
+  }
   // THE ASK: a question word, or the noun «цената» used as the subject of one.
-  const ask = /(?<![\p{L}\p{N}])(?:kolku|koja|koj|koe|kolkav\p{L}*|колку|која|кој|кое|колкав\p{L}*)(?![\p{L}\p{N}])/iu;
+  const ask = /(?<![\p{L}\p{N}])(?:kolku|koja|koj|koe|kolkav\p{L}*|колку|која|кој|кое|колкав\p{L}*|which|what|how|show|give)(?![\p{L}\p{N}])/iu;
   return ask.test(text);
 }
 
@@ -3758,15 +4015,34 @@ export function detectSqmRate(text: string): number | undefined {
 export function detectRingNearestAsk(text: string): boolean {
   const W = '(?:^|[\\s,.;:!?„“"(])';
   const E = '(?:[\\s,.;:!?„“")]|$)';
-  const askWord = new RegExp(`${W}(?:sto|shto|sho|koj|koja|koe|kade|што|шо|кој|која|кое|каде)${E}`, 'iu');
-  if (!askWord.test(text)) return false;
+  // The Latin-mixed/diacritic-omitted spelling ("коj е тоj") is read on the
+  // normalized fold as well as the raw text.
+  const nt = normalizeMc(text).toLowerCase();
+  // The English class-table form "that one at 490 m from Leninova" is fused by
+  // the spacing typo ("thatoneat490mfromLeninova"): the word boundaries vanish
+  // but the deictic word and the figure are still inside the compact key.
+  const compactRaw = text.toLowerCase().replace(/\s+/gu, '');
+  const compactFold = normalizeMc(text).toLowerCase().replace(/\s+/gu, '');
+  const gluedFigure = /\d+(?:[.,]\d+)?(?:km|км|kilometri|километри|metri|метри|meter|metres|meters|m|м)/u.test(compactFold);
+  const gluedAsk = /(?:кој|што|koj|sto|which|what|where)/u.test(compactFold)
+    || /(?:кој|што|koj|sto|which|what|where)/u.test(compactRaw);
+  const gluedDeictic = /(?:thatone|theone|thatflat|theflat|thisone|whichone|whichflat|toj|toa|тој|тоа)/u.test(compactRaw)
+    || /(?:тхатоне|тхеоне|тхатфлат|тхефлат|тој|тоа)/u.test(compactFold);
+  if (gluedDeictic && (gluedFigure || gluedAsk)) return true;
+  const askWord = new RegExp(`${W}(?:sto|shto|sho|koj|koja|koe|kade|што|шо|сто|кој|која|кое|каде|which|what|where)${E}`, 'iu');
   // THE DEICTIC — he points at the thing the last turn described.
-  const deictic = new RegExp(`${W}(?:toa|toj|tie|тоа|тој|тие|toj\\s+stan|тој\\s+стан)${E}`, 'iu');
-  if (deictic.test(text)) return true;
+  const deictic = new RegExp(`${W}(?:toa|toj|tie|тоа|тој|тие|toj\\s+stan|тој\\s+стан|that\\s+one|the\\s+one|this\\s+one|that\\s+flat|the\\s+flat|which\\s+(?:flat|one)|it|that)${E}`, 'iu');
+  const figure = new RegExp(`\\d+(?:[.,]\\d+)?\\s*(?:km|км|kilometri|километри|metri|метри|metar|метар|m|м)(?![\\p{L}\\p{N}])`, 'iu');
+  const hasAsk = askWord.test(text) || askWord.test(nt);
+  const hasDeictic = deictic.test(text) || deictic.test(nt);
+  const hasFigure = figure.test(text) || figure.test(nt);
+  if (hasDeictic && hasFigure) return true;
+  if (!hasAsk) return false;
+  if (hasDeictic) return true;
   // …or he repeats the DISTANCE as the name of the row: «на 1,4 км», «на 1400
   // метри». Only a figure with a distance unit counts — a bare number here is
   // an Евидентен број, not a measurement.
-  return new RegExp(`${W}(?:na|на)?\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|км|kilometri|километри|metri|метри|metar|метар)(?![\\p{L}\\p{N}])`, 'iu').test(text);
+  return hasFigure;
 }
 
 /** A CHECK-THEN-ARRANGE TURN (the [04:28] capture): «AJDE PROVERI DALI SE
@@ -5131,7 +5407,7 @@ export function splitRecallCategories(text: string): RecallPart[] {
 // slot stayed empty and the turn never reached the owner. Same money/size
 // guard as the на/од arms — «накај 180 евра» is a price, not a clock.
 const VISIT_TIME_RE =
-  /(утре|задутре|денес|денеска|вечерва|попладне|напладне|претпладне|утрово|наутро|вечер|викенд|во\s*\d{1,2}([.:]\d{2})?|околу\s*\d{1,2}|(?<![а-џ])(?:накај)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|после\s*\d{1,2}|по\s*\d{1,2}|(?<![а-џ])(?:на|од)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|понеделник|понеделок|вторник|среда|четврток|петок|сабота|недела|понеделни|вторни|среди|четврто|петочни|саботи|недели|\b\d{1,2}:\d{2}\b|utre|zadutre|denes|vecer|popladne|napladne|utrovo|vikend|posle\s*\d{1,2}|okolu\s*\d{1,2}|okolo\s*\d{1,2}|(?<![a-zа-џ])nakaj\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|po\s*\d{1,2}|(?<![a-zа-џ])(?:na|od)\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|vo\s*\d{1,2}([.:]\d{2})?|ponedelnik|ponednik|ponedelok|vtornik|sreda|cetvrtok|petok|sabota|nedela)/i;
+  /(утре|задутре|денес|денеска|вечерва|попладне|напладне|претпладне|утрово|наутро|вечер|викенд|во\s*\d{1,2}([.:]\d{2})?|околу\s*\d{1,2}|(?<![а-џ])(?:накај)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|после\s*\d{1,2}|по\s*\d{1,2}|(?<![а-џ])(?:на|од)\s*\d{1,2}(?![0-9а-џ])(?!\s*[.,]\d)(?!\s*(?:евр|кв|метар|м(?![а-џ])|м[²2]|мет(?:ар|ри|ра)|km|км|километ[а-џ]*|е(?![а-џ])))|понеделник|понеделок|вторник|среда|четврток|петок|сабота|недела|понеделни|вторни|среди|четврто|петочни|саботи|недели|\b\d{1,2}:\d{2}\b|utre|zadutre|denes|vecer|popladne|napladne|utrovo|vikend|posle\s*\d{1,2}|okolu\s*\d{1,2}|okolo\s*\d{1,2}|(?<![a-zа-џ])nakaj\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|po\s*\d{1,2}|(?<![a-zа-џ])(?:na|od)\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*[.,]\d)(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|m(?![a-z])|km|met(?:re|er)s?|e\b))|vo\s*\d{1,2}([.:]\d{2})?|ponedelnik|ponednik|ponedelok|vtornik|sreda|cetvrtok|petok|sabota|nedela)/i;
 
 /** A REFUSAL THAT STILL ASKS FOR ANOTHER TIME (the [04:05] pin): «NE MOZAM VO
  *  18:00 DALI MOZE POKASNO» is ONE clause — the refusal and the counter are in
@@ -6100,7 +6376,7 @@ export function detectFeePaymentAgreement(text: string): boolean {
     // "договорено" / "dogovoreno" — deal/agreement (standalone)
     || /^(?:договорено|dogovoreno|договор|dogovor|договоривме|dogovorivme)$/iu.test(text)
     // "во ред со цената" / "ok so cenata"
-    || /(?:во\s+ред|vo\s+red|ok|okej)\s+(?:(?:со|so)\s+)?(?:цената|cenata|цена|cena|надоместокот|nadomestokot|надоместот|nadomestot|надомест|nadomest|посетата|posetata|посета|poseta)/iu.test(text)
+    || /(?:во\s*ред|vo\s+red|ok|okej)\s+(?:(?:со|so)\s+)?(?:цената|cenata|цена|cena|надоместокот|nadomestokot|надоместот|nadomestot|надомест|nadomest|посетата|posetata|посета|poseta)/iu.test(text)
     // the concessive yes — «штом така работите, договори тоа е тоа»
     || FEE_CONSENT_ARRANGE_RE.test(text)
     // the bare arranging imperative — «договори тоа», «договори го», «ќе се
@@ -6551,7 +6827,7 @@ const OWNER_NEG_AVAILABILITY_RE =
 // TERM (or a modal "we can"). Their presence means the message is a verdict,
 // not a bare availability report.
 const OWNER_TERM_ACCEPT_RE =
-  /(?<![\p{L}])(?:(?:прифаќ|прифат|prihaka|prihat|se\s+soglasuvam|се\s+согласувам|soglas|соглас)\p{L}*|vo\s+red|во\s+ред|ok|okay|ок|може|moze|можам|mozam|зелено|zeleno)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:(?:прифаќ|прифат|prihaka|prihat|se\s+soglasuvam|се\s+согласувам|soglas|соглас)\p{L}*|vo\s+red|во\s*ред|ok|okay|ок|може|moze|можам|mozam|зелено|zeleno)(?![\p{L}])/iu;
 
 /**
  * TRUE when the owner's message answers ONLY the availability half of the
@@ -9611,6 +9887,15 @@ export function detectPriceEval(text: string): PriceEval | undefined {
   // with the viewing). The valence axis only exists for a property ON THE TABLE
   // and a remark ABOUT it; the recall lane owns this turn.
   if (detectNumberUnknownRecall(text)) return undefined;
+  // A PARTIAL-DESCRIPTION SEARCH IS NOT A PRICE EVALUATION (the 10:50–10:51
+  // class): a remembered property description ("ИСТО ЕФТИНА ВО СУТЕРЕН
+  // БЕШЕ…", "ПОМОГНИ МИ СО ЕДНА ГАРСОЊЕРА ВО ТОЈ РЕОН ШТО ЈА ИМАВТЕ") is
+  // asking to locate the flat, not asking whether the price is good. The
+  // price-eval lane must not fire on a search/help/description request.
+  if (/(?:помогни|помагај|најди|покажи|имавте|имавме|imavte|imavme|во\s+тој\s+реон|vo\s+toj\s+reon|истиот\s+реон|istiot\s+reon|сутерен|suteren|basement|упамтил|upamtil|се\s+сеќавам|se\s+sekjavam|that\s+you\s+had|that\s+the\s+agency\s+had|help\s+me|find\s+me|show\s+me|in\s+that\s+area|in\s+the\s+same\s+area|which\s+floor|what\s+is\s+the\s+condition|what\s+is\s+the\s+location|are\s+there\s+photos|more\s+details|tell\s+me\s+more)/iu.test(text)) return undefined;
+  // A cheap adjective is a price evaluation only inside an evaluation frame
+  // (price noun or an explicit verdict); a remembered description is not one.
+  if (!/(?:цена|cena|price|цени|пазар|pazar|квалитет|kvalitet|добра|dobra|одлична|odlicna|поволна|povolna|многу\s+ефтина|mnogu\s+eftina|ефтина\s+е|eftina\s+e|скапо|skapo|висока|visoka|ниска|niska)/iu.test(normalizeMc(text))) return undefined;
   const t = normalizeMc(text);
   if (hasFeeReferent(t)) return undefined;
   if (COMPARATIVE_CHEAPER_RE.test(t)) return undefined;
@@ -9950,6 +10235,11 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
       if (Number.isFinite(n) && n > 0 && n <= (eurUnit ? 100 : 2000)
         && !FEE_PER_UNIT_RE.test(cyr) && !FEE_PER_EACH_RE.test(cyr)
         && !FEE_PER_PLURAL_RE.test(cyr) && !FEE_PER_COUNT_RE.test(cyr)
+        // …and any countable total (the 5-flat 1500-den sibling: the shared
+        // count grammar owns it, so a restated arithmetic sum is a fee-scaling
+        // question, not a bare challenge). «AMA OVA SE 1000 DEN ?» has no
+        // count and still fires.
+        && feeArithmeticCount(flat) === undefined
         && !/(?<![\p{L}])(?:цена\p{L}*|cena\p{L}*)/iu.test(cyr)) return true;
     }
   }
@@ -10073,6 +10363,12 @@ export function isFeeTraffic(text: string): boolean {
   // (which stand down on fee traffic) read it as a place question, and the
   // mid-funnel objection lane never saw a referent.
   if (detectFeeUniversalClaim(flat)) return true;
+  // THE FEE-SCALING CLASS IS FEE TRAFFIC BY CONSTRUCTION (the 13:25 class):
+  // a fee-arithmetic question must stand the place lanes down BEFORE any stale
+  // landmark anchor is consulted (`detectWhereIs` / `isWhereLandmarkQuestion`
+  // both consult isFeeTraffic). It carries no fee-object noun, like the
+  // universal claim above, so it needs its own arm.
+  if (detectFeePerPropertyAsk(flat)) return true;
   const cyr = normalizeMc(flat);
   const money = NAG_FEE_OBJECT_RE.test(cyr);
   const visit = NAG_VISIT_RE.test(cyr);
@@ -12774,7 +13070,7 @@ const COMPARISON_RE =
 // «споредувам») counts, and the noun stem «споредб» can never match an ordinal
 // («според» is a different stem and stays out).
 const COMPARISON_COMMAND_RE =
-  /(?<![\p{L}\p{N}])(?:споредб|sporedb|споредув|sporeduv|спореден|sporeden|спореди|sporedi|сравн|sravn|споредува|sporeduva|упорeд|upored|поредб|poredb)\p{L}*/iu;
+  /(?<![\p{L}\p{N}])(?:споредб|sporedb|споредув|sporeduv|спореден|sporeden|спореди|sporedi|сравн|sravn|споредува|sporeduva|упорeд|upored|поредб|poredb|compar)\p{L}*/iu;
 
 /** True when the client asks to compare properties. */
 export function detectComparison(text: string): boolean {
@@ -12802,7 +13098,11 @@ export function detectComparison(text: string): boolean {
  *  lane — so the deterministic table diff may only claim the EXPLICIT command,
  *  never every comparative adjective. */
 export function detectComparisonRequest(text: string): boolean {
-  return matchesBoth(COMPARISON_COMMAND_RE, text);
+  if (matchesBoth(COMPARISON_COMMAND_RE, text)) return true;
+  // The fused spacing variant ("направиспоредба", "napravisporedba") glues
+  // the verb to the noun so the word-boundary lookbehind cannot fire.
+  const compact = normalizeMc(text).toLowerCase().replace(/\s+/gu, '');
+  return /(?:споредб|sporedb|споредув|sporeduv|спореди|sporedi|сравн|sravn|упоред|upored|поредб|poredb|compar|цомпар)/u.test(compact);
 }
 
 // Feature question after a property was shown: the client asks about a feature.

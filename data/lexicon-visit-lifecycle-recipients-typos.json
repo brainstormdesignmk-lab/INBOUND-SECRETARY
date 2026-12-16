@@ -1,0 +1,1722 @@
+{
+  "class": "visit-lifecycle-recipients",
+  "rules": [
+    "canonical",
+    "translit_standard",
+    "translit_ambiguous",
+    "latin_to_cyrillic",
+    "diacritic_omission",
+    "case",
+    "spacing",
+    "punctuation",
+    "misspelling"
+  ],
+  "variants": {
+    "cyrillic": {
+      "turn1_message": [
+        {
+          "variant": "Договорена посета на стан ЕБ 66, Среда, 16.12.2026 во 18:00 / Агент 076247467 / Точна локација 4 часа пред посетата / Ви благодарам на довербата.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОГОВОРЕНА ПОСЕТА НА СТАН ЕБ 66, СРЕДА, 16.12.2026 ВО 18:00 / АГЕНТ 076247467 / ТОЧНА ЛОКАЦИЈА 4 ЧАСА ПРЕД ПОСЕТАТА / ВИ БЛАГОДАРАМ НА ДОВЕРБАТА.",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДоговоренапосетанастанЕБ66,Среда,16.12.2026во18:00/Агент076247467/Точналокација4часапредпосетата/Виблагодарамнадовербата.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorena poseta na stan eb 66, sreda, 16.12.2026 vo 18:00 / agent 076247467 / tochna lokacija 4 chasa pred posetata / vi blagodaram na doverbata.",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorena poseta na stan eb 66, sreda, 16.12.2026 vo 18:00 / agent 076247467 / tocna lokacija 4 casa pred posetata / vi blagodaram na doverbata.",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Договорена посета на стан ЕБ 66, Среда, 16.12.2026 во 18:00 / Агент 076247467 / Точна локациjа 4 часа пред посетата / Ви благодарам на довербата.",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Догоорена посета на стан ЕБ 66, Среда, 16.12.2026 во 18:00 / Агент 076247467 / Точна локација 4 часа пред посетата / Ви благодарам на доербата.",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Договорена посета за Евидентен број 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОГОВОРЕНА ПОСЕТА ЗА ЕВИДЕНТЕН БРОЈ 42; ПЕТОК, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Договорена посета за Евидентен број 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДоговоренапосетазаЕвидентенброј42;Петок,18.12.2026;17:00;АГЕНТЗАКОНТАКТ070123456",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorena poseta za evidenten broj 42; petok, 18.12.2026; 17:00; agent za kontakt 070123456",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Договорена посета за Евидентен броj 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Догоорена посета за Евидентен број 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "turn2_message": [
+        {
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nЛокацијата и точната адреса ќе ги добиете 4 часа пред посетата.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nЛОКАЦИЈАТА И ТОЧНАТА АДРЕСА ЌЕ ГИ ДОБИЕТЕ 4 ЧАСА ПРЕД ПОСЕТАТА.",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕЗАПОСЕТАНАЕБ66;16.12.2026;18:00;АГЕНТЗАКОНТАКТ076247467Локацијатаиточнатаадресаќегидобиете4часапредпосетата.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "potsetuvanje za poseta na eb 66; 16.12.2026; 18:00; agent za kontakt 076247467\nlokacijata i tochnata adresa kje gi dobiete 4 chasa pred posetata.",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "potsetuvane za poseta na eb 66; 16.12.2026; 18:00; agent za kontakt 076247467\nlokacijata i tocnata adresa ke gi dobiete 4 casa pred posetata.",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nЛокациjата и точната адреса ке ги добиете 4 часа пред посетата.",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 42; ПЕТОК, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОТСЕТУВАЊЕЗАПОСЕТАНАЕБ42;Петок,18.12.2026;17:00;АГЕНТЗАКОНТАКТ070123456",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "potsetuvanje za poseta na eb 42; petok, 18.12.2026; 17:00; agent za kontakt 070123456",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ],
+      "turn3_message": [
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nАдреса: Рузвелтова 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nАДРЕСА: РУЗВЕЛТОВА 51 2-10\nHTTPS://WWW.GOOGLE.COM/MAPS/SEARCH/?API=1&QUERY=RUZVELTOVA",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nАдреса: Рузвелтова 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНАЛОКАЦИЈАЗАПОСЕТАНАЕВИДЕНТЕНБРОЈ66;16.12.2026;18:00;АГЕНТЗАКОНТАКТ076247467Адреса:Рузвелтова512-10https://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "tochna lokacija za poseta na evidenten broj 66; 16.12.2026; 18:00; agent za kontakt 076247467\nadresa: ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=ruzveltova",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nАдреса: Рузвелтоа 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nАдреса: Ул. Партизанска 12, Скопје",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nАДРЕСА: УЛ. ПАРТИЗАНСКА 12, СКОПЈЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nАдреса: Ул. Партизанска 12, Скопје?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНАЛОКАЦИЈАЗАПОСЕТАНАЕВИДЕНТЕНБРОЈ42Адреса:Ул.Партизанска12,Скопје",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "tochna lokacija za poseta na evidenten broj 42\nadresa: ul. partizanska 12, skopje",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nАдреса: Ул. Партизанска 12, Скопjе",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "operator_copy": [
+        {
+          "variant": "[ЛОГ ПОСЕТА ЕБ 66] Turn 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК\nПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66\n\n[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66\n\nКЛИЕНТ: Сдфдф (078675463)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГ ПОСЕТА ЕБ 66] TURN 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК\nПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66\n\n[ЦЕЛОСНА TURN 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66\n\nКЛИЕНТ: СДФДФ (078675463)",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГ ПОСЕТА ЕБ 66] Turn 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК\nПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66\n\n[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66\n\nКЛИЕНТ: Сдфдф (078675463)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГПОСЕТАЕБ66]Turn2—ПРАТЕНОДОКЛИЕНТ/СОПСТВЕНИКПОТСЕТУВАЊЕЗАПОСЕТАНАЕБ66[ЦЕЛОСНАTurn3ПОРАКАЗАОПЕРАТОР]ТОЧНАЛОКАЦИЈАЗАПОСЕТАНАЕВИДЕНТЕНБРОЈ66КЛИЕНТ:Сдфдф(078675463)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[log poseta eb 66] turn 2 — prateno do klient/sopstvenik\npotsetuvanje za poseta na eb 66\n\n[celosna turn 3 poraka za operator]\ntochna lokacija za poseta na evidenten broj 66\n\nklient: sdfdf (078675463)",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 1 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] TURN 1 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 1 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГПОСЕТАЕБ42]Turn1—ПРАТЕНОДОКЛИЕНТ/СОПСТВЕНИК",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[log poseta eb 42] turn 1 — prateno do klient/sopstvenik",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nКЛИЕНТ: Марко (070333444)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА TURN 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nКЛИЕНТ: МАРКО (070333444)",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nКЛИЕНТ: Марко (070333444)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНАTurn3ПОРАКАЗАОПЕРАТОР]ТОЧНАЛОКАЦИЈАЗАПОСЕТАНАЕВИДЕНТЕНБРОЈ42КЛИЕНТ:Марко(070333444)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[celosna turn 3 poraka za operator]\ntochna lokacija za poseta na evidenten broj 42\nklient: marko (070333444)",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ],
+      "leak_phrase": [
+        {
+          "variant": "[лог] [ЛОГ ПОСЕТА ЕБ 66] Turn 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЛОГ] [ЛОГ ПОСЕТА ЕБ 66] TURN 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[лог] [ЛОГ ПОСЕТА ЕБ 66] Turn 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[лог][ЛОГПОСЕТАЕБ66]Turn2—ПРАТЕНОДОКЛИЕНТ/СОПСТВЕНИК",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[log] [log poseta eb 66] turn 2 — prateno do klient/sopstvenik",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР] Адреса: Рузвелтова 51 2-10",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА TURN 3 ПОРАКА ЗА ОПЕРАТОР] АДРЕСА: РУЗВЕЛТОВА 51 2-10",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР] Адреса: Рузвелтова 51 2-10?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНАTurn3ПОРАКАЗАОПЕРАТОР]Адреса:Рузвелтова512-10",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[celosna turn 3 poraka za operator] adresa: ruzveltova 51 2-10",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР] Адреса: Рузвелтоа 51 2-10",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КЛИЕНТ: Сдфф (078675463)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КЛИЕНТ: СДФФ (078675463)",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КЛИЕНТ: Сдфф (078675463)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КЛИЕНТ:Сдфф(078675463)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "klient: sdff (078675463)",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN 3 LOCATION — ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN 3 LOCATION — ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN3LOCATION—ТОЧНАЛОКАЦИЈАЗАПОСЕТАНАЕВИДЕНТЕНБРОЈ66",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "turn 3 location — tochna lokacija za poseta na evidenten broj 66",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ],
+      "recipient_rule": [
+        {
+          "variant": "Turn 1 и Turn 2 до клиентот и сопственикот (нивни индивидуални канали, не во разговорот со Лина); Turn 3 само до операторот.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN 1 И TURN 2 ДО КЛИЕНТОТ И СОПСТВЕНИКОТ (НИВНИ ИНДИВИДУАЛНИ КАНАЛИ, НЕ ВО РАЗГОВОРОТ СО ЛИНА); TURN 3 САМО ДО ОПЕРАТОРОТ.",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Turn1иTurn2доклиентотисопственикот(нивнииндивидуалниканали,неворазговоротсоЛина);Turn3самодооператорот.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "turn 1 i turn 2 do klientot i sopstvenikot (nivni individualni kanali, ne vo razgovorot so lina); turn 3 samo do operatorot.",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Turn 1 и Turn 2 до клиентот и сопственикот (нивни индиидуални канали, не во разгоорот со Лина); Turn 3 само до операторот.",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Разговорот на клиентот со Лина не добива пораки од животниот циклус на посетата.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "РАЗГОВОРОТ НА КЛИЕНТОТ СО ЛИНА НЕ ДОБИВА ПОРАКИ ОД ЖИВОТНИОТ ЦИКЛУС НА ПОСЕТАТА.",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "РазговоротнаклиентотсоЛинанедобивапоракиодживотниотциклуснапосетата.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "razgovorot na klientot so lina ne dobiva poraki od zhivotniot ciklus na posetata.",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "razgovorot na klientot so lina ne dobiva poraki od zivotniot ciklus na posetata.",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Разгоорот на клиентот со Лина не добиа пораки од жиотниот циклус на посетата.",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ]
+    },
+    "latin": {
+      "turn1_message": [
+        {
+          "variant": "Dogovorena poseta na stan EB 66, Sreda, 16.12.2026 vo 18:00 / Agent 076247467 / Tochna lokacija 4 chasa pred posetata / Vi blagodaram na doverbata.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOGOVORENA POSETA NA STAN EB 66, SREDA, 16.12.2026 VO 18:00 / AGENT 076247467 / TOCHNA LOKACIJA 4 CHASA PRED POSETATA / VI BLAGODARAM NA DOVERBATA.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DogovorenaposetanastanEB66,Sreda,16.12.2026vo18:00/Agent076247467/Tochnalokacija4chasapredposetata/Viblagodaramnadoverbata.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорена посета на стан еб 66, среда, 16.12.2026 во 18:00 / агент 076247467 / точна локација 4 часа пред посетата / ви благодарам на довербата.",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Dogovorena poseta za Evidenten broj 42; Petok, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOGOVORENA POSETA ZA EVIDENTEN BROJ 42; PETOK, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Dogovorena poseta za Evidenten broj 42; Petok, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DogovorenaposetazaEvidentenbroj42;Petok,18.12.2026;17:00;AGENTZAKONTAKT070123456",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорена посета за евидентен број 42; петок, 18.12.2026; 17:00; агент за контакт 070123456",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "turn2_message": [
+        {
+          "variant": "POTSETUVANJE ZA POSETA NA EB 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nLokacijata i tochnata adresa kje gi dobiete 4 chasa pred posetata.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POTSETUVANJE ZA POSETA NA EB 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nLOKACIJATA I TOCHNATA ADRESA KJE GI DOBIETE 4 CHASA PRED POSETATA.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POTSETUVANJEZAPOSETANAEB66;16.12.2026;18:00;AGENTZAKONTAKT076247467Lokacijataitochnataadresakjegidobiete4chasapredposetata.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "потсетување за посета на еб 66; 16.12.2026; 18:00; агент за контакт 076247467\nлокацијата и точната адреса ќе ги добиете 4 часа пред посетата.",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POTSETUVANJE ZA POSETA NA EB 42; Petok, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POTSETUVANJE ZA POSETA NA EB 42; PETOK, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POTSETUVANJE ZA POSETA NA EB 42; Petok, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POTSETUVANJEZAPOSETANAEB42;Petok,18.12.2026;17:00;AGENTZAKONTAKT070123456",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "потсетување за посета на еб 42; петок, 18.12.2026; 17:00; агент за контакт 070123456",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "turn3_message": [
+        {
+          "variant": "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nAdresa: Ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nADRESA: RUZVELTOVA 51 2-10\nHTTPS://WWW.GOOGLE.COM/MAPS/SEARCH/?API=1&QUERY=RUZVELTOVA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nAdresa: Ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNALOKACIJAZAPOSETANAEVIDENTENBROJ66;16.12.2026;18:00;AGENTZAKONTAKT076247467Adresa:Ruzveltova512-10https://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "точна локација за посета на евидентен број 66; 16.12.2026; 18:00; агент за контакт 076247467\nадреса: рузвелтова 51 2-10\nхттпс://www.гоогле.цом/мапс/сеарч/?апи=1&qуерy=рузвелтова",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nAdresa: Ul. Partizanska 12, Skopje",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nADRESA: UL. PARTIZANSKA 12, SKOPJE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nAdresa: Ul. Partizanska 12, Skopje?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOCHNALOKACIJAZAPOSETANAEVIDENTENBROJ42Adresa:Ul.Partizanska12,Skopje",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "точна локација за посета на евидентен број 42\nадреса: ул. партизанска 12, скопје",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "operator_copy": [
+        {
+          "variant": "[LOG POSETA EB 66] Turn 2 — PRATENO DO KLIENT/SOPSTVENIK\nPOTSETUVANJE ZA POSETA NA EB 66\n\n[CELOSNA Turn 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66\n\nKLIENT: Sdfdf (078675463)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOG POSETA EB 66] TURN 2 — PRATENO DO KLIENT/SOPSTVENIK\nPOTSETUVANJE ZA POSETA NA EB 66\n\n[CELOSNA TURN 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66\n\nKLIENT: SDFDF (078675463)",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOG POSETA EB 66] Turn 2 — PRATENO DO KLIENT/SOPSTVENIK\nPOTSETUVANJE ZA POSETA NA EB 66\n\n[CELOSNA Turn 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66\n\nKLIENT: Sdfdf (078675463)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOGPOSETAEB66]Turn2—PRATENODOKLIENT/SOPSTVENIKPOTSETUVANJEZAPOSETANAEB66[CELOSNATurn3PORAKAZAOPERATOR]TOCHNALOKACIJAZAPOSETANAEVIDENTENBROJ66KLIENT:Sdfdf(078675463)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[лог посета еб 66] турн 2 — пратено до клиент/сопственик\nпотсетување за посета на еб 66\n\n[целосна турн 3 порака за оператор]\nточна локација за посета на евидентен број 66\n\nклиент: сдфдф (078675463)",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOG POSETA EB 42] Turn 1 — PRATENO DO KLIENT/SOPSTVENIK",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOG POSETA EB 42] TURN 1 — PRATENO DO KLIENT/SOPSTVENIK",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOG POSETA EB 42] Turn 1 — PRATENO DO KLIENT/SOPSTVENIK?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOGPOSETAEB42]Turn1—PRATENODOKLIENT/SOPSTVENIK",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[лог посета еб 42] турн 1 — пратено до клиент/сопственик",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNA Turn 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nKLIENT: Marko (070333444)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNA TURN 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nKLIENT: MARKO (070333444)",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNA Turn 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nKLIENT: Marko (070333444)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNATurn3PORAKAZAOPERATOR]TOCHNALOKACIJAZAPOSETANAEVIDENTENBROJ42KLIENT:Marko(070333444)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[целосна турн 3 порака за оператор]\nточна локација за посета на евидентен број 42\nклиент: марко (070333444)",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "leak_phrase": [
+        {
+          "variant": "[log] [LOG POSETA EB 66] Turn 2 — PRATENO DO KLIENT/SOPSTVENIK",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[LOG] [LOG POSETA EB 66] TURN 2 — PRATENO DO KLIENT/SOPSTVENIK",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[log] [LOG POSETA EB 66] Turn 2 — PRATENO DO KLIENT/SOPSTVENIK?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[log][LOGPOSETAEB66]Turn2—PRATENODOKLIENT/SOPSTVENIK",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[лог] [лог посета еб 66] турн 2 — пратено до клиент/сопственик",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNA Turn 3 PORAKA ZA OPERATOR] Adresa: Ruzveltova 51 2-10",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNA TURN 3 PORAKA ZA OPERATOR] ADRESA: RUZVELTOVA 51 2-10",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNA Turn 3 PORAKA ZA OPERATOR] Adresa: Ruzveltova 51 2-10?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[CELOSNATurn3PORAKAZAOPERATOR]Adresa:Ruzveltova512-10",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[целосна турн 3 порака за оператор] адреса: рузвелтова 51 2-10",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KLIENT: Sdfdf (078675463)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KLIENT: SDFDF (078675463)",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KLIENT: Sdfdf (078675463)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KLIENT:Sdfdf(078675463)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "клиент: сдфдф (078675463)",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN 3 LOCATION — TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN 3 LOCATION — TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN3LOCATION—TOCHNALOKACIJAZAPOSETANAEVIDENTENBROJ66",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "турн 3 лоцатион — точна локација за посета на евидентен број 66",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "recipient_rule": [
+        {
+          "variant": "Turn 1 and Turn 2 go to the client and the owner (individual channels, not the chat with Lina); Turn 3 goes to the operator only.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TURN 1 AND TURN 2 GO TO THE CLIENT AND THE OWNER (INDIVIDUAL CHANNELS, NOT THE CHAT WITH LINA); TURN 3 GOES TO THE OPERATOR ONLY.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Turn1andTurn2gototheclientandtheowner(individualchannels,notthechatwithLina);Turn3goestotheoperatoronly.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "турн 1 анд турн 2 го то тхе цлиент анд тхе оwнер (индивидуал чаннелс, нот тхе чат wитх лина); турн 3 гоес то тхе оператор онлy.",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "The client's chat with Lina receives no visit-lifecycle messages.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "THE CLIENT'S CHAT WITH LINA RECEIVES NO VISIT-LIFECYCLE MESSAGES.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "Theclient'schatwithLinareceivesnovisit-lifecyclemessages.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тхе цлиент'с чат wитх лина рецеивес но висит-лифецyцле мессагес.",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ]
+    },
+    "english": {
+      "turn1_message": [
+        {
+          "variant": "Visit arranged for property EB 66, Wednesday 16.12.2026 at 18:00 / Agent 076247467 / Exact location 4 hours before the visit.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISIT ARRANGED FOR PROPERTY EB 66, WEDNESDAY 16.12.2026 AT 18:00 / AGENT 076247467 / EXACT LOCATION 4 HOURS BEFORE THE VISIT.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VisitarrangedforpropertyEB66,Wednesday16.12.2026at18:00/Agent076247467/Exactlocation4hoursbeforethevisit.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "Visit arranged for EB 42; Friday, 18.12.2026; 17:00; Contact agent 070123456",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISIT ARRANGED FOR EB 42; FRIDAY, 18.12.2026; 17:00; CONTACT AGENT 070123456",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "Visit arranged for EB 42; Friday, 18.12.2026; 17:00; Contact agent 070123456?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VisitarrangedforEB42;Friday,18.12.2026;17:00;Contactagent070123456",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "turn2_message": [
+        {
+          "variant": "VISIT REMINDER FOR EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nThe location and exact address will be sent 4 hours before the visit.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISIT REMINDER FOR EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nTHE LOCATION AND EXACT ADDRESS WILL BE SENT 4 HOURS BEFORE THE VISIT.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISITREMINDERFOREB66;16.12.2026;18:00;CONTACTAGENT076247467Thelocationandexactaddresswillbesent4hoursbeforethevisit.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISIT REMINDER FOR EB 42; Friday, 18.12.2026; 17:00; CONTACT AGENT 070123456",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISIT REMINDER FOR EB 42; FRIDAY, 18.12.2026; 17:00; CONTACT AGENT 070123456",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISIT REMINDER FOR EB 42; Friday, 18.12.2026; 17:00; CONTACT AGENT 070123456?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "VISITREMINDERFOREB42;Friday,18.12.2026;17:00;CONTACTAGENT070123456",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "turn3_message": [
+        {
+          "variant": "EXACT LOCATION FOR VISIT TO PROPERTY EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nAddress: Ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACT LOCATION FOR VISIT TO PROPERTY EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nADDRESS: RUZVELTOVA 51 2-10\nHTTPS://WWW.GOOGLE.COM/MAPS/SEARCH/?API=1&QUERY=RUZVELTOVA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACT LOCATION FOR VISIT TO PROPERTY EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nAddress: Ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACTLOCATIONFORVISITTOPROPERTYEB66;16.12.2026;18:00;CONTACTAGENT076247467Address:Ruzveltova512-10https://www.google.com/maps/search/?api=1&query=Ruzveltova",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACT LOCATION FOR VISIT TO PROPERTY EB 42\nAddress: Partizanska 12, Skopje",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACT LOCATION FOR VISIT TO PROPERTY EB 42\nADDRESS: PARTIZANSKA 12, SKOPJE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACT LOCATION FOR VISIT TO PROPERTY EB 42\nAddress: Partizanska 12, Skopje?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "EXACTLOCATIONFORVISITTOPROPERTYEB42Address:Partizanska12,Skopje",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "operator_copy": [
+        {
+          "variant": "[VISIT LOG EB 66] Turn 2 — SENT TO CLIENT/OWNER\nVISIT REMINDER FOR EB 66\n\n[FULL Turn 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 66\n\nCLIENT: Sdfdf (078675463)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISIT LOG EB 66] TURN 2 — SENT TO CLIENT/OWNER\nVISIT REMINDER FOR EB 66\n\n[FULL TURN 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 66\n\nCLIENT: SDFDF (078675463)",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISIT LOG EB 66] Turn 2 — SENT TO CLIENT/OWNER\nVISIT REMINDER FOR EB 66\n\n[FULL Turn 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 66\n\nCLIENT: Sdfdf (078675463)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISITLOGEB66]Turn2—SENTTOCLIENT/OWNERVISITREMINDERFOREB66[FULLTurn3MESSAGEFOROPERATOR]EXACTLOCATIONFORVISITTOPROPERTYEB66CLIENT:Sdfdf(078675463)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISIT LOG EB 42] Turn 1 — SENT TO CLIENT/OWNER",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISIT LOG EB 42] TURN 1 — SENT TO CLIENT/OWNER",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISIT LOG EB 42] Turn 1 — SENT TO CLIENT/OWNER?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[VISITLOGEB42]Turn1—SENTTOCLIENT/OWNER",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULL Turn 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 42\nCLIENT: Marko (070333444)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULL TURN 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 42\nCLIENT: MARKO (070333444)",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULL Turn 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 42\nCLIENT: Marko (070333444)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULLTurn3MESSAGEFOROPERATOR]EXACTLOCATIONFORVISITTOPROPERTYEB42CLIENT:Marko(070333444)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "leak_phrase": [
+        {
+          "variant": "[log] [VISIT LOG EB 66] Turn 2 — SENT TO CLIENT/OWNER",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[LOG] [VISIT LOG EB 66] TURN 2 — SENT TO CLIENT/OWNER",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[log] [VISIT LOG EB 66] Turn 2 — SENT TO CLIENT/OWNER?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[log][VISITLOGEB66]Turn2—SENTTOCLIENT/OWNER",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULL Turn 3 MESSAGE FOR OPERATOR] Address: Ruzveltova 51 2-10",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULL TURN 3 MESSAGE FOR OPERATOR] ADDRESS: RUZVELTOVA 51 2-10",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULL Turn 3 MESSAGE FOR OPERATOR] Address: Ruzveltova 51 2-10?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[FULLTurn3MESSAGEFOROPERATOR]Address:Ruzveltova512-10",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "CLIENT: Sdfdf (078675463)",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "CLIENT: SDFDF (078675463)",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "CLIENT: Sdfdf (078675463)?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "CLIENT:Sdfdf(078675463)",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "TURN 3 LOCATION — EXACT LOCATION FOR VISIT TO PROPERTY EB 66",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "TURN 3 LOCATION — EXACT LOCATION FOR VISIT TO PROPERTY EB 66?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "TURN3LOCATION—EXACTLOCATIONFORVISITTOPROPERTYEB66",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "recipient_rule": [
+        {
+          "variant": "Turn 1 and Turn 2 go to the client's and owner's individual channels, not the chat with Lina; Turn 3 goes to the operator only.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "TURN 1 AND TURN 2 GO TO THE CLIENT'S AND OWNER'S INDIVIDUAL CHANNELS, NOT THE CHAT WITH LINA; TURN 3 GOES TO THE OPERATOR ONLY.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "Turn1andTurn2gototheclient'sandowner'sindividualchannels,notthechatwithLina;Turn3goestotheoperatoronly.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "The client's chat with Lina receives no visit-lifecycle messages.",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE CLIENT'S CHAT WITH LINA RECEIVES NO VISIT-LIFECYCLE MESSAGES.",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "Theclient'schatwithLinareceivesnovisit-lifecyclemessages.",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ]
+    }
+  }
+}

@@ -26,6 +26,7 @@ import { buildOwnerAskAgain } from '../llm/prompts';
 import { LandmarkService } from '../geo/landmarks';
 import { OfflineMapStore } from '../geo/offlineMap';
 import { VisitScheduler } from '../visits/scheduler';
+import { tuiVisitRoute } from './visitRouting';
 import { OWNER_CHECK_STILL_WAITING } from '../visits/messages';
 import { EventStore } from '../store/events';
 import { OwnerStore } from '../store/owners';
@@ -244,7 +245,15 @@ export class TuiApp {
       owners,
       properties: this.propertyService,
       offlineMap: this.offlineMap,
-      notifyClient: (chatId, text) => this.channel.send(chatId, text),
+      // VISIT-LIFECYCLE RECIPIENT ROUTING (the 08:42 class): the client's
+      // chat pane is the conversation with Lina and is NEVER a visit-lifecycle
+      // recipient. Client-individual deliveries go to their own log record;
+      // production's notifyClient sends to the client's Viber/phone contact.
+      notifyClient: (chatId, text) => {
+        events.insert('operator_log', chatId, null, { text: `[КЛИЕНТ индивидуально] ${text}`, route: tuiVisitRoute('client_individual') });
+        console.log(`[client-individual ${chatId}] ${text}`);
+        return Promise.resolve();
+      },
       // Owner notifications land in the owner panel of that client (the TUI
       // operator plays the owner) — production sends to the owner's phone.
       notifyOwner: (chatId, _eb, text) => {
@@ -254,20 +263,10 @@ export class TuiApp {
         return Promise.resolve();
       },
       notifyOperator: (text) => {
-        events.insert('operator_log', '', null, { text });
+        // Operator channel only: event/console log. NEVER append the lifecycle
+        // log or Turn 3 copy to the client's chat pane (the 08:42 leak).
+        events.insert('operator_log', '', null, { text, route: tuiVisitRoute('operator') });
         console.log(text);
-        // Route the log to the CLIENT whose appointment this is (extract
-        // the chatId from the log line), not the currently active panel —
-        // otherwise visit logs for one client appear on another's panel.
-        const chatMatch = text.match(/CLIENT:.*?\((\d+)\)/);
-        const targetChatId = chatMatch?.[1];
-        const lead = targetChatId
-          ? this.leads.find(l => l.chatId === targetChatId)
-          : this.activeLead();
-        if (lead) {
-          this.appendMsg(lead.chatId, { role: 'system', text: `[лог] ${text}`, at: Date.now() });
-          this.renderAll();
-        }
         return Promise.resolve();
       },
     });

@@ -1,0 +1,934 @@
+{
+  "class": "slot-offer",
+  "rules": [
+    "canonical",
+    "case",
+    "punctuation",
+    "spacing"
+  ],
+  "variants": {
+    "cyrillic": {
+      "owner_all_day": [
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "цел ден",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "ЦЕЛ ДЕН",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "цел ден .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "целиот ден",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "ЦЕЛИОТ ДЕН",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "целиот ден .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "секој ден",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "СЕКОЈ ДЕН",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "секој ден .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "било кога",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "БИЛО КОГА",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "било кога .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "секогаш",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "СЕКОГАШ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "секогаш .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "се кога",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "СЕ КОГА",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "cyrillic",
+          "variant": "се кога .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "owner_window": [
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "од 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "ОД 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "од 16 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "по 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "ПО 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "по 16 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "после 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "ПОСЛЕ 16",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "после 16 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "од 10 до 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "ОД 10 ДО 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "од 10 до 14 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "до 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "ДО 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "до 14 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "пред 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "ПРЕД 14",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "cyrillic",
+          "variant": "пред 14 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "client_yes": [
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 18",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "ВО 18",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 18 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 6",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "ВО 6",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 6 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "6 часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "6 ЧАСОТ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "6 часот .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "од 10 часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "ОД 10 ЧАСОТ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "од 10 часот .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 17",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "ВО 17",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "cyrillic",
+          "variant": "во 17 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "client_mismatch": [
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 7",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "ВО 7",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 7 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 22",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "ВО 22",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 22 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 8",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "ВО 8",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_mismatch",
+          "bucket": "cyrillic",
+          "variant": "во 8 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ]
+    },
+    "latin": {},
+    "english": {
+      "owner_all_day": [
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "all day",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "ALL DAY",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "all day .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "bilo koga",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "BILO KOGA",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "bilo koga .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "any time",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "ANY TIME",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_all_day",
+          "bucket": "english",
+          "variant": "any time .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "owner_window": [
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "after 16",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "AFTER 16",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "after 16 .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "10-14",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "10-14 .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "16:00-19:00",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "owner_window",
+          "bucket": "english",
+          "variant": "16:00-19:00 .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "client_yes": [
+        {
+          "form": "client_yes",
+          "bucket": "english",
+          "variant": "18:00",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "english",
+          "variant": "18:00 .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "english",
+          "variant": "17:00",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "client_yes",
+          "bucket": "english",
+          "variant": "17:00 .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ]
+    }
+  }
+}

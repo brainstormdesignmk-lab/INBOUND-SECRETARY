@@ -287,7 +287,7 @@ test('LandmarkService: a cached higher-tier row is served (upgrade-only cache ho
 });
 
 // --- VisitScheduler turns ----------------------------------------------------
-test('visit protocol: arranged -> morning confirm (10:00 for afternoon) -> location 2h before', async () => {
+test('visit protocol: arranged -> day-before confirm (18:00) -> location 4h before', async () => {
   const db = new Db(':memory:');
   const events = new EventStore(db);
   const owners = new OwnerStore(db);
@@ -342,22 +342,23 @@ test('visit protocol: arranged -> morning confirm (10:00 for afternoon) -> locat
   assert.ok(operatorLogs.some(l => l.includes('TURN 0 ADDRESS CONFIRM')), operatorLogs.join('\n'));
   assert.ok(operatorLogs.some(l => l.includes('Петре (070111222)')), operatorLogs.join('\n'));
 
-  // Turns 2+3 scheduled: confirm 10:00 (afternoon visit), location 14:00.
+  // Turns 2+3 scheduled (lifecycle protocol, 13:42–13:45): confirm 18:00 the
+  // day before (16.08), location 12:00 on the visit day (16:00 − 4h).
   const turns = db.db.prepare(`SELECT turn, scheduled_at, status FROM visit_turns WHERE appointment_id = ? ORDER BY turn`).all(apptId) as any[];
   assert.ok(turns.length >= 2); // at least confirm + location
   const confirm = turns.find(t => t.turn === 'confirm')!;
   const location = turns.find(t => t.turn === 'location')!;
-  assert.equal(confirm.scheduled_at, new Date(2026, 7, 17, 10, 0).getTime());
-  assert.equal(location.scheduled_at, new Date(2026, 7, 17, 14, 0).getTime()); // 16:00 - 2h
+  assert.equal(confirm.scheduled_at, new Date(2026, 7, 16, 18, 0).getTime());
+  assert.equal(location.scheduled_at, new Date(2026, 7, 17, 12, 0).getTime()); // 16:00 - 4h
 
   // tick before the times -> nothing fires.
-  clock = new Date(2026, 7, 17, 9, 0);
+  clock = new Date(2026, 7, 16, 17, 0);
   await sched.tick();
   assert.equal(ownerMsgs.length, 2);
   assert.equal(clientMsgs.length, 0);
 
-  // 10:00 -> morning confirmation + client followup + operator turn 2.
-  clock = new Date(2026, 7, 17, 10, 0);
+  // 18:00 the day before -> day-before confirmation + client followup + operator turn 2.
+  clock = new Date(2026, 7, 16, 18, 0);
   await sched.tick();
   assert.equal(ownerMsgs.length, 3);
   assert.ok(ownerMsgs[2].includes('АГЕНТ ЗА КОНТАКТ 076247467'), ownerMsgs[2]);
@@ -365,25 +366,26 @@ test('visit protocol: arranged -> morning confirm (10:00 for afternoon) -> locat
   assert.ok(!ownerMsgs[2].includes('Адреса'), ownerMsgs[2]);
   assert.ok(clientMsgs[0].includes('АГЕНТ ЗА КОНТАКТ 076247467'), clientMsgs[0]);
   assert.ok(!clientMsgs[0].includes('Адреса'), clientMsgs[0]);
-  assert.ok(clientMsgs[1].includes('2 часа пред посетата'), clientMsgs[1]); // followup
+  assert.ok(clientMsgs[1].includes('4 часа пред посетата'), clientMsgs[1]); // followup
   assert.ok(operatorLogs.some(l => l.includes('TURN 2 MORNING CONFIRM')), operatorLogs.join('\n'));
 
-  // Idempotent: another tick at 10:00 sends nothing new.
+  // Idempotent: another tick at 18:00 sends nothing new.
   await sched.tick();
   assert.equal(ownerMsgs.length, 3);
   assert.equal(clientMsgs.length, 2);
 
-  // 14:00 -> the EXACT location + maps link + operator turn 3.
-  clock = new Date(2026, 7, 17, 14, 0);
+  // 12:00 -> the EXACT location + maps link goes to the OPERATOR ONLY (the
+  // recipient-routing contract: Turn 3 is operator-only; client/owner get no
+  // Turn 3 message).
+  clock = new Date(2026, 7, 17, 12, 0);
   await sched.tick();
-  assert.equal(ownerMsgs.length, 4);
-  assert.ok(ownerMsgs[3].includes('ЛОКАЦИЈА ЗА ЕВИДЕНТЕН БРОЈ 53'), ownerMsgs[3]);
-  assert.ok(ownerMsgs[3].includes('google.com/maps'), ownerMsgs[3]);
-  // ownerMsgs[3] is the location message (Turn 3)
-  const locMsg = ownerMsgs[3];
-  assert.ok(locMsg.includes('google.com/maps'), locMsg);
-  assert.ok(locMsg.includes('Адреса: Бисер'), locMsg); // written address included
-  assert.ok(clientMsgs[2].includes('ЛОКАЦИЈА'), clientMsgs[2]);
+  assert.equal(ownerMsgs.length, 3, `Turn 3 must not reach owner: ${ownerMsgs.join('\n')}`);
+  assert.equal(clientMsgs.length, 2, `Turn 3 must not reach client: ${clientMsgs.join('\n')}`);
+  const operatorTurn3 = operatorLogs.find(l => l.includes('[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]') && l.includes('53'));
+  assert.ok(operatorTurn3, operatorLogs.join('\n'));
+  assert.ok(operatorTurn3!.includes('ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 53'), operatorTurn3);
+  assert.ok(operatorTurn3!.includes('google.com/maps'), operatorTurn3);
+  assert.ok(operatorTurn3!.includes('Адреса: Бисер'), operatorTurn3);
   assert.ok(operatorLogs.some(l => l.includes('TURN 3 LOCATION')), operatorLogs.join('\n'));
   db.close();
 });
@@ -620,9 +622,12 @@ test('e2e regression: refused-time ping-pong counters СРЕДА ВО 6, and the
   //    18:00.)
   clock = new Date(2026, 7, 19, 16, 0);
   await sched.tick();
-  const locMsg = clientMsgs.find(m => m.includes('ЛОКАЦИЈА'));
-  assert.ok(locMsg, `location turn must fire, got: ${clientMsgs.join(' | ')}`);
-  assert.ok(locMsg!.includes('Vasil Stefanovski 16'), `location must carry the CORRECTED address, got: ${locMsg}`);
+  // Turn 3 is operator-only (recipient-routing contract): the operator copy
+  // must carry the CORRECTED address; the client channel gets no Turn 3.
+  const locMsg = operatorLogs.find(m => m.includes('[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]') && m.includes('Vasil Stefanovski 16'));
+  assert.ok(locMsg, `location turn must fire to operator with corrected address, got: ${operatorLogs.join(' | ')}`);
+  assert.equal(clientMsgs.filter(m => m.includes('ЛОКАЦИЈА')).length, 0,
+    `Turn 3 must not reach client channel: ${clientMsgs.join(' | ')}`);
 
   // 8) The seam is one-shot: after resolution nothing is pending.
   assert.equal(sched.pendingAddressConfirm(chatId), null, 'no pending confirm after resolution');

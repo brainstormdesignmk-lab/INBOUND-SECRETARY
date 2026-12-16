@@ -28,7 +28,7 @@
  * replayable from a corpus row.
  */
 import {
-  detectFeeAmountAsk, detectFeeNag, detectFeeAnaphoricRefusal, detectMoreOptions,
+  detectFeeAmountAsk, detectFeeNag, detectFeeAnaphoricRefusal, detectMoreOptions, detectFeeScalingAsk,
   detectPriceEval, detectBudget, detectProvisionResistance,
   detectService, detectBothServices, detectHouse, detectBusiness, detectPlac,
   detectNegotiate, isMoneyWithoutTarget, isFeeFrame, detectFeeWhy,
@@ -208,6 +208,11 @@ export function unknownBucket(tuple: RouteTuple): string {
  *  («ke platam 500 den za poseta») is CONSENT, not an ask — excluded, exactly
  *  as `detectProvisionAsk` excludes it. */
 export function isFeeAmountClaim(text: string): boolean {
+  // THE FEE-SCALING CLASS OUTRANKS THE PLAIN DISCLOSURE: a per-flat / total /
+  // N×500 question is arithmetic (the fee lane owns it), not the generic
+  // "what does the visit cost?" disclosure. Pinned disclosure shapes that are
+  // not arithmetic («500DEN ZA POSETA ?», «KOLKU E ZA POSETA?») stay claims.
+  if (detectFeeScalingAsk(text)) return false;
   if (detectFeeAmountAsk(text)) return true;
   // …and the amount-first statement is an ASK only while it is NEUTRAL: «MNOGU
   // NEKAKO 500DEN ZA POSETA» carries the figure and the viewing noun too, but it

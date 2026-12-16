@@ -1,0 +1,446 @@
+{
+  "class": "fee-scaling",
+  "structural_forms": [
+    "if_i_look_at_n_flats",
+    "n_flats_total",
+    "how_much_for_n_flats",
+    "n_times_fee",
+    "for_n_flats_how_much",
+    "each_flat",
+    "per_flat",
+    "per_visit",
+    "for_the_visit",
+    "n_visits"
+  ],
+  "variants": {
+    "cyrillic": {
+      "if_i_look_at_n_flats": [
+        "ако разгледам 2 стана",
+        "ако посетам 3 стана",
+        "ако видам 4 стана",
+        "ако гледам 5 стана",
+        "ако разгледам 10 стана",
+        "ако посетам 20 стана",
+        "ако посетам десет стана",
+        "акоразгледамдесетстана"
+      ],
+      "n_flats_total": [
+        "10 стана 5000",
+        "2 стана 1000",
+        "3 стана 1500",
+        "4 стана 2000",
+        "5 стана 2500",
+        "20 стана 10000",
+        "АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 ?",
+        "АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 "
+      ],
+      "how_much_for_n_flats": [
+        "колку за 2 стана",
+        "колку за 3 станови",
+        "колку за 4 стана",
+        "колку за 5 станови",
+        "колку за 10 станови",
+        "колку за 20 станови",
+        "колку за десет станови"
+      ],
+      "n_times_fee": [
+        "10 × 500",
+        "2 × 500",
+        "3 × 500",
+        "4 × 500",
+        "5 × 500",
+        "20 × 500",
+        "10 × 500 = 5000"
+      ],
+      "for_n_flats_how_much": [
+        "за 2 станови колку",
+        "за 3 станови колку",
+        "за 4 стана колку",
+        "за 5 станови колку",
+        "за 10 станови колку",
+        "за 20 станови колку"
+      ],
+      "each_flat": [
+        "за секој стан 500",
+        "секој стан 500",
+        "по 500 за секој стан",
+        "за секоја недвижност 500",
+        "за секој стан што ќе го видам 500",
+        "по секој стан што ќе го видам 500"
+      ],
+      "per_flat": [
+        "500 по стан",
+        "500 денари по стан",
+        "500 ден по недвижност",
+        "500 по недвижност",
+        "500 за секој стан",
+        "500 по недвижностите"
+      ],
+      "per_visit": [
+        "500 по посета",
+        "500 за секоја посета",
+        "500 денари по посета",
+        "500 за секое разгледување",
+        "за секоја посета 500"
+      ],
+      "for_the_visit": [
+        "500 за посетата",
+        "дали 500 е за посетата?",
+        "500 за посетата или по стан?",
+        "500 за разгледување",
+        "300 денари за разгледување"
+      ],
+      "n_visits": [
+        "10 посети 5000",
+        "2 посети 1000",
+        "3 посети 1500",
+        "5 посети 2500",
+        "20 посети 10000",
+        "4 посети 2000",
+        "10 посети, тоа се 3000 ден"
+      ]
+    },
+    "latin": {
+      "if_i_look_at_n_flats": [
+        "ako razgledam 2 stana",
+        "ako posetam 3 stana",
+        "ako vidam 4 stana",
+        "ako gledam 5 stana",
+        "ako razgledam 10 stana",
+        "ako posetam 20 stana",
+        "ako posetam deset stana"
+      ],
+      "n_flats_total": [
+        "10 stana 5000",
+        "2 stana 1000",
+        "3 stana 1500",
+        "4 stana 2000",
+        "5 stana 2500",
+        "20 stana 10000",
+        "ako razgledam 10 stana ? 5000 ?",
+        "ako posetam 10 stana toa se 3000den",
+        "AKO GLEDAM 5 STANA TOA SE 1500 DEN"
+      ],
+      "how_much_for_n_flats": [
+        "kolku za 2 stana",
+        "kolku za 3 stanovi",
+        "kolku za 4 stana",
+        "kolku za 5 stanovi",
+        "kolku za 10 stanovi",
+        "kolku za 20 stanovi",
+        "kolku za deset stanovi"
+      ],
+      "n_times_fee": [
+        "10 x 500",
+        "2 x 500",
+        "3 x 500",
+        "4 x 500",
+        "5 x 500",
+        "20 x 500",
+        "10 x 500 = 5000"
+      ],
+      "for_n_flats_how_much": [
+        "za 2 stanovi kolku",
+        "za 3 stanovi kolku",
+        "za 4 stana kolku",
+        "za 5 stanovi kolku",
+        "za 10 stanovi kolku",
+        "za 20 stanovi kolku"
+      ],
+      "each_flat": [
+        "za sekoj stan 500",
+        "sekoj stan 500",
+        "po 500 za sekoj stan",
+        "za sekoja nedviznost 500",
+        "za sekoj stan sto kje go vidam 500",
+        "300 denari za sekoj stan",
+        "po sekoj stan sto ke go vidam 500",
+        "ZA SEKOJ STAN PO 300DEN"
+      ],
+      "per_flat": [
+        "500 po stan",
+        "500 denari po stan",
+        "500 den po nedviznost",
+        "500 po nedvizhnost",
+        "500 za sekoj stan",
+        "500 po nedviznostite",
+        "500 DEN PO STAN",
+        "500 po stan za gledanje"
+      ],
+      "per_visit": [
+        "500 po poseta",
+        "500 za sekoja poseta",
+        "500 denari po poseta",
+        "500 za sekoe razgleduvanje",
+        "za sekoja poseta 500"
+      ],
+      "for_the_visit": [
+        "500 za posetata",
+        "dali 500 e za posetata?",
+        "500 za posetata ili po stan?",
+        "500 za razgleduvanje"
+      ],
+      "n_visits": [
+        "10 poseti 5000",
+        "2 poseti 1000",
+        "3 poseti 1500",
+        "5 poseti 2500",
+        "20 poseti 10000",
+        "4 poseti 2000",
+        "10 poseti toa se 3000 den"
+      ]
+    },
+    "english": {
+      "if_i_look_at_n_flats": [
+        "if i look at 2 flats",
+        "if i look at 3 flats",
+        "if i see 4 flats",
+        "if i look at 5 flats",
+        "if i look at 10 flats",
+        "if i see 20 flats",
+        "if i look at ten flats"
+      ],
+      "n_flats_total": [
+        "10 flats 5000",
+        "2 flats 1000",
+        "3 flats 1500",
+        "4 flats 2000",
+        "5 flats 2500",
+        "20 flats 10000"
+      ],
+      "how_much_for_n_flats": [
+        "how much for 2 flats",
+        "how much for 3 flats",
+        "how much for 4 flats",
+        "how much for 5 flats",
+        "how much for 10 flats",
+        "how much for 20 flats"
+      ],
+      "n_times_fee": [
+        "10 x 500",
+        "2 x 500",
+        "3 x 500",
+        "4 x 500",
+        "5 x 500",
+        "20 x 500",
+        "10 x 500 = 5000"
+      ],
+      "for_n_flats_how_much": [
+        "for 2 flats how much",
+        "for 3 flats how much",
+        "for 4 flats how much",
+        "for 5 flats how much",
+        "for 10 flats how much",
+        "for 20 flats how much"
+      ],
+      "each_flat": [
+        "each flat 500",
+        "500 each flat",
+        "500 for each flat",
+        "each property 500",
+        "500 for each property"
+      ],
+      "per_flat": [
+        "500 per flat",
+        "500 per property",
+        "500 per apartment"
+      ],
+      "per_visit": [
+        "500 per visit",
+        "500 for each visit",
+        "per visit 500",
+        "500 per viewing"
+      ],
+      "for_the_visit": [
+        "500 for the visit",
+        "is 500 for the visit?",
+        "500 for the viewing",
+        "for the visit 500"
+      ],
+      "n_visits": [
+        "10 visits 5000",
+        "2 visits 1000",
+        "3 visits 1500",
+        "5 visits 2500",
+        "20 visits 10000",
+        "4 visits 2000"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "500 по недвижности",
+    "500 po nedviznosti",
+    "500 per flat",
+    "500 за посета"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13553,
+    "agents_md_lines": 4205,
+    "tests_files": 436,
+    "drift_lines": 190437,
+    "chat_rows": 476,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {
+    "drift": [
+      {
+        "variant": "500 DEN PO STAN",
+        "form": "per_flat",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      }
+    ],
+    "chat_log": [
+      {
+        "variant": "АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 ",
+        "form": "n_flats_total",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      }
+    ],
+    "tests": [
+      {
+        "variant": "300 denari za sekoj stan",
+        "form": "each_flat",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "PO 500 ZA SEKOJ STAN",
+        "form": "each_flat",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "po sekoj stan sto ke go vidam 500",
+        "form": "each_flat",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "по секој стан што ќе го видам 500",
+        "form": "each_flat",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "za sekoja poseta 500",
+        "form": "per_visit",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "за секоја посета 500",
+        "form": "per_visit",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "500 po stan za gledanje",
+        "form": "per_flat",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "tests"
+      },
+      {
+        "variant": "акоразгледамдесетстана",
+        "form": "if_i_look_at_n_flats",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "tests"
+      }
+    ]
+  }
+}

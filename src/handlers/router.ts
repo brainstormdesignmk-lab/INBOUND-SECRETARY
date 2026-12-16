@@ -53,7 +53,7 @@ import {
   detectMoreStockRequest, detectShowRemaining, detectLastOneAsk, isBareLastOneAnswer,
   detectVisitTime, proposesVisitTerm, detectPomaloAsk,
   detectBudgetUpAsk, detectExplicitCancel,
-  detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor,
+  detectFeePerPropertyAsk, detectFeeScalingAsk, feeArithmeticCount, namesVisitAnchor,
   detectAgencyIdentityAsk, detectWhichPropertyAsk, detectPropertyChoice,
   detectBareEbFollowup, detectAvailabilityPlural, detectLocationNag,
   detectNegatedAgreement, detectRejection, detectVisitInterest,
@@ -651,11 +651,13 @@ export const ROUTING_ORDER: RouteRule[] = [
         && /\?|(?:^|[^\p{L}])(?:ако|ako)(?![\p{L}])/iu.test(t)
         && namesVisitAnchor(t)
         && !detectFeeNag(t)
+        && !detectFeeComplaint(t) && !detectFeeWhy(t)
+        && !detectFeeAmountAsk(t)
         && !detectFeePaymentAgreement(t);
       // A COUNT SURVIVES AN AGREED FEE (the [10:03] capture: the total for two
       // visits was never stated); the plain per-property ask does not — with the
       // fee agreed, a rate question is a term re-ask, not new arithmetic.
-      return (detectFeePerPropertyAsk(t) || countAsk)
+      return (detectFeeScalingAsk(t) || countAsk)
         && (!sl.viewingFeeAgreed || count !== undefined);
     } },
   // ── THE PENDING BACKLOG, PROMOTED (2026-11-15) ────────────────────────────
@@ -1894,6 +1896,8 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   // (`predicted=FALLTHROUGH actual=FEE_PER_PROPERTY:fast` filled the field
   // logs). Every other fast lane already had its alias row; this one did not.
   'FEE_PER_PROPERTY:fast': M('FEE_PER_PROPERTY', 'the per-visit fee arithmetic on the fast path (the executor logs the suffix — inbound.ts 7477); the row is the same lane'),
+  'FEE_ACCEPTANCE:fast': M('FEE_AGREED_FIRST', 'fee acceptance + booking request (13:36 class): acceptance token + when-can-I-see ask resolves the named EBs and dispatches scheduling without a fee pitch (inbound.ts fast fee-acceptance lane)'),
+  SLOT_OFFER_MISMATCH: M('VISIT_TIME_PROVIDED', 'client named an hour outside the owner consent window (slot-offer class): refused with the offered slots instead of booking the unconsented hour (inbound.ts slot-offer guard)'),
   'FEE_SURPRISE:fast': M('FEE_SURPRISE', 'fee surprise reaction'),
   'GHOST:fast': M('GHOST', 'the flat the turn would serve is gone from the feed — the not-found pivot (inbound.ts 10664)'),
   GLOSSARY: M('GLOSSARY', 'a term-definition ask — answered from the vocabulary, never re-rendered as a property facet'),

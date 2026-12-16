@@ -228,9 +228,31 @@ function nounForms(slots: Parameters<typeof locateNoun>[0]): {
   return LOCATE_NOUN_FORMS[locateNoun(slots)] ?? LOCATE_NOUN_FORMS['стан'];
 }
 
-export function buildLocateFirstAsk(slots: Parameters<typeof locateNoun>[0]): string {
+export interface LocateDisclaimed {
+  noEb?: boolean;
+  noSqm?: boolean;
+  noPrice?: boolean;
+}
+
+export function buildLocateFirstAsk(
+  slots: Parameters<typeof locateNoun>[0],
+  disclaimed?: LocateDisclaimed,
+): string {
   const f = nounForms(slots);
-  return `Дали го знаете Евидентен број на ${f.indef}? Ако да, само кажете ми го — веднаш ќе го проверам. Ако не, кажете ми во која населба е, колку квадрати има и по која цена беше, па јас ќе се обидам да го најдам.`;
+  const noEb = !!disclaimed?.noEb;
+  const noSqm = !!disclaimed?.noSqm;
+  const noPrice = !!disclaimed?.noPrice;
+  if (noEb) {
+    const asks: string[] = ['во која населба е'];
+    if (!noSqm) asks.push('колку квадрати има');
+    if (!noPrice) asks.push('по која цена беше');
+    if (asks.length === 1 && noSqm && noPrice) {
+      return `Во ред. Кажете ми во која населба е ${f.indef} или уште некој детал што го памтите — кат, зграда или нешто друго, па јас ќе се обидам да го најдам.`;
+    }
+    const joined = asks.length === 1 ? asks[0] : `${asks.slice(0, -1).join(', ')} и ${asks[asks.length - 1]}`;
+    return `Во ред, ќе се обидам да го најдам. Кажете ми ${joined}, па јас ќе се обидам да го најдам.`;
+  }
+  return `Дали го знаете Евидентен број на ${f.indef}? Ако да, само кажете ми го — веднаш ќе го проверам. Ако не, кажете ми во која населба е${!noSqm ? ', колку квадрати има' : ''}${!noPrice ? ' и по која цена беше' : ''}, па јас ќе се обидам да го најдам.`;
 }
 
 export function buildLocateServiceAsk(
@@ -244,9 +266,30 @@ export function buildLocateMoreSpecsAsk(
   location: string,
   slots: Parameters<typeof locateNoun>[0],
   withNumberInvite = true,
+  disclaimed?: LocateDisclaimed,
 ): string {
   const f = nounForms(slots);
-  return `Разбрав — ${location}. За да го стесниме изборот, кажете ми — колку квадрати има ${f.def} и по која цена беше?${withNumberInvite ? ' А ако го знаете Евидентен број на недвижноста, само кажете ми го — веднаш ќе го проверам.' : ''}`;
+  const noEb = !!disclaimed?.noEb;
+  const noSqm = !!disclaimed?.noSqm;
+  const noPrice = !!disclaimed?.noPrice;
+  const parts: string[] = [];
+  if (!noSqm) parts.push(`колку квадрати има ${f.def}`);
+  if (!noPrice) parts.push('по која цена беше');
+  const asks = parts.length === 0
+    ? 'кажете ми уште некој детал — населба, кат или зграда'
+    : parts.join(' и ');
+  const numberInvite = withNumberInvite && !noEb
+    ? ' Ако го знаете Евидентен број на недвижноста, само кажете ми го — веднаш ќе го проверам.'
+    : '';
+  return `Разбрав — ${location}. За да го стесниме изборот, кажете ми — ${asks}.${numberInvite}`;
+}
+
+export function buildLocateDetailsAsk(disclaimed?: LocateDisclaimed): string {
+  const noEb = !!disclaimed?.noEb;
+  const noSqm = !!disclaimed?.noSqm;
+  const noPrice = !!disclaimed?.noPrice;
+  if (noEb || noSqm || noPrice) return buildLocateFirstAsk({}, disclaimed);
+  return LOCATE_DETAILS_ASK;
 }
 
 // Location is known but m² / price / bedrooms are missing — ask for the

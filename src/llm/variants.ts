@@ -1,0 +1,209 @@
+/**
+ * THE SCRIPT / LANGUAGE / TYPO FOLD — one table for every class grammar.
+ *
+ * The V1 detectors each matched one spelling. A client typing the same word in
+ * the other script (Latin "stanovive"), with the diacritic dropped ("кука" for
+ * "куќа"), with the ambiguous transliteration ("s" for "ш", "c" for "ч"),
+ * in another case ("СТАНОВИВЕ"), with a stray punctuation mark, with a fused
+ * space ("овиетри"), with a common slip ("станоиве"), or in English ("these
+ * flats") fell through the one arm that was written for the other spelling.
+ *
+ * This module is the single fold every class grammar reads. It is additive:
+ * no existing detector changes its own normalization; the class grammars
+ * (set markers, answer forms, comparison, landmark anchors, distance) use it.
+ */
+import { normalizeMc } from './normalize';
+
+export const TRANSLITERATION = {
+  standard: {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'ѓ': 'gj', 'е': 'e',
+    'ж': 'zh', 'з': 'z', 'ѕ': 'dz', 'и': 'i', 'ј': 'j', 'к': 'k', 'л': 'l',
+    'љ': 'lj', 'м': 'm', 'н': 'n', 'њ': 'nj', 'о': 'o', 'п': 'p', 'р': 'r',
+    'с': 's', 'т': 't', 'ќ': 'kj', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c',
+    'ч': 'ch', 'џ': 'dzh', 'ш': 'sh',
+  } as Record<string, string>,
+  variants: {
+    'ѓ': ['gj', 'g'], 'ќ': ['kj', 'k'], 'ж': ['zh', 'z'], 'ч': ['ch', 'c'],
+    'ш': ['sh', 's'], 'љ': ['lj', 'l'], 'њ': ['nj', 'n'], 'џ': ['dzh', 'dz'],
+    'ѕ': ['dz', 'z'],
+  } as Record<string, string[]>,
+};
+
+export const DIACRITIC_OMISSION: Record<string, string> = {
+  'ќ': 'к', 'ѓ': 'г', 'ѕ': 'з', 'љ': 'л', 'њ': 'н', 'џ': 'џ', 'ј': 'j',
+};
+
+/** The AMBIGUOUS (short) transliteration a client types when they drop the h
+ *  of a digraph: ш→s, ч→c, ж→z, ѓ→g, ќ→k, ѕ→z, љ→l, њ→n, џ→dz. */
+const AMBIGUOUS_LATIN: Record<string, string> = {
+  'ѓ': 'g', 'ќ': 'k', 'ж': 'z', 'ч': 'c', 'ш': 's',
+  'љ': 'l', 'њ': 'n', 'џ': 'dz', 'ѕ': 'z',
+};
+
+/** Cyrillic → Latin, standard (digraph) table. */
+export function toLatinStandard(text: string): string {
+  let out = '';
+  for (const ch of text.toLowerCase()) out += TRANSLITERATION.standard[ch] ?? ch;
+  return out;
+}
+
+/** Cyrillic → Latin, ambiguous (h-less) table. */
+export function toLatinAmbiguous(text: string): string {
+  let out = '';
+  for (const ch of text.toLowerCase()) out += AMBIGUOUS_LATIN[ch] ?? TRANSLITERATION.standard[ch] ?? ch;
+  return out;
+}
+
+/** Latin → Cyrillic (the inverse direction of the standard table). */
+export function toCyrillicLatin(text: string): string {
+  return normalizeMc(text);
+}
+
+/** Diacritic omission on Cyrillic (ќ→к, ѓ→г, ѕ→з, љ→л, њ→н, ј→j). */
+export function diacriticFold(text: string): string {
+  let out = '';
+  for (const ch of text.toLowerCase()) out += DIACRITIC_OMISSION[ch] ?? ch;
+  return out;
+}
+
+/** The ambiguous-letter fold (ш/с, ч/ц, ж/з share one key). */
+export function ambiguousFold(text: string): string {
+  return text
+    .replace(/ш/gu, 'с')
+    .replace(/ч/gu, 'ц')
+    .replace(/ж/gu, 'з');
+}
+
+/**
+ * The canonical match key for any client text.
+ *   1. lowercase; 2. Latin → Cyrillic (normalizeMc, digraph-aware);
+ *   3. diacritic omission; 4. ambiguous letters folded together.
+ * The same function is applied to the client text AND to every grammar word,
+ * so "stanovive", "становиве", "СТАНОВИВЕ", "становiве" all meet one key.
+ */
+export function canonicalFold(text: string): string {
+  const lowered = String(text ?? '').toLowerCase();
+  // The common slip «в» between two vowels drops on BOTH sides (станови ↔
+  // станои, овие ↔ оие, ова ↔ оа), so the typo and the canonical word meet.
+  const vDrop = normalizeMc(lowered).replace(/([аеиоу])в(?=[аеиоу])/gu, '$1');
+  return ambiguousFold(diacriticFold(vDrop));
+}
+
+/** Split a folded text into word tokens (letters/digits only). */
+export function tokensOf(text: string): string[] {
+  return canonicalFold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
+/** The compact key: folded text with all separators removed. Used for the
+ *  spacing variant ("овиетри" is "овие" + "три"). */
+export function compactFold(text: string): string {
+  return tokensOf(text).join('');
+}
+
+/** Single edit distance ≤ 1 (substitution, insertion, deletion, transposition). */
+export function editDistanceAtMost1(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    let diff = -1;
+    let swapped = false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) {
+        if (diff >= 0) {
+          if (!swapped && diff === i - 1 && a[diff] === b[i] && a[i] === b[diff]) {
+            swapped = true;
+            diff = -1;
+            continue;
+          }
+          return false;
+        }
+        diff = i;
+      }
+    }
+    return true;
+  }
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0, j = 0, skipped = false;
+  while (i < s.length && j < l.length) {
+    if (s[i] === l[j]) { i++; j++; continue; }
+    if (skipped) return false;
+    skipped = true;
+    j++;
+  }
+  return true;
+}
+
+/** One token matches one grammar token: equal keys, or one slip on a long
+ *  token (≥4 letters). Short function words (да, не, all, три) stay exact so a
+ *  stray slip can never turn "не" into "да". */
+export function tokenMatches(typed: string, expectedKey: string): boolean {
+  if (!typed || !expectedKey) return false;
+  if (typed === expectedKey) return true;
+  // A dropped letter on a 4-letter marker ("оие" for "овие") is still a
+  // slip; short function words (да, не, all) stay exact.
+  if (expectedKey.length < 4 || typed.length < 3) return false;
+  // The leading letter must agree: a fuzzy match across the whole word would
+  // turn unrelated short words into each other ("усте" → "суре"). A typo
+  // inside the word still matches (станоиве, недвижнсти, католицка).
+  if (typed[0] !== expectedKey[0]) return false;
+  // A short word is not a dropped-letter typo of its plural/extension
+  // ("flat" is not "flats", "the flat" is not "the flats").
+  if (Math.abs(typed.length - expectedKey.length) === 1) {
+    const [s, l] = typed.length < expectedKey.length ? [typed, expectedKey] : [expectedKey, typed];
+    if (s.length <= 5 && l.startsWith(s)) return false;
+  }
+  return editDistanceAtMost1(typed, expectedKey);
+}
+
+const TOKENS_CACHE = new Map<string, string[]>();
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function expectedTokens(phrase: string): string[] {
+  const hit = TOKENS_CACHE.get(phrase);
+  if (hit) return hit;
+  const out = tokensOf(phrase);
+  if (TOKENS_CACHE.size > 1024) TOKENS_CACHE.clear();
+  TOKENS_CACHE.set(phrase, out);
+  return out;
+}
+
+/**
+ * True when `phrase` (any script, any case, punctuation/spacing/letter slip)
+ * occurs in `text`. Handles:
+ *   • exact word sequence in the canonical fold;
+ *   • one-slip token match on long words (станоиве);
+ *   • the fused spacing variant (овиетри).
+ */
+export function matchVariantPhrase(text: string, phrase: string): boolean {
+  const want = expectedTokens(phrase);
+  if (want.length === 0) return false;
+  const have = tokensOf(text);
+  if (have.length === 0) return false;
+  if (want.length === 1) {
+    if (have.some(t => tokenMatches(t, want[0]!))) return true;
+  } else {
+    for (let i = 0; i + want.length <= have.length; i++) {
+      let ok = true;
+      for (let j = 0; j < want.length; j++) {
+        if (!tokenMatches(have[i + j]!, want[j]!)) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+  }
+  // The fused spacing variant: compare compact keys (only for phrases long
+  // enough to avoid a coincidental run of letters).
+  const wantCompact = want.join('');
+  if (wantCompact.length >= 4) {
+    const haveCompact = have.join('');
+    if (haveCompact.includes(wantCompact)) return true;
+    // one slip on the fused form
+    if (haveCompact.length <= wantCompact.length + 1
+      && haveCompact.length >= wantCompact.length - 1
+      && editDistanceAtMost1(haveCompact, wantCompact)) return true;
+  }
+  return false;
+}
+
+export function matchAnyVariant(text: string, phrases: readonly string[]): string | undefined {
+  for (const p of phrases) if (matchVariantPhrase(text, p)) return p;
+  return undefined;
+}

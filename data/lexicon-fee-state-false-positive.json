@@ -1,0 +1,160 @@
+{
+  "class": "fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch)",
+  "structural_forms": [
+    "more_info",
+    "photos",
+    "floor",
+    "condition",
+    "location",
+    "details",
+    "what_else",
+    "show_more",
+    "give_more",
+    "english_more"
+  ],
+  "variants": {
+    "cyrillic": {
+      "more_info": [
+        "КАЖИ МИ НЕШТО ПОИШЕ",
+        "КАЖИ МИ ПОВЕЌЕ",
+        "ПОВЕЌЕ",
+        "ПОИШЕ",
+        "ШТО УШТЕ",
+        "КАЖИ МИ НЕШТО ПОВЕЌЕ"
+      ],
+      "photos": [
+        "ИМА ФОТОГРАФИИ",
+        "ДАЛИ ИМА ФОТОГРАФИИ",
+        "ИМА ЛИ СЛИКИ"
+      ],
+      "floor": [
+        "КОЈ КАТ Е",
+        "НА КОЈ КАТ Е",
+        "КОЛКУ КАТА ИМА"
+      ],
+      "condition": [
+        "КАКВА Е СОСТОЈБАТА",
+        "КАКВА Е СОСТОЈБАТА НА КУЌАТА",
+        "ДАЛИ Е ВО ДОБРА СОСТОЈБА"
+      ],
+      "location": [
+        "КОЈА Е ЛОКАЦИЈАТА",
+        "КАДЕ СЕ НАОЃА",
+        "КОЈА Е ТОЧНАТА ЛОКАЦИЈА"
+      ],
+      "details": [
+        "КАКВИ СЕ ДЕТАЛИТЕ",
+        "ДАЈ МИ ПОВЕЌЕ ИНФОРМАЦИИ",
+        "ДАЈ МИ УШТЕ ДЕТАЛИ",
+        "ДАЛИ ИМА УШТЕ ДЕТАЛИ"
+      ],
+      "what_else": [
+        "ШТО УШТЕ ИМА",
+        "ШТО ДРУГО ИМА",
+        "ШТО УШТЕ МОЖЕШ ДА КАЖЕШ"
+      ],
+      "show_more": [
+        "ПОКАЖИ МИ ПОВЕЌЕ",
+        "ПОКАЖИ МИ УШТЕ"
+      ],
+      "give_more": [
+        "ДАЈ МИ ПОВЕЌЕ ИНФОРМАЦИИ",
+        "ДАЈ МИ ПОВЕЌЕ ДЕТАЛИ"
+      ]
+    },
+    "latin": {
+      "more_info": [
+        "KAZHI MI NESTO POISHE",
+        "KAZHI MI POVEKE",
+        "POVEKE",
+        "POISHE",
+        "STO USHTE",
+        "KAZHI MI NESTO POVEKE"
+      ],
+      "photos": [
+        "IMA FOTOGRAFII",
+        "DALI IMA FOTOGRAFII",
+        "IMA LI SLIKI"
+      ],
+      "floor": [
+        "KOJ KAT E",
+        "NA KOJ KAT E",
+        "KOLKU KATA IMA"
+      ],
+      "condition": [
+        "KAKVA E SOSTOJBATA",
+        "KAKVA E SOSTOJBATA NA KUKJATA",
+        "DALI E VO DOBRA SOSTOJBA"
+      ],
+      "location": [
+        "KOJA E LOKACIJATA",
+        "KADE SE NAOGJA",
+        "KOJA E TOCNATA LOKACIJA"
+      ],
+      "details": [
+        "KAKVI SE DETALITE",
+        "DAJ MI POVEKE INFORMACII",
+        "DAJ MI USHTE DETALI",
+        "DALI IMA USHTE DETALI"
+      ],
+      "what_else": [
+        "STO USHTE IMA",
+        "STO DRUGO IMA",
+        "STO USHTE MOZESH DA KAZHESH"
+      ],
+      "show_more": [
+        "POKAZHI MI POVEKE",
+        "POKAZHI MI USHTE"
+      ],
+      "give_more": [
+        "DAJ MI POVEKE INFORMACII",
+        "DAJ MI POVEKE DETALI"
+      ]
+    },
+    "english": {
+      "more_info": [
+        "tell me more",
+        "more",
+        "what else maybe"
+      ],
+      "photos": [
+        "are there photos"
+      ],
+      "floor": [
+        "which floor"
+      ],
+      "condition": [
+        "what is the condition"
+      ],
+      "location": [
+        "what is the location"
+      ],
+      "details": [
+        "more details",
+        "are there more details"
+      ],
+      "what_else": [
+        "what else"
+      ],
+      "show_more": [
+        "show me more"
+      ],
+      "give_more": [
+        "give me more info"
+      ],
+      "english_more": [
+        "tell me something more",
+        "can you tell me more"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  }
+}

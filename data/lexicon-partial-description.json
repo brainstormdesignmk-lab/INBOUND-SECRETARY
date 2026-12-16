@@ -1,0 +1,338 @@
+{
+  "class": "partial-description",
+  "structural_forms": [
+    "type_studio",
+    "type_one_bedroom",
+    "type_two_bedroom",
+    "type_three_bedroom",
+    "transaction_rent",
+    "transaction_buy",
+    "street",
+    "landmark",
+    "price_band",
+    "floor",
+    "building",
+    "disclaimer",
+    "full_description"
+  ],
+  "variants": {
+    "cyrillic": {
+      "type_studio": [
+        "гарсоњера",
+        "студио",
+        "гарсојера",
+        "гаросоњера",
+        "гарсоњерата"
+      ],
+      "type_one_bedroom": [
+        "еднособен",
+        "еднособен стан"
+      ],
+      "type_two_bedroom": [
+        "двособен",
+        "двособниот стан"
+      ],
+      "type_three_bedroom": [
+        "трисобен",
+        "трисобен стан"
+      ],
+      "transaction_rent": [
+        "за изнајмување",
+        "под кирија",
+        "се издава",
+        "за издавање"
+      ],
+      "transaction_buy": [
+        "за купување",
+        "се продава",
+        "за продажба"
+      ],
+      "street": [
+        "Кирија",
+        "Кириа",
+        "на Кирија",
+        "во Кирија",
+        "Цетињска",
+        "на Цетињска"
+      ],
+      "landmark": [
+        "кај Црногорска амбасада",
+        "близу Црногорска амбасада",
+        "покрај Црногорска амбасада",
+        "до Црногорска амбасада"
+      ],
+      "price_band": [
+        "ефтина",
+        "ефтино",
+        "поволно",
+        "афордабл",
+        "до 300 евра",
+        "под 300 евра"
+      ],
+      "floor": [
+        "на 2 кат",
+        "на втори кат",
+        "на трети кат",
+        "во приземје"
+      ],
+      "building": [
+        "во зградата Црна",
+        "во зградата Партизан"
+      ],
+      "disclaimer": [
+        "не го знам бројот",
+        "не знам колку м²",
+        "не знам колку квадрати",
+        "не се сеќавам",
+        "бројот не го памтам",
+        "го видов на сајтот",
+        "на сајтот",
+        "не го знам бројот ти кажав"
+      ],
+      "full_description": [
+        "ИМАВТЕ ЕДНА ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА ЗА ИЗНАЈМУВАЊЕ",
+        "ИМАВТЕ ЕДНА ЕФТИНА ГАРСОЊЕРА КАЈ ЦРНОГОРСКА АМБАСАДА ЗА ИЗНАЈМУВАЊЕ, НЕ ГО ЗНАМ БРОЈОТ",
+        "БАРАМ ЕФТИНА ГАРСОЊЕРА ЗА ИЗНАЈМУВАЊЕ НА ЦЕТИЊСКА, БРОЈОТ НЕ ГО ПАМТАМ",
+        "ГАРСОЊЕРА ЗА ИЗНАЈМУВАЊЕ БЛИЗУ ЦРНОГРСКА АМБАСАДА, НЕ ЗНАМ КОЛКУ М2",
+        "ЕФТИНА КИРИЈА ИМАШЕ, АМА БРОЈОТ НЕ ГО ПАМТАМ",
+        "ГЛЕДАВ ГАРСОЊЕРА ЗА ИЗНАЈМУВАЊЕ НА 2 КАТ КАЈ ЦРНОГОРСКА АМБАСАДА, НЕ ГО ЗНАМ БРОЈОТ"
+      ]
+    },
+    "latin": {
+      "type_studio": [
+        "garsonjera",
+        "garsonjera bez nj",
+        "garsonjera so edna soba"
+      ],
+      "type_one_bedroom": [
+        "ednosoben",
+        "ednosoben stan"
+      ],
+      "type_two_bedroom": [
+        "dvosoben",
+        "dvosoben stan"
+      ],
+      "type_three_bedroom": [
+        "trosben",
+        "trosoven",
+        "trosoben"
+      ],
+      "transaction_rent": [
+        "za iznajmuvanje",
+        "pod kirija",
+        "se izdava",
+        "za izdavanje"
+      ],
+      "transaction_buy": [
+        "za kupuvanje",
+        "se prodava",
+        "za prodazba"
+      ],
+      "street": [
+        "Kirija",
+        "Kiria",
+        "na Kirija",
+        "Cetinjska",
+        "na Cetinjska"
+      ],
+      "landmark": [
+        "kaj Crnogorska ambasada",
+        "blizu Crnogorska ambasada",
+        "pokraj Crnogorska ambasada",
+        "do Crnogorska ambasada"
+      ],
+      "price_band": [
+        "eftina",
+        "eftino",
+        "povolno",
+        "do 300 evra",
+        "pod 300 evra"
+      ],
+      "floor": [
+        "na 2 kat",
+        "na vtor kat",
+        "na tret kat"
+      ],
+      "building": [
+        "vo zgradata Crna",
+        "vo zgradata Partizan"
+      ],
+      "disclaimer": [
+        "ne go znam brojot",
+        "ne znam kolku m2",
+        "ne se sekjavam",
+        "brojot ne go pametam",
+        "go vidov na sajtot",
+        "na sajtot",
+        "ne go znam brojot ti kazav"
+      ],
+      "full_description": [
+        "IMAVTE EDNA GARSONJERA KAJ CRNOGORSKA AMBASADA ZA IZNAJMUVANJE",
+        "IMAVTE EDNA EFTINA GARSONJERA KAJ CRNOGORSKA AMBASADA ZA IZNAJMUVANJE, NE GO ZNAM BROJOT",
+        "BARAM EFTINA GARSONJERA ZA IZNAJMUVANJE NA CETINJSKA, BROJOT NE GO PAMTAM",
+        "GARSONJERA ZA IZNAJMUVANJE BLIZU CRNOGORSKA AMBASADA, NE ZNAM KOLKU M2",
+        "EFTIHA KIRIJA IMASE, AMA BROJOT NE GO PAMTAM",
+        "GLEDAV GARSONJERA ZA IZNAJMUVANJE NA 2 KAT KAJ CRNOGORSKA AMBASADA, NE GO ZNAM BROJOT",
+        "EFTIHA KIRIJA IMASE, AMA BROJOT NE GO PAMTAM"
+      ]
+    },
+    "english": {
+      "type_studio": [
+        "studio",
+        "bachelor apartment"
+      ],
+      "type_one_bedroom": [
+        "one-bedroom",
+        "one bedroom"
+      ],
+      "type_two_bedroom": [
+        "two-bedroom",
+        "two bedroom"
+      ],
+      "type_three_bedroom": [
+        "three-bedroom",
+        "three bedroom"
+      ],
+      "transaction_rent": [
+        "for rent",
+        "rent",
+        "to rent"
+      ],
+      "transaction_buy": [
+        "for sale",
+        "buy",
+        "to buy"
+      ],
+      "street": [
+        "on Cetinjska",
+        "Cetinjska street",
+        "on Cetinjska street"
+      ],
+      "landmark": [
+        "near the Montenegrin embassy",
+        "near Montenegrin embassy",
+        "close to the Montenegrin embassy",
+        "next to the Montenegrin embassy"
+      ],
+      "price_band": [
+        "cheap",
+        "affordable",
+        "budget",
+        "under 300 eur",
+        "up to 300 eur"
+      ],
+      "floor": [
+        "on the second floor",
+        "on the 2 floor",
+        "on floor 2"
+      ],
+      "building": [
+        "in the Crna building",
+        "in Crna building",
+        "the Crna building"
+      ],
+      "disclaimer": [
+        "I do not know the number",
+        "I do not know the m2",
+        "I do not know the square meters",
+        "I do not remember",
+        "I saw it on the site",
+        "on the website",
+        "on the site"
+      ],
+      "full_description": [
+        "I saw a studio for rent near the Montenegrin embassy, cheap, I do not know the number",
+        "I saw a cheap studio for rent near the Montenegrin embassy on Cetinjska, I do not know the m2",
+        "I do not remember the number, the studio for rent near the Montenegrin embassy was affordable",
+        "A two-bedroom for sale on Cetinjska, I saw it on the site and I do not remember the number"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "typo_notes": [
+    "гарсоњера without њ → гарсојера / гаросоњера",
+    "Кирија without ј → Кириа",
+    "case folding, punctuation, spacing, transliteration, diacritic omission"
+  ]
+}

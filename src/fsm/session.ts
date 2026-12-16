@@ -5,6 +5,7 @@ import { Db } from '../store/db';
 // reads it off the session (the "why did you tell me X?" lane explains the turn
 // it is asking about). Erased at runtime — no module cycle.
 import type { TurnAudit } from '../handlers/turn';
+import type { PartialDescriptionAttributes } from '../llm/partialDescription';
 
 /** ONE FACT AN ANSWER NAMED, AS TYPED DATA (the [12:25]/[14:20] captures).
  *  The lane that writes the answer KNOWS these; the next turn must not guess
@@ -80,6 +81,14 @@ export interface SlotData {
   extremePlural?: string;
   extremeNoun?: string;
   bedrooms?: number;
+  /** PARTIAL-DESCRIPTION RECORD (the 08:43–08:45 class): the attributes the
+   *  client remembers about a property he saw (type, transaction, street,
+   *  landmark, price band, floor, building) plus the fields he told us he does
+   *  not know. Read by the partial-description resolver before the locate
+   *  collector so a disclaimed attribute is never asked again. */
+  partialDescription?: PartialDescriptionAttributes;
+  flatsCount?: number;           // "колку недвижности" answer (bare-number context)
+  floor?: number;                // floor answer (bare-number context)
   bedroomsMin?: number;         // bedroom RANGE (ROOMS): "edna ili dve" → 2…3
   bedroomsMax?: number;         // range high bound; set ⇒ the exact-category alternation ladder owns presentation
   bedroomsAlt?: boolean;        // alternating 1-спална/2-спални presentation active ([09:17] contract)
@@ -405,6 +414,10 @@ export interface SlotData {
   pendingOffer?: { kind: 'compare' | 'show'; eb: number };
   // v2 — visit sub-funnel
   visitTime?: string;           // client's proposed time (free text)
+  /** Owner availability windows parsed by slotOffer (all-day/window) + the
+   *  client's recorded consent, used to stop an unconsented hour. */
+  ownerConsentWindows?: Record<string, { allDay: boolean; from: number; to: number }>;
+  clientConsent?: Array<{ eb: number; hour: number; accepted: boolean }>;
   ownerTime?: string;           // owner's counter-proposal (from OwnerAgent)
   /** The canonical term LAST sent to the owner. A later, different client
    *  proposal is a SECOND owner turn — it relays "the client can't do X,
@@ -785,6 +798,10 @@ export interface ChatSession {
   /** THE ACTION THE LAST REPLY PROPOSED (the [19:19] capture): a yes/no
    *  question over a SET. The next turn resolves «него», «за 78», «двата»
    *  against THIS record before any action handler runs. */
+  /** Pending question record: the action of the last question Lina asked, so a
+   *  bare answer («6» to «Во колку часот точно?») is interpreted in context
+   *  instead of re-asking the same question (the 13:40 class). */
+  pendingQuestion?: { action: 'visit_time' | 'budget' | 'bedrooms' | 'flats_count' | 'floor' | 'day'; question?: string };
   pendingActionProposal?: PendingActionProposal;
   /** One increment per client turn — the proposal's 5-turn TTL. */
   turnSeq?: number;

@@ -1,0 +1,311 @@
+{
+  "class": "landmarks",
+  "structural_forms": [
+    "kaj+landmark",
+    "do+landmark",
+    "blizu+landmark",
+    "pokraj+landmark",
+    "near+landmark",
+    "close_to+landmark"
+  ],
+  "variants": {
+    "cyrillic": {
+      "kaj+landmark": [
+        "кај Католичка",
+        "кај Католичка црква",
+        "кај Железничка станица",
+        "кај Универзална",
+        "кај Сити Мол",
+        "кај Партизанска",
+        "кај Ленинова",
+        "КАЈ ЦРНОГОРСКА АМБАСАДА",
+        "КАЈ РАМПА",
+        "КАЈ БРОЗ",
+        "КАЈ БИСЕР"
+      ],
+      "do+landmark": [
+        "до Католичка",
+        "до Железничка станица",
+        "до Универзална",
+        "до Сити Мол",
+        "до Партизанска",
+        "до Ленинова",
+        "ДО РУЗВЕЛТОВА",
+        "ДО БЕВЕРЛИ",
+        "ДО ЛИСКА"
+      ],
+      "blizu+landmark": [
+        "близу Католичка",
+        "близу Железничка станица",
+        "близу Универзална",
+        "близу Сити Мол",
+        "близу Партизанска",
+        "близу Ленинова"
+      ],
+      "pokraj+landmark": [
+        "покрај Католичка",
+        "покрај Железничка станица",
+        "покрај Универзална",
+        "покрај Сити Мол",
+        "покрај Партизанска",
+        "покрај Ленинова"
+      ],
+      "near+landmark": [],
+      "close_to+landmark": []
+    },
+    "latin": {
+      "kaj+landmark": [
+        "kaj Katolichka",
+        "kaj Katolicka",
+        "kaj Zeleznicka stanica",
+        "kaj Univerzalna",
+        "kaj City Mall",
+        "kaj Partizanska",
+        "kaj Leninova",
+        "KAJ DIMITAR",
+        "KAJ CRNOGORSKA AMBASADA",
+        "kaj kam market",
+        "KAJ DIAMOND MALL"
+      ],
+      "do+landmark": [
+        "do Katolichka",
+        "do Zeleznicka stanica",
+        "do Univerzalna",
+        "do City Mall",
+        "do Partizanska",
+        "do Leninova",
+        "DO BROZ",
+        "DO ZELEZNICKA",
+        "DO RAMPA",
+        "DO SITI MOL"
+      ],
+      "blizu+landmark": [
+        "blizu Katolichka",
+        "blizu Zeleznicka stanica",
+        "blizu Univerzalna",
+        "blizu City Mall",
+        "blizu Partizanska",
+        "blizu Leninova"
+      ],
+      "pokraj+landmark": [
+        "pokraj Katolichka",
+        "pokraj Zeleznicka stanica",
+        "pokraj Univerzalna",
+        "pokraj City Mall",
+        "pokraj Partizanska",
+        "pokraj Leninova"
+      ],
+      "near+landmark": [],
+      "close_to+landmark": []
+    },
+    "english": {
+      "kaj+landmark": [],
+      "do+landmark": [],
+      "blizu+landmark": [],
+      "pokraj+landmark": [],
+      "near+landmark": [
+        "near the Catholic church",
+        "near the railway station",
+        "near the Universal Hall",
+        "near the City Mall",
+        "near Partizanska",
+        "near Leninova"
+      ],
+      "close_to+landmark": [
+        "close to the Catholic church",
+        "close to the railway station",
+        "close to the City Mall",
+        "close to Partizanska"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "кај католичка",
+    "kaj katolicka",
+    "near the catholic church"
+  ],
+  "inflections": [
+    "-а/-та/-от/-те",
+    "-и/-те/-ве"
+  ],
+  "sources": {
+    "detectors_lines": 13540,
+    "agents_md_lines": 4205,
+    "tests_files": 435,
+    "drift_lines": 190433,
+    "chat_rows": 455,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {
+    "drift": [
+      {
+        "variant": "DO BROZ",
+        "form": "do+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "KAJ DIMITAR",
+        "form": "kaj+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "KAJ CRNOGORSKA AMBASADA",
+        "form": "kaj+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "kaj kam market",
+        "form": "kaj+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "KAJ DIAMOND MALL",
+        "form": "kaj+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "DO ZELEZNICKA",
+        "form": "do+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "DO RAMPA",
+        "form": "do+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "DO SITI MOL",
+        "form": "do+landmark",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
+      }
+    ],
+    "chat_log": [
+      {
+        "variant": "КАЈ БИСЕР",
+        "form": "kaj+landmark",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "ДО БЕВЕРЛИ",
+        "form": "do+landmark",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "ДО ЛИСКА",
+        "form": "do+landmark",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      }
+    ],
+    "bank_seeds": []
+  },
+  "anchors": [
+    "Железничка",
+    "Сити Мол",
+    "Leninova"
+  ]
+}

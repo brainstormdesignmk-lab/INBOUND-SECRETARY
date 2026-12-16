@@ -185,4 +185,11 @@ test('lost-reply sweep: the candidate list is finite and reviewed', () => {
 // the per-property arithmetic — it CONSUMES the reply @19444 extended
 // (`extendFeeAskForCount(reply, …)`) and is gated on the same fee keys, so the
 // two are sequential edits of one answer, not a dropped message.
-const REVIEWED = 34;
+// 34th read 2026-12-16: the added partial-description/visit-recipient lines
+// shifted two already-read pairs down; the sweep now reports 36. @23280→@23405
+// is the LLM-responder arm (`reply = r.text`, `bankKey` unset) followed by the
+// MONEY QUESTION + FEE lead, which only runs on a price/rent ask and never on
+// the responder's key (the 26th/30th/31st reads, moved); @23405→@23485 is the
+// same fee-lead→plural-visit pair read on the 33rd pass. Both benign; no new
+// fall-through was introduced.
+const REVIEWED = 36;

@@ -1,0 +1,502 @@
+{
+  "class": "fee-acceptance",
+  "generated": "2026-12-15",
+  "variants": {
+    "cyrillic": {
+      "acceptance_bare": [
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "ДА",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "ВО РЕД",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "МОЖЕ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "СЕ СОГЛАСУВАМ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "ПРИФАЌАМ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "Да.",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "Во ред.",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "cyrillic",
+          "variant": "Може.",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "acceptance_plus_booking": [
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "cyrillic",
+          "variant": "ДА КОГА МОЖЕ ДА ГИ ВИДАМ 63 И 89?",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "cyrillic",
+          "variant": "ВО РЕД КОГА МОЖЕ ДА ГИ ВИДАМ 63 И 89?",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "cyrillic",
+          "variant": "МОЖЕ КОГА МОЖЕ ДА ГИ ВИДАМ 63 И 89",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "booking_requests": [
+        {
+          "form": "booking_requests",
+          "bucket": "cyrillic",
+          "variant": "КОГА МОЖЕ ДА ГИ ВИДАМ 63 И 89?",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "cyrillic",
+          "variant": "КОГА Е ПОСЕТАТА ЗА 63 И 89?",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "cyrillic",
+          "variant": "КОГА МОЖЕМЕ ДА ГИ ВИДАМЕ 63 И 89?",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "eb_sets": [
+        {
+          "form": "eb_sets",
+          "bucket": "cyrillic",
+          "variant": "ЕБ 63 И ЕБ 89",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    },
+    "latin": {
+      "acceptance_bare": [
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "DOBRO",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "OK",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "ok",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "FINE",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "YES",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "dobro",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "vo red",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "fine",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "yes",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "moze",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "se soglasuvam",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "prikjakjam",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "DOBRO.",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_bare",
+          "bucket": "latin",
+          "variant": "OK!",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "acceptance_plus_booking": [
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "latin",
+          "variant": "DOBRO KOGA MOZE DA GI VIDAM 63 I 89 ?",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "latin",
+          "variant": "OK KOGA MOZE DA GI VIDAM 63 I 89?",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "latin",
+          "variant": "DOBRO KADA MOGU DA VIDIM 63 I 89?",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "booking_requests": [
+        {
+          "form": "booking_requests",
+          "bucket": "latin",
+          "variant": "Koga moze da gi vidam 63 i 89?",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "latin",
+          "variant": "koga e posetata za 63 i 89?",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "eb_sets": [
+        {
+          "form": "eb_sets",
+          "bucket": "latin",
+          "variant": "63 I 89",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "eb_sets",
+          "bucket": "latin",
+          "variant": "63 AND 89",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "eb_sets",
+          "bucket": "latin",
+          "variant": "63 i 89",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "eb_sets",
+          "bucket": "latin",
+          "variant": "63, 89",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "eb_sets",
+          "bucket": "latin",
+          "variant": "63 89",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "eb_sets",
+          "bucket": "latin",
+          "variant": "EB 63 AND EB 89",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    },
+    "english": {
+      "acceptance_plus_booking": [
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "english",
+          "variant": "FINE WHEN CAN I SEE 63 AND 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "acceptance_plus_booking",
+          "bucket": "english",
+          "variant": "YES, WHEN CAN I SEE 63 AND 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ],
+      "booking_requests": [
+        {
+          "form": "booking_requests",
+          "bucket": "english",
+          "variant": "WHEN CAN I SEE 63 AND 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "english",
+          "variant": "WHEN CAN WE SEE 63 AND 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "english",
+          "variant": "WHEN CAN I SEE EB 63 AND EB 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "english",
+          "variant": "WHEN CAN I VISIT 63 AND 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "booking_requests",
+          "bucket": "english",
+          "variant": "WHEN IS THE VIEWING FOR 63 AND 89?",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        }
+      ]
+    }
+  }
+}

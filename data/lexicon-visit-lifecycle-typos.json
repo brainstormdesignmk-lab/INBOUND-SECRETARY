@@ -1,0 +1,624 @@
+{
+  "class": "visit-lifecycle",
+  "rules": [
+    "canonical",
+    "case",
+    "punctuation",
+    "spacing"
+  ],
+  "variants": {
+    "cyrillic": {
+      "turn1": [
+        {
+          "form": "turn1",
+          "bucket": "cyrillic",
+          "variant": "Договорена посета на стан ЕБ 42, Петок, 18.12.2026 во 17:00 / Агент 070123456 / Точна локација 4 часа пред посетата / Ви благодарам на довербата.",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn1",
+          "bucket": "cyrillic",
+          "variant": "договорена посета на стан еб 42, петок, 18.12.2026 во 17:00 / агент 070123456 / точна локација 4 часа пред посетата / ви благодарам на довербата.",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn1",
+          "bucket": "cyrillic",
+          "variant": "ДОГОВОРЕНА ПОСЕТА НА СТАН ЕБ 42, ПЕТОК, 18.12.2026 ВО 17:00 / АГЕНТ 070123456 / ТОЧНА ЛОКАЦИЈА 4 ЧАСА ПРЕД ПОСЕТАТА / ВИ БЛАГОДАРАМ НА ДОВЕРБАТА.",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn1",
+          "bucket": "cyrillic",
+          "variant": "Договорена посета на стан ЕБ 42, Петок, 18.12.2026 во 17:00 / Агент 070123456 / Точна локација 4 часа пред посетата / Ви благодарам на довербата. .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "turn2": [
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "потсетување за посета на евидентен број 42",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "посета на евидентен број 42; петок, 18.12.2026; 17:00; агент за контакт 070123456",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42; ПЕТОК, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn2",
+          "bucket": "cyrillic",
+          "variant": "ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "turn3": [
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "точна локација за посета на евидентен број 42",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "Адреса: Ул. Партизанска 12, Скопје",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "адреса: ул. партизанска 12, скопје",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "АДРЕСА: УЛ. ПАРТИЗАНСКА 12, СКОПЈЕ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "Адреса: Ул. Партизанска 12, Скопје .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "точна локација за посета на евидентен број 42; петок, 18.12.2026; 17:00; агент за контакт 070123456",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42; ПЕТОК, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn3",
+          "bucket": "cyrillic",
+          "variant": "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "operator": [
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 1",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[лог посета еб 42] turn 1",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] TURN 1",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 1 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 2",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[лог посета еб 42] turn 2",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] TURN 2",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 2 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 3",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[лог посета еб 42] turn 3",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] TURN 3",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЛОГ ПОСЕТА ЕБ 42] Turn 3 .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[целосна turn 3 порака за оператор]",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЦЕЛОСНА TURN 3 ПОРАКА ЗА ОПЕРАТОР]",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "operator",
+          "bucket": "cyrillic",
+          "variant": "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР] .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "18:00 ден пред посетата",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "18:00 ДЕН ПРЕД ПОСЕТАТА",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "18:00 ден пред посетата .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "4 часа пред посетата",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "4 ЧАСА ПРЕД ПОСЕТАТА",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "4 часа пред посетата .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "Turn 1 на денот на закажување",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "turn 1 на денот на закажување",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "TURN 1 НА ДЕНОТ НА ЗАКАЖУВАЊЕ",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "timing",
+          "bucket": "cyrillic",
+          "variant": "Turn 1 на денот на закажување .",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ]
+    },
+    "latin": {},
+    "english": {
+      "turn1": [
+        {
+          "form": "turn1",
+          "bucket": "english",
+          "variant": "DOGOVORENA POSETA NA STAN EB 42, Petok, 18.12.2026 vo 17:00 / Agent 070123456 / Tocna lokacija 4 casa pred posetata / Vi blagodaram na doverbata.",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "turn1",
+          "bucket": "english",
+          "variant": "dogovorena poseta na stan eb 42, petok, 18.12.2026 vo 17:00 / agent 070123456 / tocna lokacija 4 casa pred posetata / vi blagodaram na doverbata.",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn1",
+          "bucket": "english",
+          "variant": "DOGOVORENA POSETA NA STAN EB 42, PETOK, 18.12.2026 VO 17:00 / AGENT 070123456 / TOCNA LOKACIJA 4 CASA PRED POSETATA / VI BLAGODARAM NA DOVERBATA.",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "form": "turn1",
+          "bucket": "english",
+          "variant": "DOGOVORENA POSETA NA STAN EB 42, Petok, 18.12.2026 vo 17:00 / Agent 070123456 / Tocna lokacija 4 casa pred posetata / Vi blagodaram na doverbata. .",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "case",
+            "spacing",
+            "punctuation"
+          ]
+        }
+      ]
+    }
+  }
+}

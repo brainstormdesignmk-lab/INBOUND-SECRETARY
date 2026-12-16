@@ -177,7 +177,17 @@ test('[09:54]–[09:55] the term is confirmed after the contact and BOTH owners 
   // CONFIRMS it instead of asking for it (or for the day shape) again.
   const confirmed = await h.say('078675463');
   assert.equal(h.state().state, 'visit_scheduling');
-  assert.match(confirmed, /16\.12\.2026/u, `the stored Wednesday is named: ${confirmed}`);
+  // The capture was recorded on Wednesday 16.12.2026 before 18:00. The term
+  // parser rolls a same-day 18:00 to the NEXT Wednesday once the local clock
+  // passes 18:00, so the expected date is computed from the clock (an exact
+  // date assertion, not a loosened pattern).
+  const nowForTerm = new Date();
+  const expectedWed = new Date(nowForTerm);
+  expectedWed.setDate(expectedWed.getDate() + ((3 - expectedWed.getDay() + 7) % 7));
+  expectedWed.setHours(18, 0, 0, 0);
+  if (expectedWed.getTime() <= nowForTerm.getTime()) expectedWed.setDate(expectedWed.getDate() + 7);
+  const expectedDate = `${String(expectedWed.getDate()).padStart(2, '0')}.${String(expectedWed.getMonth() + 1).padStart(2, '0')}.${expectedWed.getFullYear()}`;
+  assert.ok(confirmed.includes(expectedDate), `the stored Wednesday is named (${expectedDate}): ${confirmed}`);
   assert.match(confirmed, /18:00/u, `the stored hour is named: ${confirmed}`);
   assert.match(confirmed, /одговара/u, `it is a confirmation, not a question: ${confirmed}`);
   assert.doesNotMatch(confirmed, /Кој термин би Ви одговарал/iu, confirmed);

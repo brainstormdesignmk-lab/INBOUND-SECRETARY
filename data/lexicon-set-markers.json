@@ -1,0 +1,291 @@
+{
+  "class": "set-markers",
+  "structural_forms": [
+    "demonstrative",
+    "definite",
+    "quantifier",
+    "numeral",
+    "demonstrative+noun",
+    "quantifier+noun",
+    "combination"
+  ],
+  "variants": {
+    "cyrillic": {
+      "demonstrative": [
+        "овие",
+        "тие",
+        "ова",
+        "тоа",
+        "овиеве",
+        "тиеве"
+      ],
+      "definite": [
+        "становите",
+        "становиве",
+        "недвижностите",
+        "недвижностиве"
+      ],
+      "quantifier": [
+        "сите",
+        "сите овие",
+        "сите станови",
+        "на сите"
+      ],
+      "numeral": [
+        "два",
+        "двата",
+        "две",
+        "двете",
+        "три",
+        "трите",
+        "четири",
+        "четирите",
+        "пет",
+        "петте",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "demonstrative+noun": [
+        "овие станови",
+        "тие станови",
+        "овие недвижности"
+      ],
+      "quantifier+noun": [
+        "сите станови",
+        "на сите станови",
+        "сите недвижности"
+      ],
+      "combination": [
+        "овие три",
+        "овие три станови",
+        "сите три",
+        "овие два",
+        "овие 3",
+        "сите овие"
+      ]
+    },
+    "latin": {
+      "demonstrative": [
+        "ovie",
+        "tie",
+        "ova",
+        "toa",
+        "ovieve",
+        "tieve"
+      ],
+      "definite": [
+        "stanovite",
+        "stanovive",
+        "nedviznostite",
+        "nedviznostive"
+      ],
+      "quantifier": [
+        "site",
+        "site ovie",
+        "site stanovi",
+        "na site"
+      ],
+      "numeral": [
+        "dva",
+        "dvata",
+        "dve",
+        "dvete",
+        "tri",
+        "trite",
+        "chetiri",
+        "chetirite",
+        "pet",
+        "pette",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "demonstrative+noun": [
+        "ovie stanovi",
+        "tie stanovi",
+        "ovie nedviznosti"
+      ],
+      "quantifier+noun": [
+        "site stanovi",
+        "na site stanovi",
+        "site nedviznosti"
+      ],
+      "combination": [
+        "ovie tri",
+        "ovie tri stanovi",
+        "site tri",
+        "ovie dva",
+        "ovie 3",
+        "site ovie"
+      ]
+    },
+    "english": {
+      "demonstrative": [
+        "these",
+        "those",
+        "this",
+        "that"
+      ],
+      "definite": [
+        "the flats",
+        "the properties",
+        "the listings"
+      ],
+      "quantifier": [
+        "all",
+        "all of these",
+        "all the flats",
+        "all of them",
+        "for all of them"
+      ],
+      "numeral": [
+        "two",
+        "both",
+        "three",
+        "four",
+        "five",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "demonstrative+noun": [
+        "these flats",
+        "those flats",
+        "these properties",
+        "those properties"
+      ],
+      "quantifier+noun": [
+        "all the flats",
+        "all the properties",
+        "all these flats"
+      ],
+      "combination": [
+        "these three",
+        "these three flats",
+        "all three",
+        "these two",
+        "all of these"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "овие 3",
+    "овие трите",
+    "сите 3",
+    "станови",
+    "становиве",
+    "становите",
+    "ovie 3",
+    "ovie trite",
+    "site 3",
+    "stanovi",
+    "stanovive",
+    "stanovite"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-ов/-ва/-во",
+    "-он/-на/-но",
+    "-те/-ве/-не"
+  ],
+  "sources": {
+    "detectors_lines": 13553,
+    "agents_md_lines": 4205,
+    "tests_files": 435,
+    "drift_lines": 190437,
+    "chat_rows": 476,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {
+    "drift": [],
+    "chat_log": [],
+    "bank_seeds": []
+  }
+}

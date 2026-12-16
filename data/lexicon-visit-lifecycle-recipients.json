@@ -1,0 +1,116 @@
+{
+  "class": "visit-lifecycle-recipients",
+  "generated": "2026-12-16",
+  "structural_forms": [
+    "turn1_message",
+    "turn2_message",
+    "turn3_message",
+    "operator_copy",
+    "leak_phrase",
+    "recipient_rule"
+  ],
+  "recipients": {
+    "client_chat": "the client's chat with Lina (inbound conversation) — NEVER a visit-lifecycle recipient",
+    "client_individual": "the client's individual Viber/phone channel — Turn 1 and Turn 2",
+    "owner_individual": "the owner's individual Viber/phone channel — Turn 1 and Turn 2",
+    "operator": "the operator's channel/log — operator copy on Turn 1/2 and the full Turn 3"
+  },
+  "variants": {
+    "cyrillic": {
+      "turn1_message": [
+        "Договорена посета на стан ЕБ 66, Среда, 16.12.2026 во 18:00 / Агент 076247467 / Точна локација 4 часа пред посетата / Ви благодарам на довербата.",
+        "Договорена посета за Евидентен број 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456"
+      ],
+      "turn2_message": [
+        "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nЛокацијата и точната адреса ќе ги добиете 4 часа пред посетата.",
+        "ПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 42; Петок, 18.12.2026; 17:00; АГЕНТ ЗА КОНТАКТ 070123456"
+      ],
+      "turn3_message": [
+        "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66; 16.12.2026; 18:00; АГЕНТ ЗА КОНТАКТ 076247467\nАдреса: Рузвелтова 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+        "ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nАдреса: Ул. Партизанска 12, Скопје"
+      ],
+      "operator_copy": [
+        "[ЛОГ ПОСЕТА ЕБ 66] Turn 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК\nПОТСЕТУВАЊЕ ЗА ПОСЕТА НА ЕБ 66\n\n[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66\n\nКЛИЕНТ: Сдфдф (078675463)",
+        "[ЛОГ ПОСЕТА ЕБ 42] Turn 1 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК",
+        "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР]\nТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 42\nКЛИЕНТ: Марко (070333444)"
+      ],
+      "leak_phrase": [
+        "[лог] [ЛОГ ПОСЕТА ЕБ 66] Turn 2 — ПРАТЕНО ДО КЛИЕНТ/СОПСТВЕНИК",
+        "[ЦЕЛОСНА Turn 3 ПОРАКА ЗА ОПЕРАТОР] Адреса: Рузвелтова 51 2-10",
+        "КЛИЕНТ: Сдфф (078675463)",
+        "TURN 3 LOCATION — ТОЧНА ЛОКАЦИЈА ЗА ПОСЕТА НА ЕВИДЕНТЕН БРОЈ 66"
+      ],
+      "recipient_rule": [
+        "Turn 1 и Turn 2 до клиентот и сопственикот (нивни индивидуални канали, не во разговорот со Лина); Turn 3 само до операторот.",
+        "Разговорот на клиентот со Лина не добива пораки од животниот циклус на посетата."
+      ]
+    },
+    "latin": {
+      "turn1_message": [
+        "Dogovorena poseta na stan EB 66, Sreda, 16.12.2026 vo 18:00 / Agent 076247467 / Tochna lokacija 4 chasa pred posetata / Vi blagodaram na doverbata.",
+        "Dogovorena poseta za Evidenten broj 42; Petok, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456"
+      ],
+      "turn2_message": [
+        "POTSETUVANJE ZA POSETA NA EB 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nLokacijata i tochnata adresa kje gi dobiete 4 chasa pred posetata.",
+        "POTSETUVANJE ZA POSETA NA EB 42; Petok, 18.12.2026; 17:00; AGENT ZA KONTAKT 070123456"
+      ],
+      "turn3_message": [
+        "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66; 16.12.2026; 18:00; AGENT ZA KONTAKT 076247467\nAdresa: Ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+        "TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nAdresa: Ul. Partizanska 12, Skopje"
+      ],
+      "operator_copy": [
+        "[LOG POSETA EB 66] Turn 2 — PRATENO DO KLIENT/SOPSTVENIK\nPOTSETUVANJE ZA POSETA NA EB 66\n\n[CELOSNA Turn 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66\n\nKLIENT: Sdfdf (078675463)",
+        "[LOG POSETA EB 42] Turn 1 — PRATENO DO KLIENT/SOPSTVENIK",
+        "[CELOSNA Turn 3 PORAKA ZA OPERATOR]\nTOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 42\nKLIENT: Marko (070333444)"
+      ],
+      "leak_phrase": [
+        "[log] [LOG POSETA EB 66] Turn 2 — PRATENO DO KLIENT/SOPSTVENIK",
+        "[CELOSNA Turn 3 PORAKA ZA OPERATOR] Adresa: Ruzveltova 51 2-10",
+        "KLIENT: Sdfdf (078675463)",
+        "TURN 3 LOCATION — TOCHNA LOKACIJA ZA POSETA NA EVIDENTEN BROJ 66"
+      ],
+      "recipient_rule": [
+        "Turn 1 and Turn 2 go to the client and the owner (individual channels, not the chat with Lina); Turn 3 goes to the operator only.",
+        "The client's chat with Lina receives no visit-lifecycle messages."
+      ]
+    },
+    "english": {
+      "turn1_message": [
+        "Visit arranged for property EB 66, Wednesday 16.12.2026 at 18:00 / Agent 076247467 / Exact location 4 hours before the visit.",
+        "Visit arranged for EB 42; Friday, 18.12.2026; 17:00; Contact agent 070123456"
+      ],
+      "turn2_message": [
+        "VISIT REMINDER FOR EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nThe location and exact address will be sent 4 hours before the visit.",
+        "VISIT REMINDER FOR EB 42; Friday, 18.12.2026; 17:00; CONTACT AGENT 070123456"
+      ],
+      "turn3_message": [
+        "EXACT LOCATION FOR VISIT TO PROPERTY EB 66; 16.12.2026; 18:00; CONTACT AGENT 076247467\nAddress: Ruzveltova 51 2-10\nhttps://www.google.com/maps/search/?api=1&query=Ruzveltova",
+        "EXACT LOCATION FOR VISIT TO PROPERTY EB 42\nAddress: Partizanska 12, Skopje"
+      ],
+      "operator_copy": [
+        "[VISIT LOG EB 66] Turn 2 — SENT TO CLIENT/OWNER\nVISIT REMINDER FOR EB 66\n\n[FULL Turn 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 66\n\nCLIENT: Sdfdf (078675463)",
+        "[VISIT LOG EB 42] Turn 1 — SENT TO CLIENT/OWNER",
+        "[FULL Turn 3 MESSAGE FOR OPERATOR]\nEXACT LOCATION FOR VISIT TO PROPERTY EB 42\nCLIENT: Marko (070333444)"
+      ],
+      "leak_phrase": [
+        "[log] [VISIT LOG EB 66] Turn 2 — SENT TO CLIENT/OWNER",
+        "[FULL Turn 3 MESSAGE FOR OPERATOR] Address: Ruzveltova 51 2-10",
+        "CLIENT: Sdfdf (078675463)",
+        "TURN 3 LOCATION — EXACT LOCATION FOR VISIT TO PROPERTY EB 66"
+      ],
+      "recipient_rule": [
+        "Turn 1 and Turn 2 go to the client's and owner's individual channels, not the chat with Lina; Turn 3 goes to the operator only.",
+        "The client's chat with Lina receives no visit-lifecycle messages."
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  }
+}
