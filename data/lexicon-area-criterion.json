@@ -1,0 +1,153 @@
+{
+  "class": "area-criterion",
+  "structural_forms": [
+    "area_criterion",
+    "landmark_anchor"
+  ],
+  "variants": {
+    "cyrillic": {
+      "area_criterion": [
+        "во Маџар Маало",
+        "во Центар",
+        "во Капиштец",
+        "во Дебар Маало"
+      ],
+      "landmark_anchor": [
+        "кај Католичка",
+        "близу Католичка",
+        "до Католичка",
+        "покрај Католичка"
+      ]
+    },
+    "latin": {
+      "area_criterion": [
+        "vo Madzhar Maalo",
+        "vo Madzar Maalo",
+        "vo Madzir Maalo",
+        "vo Centar",
+        "vo Kapishtec",
+        "vo Debar Maalo"
+      ],
+      "landmark_anchor": [
+        "kaj Katolichka",
+        "blizu Katolichka",
+        "do Katolichka",
+        "pokraj Katolichka"
+      ]
+    },
+    "english": {
+      "area_criterion": [
+        "in Maǵir Maalo",
+        "in Madzir Maalo",
+        "in Centar",
+        "in Kapishtec",
+        "in Debar Maalo"
+      ],
+      "landmark_anchor": [
+        "near the Catholic church",
+        "close to the Catholic church"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "во Маџар Маало",
+    "vo Madzar Maalo",
+    "in Maǵir Maalo"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-те/-ве/-не"
+  ],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 450,
+    "drift_lines": 190450,
+    "chat_rows": 494,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

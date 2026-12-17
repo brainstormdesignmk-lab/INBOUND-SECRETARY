@@ -1,0 +1,173 @@
+{
+  "class": "set-reference-plus-place",
+  "structural_forms": [
+    "set_marker",
+    "place_criterion",
+    "set_place_reference"
+  ],
+  "variants": {
+    "cyrillic": {
+      "set_marker": [
+        "тие",
+        "овие",
+        "тиеве",
+        "овиеве"
+      ],
+      "place_criterion": [
+        "кај Прашка",
+        "на Прашка",
+        "до Прашка",
+        "близу Прашка",
+        "близу до Прашка",
+        "кај Гологанов",
+        "на Гологанов"
+      ],
+      "set_place_reference": [
+        "тие кај Прашка",
+        "овие кај Прашка",
+        "тие на Прашка",
+        "тие до Прашка",
+        "тие кај Гологанов"
+      ]
+    },
+    "latin": {
+      "set_marker": [
+        "tie",
+        "ovie",
+        "tieve",
+        "ovieve"
+      ],
+      "place_criterion": [
+        "kaj Prashka",
+        "na Prashka",
+        "do Prashka",
+        "blizu Prashka",
+        "kaj Gologanov",
+        "na Gologanov"
+      ],
+      "set_place_reference": [
+        "tie kaj Prashka",
+        "ovie kaj Prashka",
+        "tie na Prashka",
+        "tie kaj Gologanov"
+      ]
+    },
+    "english": {
+      "set_marker": [
+        "those",
+        "these"
+      ],
+      "place_criterion": [
+        "near Prashka",
+        "on Prashka",
+        "by Prashka",
+        "near Gologanov",
+        "on Gologanov"
+      ],
+      "set_place_reference": [
+        "those near Prashka",
+        "these near Prashka",
+        "those on Prashka",
+        "those by Prashka",
+        "those near Gologanov"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "тие кај Прашка",
+    "those near Prashka"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 444,
+    "drift_lines": 190449,
+    "chat_rows": 492,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

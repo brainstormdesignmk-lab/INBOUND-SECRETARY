@@ -6,6 +6,7 @@ import { PURCHASE_MIN_PLAUSIBLE_EUR } from './deterministic';
 import { Property, locPrep, mkTimePhrase, normalizeTimePhrase, latinToCyrillicDisplay, stripLatinDiacritics, knownPlaceWordCyrillic, monthlyRent, availabilityOf, pricePerM2 } from '../data/properties';
 import { firstLandmarkProblem } from '../geo/landmarks';
 import { STREET_AT_M } from '../handlers/streetBand';
+import { cleanAnchorName, hasUncertainMarker, isHouseNumberPoint } from './anchorNames';
 import { distM } from '../geo/precision';
 import { parseVisitDateTime, formatVisitDate, formatDateOnly, weekdayName, hasClockHint, extractDayWord, namesADay } from '../visits/time';
 
@@ -2493,9 +2494,14 @@ export function buildPropertyCard(p: Property, opts: {
   // silence: the resolver's own answer `p.landmark` is the same property's
   // landmark after the guard (the boutique became «ТЦ Бисер»), so the card
   // still tells the client where the flat is.
-  const firstLm = firstLandmarkProblem(p.landmarks) === undefined
+  const rawFirstLm = firstLandmarkProblem(p.landmarks) === undefined
     ? (p.landmarks?.[0]?.landmark ?? undefined)
     : (p.landmark || undefined);
+  // Classes 2/3: the uncertainty marker («тука некаде») is a geocoder note,
+  // never an anchor name for the client.
+  const firstLm = rawFirstLm && cleanAnchorName(rawFirstLm)
+    ? cleanAnchorName(rawFirstLm)
+    : undefined;
   // ANCHORED SEARCH: the client named the place he wants to live around, so
   // every card states its OWN distance from it — a pair of offers without
   // distances cannot be judged against «околу Лептокарија» ([17:26]). Measured
@@ -2513,14 +2519,26 @@ export function buildPropertyCard(p: Property, opts: {
   const placeKey = (s: string): string =>
     displayPlaceName(s).replace(/\s*\((?:населба|општина|naselba|opstina)\)\s*$/iu, '').trim().toLowerCase();
   const ownPlaces = new Set([p.location].filter((x): x is string => !!x && !!x.trim()).map(placeKey));
+  // Classes 2/3: one anchor per distance sentence, named. A house-number
+  // point («Прашка 24а», «Prashka 24a») is a SECONDARY location reference,
+  // never a distance anchor that contradicts the street's own distance — so
+  // it is kept out of the measured anchor list and said as «во близина на».
+  const nearRefs: string[] = [];
   const anchors = [opts.anchor, ...(opts.alsoAnchors ?? [])]
     .filter((a): a is CardAnchor => !!a)
+    .map(a => ({ ...a, name: cleanAnchorName(a.name) }))
+    .filter(a => !!a.name)
     // `ownArea` is marked by the bean counter at the serve site (the map knows
     // which anchors are RESIDENTIAL AREAS — suburb/quarter rows — and which
     // row's own naselba centre is at least as close to it as the anchor): a
     // district that CONTAINS the flat's naselba is not a landmark either. The
     // equality guard below still catches the plain same-name case without geo.
-    .filter(a => !ownPlaces.has(placeKey(a.name)) && a.ownArea !== true);
+    .filter(a => !ownPlaces.has(placeKey(a.name)) && a.ownArea !== true)
+    .filter(a => {
+      if (!isHouseNumberPoint(a.name)) return true;
+      if (!nearRefs.includes(a.name)) nearRefs.push(a.name);
+      return false;
+    });
   // ONE PLACE, SAID ONCE. When the card's own landmark IS the place the search
   // is anchored on, the next sentence named it again — «во близина на Skopje
   // City Mall. Се наоѓа на 10 m од Скопје Сити Мол.» Two spellings of one mall
@@ -2554,6 +2572,13 @@ export function buildPropertyCard(p: Property, opts: {
     }
     const parts = [...byPlace.values()].map(x => `${distText(x.d)} од ${x.name}`);
     if (parts.length > 0) s += ` Се наоѓа на ${parts.join(' и на ')}.`;
+  }
+  // THE HOUSE-NUMBER POINT IS A LOCATION REFERENCE, NEVER A DISTANCE (Class 3):
+  // «во близина на Прашка 24а», not «740 m од Прашка 24а».
+  for (const ref of nearRefs) {
+    if (details?.includes(ref) || ownPlaces.has(placeKey(ref))) continue;
+    const shown = displayPlaceName(ref);
+    if (!s.includes(`во близина на ${shown}`)) s += ` Се наоѓа во близина на ${shown}.`;
   }
   // Landmark line restORED — but from the FEED's own ranked list, not a live
   // geocode. The [02:27] capture: a batch of two was served with NEITHER

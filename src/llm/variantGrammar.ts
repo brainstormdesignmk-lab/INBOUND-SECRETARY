@@ -244,6 +244,184 @@ export const FEE_SCALING_CLASS: ClassDef = {
   inflections: [],
 };
 
+const GOLOGANOV_CLASS: ClassDef = {
+  class: 'gologanov',
+  file: 'data/lexicon-gologanov.json',
+  structural_forms: ['street_short', 'street_full', 'street_pair', 'street_single'],
+  lexical: {
+    cyrillic: {
+      street_short: ['Гологанов', 'Прашка'],
+      street_full: ['Митрополит Теодосиј Гологанов'],
+      street_pair: ['на Гологанов или на Прашка', 'Гологанов или Прашка'],
+      street_single: ['на Гологанов', 'на Прашка'],
+    },
+    latin: {
+      street_short: ['Gologanov', 'Prashka'],
+      street_full: ['Mitropolit Teodosij Gologanov'],
+      street_pair: ['na Gologanov ili na Prashka', 'Gologanov ili Prashka'],
+      street_single: ['na Gologanov', 'na Prashka'],
+    },
+    english: {
+      street_short: ['Gologanov', 'Prashka'],
+      street_full: ['Mitropolit Teodosij Gologanov'],
+      street_pair: ['on Gologanov or on Prashka', 'Gologanov or Prashka'],
+      street_single: ['on Gologanov', 'on Prashka'],
+    },
+  },
+  colloquial: ['Гологанов или Прашка', 'Gologanov ili Prashka'],
+  inflections: [],
+};
+
+const MIXED_ANCHOR_CLASS: ClassDef = {
+  class: 'mixed-anchor',
+  file: 'data/lexicon-mixed-anchor.json',
+  structural_forms: ['street_anchor', 'house_number_point', 'uncertain_marker', 'secondary_reference', 'reply_template'],
+  lexical: {
+    cyrillic: {
+      street_anchor: ['Прашка', 'Гологанов', 'Партизанска'],
+      house_number_point: ['Прашка 24а', 'Прашка 24 а', 'Гологанов 63', 'Партизанска 5'],
+      uncertain_marker: ['тука некаде', 'Прашка 24а тука некаде', 'Гологанов 63 тука некаде'],
+      secondary_reference: ['во близина на Прашка 24а', 'во близина на Гологанов 63'],
+      reply_template: ['Се наоѓа на 740 m од Прашка 24а тука некаде.'],
+    },
+    latin: {
+      street_anchor: ['Prashka', 'Gologanov', 'Partizanska'],
+      house_number_point: ['Prashka 24a', 'Prashka 24 a', 'Gologanov 63', 'Partizanska 5'],
+      uncertain_marker: ['tuka nekade', 'Prashka 24a tuka nekade'],
+      secondary_reference: ['near Prashka 24a', 'near Gologanov 63'],
+      reply_template: ['Се наоѓа на 740 m од Prashka 24a tuka nekade.'],
+    },
+    english: {
+      street_anchor: ['Prashka', 'Gologanov', 'Partizanska'],
+      house_number_point: ['Prashka 24a', 'Gologanov 63', 'Partizanska 5'],
+      uncertain_marker: ['tuka nekade', 'Prashka 24a tuka nekade'],
+      secondary_reference: ['near Prashka 24a', 'near Gologanov 63'],
+      reply_template: ['Distance 740 m from Prashka 24a tuka nekade.'],
+    },
+  },
+  colloquial: ['тука некаде', 'tuka nekade'],
+  inflections: [],
+};
+
+const ANCHOR_SELECTION_CLASS: ClassDef = {
+  class: 'anchor-selection',
+  file: 'data/lexicon-anchor-selection.json',
+  structural_forms: ['client_street_anchor', 'house_number_point', 'primary_distance', 'secondary_reference'],
+  lexical: {
+    cyrillic: {
+      client_street_anchor: ['Прашка', 'Гологанов', 'Партизанска', 'на Прашка'],
+      house_number_point: ['Прашка 24а', 'Прашка 24 а', 'Гологанов 63', 'Партизанска 5'],
+      primary_distance: ['Се наоѓа на 340 m од Прашка.', 'Се наоѓа на 10 m од Гологанов.'],
+      secondary_reference: ['Се наоѓа во близина на Прашка 24а.', 'во близина на Гологанов 63'],
+    },
+    latin: {
+      client_street_anchor: ['Prashka', 'Gologanov', 'Partizanska', 'na Prashka'],
+      house_number_point: ['Prashka 24a', 'Prashka 24 a', 'Gologanov 63', 'Partizanska 5'],
+      primary_distance: ['Се наоѓа на 340 m од Prashka.', 'Се наоѓа на 10 m од Gologanov.'],
+      secondary_reference: ['near Prashka 24a', 'near Gologanov 63'],
+    },
+    english: {
+      client_street_anchor: ['Prashka', 'Gologanov', 'Partizanska', 'on Prashka'],
+      house_number_point: ['Prashka 24a', 'Gologanov 63', 'Partizanska 5'],
+      primary_distance: ['Distance 340 m from Prashka.', 'Distance 10 m from Gologanov.'],
+      secondary_reference: ['near Prashka 24a', 'near Gologanov 63'],
+    },
+  },
+  colloquial: ['на Прашка', 'on Prashka'],
+  inflections: [],
+};
+
+const COMPARISON_LIST_CLASS: ClassDef = {
+  class: 'comparison-list',
+  file: 'data/lexicon-comparison-list.json',
+  structural_forms: ['list_request', 'list_reference'],
+  lexical: {
+    cyrillic: {
+      list_request: ['дај ми цена по м2', 'дај ми листа', 'овие три по м²', 'сите по м²', 'на сите по м²'],
+      list_reference: ['листата', 'што има во листата', 'покажи ми ја листата'],
+    },
+    latin: {
+      list_request: ['daj mi cena po m2', 'daj mi lista', 'ovie tri po m²'],
+      list_reference: ['listata', 'sto ima vo listata'],
+    },
+    english: {
+      list_request: ['list of flats with price per m²', 'comparison of prices per square', 'all of them', 'price per m2 list', 'give me the list'],
+      list_reference: ['the list', 'what is in the list'],
+    },
+  },
+  colloquial: ['дај ми цена по м2', 'give me the list'],
+  inflections: [],
+};
+
+const LIST_APPEND_CLASS: ClassDef = {
+  class: 'list-append',
+  file: 'data/lexicon-list-append.json',
+  structural_forms: ['append_action', 'additive_lead'],
+  lexical: {
+    cyrillic: {
+      append_action: ['стави ги во листата', 'додај ги', 'вклучи ги', 'приклучи ги', 'стави ги', 'додади ги'],
+      additive_lead: ['и тие', 'и овие', 'плус тие'],
+    },
+    latin: {
+      append_action: ['stavi gi vo listata', 'dodaj gi', 'vkluci gi', 'prikluci gi'],
+      additive_lead: ['i tie', 'i ovie'],
+    },
+    english: {
+      append_action: ['add them', 'put them in the list', 'include them', 'attach them', 'add those'],
+      additive_lead: ['and those', 'and these', 'and them', 'also those'],
+    },
+  },
+  colloquial: ['стави ги во листата', 'add them'],
+  inflections: [],
+};
+
+const AREA_CRITERION_CLASS: ClassDef = {
+  class: 'area-criterion',
+  file: 'data/lexicon-area-criterion.json',
+  structural_forms: ['area_criterion', 'landmark_anchor'],
+  lexical: {
+    cyrillic: {
+      area_criterion: ['во Маџар Маало', 'во Центар', 'во Капиштец', 'во Дебар Маало'],
+      landmark_anchor: ['кај Католичка', 'близу Католичка', 'до Католичка', 'покрај Католичка'],
+    },
+    latin: {
+      area_criterion: ['vo Madzhar Maalo', 'vo Madzar Maalo', 'vo Madzir Maalo', 'vo Centar', 'vo Kapishtec', 'vo Debar Maalo'],
+      landmark_anchor: ['kaj Katolichka', 'blizu Katolichka', 'do Katolichka', 'pokraj Katolichka'],
+    },
+    english: {
+      area_criterion: ['in Maǵir Maalo', 'in Madzir Maalo', 'in Centar', 'in Kapishtec', 'in Debar Maalo'],
+      landmark_anchor: ['near the Catholic church', 'close to the Catholic church'],
+    },
+  },
+  colloquial: ['во Маџар Маало', 'vo Madzar Maalo', 'in Maǵir Maalo'],
+  inflections: ['-от/-та/-то', '-те/-ве/-не'],
+};
+
+const SET_REFERENCE_PLACE_CLASS: ClassDef = {
+  class: 'set-reference-plus-place',
+  file: 'data/lexicon-set-reference-plus-place.json',
+  structural_forms: ['set_marker', 'place_criterion', 'set_place_reference'],
+  lexical: {
+    cyrillic: {
+      set_marker: ['тие', 'овие', 'тиеве', 'овиеве'],
+      place_criterion: ['кај Прашка', 'на Прашка', 'до Прашка', 'близу Прашка', 'близу до Прашка', 'кај Гологанов', 'на Гологанов'],
+      set_place_reference: ['тие кај Прашка', 'овие кај Прашка', 'тие на Прашка', 'тие до Прашка', 'тие кај Гологанов'],
+    },
+    latin: {
+      set_marker: ['tie', 'ovie', 'tieve', 'ovieve'],
+      place_criterion: ['kaj Prashka', 'na Prashka', 'do Prashka', 'blizu Prashka', 'kaj Gologanov', 'na Gologanov'],
+      set_place_reference: ['tie kaj Prashka', 'ovie kaj Prashka', 'tie na Prashka', 'tie kaj Gologanov'],
+    },
+    english: {
+      set_marker: ['those', 'these'],
+      place_criterion: ['near Prashka', 'on Prashka', 'by Prashka', 'near Gologanov', 'on Gologanov'],
+      set_place_reference: ['those near Prashka', 'these near Prashka', 'those on Prashka', 'those by Prashka', 'those near Gologanov'],
+    },
+  },
+  colloquial: ['тие кај Прашка', 'those near Prashka'],
+  inflections: [],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'set-markers': SET_MARKER_CLASS,
   'answer-forms': ANSWER_FORM_CLASS,
@@ -251,6 +429,13 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'comparison': COMPARISON_CLASS,
   'distance': DISTANCE_CLASS,
   'fee-scaling': FEE_SCALING_CLASS,
+  'gologanov': GOLOGANOV_CLASS,
+  'mixed-anchor': MIXED_ANCHOR_CLASS,
+  'anchor-selection': ANCHOR_SELECTION_CLASS,
+  'comparison-list': COMPARISON_LIST_CLASS,
+  'list-append': LIST_APPEND_CLASS,
+  'set-reference-plus-place': SET_REFERENCE_PLACE_CLASS,
+  'area-criterion': AREA_CRITERION_CLASS,
 };
 
 const NUMERAL_WORDS: Array<[string, number]> = [

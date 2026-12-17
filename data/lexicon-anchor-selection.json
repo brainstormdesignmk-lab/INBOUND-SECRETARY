@@ -1,0 +1,173 @@
+{
+  "class": "anchor-selection",
+  "structural_forms": [
+    "client_street_anchor",
+    "house_number_point",
+    "primary_distance",
+    "secondary_reference"
+  ],
+  "variants": {
+    "cyrillic": {
+      "client_street_anchor": [
+        "Прашка",
+        "Гологанов",
+        "Партизанска",
+        "на Прашка"
+      ],
+      "house_number_point": [
+        "Прашка 24а",
+        "Прашка 24 а",
+        "Гологанов 63",
+        "Партизанска 5"
+      ],
+      "primary_distance": [
+        "Се наоѓа на 340 m од Прашка.",
+        "Се наоѓа на 10 m од Гологанов."
+      ],
+      "secondary_reference": [
+        "Се наоѓа во близина на Прашка 24а.",
+        "во близина на Гологанов 63"
+      ]
+    },
+    "latin": {
+      "client_street_anchor": [
+        "Prashka",
+        "Gologanov",
+        "Partizanska",
+        "na Prashka"
+      ],
+      "house_number_point": [
+        "Prashka 24a",
+        "Prashka 24 a",
+        "Gologanov 63",
+        "Partizanska 5"
+      ],
+      "primary_distance": [
+        "Се наоѓа на 340 m од Prashka.",
+        "Се наоѓа на 10 m од Gologanov."
+      ],
+      "secondary_reference": [
+        "near Prashka 24a",
+        "near Gologanov 63"
+      ]
+    },
+    "english": {
+      "client_street_anchor": [
+        "Prashka",
+        "Gologanov",
+        "Partizanska",
+        "on Prashka"
+      ],
+      "house_number_point": [
+        "Prashka 24a",
+        "Gologanov 63",
+        "Partizanska 5"
+      ],
+      "primary_distance": [
+        "Distance 340 m from Prashka.",
+        "Distance 10 m from Gologanov."
+      ],
+      "secondary_reference": [
+        "near Prashka 24a",
+        "near Gologanov 63"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "на Прашка",
+    "on Prashka"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 444,
+    "drift_lines": 190449,
+    "chat_rows": 492,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

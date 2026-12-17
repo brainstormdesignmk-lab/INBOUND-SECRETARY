@@ -41,8 +41,15 @@ const AGENCY_ANCHOR = '(?:вас|нас|vas|nas)';
  * not a digit, not the agency pronoun. Used as a test, not for extraction.
  */
 export function landmarkPrepPattern(): RegExp {
+  // THE LATIN «do» HAS AN ENGLISH HOMONYM (the 09:14 English rows): «DO YOU
+  // HAVE A FLAT …» is a question, not «до <landmark>». The Latin arm is
+  // guarded against the English auxiliary subject; the Cyrillic «до» stays
+  // unconditional.
+  const preps = LANDMARK_PREPS
+    .map(p => p === 'do' ? 'do(?!\\s+(?:you|i|we|they|he|she|it|not)\\b)' : p)
+    .join('|');
   return new RegExp(
-    `${NB}(?:${LANDMARK_PREPS.join('|')})${NA}${WS}`
+    `${NB}(?:${preps})${NA}${WS}`
     + `(?!\\d|${AGENCY_ANCHOR}${NA})`,
     'iu',
   );

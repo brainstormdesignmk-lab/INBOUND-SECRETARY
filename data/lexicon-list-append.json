@@ -1,0 +1,148 @@
+{
+  "class": "list-append",
+  "structural_forms": [
+    "append_action",
+    "additive_lead"
+  ],
+  "variants": {
+    "cyrillic": {
+      "append_action": [
+        "стави ги во листата",
+        "додај ги",
+        "вклучи ги",
+        "приклучи ги",
+        "стави ги",
+        "додади ги"
+      ],
+      "additive_lead": [
+        "и тие",
+        "и овие",
+        "плус тие"
+      ]
+    },
+    "latin": {
+      "append_action": [
+        "stavi gi vo listata",
+        "dodaj gi",
+        "vkluci gi",
+        "prikluci gi"
+      ],
+      "additive_lead": [
+        "i tie",
+        "i ovie"
+      ]
+    },
+    "english": {
+      "append_action": [
+        "add them",
+        "put them in the list",
+        "include them",
+        "attach them",
+        "add those"
+      ],
+      "additive_lead": [
+        "and those",
+        "and these",
+        "and them",
+        "also those"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "стави ги во листата",
+    "add them"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 444,
+    "drift_lines": 190449,
+    "chat_rows": 492,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

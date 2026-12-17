@@ -1,0 +1,159 @@
+{
+  "class": "gologanov",
+  "structural_forms": [
+    "street_short",
+    "street_full",
+    "street_pair",
+    "street_single"
+  ],
+  "variants": {
+    "cyrillic": {
+      "street_short": [
+        "Гологанов",
+        "Прашка"
+      ],
+      "street_full": [
+        "Митрополит Теодосиј Гологанов"
+      ],
+      "street_pair": [
+        "на Гологанов или на Прашка",
+        "Гологанов или Прашка"
+      ],
+      "street_single": [
+        "на Гологанов",
+        "на Прашка"
+      ]
+    },
+    "latin": {
+      "street_short": [
+        "Gologanov",
+        "Prashka"
+      ],
+      "street_full": [
+        "Mitropolit Teodosij Gologanov"
+      ],
+      "street_pair": [
+        "na Gologanov ili na Prashka",
+        "Gologanov ili Prashka"
+      ],
+      "street_single": [
+        "na Gologanov",
+        "na Prashka"
+      ]
+    },
+    "english": {
+      "street_short": [
+        "Gologanov",
+        "Prashka"
+      ],
+      "street_full": [
+        "Mitropolit Teodosij Gologanov"
+      ],
+      "street_pair": [
+        "on Gologanov or on Prashka",
+        "Gologanov or Prashka"
+      ],
+      "street_single": [
+        "on Gologanov",
+        "on Prashka"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "Гологанов или Прашка",
+    "Gologanov ili Prashka"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 444,
+    "drift_lines": 190449,
+    "chat_rows": 492,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

@@ -293,6 +293,8 @@ export interface SlotData {
     price?: number;
     /** The place (map name) the listing was described at. */
     place?: string;
+    /** The AREA criterion the listing was described IN («во Маџар Маало»). */
+    area?: string;
     service?: 'rent' | 'buy';
   };
   /** WHEN THE CLIENT LAST HEARD A ROUTE STATUS BUMP (see routeStatusLine): a
@@ -637,6 +639,16 @@ export interface SlotData {
    *  другиот?», «зошто тој е поевтин?») has the set the client is looking at
    *  instead of a feed-ordered guess. */
   compareEbs?: number[];
+  /** THE COMPARISON-LIST RECORD (Class 4): when a comparison/per-m² handler
+   *  or a list-append action serves a list, the property IDs, the list type
+   *  and the list state are recorded here. The next turn's «листата» resolves
+   *  against this record instead of the prose of the previous reply. */
+  comparisonList?: {
+    ids: number[];
+    type: 'comparison' | 'per_m2' | 'list';
+    state: 'open' | 'updated';
+    updatedAt?: number;
+  };
   /** id → the place THIS card was drawn for, so each card of a cross-place
    *  pair states its own distance ("на 220 m од Универзална Сала"). */
   /** `ownArea: true` marks an anchor that IS (or contains) this card's own

@@ -2838,7 +2838,7 @@ export function detectNumberUnknownRecall(text: string): boolean {
   // and a price instead of being shown the house again. Both scripts, both
   // verbs: сет- (сетам/сетувам/сеќавам) and its Latin forms, with or without
   // the «можам да» frame.
-  const forget = /(?:не|ne)\s+(?:(?:го|go|и|i|ja|ја|ми|mi|му|mu)\s+){0,2}(?:можам\s+да\s+се\s+сет|mozam\s+da\s+se\s+set|памт\p{L}*|pamt\p{L}*|се\s+сет\p{L}*|se\s+set\p{L}*|се\s+сек\p{L}*|se\s+sek\p{L}*|текнува|teknuva|знам|znam)/iu;
+  const forget = /(?:не|ne)\s+(?:(?:го|go|и|i|ja|ја|ми|mi|му|mu)\s+){0,2}(?:можам\s+да\s+се\s+сет|mozam\s+da\s+se\s+set|(?:у|за|при)?памт\p{L}*|(?:u|za|pri)?pamt\p{L}*|се\s+сет\p{L}*|se\s+set\p{L}*|се\s+сек\p{L}*|se\s+sek\p{L}*|текнува|teknuva|знам|znam)/iu;
   const unknown = /(?:не\s+го\s+знам|не\s+и\s+го\s+знам|не\s+ми\s+текнува|ne\s+go\s+znam|ne\s+mi\s+teknuva|не\s+знам\s+(?:точно\s+)?(?:кој|koja|која)|ne\s+znam\s+(?:tochno\s+)?(?:koj|koja))/iu;
   const number = /(?:бро\p{L}*|bro\p{L}*|eb|движност\p{L}*|dviznost)/iu;
   return (forget.test(flat) || unknown.test(flat)) && number.test(flat);
@@ -4396,7 +4396,7 @@ const NOT_TOLD_YOU_RE = new RegExp(
  *  what he wants, without its number.
  *  The forgetting verb and the number noun must sit in ONE clause, in either
  *  order, so «не знам што да правам со бројот» stays out. */
-const FORGET_VERB = '(?:запиша\\p{L}*|zapisa\\p{L}*|запамти\\p{L}*|zapamti\\p{L}*|памета\\p{L}*|pameta\\p{L}*|памта\\p{L}*|pamta\\p{L}*|сеќава\\p{L}*|sekjava\\p{L}*|srekjava\\p{L}*)';
+const FORGET_VERB = '(?:запиша\\p{L}*|zapisa\\p{L}*|запамти\\p{L}*|zapamti\\p{L}*|упамти\\p{L}*|upamti\\p{L}*|памета\\p{L}*|pameta\\p{L}*|памта\\p{L}*|pamta\\p{L}*|сеќава\\p{L}*|sekjava\\p{L}*|srekjava\\p{L}*)';
 const NUMBER_NOUN = '(?:број\\p{L}*|broj\\p{L}*|бројка\\p{L}*|brojka\\p{L}*)';
 const FORGOT_CLAUSE = `(?:^|[^\\p{L}])(?:не|ne)\\s+(?:(?:го|му|ми|ти|ви|ги|се|go|mu|mi|ti|vi|gi|se)\\s+)*`;
 export function detectForgotNumber(text: string): boolean {

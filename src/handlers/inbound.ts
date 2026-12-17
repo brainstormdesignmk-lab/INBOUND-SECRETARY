@@ -40,7 +40,7 @@ import { streetEvidence } from './streetGeography';
 // The street reader lives in handlers/streetGeography.ts (one definition shared
 // with the street sweep); re-exported for the handler's own tests and callers.
 export { streetAreaConsensus } from './streetGeography';
-import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, looksLikeScreenEcho, detectSubjectPerM2Ask, detectPerM2ListAsk, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
+import { detectCriteriaStatement, detectPublishedListingAsk, detectAcquisitionWish, detectNegatedType, detectNegatedGarsonjera, detectOwnerAddressReply, detectSqmRate, detectRingNearestAsk, detectProceedAfterCheck, detectOwnerTenantAsk, isAreaNegated, negatedAreaSpans, looksLikeScreenEcho, detectSubjectPerM2Ask, detectPerM2ListAsk, detectOwnClaimChallenge, isBareMarketEcho } from '../llm/deterministic';
 import { laneServeDenied, GENERIC_ACK_KEY, GENERIC_ACK_FALLBACK } from '../llm/stateLanes';
 import { hasClockHint, hasPeriodHint, extractDayWord, namesADay, outsideVisitWindow, parseVisitDateTime, formatVisitDate, formatDateOnly, formatVisitClock, weekdayName, pad2, isWeekendTerm,
   isCompleteVisitTerm, missingTermPiece, sameVisitInstant,
@@ -79,6 +79,10 @@ import { AgentDispatcher } from '../backoffice/agentDispatcher';
 import { LandmarkService, propertyAreaLink, landmarkLink, canServeLandmark, extractDetailsLandmark, resolveSearchCenter, FEED_LANDMARK_MAX_M, type PropertyRow, type Center } from '../geo/landmarks';
 import { toLatin, toCyrillic, translitToLatin, officialPlaceName, canonicalWordKey, wordsAlmostEqual, marketAbbreviationForms, SETTLEMENT_TYPES, isSettlementType, streetKey } from '../geo/offlineMap';
 import { STREET_AT_M, STREET_FAR_M, isStreetAnchor, nearMissLine, streetNameAgrees, streetPointFromAddress } from './streetBand';
+import { streetFeedCanonical, streetFeedMatchesInText } from './streetFeed';
+import { cleanAnchorName, hasUncertainMarker, isHouseNumberPoint } from '../llm/anchorNames';
+import { detectListAppendAction, detectListReferral, detectListRequest, hasAdditiveSetLead, hasListNounMention, parseSetPlaceReference } from '../llm/listAppend';
+import { matchAreaCriterion } from '../llm/areaCriterion';
 import { walkMinutes, distM } from '../geo/precision';
 import { routeLog, resolveIntent, resolveRoute, refinePrediction, dispatchSimple, type RouteEvidence } from './router';
 import { ambientTurn, clipReply, currentTurn, currentTurnAudit, noteTurnFact, runInTurn, startTurn, type TurnContext } from './turn';
@@ -6351,8 +6355,11 @@ export class InboundHandler {
     const answerForm = classifyAnswerForm(text);
     if (answerForm === 'negative') {
       p.answered = 'no';
+      if (p.action === 'contact_owner') session.slots.ownerContactPending = false;
       this.deps.sessions.set(session);
-      const reply = 'Во ред, не ја закажувам посетата. Ако се предомислите или сакате друга недвижност, тука сум.';
+      const reply = p.action === 'contact_owner'
+        ? `Во ред, нема да го контактирам сопственикот за ${p.propertyIds.map(eb => `Евидентен број ${eb}`).join(' и ')}. Ако се предомислите, тука сум.`
+        : 'Во ред, не ја закажувам посетата. Ако се предомислите или сакате друга недвижност, тука сум.';
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
       pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
       console.log(`[proposal] answered NO: ${p.action}([${p.propertyIds.join(', ')}]) — nothing dispatched`);
@@ -6385,7 +6392,24 @@ export class InboundHandler {
       ...(p.recommended !== undefined ? [p.recommended] : []),
       ...(session.slots.askedEbs ?? []),
     ]);
-    const named = namedVisitEbs(text, [...known]);
+    let named = namedVisitEbs(text, [...known]);
+    // A CORRECTION OR ADDITION NAMES AN EB THAT MAY NOT BE IN THE PROPOSAL'S
+    // SET: «само 66» replaces EB 95 with 66, «и за 78» adds EB 78 even when
+    // 78 was never on the table yet. Parse the number from the message itself;
+    // a deictic addition keeps the proposed EB beside the new one.
+    // THE ADDITIVE SHAPE «и за 78» / «i za 78» / «иза78» / «iza78» / «him
+    // and 78» is an addition even when the generic answer-form classifier calls
+    // it something else; the number is the EB added to the pending proposal.
+    const additiveShape = answerForm === 'addition'
+      || /(?<![\p{L}])(?:иза|iza|и\s+за|i\s+za|i\s*za)\s*\d/iu.test(form)
+      || /(?<![\p{L}])and\s*\d/iu.test(rawLower)
+      || /(?<![\p{L}])(?:иза|iza)и?\s*\d/iu.test(rawLower);
+    if (narrowing || additiveShape) {
+      const said = [...text.matchAll(/(?<![\p{N}])(\d{1,5})(?![\p{N}])/gu)]
+        .map(m => Number(m[1]))
+        .filter(n => Number.isInteger(n) && n > 0 && n <= 99999);
+      if (said.length > 0) named = [...new Set(said)];
+    }
     const corrected = replacement ? Number(replacement[1]) : undefined;
     if (corrected !== undefined && !named.includes(corrected)) named.push(corrected);
     let set: number[];
@@ -6405,6 +6429,23 @@ export class InboundHandler {
     if (p.action === 'present_set' || p.action === 'compare_properties') {
       const pickedMember = narrowing || corrected !== undefined || (named.length > 0 && !setMarker);
       if (!pickedMember) return false;
+    }
+    // THE CONTACT-OWNER ACTION HAS ITS OWN HANDLER CONTRACT (the 09:13 class):
+    // it contacts the owner for the resolved set and reports back — it never
+    // arms the visit or pushes the fee ladder on this turn.
+    if (p.action === 'contact_owner') {
+      p.answered = 'yes';
+      session.slots.ownerContactPending = false;
+      const labels = set.map(eb => `Евидентен број ${eb}`).join(' и ');
+      const reply = set.length === 1
+        ? `Ќе го контактирам сопственикот за ${labels} и ќе Ве известам веднаш штом ја потврдам достапноста и цената.`
+        : `Ќе ги контактирам сопствениците за ${labels} и ќе Ве известам веднаш штом ја потврдам достапноста и цената.`;
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      console.log(`[proposal] pending proposal resolved: contact_owner([${set.join(', ')}]) from ${p.source}, not presentedIds`);
+      await this.sendRaw(session, reply, 'deterministic:proposal-contact_owner');
+      return true;
     }
     const current = session.slots.visitEbs ?? [];
     const already = session.slots.visitWanted === true
@@ -6752,11 +6793,85 @@ export class InboundHandler {
     return hit;
   }
 
+  /** THE STREET HIT FOR A NAME (Classes 2/3): the map's address table says
+   *  the street exists with at least two rows. Used when a POI hit is only a
+   *  geocoder placeholder (a viewpoint named «Прашка 24а тука некаде») or a
+   *  house-number point (viewpoint «Teodosij Gologanov 63»): the client named
+   *  the STREET, so the street is the anchor and the house-number point is at
+   *  most a secondary location reference. */
+  private streetHitFor(name: string): { name: string; lat: number; lon: number; type?: string; place_url?: string; place_id?: string } | undefined {
+    const map = this.landmarks?.offlineMap;
+    if (!map?.geocodeAddress) return undefined;
+    const canon = streetFeedCanonical(name) ?? name;
+    try {
+      const g = map.geocodeAddress(canon);
+      if (!g) return undefined;
+      const streetName = g.street || canon;
+      const rows = map.addressRowsForStreet(streetName) ?? [];
+      if (rows.length < 2) return undefined;
+      return { name: streetName, lat: g.lat, lon: g.lon, type: 'street' };
+    } catch { return undefined; }
+  }
+
+  /** CLASS 6 — resolve «тие кај <place>» against the last served set.
+   *  A flat belongs to the place when its address names the street, or when
+   *  it lies within the landmark ring of the street/landmark point. An empty
+   *  result is a real answer: the list-append handler acknowledges the list is
+   *  unchanged and offers the search expansion. */
+  private async resolveSetNearPlace(base: number[], place: string): Promise<number[]> {
+    const ids = base.filter(id => id > 0);
+    if (ids.length === 0) return [];
+    const map = this.landmarks?.offlineMap;
+    const q = streetFeedCanonical(place) ?? streetFeedMatchesInText(place)[0]?.canonical ?? place;
+    let streetName: string | undefined;
+    let center: { lat: number; lon: number } | undefined;
+    if (map?.geocodeAddress && map.addressRowsForStreet) {
+      try {
+        const g = map.geocodeAddress(q);
+        const name = g?.street ?? q;
+        const rows = map.addressRowsForStreet(name) ?? [];
+        if (g && rows.length >= 2) {
+          streetName = name;
+          center = { lat: g.lat, lon: g.lon };
+        }
+      } catch { /* fall to the place lookup */ }
+    }
+    if (!center) {
+      const hit = this.findPlaceCached(place);
+      if (hit) center = { lat: hit.lat, lon: hit.lon };
+    }
+    if (!center && !streetName) return [];
+    // The set marker is checked against the last served set AND the property
+    // feed's own rows near the place that fit the client's criteria: after a
+    // rate/comparison reply the last served set is that reply's list, while the
+    // place set the client means («тие кај Прашка») is the one served there.
+    const criteriaRows = await this.deps.properties.getAll().catch(() => []);
+    const idsAll = [...new Set([...ids, ...criteriaRows
+      .filter(p => typeof p.eb === 'number' && p.eb > 0)
+      .map(p => p.eb)])];
+    const rows = await Promise.all(idsAll.map(id => this.deps.properties.getByEb(id).catch(() => undefined)));
+    const out: number[] = [];
+    for (const p of rows) {
+      if (!p) continue;
+      if (streetName && p.address && streetNameAgrees(streetName, p.address)) { out.push(p.eb); continue; }
+      if (center && p.lat !== undefined && p.lon !== undefined
+        && distM(center.lat, center.lon, p.lat, p.lon) <= 1000) out.push(p.eb);
+    }
+    return out;
+  }
+
   private findPlaceCached(name: string, center?: { lat: number; lon: number }): { name: string; lat: number; lon: number; type?: string; place_url?: string; place_id?: string } | undefined {
     const key = `${name.trim().toLowerCase()}|${center ? `${center.lat},${center.lon}` : ''}`;
     const cached = this.findPlaceCache.get(key);
     if (cached !== undefined) return cached ?? undefined;
-    const hit = this.landmarks?.findPlace(name, center);
+    let hit = this.landmarks?.findPlace(name, center);
+    // Classes 2/3: a geocoder-uncertain or house-number POI is never the
+    // anchor the client named. The street the address table holds is.
+    if (hit && (hasUncertainMarker(hit.name)
+      || (hit.type === 'viewpoint' && isHouseNumberPoint(hit.name)))) {
+      hit = this.streetHitFor(name) ?? hit;
+    }
+    if (hit) hit = { ...hit, name: cleanAnchorName(hit.name) };
     if (this.findPlaceCache.size >= 4096) this.findPlaceCache.clear();
     this.findPlaceCache.set(key, hit ?? null);
     return hit;
@@ -7138,6 +7253,32 @@ export class InboundHandler {
     return isLandmarkAnchored(text);
   }
 
+  /** THE AREA A MESSAGE NAMES WITH AN AREA CRITERION («во/на/in <area>»),
+   *  resolved against the feed's own naselbas and the ad-defined micro-areas
+   *  (the 09:14 class). Any script, transliteration, typo or spacing. */
+  private async areaCriterionNamed(text: string): Promise<string | undefined> {
+    try {
+      const rows = await this.deps.properties.getAll().catch(() => [] as Property[]);
+      const cands: string[] = [];
+      for (const p of rows) {
+        const loc = displayAreaName(p.location ?? '').trim();
+        if (loc) cands.push(loc);
+        const own = adArea(p);
+        if (own) {
+          cands.push(own.replace(/(^|\s)(\p{L})/gu, (_m, sp: string, c: string) => sp + c.toUpperCase()));
+        }
+      }
+      // A NEGATED AREA IS NOT AN AREA CRITERION (the [08:48] field capture):
+      // «НЕ ВО СКОПЈЕ СЕВЕР» excludes the district; strip the negation spans
+      // before matching so the denied name can never anchor the recall.
+      let cleaned = text;
+      for (const sp of negatedAreaSpans(text)) {
+        if (sp.trim().length > 0) cleaned = cleaned.split(sp).join(' ');
+      }
+      return matchAreaCriterion(cleaned, [...new Set(cands.filter(Boolean))]);
+    } catch { return undefined; }
+  }
+
   private placeWish(text: string): { name: string; lat: number; lon: number; type?: string; place_url?: string; place_id?: string } | undefined {
     // A PLACE HE RULED OUT IS NOT HIS PLACE (the #1 field capture, 2026-11-12).
     // The map has a real suburb named «Скопје Север», so «КУЌАВА БЕШЕ КАЈ
@@ -7473,7 +7614,16 @@ export class InboundHandler {
     // neighbourhood). «РУЗВЕЛТОВА, ЛЕНИНОВА, БЕВЕРЛИ» names two streets; the
     // old single-result reader kept the first and silently dropped the rest.
     const out: Array<{ name: string; area?: string; stockArea?: string }> = [];
-    for (const cand of this.streetCandidates(text)) {
+    // THE STREET FEED (Class 1): every street the message names by a short,
+    // full, Latin or diacritic/ambiguous spelling — in the client's order — is
+    // a candidate too. The map's address table is the gate (>= 2 rows with a
+    // shaped, agreeing name), so an alias can never invent a street.
+    const candidates = [
+      ...this.streetCandidates(text),
+      ...streetFeedMatchesInText(text).map(e => e.canonical),
+    ];
+    for (const rawCand of candidates) {
+      const cand = streetFeedCanonical(rawCand) ?? rawCand;
       if (!this.streetNameShaped(cand)) continue;
       let ev = await streetEvidence(cand, map, (lat, lon) => this.areaAtPlace({ lat, lon }));
       // A FOLDED HIT IS NOT EVIDENCE UNLESS THE NAMES AGREE (see
@@ -9311,6 +9461,128 @@ export class InboundHandler {
     return ev;
   }
 
+  /** CLASSES 4/5/6 — the comparison-list record, the append action and the
+   *  set-reference-plus-place resolver. Runs early in the turn (before the
+   *  place/distance lanes and the place-resolution fallback), so a list action
+   *  is never answered with a place lookup or a distance batch. Returns true
+   *  when the turn was answered here. */
+  private async handleComparisonListTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+      const listAppendAction = detectListAppendAction(text)
+        || (hasAdditiveSetLead(text) && !!session.slots.comparisonList);
+      if (listAppendAction) {
+        const ref = parseSetPlaceReference(text);
+        let base = (session.slots.servedSet ?? []).filter(id => id > 0);
+        if (base.length === 0) {
+          base = [...new Set([...(session.slots.currentBatch ?? []),
+            ...(session.slots.presentedIds ?? [])])].filter(id => id > 0);
+        }
+        // A named set in the action itself («додај ги ЕБ 52 и 54») wins over
+        // the last served set: the EBs the client types are the set X.
+        const namedEbs = [...text.matchAll(/(?:EB|ЕБ|Евидентен\s+број)\s*(\d{1,5})/giu)].map(m => Number(m[1]));
+        const setX = namedEbs.length > 0
+          ? [...new Set(namedEbs)]
+          : (ref?.place ? await this.resolveSetNearPlace(base, ref.place) : base);
+        const record = session.slots.comparisonList;
+        const existing = record?.ids ?? [];
+        if (setX.length > 0) {
+          const merged = [...existing, ...setX.filter(id => !existing.includes(id))];
+          session.slots.comparisonList = {
+            ids: merged,
+            type: record?.type ?? 'per_m2',
+            state: 'updated',
+            updatedAt: Date.now(),
+          };
+          const rows = await this.perM2TableSet(session, { ids: merged });
+          if (rows.length > 0) {
+            const answer = buildTableComparison(rows.map(r => r.p));
+            pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+            pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+            this.deps.sessions.set(session);
+            await this.sendRaw(session, answer, 'deterministic',
+              rows.map(r => ({ type: 'property' as const, propertyId: r.p.eb })));
+            return true;
+          }
+        }
+        // THE EMPTY SET IS AN ANSWER (Class 5): the list is unchanged and the
+        // client is offered the search expansion — never a silent no-op.
+        const answer = 'За тој избор нема станови во листата, па листата останува иста. Дали сакате да го прошириме пребарувањето околу тоа место? Да или не?';
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        await this.sendRaw(session, answer, 'deterministic');
+        return true;
+      }
+      // CLASS 4 — a request to serve the comparison / price-per-m² list.
+      // The existing per-m²/table/comparison lanes keep their own copy and
+      // offers (and now record comparisonList too); this early lane only takes
+      // the list asks they do not handle: a named list, the English asks, and
+      // «all of them».
+      const latinOnly = /[a-z]/iu.test(text) && !/[а-я]/iu.test(text);
+      const earlyListRequest = detectListRequest(text)
+        && !detectComparisonRequest(text)
+        && (hasListNounMention(text)
+          || text.toLowerCase().replace(/\s+/gu, '').includes('allofthem')
+          || (latinOnly && /list|price|rate|comparison|square/iu.test(text)));
+      if (earlyListRequest) {
+        const marker = setMarkerSizeOf(text);
+        let set = marker !== undefined ? this.servedSetForMarker(session, marker) : undefined;
+        // A named list («листата») with a recorded list resolves to the record.
+        if ((!set || set.length === 0) && hasListNounMention(text)
+          && session.slots.comparisonList?.ids.length) {
+          set = [...session.slots.comparisonList.ids];
+        }
+        if (!set || set.length === 0) set = (session.slots.servedSet ?? []).filter(id => id > 0);
+        if (!set || set.length === 0) {
+          const shown = [...new Set([...(session.slots.currentBatch ?? []),
+            ...(session.slots.presentedIds ?? [])])].filter(id => id > 0);
+          if (shown.length >= 2) set = shown;
+        }
+        if (set && set.length > 0) {
+          const rates = await this.perM2TableSet(session, { ids: set });
+          if (rates.length > 0) {
+            session.slots.comparisonList = {
+              ids: rates.map(r => r.p.eb),
+              type: 'per_m2',
+              state: 'open',
+              updatedAt: Date.now(),
+            };
+            const lines = rates.map(({ p, rate }) => {
+              noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
+              return this.perM2RateLine(p, rate, session);
+            });
+            const answer = lines.join('\n');
+            pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+            pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+            this.deps.sessions.set(session);
+            await this.sendRaw(session, answer, 'deterministic',
+              rates.map(r => ({ type: 'property' as const, propertyId: r.p.eb })));
+            return true;
+          }
+        }
+      }
+      // CLASS 4 — «листата» resolves against the recorded list, not prose.
+      if (detectListReferral(text)) {
+        const rec = session.slots.comparisonList;
+        if (rec && rec.ids.length > 0) {
+          const rows = await this.perM2TableSet(session, { ids: rec.ids });
+          if (rows.length > 0) {
+            const answer = buildTableComparison(rows.map(r => r.p));
+            pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+            pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+            this.deps.sessions.set(session);
+            await this.sendRaw(session, answer, 'deterministic',
+              rows.map(r => ({ type: 'property' as const, propertyId: r.p.eb })));
+            return true;
+          }
+        }
+      }
+    return false;
+  }
+
   private async processTurn(channel: string, chatId: string, text: string, opts: HandleOpts): Promise<void> {
     const pipelineStart = Date.now();
     // History helpers (presentCheaperBatch) read the raw message — set before
@@ -9340,6 +9612,12 @@ export class InboundHandler {
     // slot alone; only an explicit radius writes it.
     const statedRadiusM = detectStatedRadiusM(text);
     if (statedRadiusM !== undefined) session.slots.poiRadiusM = statedRadiusM;
+    // CLASSES 4/5/6: the comparison-list record / list-append action / set
+    // reference plus place run before the place-resolution fallback.
+    if (session.state !== 'time_confirm' && session.state !== 'pending'
+      && session.state !== 'queued' && session.state !== 'escalated'
+      && session.state !== 'terminated'
+      && await this.handleComparisonListTurn(session, chatId, text)) return;
     // A SOLVED ROUTE IS IN ACCEPTANCE, WHATEVER STATE A LATE OWNER LINE LEFT
     // (the [15:45] capture): `visitPlan.assignments` is written only by
     // finishChain, one line before the client is put in `time_confirm` and
@@ -11213,6 +11491,8 @@ export class InboundHandler {
     // over the whole set. The marker alone is the answer, and only the reply
     // that carried the rates can make it one (never a bare «сите» after any
     // other turn).
+    // ── CLASSES 4/5/6 are handled early in processTurn (see
+    // handleComparisonListTurn) so no place/distance lane can answer them.
     const lastReplyText = assistantTexts(session).at(-1) ?? '';
     const lastWasRateList = /(?:за|по)\s*м[²2]/iu.test(lastReplyText);
     const allServedFollowUp = lastWasRateList
@@ -11272,6 +11552,12 @@ export class InboundHandler {
         const setRates = await this.perM2TableSet(session, { ids: set });
         if (setRates.length > 0) {
           routeLog(chatId, text, 'SUBJECT_PER_M2');
+          session.slots.comparisonList = {
+            ids: setRates.map(({ p }) => p.eb),
+            type: 'per_m2',
+            state: 'open',
+            updatedAt: Date.now(),
+          };
           const linesSet = setRates.map(({ p, rate }) => {
             noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
             return this.perM2RateLine(p, rate, session);
@@ -11299,6 +11585,12 @@ export class InboundHandler {
         : [];
       if (pluralRates.length >= 2) {
         routeLog(chatId, text, 'SUBJECT_PER_M2');
+        session.slots.comparisonList = {
+          ids: pluralRates.map(({ p }) => p.eb),
+          type: 'per_m2',
+          state: 'open',
+          updatedAt: Date.now(),
+        };
         const linesP = pluralRates.map(({ p, rate }) => {
           noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
           return this.perM2RateLine(p, rate, session);
@@ -11422,6 +11714,13 @@ export class InboundHandler {
         routeLog(chatId, text, 'TABLE_COMPARE');
         for (const { p, rate } of rows) noteTurnFact(this.turn.audit, `compare:${p.eb}`, rate);
         session.slots.compareEbs = rows.map(r => r.p.eb);
+        // CLASS 4: the served comparison IS the record the next «листата» reads.
+        session.slots.comparisonList = {
+          ids: rows.map(r => r.p.eb),
+          type: 'comparison',
+          state: 'open',
+          updatedAt: Date.now(),
+        };
         // «ЗА НЕГО» IS THE CHEAPEST THE SENTENCE NAMED (the [09:51]/[09:52]
         // capture): the comparison closed on «…го закажам разгледувањето за
         // него, или сакате да го видите и другиот?», and the client answered
@@ -12403,8 +12702,19 @@ export class InboundHandler {
     // funnel is the better turn, so the serve stands down.
     if (!EB_NAMED_RE.test(text) && !isFeeTraffic(text)
         && detectNumberUnknownRecall(text)
-        && !['pending', 'queued', 'owner_checking', 'time_confirm', 'visit_scheduling',
+        // A RECALL ALREADY SERVED IS NOT THE BLANK LOCATE FUNNEL (the [02:39]
+        // capture): the recall lane stores `recallQuery` and moves the state to
+        // property_locate, so the next «не можам да се сетам на бројот» was
+        // excluded here and re-asked the specs instead of re-serving the
+        // listing. The funnel exclusion still holds when no recall was served.
+        && !(['pending', 'queued', 'owner_checking', 'time_confirm', 'visit_scheduling',
           'contact_collection', 'property_locate'].includes(session.state)
+          && !session.slots.recallQuery)
+        // …AND THE RECALL LANE OWNS A FORGOT-NUMBER TURN WHEN A RECALL WAS
+        // SERVED (it re-serves the same candidates with the «бројот не е
+        // проблем» line); this lane only answers the memory-unknown shape the
+        // recall lane does not read («не можам да се сетам на бројот»).
+        && !(detectForgotNumber(text) && !!session.slots.recallQuery)
         && !session.slots.ownerContactPending) {
       // THE CATEGORY IS WHATEVER THE CHAT ALREADY HOLDS — a house, land, a
       // business space, or a FLAT (its room count, or the гарсоњера flag). The
@@ -15552,6 +15862,13 @@ export class InboundHandler {
     // router predicts this block with the same words the executor reads (the
     // 2026-11-15 replay: a cold place offer was FALLTHROUGH in the mirror).
     const placeOfferAsk = detectPlaceOfferAsk(text);
+    // A HAVE-ASK ABOUT AN AREA IS THE SAME RECALL LANE IN EITHER LANGUAGE
+    // (the 09:14 English rows): «DO YOU HAVE A FLAT in Kapishtec» names an
+    // area criterion even when the naselba is an ad-defined micro-area, and
+    // must not fall to the description lane or the buy/rent ask.
+    const areaCritEarly = !EB_NAMED_RE.test(text) ? await this.areaCriterionNamed(text) : undefined;
+    const areaHaveAsk = !!areaCritEarly
+      && /(?:do\s+you\s+have|have\s+you\s+got|дали\s+има(?:те)?|имате\s+ли|имавте)/iu.test(text);
     // A STOCK-AT-A-PLACE ASK IS NOT THIS LANE (the [01:45] capture):
     // «DALI IMATE NESTO INTERESNO KAJ ZEBRA ?» shares its words with the
     // one-place reading below («имавте нешто кај Црногорска амбасада?» — a
@@ -15578,7 +15895,7 @@ export class InboundHandler {
     // landmark keeps this lane (the [11:29] cold pin: the place lane answers the
     // availability of the one row there).
     const recallFigure = detectSeenListingRecall(text) && recallCarriesFigure(text);
-    if ((detectPropertyDescription(text) || placeOfferAsk) && !detectInventoryAsk(text)
+    if ((detectPropertyDescription(text) || placeOfferAsk) && !detectInventoryAsk(text) && !areaHaveAsk
         && !(recallFigure || (detectSeenListingRecall(text) && !this.landmarkAnchoredClause(text)))
         && inferPropertyId(text) === undefined
         && !session.slots.service
@@ -15815,7 +16132,7 @@ export class InboundHandler {
     const recallStates = ['idle', 'discovery', 'presentation', 'property_locate', 'property_query'];
     const forgotTheNumber = !detectSeenListingRecall(text)
       && detectForgotNumber(text) && !!recalledQuery && recallStates.includes(session.state);
-    if (!EB_NAMED_RE.test(text) && (detectSeenListingRecall(text) || forgotTheNumber)) {
+    if (!EB_NAMED_RE.test(text) && (detectSeenListingRecall(text) || forgotTheNumber || areaHaveAsk)) {
       // A FORGOT-NUMBER TURN CARRIES NO CRITERIA OF ITS OWN — it re-reads the
       // description the recall lane stored (category, service, remembered price).
       const recallSlots = forgotTheNumber
@@ -15845,7 +16162,20 @@ export class InboundHandler {
       const heldAnchor = ANCHOR_ADVERB_RE.test(text) && typeof session.slots.poiAnchor === 'string'
         ? this.poiOnly(this.findPlaceCached(session.slots.poiAnchor))
         : undefined;
-      const recallPlace = this.placeWish(text)
+      // THE AREA CRITERION IS NOT A LANDMARK ANCHOR (the 09:14 class):
+      // «во Маџар Маало» / «in Centar» names where the flat IS, never a point
+      // to measure a distance from. The area criterion owns the geography when
+      // the clause carries no landmark preposition.
+      if (forgotTheNumber && recalledQuery?.area && !recallSlots.location) {
+        recallSlots.location = recalledQuery.area;
+      }
+      const rawAreaCrit = areaCritEarly ?? (await this.areaCriterionNamed(text));
+      const landmarkHere = isLandmarkAnchored(text);
+      // A clause with a landmark preposition is an ANCHOR («во Маџар Маало
+      // кај Католичка» measures from the landmark); the area criterion only
+      // owns a clause with no anchor at all.
+      const areaCrit = landmarkHere ? undefined : rawAreaCrit;
+      const recallPlace = (areaCrit ? undefined : this.placeWish(text))
         ?? (forgotTheNumber ? this.resolvePlace(recalledQuery!.place) : undefined)
         ?? (heldAnchor ? { name: heldAnchor.name, lat: heldAnchor.lat, lon: heldAnchor.lon } : undefined);
       // THE NAME IN HIS SENTENCE OUTRANKS THE PLACE'S CONTAINING AREA (the
@@ -15856,11 +16186,18 @@ export class InboundHandler {
       // nothing and the client was told «немам куќа … во близина на Скопје
       // Север». The area the CLIENT named is the scope; the place's containing
       // area is only a fallback for a recall that names a landmark, not an area.
-      const recallArea = recallSlots.location
+      const recallArea = areaCrit
+        ?? recallSlots.location
         ?? await this.areaNamed(text).catch(() => undefined)
         ?? (recallPlace
           ? await this.areaAtPlace({ lat: recallPlace.lat, lon: recallPlace.lon, name: recallPlace.name }).catch(() => undefined)
           : undefined);
+      // An area criterion retires any point anchor the previous turn held: the
+      // area is its own scope, never a radius around an old landmark.
+      if (areaCrit && !landmarkHere) {
+        session.slots.poiAnchor = undefined;
+        session.slots.poiArea = undefined;
+      }
       // A RECALL THAT NAMES AN AREA RETIRES A PLACE ANCHOR FROM ANOTHER AREA
       // (the [04:14] capture). The funnel keeps this turn when the price is
       // still unwritten (the [madjari] money-anchor gate), but the geography in
@@ -16014,7 +16351,7 @@ export class InboundHandler {
             if (recallSlots.service) session.slots.service = recallSlots.service;
             session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), ...picks.map(p => p.id)])];
             session.slots.currentBatch = picks.map(p => p.id);
-            session.slots.recallQuery = { price: recallPrice, place: recallPlace?.name, service: session.slots.service };
+            session.slots.recallQuery = { price: recallPrice, place: recallPlace?.name, area: recallArea, service: session.slots.service };
             session.state = 'property_locate';
             const placeName = recallPlace ? displayPlaceName(recallPlace.name) : undefined;
             const dualAreaLabel = recallArea ? displayAreaName(recallArea) : undefined;
@@ -16075,7 +16412,14 @@ export class InboundHandler {
         // next turn («А 44?») read the same row out by number. `inArea` is the
         // data layer's predicate: the ad text first, then the naselba column,
         // then the area derived from its own words.
-        const inRecallArea = (p: Property): boolean => !recallArea || inArea(p, recallArea);
+        // AN AD-DEFINED AREA IS THE ADS' (the 09:14 rule): «Маџар Маало» folds
+        // to Центар in the alias table, so inArea's naselba leg matches every
+        // Центар row (and Маџари through a loose token). When the ads define
+        // the area, only the rows whose own text says it are IN it.
+        const allRecallRows = await this.deps.properties.getAll().catch(() => [] as Property[]);
+        const recallAdDefined = !!recallArea && isAdDefinedArea(allRecallRows, recallArea);
+        const inRecallArea = (p: Property): boolean => !recallArea
+          || (recallAdDefined ? textNamesPlace(adText(p), recallArea) : inArea(p, recallArea));
         // NEAREST THE PLACE FIRST (distance, then the remembered price): the
         // house he saw «кај Олимпико» is the one standing by it, not the one
         // that merely costs the same in the same municipality.
@@ -16119,7 +16463,7 @@ export class InboundHandler {
         // THE DESCRIPTION OUTLIVES THE TURN (see slots.recallQuery): his next
         // «не му го памтам бројчето» re-serves THESE candidates.
         session.slots.recallQuery = {
-          kind, price: recallPrice, place: recallPlace?.name, service: session.slots.service,
+          kind, price: recallPrice, place: recallPlace?.name, area: recallArea, service: session.slots.service,
         };
         session.state = 'property_locate';
         let answer: string;
@@ -17236,6 +17580,7 @@ export class InboundHandler {
     let reply: string = '';
     let replySource = 'deterministic';
     let bankKey: string | undefined;
+    let actionProposal: ActionProposalInput | undefined;
 
     // 0-ter) CONVERSATION-EXIT LANE (the [13:2x] V16K11 ending): "ne fala ti
     // / cao" rode the dynamic fallback, whose system prompt force-ends every
@@ -21438,10 +21783,11 @@ ${contactReminder}`;
       const timingPlural = this.multiVisitEbs(session, this.pluralWishHere(text) ? text : '').length >= 2;
       const mbTiming = await this.bindMention(text, session);
       if (await this.sendIfClarify(mbTiming, text, session)) return;
+      let ebTiming: number | undefined;
       if (timingPlural) {
         session.slots.visitWanted = true;
       } else {
-        const ebTiming = mbTiming?.prop?.eb
+        ebTiming = mbTiming?.prop?.eb
           ?? session.slots.propertyId ?? session.slots.interestedPropertyId
           ?? session.slots.currentBatch?.[0] ?? props[0]?.eb;
         if (ebTiming != null) session.slots.interestedPropertyId = ebTiming;
@@ -21451,6 +21797,19 @@ ${contactReminder}`;
       // line must never be written and thrown away).
       reply = timingPlural ? await this.contactAskFor(text, confirmAsk, session) : confirmAsk;
       session.slots.ownerContactPending = true;
+      // THE OWNER-CONTACT QUESTION IS A PENDING PROPOSAL (the 09:13 class):
+      // the lane passes the resolved set as TYPED data, never a prose guess.
+      const contactIds = timingPlural
+        ? this.multiVisitEbs(session, this.pluralWishHere(text) ? text : '')
+        : (ebTiming !== undefined ? [ebTiming] : []);
+      // COMBINED AVAILABILITY + TIMING OWES THE OWNER CHECK (the 09:13 class):
+      // the reply promises to ask the owner about current availability and
+      // price, so the agreement resolves this typed contact_owner proposal. A
+      // PURE timing question keeps the [19:56] contract: confirm ask first,
+      // fee disclosure after the client agrees, then contact collection.
+      if (detectAvailabilityAsk(text) && contactIds.length > 0) {
+        actionProposal = { action: 'contact_owner', propertyIds: [...new Set(contactIds)], source: 'proposal' };
+      }
 
     } else if ((next === 'closing'
           // A VISIT COMMAND OWNS ITS TURN, whatever the classifier called it
@@ -23622,7 +23981,7 @@ ${contactReminder}`;
     }
     this.detGaveUp = false;
 
-    await this.sendRaw(session, reply, replySource);
+    await this.sendRaw(session, reply, replySource, undefined, actionProposal);
   }
 
   // ---------------- owner check continuation ----------------
@@ -28968,6 +29327,7 @@ ${contactReminder}`;
    *  knows which owns which). A miss is logged. */
   private actionQuestionIn(text: string): ActionProposalInput['action'] | undefined {
     const form = normalizeMc(text);
+    if (/дали[^?]{0,140}(?:kontaktiram|контактирам|kontaktirame|contact)[^?]{0,80}(?:sopstvenik|сопственик|owner)/iu.test(form)) return 'contact_owner';
     if (/дали[^?]{0,140}(?:закаж|zakaz|разглед|razgled|посет|poset)/iu.test(form)) return 'book_visit';
     if (/дали[^?]{0,140}(?:kontaktiram|контактирам|soglasuvate|согласувате|prifat|прифат)/iu.test(form)) {
       return 'fee_agreement';

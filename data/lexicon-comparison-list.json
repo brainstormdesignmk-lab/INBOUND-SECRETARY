@@ -1,0 +1,144 @@
+{
+  "class": "comparison-list",
+  "structural_forms": [
+    "list_request",
+    "list_reference"
+  ],
+  "variants": {
+    "cyrillic": {
+      "list_request": [
+        "дај ми цена по м2",
+        "дај ми листа",
+        "овие три по м²",
+        "сите по м²",
+        "на сите по м²"
+      ],
+      "list_reference": [
+        "листата",
+        "што има во листата",
+        "покажи ми ја листата"
+      ]
+    },
+    "latin": {
+      "list_request": [
+        "daj mi cena po m2",
+        "daj mi lista",
+        "ovie tri po m²"
+      ],
+      "list_reference": [
+        "listata",
+        "sto ima vo listata"
+      ]
+    },
+    "english": {
+      "list_request": [
+        "list of flats with price per m²",
+        "comparison of prices per square",
+        "all of them",
+        "price per m2 list",
+        "give me the list"
+      ],
+      "list_reference": [
+        "the list",
+        "what is in the list"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "дај ми цена по м2",
+    "give me the list"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 444,
+    "drift_lines": 190449,
+    "chat_rows": 492,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

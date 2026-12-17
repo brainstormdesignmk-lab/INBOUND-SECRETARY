@@ -51,7 +51,9 @@ const NON_PRICE_KOLKU_RE =
   new RegExp(`колку\\s+(?:саат${STEM}|годин${STEM}|далеку|други${STEM}|имоти${STEM}|недвижности${STEM}|стана${STEM}|станови${STEM}|опции${STEM}|време${STEM}|луѓе${STEM})`, 'iu');
 
 const SQM_KOLKU_RE = new RegExp(`колку\\s*(?:квадрат${STEM}|м2|м²)|колку\\s+(?:е\\s+)?голем${STEM}`, 'iu');
-const SQM_WORD_RE = /(?:површина|големина)/iu;
+// «povrsinata» transliterates phonetically to «поврсината» (s→с), a spelling
+// the SQM ask must accept beside the Cyrillic «површината».
+const SQM_WORD_RE = /(?:повр[шс]ин|големин)/iu;
 const ROOMS_KOLKU_RE = new RegExp(`колку\\s+(?:соби${STEM}|спалн${STEM})`, 'iu');
 // кат/катови/катот… but never "каталог"/"катастрофа": the suffix is explicit.
 const FLOOR_WORD_RE = new RegExp(`(?:сутерен|спрат${STEM}|приземј${STEM}|кат(?:от|а|ови|овите|че)?${TAIL})`, 'iu');
@@ -225,6 +227,9 @@ export function detectInfoFacets(text: string, ctx: InfoAskContext = {}): InfoFa
     && (ctx.floorOnTable === true || /(?:^|\s)дали(?=[\s?!.,]|$)/iu.test(t));
   const isQuestion = /\?/.test(text)
     || new RegExp(`(?:^|\\s)(?:колку|дали|кој|која|кое|што|каков)${TAIL}`, 'iu').test(t)
+    // FUSED SPACING: «којаеповршинатана66» keeps the question word glued to
+    // the verb; a question word at the start followed by «е» is still a question.
+    || /^(?:колку|дали|кој|која|кое|што|каков)е/iu.test(t)
     || /(?:^|\s)има\s+ли/iu.test(t);
 
   const f: InfoFacets = {};
