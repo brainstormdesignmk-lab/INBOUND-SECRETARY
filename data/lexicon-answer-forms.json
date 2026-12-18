@@ -6,7 +6,8 @@
     "correction",
     "addition",
     "unrelated",
-    "promised_answer"
+    "promised_answer",
+    "contact_owner_ask"
   ],
   "variants": {
     "cyrillic": {
@@ -58,6 +59,14 @@
         "прикажи ги",
         "продолжи",
         "ОК"
+      ],
+      "contact_owner_ask": [
+        "прашај за него",
+        "прашај за неа",
+        "прашај го",
+        "прашај ја",
+        "прашај за него и провери",
+        "прашај за неа и провери"
       ]
     },
     "latin": {
@@ -111,6 +120,14 @@
         "da pokazi",
         "prikazi gi",
         "prodolzi"
+      ],
+      "contact_owner_ask": [
+        "prasaj za nego",
+        "prasaj za nea",
+        "prasaj go",
+        "prasaj ja",
+        "prasaj za nego i proveri",
+        "prasaj za nea i proveri"
       ]
     },
     "english": {
@@ -170,6 +187,14 @@
         "the others",
         "all of them",
         "continue"
+      ],
+      "contact_owner_ask": [
+        "ask about it",
+        "ask about him",
+        "ask about her",
+        "ask the owner",
+        "ask the owner about it",
+        "ask the owner for me"
       ]
     }
   },
@@ -264,11 +289,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 13553,
+    "detectors_lines": 13751,
     "agents_md_lines": 4205,
-    "tests_files": 435,
-    "drift_lines": 190437,
-    "chat_rows": 476,
+    "tests_files": 452,
+    "drift_lines": 190465,
+    "chat_rows": 507,
     "bank_rows": 223,
     "feed_names": 5873
   },

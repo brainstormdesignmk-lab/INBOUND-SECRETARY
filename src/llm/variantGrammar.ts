@@ -67,7 +67,7 @@ export const SET_MARKER_CLASS: ClassDef = {
 export const ANSWER_FORM_CLASS: ClassDef = {
   class: 'answer-forms',
   file: 'data/lexicon-answer-forms.json',
-  structural_forms: ['affirmative', 'negative', 'correction', 'addition', 'unrelated', 'promised_answer'],
+  structural_forms: ['affirmative', 'negative', 'correction', 'addition', 'unrelated', 'promised_answer', 'contact_owner_ask'],
   lexical: {
     cyrillic: {
       affirmative: ['да', 'закажи', 'може', 'во ред', 'добро', 'се согласувам', 'да закажи', 'секако', 'важи'],
@@ -76,6 +76,7 @@ export const ANSWER_FORM_CLASS: ClassDef = {
       addition: ['за него и за 78', 'него и 74', 'и за 78', 'него и 74 стана', 'двата'],
       unrelated: ['која е површината на 66', 'колку чини 66 по м2', 'кој е тој стан', 'каде е станот'],
       promised_answer: ['покажи ги', 'покажи', 'покажи ми ги', 'покажи ми', 'да покажи', 'прикажи ги', 'продолжи'],
+      contact_owner_ask: ['прашај за него', 'прашај за неа', 'прашај го', 'прашај ја', 'прашај за него и провери', 'прашај за неа и провери'],
     },
     latin: {
       affirmative: ['da', 'zakazi', 'moze', 'vo red', 'dobro', 'se soglasuvam', 'da zakazi', 'sekako', 'vazi'],
@@ -84,6 +85,7 @@ export const ANSWER_FORM_CLASS: ClassDef = {
       addition: ['za nego i za 78', 'nego i 74', 'i za 78', 'nego i 74 stana', 'dvata'],
       unrelated: ['koja e povrsinata na 66', 'kolku cini 66 po m2', 'koj e toj stan', 'kade e stanot'],
       promised_answer: ['pokazi gi', 'pokazi', 'pokazi mi gi', 'pokazi mi', 'da pokazi', 'prikazi gi', 'prodolzi'],
+      contact_owner_ask: ['prasaj za nego', 'prasaj za nea', 'prasaj go', 'prasaj ja', 'prasaj za nego i proveri', 'prasaj za nea i proveri'],
     },
     english: {
       affirmative: ['yes', 'yes please', 'ok', 'okay', 'sure', 'book it', 'book the visit', 'go ahead', 'do it', 'please do'],
@@ -92,6 +94,7 @@ export const ANSWER_FORM_CLASS: ClassDef = {
       addition: ['him and 78', 'it and 78', 'him and 74', 'the one and 78', 'that one and 74', 'both'],
       unrelated: ['what is the area of 66', 'how much is 66 per m2', 'which flat is that', 'where is the flat'],
       promised_answer: ['show them', 'show me', 'show', 'show the rest', 'show me the rest', 'show the others', 'the rest', 'the others', 'all of them', 'continue'],
+      contact_owner_ask: ['ask about it', 'ask about him', 'ask about her', 'ask the owner', 'ask the owner about it', 'ask the owner for me'],
     },
   },
   colloquial: ['да', 'даа', 'yes', 'ok', 'nope'],
@@ -422,6 +425,90 @@ const SET_REFERENCE_PLACE_CLASS: ClassDef = {
   inflections: [],
 };
 
+const NEW_BUILDING_VISIT_CLASS: ClassDef = {
+  class: 'new-building-visit',
+  file: 'data/lexicon-new-building-visit.json',
+  structural_forms: ['new_building_criterion', 'visit_conditions_ask', 'area_stock_with_building_and_visit'],
+  lexical: {
+    cyrillic: {
+      new_building_criterion: ['во нова зграда', 'нова зграда', 'во понова зграда', 'во новоградба', 'во нов објект'],
+      visit_conditions_ask: ['кои Ви се условите за посета', 'условите за посета', 'какви се условите за посета', 'што е потребно за посета'],
+      area_stock_with_building_and_visit: [
+        'кажи ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета',
+        'имавте стан во Маџар Маало во нова зграда и кои се условите за посета',
+      ],
+    },
+    latin: {
+      new_building_criterion: ['vo nova zgrada', 'nova zgrada', 'vo ponova zgrada', 'vo novogradba', 'vo nov objekt'],
+      visit_conditions_ask: ['koi Vi se uslovite za poseta', 'uslovite za poseta', 'kakvi se uslovite za poseta', 'sto e potrebno za poseta'],
+      area_stock_with_building_and_visit: [
+        'kazi mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta',
+        'imavte stan vo Madjar Maalo vo nova zgrada i koi se uslovite za poseta',
+      ],
+    },
+    english: {
+      new_building_criterion: ['in a new building', 'new building', 'in a newer building', 'new construction', 'in a new build'],
+      visit_conditions_ask: ['what are the visit conditions', 'visit conditions', 'what are your terms for a visit', 'what is needed for a visit'],
+      area_stock_with_building_and_visit: [
+        'do you have a flat in Madjar Maalo in a new building and what are the visit conditions',
+        'tell me a flat you had in Madjar Maalo. it was in a newer building and tell me the visit conditions',
+      ],
+    },
+  },
+  colloquial: ['во нова зграда', 'in a new building', 'условите за посета', 'visit conditions'],
+  inflections: ['-а/-ата/-и/-ите'],
+};
+
+const TYPO_RESOLUTION_CLASS: ClassDef = {
+  class: 'typo-resolution',
+  file: 'data/lexicon-typo-resolution.json',
+  structural_forms: ['availability_question', 'location_question'],
+  lexical: {
+    cyrillic: {
+      availability_question: ['дали се продава уште тоа', 'дали се продава уште', 'се продава ли уште', 'уште ли се продава'],
+      location_question: ['каде е', 'каде се наоѓа', 'каде е тоа', 'каде се наоѓа станот'],
+    },
+    latin: {
+      availability_question: ['dali se prodava uste toa', 'dali se prodava uste', 'se prodava li uste', 'uste li se prodava'],
+      location_question: ['kade e', 'kade se naogja', 'kade e toa', 'kade se naogja stanot'],
+    },
+    english: {
+      availability_question: ['is it still for sale', 'is it still available for sale', 'is that still for sale'],
+      location_question: ['where is it', 'where is the flat', 'where is the property'],
+    },
+  },
+  colloquial: ['дали се продава уште тоа', 'каде е', 'kade e', 'is it still for sale'],
+  inflections: [],
+};
+
+const LANDMARK_PROTOCOL_CLASS: ClassDef = {
+  class: 'landmark-protocol',
+  file: 'data/lexicon-landmark-protocol.json',
+  structural_forms: ['where_is_ask', 'address_ask', 'area_confirm_location_ask', 'far_landmark_distance'],
+  lexical: {
+    cyrillic: {
+      where_is_ask: ['мора да знам кај се наоѓа за да знам дали е за мене', 'каде е', 'каде се наоѓа'],
+      address_ask: ['која му е адресата', 'точната адреса', 'на која улица е'],
+      area_confirm_location_ask: ['во Маџар Маало ли е\nќе може ли локација', 'во Маџар Маало ли е. ќе може ли локација'],
+      far_landmark_distance: ['на колкаво растојание е од Вип пошта', 'колку е далеку од Вип пошта', 'на кое растојание е од Вип пошта'],
+    },
+    latin: {
+      where_is_ask: ['moram da znam kaj se naogja za da znam dali e za mene', 'kade e', 'kade se naogja'],
+      address_ask: ['koja mu e adresata', 'tocnata adresa', 'na koja ulica e'],
+      area_confirm_location_ask: ['vo Madjar Maalo li e\nke moze li lokacija', 'vo Madjar Maalo li e. ke moze li lokacija'],
+      far_landmark_distance: ['na kolkavo rastojanie e od Vip posta', 'kolku e daleku od Vip posta', 'na koe rastojanie e od Vip posta'],
+    },
+    english: {
+      where_is_ask: ['where is it', 'where is the flat', 'i need to know where it is'],
+      address_ask: ['what is the address', 'exact address', 'which street is it on'],
+      area_confirm_location_ask: ['is it in Madjar Maalo? can i get the location', 'is it in Madjar Maalo and can you give me the location'],
+      far_landmark_distance: ['how far is Vip Posta', 'what is the distance from Vip Posta', 'how far is it from Vip Posta'],
+    },
+  },
+  colloquial: ['каде е', 'kade e', 'what is the address', 'how far is Vip Posta'],
+  inflections: [],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'set-markers': SET_MARKER_CLASS,
   'answer-forms': ANSWER_FORM_CLASS,
@@ -436,6 +523,9 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'list-append': LIST_APPEND_CLASS,
   'set-reference-plus-place': SET_REFERENCE_PLACE_CLASS,
   'area-criterion': AREA_CRITERION_CLASS,
+  'new-building-visit': NEW_BUILDING_VISIT_CLASS,
+  'typo-resolution': TYPO_RESOLUTION_CLASS,
+  'landmark-protocol': LANDMARK_PROTOCOL_CLASS,
 };
 
 const NUMERAL_WORDS: Array<[string, number]> = [

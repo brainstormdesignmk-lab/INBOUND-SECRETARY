@@ -5,6 +5,7 @@ import { LANDLORD_DATA } from './landlords';
 import { stripPoiAnnotation, FEED_LANDMARK_MAX_M } from '../geo/landmarks';
 import { allowedLandmarkUrl, distM } from '../geo/precision';
 import { identityKey, streetKey } from '../geo/offlineMap';
+import { compactFold } from '../llm/variants';
 
 // How a property's coordinates were obtained. Determines whether the
 // runtime may TRUST them as the search center:
@@ -1573,6 +1574,24 @@ export function sqmOfRow(p: Property): number | undefined {
  * listings say "модно студио"/"фото студио" (a fashion/photo studio IN the
  * apartment) — the live feed's EB 50 (74 м²) sneaked through that way.
  */
+/** NEW-BUILDING criterion (the [17:48] capture): a property is served for
+ *  «во нова зграда / понова зграда / новоградба / new building» only when
+ *  its ad text explicitly says it is a new building, or (with no contradicting
+ *  old-building text) its feed year_built is modern. A «стара зграда» row is
+ *  NEVER served as new, whatever its year column says. */
+export function isNewBuildingProperty(p: Property): boolean {
+  const ad = adText(p);
+  const folded = compactFold(ad);
+  const eng = ad.toLowerCase().replace(/[^a-z]+/gu, '');
+  const oldBuilding = /(?:старазград|постаразград|стараградб|старобjект|старобјект)/u.test(folded)
+    || /old(?:er)?(?:building|construction|build)/u.test(eng);
+  if (oldBuilding) return false;
+  const newBuilding = /(?:но(?:в)?а(?:та)?зград|но(?:в)?о?градба|но(?:в)?о?бjект|но(?:в)?о?бјект)/u.test(folded)
+    || /new(?:er)?(?:building|construction|build)/u.test(eng);
+  if (newBuilding) return true;
+  return typeof p.yearBuilt === 'number' && p.yearBuilt >= 2015;
+}
+
 export function isSmallUnit(p: Property): boolean {
   if (/гарсоњер|garsonjer/i.test(p.details ?? '')) return true;
   const m = p.size?.match(/(\d+)/);

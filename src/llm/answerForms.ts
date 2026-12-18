@@ -83,6 +83,45 @@ function numbersIn(text: string): number[] {
  * read from the text itself: correction needs its correction marker, addition
  * needs a deictic or a pair reference, everything else is unrelated.
  */
+/**
+ * THE CONTACT-OWNER ASK — a structural grammar, not one wording per lane.
+ * The client answers the availability question «Дали да го контактирам
+ * сопственикот?» with an imperative to ask/check the owner for the flat:
+ *   ask-verb (праша/праса/провери/ask/check/contact)
+ *   + owner/deictic object (сопственик, него, неа, го, ја, owner, him, her, it)
+ * in Cyrillic, Latin or English, with a dropped letter, fused space, or mixed
+ * script. The message must be a short ask (no numbers — an EB is its own
+ * lane). The canonical fold covers the Cyrillic/Latin/diacritic/spacing
+ * variants; the English arm reads the raw lowercase tokens because the fold
+ * transliterates English into Cyrillic letters.
+ */
+export function detectContactOwnerAsk(text: string): boolean {
+  const raw = String(text ?? '').trim();
+  if (!raw || /\d/.test(raw)) return false;
+  const toks = tokensOf(raw);
+  if (toks.length === 0 || toks.length > 9) return false;
+  const lower = raw.toLowerCase();
+  const folded = canonicalFold(raw);
+  const compact = compactFold(raw);
+  const engCompact = lower.replace(/[^a-z]+/gu, '');
+  // Cyrillic/Latin arm: canonicalFold has already turned Latin into Cyrillic
+  // and folded ш→с, so «прашај» and «prasaj» both land on «прасај».
+  const askCyr = /праса|про(?:в)?ер/iu.test(compact);
+  // canonicalFold drops the diacritic of «ј», so «ја» folds to «jа».
+  const objCyr = /него|неа|сопственик/iu.test(compact)
+    || /(?:^|[^а-я])(?:го|[јj]а)(?:[^а-я]|$)/iu.test(folded)
+    // fused imperative + clitic: «прашајго» / «прашајја»
+    || /праса(?:[јj]|и|а|ам|ајте)?(?:го|[јj]а|неа)$/iu.test(compact);
+  if (askCyr && objCyr) return true;
+  // English arm (raw tokens + fused compact).
+  const askEng = /(?:^|[^a-z])(?:ask|check|contact)(?:[^a-z]|$)/u.test(lower)
+    || /^(?:ask|check|contact)/u.test(engCompact);
+  const objEng = /(?:^|[^a-z])(?:owner|him|her|it|me)(?:[^a-z]|$)/u.test(lower)
+    || /(?:aboutit|abouthim|abouther|aboutme|theowner|owner|forme)$/u.test(engCompact)
+    || /owner|aboutit|abouthim|abouther/u.test(engCompact);
+  return askEng && objEng;
+}
+
 export function classifyAnswerForm(text: string): AnswerForm {
   const raw = String(text ?? '').trim();
   if (!raw) return 'unrelated';

@@ -1,0 +1,231 @@
+/**
+ * INSPECTOR CLASS TABLE — THE LANDMARK / ADDRESS PROTOCOL
+ * (Bugs 3 and 5, the 17:57–18:03 class).
+ *
+ * Every row is one structural form × lexicon variant × script × language ×
+ * typo variant from data/lexicon-landmark-protocol-typos.json:
+ *
+ *   where_is_ask               → first where-is serves the nearby landmark
+ *                                rotation inside the claim ring, never a far
+ *                                place (VIP Пошта 2.6 km away) and never the
+ *                                address line;
+ *   address_ask                → explicit address request gets the privacy /
+ *                                visit-day protocol and never leaks the street;
+ *   area_confirm_location_ask  → «ВО МАЏАР МААЛО ЛИ Е / ЌЕ МОЖЕ ЛИ ЛОКАЦИЈА?»
+ *                                confirms the area AND serves the nearby
+ *                                rotation, never «директно до» + address line;
+ *   far_landmark_distance      → a 2.6 km destination is measured and said not
+ *                                to be near the property.
+ *
+ * Written BEFORE the fix. On the current tree the area-confirm and distance
+ * rows fail (and the where-is far-roster row fails).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { loadConfig } from '../src/config';
+import { Db } from '../src/store/db';
+import { SessionStore, freshSession, ChatSession } from '../src/fsm/session';
+import { Classifier } from '../src/llm/classify';
+import { Responder } from '../src/llm/respond';
+import { PropertyService, Property } from '../src/data/properties';
+import { AppointmentStore } from '../src/store/appointments';
+import { EscalationStore } from '../src/store/escalations';
+import { MetaStore } from '../src/store/meta';
+import { ChannelRegistry } from '../src/channels/types';
+import { InboundHandler } from '../src/handlers/inbound';
+import { LandmarkService } from '../src/geo/landmarks';
+import { OfflineMapStore, writeMap } from '../src/geo/offlineMap';
+import { LlmClient } from '../src/llm/types';
+import { loadTypoFile, tableRows, detectScriptOf } from './class-table-harness';
+
+const cfg = loadConfig();
+class FailingLlm implements LlmClient {
+  async complete(): Promise<string> { throw new Error('429 quota exhausted'); }
+}
+
+const BASE = { lat: 42.0000, lon: 21.4300 };
+const north = (d: number) => ({ lat: BASE.lat + d / 111132, lon: BASE.lon });
+
+const MAP_POIS = [
+  { name: 'Астера Апартмански Хотел', type: 'hotel', ...north(50), source: 'osm' },
+  { name: 'Кресендо училиште', type: 'school', ...north(120), source: 'osm' },
+  { name: 'Градинка Бисер', type: 'kindergarten', ...north(180), source: 'osm' },
+  { name: 'Вип Пошта', type: 'post_office', ...north(2600), source: 'osm' },
+  { name: 'Маџар Маало', type: 'suburb', ...north(40), source: 'osm' },
+];
+
+function buildMap(): { map: OfflineMapStore; cleanup: () => void } {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ct-landmark-protocol-'));
+  const dbPath = path.join(dir, 'map.db');
+  const origLog = console.log;
+  console.log = () => { /* quiet writeMap */ };
+  try { writeMap(dbPath, MAP_POIS, []); } finally { console.log = origLog; }
+  return { map: new OfflineMapStore(dbPath), cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
+const TRUSTED_ROWS: Property[] = [
+  {
+    eb: 91, id: 91, location: 'Центар', address: 'Ѓуро Гјонович 10, Маџар Маало',
+    details: 'Стан во Маџар Маало во нова зграда. Две спални соби.',
+    landmark: 'Вип Пошта', price: 178000, bedrooms: 3, sqm: 71, size: '71 м²', service: 'buy',
+    ...BASE, geo_source: 'osm_building',
+  } as Property,
+];
+const UNTRUSTED_ROWS: Property[] = TRUSTED_ROWS.map(p => ({ ...p, geo_source: 'osm_low_confidence' }));
+
+class FakeProps extends PropertyService {
+  constructor(private rows: Property[]) { super('http://fake-feed'); }
+  async getAll(): Promise<Property[]> { return this.rows; }
+  async getByEb(eb: number): Promise<Property | undefined> { return this.rows.find(r => r.eb === eb); }
+  async getById(id: number): Promise<Property | undefined> { return this.rows.find(r => r.id === id); }
+  async getAllEbs(): Promise<Set<number>> { return new Set(this.rows.map(r => r.eb)); }
+  get healthy(): boolean { return true; }
+}
+
+function makeHandler(map: OfflineMapStore, rows: Property[] = TRUSTED_ROWS) {
+  const db = new Db(':memory:');
+  const sessions = new SessionStore(db);
+  const properties = new FakeProps(rows);
+  const channels = new ChannelRegistry();
+  const sent: string[] = [];
+  channels.register({ name: 'test', send: async (_c: string, text: string) => { sent.push(text); } });
+  const handler = new InboundHandler({
+    cfg, db, sessions,
+    classifier: new Classifier(new FailingLlm(), cfg, properties),
+    responder: new Responder(new FailingLlm(), cfg),
+    properties,
+    appointments: new AppointmentStore(db),
+    escalations: new EscalationStore(db),
+    meta: new MetaStore(db),
+    channels,
+    landmarks: new LandmarkService(db, { osm: false, offlineMap: map }),
+  });
+  let seq = 0;
+  const seed = (chatId: string): ChatSession => {
+    const s = freshSession('test', chatId);
+    s.state = 'property_locate';
+    s.slots.service = 'buy';
+    s.slots.location = 'Центар';
+    s.slots.propertyId = 91;
+    s.slots.interestedPropertyId = 91;
+    s.slots.presentedIds = [91];
+    s.slots.currentBatch = [91];
+    s.slots.askedEb = 91;
+    sessions.set(s);
+    return s;
+  };
+  const run = async (message: string): Promise<{ reply: string; s: ChatSession }> => {
+    const chatId = `ct-landmark-${++seq}`;
+    seed(chatId);
+    sent.length = 0;
+    await handler.handle('test', chatId, message);
+    return { reply: sent.join('\n'), s: sessions.get(chatId)! };
+  };
+  return { handler, sessions, sent, seed, run };
+}
+
+const NEAR = /Астера|Кресендо|Градинка Бисер/u;
+const ADDRESS_LINE = /Точната адреса/u;
+const DIRECT_TO_AREA = /директно до Маџ/iu;
+
+test('landmark-protocol class table: every row honours the location/address contract', async () => {
+  const { map, cleanup } = buildMap();
+  try {
+    const file = loadTypoFile('landmark-protocol');
+    const rows = tableRows(file);
+    assert.ok(rows.length >= 120, `the class table must carry the full variant/typo grid (got ${rows.length})`);
+    const h = makeHandler(map);
+    const failures: string[] = [];
+    const origLog = console.log;
+    console.log = () => { /* quiet the per-turn stream for the table loop */ };
+    try {
+      for (const row of rows) {
+        const label = `${row.bucket}/${row.form}/${JSON.stringify(row.variant)}`;
+        try {
+          assert.equal(row.script, detectScriptOf(row.variant), `script column for ${label}`);
+          assert.equal(row.language, row.bucket === 'english' ? 'English' : 'Macedonian', `language column for ${label}`);
+          const { reply } = await h.run(row.variant);
+          if (row.form === 'where_is_ask') {
+            assert.doesNotMatch(reply, /Вип/iu, `the far VIP Пошта is never called nearby: ${label} → ${reply.slice(0, 240)}`);
+            assert.match(reply, /во близина на|населбата/iu,
+              `a location answer is served: ${label} → ${reply.slice(0, 240)}`);
+          } else if (row.form === 'address_ask') {
+            assert.ok(!/Ѓуро|Гјуро/u.test(reply), `the exact street never leaks: ${label} → ${reply.slice(0, 240)}`);
+            assert.match(reply, /адреса|улица|посета|сопственик|населбата/iu,
+              `the address/privacy protocol is served: ${label} → ${reply.slice(0, 240)}`);
+          } else if (row.form === 'area_confirm_location_ask') {
+            assert.doesNotMatch(reply, DIRECT_TO_AREA, `an area is not a POI «директно до»: ${label} → ${reply.slice(0, 240)}`);
+            assert.doesNotMatch(reply, ADDRESS_LINE, `the address line is premature: ${label} → ${reply.slice(0, 240)}`);
+            assert.match(reply, /Да|Точно/iu, `the area confirmation is answered: ${label} → ${reply.slice(0, 240)}`);
+            assert.ok(NEAR.test(reply) || /населбата/iu.test(reply),
+              `the nearby rotation / area line is served: ${label} → ${reply.slice(0, 240)}`);
+          } else if (row.form === 'far_landmark_distance') {
+            assert.match(reply, /2,6/u, `the measured 2.6 km is stated: ${label} → ${reply.slice(0, 260)}`);
+            assert.match(reply, /не е во близина|not nearby/iu,
+              `a far destination is explicitly not nearby: ${label} → ${reply.slice(0, 260)}`);
+            assert.doesNotMatch(reply, /непосредна близина/iu,
+              `no «непосредна близина» claim on a far place: ${label} → ${reply.slice(0, 260)}`);
+          }
+        } catch (e) {
+          failures.push(`${label}: ${(e as Error).message.split('\n')[0]}`);
+        }
+      }
+    } finally {
+      console.log = origLog;
+    }
+    assert.equal(failures.length, 0, `${failures.length} rows failed:\n${failures.slice(0, 12).join('\n')}`);
+  } finally {
+    cleanup();
+  }
+});
+
+test('17:59 where-is with an untrusted centre never names the far VIP Пошта as nearby', async () => {
+  const { map, cleanup } = buildMap();
+  try {
+    const h = makeHandler(map, UNTRUSTED_ROWS);
+    const { reply } = await h.run('МОРА ДА ЗНАМ КАЈ СЕ НАОЃА ЗА ДА ЗНАМ ДАЛИ Е ЗА МЕНЕ');
+    assert.ok(!/Вип/iu.test(reply), `the 2.6 km VIP Пошта is not a nearby claim: ${reply}`);
+    assert.doesNotMatch(reply, ADDRESS_LINE, `the first where-is is not the address protocol: ${reply}`);
+    assert.match(reply, /во близина на|населбата/iu, `an honest location answer is served: ${reply}`);
+  } finally {
+    cleanup();
+  }
+});
+
+test('17:57→18:03 replay: area confirm + location → nearby rotation; address → privacy; where-is → near; VIP → far/not near', async () => {
+  const { map, cleanup } = buildMap();
+  try {
+    const h = makeHandler(map);
+    const chatId = 'ct-landmark-replay';
+    h.seed(chatId);
+    const say = async (m: string): Promise<{ reply: string; s: ChatSession }> => {
+      h.sent.length = 0;
+      await h.handler.handle('test', chatId, m);
+      return { reply: h.sent.join('\n'), s: h.sessions.get(chatId)! };
+    };
+
+    const r1 = await say('ВО МАЏАР МААЛО ЛИ Е\nЌЕ МОЖЕ ЛИ ЛОКАЦИЈА ?');
+    assert.doesNotMatch(r1.reply, DIRECT_TO_AREA, `area is not a POI: ${r1.reply}`);
+    assert.doesNotMatch(r1.reply, ADDRESS_LINE, `no premature address line: ${r1.reply}`);
+    assert.match(r1.reply, /Да|Точно/iu, `area confirmed: ${r1.reply}`);
+    assert.match(r1.reply, NEAR, `nearby rotation served: ${r1.reply}`);
+
+    const r2 = await say('КОЈА МУ Е АДРЕСАТА ?');
+    assert.ok(!/Ѓуро|Гјуро/u.test(r2.reply), `street never leaks: ${r2.reply}`);
+    assert.match(r2.reply, /адреса|улица|посета|сопственик/iu, `address/privacy answer served: ${r2.reply}`);
+
+    const r3 = await say('МОРА ДА ЗНАМ КАЈ СЕ НАОЃА ЗА ДА ЗНАМ ДАЛИ Е ЗА МЕНЕ');
+    assert.ok(!/Вип/iu.test(r3.reply), `far VIP Пошта never nearby: ${r3.reply}`);
+    assert.match(r3.reply, NEAR, `the where-is rotation serves a near landmark: ${r3.reply}`);
+
+    const r4 = await say('НА КОЛКАВО РАСТОЈАНИЕ Е ОД ВИП ПОШТА ?');
+    assert.match(r4.reply, /2,6/u, `2.6 km measured: ${r4.reply}`);
+    assert.match(r4.reply, /не е во близина|not nearby/iu, `explicitly not near: ${r4.reply}`);
+    assert.doesNotMatch(r4.reply, /непосредна близина/iu, `no near claim on far place: ${r4.reply}`);
+  } finally {
+    cleanup();
+  }
+});

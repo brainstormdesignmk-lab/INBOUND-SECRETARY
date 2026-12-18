@@ -83,6 +83,24 @@ const NORM_CACHE_MAX = 512;
 
 /** The public fold: same output as normalizeMcRaw, memoized by input string.
  *  Long blobs are not cached (rare, and they would evict the hot entries). */
+/**
+ * THE OBSERVED TYPO FOLD — one shared reader for slips already seen in the
+ * field, before any detector's regex runs. The same word in Cyrillic, Latin,
+ * mixed case or inside a fused phrase lands on the canonical spelling:
+ *   продаца / prodaca (sale verb, ц for в) → продава / prodava
+ *   cate (where word, c for k) → kade
+ * The fold is intentional word-level (not a general fuzzy rewrite): short
+ * function words are never guessed, and the canonical detectors below still
+ * decide the lane. Both spellings of the sale verb and the where word are
+ * then seen by EVERY regex, Cyrillic and Latin alike.
+ */
+export function foldKnownTypos(text: string): string {
+  return String(text ?? '')
+    .replace(/(?<![\p{L}])продац(?=[а-џ])/giu, 'продав')
+    .replace(/(?<![\p{L}])prodac(?=[a-z])/giu, 'prodav')
+    .replace(/(?<![\p{L}])cate(?![\p{L}])/giu, 'kade');
+}
+
 export function normalizeMc(text: string): string {
   if (text.length > 400) return normalizeMcRaw(text);
   const hit = NORM_CACHE.get(text);

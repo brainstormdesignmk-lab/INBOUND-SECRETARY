@@ -6,7 +6,8 @@ import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_
 // live on this module's surface; the canonical implementation is visits/time.
 export { hasClockHint };
 import { OwnerVerdict } from '../backoffice/ownerAgent';
-import { normalizeMc, fuzzyHasToken } from './normalize';
+import { normalizeMc, fuzzyHasToken, foldKnownTypos } from './normalize';
+import { compactFold } from './variants';
 import { assentSource, detectPolarity, isBareYes } from './assent';
 // THE SHARED LEXICON (AGENTS.md §4r): a word family has ONE definition. Every
 // category/service/past/place reader below reads these modules instead of
@@ -1489,6 +1490,9 @@ export function detectPluralFlatAsk(text: string): boolean {
 }
 
 export function detectAvailabilityAsk(text: string): boolean {
+  // THE OBSERVED TYPO FOLD runs before every arm: «продаца» / «prodaca» and
+  // the other generated slips reach the canonical passive-sale grammar below.
+  text = foldKnownTypos(text);
   // THE «ПРОДАЌБА» SLIP (the [12:22] capture): the client typed «ДАЛИ ВИ Е
   // УШТЕ НА ПРОДАЌБА СТАНОТ…» — «ќ» for «ж» is the phone-keyboard slip in the
   // same family as «продава/продажба» (both are the sale noun to the client),
@@ -1534,6 +1538,18 @@ export function detectAvailabilityAsk(text: string): boolean {
   // accepted with its typo twins; the PAST forms («продаден/продаде» — was it
   // sold) are deliberately still outside, they are a different question.
   if (/(?:^|\s)(?:se|се)\s+(?:продав|продаа|prodav|prodv|prodaa)\p{L}*(?![\p{L}\p{N}])/iu.test(text)) return true;
+  // FUSED SPACING: «далисепродавауштетоа» / «daliseprodavaustetoa» — the same
+  // passive-sale grammar read on the folded compact key (spacing never decides
+  // the lane). canonicalFold transliterates Latin to Cyrillic first.
+  if (/се(?:продав|продаа)/u.test(compactFold(text))) return true;
+  // ENGLISH SALE-AVAILABILITY ASK: «is it still for sale», «is that still for
+  // sale», «is it still available for sale», spaced or fused.
+  {
+    const lowerEng = text.toLowerCase();
+    const compactEng = lowerEng.replace(/[^a-z]+/gu, '');
+    if (/(?:^|[^a-z])(?:is|are)\s+(?:it|that|this|the\s+(?:flat|property|apartment|house))\s+(?:still\s+)?(?:available(?:\s+for\s+sale)?|for\s+sale|on\s+sale)(?:[^a-z]|$)/u.test(lowerEng)
+      || /^(?:is|are)(?:it|that|this|the(?:flat|property|apartment|house))(?:still)?(?:available(?:forsale)?|forsale|onsale)$/u.test(compactEng)) return true;
+  }
   // A NAMED PAIR LENGTHENS THE QUESTION (the [16:11] family): «ДАЛИ 84 И 82 СЕ
   // УШТЕ НА ПРОДАЖБА ?» fits the generic 40-character window, but the same
   // question spelled out — «дали ЕВИДЕНТЕН БРОЈ 84 и ЕВИДЕНТЕН БРОЈ 82 се уште
@@ -2375,7 +2391,7 @@ const _absenceTypeSrc = '(?:стан\\p{L}*|stan\\p{L}*|куќ\\p{L}*|kukj\\p{L}
 // A bare «има» counts only because the message must already be ASKED (the «?»
 // or the «ли/li» gate below) and must carry a type noun: «ima 300 evra?» has
 // no type, so the money reading is never stolen.
-const _absenceFrameSrc = '(?:нема\\p{L}*|nema\\p{L}*|има|имате|imate|ima|(?:дали|dali)\\s+(?:има|имате|imate|ima|imate))';
+const _absenceFrameSrc = '(?:нема\\p{L}*|nema\\p{L}*|има(?:вме|вте|ше|ле|ат|те)?|imav(?:me|te|se)?|(?:дали|dali)\\s+(?:има(?:вме|вте|ше|ле|ат|те)?|imate|ima))';
 // One or two words may sit between the frame and the type («има ли уште
 // двособен СТАН», «nema li vo centar stan»).
 const _absenceGapSrc = '(?:[^\\p{L}\\n]+\\p{L}+){0,2}[^\\p{L}\\n]*';
@@ -2401,10 +2417,36 @@ const _absenceAskRe = new RegExp(
 export function detectStockAbsenceAsk(text: string): boolean {
   const flat = String(text ?? '').replace(/\n+/g, ' ').trim();
   if (flat.length < 5) return false;
+  // A DESCRIBED SEEN LISTING IS A RECALL, NEVER A STOCK QUESTION: «имавте една
+  // гарсоњера таму со кирија од 200 евра» names the flat he saw by unit,
+  // category and remembered price. That turn belongs to SEEN_LISTING_RECALL;
+  // the stock-absence lane must not intercept it just because «имавте» also
+  // opens stock questions.
+  if (detectSeenListingRecall(flat)) return false;
   // A question must be ASKED — the «?» or the «ли/li» particle. «NEMA STAN,
   // SAKAM KUKJA» is a correction of the type, and a correction is the funnel's
   // own business (the type lanes), never a stock answer about the old type.
-  const asked = /\?/u.test(flat) || /(?<![\p{L}])(?:ли|li)(?![\p{L}])/iu.test(flat);
+  const eng = flat.toLowerCase();
+  const engCompact = eng.replace(/[^a-z0-9]+/gu, '');
+  const engStockAsk = /(?<![a-z])(?:do\s+you\s+have|have\s+you\s+got|do\s+you\s+got|tell\s+me|show\s+me|i(?:'m|\s+am)?\s+looking\s+for)\b[^.!?\n]{0,28}?(?<![a-z])(?:flat|apartment|house|home|studio|plot|land|office|business\s+space)(?![a-z])/u.test(eng)
+    || /(?<![a-z])(?:flat|apartment|house|home|studio|plot|land|office|business\s+space)(?![a-z])[^.!?\n]{0,28}?(?:do\s+you\s+have|have\s+you\s+got|available|for\s+sale|on\s+sale)/u.test(eng)
+    || (/^(?:doyouhave|haveyougot|doyougot|tellme|showme|imlookingfor)/u.test(engCompact)
+      && /(?:flat|apartment|house|home|studio|plot|land|office)/u.test(engCompact)
+      && /(?:in|available|forsale|onsale|visit|viewing|building|conditions)/u.test(engCompact));
+  // A request/recall question can be phrased as an imperative (“кажи ми еден
+  // стан имавте…”, “tell me a flat you had…”), without a «?» or «ли».
+  const compactCyr = normalizeMc(flat).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  // «имавте» alone can open an ordinary stock question («имавте гарсоњера кај
+  // Црногорска амбасада» = a SEARCH ask, never a stock-absence serve). It is
+  // an ASK only when the sentence also carries the new-building criterion or
+  // the visit-conditions ask this class owns.
+  const buildingOrVisit = detectNewBuildingCriterion(flat) || detectVisitConditionsAsk(flat);
+  const asked = /\?/u.test(flat)
+    || /(?<![\p{L}])(?:ли|li)(?![\p{L}])/iu.test(flat)
+    || /(?:^|[^\p{L}])(?:кажи\s+ми|кажи|покажи\s+ми|покажи)(?![\p{L}])/iu.test(flat)
+    || (buildingOrVisit && /имавте/u.test(compactCyr))
+    || /(?:кажими|покажими)/u.test(compactCyr)
+    || engStockAsk;
   if (!asked) return false;
   // Dismissives name no property at all.
   // THE CAUGHT CONTRADICTION IS NEVER THIS LANE (the [02:12] capture): «PA
@@ -2417,14 +2459,42 @@ export function detectStockAbsenceAsk(text: string): boolean {
   // read it as «is there a flat?» and stole the turn from FEATURE_ASK. The type
   // there is the SUBJECT of a possession sentence about a known property; a
   // stock question only ever asks whether the type EXISTS.
-  if (detectFeatureAsk(flat)) return false;
+  if (detectFeatureAsk(flat)
+    && !detectNewBuildingCriterion(flat) && !detectVisitConditionsAsk(flat)) return false;
   // …and a demonstrative makes the type the one ALREADY SHOWN, while a
   // DEFINITE type («станот», «куќата») is a known property whose features are
   // being asked — a stock question names the type indefinitely.
   if (_absenceDeixisRe.test(flat) || _absenceDeixisRe.test(normalizeMc(flat))) return false;
   if (_absenceDefiniteRe.test(flat) || _absenceDefiniteRe.test(normalizeMc(flat))) return false;
   const clean = flat.replace(new RegExp(_absenceDismissiveRe.source, 'giu'), ' ');
+  if (engStockAsk) return true;
   return _absenceAskRe.test(clean) || _absenceAskRe.test(normalizeMc(clean));
+}
+
+/** Structural NEW-BUILDING criterion: «нова зграда», «понова зграда»,
+ *  «новоградба», «нов објект» and the English «new/newer building /
+ *  construction / build», in either script, spaced or fused, with the usual
+ *  spelling slips folded through canonicalFold. */
+export function detectNewBuildingCriterion(text: string): boolean {
+  const raw = String(text ?? '');
+  const folded = compactFold(raw);
+  if (/(?:но(?:в)?а(?:та)?зград|но(?:в)?о?градба|но(?:в)?о?бjект|но(?:в)?о?бјект)/u.test(folded)) return true;
+  const eng = raw.toLowerCase().replace(/[^a-z]+/gu, '');
+  return /new(?:er)?(?:building|construction|build)/u.test(eng);
+}
+
+/** Structural VISIT-CONDITIONS ask: the conditions/terms/requirements of a
+ *  visit (услови(те) за посета, што е потребно за посета, visit conditions /
+ *  what is needed for a visit), in either script and spaced or fused. */
+export function detectVisitConditionsAsk(text: string): boolean {
+  const raw = String(text ?? '');
+  const folded = compactFold(raw);
+  if (/усло(?:в)?и/u.test(folded) && /посет/u.test(folded)) return true;
+  if (/потребн/u.test(folded) && /посет/u.test(folded)) return true;
+  const eng = raw.toLowerCase().replace(/[^a-z]+/gu, '');
+  if (/(?:visitconditions|conditionsforavisit|termsforavisit|neededforavisit|whatisneededforavisit|whatareyourconditionsforavisit)/u.test(eng)) return true;
+  if (/visit/u.test(eng) && /(?:condition|terms|needed|requirement)/u.test(eng)) return true;
+  return false;
 }
 
 export function detectWhichPropertyAsk(text: string): boolean {
@@ -7791,6 +7861,11 @@ const PROPERTY_TYPE_END_RE = /(?:гарсоњер(?:ата|та|а)|гарсоњ
 const WHERE_IS_BLACKLIST_START = /^(?:цената|цената|циената|цена|цена|циена|колк[ао]|колко|колку|колку|бројот|бројот|број|број|шифрата|сифрата|шифра|сифра|достапен|достапен|достапна|достапна|сместен|сместен|сместена|сместена)/iu;
 
 export function detectWhereIs(text: string): WhereIsQuestion | undefined {
+  // THE OBSERVED TYPO FOLD runs before the map/lane tests: «cate e» is the
+  // client's «kade e» (the where-grammar then reads it as a location ask).
+  text = foldKnownTypos(text);
+  const compactKey = compactFold(text);
+  const compactEng = text.toLowerCase().replace(/[^a-z]+/gu, '');
   // FEE-TRAFFIC STAND-DOWN (the [22:03] capture: "KAJ SE VIDELO PARI ZA
   // OTVARANJE STAN" — a challenge about the visit fee). The extractor below
   // read the whole clause as a PLACE ("VIDELO PARI ZA OTVARANJE STAN"), the
@@ -7996,13 +8071,34 @@ export function detectWhereIs(text: string): WhereIsQuestion | undefined {
   // protocol behavior — only the possessive-carrying forms rotate landmarks.
   {
     const n3 = normalizeMc(text);
-    const kojaLoc = /(?:^|\s)кој[ајое]\s+(?:му|ми|ни|ве)\s+(?:(?:е|e|би|ке|ќе)\s+)?(?:локациј|адрес|улиц)/iu;
+    const kojaLoc = /(?:^|\s)кој[ајое]\s+(?:му|ми|ни|ве)\s+(?:(?:е|e|би|ке|ќе)\s+)?(?:локациј|адрес)/iu;
     const precise = /(?:точн|тоцн|прецизн)/iu.test(n3);
     if (kojaLoc.test(n3) && !precise) return { place: '', generic: true };
   }
 
   const m = text.match(WHERE_IS_RE);
-  if (!m) return undefined;
+  if (!m) {
+    // FUSED WHERE-IS (the generated spacing variants): «кадее», «кадесенаоѓа»,
+    // «kadee», «kadesenaogja», «whereisit», «whereistheflat». Read on the folded
+    // compact key, with only the generic property shapes admitted so a fused
+    // named-place question is not turned into a generic one.
+    // Generic where-grammar in any script/spacing: a where-word followed by
+    // the copula/location verb, either standing alone or inside a longer
+    // purpose sentence («мора да знам кај се наога за да знам дали е за мене»,
+    // mixed-script «каj се наога», fused «кадесенаоѓа»).
+    if (/(?:каде|каj|кај|где)(?:е|се|сенаог|наог)/u.test(compactKey)
+      && (/(?:зада|дали|замене|задазнам|дазнам)/u.test(compactKey)
+        || /^(?:каде|каj|кај|где)(?:е|сенаог|наог|се)/u.test(compactKey))) {
+      return { place: '', generic: true };
+    }
+    if (/^where(?:is|are)(?:it|this|that|the(?:flat|property|apartment|house|one))$/u.test(compactEng)
+      || /needtoknowwhere(?:is|are)?(?:it|this|that)/u.test(compactEng)
+      || /where(?:it|this|that)(?:is|are)(?:now)?$/u.test(compactEng)
+      || /where(?:is|are)(?:it|this|that)(?:now)?$/u.test(compactEng)) {
+      return { place: '', generic: true };
+    }
+    return undefined;
+  }
   let rest = text.slice((m.index ?? 0) + m[0].length).trim();
   rest = rest.replace(/[?!.]+$/u, '').replace(WHERE_IS_DETERMINER, '').trim();  // Strip trailing clauses after a comma — "кaj се наоѓа, за да знам дали е за мене"
   // The part after the comma is a reason/explanation, not a place name.
@@ -9154,6 +9250,19 @@ const ADDRESS_HAVE_RE =
   /(?<![\p{L}\p{N}])(?:адрес(?:а|ата|у)|adres(?:a|ata|u)|улиц(?:а|ата|у)|ulic(?:a|ata|u)|локациј(?:а|ата|у)|lokacij(?:a|ata|u))\s+(?:имаш|имате|imas|imate|imaš)(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:имаш|имате|imas|imate|imaš)\s+(?:(?:ли|li)\s+)?(?:адрес(?:а|ата|у)|adres(?:a|ata|u)|улиц(?:а|ата|у)|ulic(?:a|ata|u)|локациј(?:а|ата|у)|lokacij(?:a|ata|u))(?![\p{L}\p{N}])/iu;
 
 export function detectExactAddressAsk(text: string): boolean {
+  // FUSED ADDRESS ASKS: «којамуеадресата» / «tochnataadresa» — the address
+  // demand grammar read without spaces (the where-word gate still keeps
+  // genuine каде questions in WHERE_IS).
+  {
+    const rawCompact = String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const folded = compactFold(text);
+    const addressNoun = /(?:адреса|улица|локација)/u.test(folded) || /(?:address|street)/u.test(rawCompact);
+    const noWhere = !/(?:каде|кај|где|kade|kaj|gde)/u.test(folded);
+    if (addressNoun && noWhere
+      && (/(?:ко[јj][ајое]|шо|што|тоцна|точна|точн|кажи|дај|покажи|молам|сакам|знам)/u.test(folded)
+        || /(?:whatistheaddress|exactaddress|whichstreetisiton|whatistheexactaddress)/u.test(rawCompact)
+        || folded === 'адреса' || folded === 'локација')) return true;
+  }
   // Main regex check (raw + normalized so Cyrillic-only branches cover Latin)
   if (matchesBoth(EXACT_ADDRESS_RE, text)) return true;
   if (matchesBoth(ADDRESS_HAVE_RE, text)) return true;
@@ -11304,7 +11413,7 @@ export function isLocationConfirmMarker(text: string): boolean {
 // no map hit → this detector abstains (neighborhood confirms keep using
 // detectLocationConfirm, so today's behavior is untouched).
 const POI_CONFIRM_PREP_RE = new RegExp(
-  B + '(?:vo|во|na|на|kaj|кај)' + E + '\\s*'
+  B + '(?:vo|во|na|на|kaj|кај|in)' + E + '\\s*'
   + "([\\p{L}\\p{N}][\\p{L}\\p{N}'\\- ]{1,60})",
   'iu',
 );
@@ -11364,6 +11473,11 @@ export function isPlaceSearchPivot(text: string): boolean {
 }
 
 export function isPoiConfirmQuestion(text: string): boolean {
+  // A PRICE CORRECTION/NEGOTIATION ASK IS NOT A PLACE CONFIRM (the 22:10
+  // class): «DALI E VOZMOZNA KOREKCIJA NA CENATA ?» ends with «?» and carries
+  // «NA CENATA», which the place extractor read as a candidate. The
+  // negotiate lane owns price corrections and must get the turn.
+  if (detectNegotiate(text)) return false;
   // A PROPERTY-STATE QUESTION IS NOT A PLACE QUESTION (the [08:55] capture):
   // «ОВОЈ НА ВОДНО СЛОБОДЕН Е ?» names the flat by its area and asks whether it
   // is free — and this lane, which claims any message with a place word and a
@@ -11435,6 +11549,17 @@ export function isPoiConfirmQuestion(text: string): boolean {
   }
   if (/\?\s*$/.test(text)) return true;
   if (matchesBoth(LOC_CONFIRM_MARKERS_RE, text)) return true;
+  // The yes/no «ли/li» particle and English «is it in X / can I get the
+  // location» confirmation frames without a trailing question mark (spaced
+  // or fused, either script).
+  if (/(?<![\p{L}\p{N}])(?:ли|li)(?![\p{L}\p{N}])/iu.test(text)) return true;
+  if (/(?:^|[.?!]\s*)(?:is|are)\s+(?:it|this|that|the\s+(?:flat|property|apartment|house))\s+in(?![\p{L}])/iu.test(text)) return true;
+  if (/(?:^|[.?!]\s*)(?:can|could|may)\s+i\s+(?:get|have|see)\s+(?:the\s+)?(?:location|address)(?![\p{L}])/iu.test(text)) return true;
+  const compactRaw = normalizeMc(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  if (/ли(?:е|може|локаци)/u.test(compactRaw)) return true;
+  const compactEngQ = text.toLowerCase().replace(/[^a-z0-9]+/gu, '');
+  if (/(?:isitin|isitat|aretheyin|aretheyat|isthe(?:flat|property|apartment|house)in)/u.test(compactEngQ)) return true;
+  if (/(?:caniget|canihave|canisee|canyougiveme)(?:the)?(?:location|address)/u.test(compactEngQ)) return true;
   // Leading "da" + copula/negation scaffold ("da ne e vo …", "da e kaj …").
   // The copula/negation must be its OWN TOKEN in both scripts: the bare
   // Cyrillic «е» used to match inside a word — «DA SE SAKAM» folds to «ДА СЕ
@@ -11691,6 +11816,17 @@ export function detectUnknownLandmark(text: string, lastLandmark?: string): bool
  *  here. */
 export function isDistanceQuestion(text: string): boolean {
   if (detectBudget(text)) return false;
+  // STRUCTURAL ENGLISH + FUSED SPACING ARM: «how far is Vip Posta», «what is
+  // the distance from X», «howfarisVipPosta», «колкуедалекуодВиппошта»,
+  // «наколкаворастојаниееодВиппошта». A distance noun or how-far frame is
+  // enough; otherwise the boundary-bound word arms below miss fused messages.
+  const compactEng = text.toLowerCase().replace(/[^a-z]+/gu, '');
+  if (/(?:^|[^a-z])(?:how\s*far|what\s+is\s+the\s+distance|distance\s+(?:from|to))(?=[^a-z]|$)|^howfar|^whatisthedistance|distancefrom/iu.test(text)
+    || /(?:howfar|whatisthedistance|distancefrom)/u.test(compactEng)) return true;
+  const compactD = compactFold(text);
+  if (/расто[јj]ание/u.test(compactD)
+    || /(?:колку|колкаво|како).{0,4}(?:е)?далеку/u.test(compactD)
+    || /(?:далиеблиск|еблизу|еблиско)/u.test(compactD)) return true;
   // NOTE: `\b` is ASCII-word-based in Node 18 and never matches around a
   // Cyrillic letter — every boundary below is therefore written as an explicit
   // whitespace/edge class, or dropped where the surrounding words already
@@ -11837,7 +11973,28 @@ function readDistancePlace(text: string): string | undefined {
   if (dest !== undefined) return dest;
   // FROM-form ([16:11]): the property is the SUBJECT, the landmark follows
   // „од“. A property noun there („od stanot“) is the subject, not a place.
-  return trimAsk(scanDistanceTail(text, PLACE_FROM_RE, DISTANCE_SUBJECT_WORDS));
+  const from = trimAsk(scanDistanceTail(text, PLACE_FROM_RE, DISTANCE_SUBJECT_WORDS));
+  if (from !== undefined) return from;
+  // ENGLISH / FUSED STRUCTURAL FALLBACK: «how far is Vip Posta», «what is the
+  // distance from Vip Posta», «howfarisVipPosta», «колкуедалекуодВиппошта»,
+  // «наколкаворастојаниееодВиппошта». The destination tail is returned as the
+  // client wrote it (the map handles script/spacing through its compact pass).
+  // FUSED FIRST: the spaced arm's `distance` alternative otherwise matches
+  // INSIDE «whatisthedistancefromVipPosta» and returns the leftover glue.
+  const fusedEng = String(text).match(/(?:howfaris(?:it)?(?:from)?|whatisthedistance(?:is)?(?:it)?(?:from)?|distance(?:from)?)([A-Za-z][A-Za-z\-]{1,60})\s*[?.!]*$/u);
+  if (fusedEng?.[1]) return trimAsk(fusedEng[1].replace(/[.?!,:;]+$/u, ''));
+  const eng = String(text)
+    .match(/(?<![A-Za-z])(?:how\s*far(?:\s+is)?(?![A-Za-z])|what\s+is\s+the\s+distance(?![A-Za-z])|distance(?![A-Za-z]))\s*(?:is\s+)?(?:it\s+)?(?:from\s+|to\s+)?([\p{L}][\p{L}\p{N}'’\- ]{1,60})\s*[?.!]*$/iu);
+  if (eng?.[1]) {
+    const p = eng[1].trim().replace(/[.?!,:;]+$/u, '').trim();
+    if (p && !DISTANCE_SUBJECT_WORDS.has(p.toLowerCase())) return trimAsk(p);
+  }
+  const fusedCyr = String(text).match(/(?:од|od)([\p{L}][\p{L}\p{N}'’\-]{1,60})\s*[?.!]*$/iu);
+  if (fusedCyr?.[1]) {
+    const p = fusedCyr[1].trim().replace(/[.?!,:;]+$/u, '').trim();
+    if (p && !DISTANCE_SUBJECT_WORDS.has(p.toLowerCase()) && !/^\d/u.test(p)) return trimAsk(p);
+  }
+  return undefined;
 }
 
 /** «ИМАВТЕ НЕШТО КАЈ ЦРНОГОРСКА АМБАСАДА?» — a first message that names a PLACE

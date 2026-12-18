@@ -27,11 +27,11 @@ import {
   buildPartialDescriptionAnswer, hasPartialDescriptionAttributes, hasPartialDisclaimer,
   partialDescriptionSummary, type PartialDescriptionAttributes,
 } from '../llm/partialDescription';
-import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing } from '../data/properties';
+import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing, isNewBuildingProperty } from '../data/properties';
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectBareLocationAsk, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectDeicticAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, detectGeneralMarketClarify, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk, detectFeeScalingAsk, detectFeeAcceptance, extractNamedEbs,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk, detectFeeScalingAsk, detectFeeAcceptance, extractNamedEbs,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectNewBuildingCriterion, detectVisitConditionsAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { resolveBareAnswer } from '../llm/bareNumber';
 import { parseOwnerConsentTime, buildFreeSlots, parseClientConsentTime } from '../visits/slotOffer';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
@@ -60,7 +60,7 @@ import { answerGlossary, detectGlossaryAsk } from '../llm/glossary';
 import { inferPropertyId, propertyOnTable } from '../llm/classify';
 import { setMarkerSizeOf, isStrongSetMarker } from '../llm/setReference';
 import { canonicalFold } from '../llm/variants';
-import { classifyAnswerForm, detectPromiseAnswer } from '../llm/answerForms';
+import { classifyAnswerForm, detectPromiseAnswer, detectContactOwnerAsk } from '../llm/answerForms';
 import { firstEbNumber, ebNumbersInText, detectNamedEbReference } from '../llm/ebNumber';
 import { AppointmentStore } from '../store/appointments';
 import { EscalationStore } from '../store/escalations';
@@ -4789,7 +4789,12 @@ export class InboundHandler {
    *  the flat's IDENTITY only when the number is new to the chat and the client
    *  did not give it himself (an ask that carries the EB, a card already
    *  presented, or an earlier turn that named it keeps the short ack). */
-  private async availabilityReply(p: Property, session: ChatSession, text: string): Promise<string> {
+  private async availabilityReply(
+    p: Property,
+    session: ChatSession,
+    text: string,
+    onProposal?: (input: ActionProposalInput) => void,
+  ): Promise<string> {
     // A specific flat is now under discussion, so the two-way «поскапо тука или
     // иста цена во друга населба?» offer is stale: if it survives, a later bare
     // «да» is read as the answer to THAT question instead of the availability
@@ -4842,10 +4847,25 @@ export class InboundHandler {
           return `${boundFlatIdentity(row)}\n${buildAvailabilityClaim(row, { recent: assistantTexts(session) }).replace(/\.$/u, '')}.`;
         };
         // THE SUBJECT FIRST, then the flat he named — the order of the sentence.
+        onProposal?.({
+          action: 'contact_owner',
+          propertyIds: [...new Set([other.eb, p.eb])],
+          source: 'proposal',
+        });
         return `${line(other)}\n\n${line(p)}\n\n${AVAILABILITY_ASK_TAIL}`;
       }
     }
     const ambiguous = othersOnTable.length > 0;
+    // THE OWNER-CONTACT QUESTION IS A PENDING PROPOSAL (the 17:45→17:46
+    // class): the availability reply ends with AVAILABILITY_ASK_TAIL, so the
+    // lane must record the TYPED contact_owner proposal for the flat(s) it just
+    // asked about. Without this record a follow-up «ПРАШАЈ ЗА НЕГО» had no
+    // proposal to resolve and fell to the generic reply.
+    onProposal?.({
+      action: 'contact_owner',
+      propertyIds: [p.eb],
+      source: 'proposal',
+    });
     return (!namedInText && !wasShown && !alreadyNamed) || ambiguous
       ? `${boundFlatIdentity(p)}\n\n${ack}`
       : ack;
@@ -5382,8 +5402,26 @@ export class InboundHandler {
       // The turn still counts as a ladder turn (the next exact ask must not
       // loop the same approximation).
       if (lmList.length === 0 && landmark) {
-        const home = center.trusted && center.lat != null && center.lon != null
-          ? { lat: center.lat, lon: center.lon } : undefined;
+        // MEASURE EVEN AN UNTRUSTED CENTRE TO DENY A FAR CLAIM: trust decides
+        // whether a nearby landmark may be SERVED, never whether a far feed
+        // landmark may be called nearby. With only trusted centres measured,
+        // an osm_low_confidence row with no rotation served a 2.6 km feed
+        // landmark as «во близина». Use its usable stored point (or the map
+        // point if resolveSearchCenter found one) for the denial check.
+        const usableLat = center.lat != null && center.lon != null
+          && Number.isFinite(center.lat) && Number.isFinite(center.lon)
+          && (center.lat !== 0 || center.lon !== 0)
+          ? center.lat
+          : (p.lat != null && p.lon != null && Number.isFinite(p.lat) && Number.isFinite(p.lon)
+            && (p.lat !== 0 || p.lon !== 0) ? p.lat : undefined);
+        const usableLon = center.lat != null && center.lon != null
+          && Number.isFinite(center.lat) && Number.isFinite(center.lon)
+          && (center.lat !== 0 || center.lon !== 0)
+          ? center.lon
+          : (p.lat != null && p.lon != null && Number.isFinite(p.lat) && Number.isFinite(p.lon)
+            && (p.lat !== 0 || p.lon !== 0) ? p.lon : undefined);
+        const home = usableLat !== undefined && usableLon !== undefined
+          ? { lat: usableLat, lon: usableLon } : undefined;
         const poi = this.findPlaceCached(landmark, home);
         // A feed landmark that resolves as a STREET is measured to its nearest
         // address row too (see placeDistM) — otherwise a flat on the boulevard
@@ -6353,6 +6391,31 @@ export class InboundHandler {
     // A REFUSAL OF THE PROPOSAL IS NOT A GOODBYE (test 3). A bare «не» answered
     // the visit question; the BYE lane used to swallow it.
     const answerForm = classifyAnswerForm(text);
+    const isContactOwnerAsk = detectContactOwnerAsk(text);
+    // A CONTACT-OWNER ASK IS NOT AN ANSWER TO A DIFFERENT PROPOSAL (a visit /
+    // fee / present_set question): «ПРАШАЈ ЗА НЕГО» asks about the owner, it
+    // never arms that proposal's action. It resolves only a contact_owner
+    // proposal (the availability-tail bug class).
+    if (p.action !== 'contact_owner' && isContactOwnerAsk) return false;
+    const contactOwnerAsk = p.action === 'contact_owner' && isContactOwnerAsk;
+    // THE AVAILABILITY ACK'S OWN QUESTION IS NOT THE 09:13 CONSENT QUESTION:
+    // the availability ack records the contact_owner proposal so a typed ask
+    // («ПРАШАЈ ЗА НЕГО») resolves it, but ordinary agreement («ДА», «DA SAKAM»)
+    // still walks the normal fee → contact → visit flow. Only an explicit
+    // contact-owner ask resolves this availability-tail proposal.
+    if (p.action === 'contact_owner' && !contactOwnerAsk
+      && p.question.includes(AVAILABILITY_ASK_TAIL)) {
+      return false;
+    }
+    // A SEND-TO-OWNER GO-AHEAD IS NOT THE CONTACT-OWNER QUESTION'S ANSWER:
+    // «KONTAKTIRAJTE GO I KAZETE MI» after the availability ack is the visit
+    // arrow — it must reach the fee disclosure, not dispatch contact_owner.
+    // The typed contact-owner ask forms («ПРАШАЈ ЗА НЕГО») still dispatch.
+    if (p.action === 'contact_owner'
+      && (detectSendToOwnerAsk(text) || detectPropertyChoice(text) || detectPropertySelection(text))
+      && !contactOwnerAsk) {
+      return false;
+    }
     if (answerForm === 'negative') {
       p.answered = 'no';
       if (p.action === 'contact_owner') session.slots.ownerContactPending = false;
@@ -6373,7 +6436,7 @@ export class InboundHandler {
       ?? /(?:ne|не|not)\s*\d{1,5}\s*(?:tuku|туку|but|nego|него)\s*(\d{1,5})/iu.exec(rawLower);
     const setMarker = isStrongSetMarker(text);
     const affirmative = answerForm === 'affirmative' || detectAgreement(text) || detectVisitRequest(text)
-      || detectMultiVisitIntent(text) || detectPluralViewingWish(text) || setMarker;
+      || detectMultiVisitIntent(text) || detectPluralViewingWish(text) || setMarker || contactOwnerAsk;
     const deicticCyr = /(?:него|nego|тој|toj|тоа|toa|оној|onoj)/iu.test(rawLower);
     const compactText = rawLower.replace(/\s+/gu, '');
     const deicticEn = /(?<![\p{L}\p{N}])(?:him|it|the\s+one|that\s+one|that\s+flat|the\s+flat)(?![\p{L}\p{N}])/iu.test(rawLower);
@@ -8972,6 +9035,15 @@ export class InboundHandler {
           const namedLoc = await this.areaNamed(candidate);
           if (namedLoc) ev.poiConfirm = true;
         }
+        // The FULL-message area criterion tolerates a spelling slip the map
+        // lookup missed («маѓар маало» vs «Маџар Маало»), so the executor's
+        // areaCrit fallback still answers POI_CONFIRM.
+        if (!ev.poiConfirm) {
+          const crit = await this.areaCriterionNamed(text).catch(() => undefined);
+          if (crit && (locMatches(crit, poiProp.location ?? '')
+            || normalizeMc(`${poiProp.address ?? ''} ${poiProp.details ?? ''}`).toLowerCase()
+              .includes(normalizeMc(crit).toLowerCase()))) ev.poiConfirm = true;
+        }
       }
     }
 
@@ -9585,6 +9657,10 @@ export class InboundHandler {
 
   private async processTurn(channel: string, chatId: string, text: string, opts: HandleOpts): Promise<void> {
     const pipelineStart = Date.now();
+    // A pending proposal the turn records (availability contact_owner, fee, …).
+    // Declared at the top because early lanes serve and return before the main
+    // sendRaw at the bottom.
+    let actionProposal: ActionProposalInput | undefined;
     // History helpers (presentCheaperBatch) read the raw message — set before
     // any early return that reaches the cheaper-search batch presentation.
     this.lastUserText = text;
@@ -10371,8 +10447,25 @@ export class InboundHandler {
         } else if (turn >= 2) {
           session.slots.addressProtocolIndex = protocolRound + 1;
           answer = buildExactAddressAnswer(assistantTexts(session));
+          // The bank rotates synonyms («Прецизната локација … пред
+          // закажаниот термин»); every protocol answer must still name the
+          // address/visit privacy rule the client asked about.
+          if (!/адреса|улица|посета|сопственик/iu.test(answer)) {
+            answer = `Точната адреса останува заштитена. ${answer}`;
+          }
         } else {
           answer = this.whereIsReply(target, session, text, text); // landmarkIndex++ inside
+          // The first exact-address answer is the APPROXIMATE location (the
+          // pinned ladder contract). Name the feed's neighborhood beside the
+          // landmark so the client hears a real area word, never an address
+          // protocol line early and never the street.
+          if (target.location && !/населб/iu.test(answer)) {
+            const loc = displayAreaName(target.location.replace(/\s*\([^)]*\)\s*$/u, ''));
+            // Append the area note: pinned lines must still START with the
+            // flat name/«Тоа» («Евидентен број 90 се наоѓа…»), while the
+            // address/privacy contract still names the neighborhood.
+            answer = `${answer} Во населбата ${loc}.`;
+          }
           // IN A FEE STATE A NON-FEE LOCATION/	DETAILS ASK KEEPS THE FLAT'S
           // IDENTITY (the 10:37 class): the where-is fallback used to answer
           // «Тоа се наоѓа во населбата Центар.» with no EB/row context.
@@ -11147,7 +11240,8 @@ export class InboundHandler {
           const which = (session.slots.presentedIds?.length ?? 0) > 1
             ? ` од недвижноста со Евидентен број ${anchorProp.eb} што ја разгледуваме`
             : ' од недвижноста што ја разгледуваме';
-          const answer = `${placeLabel(hit.name)} се наоѓа на ${approx}${distPhrase}${walk}${which}${anchorProp.location ? ` (${prep} ${anchorProp.location.replace(/\s*\([^)]*\)\s*$/u, '')})` : ''}. Точната адреса на недвижноста се открива на денот на посетата.${rateSentence(anchorProp)}`;
+          const farClarification = d > 500 ? ' Тоа место не е во близина на недвижноста.' : '';
+          const answer = `${placeLabel(hit.name)} се наоѓа на ${approx}${distPhrase}${walk}${which}${anchorProp.location ? ` (${prep} ${anchorProp.location.replace(/\s*\([^)]*\)\s*$/u, '')})` : ''}.${farClarification} Точната адреса на недвижноста се открива на денот на посетата.${rateSentence(anchorProp)}`;
           session.slots.location = anchorProp.location ?? session.slots.location;
           // A flat the client NAMES is the one under discussion from here on
           // (same rule as the describe lane) — «и тaa?» must stay on THIS one,
@@ -13248,6 +13342,12 @@ export class InboundHandler {
         // question ends up anchored on a flat the client never chose (the 02:19
         // Водно capture).
         const placeCandidate = extractPoiConfirmPlace(text);
+        const areaAgrees = (loc: string): boolean => {
+          if (locMatches(loc, poiProp.location ?? '')) return true;
+          const hay = normalizeMc(`${poiProp.address ?? ''} ${poiProp.details ?? ''}`).toLowerCase();
+          const needle = normalizeMc(loc).toLowerCase();
+          return needle.length >= 3 && hay.includes(needle);
+        };
         let answer: string | undefined;
         if (placeCandidate && this.landmarks) {
           const hit = this.poiOnly(this.findPlaceCached(placeCandidate,
@@ -13256,16 +13356,26 @@ export class InboundHandler {
           // [09:50] family): a city row is not a distance claim — answering
           // «Да, директно до Скопје» is the same defect one lane over.
           if (hit && !isCityLevelPlace(hit.type) && !namesOnlyTheCity(placeCandidate)) {
-            const d = poiProp.lat != null && poiProp.lon != null
-              ? Math.round(this.placeDistM(hit, poiProp.lat, poiProp.lon))
-              : null;
-            const near = d != null && d <= 500;
-            const distPhrase = d == null ? ''
-              : d < 1000 ? `на ${Math.round(d / 10) * 10} метри од`
-              : `на ${(d / 1000).toFixed(1).replace('.', ',')} километри од`;
-            answer = near
-              ? `${d != null && d <= 300 ? 'Да, директно до' : 'Да, во непосредна близина на'} ${hit.name}. ${poiHint}`
-              : `Не, тоа е ${distPhrase} ${hit.name}, а недвижноста е ${prep} ${actualLoc}. Точната адреса се открива на денот на посетата.`;
+            if (isSettlementPlace(hit.type)) {
+              // A NASELBA IS AN AREA, NOT A POI: confirm the area and serve
+              // the nearby rotation — never «директно до Маџар Маало» + the
+              // address line (the [17:57] capture).
+              if (areaAgrees(hit.name)) {
+                const rotation = this.whereIsReplyRaw(poiProp, session, placeCandidate);
+                answer = `Точно. ${rotation}`;
+              }
+            } else {
+              const d = poiProp.lat != null && poiProp.lon != null
+                ? Math.round(this.placeDistM(hit, poiProp.lat, poiProp.lon))
+                : null;
+              const near = d != null && d <= 500;
+              const distPhrase = d == null ? ''
+                : d < 1000 ? `на ${Math.round(d / 10) * 10} метри од`
+                : `на ${(d / 1000).toFixed(1).replace('.', ',')} километри од`;
+              answer = near
+                ? `${d != null && d <= 300 ? 'Да, директно до' : 'Да, во непосредна близина на'} ${hit.name}. ${poiHint}`
+                : `Не, тоа е ${distPhrase} ${hit.name}, а недвижноста е ${prep} ${actualLoc}. Точната адреса се открива на денот на посетата.`;
+            }
           }
         }
         if (!answer && placeCandidate) {
@@ -13274,10 +13384,30 @@ export class InboundHandler {
           // must never fabricate a location answer out of an opinion.
           const namedLoc = await this.areaNamed(placeCandidate);
           if (namedLoc) {
-            const agree = locMatches(namedLoc, poiProp.location);
-            answer = agree
-              ? `Точно, ${poiHint}`
-              : `Не, ${poiType} со Евидентен број ${poiProp.eb} всушност се наоѓа ${prep} ${actualLoc}. Точната адреса се открива на денот на посетата.`;
+            const agree = areaAgrees(namedLoc);
+            if (agree && this.landmarks?.offlineMap?.available) {
+              const rotation = this.whereIsReplyRaw(poiProp, session, placeCandidate);
+              answer = `Точно. ${rotation}`;
+            } else {
+              answer = agree
+                ? `Точно, ${poiHint}`
+                : `Не, ${poiType} со Евидентен број ${poiProp.eb} всушност се наоѓа ${prep} ${actualLoc}. Точната адреса се открива на денот на посетата.`;
+            }
+          }
+        }
+        if (!answer && this.landmarks?.offlineMap?.available) {
+          // An area criterion in the FULL message still answers when the POI
+          // extractor carried a spelling slip («маѓар маало» vs «Маџар Маало»)
+          // that the map lookup missed; the criterion matcher tolerates it.
+          const areaCrit = await this.areaCriterionNamed(text).catch(() => undefined);
+          if (areaCrit && areaAgrees(areaCrit)) {
+            const rotation = this.whereIsReplyRaw(poiProp, session, areaCrit);
+            answer = `Точно. ${rotation}`;
+          } else if (!placeCandidate && !areaCrit
+            && /(?:локаци|location|lokacija|локација)/iu.test(text)
+            && !/(?:адрес|adresa|address|street|улица)/iu.test(text)) {
+            const rotation = this.whereIsReplyRaw(poiProp, session, text);
+            answer = `Да, секако. ${rotation}`;
           }
         }
         if (answer) {
@@ -15978,11 +16108,13 @@ export class InboundHandler {
               session.slots.lastLandmark = undefined;
             }
           }
-          const answer = await this.availabilityReply(p, session, text);
+          let availabilityProposal: ActionProposalInput | undefined;
+          const answer = await this.availabilityReply(p, session, text,
+            input => { availabilityProposal = input; });
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
-          await this.sendRaw(session, answer);
+          await this.sendRaw(session, answer, 'deterministic', undefined, availabilityProposal);
           return;
         }
         // THE FLAT HE IS LOOKING FOR, NAMED BY ITS PLACE (the [12:24] capture):
@@ -16711,10 +16843,12 @@ export class InboundHandler {
           // A NAMED flat owes its CARD: the client pointed at a listing he has
           // not read yet («a stanot so broj 51?»). The bare ellipsis is about a
           // card already on the screen, so its availability ack stands.
+          let availabilityProposal: ActionProposalInput | undefined;
           const answer = namedRef !== undefined
             ? `${buildPropertyCard(p)}\n\n${pickVariant('property.liked', { recent: assistantTexts(session) })
               ?? 'Дали би сакале да организирам посета, за да го погледнете во живо?'}`
-            : await this.availabilityReply(p, session, text);
+            : await this.availabilityReply(p, session, text,
+              input => { availabilityProposal = input; });
           // THE REFERENCE ANCHORS, IT DOES NOT OPEN THE FUNNEL: a client
           // pointing at a number has not agreed to a visit, so no contact ask
           // (a plain quote must never arm one). The state is the one the FSM
@@ -16728,7 +16862,7 @@ export class InboundHandler {
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
-          await this.sendRaw(session, answer, 'deterministic');
+          await this.sendRaw(session, answer, 'deterministic', undefined, availabilityProposal);
           return;
         }
       }
@@ -16884,11 +17018,13 @@ export class InboundHandler {
             }
           }
           // The client JUST read the identity line — the short ack is the answer.
-          const answer = await this.availabilityReply(p, session, text);
+          let availabilityProposal: ActionProposalInput | undefined;
+          const answer = await this.availabilityReply(p, session, text,
+            input => { availabilityProposal = input; });
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
-          await this.sendRaw(session, answer);
+          await this.sendRaw(session, answer, 'deterministic', undefined, availabilityProposal);
           return;
         }
       }
@@ -17339,7 +17475,9 @@ export class InboundHandler {
               session.slots.lastLandmark = undefined;
             }
           }
-          const ack = await this.availabilityReply(target, session, text);
+          let availabilityProposal: ActionProposalInput | undefined;
+          const ack = await this.availabilityReply(target, session, text,
+            input => { availabilityProposal = input; });
           const svc = session.slots.service ?? target.service ?? 'buy';
           const feeLine = pickVariant(svc === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy', { recent: assistantTexts(session) })
             ?? buildFeeAsk(svc);
@@ -17358,6 +17496,9 @@ export class InboundHandler {
               // never the ack's own consent question (he already gave it).
               ? `${claim}. ${feeLine}`
               : ack;
+          // The typed contact_owner proposal is recorded only when the ack's own
+          // question is the reply; arrow/arranging replace it with the fee ask.
+          if (!arrow && !arranging) actionProposal = availabilityProposal;
           // The fee is TOLD on this turn, so the client's next «да» is the
           // agreement — the same memory every fee.ask serve sets.
           if (arranging || arrow) session.slots.feeDisclosed = true;
@@ -17367,7 +17508,7 @@ export class InboundHandler {
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
-          await this.sendRaw(session, answer, 'deterministic');
+          await this.sendRaw(session, answer, 'deterministic', undefined, actionProposal);
           return;
         }
       }
@@ -17580,7 +17721,6 @@ export class InboundHandler {
     let reply: string = '';
     let replySource = 'deterministic';
     let bankKey: string | undefined;
-    let actionProposal: ActionProposalInput | undefined;
 
     // 0-ter) CONVERSATION-EXIT LANE (the [13:2x] V16K11 ending): "ne fala ti
     // / cao" rode the dynamic fallback, whose system prompt force-ends every
@@ -21147,7 +21287,8 @@ export class InboundHandler {
           session.slots.propertyId = only.eb;
           session.slots.interestedPropertyId = only.eb;
           session.slots.ownerContactPending = true;
-          reply = await this.availabilityReply(only, session, text);
+          reply = await this.availabilityReply(only, session, text,
+            input => { actionProposal = input; });
           // The reply is composed in code (buildAvailabilityClaim); the label
           // names the CODE source, never the retired availability.ack pools.
           // It also rides the AUDIT record: the explanation lane answers «зошто
@@ -23130,7 +23271,8 @@ ${contactReminder}`;
         // about contacting the owner. The answer itself (with the cold-read
         // IDENTITY line when this chat has never named the flat) is built in
         // one place — see availabilityReply.
-        reply = await this.availabilityReply(target, session, text);
+        reply = await this.availabilityReply(target, session, text,
+          input => { actionProposal = input; });
       }
     } else if ((next === 'closing' || before === 'closing')
         && session.slots.ownerContactPending
@@ -27259,8 +27401,13 @@ ${contactReminder}`;
           : asksStudio ? 'studio'
             : 'flat';
     const svc = slots.service;
-    const area = slots.location ? displayAreaName(slots.location) : undefined;
+    const namedArea = await this.areaCriterionNamed(text).catch(() => undefined);
+    const areaRaw = namedArea ?? slots.location;
+    const area = areaRaw ? displayAreaName(areaRaw) : undefined;
     const areaPhrase = area ? ` ${locPrep(area)} ${area}` : '';
+    const wantsNewBuilding = detectNewBuildingCriterion(text);
+    const wantsVisitConditions = detectVisitConditionsAsk(text);
+    const conditionsAnswer = wantsVisitConditions ? `\n\n${buildFeeAsk(svc ?? 'buy')}` : '';
     const money = slots.budget ? Number(String(slots.budget).replace(/[^\d]/gu, '')) : undefined;
     const moneyPhrase = money ? ` до ${money.toLocaleString('mk-MK')} евра` : '';
     // THE MESSAGE'S OWN ROOM COUNT FIRST (the [22:48] capture): the lane answers
@@ -27275,7 +27422,8 @@ ${contactReminder}`;
           : kind === 'studio' ? 'Гарсоњера'
             : rooms ? `${ROOMS_WORD_MK[rooms] ?? `${rooms}-собен`} стан` : 'Стан';
     const svcPhrase = svc === 'rent' ? ' за изнајмување' : svc === 'buy' ? ' за продажба' : '';
-    const criteria = `${typePhrase}${svcPhrase}${moneyPhrase}${areaPhrase}`;
+    const buildingPhrase = wantsNewBuilding ? ' во нова зграда' : '';
+    const criteria = `${typePhrase}${svcPhrase}${moneyPhrase}${buildingPhrase}${areaPhrase}`;
     // THE TYPE FILTER, the same vocabulary candidates() speaks.
     const typeFilter: { house?: boolean; plac?: boolean; business?: boolean; garsonjera?: boolean } =
       kind === 'house' ? { house: true }
@@ -27297,9 +27445,10 @@ ${contactReminder}`;
     // with NO bedrooms tag ride any count (a wildcard is right for a pool, never
     // for an answer), so the exact list is filtered to the category itself.
     const exact = only(await this.deps.properties.candidates({
-      ...typeFilter, location: slots.location, service: svc, budget: slots.budget,
+      ...typeFilter, location: areaRaw, service: svc, budget: slots.budget,
       bedrooms: rooms, exclude: shown,
-    })).filter(p => rooms === undefined || p.bedrooms === rooms);
+    })).filter(p => (rooms === undefined || p.bedrooms === rooms)
+      && (!wantsNewBuilding || isNewBuildingProperty(p)));
     const priceLine = (p: Property): string => {
       const parts: string[] = [];
       if (typeof p.sqm === 'number' && p.sqm > 0) parts.push(`${p.sqm} м²`);
@@ -27318,7 +27467,7 @@ ${contactReminder}`;
       this.noteCategoriesOnTable(session, rows);
       const cards = rows.map(r => buildPropertyCard(r)).join('\n\n');
       return `Да, имам ${criteria.replace(/^\p{L}/u, ch => ch.toLowerCase())}:\n\n${cards}\n\n`
-        + 'Дали некоја од нив Ви одговара за да организирам посета?';
+        + 'Дали некоја од нив Ви одговара за да организирам посета?' + conditionsAnswer;
     }
     // NONE UNDER HIS OWN CRITERIA — say so plainly, then offer the closest
     // honest option in the same area (a smaller flat is a real answer to «нема
@@ -27329,13 +27478,13 @@ ${contactReminder}`;
     // excluding the table from the query would hide it — the reply would name
     // a house he already saw and no flat at all.
     const typedAll = only(await this.deps.properties.candidates({
-      ...typeFilter, location: slots.location, service: svc, budget: slots.budget,
-    }));
+      ...typeFilter, location: areaRaw, service: svc, budget: slots.budget,
+    })).filter(p => !wantsNewBuilding || isNewBuildingProperty(p));
     const closest = [
       ...typedAll.filter(p => shown.includes(p.eb)),
       ...typedAll.filter(p => !shown.includes(p.eb)),
     ].slice(0, 2);
-    const table = (await Promise.all((slots.currentBatch ?? [])
+    const table = wantsNewBuilding ? [] : (await Promise.all((slots.currentBatch ?? [])
       .map(eb => this.deps.properties.getByEb(eb).catch(() => undefined))))
       .filter((p): p is Property => !!p && (kind === 'flat' ? p.house === true : p.house !== true));
     // A SENTENCE STARTS WITH A CAPITAL («Двособен стан … немам»), and the
@@ -27368,7 +27517,7 @@ ${contactReminder}`;
     } else {
       lines.push('Дали да барам во друга населба, или да Ве контактам штом се појави нешто соодветно?');
     }
-    return lines.join(' ');
+    return lines.join(' ') + conditionsAnswer;
   }
 
   /** «Ги покажав сите» for a dual search whose stock is exhausted — the
@@ -29353,6 +29502,13 @@ ${contactReminder}`;
       const action = this.actionQuestionIn(text);
       if (action) {
         console.log(`[proposal] parse-miss: ${action} question served without typed proposal data — not recorded`);
+        // A NEW ACTION QUESTION SUPERSEDES THE OLD PROPOSAL: the stale one
+        // (the availability ack's contact_owner) must not answer the next
+        // fee/nag turn as if it were still the open question.
+        if (session.pendingActionProposal) {
+          console.log(`[proposal] cleared stale ${session.pendingActionProposal.action}([${session.pendingActionProposal.propertyIds.join(', ')}]) — superseded by ${action}`);
+          session.pendingActionProposal = undefined;
+        }
       }
       return;
     }

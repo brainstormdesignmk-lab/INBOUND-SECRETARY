@@ -1,0 +1,173 @@
+{
+  "class": "landmark-protocol",
+  "structural_forms": [
+    "where_is_ask",
+    "address_ask",
+    "area_confirm_location_ask",
+    "far_landmark_distance"
+  ],
+  "variants": {
+    "cyrillic": {
+      "where_is_ask": [
+        "мора да знам кај се наоѓа за да знам дали е за мене",
+        "каде е",
+        "каде се наоѓа"
+      ],
+      "address_ask": [
+        "која му е адресата",
+        "точната адреса",
+        "на која улица е"
+      ],
+      "area_confirm_location_ask": [
+        "во Маџар Маало ли е\nќе може ли локација",
+        "во Маџар Маало ли е. ќе може ли локација"
+      ],
+      "far_landmark_distance": [
+        "на колкаво растојание е од Вип пошта",
+        "колку е далеку од Вип пошта",
+        "на кое растојание е од Вип пошта"
+      ]
+    },
+    "latin": {
+      "where_is_ask": [
+        "moram da znam kaj se naogja za da znam dali e za mene",
+        "kade e",
+        "kade se naogja"
+      ],
+      "address_ask": [
+        "koja mu e adresata",
+        "tocnata adresa",
+        "na koja ulica e"
+      ],
+      "area_confirm_location_ask": [
+        "vo Madjar Maalo li e\nke moze li lokacija",
+        "vo Madjar Maalo li e. ke moze li lokacija"
+      ],
+      "far_landmark_distance": [
+        "na kolkavo rastojanie e od Vip posta",
+        "kolku e daleku od Vip posta",
+        "na koe rastojanie e od Vip posta"
+      ]
+    },
+    "english": {
+      "where_is_ask": [
+        "where is it",
+        "where is the flat",
+        "i need to know where it is"
+      ],
+      "address_ask": [
+        "what is the address",
+        "exact address",
+        "which street is it on"
+      ],
+      "area_confirm_location_ask": [
+        "is it in Madjar Maalo? can i get the location",
+        "is it in Madjar Maalo and can you give me the location"
+      ],
+      "far_landmark_distance": [
+        "how far is Vip Posta",
+        "what is the distance from Vip Posta",
+        "how far is it from Vip Posta"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "каде е",
+    "kade e",
+    "what is the address",
+    "how far is Vip Posta"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 13751,
+    "agents_md_lines": 4205,
+    "tests_files": 452,
+    "drift_lines": 190465,
+    "chat_rows": 507,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

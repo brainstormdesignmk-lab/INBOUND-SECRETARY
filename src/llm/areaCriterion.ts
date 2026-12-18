@@ -13,7 +13,8 @@
  * per-token edit distance so the standard and ambiguous transliterations and
  * the common spelling slips resolve to the SAME area.
  */
-import { canonicalFold } from './variants';
+import { canonicalFold, ambiguousFold, diacriticFold } from './variants';
+import { normalizeMc } from './normalize';
 
 const AREA_PREPS = new Set(['во', 'на', 'ин']); // canonicalFold also folds vo→во, na→на, in→ин
 const LANDMARK_PREPS = new Set([
@@ -42,6 +43,13 @@ function editDistance(a: string, b: string): number {
  *  «dz/dž» land on Cyrillic, and all denote џ; they are the same sound. */
 function areaToken(s: string): string {
   return s.replace(/дз|дж/gu, 'џ');
+}
+
+/** Compact fold that keeps the area prepositions intact: canonicalFold drops a
+ *  «в» between vowels, so a fused «имавтевоМаџарМаало» would lose its «во». */
+function areaCompactFold(text: string): string {
+  const folded = ambiguousFold(diacriticFold(normalizeMc(String(text ?? '').toLowerCase())));
+  return areaToken(folded.replace(/[^\p{L}\p{N}]+/gu, ''));
 }
 
 function tokenMatch(got: string, want: string): boolean {
@@ -97,21 +105,32 @@ export function matchAreaCriterion(text: string, candidates: readonly string[]):
     }
     // FUSED SPACING: «воМаџарМаало», «inMadzirMaalo», «воЦентар». Only when
     // the message carries NO standalone preposition token: compacting a spaced
-    // phrase would blur «во Дебар Маало» into a fake fused match.
-    const cc = areaToken(compactOf(cToks));
+    // phrase would blur «во Дебар Маало» into a fake fused match. A fused
+    // sentence may carry more words after the area, so test each punctuation
+    // clause and accept a candidate that starts right after the fused prep.
+    const cc = areaCompactFold(c);
     if (cc.length >= 4 && !toks.some(t => AREA_PREPS.has(t))) {
-      const compactArea = areaToken(compact);
-      for (const prep of AREA_PREPS) {
-        let from = 0;
-        for (;;) {
-          const at = compactArea.indexOf(prep, from);
-          if (at < 0) break;
-          from = at + 1;
-          const rest = compactArea.slice(at + prep.length);
-          if (rest.length === 0) continue;
-          const limit = cc.length >= 8 ? 2 : cc.length >= 5 ? 1 : 0;
-          if (Math.abs(rest.length - cc.length) <= limit && editDistance(rest, cc) <= limit) {
-            return c;
+      const clauseCompacts = [text, ...text.split(/[.!?;\n]+/u)];
+      for (const clause of clauseCompacts) {
+        const compactArea = areaCompactFold(clause);
+        for (const prep of AREA_PREPS) {
+          let from = 0;
+          for (;;) {
+            const at = compactArea.indexOf(prep, from);
+            if (at < 0) break;
+            from = at + 1;
+            const rest = compactArea.slice(at + prep.length);
+            if (rest.length === 0) continue;
+            const limit = cc.length >= 8 ? 2 : cc.length >= 5 ? 1 : 0;
+            if (Math.abs(rest.length - cc.length) <= limit && editDistance(rest, cc) <= limit) {
+              return c;
+            }
+            // A fused clause can continue after the area name («имавте…воМаџарМаало…»):
+            // the candidate is a prefix of the tail, never a mid-word fragment.
+            const dRest = rest.slice(0, cc.length);
+            if (Math.abs(dRest.length - cc.length) <= limit && editDistance(dRest, cc) <= limit) {
+              return c;
+            }
           }
         }
       }

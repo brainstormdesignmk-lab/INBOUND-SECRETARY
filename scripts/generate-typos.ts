@@ -54,10 +54,15 @@ function scriptOf(v: string): 'Cyrillic' | 'Latin' {
 function misspell(v: string): string {
   // Rule 1 (runbook example "станови" → "станои"): a «в» between two vowels
   // drops. Rule 2 (runbook example "недвижности" → "недвижнсти"): the «о» in
-  // the «ност» sequence drops.
+  // the «ност» sequence drops. Rule 3: the observed sale-verb «ц» slip
+  // (продава → продаца, prodava → prodaca) and the Latin «kade» → «cate»
+  // slip share one phonological-confusion rule family, not a one-off phrase.
   return v
+    .replace(/(?<![\p{L}])(прода)в/giu, (_m, s: string) => `${s}${s === s.toUpperCase() ? 'Ц' : 'ц'}`)
+    .replace(/(?<![\p{L}])prodav/giu, 'prodac')
     .replace(/([аеиоу])в(?=[аеиоу])/gu, '$1')
-    .replace(/ност/gu, 'нст');
+    .replace(/ност/gu, 'нст')
+    .replace(/(?<![\p{L}])kade(?![\p{L}])/giu, m => /^[A-Z]/u.test(m) ? 'Cate' : 'cate');
 }
 
 function numeralVariant(v: string, phase: 'digit' | 'definite'): string | undefined {
@@ -162,7 +167,9 @@ const RULES = [
 
 let totalClasses = 0;
 let totalRows = 0;
+const onlyClass = process.env.ONLY_CLASS;
 for (const [cls, def] of Object.entries(CLASS_DEFS)) {
+  if (onlyClass && cls !== onlyClass) continue;
   const lexPath = path.join(ROOT, def.file);
   if (!fs.existsSync(lexPath)) {
     console.error(`[typos] missing lexicon ${def.file} — run scripts/build-lexicon.ts first`);
