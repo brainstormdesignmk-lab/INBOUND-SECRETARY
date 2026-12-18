@@ -118,10 +118,16 @@ for (let i = 0; i < argv.length; i++) {
   else opts.files.push(a);
 }
 
-const allFiles = fs.readdirSync(TESTS)
-  .filter(f => f.endsWith('.test.ts'))
-  .sort()
-  .map(f => path.join(TESTS, f));
+function listTestFiles(dir) {
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...listTestFiles(p));
+    else if (e.name.endsWith('.test.ts')) out.push(p);
+  }
+  return out;
+}
+const allFiles = listTestFiles(TESTS).sort();
 
 function select() {
   if (opts.files.length) return opts.files.map(f => path.resolve(ROOT, f));

@@ -1,0 +1,198 @@
+{
+  "class": "presentation-batch",
+  "structural_forms": [
+    "show_pair_answer",
+    "show_next_pair_answer",
+    "unrelated_answer"
+  ],
+  "variants": {
+    "cyrillic": {
+      "show_pair_answer": [
+        "покажи ги",
+        "покажи ги сите",
+        "да",
+        "да покажи",
+        "покажи",
+        "прикажи ги",
+        "продолжи",
+        "продолжи со листата",
+        "дај ги",
+        "дај ги тие",
+        "може"
+      ],
+      "show_next_pair_answer": [
+        "покажи ги следните две",
+        "дај ми ги следните два",
+        "само следните две",
+        "следните две",
+        "покажи ми ги следните две"
+      ],
+      "unrelated_answer": [
+        "колку чини",
+        "каде е",
+        "сакам да ја видам",
+        "не фала",
+        "колку е цената"
+      ]
+    },
+    "latin": {
+      "show_pair_answer": [
+        "pokazi gi",
+        "pokazi gi site",
+        "da",
+        "da pokazi",
+        "pokazi",
+        "prikazi gi",
+        "prodolzi",
+        "prodolzi so listata",
+        "daj gi",
+        "daj gi tie",
+        "moze"
+      ],
+      "show_next_pair_answer": [
+        "pokazi gi slednite dve",
+        "daj mi gi slednite dva",
+        "samo slednite dve",
+        "slednite dve",
+        "pokazi mi gi slednite dve"
+      ],
+      "unrelated_answer": [
+        "kolku cini",
+        "kade e",
+        "sakam da ja vidam",
+        "ne fala",
+        "kolku e cenata"
+      ]
+    },
+    "english": {
+      "show_pair_answer": [
+        "show them",
+        "show me",
+        "show",
+        "yes",
+        "yes please",
+        "go ahead",
+        "continue",
+        "show the rest",
+        "show the others"
+      ],
+      "show_next_pair_answer": [
+        "show the next two",
+        "show next pair",
+        "just the next two",
+        "next two",
+        "show me the next two flats"
+      ],
+      "unrelated_answer": [
+        "how much is it",
+        "where is it",
+        "i want to see it",
+        "no thanks",
+        "what is the price"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "покажи ги",
+    "да",
+    "show them",
+    "next two"
+  ],
+  "inflections": [
+    "-и/-ете/-ат",
+    "-от/-та/-то",
+    "-те/-ве/-не"
+  ],
+  "sources": {
+    "detectors_lines": 13908,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190512,
+    "chat_rows": 530,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

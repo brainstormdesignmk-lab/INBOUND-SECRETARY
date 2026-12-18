@@ -509,7 +509,51 @@ const LANDMARK_PROTOCOL_CLASS: ClassDef = {
   inflections: [],
 };
 
+const PRESENTATION_BATCH_CLASS: ClassDef = {
+  class: 'presentation-batch',
+  file: 'data/lexicon-presentation-batch.json',
+  structural_forms: ['show_pair_answer', 'show_next_pair_answer', 'unrelated_answer'],
+  lexical: {
+    cyrillic: {
+      show_pair_answer: [
+        'покажи ги', 'покажи ги сите', 'да', 'да покажи', 'покажи', 'прикажи ги',
+        'продолжи', 'продолжи со листата', 'дај ги', 'дај ги тие', 'може',
+      ],
+      show_next_pair_answer: [
+        'покажи ги следните две', 'дај ми ги следните два', 'само следните две',
+        'следните две', 'покажи ми ги следните две',
+      ],
+      unrelated_answer: ['колку чини', 'каде е', 'сакам да ја видам', 'не фала', 'колку е цената'],
+    },
+    latin: {
+      show_pair_answer: [
+        'pokazi gi', 'pokazi gi site', 'da', 'da pokazi', 'pokazi', 'prikazi gi',
+        'prodolzi', 'prodolzi so listata', 'daj gi', 'daj gi tie', 'moze',
+      ],
+      show_next_pair_answer: [
+        'pokazi gi slednite dve', 'daj mi gi slednite dva', 'samo slednite dve',
+        'slednite dve', 'pokazi mi gi slednite dve',
+      ],
+      unrelated_answer: ['kolku cini', 'kade e', 'sakam da ja vidam', 'ne fala', 'kolku e cenata'],
+    },
+    english: {
+      show_pair_answer: [
+        'show them', 'show me', 'show', 'yes', 'yes please', 'go ahead',
+        'continue', 'show the rest', 'show the others',
+      ],
+      show_next_pair_answer: [
+        'show the next two', 'show next pair', 'just the next two', 'next two',
+        'show me the next two flats',
+      ],
+      unrelated_answer: ['how much is it', 'where is it', 'i want to see it', 'no thanks', 'what is the price'],
+    },
+  },
+  colloquial: ['покажи ги', 'да', 'show them', 'next two'],
+  inflections: ['-и/-ете/-ат', '-от/-та/-то', '-те/-ве/-не'],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
+  'presentation-batch': PRESENTATION_BATCH_CLASS,
   'set-markers': SET_MARKER_CLASS,
   'answer-forms': ANSWER_FORM_CLASS,
   'landmarks': LANDMARK_CLASS,

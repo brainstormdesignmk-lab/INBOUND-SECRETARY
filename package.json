@@ -33,7 +33,7 @@
     "backup": "tsx scripts/backup.ts",
     "backup:serve": "tsx scripts/serve-backup.ts",
     "backup:restore": "tsx scripts/restore.ts",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test tests/*.test.ts tests/class-tables/*.test.ts",
     "test:c": "bash scripts/run-tests-compiled.sh",
     "test:changed": "node scripts/test-run.mjs --changed",
     "test:smoke": "node scripts/test-run.mjs --level smoke",

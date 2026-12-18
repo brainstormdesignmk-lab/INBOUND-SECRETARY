@@ -6358,7 +6358,13 @@ export class InboundHandler {
       // the OLD area's rows.
       if (wantsThem && !sideInstruction && !session.slots.pendingPivot
         && promised.length > 0) {
-        const rows = (await Promise.all(promised.map(id =>
+        // THE PAIR RULE: the offer may name the whole remainder, but one turn
+        // serves at most the next two rows. The rest stays promised with the
+        // exact remaining count, so the next answer continues the ladder
+        // instead of dumping 6 or 20 cards at once.
+        const nextIds = promised.slice(0, 2);
+        const restIds = promised.slice(2);
+        const rows = (await Promise.all(nextIds.map(id =>
           this.deps.properties.getById(id).catch(() => undefined))))
           .filter((r): r is Property => !!r);
         if (rows.length > 0) {
@@ -6367,7 +6373,20 @@ export class InboundHandler {
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           const intro = pickVariant('batch.more', { recent: assistantTexts(session) })
             ?? 'Секако — еве ги следните опции што одговараат на вашето барање:';
-          console.log(`[proposal] promised set resolved: ${rows.length} cards`);
+          if (restIds.length > 0) {
+            const head = rows[0];
+            session.slots.batchRemainder = {
+              n: restIds.length,
+              ids: rows.map(r => r.id),
+              noun: head?.plac ? 'плац' : head?.house ? 'куќа' : head?.business ? 'деловен простор' : 'стан',
+              plural: head?.plac ? 'плацови' : head?.house ? 'куќи' : head?.business ? 'деловни простори' : 'станови',
+              pronoun: head?.house ? 'ја' : 'го',
+              queue: [...restIds],
+            };
+          } else {
+            session.slots.batchRemainder = undefined;
+          }
+          console.log(`[proposal] promised set resolved: ${rows.length} cards, ${restIds.length} remaining`);
           await this.serveBatch(session, rows, intro, 'PROMISED_SET', 'batch.more');
           return true;
         }
@@ -29724,11 +29743,11 @@ function perM2FigureIn(text: string): number | undefined {
   return Number.isFinite(v) && v >= 100 ? v : undefined;
 }
 
-const REMAINDER_OFFER_ASKS: Array<(pronoun: string) => string> = [
-  (p) => `Дали би сакале да ${p} видите за што се работи?`,
-  (p) => `Дали би сакале да Ви ${p} покажам?`,
-  () => 'Дали би сакале да продолжам со листата?',
-  (p) => `Дали да Ви ${p} презентирам?`,
+const REMAINDER_OFFER_ASKS: Array<(pronoun: string, pair: boolean) => string> = [
+  (p, pair) => pair ? 'Дали би сакале да ги видите следните две за што се работи?' : `Дали би сакале да ${p} видите за што се работи?`,
+  (p, pair) => pair ? 'Дали би сакале да Ви ги покажам следните две?' : `Дали би сакале да Ви ${p} покажам?`,
+  (p, pair) => pair ? 'Дали би сакале да продолжам со следните две?' : 'Дали би сакале да продолжам со листата?',
+  (p, pair) => pair ? 'Дали да Ви ги презентирам следните две?' : `Дали да Ви ${p} презентирам?`,
 ];
 
 function remainderCountLine(rem: NonNullable<ChatSession['slots']['batchRemainder']>): string {
@@ -29740,7 +29759,7 @@ function remainderCountLine(rem: NonNullable<ChatSession['slots']['batchRemainde
 function remainderOfferLine(rem: NonNullable<ChatSession['slots']['batchRemainder']>): string {
   const one = rem.n === 1;
   const pronoun = one ? (rem.pronoun ?? 'го') : 'ги';
-  const ask = REMAINDER_OFFER_ASKS[Math.floor(Math.random() * REMAINDER_OFFER_ASKS.length)]!(pronoun);
+  const ask = REMAINDER_OFFER_ASKS[Math.floor(Math.random() * REMAINDER_OFFER_ASKS.length)]!(pronoun, !one);
   return `${remainderCountLine(rem)} ${ask}`;
 }
 

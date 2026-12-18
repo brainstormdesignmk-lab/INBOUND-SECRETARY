@@ -34,8 +34,18 @@ const PROMISE_ANSWER = [
   'pokazi gi', 'pokazi', 'pokazi mi gi', 'pokazi mi', 'da pokazi', 'prikazi gi',
   'da', 'moze', 'sekako', 'vo red', 'prodolzi',
   'show them', 'show me', 'show', 'show the rest', 'show me the rest', 'show the others',
-  'the rest', 'the others', 'yes', 'yes show them', 'ok', 'sure', 'continue', 'go on',
+  'the rest', 'the others', 'yes', 'yes please', 'yes show them', 'ok', 'sure', 'continue', 'go on', 'go ahead',
   'all of them', 'all', 'please show them',
+  // THE NEXT-PAIR ANSWER (Gap 5, the pair rule): the offer names the remainder
+  // count and offers the next two rows, so these are whole-message answers to
+  // that offer, not a fresh stock ask.
+  'следните две', 'следните два', 'следните двете', 'следните двата',
+  'само следните две', 'само следните два', 'само следните двете', 'само следните двата', 'само следните 2',
+  'следните 2', 'покажи ги следните две', 'дај ми ги следните два',
+  'покажи ми ги следните две', 'slednite dve', 'slednite dva', 'slednite dvete',
+  'samo slednite dve', 'samo slednite dva', 'pokazi gi slednite dve',
+  'show next pair', 'show the next two', 'just the next two', 'next two',
+  'show the next 2', 'just the next 2', 'next 2', 'show me the next two flats', 'show me the next 2 flats',
 ];
 
 function wholeMessageMatches(text: string, phrases: readonly string[]): boolean {
