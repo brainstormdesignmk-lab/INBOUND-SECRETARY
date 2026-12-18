@@ -1,0 +1,2674 @@
+{
+  "class": "sort-filter",
+  "rules": [
+    "canonical",
+    "translit_standard",
+    "translit_ambiguous",
+    "latin_to_cyrillic",
+    "diacritic_omission",
+    "case",
+    "spacing",
+    "punctuation",
+    "misspelling",
+    "numeral",
+    "colloquial"
+  ],
+  "variants": {
+    "cyrillic": {
+      "sort_price_asc": [
+        {
+          "variant": "подреди по цена",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОДРЕДИ ПО ЦЕНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по цена?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подредипоцена",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po cena",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по цена",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СОРТИРАЈ ПО ЦЕНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по цена?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирајпоцена",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po cena",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортираj по цена",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најевтино прво",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "НАЈЕВТИНО ПРВО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најевтино прво?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најевтинопрво",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najevtino prvo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "наjевтино прво",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди ги по цена растечки",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОДРЕДИ ГИ ПО ЦЕНА РАСТЕЧКИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди ги по цена растечки?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подредигипоценарастечки",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi gi po cena rastechki",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi gi po cena rastecki",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ],
+      "sort_price_desc": [
+        {
+          "variant": "подреди по цена опаѓачки",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОДРЕДИ ПО ЦЕНА ОПАЃАЧКИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по цена опаѓачки?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подредипоценаопаѓачки",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po cena opagjachki",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po cena opagacki",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по цена опагачки",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најскапо прво",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "НАЈСКАПО ПРВО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најскапо прво?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најскапопрво",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najskapo prvo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "наjскапо прво",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај од најскапо",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СОРТИРАЈ ОД НАЈСКАПО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај од најскапо?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирајоднајскапо",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj od najskapo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортираj од наjскапо",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "sort_sqm_asc": [
+        {
+          "variant": "подреди по квадратура",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОДРЕДИ ПО КВАДРАТУРА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по квадратура?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подредипоквадратура",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po kvadratura",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најмали прво",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "НАЈМАЛИ ПРВО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најмали прво?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најмалипрво",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najmali prvo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "наjмали прво",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по м² растечки",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СОРТИРАЈ ПО М² РАСТЕЧКИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по м² растечки?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирајпом²растечки",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m² rastechki",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m² rastecki",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортираj по м² растечки",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "sort_sqm_desc": [
+        {
+          "variant": "подреди по квадратура опаѓачки",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОДРЕДИ ПО КВАДРАТУРА ОПАЃАЧКИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по квадратура опаѓачки?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подредипоквадратураопаѓачки",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po kvadratura opagjachki",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po kvadratura opagacki",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по квадратура опагачки",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најголеми прво",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "НАЈГОЛЕМИ ПРВО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најголеми прво?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најголемипрво",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najgolemi prvo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "наjголеми прво",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по м² од најголеми",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СОРТИРАЈ ПО М² ОД НАЈГОЛЕМИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по м² од најголеми?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирајпом²однајголеми",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m² od najgolemi",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортираj по м² од наjголеми",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "filter_bedrooms": [
+        {
+          "variant": "само двособни",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "САМО ДВОСОБНИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само двособни?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "самодвособни",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo dvosobni",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажи само двособни",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПРИКАЖИ САМО ДВОСОБНИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажи само двособни?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажисамодвособни",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazhi samo dvosobni",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo dvosobni",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирај само двособни",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ФИЛТРИРАЈ САМО ДВОСОБНИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирај само двособни?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирајсамодвособни",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtriraj samo dvosobni",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрираj само двособни",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "filter_price_max": [
+        {
+          "variant": "само до 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "САМО ДО 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само до 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "самодо150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo do 150000",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажи само под 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПРИКАЖИ САМО ПОД 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажи само под 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажисамопод150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazhi samo pod 150000",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo pod 150000",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирај до 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ФИЛТРИРАЈ ДО 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирај до 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирајдо150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtriraj do 150000",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрираj до 150000",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "filter_feature": [
+        {
+          "variant": "само со паркинг",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "САМО СО ПАРКИНГ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само со паркинг?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "самосопаркинг",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo so parking",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само со лифт",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "САМО СО ЛИФТ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само со лифт?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "самосолифт",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo so lift",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажи само со паркинг",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПРИКАЖИ САМО СО ПАРКИНГ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажи само со паркинг?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикажисамосопаркинг",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazhi samo so parking",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo so parking",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ]
+    },
+    "latin": {
+      "sort_price_asc": [
+        {
+          "variant": "podredi po cena",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PODREDI PO CENA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po cena?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredipocena",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по цена",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po cena",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SORTIRAJ PO CENA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po cena?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortirajpocena",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по цена",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najevtino prvo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "NAJEVTINO PRVO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najevtino prvo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najevtinoprvo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најевтино прво",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi gi po cena rastecki",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PODREDI GI PO CENA RASTECKI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi gi po cena rastecki?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredigipocenarastecki",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди ги по цена растецки",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "sort_price_desc": [
+        {
+          "variant": "podredi po cena opagjacki",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PODREDI PO CENA OPAGJACKI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po cena opagjacki?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredipocenaopagjacki",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по цена опаѓацки",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najskapo prvo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "NAJSKAPO PRVO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najskapo prvo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najskapoprvo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најскапо прво",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj od najskapo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SORTIRAJ OD NAJSKAPO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj od najskapo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortirajodnajskapo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај од најскапо",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "sort_sqm_asc": [
+        {
+          "variant": "podredi po kvadratura",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PODREDI PO KVADRATURA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po kvadratura?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredipokvadratura",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по квадратура",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najmali prvo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "NAJMALI PRVO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najmali prvo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najmaliprvo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најмали прво",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m2 rastecki",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SORTIRAJ PO M2 RASTECKI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m2 rastecki?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortirajpom2rastecki",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по м2 растецки",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "sort_sqm_desc": [
+        {
+          "variant": "podredi po kvadratura opagjacki",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PODREDI PO KVADRATURA OPAGJACKI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredi po kvadratura opagjacki?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "podredipokvadraturaopagjacki",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "подреди по квадратура опаѓацки",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najgolemi prvo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "NAJGOLEMI PRVO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najgolemi prvo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "najgolemiprvo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "најголеми прво",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m2 od najgolemi",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SORTIRAJ PO M2 OD NAJGOLEMI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortiraj po m2 od najgolemi?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sortirajpom2odnajgolemi",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сортирај по м2 од најголеми",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "filter_bedrooms": [
+        {
+          "variant": "samo dvosobni",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SAMO DVOSOBNI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo dvosobni?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samodvosobni",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само двособни",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo dvosobni",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PRIKAZI SAMO DVOSOBNI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo dvosobni?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazisamodvosobni",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикази само двособни",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtriraj samo dvosobni",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "FILTRIRAJ SAMO DVOSOBNI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtriraj samo dvosobni?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtrirajsamodvosobni",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирај само двособни",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "filter_price_max": [
+        {
+          "variant": "samo do 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SAMO DO 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo do 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samodo150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само до 150000",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo pod 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PRIKAZI SAMO POD 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo pod 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazisamopod150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикази само под 150000",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtriraj do 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "FILTRIRAJ DO 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtriraj do 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "filtrirajdo150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "филтрирај до 150000",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "filter_feature": [
+        {
+          "variant": "samo so parking",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SAMO SO PARKING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo so parking?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samosoparking",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само со паркинг",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo so lift",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SAMO SO LIFT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samo so lift?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "samosolift",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "само со лифт",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo so parking",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PRIKAZI SAMO SO PARKING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazi samo so parking?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prikazisamosoparking",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "прикази само со паркинг",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ]
+    },
+    "english": {
+      "sort_price_asc": [
+        {
+          "variant": "sort by price",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY PRICE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by price?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbyprice",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "cheapest first",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "CHEAPEST FIRST",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "cheapest first?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "cheapestfirst",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by price ascending",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY PRICE ASCENDING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by price ascending?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbypriceascending",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "sort_price_desc": [
+        {
+          "variant": "sort by price descending",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY PRICE DESCENDING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by price descending?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbypricedescending",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "most expensive first",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "MOST EXPENSIVE FIRST",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "most expensive first?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "mostexpensivefirst",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort from highest price",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT FROM HIGHEST PRICE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort from highest price?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortfromhighestprice",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "sort_sqm_asc": [
+        {
+          "variant": "sort by size",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY SIZE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by size?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbysize",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "smallest first",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SMALLEST FIRST",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "smallest first?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "smallestfirst",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by square metres ascending",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY SQUARE METRES ASCENDING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by square metres ascending?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbysquaremetresascending",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "sort_sqm_desc": [
+        {
+          "variant": "sort by size descending",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY SIZE DESCENDING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by size descending?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbysizedescending",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "largest first",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "LARGEST FIRST",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "largest first?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "largestfirst",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by square metres from largest",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SORT BY SQUARE METRES FROM LARGEST",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sort by square metres from largest?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "sortbysquaremetresfromlargest",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "filter_bedrooms": [
+        {
+          "variant": "only two bedroom",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ONLY TWO BEDROOM",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "only two bedroom?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "onlytwobedroom",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "only 2 bedroom",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only two bedroom",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SHOW ONLY TWO BEDROOM",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only two bedroom?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "showonlytwobedroom",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only 2 bedroom",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filter only two bedroom",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "FILTER ONLY TWO BEDROOM",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filter only two bedroom?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filteronlytwobedroom",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filter only 2 bedroom",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "filter_price_max": [
+        {
+          "variant": "only up to 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ONLY UP TO 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "only up to 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "onlyupto150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only under 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SHOW ONLY UNDER 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only under 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "showonlyunder150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filter up to 150000",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "FILTER UP TO 150000",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filter up to 150000?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "filterupto150000",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "filter_feature": [
+        {
+          "variant": "only with parking",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ONLY WITH PARKING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "only with parking?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "onlywithparking",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "only with lift",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ONLY WITH LIFT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "only with lift?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "onlywithlift",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only with parking",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SHOW ONLY WITH PARKING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "show only with parking?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "showonlywithparking",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ]
+    }
+  }
+}

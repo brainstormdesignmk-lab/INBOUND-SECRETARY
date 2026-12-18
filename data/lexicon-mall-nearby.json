@@ -1,0 +1,172 @@
+{
+  "class": "mall-nearby",
+  "structural_forms": [
+    "blizu_mall",
+    "kaj_mall",
+    "near_mall",
+    "blizu_center_mall"
+  ],
+  "variants": {
+    "cyrillic": {
+      "blizu_mall": [
+        "близу мол",
+        "близу молот",
+        "во близина на мол"
+      ],
+      "kaj_mall": [
+        "кај мол",
+        "кај молот"
+      ],
+      "near_mall": [
+        "near the mall",
+        "close to the mall",
+        "next to the mall"
+      ],
+      "blizu_center_mall": [
+        "во Центар близу мол",
+        "во Аеродром близу мол"
+      ]
+    },
+    "latin": {
+      "blizu_mall": [
+        "blizu mol",
+        "blizu molot",
+        "vo blizina na mol"
+      ],
+      "kaj_mall": [
+        "kaj mol",
+        "kaj molot"
+      ],
+      "near_mall": [
+        "near the mall",
+        "close to the mall",
+        "next to the mall"
+      ],
+      "blizu_center_mall": [
+        "vo Centar blizu mol",
+        "vo Aerodrom blizu mol"
+      ]
+    },
+    "english": {
+      "blizu_mall": [
+        "near the mall",
+        "close to the mall",
+        "next to the mall"
+      ],
+      "kaj_mall": [
+        "by the mall",
+        "at the mall"
+      ],
+      "near_mall": [
+        "near the mall",
+        "close to the mall",
+        "next to the mall"
+      ],
+      "blizu_center_mall": [
+        "in Centar near the mall",
+        "in Aerodrom near the mall"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "близу мол",
+    "кај мол",
+    "near the mall"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-и/-те/-ве"
+  ],
+  "sources": {
+    "detectors_lines": 13908,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190516,
+    "chat_rows": 545,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

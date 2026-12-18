@@ -1,0 +1,178 @@
+{
+  "class": "two-anchor-place",
+  "structural_forms": [
+    "area_and_landmark",
+    "area_or_landmark",
+    "landmark_and_area",
+    "landmark_or_area"
+  ],
+  "variants": {
+    "cyrillic": {
+      "area_and_landmark": [
+        "во Дебар Маало и кај Капитол Мол",
+        "во Центар и кај Католичка",
+        "во Аеродром и близу Три Бисери"
+      ],
+      "area_or_landmark": [
+        "во Дебар Маало или кај Капитол Мол",
+        "во Центар или кај Католичка",
+        "во Аеродром или близу Три Бисери"
+      ],
+      "landmark_and_area": [
+        "кај Капитол Мол и во Дебар Маало",
+        "близу Католичка и во Центар",
+        "кај Три Бисери и во Аеродром"
+      ],
+      "landmark_or_area": [
+        "кај Капитол Мол или во Дебар Маало",
+        "близу Католичка или во Центар",
+        "кај Три Бисери или во Аеродром"
+      ]
+    },
+    "latin": {
+      "area_and_landmark": [
+        "vo Debar Maalo i kaj Kapitol Mol",
+        "vo Centar i kaj Katolicka",
+        "vo Aerodrom i blizu Tri Biseri"
+      ],
+      "area_or_landmark": [
+        "vo Debar Maalo ili kaj Kapitol Mol",
+        "vo Centar ili kaj Katolicka",
+        "vo Aerodrom ili blizu Tri Biseri"
+      ],
+      "landmark_and_area": [
+        "kaj Kapitol Mol i vo Debar Maalo",
+        "blizu Katolicka i vo Centar",
+        "kaj Tri Biseri i vo Aerodrom"
+      ],
+      "landmark_or_area": [
+        "kaj Kapitol Mol ili vo Debar Maalo",
+        "blizu Katolicka ili vo Centar",
+        "kaj Tri Biseri ili vo Aerodrom"
+      ]
+    },
+    "english": {
+      "area_and_landmark": [
+        "in Debar Maalo and near Capitol Mall",
+        "in Centar and near the Catholic church",
+        "in Aerodrom and near Tri Biseri"
+      ],
+      "area_or_landmark": [
+        "in Debar Maalo or near Capitol Mall",
+        "in Centar or near the Catholic church",
+        "in Aerodrom or near Tri Biseri"
+      ],
+      "landmark_and_area": [
+        "near Capitol Mall and in Debar Maalo",
+        "near the Catholic church and in Centar",
+        "near Tri Biseri and in Aerodrom"
+      ],
+      "landmark_or_area": [
+        "near Capitol Mall or in Debar Maalo",
+        "near the Catholic church or in Centar",
+        "near Tri Biseri or in Aerodrom"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "во Дебар Маало и кај Капитол Мол",
+    "vo Debar Maalo i kaj Kapitol Mol",
+    "in Debar Maalo and near Capitol Mall"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-и/-те/-ве"
+  ],
+  "sources": {
+    "detectors_lines": 13908,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190516,
+    "chat_rows": 545,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

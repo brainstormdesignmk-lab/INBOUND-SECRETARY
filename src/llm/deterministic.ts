@@ -8,6 +8,7 @@ export { hasClockHint };
 import { OwnerVerdict } from '../backoffice/ownerAgent';
 import { normalizeMc, fuzzyHasToken, foldKnownTypos } from './normalize';
 import { compactFold } from './variants';
+import { isBedroomReleaseForm, canonicalClassPhrase } from './variantGrammar';
 import { assentSource, detectPolarity, isBareYes } from './assent';
 // THE SHARED LEXICON (AGENTS.md §4r): a word family has ONE definition. Every
 // category/service/past/place reader below reads these modules instead of
@@ -165,7 +166,10 @@ const TRAILING_ASK_WORD = new Set([
 const PROXIMITY_OPENER_SRC =
   '(?:во\\s+бли[зж]ин(?:а|ата|у)|бли[зж]у|околу|около|окло|оклу|окоу|околин(?:а|ата)|спроти|наспроти|накај|покрај|pokraj|кај|во\\s+реон(?:от|а|ови|иве)?\\s+на|close\\s+to|next\\s+to|near|beside|до|do)';
 export const POI_WISH_RE =
-  new RegExp(PROXIMITY_OPENER_SRC + '\\s+([\\p{L}.][\\p{L}. \'-]{2,47})', 'giu');
+  // A NUMERIC LANDMARK NAME STARTS WITH A DIGIT («близу 3 Бисери» = «Три
+  // Бисери»). Digits inside a captured budget are still vetoed by the
+  // variant's TARGETING_RE (a bare figure is never a place).
+  new RegExp(PROXIMITY_OPENER_SRC + '\\s+([\\p{L}\\p{N}.][\\p{L}\\p{N}. \'-]{2,47})', 'giu');
 
 // THE SECOND PROXIMITY PHRASE OF ONE CAPTURE. A client sentence can carry TWO
 // openers and only the second one names the place: "ZDRAVO GLEDAV KAJ VAS NA
@@ -208,7 +212,10 @@ export function extractPoiWishCandidates(text: string, opts: { withCriteria?: bo
   // Money / size / number vocabulary — inside the CAPTURED tail it means the
   // preposition opened a budget or a spec, never a place ("околу дваесет
   // илјади евра").
-  const TARGETING_RE = /(?:евра|евро|eur|денар|denar|спалн|spaln|квадрат|kvadrat|м2|м²|број|broj|\d)/iu;
+  // A numeral that COUNTS a place name is not a budget: "3 Бисери" is the
+  // landmark «Три Бисери», so a digit followed by a name word is allowed. A
+  // bare figure ("околу 150000") stays a price/spec veto.
+  const TARGETING_RE = /(?:евра|евро|eur|денар|denar|спалн|spaln|квадрат|kvadrat|м2|м²|број|broj|\d+(?!\d)(?!\s*[\p{L}]))/iu;
   const collect = (re: RegExp, src: string): string[] => {
     re.lastIndex = 0;
     const out: string[] = [];
@@ -3178,8 +3185,12 @@ export function detectApartmentNeed(text: string): boolean {
 // instead of putting words in the client's mouth ("MI TREBA STANCE" is NOT a
 // buy statement). Only explicit markers decide.
 export function detectService(text: string): Service | undefined {
-  const b = text.search(BUY_RE);
-  const r = text.search(RENT_RE);
+  // Probe the raw text AND its Latin→Cyrillic normalisation: a client who
+  // types one Latin letter inside a Cyrillic word («изнаjмам») must still
+  // name the service (the class table's diacritic-omission rows).
+  const probe = `${text}\n${normalizeMc(text)}`;
+  const b = probe.search(BUY_RE);
+  const r = probe.search(RENT_RE);
   if (b >= 0 && (r < 0 || b < r)) return 'buy';
   if (r >= 0) return 'rent';
   // Single-letter-typo fallback (poeKtino lesson): "куSaM STAN" must still be
@@ -4595,6 +4606,9 @@ const SIZE_WAIVED_RE = buildSizeWaivedSlots();
 
 /** True when the client says size/bedrooms don't matter. */
 export function detectSizeWaived(text: string): boolean {
+  // THE GENERATED TYPO-FOLDED RELEASE FORMS (Gap 3): fused spacing, mixed
+  // script and Cyrillic-spelled English rows are not word-boundary regex hits.
+  if (isBedroomReleaseForm(text)) return true;
   if (matchesBoth(SIZE_WAIVED_RE, text)) return true;
   // «NE MI IGRA TOA ULOGA» IS THE SAME WAIVER (the operator's [13:05] capture):
   // the funnel asked «колку спални соби?» and the client answered «НЕ МИ ИГРА
@@ -5742,6 +5756,9 @@ export function detectBusiness(text: string): boolean {
   // business word is a landmark/feature, not the property type.
   if (matchesBoth(RESIDENTIAL_WORD_RE, clean)) return false;
   if (matchesBoth(BUSINESS_STRONG_RE, clean)) return true;
+  // ONE-LETTER TYPO OF THE BUSINESS NOUN («делоен» for «деловен»): the exact
+  // strong pattern misses the dropped «в»; the fuzzy token reader catches it.
+  if (fuzzyHasToken(clean, ['деловен', 'deloven'])) return true;
   // ONE-LETTER TYPO OF THE NOUN (the [05:04] capture «DUNJAN»): the exact
   // forms cannot cover what people type, so a 5+ letter token within one edit
   // of a business noun is the category. `detectCategoryTypo` refuses when the
@@ -10787,6 +10804,175 @@ export function extractRentMath(text: string): RentMathResult | undefined {
 }
 
 // =========================================================================
+// SIMPLE ARITHMETIC (Gap 7): a client asks a percentage / sum / division /
+// multiplication question about prices. The old stack had no lane for it, so
+// «КОЛКУ Е 3% ОД 100000?» fell into discovery and the amount became a budget.
+// The parser is deliberately narrow: a percentage word or an explicit
+// arithmetic operator/verb must be present, so a price range or a budget is
+// never read as a sum.
+export interface ArithmeticResult { expression: string; value: number; }
+
+function arithmeticNum(raw: string): number {
+  return Number(raw.replace(/\./gu, '').replace(',', '.'));
+}
+
+function arithmeticText(text: string): string {
+  // Keep the raw script: normalizing Latin→Cyrillic turned the English words
+  // «of»/«half» into «оф»/«халф» and the English rows never matched. Both
+  // scripts already have their own arms below.
+  return text.toLowerCase().replace(/[\u00a0\u202f]/gu, ' ');
+}
+
+export function extractArithmetic(text: string): ArithmeticResult | undefined {
+  const t = arithmeticText(text);
+  // A PHONE NUMBER IS NOT ARITHMETIC: «ZORAN 078/914 196» in the contact
+  // collection turn matched 78 / 914 and answered «0,09» instead of saving the
+  // contact. A Macedonian phone shape is never a sum.
+  if (/(?:^|\D)0\d{2}[\s/-]\d{3}[\s-]\d{3}(?!\d)/u.test(t)) return undefined;
+  const trimmed = t.replace(/^[\s.,!?]+|[\s.,!?]+$/gu, '');
+  const num = '(\\d{1,9}(?:[.,]\\d{1,2})?)';
+  const pct = '(?:%|процент\\p{L}*|procent\\p{L}*|percent\\p{L}*|posto\\p{L}*)';
+  const of = '(?:од|od|of|на|na|от|ot)';
+  const ask = /(?:колку|kolku|how\s+much|пресметај|presmetaj|calculate|=|\?)/iu.test(t);
+  let m: RegExpMatchArray | null;
+  // X% of Y
+  m = new RegExp(`${num}\\s*${pct}\\s*${of}\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const p = arithmeticNum(m[1]!); const base = arithmeticNum(m[2]!);
+    if (Number.isFinite(p) && Number.isFinite(base)) return { expression: `${p}% of ${base}`, value: base * p / 100 };
+  }
+  // Y plus/minus X%
+  m = new RegExp(`${num}\\s*(\\+|плус|plus|минус|minus|-)\\s*${num}\\s*${pct}`, 'iu').exec(t);
+  if (m) {
+    const base = arithmeticNum(m[1]!); const op = m[2]!; const p = arithmeticNum(m[3]!);
+    if (Number.isFinite(base) && Number.isFinite(p)) {
+      const delta = base * p / 100;
+      const value = /(?:минус|minus|-)/iu.test(op) ? base - delta : base + delta;
+      return { expression: `${base} ${op} ${p}%`, value };
+    }
+  }
+  // Y divided by X — the WORD form may sit anywhere in a sentence; the
+  // bare «/» form is accepted only as the whole message (or with an ask word),
+  // so a date or a phone prefix can never become a division.
+  m = new RegExp(`${num}\\s*(?:поделен\\p{L}*\\s*на|podelen\\p{L}*\\s*na|divided\\s*by|дел\\s*со|del\\s*so)\\s*${num}`, 'iu').exec(t)
+    ?? new RegExp(`${ask ? '' : '^'}${num}\\s*\\/\\s*${num}${ask ? '' : '$'}`, 'iu').exec(ask ? t : trimmed);
+  if (m) {
+    const a = arithmeticNum(m[1]!); const b = arithmeticNum(m[2]!);
+    if (Number.isFinite(a) && Number.isFinite(b) && b !== 0) return { expression: `${a} / ${b}`, value: a / b };
+  }
+  // Y multiplied by X — same rule for the bare «*»/«×» symbol.
+  m = new RegExp(`${num}\\s*(?:помн\\p{L}*\\s*со|pomnoz(?:h|en)?\\p{L}*\\s*so|multiplied\\s*by|пати|pati)\\s*${num}`, 'iu').exec(t)
+    ?? new RegExp(`${ask ? '' : '^'}${num}\\s*(?:\\*|×)\\s*${num}${ask ? '' : '$'}`, 'iu').exec(ask ? t : trimmed);
+  if (m) {
+    const a = arithmeticNum(m[1]!); const b = arithmeticNum(m[2]!);
+    if (Number.isFinite(a) && Number.isFinite(b)) return { expression: `${a} * ${b}`, value: a * b };
+  }
+  // half of Y
+  m = new RegExp(`(?:полов\\p{L}*|пола\\p{L}*|поло\\p{L}*|pol[ao]\\p{L}*|polov\\p{L}*|(?:one\\s*)?half)\\s*(?:${of})?\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const a = arithmeticNum(m[1]!);
+    if (Number.isFinite(a)) return { expression: `half of ${a}`, value: a / 2 };
+  }
+  // A bare operator expression is accepted only with an explicit ask marker.
+  if (!ask) return undefined;
+  m = new RegExp(`${num}\\s*(\\+|-|\\*|\\/)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const a = arithmeticNum(m[1]!); const op = m[2]!; const b = arithmeticNum(m[3]!);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      if (op === '/' && b === 0) return undefined;
+      const value = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+      return { expression: `${a} ${op} ${b}`, value };
+    }
+  }
+  return undefined;
+}
+
+// =========================================================================
+// SORT-AND-FILTER (Gap 8): a client asks to re-order or narrow the batch on
+// the table. The old stack had no lane, so «ПОДРЕДИ ПО ЦЕНА» fell through to
+// discovery and «САМО СО ПАРКИНГ» was read as a feature question.
+export interface SortFilterSpec {
+  sort?: { key: 'price' | 'sqm'; dir: 'asc' | 'desc' };
+  bedrooms?: number;
+  studio?: boolean;
+  maxPrice?: number;
+  minPrice?: number;
+  feature?: 'parking' | 'lift' | 'furnished' | 'yard';
+}
+
+export function parseSortFilter(text: string): SortFilterSpec | undefined {
+  // Keep the raw script AND its Latin→Cyrillic normalisation: the raw text is
+  // what the English rows («sort by price») match, and the normalised text is
+  // what the mixed-script rows («сортираj», «наjевтино») match.
+  const raw = text.toLowerCase().replace(/[\u00a0\u202f]/gu, ' ');
+  const cyr = normalizeMc(text).toLowerCase().replace(/[\u00a0\u202f]/gu, ' ');
+  const candidates = raw === cyr ? [raw] : [raw, cyr];
+  const has = (re: RegExp) => candidates.some(v => re.test(v));
+  const spec: SortFilterSpec = {};
+  const desc = has(/(?:опа[ѓг]а[чц]?к\p{L}*|opagj?a(?:ch|c)?k\p{L}*|најскапо|najskapo|најголем\p{L}*|najgolem\p{L}*|most\s*expensive|highest|largest|descending|од\s*најскапо|od\s*najskapo|од\s*најголем|od\s*najgolem)/iu);
+  const asc = has(/(?:растец?к\p{L}*|растечк\p{L}*|rasteck\p{L}*|најевтин\p{L}*|najevtin\p{L}*|најмал\p{L}*|najmal\p{L}*|cheapest|smallest|ascending)/iu);
+  const sortCue = has(/(?:подред\p{L}*|podred\p{L}*|сортирај|sortiraj|sort|order|нај\p{L}*|naj\p{L}*|cheapest|most\s*expensive|highest|smallest|largest)/iu);
+  if (sortCue) {
+    if (has(/(?:цена|цени|цената|cena|ceni|price|најевтин\p{L}*|najevtin\p{L}*|најскапо|najskapo|cheapest|expensive)/iu)) {
+      spec.sort = { key: 'price', dir: desc ? 'desc' : 'asc' };
+    } else if (has(/(?:квадрат\p{L}*|kvadrat\p{L}*|м²|м2|m²|m2|sqm|size|square\s*met\p{L}*|најмал\p{L}*|najmal\p{L}*|најголем\p{L}*|najgolem\p{L}*|smallest|largest)/iu)) {
+      spec.sort = { key: 'sqm', dir: desc ? 'desc' : 'asc' };
+    } else if (asc || desc) {
+      spec.sort = { key: 'price', dir: desc ? 'desc' : 'asc' };
+    }
+  }
+  if (has(/(?:само|samo|only|филтрирај|filtriraj|прикажи|prikazi|filter)/iu)) {
+    if (has(/(?:двособн\p{L}*|dvosobn\p{L}*|two\s*bedroom|2\s*bedroom)/iu)) spec.bedrooms = 2;
+    else if (has(/(?:трисобн\p{L}*|trisobn\p{L}*|three\s*bedroom|3\s*bedroom)/iu)) spec.bedrooms = 3;
+    else if (has(/(?:еднособн\p{L}*|едносони|ednosobn\p{L}*|one\s*bedroom|1\s*bedroom)/iu)) spec.bedrooms = 1;
+    else if (has(/(?:гарсоњер\p{L}*|garsonjer\p{L}*|studio)/iu)) spec.studio = true;
+    let price: RegExpExecArray | null = null;
+    for (const v of candidates) {
+      price = /(?:до|под|do|pod|under|up\s*to|max(?:imum)?)\s*(\d{3,})/iu.exec(v);
+      if (price) break;
+    }
+    if (price) spec.maxPrice = Number(price[1]);
+    if (has(/(?:паркинг|parking|гараж\p{L}*|garage)/iu)) spec.feature = 'parking';
+    else if (has(/(?:лифт|lift|elevator)/iu)) spec.feature = 'lift';
+    else if (has(/(?:наместен|furnished)/iu)) spec.feature = 'furnished';
+    else if (has(/(?:двор|yard|garden)/iu)) spec.feature = 'yard';
+  }
+  return (spec.sort || spec.bedrooms !== undefined || spec.studio || spec.maxPrice !== undefined || spec.feature) ? spec : undefined;
+}
+
+export function applySortFilter<T extends { price?: number; sqm?: number; bedrooms?: number; studio?: boolean; features?: string[]; details?: string }>(rows: T[], spec: SortFilterSpec): T[] {
+  let out = [...rows];
+  if (spec.bedrooms !== undefined) out = out.filter(r => r.bedrooms === spec.bedrooms);
+  if (spec.studio) out = out.filter(r => r.studio === true);
+  if (spec.maxPrice !== undefined) out = out.filter(r => r.price !== undefined && r.price <= spec.maxPrice!);
+  if (spec.minPrice !== undefined) out = out.filter(r => r.price !== undefined && r.price >= spec.minPrice!);
+  if (spec.feature) {
+    const re = spec.feature === 'parking' ? /(?:паркинг|parking|гараж|garage)/iu
+      : spec.feature === 'lift' ? /(?:лифт|lift|elevator)/iu
+      : spec.feature === 'furnished' ? /(?:наместен|furnished|опремен)/iu
+      : /(?:двор|yard|garden)/iu;
+    out = out.filter(r => re.test(`${(r.features ?? []).join(' ')} ${r.details ?? ''}`));
+  }
+  if (spec.sort) {
+    const { key, dir } = spec.sort;
+    out.sort((a, b) => {
+      const av = key === 'price' ? (a.price ?? Infinity) : (a.sqm ?? Infinity);
+      const bv = key === 'price' ? (b.price ?? Infinity) : (b.sqm ?? Infinity);
+      return dir === 'asc' ? av - bv : bv - av;
+    });
+  }
+  return out;
+}
+
+export function formatArithmeticNumber(n: number): string {
+  const rounded = Math.round(n * 100) / 100;
+  const fixed = Number.isInteger(rounded) ? String(rounded) : String(rounded).replace('.', ',');
+  const [int, frac] = fixed.split(',');
+  const grouped = int!.replace(/\B(?=(\d{3})+(?!\d))/gu, '.');
+  return frac ? `${grouped},${frac}` : grouped;
+}
+
+// =========================================================================
 // TOTAL-COST ASK (owner family): "KOLKU KE ME KOSTA KOMPLET OVA?", "KOLKU
 // TREBA DA NOSAM SO MENE?", "SO KOLKU PARI TREBA DA DOJDAM?" — the client
 // asks what to BRING on signing day. Grammar-based, both scripts, wide
@@ -10858,6 +11044,10 @@ const PAY_VERBS =
 // "адвокатот кој го плаќа?", "којо плаќја адвокатот", "кој плаќал данок",
 // "kogo ke go plati notarot", "dali jas plakjam za advokat"
 // Uses Unicode word boundaries (UB/UE) instead of \b for Cyrillic support.
+// THE TAX NOUN FAMILY (Gap 6): every inflection, the common «данак» typo and
+// the English transfer-tax phrase. The old narrow /danok|данок/ missed
+// «даноци», «даночен», «данак», «данок на пренос» and «transfer tax».
+const TAX_NOUN_SRC = "данок|данокот|даноци|даноците|даночен|даночна|даночно|даночни|даночната|данак|данакот|даноц|danok|danokot|danoci|danocite|danocen|danocna|danocno|danocni|danak|danakot|danoc|такс|taks|transfer\\s+tax|property\\s+tax|purchase\\s+tax|tax";
 const PROVISION_WHO_RE = new RegExp(
   // "кој/кого/којо ... плака/плаќал/плаќја/сносва/покрива" (Cyrillic AND Latin
   // question words — "koj plakjuva danokot?" must fire like its Cyrillic twin)
@@ -10865,7 +11055,7 @@ const PROVISION_WHO_RE = new RegExp(
   _cb("којо|кој|којго|кого|коjо|коj|коjго|koj|kojgo|kogo") + "[^.!?\\n]{0,30}" + _cb(PAY_VERBS) +
   "|" +
   // "адвокатот/нотарот/danok ... плака" (reversed word order)
-  _cb("адвокат|advokat|нотар|notar|нотарот|notarot|адвокатот|advokatot|danok|данок|данокот|danokot") + "[^.!?\\n]{0,20}" + _cb(PAY_VERBS) +
+  _cb("адвокат|advokat|нотар|notar|нотарот|notarot|адвокатот|advokatot|" + TAX_NOUN_SRC) + "[^.!?\\n]{0,20}" + _cb(PAY_VERBS) +
   "|" +
   // "трошок/трошоци за/на адвокат/нотар"
   "трошо(?:к|ци)" + "\\s+" + "(?:за|на)" + "\\s+" + _cb("адвокат|advokat|нотар|notar") +
@@ -10875,7 +11065,7 @@ const PROVISION_WHO_RE = new RegExp(
   // "dali (jas/tie/nie/vie) plakjam/plati ... advokat/notar/danok" — the
   // personal form: "do I pay for the lawyer?" Object REQUIRED so "dali ke
   // plati stanot" (about the apartment) can never land here.
-  _cb("dali") + "[^.!?\\n]{0,15}" + _cb(PAY_VERBS) + "[^.!?\\n]{0,25}" + _cb("адвокат|advokat|нотар|notar|данок|danok|трошо|trosho"),
+  _cb("dali") + "[^.!?\\n]{0,15}" + _cb(PAY_VERBS) + "[^.!?\\n]{0,25}" + _cb("адвокат|advokat|нотар|notar|" + TAX_NOUN_SRC + "|трошо|trosho"),
   "iu");
 
 /** THE BARE COST-ITEM ECHO (the [05:17] capture): «АДВОКАТ НОТАР ?» — right
@@ -10891,9 +11081,9 @@ const PROVISION_WHO_RE = new RegExp(
  *  «зграда/во зградата» (a notary OFFICE in the building is not a cost). */
 const COST_WORD_L = "(?:цена|цената|трошок|трошоци|трошоот|kolku|cena|trosok|trosoci|trosok|цена|kolku)";
 const COST_ITEM_ECHO_RE = new RegExp(
-  _cb("адвокат|advokat|нотар|notar|данок|danok") + "[^.?!\\n]{0,24}(?:\\?|\\s*" + COST_WORD_L + ")"
+  _cb("адвокат|advokat|нотар|notar|" + TAX_NOUN_SRC) + "[^.?!\\n]{0,24}(?:\\?|\\s*" + COST_WORD_L + ")"
   + "|(?:\\?|\\s*" + COST_WORD_L + ")[^.?!\\n]{0,24}"
-  + _cb("адвокат|advokat|нотар|notar|данок|danok"),
+  + _cb("адвокат|advokat|нотар|notar|" + TAX_NOUN_SRC),
   "iu");
 const COST_CONTEXT_NOTARY_OFFICE_RE =
   /(?:во|vo|na|на)\s+(?:зградата|zgrabata|зграда|zgrada|приземје|prizemje|кат|kat)/iu;
@@ -10914,7 +11104,7 @@ const PROPERTY_CRITERIA_RE =
 const LEGAL_COST_ITEM_RES: Array<[string, RegExp]> = [
   ['advokat', /(?<![\p{L}\p{N}])(?:адвокат|advokat)\p{L}*(?![\p{L}\p{N}])/iu],
   ['notar', /(?<![\p{L}\p{N}])(?:нотар|notar)\p{L}*(?![\p{L}\p{N}])/iu],
-  ['danok', /(?<![\p{L}\p{N}])(?:данок|danok)\p{L}*(?![\p{L}\p{N}])/iu],
+  ['danok', new RegExp(_cb(TAX_NOUN_SRC), 'iu')],
 ];
 
 /** The DISTINCT legal-cost items a message names (advokat / notar / danok). */
@@ -10955,12 +11145,24 @@ export function detectProvisionAgencyWho(text: string): boolean {
 
 /** True when the client asks WHO pays lawyer/notary/tax. */
 export function detectProvisionWho(text: string): boolean {
+  // FUSED-SPACING AND TYPO CLASS VARIANTS (Gap 6): «којплаќаданок»,
+  // «kojplakjadanok», «transfertax» are rows from the generated class table.
+  // canonicalClassPhrase maps them back to the spaced canonical form, and the
+  // normal detector owns that form.
+  const canonical = canonicalClassPhrase(text);
+  if (canonical !== text && detectProvisionWho(canonical)) return true;
   // A QUESTION ABOUT THE AGENCY'S OWN MONEY IS A WHO-PAYS QUESTION TOO
   // («koj ja plaka provizijata?»): the cost-item family below only knows
   // lawyer/notary/tax, so it rejected this shape and the plain commission ASK
   // answered it with an amount and no payer.
   if (detectProvisionAgencyWho(text)) return true;
   if (PROVISION_WHO_RE.test(text) || extFires('provision-who', text)) return true;
+  // A TAX NOUN ALONE IS THE TAX QUESTION (Gap 6): «даноци», «даночен»,
+  // «данак», «transfer tax» — the old narrow regex only knew «данок» and the
+  // bare echo lane required a question mark or a cost word. A tax-only
+  // message with no property criteria and no paperwork ask is the who-pays
+  // tax question.
+  if (legalCostItems(text).has('danok') && !PROPERTY_CRITERIA_RE.test(text) && !PAPERWORK_ASK_RE.test(text)) return true;
   // THE BARE COST-ITEM ECHO (the [05:17] capture) — see COST_ITEM_ECHO_RE.
   // A notary/inspector OFFICE inside the building is not a cost question, and a
   // message carrying the flat's own criteria is about the flat, not the fees.
@@ -11873,8 +12075,13 @@ export function isDistanceQuestion(text: string): boolean {
   // …BUT THE SUPERLATIVE IS A RANKING, NOT A MEASUREMENT: «KOJ E NAJBLISKU DO
   // KAFICOT?» asks WHICH of the shown flats is nearest, and that question owns
   // the NEAREST_OF_SHOWN lane. The negative lookahead keeps «најблиску» out.
+  // A closeness word alone is a LOCATOR. «во Аеродром и близу Три Бисери?»
+  // names a search anchor; its «?» must not route it to the distance lane.
+  // Closeness is a measurement only beside an asking word («дали е блиску»,
+  // «колку е близу до X»).
+  const closenessWord = matchesBoth(new RegExp(`${W}(?![nн][aа][jј])(?:bli[sz]\\p{L}*|бли[сз]\\p{L}*)`, 'iu'), text);
   const explicitDistance = matchesBoth(new RegExp(`${W}(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|dalecina|далечина|rastojan\\p{L}*|растојан\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text)
-    || matchesBoth(new RegExp(`${W}(?![nн][aа][jј])(?:bli[sz]\\p{L}*|бли[сз]\\p{L}*)`, 'iu'), text);
+    || (closenessWord && matchesBoth(new RegExp(`${W}(?:kolku|колку|kolkavo|колкаво|kako|како|dali|дали)${E}`, 'iu'), text));
   if (!explicitDistance && (detectPriceAsk(text) || detectBudget(text))) return false;
   // A DISTANCE NOUN IS THE ONLY CUE THAT MAKES «… ДО X» A MEASUREMENT BY
   // ITSELF (the 2026-12-05 sweep). The place-bound fallback below exists for
@@ -12838,6 +13045,17 @@ export function detectMarketPriceAsk(text: string): boolean {
   if (firstEbNumber(text) !== undefined) return false;
   const priceWord = matchesBoth(MARKET_PRICE_WORD_RE, text);
   const rentWord = matchesBoth(MARKET_RENT_WORD_RE, text);
+  // A SEARCH WISH WITH A PROPERTY TYPE IS NOT A MARKET LEVEL (Gap 2):
+  // «барам стан под кирија во Центар?» / «i want to rent a business space in
+  // Centar?» names the tenancy word and ends with «?», but it is a search
+  // request, not «колку е киријата по квадрат». The market lane only owns the
+  // message when a price/level frame is present.
+  const searchWish = SEARCH_WISH_RE.test(text)
+    || /(?<![\p{L}\p{N}])(?:looking\s+for|want\s+to\s+rent|want\s+to\s+buy)(?![\p{L}\p{N}])/iu.test(text);
+  const searchType = /(?<![\p{L}\p{N}])(?:стан|куќ\p{L}*|деловен|простор|stan|kukj\p{L}*|deloven|prostor|flat|house|apartment|business|commercial|space)(?![\p{L}\p{N}])/iu.test(text);
+  if (searchWish && searchType && !priceWord
+    && !matchesBoth(MARKET_SQM_UNIT_RE, text)
+    && !matchesBoth(MARKET_KOLKU_MOVE_RE, text)) return false;
   // «КОЛКУ ИДАТ СТАНОВИТЕ» / «КОЛКУ ИДАТ ПО КВАДРАТ ТАМУ» — the MOVEMENT verb is
   // the price idiom itself („how much do they GO for“); there is no цена word
   // in the message at all. Requiring a price noun made both [01:16] variants

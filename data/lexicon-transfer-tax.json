@@ -1,0 +1,189 @@
+{
+  "class": "transfer-tax",
+  "structural_forms": [
+    "who_pays_tax",
+    "tax_inflection",
+    "tax_typo",
+    "tax_phrase"
+  ],
+  "variants": {
+    "cyrillic": {
+      "who_pays_tax": [
+        "кој плаќа данок",
+        "кој го плаќа данокот",
+        "дали јас плаќам данок"
+      ],
+      "tax_inflection": [
+        "даноци",
+        "даночен",
+        "даночна",
+        "данок на пренос",
+        "даночната обврска"
+      ],
+      "tax_typo": [
+        "данак",
+        "данакот",
+        "даноц",
+        "даноците"
+      ],
+      "tax_phrase": [
+        "данок при купување",
+        "данок за пренос на сопственост",
+        "transfer tax",
+        "property tax"
+      ]
+    },
+    "latin": {
+      "who_pays_tax": [
+        "koj plakja danok",
+        "koj go plakja danokot",
+        "dali jas plakjam danok"
+      ],
+      "tax_inflection": [
+        "danoci",
+        "danocen",
+        "danocna",
+        "danok na prenos",
+        "danocnata obvrska"
+      ],
+      "tax_typo": [
+        "danak",
+        "danakot",
+        "danoc",
+        "danocite"
+      ],
+      "tax_phrase": [
+        "danok pri kupuvanje",
+        "danok za prenos na sopstvenost",
+        "transfer tax",
+        "property tax"
+      ]
+    },
+    "english": {
+      "who_pays_tax": [
+        "who pays the tax",
+        "who pays the transfer tax",
+        "do i pay the tax"
+      ],
+      "tax_inflection": [
+        "taxes",
+        "taxable",
+        "tax obligation",
+        "transfer tax"
+      ],
+      "tax_typo": [
+        "taxx",
+        "trasnfer tax",
+        "proprty tax"
+      ],
+      "tax_phrase": [
+        "tax on purchase",
+        "property transfer tax",
+        "transfer tax",
+        "property tax"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "кој плаќа данок",
+    "данак",
+    "koj plakja danok",
+    "who pays the tax"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-и/-те/-ве"
+  ],
+  "sources": {
+    "detectors_lines": 13908,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190516,
+    "chat_rows": 545,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

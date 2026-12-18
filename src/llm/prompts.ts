@@ -1513,20 +1513,22 @@ function buildDiscoveryAskDetailed(slots: SlotData, recent: string[] = []): Disc
     // RENT asks about the MONTHLY rent (месечна кирија), not a purchase price —
     // "колку е киријата?" is the client's question, and the budget slot is the
     // monthly amount the presentation filters rent listings by.
-    const rent = slots.service === 'rent' && !business;
+    const rent = slots.service === 'rent';
     // A ПЛАЦ is neither a стан nor a куќа — asking "…цената на станот" on a
     // land-plot funnel names the wrong category (the same failure family as
     // the [09:29] business capture). Bank key is optional; the code line is
     // the fallback when the bank has no plac variants yet.
     criteria.push('budget');
     missing.push(askQuestion(
-      business ? 'discovery.ask.budget.business'
+      (business && rent) ? 'discovery.ask.budget.rent.business'
+        : business ? 'discovery.ask.budget.business'
         : plac ? 'discovery.ask.budget.plac'
-        : (rent && house) ? 'discovery.ask.budget.house'
+        : (rent && house) ? 'discovery.ask.budget.rent.house'
         : rent ? 'discovery.ask.budget.rent'
         : house ? 'discovery.ask.budget.house'
         : 'discovery.ask.budget.stan',
-      business ? 'До која цена го барате?'
+      (business && rent) ? 'До колку евра месечна кирија би Ви одговарала за деловниот простор?'
+        : business ? 'До која цена го барате?'
         : plac ? 'До која цена го барате плацот?'
         : (rent && house) ? 'До колку евра месечна кирија би Ви одговарала за куќата?'
         : rent ? 'До колку евра месечна кирија би Ви одговарала?'

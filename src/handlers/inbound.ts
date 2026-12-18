@@ -1,4 +1,6 @@
 import { AppConfig } from '../config';
+import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
+import { legalCostItems, extractArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter } from '../llm/deterministic';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
 import { Db } from '../store/db';
 import { ChatLogStore } from '../store/chatLog';
@@ -6961,7 +6963,11 @@ export class InboundHandler {
 
   private resolvePlace(name: string | undefined, said?: string): { name: string; lat: number; lon: number; type?: string; place_url?: string; place_id?: string } | undefined {
     const rawClean = dropAreaTail(stripPlaceFiller((name ?? '').trim()));
-    const key = rawClean.toLowerCase();
+    // A class-noun lookup depends on the AREA in the same sentence («во
+    // Центар близу мол» vs «во Аеродром близу мол»), so its cache key carries
+    // the sentence; a named place keeps the plain key.
+    const classKey = placeTypesFromNoun(rawClean.replace(/^(?:the|a|an)\s+/iu, '')) ? `|${said ?? ''}` : '';
+    const key = rawClean.toLowerCase() + classKey;
     if (key.length >= 3) {
       const cached = this.placeResolveCache.get(key);
       if (cached) return cached;
@@ -6979,6 +6985,54 @@ export class InboundHandler {
     // centar» must reach the map as «Центар», never as a token match on a bus
     // stop two neighbourhoods away.
     const clean = dropAreaTail(stripPlaceFiller((name ?? '').trim()));
+    // A DEFINITE OR NUMERIC QUANTIFIER IN A PLACE NAME IS THE SAME PLACE:
+    // «Трите Бисери» / «3 Бисери» / «trite Biseri» all name the map row
+    // «Три Бисери». Without this the fuzzy pass bound «Трите Убавици» (a
+    // different place that shares «Трите»), and the digit candidate died in
+    // the targeting veto. Exact aliases only — the loose key still signs off.
+    const numeralAliases = ((): string[] => {
+      const out: string[] = [];
+      const cyr = clean.replace(/(?<![\p{L}])(?:трите|3)(?![\p{L}])/giu, 'три');
+      if (cyr !== clean) out.push(cyr);
+      const lat = clean.replace(/(?<![\p{L}])(?:trite|3)(?![\p{L}])/giu, 'tri');
+      if (lat !== clean && !out.includes(lat)) out.push(lat);
+      return out;
+    })();
+    for (const alias of numeralAliases) {
+      const aHit = this.poiOnly(this.findPlaceCached(alias));
+      if (aHit && !isCityLevelPlace(aHit.type)
+        && placeLooseKey(normalizeLocation(aHit.name)) === placeLooseKey(normalizeLocation(alias))) return aHit;
+    }
+    // THE MALL (AND ANY CLASS NOUN) AS A NEARBY LANDMARK (Gap 4): «близу мол»
+    // / «кај мол» / «near the mall» names a CLASS, not a specific mall. The
+    // map's generic-word veto refuses the bare class noun as a name; the
+    // proximity phrase resolves to the nearest mall of that class around the
+    // area named in the same sentence (or the city centre).
+    // A fused proximity+class token («близумолот», «nearthemall») keeps the
+    // class noun after the prefix; strip it before the class lookup.
+    let classClean = clean;
+    for (let i = 0; i < 3; i++) {
+      const next = classClean
+        .replace(/^(?:the|a|an)\s+/iu, '')
+        .replace(/^(?:во\s*близина\s*на|воблизинана|близу|blizu|кај|kaj|покрај|pokraj|near|next\s*to|close\s*to|by|at|неар|тхе|цлосе|то|некст)\s*/iu, '')
+        .trim();
+      if (next === classClean) break;
+      classClean = next;
+    }
+    const mallPhrase = classPhraseMatch(said ?? '', 'mall-nearby');
+    // Only the MALL class phrase resolves a bare class noun here. A general
+    // noun like «кафиќ» in «koj e najblisku do kaficot?» is a PRONOUN for the
+    // conversation's anchor, not a request for the nearest café — letting it
+    // through replaced Броз Кафе with an unrelated «Дестан» restaurant.
+    const classTypes = mallPhrase ? ['mall', 'shopping_mall', 'department_store'] : undefined;
+    const proximitySaid = /(?:близу|blizu|кај|kaj|до|do|покрај|pokraj|near|next\s*to|close\s*to|by|at)/iu.test(said ?? '')
+      || !!mallPhrase;
+    if (classTypes && proximitySaid) {
+      const area = detectLocation(mallPhrase ?? said ?? '', KNOWN_NEIGHBORHOODS);
+      const areaPin = area ? this.landmarks?.offlineMap?.findPoiByName(area) : undefined;
+      const hit = this.landmarks?.findNearestByTypes(classTypes, areaPin);
+      if (hit) return hit;
+    }
     // THREE LETTERS ARE ENOUGH when they are an ACRONYM (the [23:00] capture:
     // «кај СЈО» — Специјално јавно обвинителство). The four-letter floor
     // rejected every 3-letter institution the map holds (СЈО, УЈП, ГОБ…), so
@@ -7098,7 +7152,7 @@ export class InboundHandler {
         }
       }
     }
-    const variants = (s: string): string[] => [s, translitToLatin(s), toCyrillic(s)];
+    const variants = (s: string): string[] => [...new Set([s, translitToLatin(s), toCyrillic(s), ...numeralAliases])];
     // CLAUSE PREFIXES: the extractor's capture is greedy, so a landmark typed
     // ahead of a second clause keeps it ("PISUVASE DO BROZ KAFE. BESE OKOLU
     // 200 000 EVRA" → "BROZ KAFE. BESE OKOLU"). The place is what stands
@@ -7372,6 +7426,25 @@ export class InboundHandler {
       (p && !isAreaNegated(text, p.name) ? p : undefined);
     for (const cand of extractPoiWishCandidates(text, { withCriteria: true })) {
       if (isAreaNegated(text, cand)) continue;
+      const a = this.resolvePlace(cand, text);
+      if (a) return a;
+    }
+    // EMBEDDED CLASS PHRASE (Gap 4): «nearthemall», «воблизинанамол»,
+    // «неар тхе малл» — the class variant may be fused or transliterated
+    // anywhere in the sentence. Map it back to the canonical spelling and
+    // resolve that through the class fallback.
+    const classPhrase = classPhraseMatch(text, 'mall-nearby');
+    if (classPhrase) {
+      const hit = this.resolvePlace(classPhrase, text);
+      if (hit) return hit;
+    }
+    // FUSED PROXIMITY + CLASS NOUN (Gap 4): «близумолот», «кајмол», and the
+    // spaced English «near the mall». The generic extractor expects a space
+    // after the preposition, so the fused generated variant never became a
+    // candidate; read the class noun directly after the proximity word.
+    for (const m of text.matchAll(/(?:близу|blizu|кај|kaj|покрај|pokraj|near|next\s*to|close\s*to)\s*(?:(?:the|a|an)\s+)?([\p{L}][\p{L}]*)/giu)) {
+      const cand = m[1];
+      if (!cand || isAreaNegated(text, cand)) continue;
       const a = this.resolvePlace(cand, text);
       if (a) return a;
     }
@@ -8317,7 +8390,8 @@ export class InboundHandler {
     this.poolMemo = null;
     this.namedStreetsMemo.clear();
     return new Promise(resolve => {
-      this.enqueue(chatId, () => this.processMessage(channel, chatId, text, opts)).then(resolve);
+      const canonical = canonicalClassPhrase(text);
+      this.enqueue(chatId, () => this.processMessage(channel, chatId, canonical, opts)).then(resolve);
     });
   }
 
@@ -9702,6 +9776,39 @@ export class InboundHandler {
     const inboundGapMs = Date.now() - session.lastInboundAt;
     session.turnSeq = (session.turnSeq ?? 0) + 1;
     this.liveActionProposal(session, inboundGapMs);
+    // SIMPLE ARITHMETIC (Gap 7): a percentage/sum/division question about a
+    // price is answered with the computed number, never read as a budget.
+    const arithmetic = extractArithmetic(text);
+    if (arithmetic) {
+      const reply = `Резултатот е ${formatArithmeticNumber(arithmetic.value)}.`;
+      routeLog(chatId, text, 'ARITHMETIC');
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, reply, 'deterministic:arithmetic');
+      return;
+    }
+    // SORT-AND-FILTER (Gap 8): re-order or narrow the batch already on the
+    // table — never a fresh search, never the old order.
+    const sortFilter = parseSortFilter(text);
+    const batchIds = session.slots.currentBatch ?? [];
+    if (sortFilter && batchIds.length > 0) {
+      const rows = (await Promise.all(batchIds.map(id => this.deps.properties.getById(id).catch(() => undefined))))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p));
+      const next = applySortFilter(rows, sortFilter);
+      if (next.length > 0) {
+        session.slots.currentBatch = next.map(p => p.id);
+        session.slots.servedSet = [...new Set([...(session.slots.servedSet ?? []), ...next.map(p => p.id)])];
+        session.slots.lastServedEntities = next.map(p => ({ type: 'property' as const, propertyId: p.id }));
+        const reply = `Ги подредив опциите според Вашето барање:\n\n${next.map(p => buildPropertyCard(p)).join('\n\n')}`;
+        routeLog(chatId, text, 'SORT_FILTER');
+        pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+        pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+        this.deps.sessions.set(session);
+        await this.sendRaw(session, reply, 'deterministic:sort-filter');
+        return;
+      }
+    }
     // THE CLIENT'S STATED RADIUS (the [18:28] capture): «ДО 2KM» widens the
     // ring for the rest of the search. A message that states none leaves the
     // slot alone; only an explicit radius writes it.
@@ -19027,7 +19134,12 @@ export class InboundHandler {
       // Lisice», no «или») can be its echo.
       const areaAfterOr = ((): boolean => {
         if (!namedArea) return false;
-        const m = /(?:^|[^\p{L}])или(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
+        // BOTH CONJUNCTIONS: «или» is the alternative spelling, «и» is the
+        // two-anchor criterion («во Дебар Маало И кај Капитол Мол»). The
+        // [21:32] capture was reported for the «или» form; the «и» form kept
+        // the anchor only until the next funnel turn, then the stale-anchor
+        // rule dropped it because `areaAlternative` was never armed.
+        const m = /(?:^|[^\p{L}])(?:или|и)(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
         if (!m) return false;
         return textNamesPlace(m[1], namedArea);
       })();
@@ -19086,7 +19198,7 @@ export class InboundHandler {
       // geography, exactly like the area-after-«или» case above.
       const placeAfterOr = ((): boolean => {
         if (!wishPlace || !namedArea) return false;
-        const m = /(?:^|[^\p{L}])или(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
+        const m = /(?:^|[^\p{L}])(?:или|и)(?:[^\p{L}]+)([\s\S]*)$/iu.exec(text);
         if (!m) return false;
         return this.placesWish(m[1]).some(p => placeLooseKey(p.name) === placeLooseKey(wishPlace.name));
       })();
@@ -26983,7 +27095,10 @@ ${contactReminder}`;
     {
       const wish = (ev as { poiAnchor?: string }).poiAnchor;
       if (wish) {
-        const placed = this.resolvePlace(wish);
+        // Pass the message so a proximity+class anchor («близу мол», «near
+        // the mall») resolves through the class fallback instead of being
+        // refused as a bare generic name.
+        const placed = this.resolvePlace(wish, rawText);
         if (placed) {
           session.slots.poiAnchor = placed.name;
           // THE PLACE'S OWN AREA IS ALWAYS ON FILE (the [04:14] capture): a
@@ -27019,6 +27134,16 @@ ${contactReminder}`;
       } else if (namedPlaces.length === 1 && (session.slots.poiPlaces?.length ?? 0) > 1) {
         session.slots.poiPlaces = undefined;
       }
+    }
+    // A PROXIMITY + CLASS NOUN IS A RESOLVED ANCHOR (Gap 4): «близу мол»,
+    // «кај мол», «near the mall». The generic event carries no named place for
+    // a class noun, so remember the resolved nearest mall on the notebook and
+    // the discovery block stops re-asking the neighbourhood.
+    if (rawText && !session.slots.poiAnchor
+      && (/(?:близу|blizu|кај|kaj|покрај|pokraj|near|next\s*to|close\s*to)\s*(?:(?:the|a|an)\s+)?[\p{L}]/iu.test(rawText)
+        || !!classPhraseMatch(rawText, 'mall-nearby'))) {
+      const classWish = this.placeWish(rawText);
+      if (classWish) await this.rememberPlace(session, classWish);
     }
     if (ev.bedrooms) {
       session.slots.bedrooms = ev.bedrooms;
@@ -27207,6 +27332,14 @@ ${contactReminder}`;
       session.slots.anywhere = true;
     }
     if (ev.sizeWaived) { session.slots.sizeWaived = true; waiverArmedNow = true; }
+    // THE UNCERTAIN RELEASE FORMS ARE ANSWERS TO THE BEDROOMS QUESTION ONLY
+    // (Gap 3): «не знам», «не сум сигурен», «не ми е гајле», «whatever»,
+    // «any number» — they waive the size when the question on the table is
+    // the bedrooms ask, never when they answer the budget or the area ask.
+    if (askedBedrooms && !ev.sizeWaived && isBedroomReleaseForm(rawText, true)) {
+      session.slots.sizeWaived = true;
+      waiverArmedNow = true;
+    }
     // A RELEASED CRITERION MUST LEAVE ITS SLOT (the V16K11 06:25 turn, §4c):
     // the client had answered «dvosoben» earlier, then released the rooms —
     // «spalnite ne se tolku bitni». sizeWaived was armed but slots.bedrooms
@@ -29869,8 +30002,9 @@ function provisionWhoKey(slots: ChatSession['slots'], text: string): string {
   // one; it is only the right answer when the tax is the only cost in the
   // message. With the lawyer/notary named too, the full who.buy copy is the
   // only answer that covers the question.
-  const isDanok = /danok|danokot|данок|данокот/i.test(text);
-  const alsoLegalCost = /адвокат|advokat|нотар|notar/i.test(text);
+  const costs = legalCostItems(text);
+  const isDanok = costs.has('danok');
+  const alsoLegalCost = costs.has('advokat') || costs.has('notar');
   if (isDanok && !alsoLegalCost && slots.service !== 'rent') return 'provision.who.danok.buy';
   return slots.service === 'rent' ? 'provision.who.rent' : 'provision.who.buy';
 }

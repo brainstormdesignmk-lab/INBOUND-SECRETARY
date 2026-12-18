@@ -87,7 +87,7 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     label: 'куќа',
   },
   flat: {
-    stems: ['стан', 'stan', 'stn'],
+    stems: ['стан', 'stan', 'stn', 'flat', 'apartment'],
     // «станбен»/«стандард» are NOT flats — see FLAT_WORD_RE's history: the
     // loose stem matched the most common word in this feed («станбена
     // површина») and the funnel served apartments the client never named.
@@ -97,12 +97,15 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
       'stan', 'stana', 'stani', 'stanot', 'stanov', 'stanovi', 'stanovite',
       'stance', 'stancevi', 'stancevite', 'stnovi', 'stnovite',
       'stn', 'stna', 'stni', 'stno', 'stnot',
+      'flat', 'flats', 'apartment', 'apartments',
     ],
     singularForms: [
       'стан', 'станот', 'стана', 'станов', 'станче', 'станчето', 'станце',
       'stan', 'stanot', 'stana', 'stanov', 'stance', 'stn', 'stna', 'stni', 'stno', 'stnot',
+      'flat', 'apartment',
     ],
     pluralForms: [
+      'flats', 'apartments',
       'стани', 'станови', 'становите', 'станцеви', 'станцевите',
       'stani', 'stanovi', 'stanovite', 'stancevi', 'stancevite',
       'stnovi', 'stnovite',
@@ -178,6 +181,9 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
       'канцелари', 'kancelari', 'магацин', 'magacin', 'продавниц', 'prodavnic',
       'бизнис', 'biznis', 'офис', 'ofis', 'склад', 'sklad', 'хала', 'hala',
       'ателје', 'atelje', 'пословен', 'posloven',
+      // English business/commercial nouns (the rent-discovery class table):
+      // «business space», «commercial space», «office», «shop», «store».
+      'business', 'commercial', 'office', 'shop', 'store', 'warehouse',
     ],
     forms: [
       'локал', 'локалот', 'локали', 'локалите', 'lokal', 'lokalot', 'lokali',
@@ -189,6 +195,7 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
       'магацин', 'магацинот', 'magacin', 'склад', 'sklad', 'хала', 'hala',
       'продавница', 'продавницата', 'prodavnica', 'ателје', 'atelje',
       'бизнис простор', 'biznis prostor',
+      'business space', 'commercial space', 'office space', 'office', 'shop', 'store', 'warehouse',
     ],
     singularForms: [
       'локал', 'локалот', 'lokal', 'lokalot', 'деловен простор', 'деловниот простор',
@@ -199,6 +206,7 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
       'магацинот', 'magacin', 'склад', 'sklad', 'хала', 'hala',
       'продавница', 'продавницата', 'prodavnica', 'ателје', 'atelje',
       'бизнис простор', 'biznis prostor',
+      'business space', 'commercial space', 'office space', 'office', 'shop', 'store', 'warehouse',
     ],
     pluralForms: ['локали', 'локалите', 'lokali', 'деловни простори'],
     formStems: ['локал', 'lokal', 'канцелари', 'kancelari', 'магацин', 'magacin'],

@@ -228,8 +228,12 @@ const SIZE_WAIVED_ANY = ['било колку', 'било какви', 'било
 // “nebitno e“) swallowed it, looping the funnel. Word-boundary anchored in
 // the slot so “nebitno“ inside a longer sentence still needs its slot (the
 // old “nebitno e“ forms keep matching independently).
-const SIZE_WAIVED_NEADJ_BARE = ['небитно', 'небитни', 'небитна', 'небитен', 'неважно', 'неважни', 'неважна'];
-const SIZE_WAIVED_NEADJ_BARE_L = ['nebitno', 'nebitni', 'nebitna', 'nebiten', 'nevazno', 'nevazni', 'nevazna'];
+const SIZE_WAIVED_NEADJ_BARE = ['небитно', 'небитни', 'небитна', 'небитен', 'неважно', 'неважни', 'неважна',
+  'сеедно', 'свеедно', 'седно', 'сеједно', 'нема врска', 'како сакате', 'по ваша желба',
+  'било која', 'било кој', 'било кое', 'било кои', 'не ми е гајле', 'немам преференција'];
+const SIZE_WAIVED_NEADJ_BARE_L = ['nebitno', 'nebitni', 'nebitna', 'nebiten', 'nevazno', 'nevazni', 'nevazna',
+  'seedno', 'sveedno', 'seeno', 'sejedno', 'sveeno', 'nema vrska', 'kako sakate', 'po vasa zelba',
+  'bilo koja', 'bilo koj', 'bilo koe', 'bilo koi', 'ne mi e gajle', 'nemam preferencija'];
 const SIZE_WAIVED_ANY_L = ['bilo kolku', 'bilo kakvi', 'bilo kakov', 'bilo kolkav', 'bilo kolku sobi', 'bilo kolku spalni'];
 // “nebitni se spalnite“ — the NEGATED ADJECTIVE as ONE token (ne+bitni fused),
 // with the DEFINITE noun form (spalnite). The 13:53 transcript: the bedrooms
@@ -243,7 +247,8 @@ const SIZE_WAIVED_NOUN_DEF_L = ['spalnite', 'sobite'];
 // NOUNDEF slots.
 const SIZE_WAIVED_NOUN_ANY = ['спални', 'соби', 'golemina', 'големина', 'spalni', 'sobi'];
 // English size doesn't matter
-const SIZE_WAIVED_EN = ["size doesn't matter", "size does not matter", "any size", "no preference"];
+const SIZE_WAIVED_EN = ["size doesn't matter", "size does not matter", "any size", "no preference",
+  'any', 'whatever', "doesn't matter", 'doesnt matter', 'does not matter', 'any number', 'any bedrooms'];
 
 // ── Price Priority (cheapest first) ──────────────────────────────────────────
 // Client says cheapest is priority — used to sort by price.

@@ -1,0 +1,153 @@
+{
+  "class": "rent-discovery-ask",
+  "structural_forms": [
+    "business_rent",
+    "house_rent",
+    "flat_rent"
+  ],
+  "variants": {
+    "cyrillic": {
+      "business_rent": [
+        "сакам да изнајмам деловен простор во Центар",
+        "барам деловен простор под кирија во Центар"
+      ],
+      "house_rent": [
+        "сакам да изнајмам куќа во Центар",
+        "барам куќа под кирија во Центар"
+      ],
+      "flat_rent": [
+        "сакам да изнајмам стан во Центар",
+        "барам стан под кирија во Центар"
+      ]
+    },
+    "latin": {
+      "business_rent": [
+        "sakam da iznajmam deloven prostor vo Centar",
+        "baram deloven prostor pod kirija vo Centar"
+      ],
+      "house_rent": [
+        "sakam da iznajmam kukja vo Centar",
+        "baram kukja pod kirija vo Centar"
+      ],
+      "flat_rent": [
+        "sakam da iznajmam stan vo Centar",
+        "baram stan pod kirija vo Centar"
+      ]
+    },
+    "english": {
+      "business_rent": [
+        "i want to rent a business space in Centar",
+        "looking for a commercial space for rent in Centar"
+      ],
+      "house_rent": [
+        "i want to rent a house in Centar",
+        "looking for a house for rent in Centar"
+      ],
+      "flat_rent": [
+        "i want to rent a flat in Centar",
+        "looking for an apartment for rent in Centar"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "сакам да изнајмам деловен простор во Центар",
+    "sakam da iznajmam kukja vo Centar",
+    "i want to rent a flat in Centar"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-и/-те/-ве"
+  ],
+  "sources": {
+    "detectors_lines": 13908,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190516,
+    "chat_rows": 545,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

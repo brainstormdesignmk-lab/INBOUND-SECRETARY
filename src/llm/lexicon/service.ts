@@ -15,7 +15,10 @@ import { NB, NA } from './text';
 import { normalizeMc } from '../normalize';
 
 /** Purchase side: копува/купи/купен + продава/продажба (the listing's side). */
-const BUY_STEMS = ['куп', 'kup', 'продажб', 'prodazb', 'продава', 'prodava', 'продав', 'prodv'];
+const BUY_STEMS = ['куп', 'kup', 'продажб', 'prodazb', 'продава', 'prodava', 'продав', 'prodv',
+  // English purchase words (the bedroom-release class table): «buy a flat»,
+  // «looking for an apartment to buy», «purchase».
+  'buy', 'buys', 'buying', 'purchase', 'purchas'];
 /** Tenancy side: изнајмува/издава/кирија/наем + rent(-anje, -iranje). */
 const RENT_STEMS = ['изнајм', 'iznajm', 'кириј', 'kirij', 'кирја', 'kirja', 'крија', 'krija',
   'издав', 'izdav', 'издад', 'izdad', 'наем', 'naem', 'rentanj', 'rentir'];

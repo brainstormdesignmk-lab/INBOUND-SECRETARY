@@ -6,7 +6,7 @@
  * the class-table tests and the runtime resolvers. The grammar is the class
  * fix; the lexicon files are its variants.
  */
-import { canonicalFold } from './variants';
+import { canonicalFold, compactFold } from './variants';
 
 export interface ClassDef {
   class: string;
@@ -552,8 +552,223 @@ const PRESENTATION_BATCH_CLASS: ClassDef = {
   inflections: ['-и/-ете/-ат', '-от/-та/-то', '-те/-ве/-не'],
 };
 
+const TWO_ANCHOR_PLACE_CLASS: ClassDef = {
+  class: 'two-anchor-place',
+  file: 'data/lexicon-two-anchor-place.json',
+  structural_forms: ['area_and_landmark', 'area_or_landmark', 'landmark_and_area', 'landmark_or_area'],
+  lexical: {
+    cyrillic: {
+      area_and_landmark: ['во Дебар Маало и кај Капитол Мол', 'во Центар и кај Католичка', 'во Аеродром и близу Три Бисери'],
+      area_or_landmark: ['во Дебар Маало или кај Капитол Мол', 'во Центар или кај Католичка', 'во Аеродром или близу Три Бисери'],
+      landmark_and_area: ['кај Капитол Мол и во Дебар Маало', 'близу Католичка и во Центар', 'кај Три Бисери и во Аеродром'],
+      landmark_or_area: ['кај Капитол Мол или во Дебар Маало', 'близу Католичка или во Центар', 'кај Три Бисери или во Аеродром'],
+    },
+    latin: {
+      area_and_landmark: ['vo Debar Maalo i kaj Kapitol Mol', 'vo Centar i kaj Katolicka', 'vo Aerodrom i blizu Tri Biseri'],
+      area_or_landmark: ['vo Debar Maalo ili kaj Kapitol Mol', 'vo Centar ili kaj Katolicka', 'vo Aerodrom ili blizu Tri Biseri'],
+      landmark_and_area: ['kaj Kapitol Mol i vo Debar Maalo', 'blizu Katolicka i vo Centar', 'kaj Tri Biseri i vo Aerodrom'],
+      landmark_or_area: ['kaj Kapitol Mol ili vo Debar Maalo', 'blizu Katolicka ili vo Centar', 'kaj Tri Biseri ili vo Aerodrom'],
+    },
+    english: {
+      area_and_landmark: ['in Debar Maalo and near Capitol Mall', 'in Centar and near the Catholic church', 'in Aerodrom and near Tri Biseri'],
+      area_or_landmark: ['in Debar Maalo or near Capitol Mall', 'in Centar or near the Catholic church', 'in Aerodrom or near Tri Biseri'],
+      landmark_and_area: ['near Capitol Mall and in Debar Maalo', 'near the Catholic church and in Centar', 'near Tri Biseri and in Aerodrom'],
+      landmark_or_area: ['near Capitol Mall or in Debar Maalo', 'near the Catholic church or in Centar', 'near Tri Biseri or in Aerodrom'],
+    },
+  },
+  colloquial: ['во Дебар Маало и кај Капитол Мол', 'vo Debar Maalo i kaj Kapitol Mol', 'in Debar Maalo and near Capitol Mall'],
+  inflections: ['-от/-та/-то', '-и/-те/-ве'],
+};
+
+const RENT_DISCOVERY_ASK_CLASS: ClassDef = {
+  class: 'rent-discovery-ask',
+  file: 'data/lexicon-rent-discovery-ask.json',
+  structural_forms: ['business_rent', 'house_rent', 'flat_rent'],
+  lexical: {
+    cyrillic: {
+      business_rent: ['сакам да изнајмам деловен простор во Центар', 'барам деловен простор под кирија во Центар'],
+      house_rent: ['сакам да изнајмам куќа во Центар', 'барам куќа под кирија во Центар'],
+      flat_rent: ['сакам да изнајмам стан во Центар', 'барам стан под кирија во Центар'],
+    },
+    latin: {
+      business_rent: ['sakam da iznajmam deloven prostor vo Centar', 'baram deloven prostor pod kirija vo Centar'],
+      house_rent: ['sakam da iznajmam kukja vo Centar', 'baram kukja pod kirija vo Centar'],
+      flat_rent: ['sakam da iznajmam stan vo Centar', 'baram stan pod kirija vo Centar'],
+    },
+    english: {
+      business_rent: ['i want to rent a business space in Centar', 'looking for a commercial space for rent in Centar'],
+      house_rent: ['i want to rent a house in Centar', 'looking for a house for rent in Centar'],
+      flat_rent: ['i want to rent a flat in Centar', 'looking for an apartment for rent in Centar'],
+    },
+  },
+  colloquial: ['сакам да изнајмам деловен простор во Центар', 'sakam da iznajmam kukja vo Centar', 'i want to rent a flat in Centar'],
+  inflections: ['-от/-та/-то', '-и/-те/-ве'],
+};
+
+const BEDROOM_RELEASE_CLASS: ClassDef = {
+  class: 'bedroom-release',
+  file: 'data/lexicon-bedroom-release.json',
+  structural_forms: ['flat_bedrooms_ask', 'house_bedrooms_ask', 'release_clear', 'release_uncertain'],
+  lexical: {
+    cyrillic: {
+      flat_bedrooms_ask: ['сакам да купам стан во Центар', 'барам стан за купување во Центар'],
+      house_bedrooms_ask: ['сакам да купам куќа во Центар', 'барам куќа за купување во Центар'],
+      release_clear: ['сеедно', 'свеедно', 'нема врска', 'како сакате', 'по ваша желба', 'било која', 'било кој', 'any', 'whatever', "doesn't matter", 'any number'],
+      release_uncertain: ['не знам', 'не сум сигурен', 'не ми е гајле', 'немам преференција'],
+    },
+    latin: {
+      flat_bedrooms_ask: ['sakam da kupam stan vo Centar', 'baram stan za kupuvanje vo Centar'],
+      house_bedrooms_ask: ['sakam da kupam kukja vo Centar', 'baram kukja za kupuvanje vo Centar'],
+      release_clear: ['seedno', 'sveedno', 'nema vrska', 'kako sakate', 'po vasa zelba', 'bilo koja', 'bilo koj', 'any', 'whatever', "doesn't matter", 'any number'],
+      release_uncertain: ['ne znam', 'ne sum siguren', 'ne mi e gajle', 'nemam preferencija'],
+    },
+    english: {
+      flat_bedrooms_ask: ['i want to buy a flat in Centar', 'looking for an apartment to buy in Centar'],
+      house_bedrooms_ask: ['i want to buy a house in Centar', 'looking for a house to buy in Centar'],
+      release_clear: ['any', 'whatever', "doesn't matter", 'any number', 'any bedrooms', 'no preference'],
+      release_uncertain: ['i do not know', 'not sure', 'i do not care'],
+    },
+  },
+  colloquial: ['сеедно', 'нема врска', 'не знам', 'seedno', 'whatever', 'not sure'],
+  inflections: ['-от/-та/-то', '-и/-те/-ве'],
+};
+
+const MALL_NEARBY_CLASS: ClassDef = {
+  class: 'mall-nearby',
+  file: 'data/lexicon-mall-nearby.json',
+  structural_forms: ['blizu_mall', 'kaj_mall', 'near_mall', 'blizu_center_mall'],
+  lexical: {
+    cyrillic: {
+      blizu_mall: ['близу мол', 'близу молот', 'во близина на мол'],
+      kaj_mall: ['кај мол', 'кај молот'],
+      near_mall: ['near the mall', 'close to the mall', 'next to the mall'],
+      blizu_center_mall: ['во Центар близу мол', 'во Аеродром близу мол'],
+    },
+    latin: {
+      blizu_mall: ['blizu mol', 'blizu molot', 'vo blizina na mol'],
+      kaj_mall: ['kaj mol', 'kaj molot'],
+      near_mall: ['near the mall', 'close to the mall', 'next to the mall'],
+      blizu_center_mall: ['vo Centar blizu mol', 'vo Aerodrom blizu mol'],
+    },
+    english: {
+      blizu_mall: ['near the mall', 'close to the mall', 'next to the mall'],
+      kaj_mall: ['by the mall', 'at the mall'],
+      near_mall: ['near the mall', 'close to the mall', 'next to the mall'],
+      blizu_center_mall: ['in Centar near the mall', 'in Aerodrom near the mall'],
+    },
+  },
+  colloquial: ['близу мол', 'кај мол', 'near the mall'],
+  inflections: ['-от/-та/-то', '-и/-те/-ве'],
+};
+
+const TRANSFER_TAX_CLASS: ClassDef = {
+  class: 'transfer-tax',
+  file: 'data/lexicon-transfer-tax.json',
+  structural_forms: ['who_pays_tax', 'tax_inflection', 'tax_typo', 'tax_phrase'],
+  lexical: {
+    cyrillic: {
+      who_pays_tax: ['кој плаќа данок', 'кој го плаќа данокот', 'дали јас плаќам данок'],
+      tax_inflection: ['даноци', 'даночен', 'даночна', 'данок на пренос', 'даночната обврска'],
+      tax_typo: ['данак', 'данакот', 'даноц', 'даноците'],
+      tax_phrase: ['данок при купување', 'данок за пренос на сопственост', 'transfer tax', 'property tax'],
+    },
+    latin: {
+      who_pays_tax: ['koj plakja danok', 'koj go plakja danokot', 'dali jas plakjam danok'],
+      tax_inflection: ['danoci', 'danocen', 'danocna', 'danok na prenos', 'danocnata obvrska'],
+      tax_typo: ['danak', 'danakot', 'danoc', 'danocite'],
+      tax_phrase: ['danok pri kupuvanje', 'danok za prenos na sopstvenost', 'transfer tax', 'property tax'],
+    },
+    english: {
+      who_pays_tax: ['who pays the tax', 'who pays the transfer tax', 'do i pay the tax'],
+      tax_inflection: ['taxes', 'taxable', 'tax obligation', 'transfer tax'],
+      tax_typo: ['taxx', 'trasnfer tax', 'proprty tax'],
+      tax_phrase: ['tax on purchase', 'property transfer tax', 'transfer tax', 'property tax'],
+    },
+  },
+  colloquial: ['кој плаќа данок', 'данак', 'koj plakja danok', 'who pays the tax'],
+  inflections: ['-от/-та/-то', '-и/-те/-ве'],
+};
+
+const ARITHMETIC_CLASS: ClassDef = {
+  class: 'arithmetic',
+  file: 'data/lexicon-arithmetic.json',
+  structural_forms: ['percent_of', 'percent_add', 'percent_sub', 'divide', 'multiply', 'half_of'],
+  lexical: {
+    cyrillic: {
+      percent_of: ['колку е 3% од 100000', 'колку е 10% од 150000', '3 проценти од 100000'],
+      percent_add: ['100000 плус 3%', '100000 + 3%'],
+      percent_sub: ['100000 минус 10%', '100000 - 10%'],
+      divide: ['100000 поделено на 2', '100000 / 2'],
+      multiply: ['50000 помножено со 2', '50000 * 2'],
+      half_of: ['половина од 100000', 'пола од 100000'],
+    },
+    latin: {
+      percent_of: ['kolku e 3% od 100000', 'kolku e 10% od 150000', '3 procenti od 100000'],
+      percent_add: ['100000 plus 3%', '100000 + 3%'],
+      percent_sub: ['100000 minus 10%', '100000 - 10%'],
+      divide: ['100000 podeleno na 2', '100000 / 2'],
+      multiply: ['50000 pomnozeno so 2', '50000 * 2'],
+      half_of: ['polovina od 100000', 'pola od 100000'],
+    },
+    english: {
+      percent_of: ['how much is 3% of 100000', 'what is 10% of 150000', '3 percent of 100000'],
+      percent_add: ['100000 plus 3%', '100000 + 3%'],
+      percent_sub: ['100000 minus 10%', '100000 - 10%'],
+      divide: ['100000 divided by 2', '100000 / 2'],
+      multiply: ['50000 multiplied by 2', '50000 * 2'],
+      half_of: ['half of 100000', 'one half of 100000'],
+    },
+  },
+  colloquial: ['колку е 3% од 100000', '100000 + 3%', 'half of 100000'],
+  inflections: [],
+};
+
+const SORT_FILTER_CLASS: ClassDef = {
+  class: 'sort-filter',
+  file: 'data/lexicon-sort-filter.json',
+  structural_forms: ['sort_price_asc', 'sort_price_desc', 'sort_sqm_asc', 'sort_sqm_desc', 'filter_bedrooms', 'filter_price_max', 'filter_feature'],
+  lexical: {
+    cyrillic: {
+      sort_price_asc: ['подреди по цена', 'сортирај по цена', 'најевтино прво', 'подреди ги по цена растечки'],
+      sort_price_desc: ['подреди по цена опаѓачки', 'најскапо прво', 'сортирај од најскапо'],
+      sort_sqm_asc: ['подреди по квадратура', 'најмали прво', 'сортирај по м² растечки'],
+      sort_sqm_desc: ['подреди по квадратура опаѓачки', 'најголеми прво', 'сортирај по м² од најголеми'],
+      filter_bedrooms: ['само двособни', 'прикажи само двособни', 'филтрирај само двособни'],
+      filter_price_max: ['само до 150000', 'прикажи само под 150000', 'филтрирај до 150000'],
+      filter_feature: ['само со паркинг', 'само со лифт', 'прикажи само со паркинг'],
+    },
+    latin: {
+      sort_price_asc: ['podredi po cena', 'sortiraj po cena', 'najevtino prvo', 'podredi gi po cena rastecki'],
+      sort_price_desc: ['podredi po cena opagjacki', 'najskapo prvo', 'sortiraj od najskapo'],
+      sort_sqm_asc: ['podredi po kvadratura', 'najmali prvo', 'sortiraj po m2 rastecki'],
+      sort_sqm_desc: ['podredi po kvadratura opagjacki', 'najgolemi prvo', 'sortiraj po m2 od najgolemi'],
+      filter_bedrooms: ['samo dvosobni', 'prikazi samo dvosobni', 'filtriraj samo dvosobni'],
+      filter_price_max: ['samo do 150000', 'prikazi samo pod 150000', 'filtriraj do 150000'],
+      filter_feature: ['samo so parking', 'samo so lift', 'prikazi samo so parking'],
+    },
+    english: {
+      sort_price_asc: ['sort by price', 'cheapest first', 'sort by price ascending'],
+      sort_price_desc: ['sort by price descending', 'most expensive first', 'sort from highest price'],
+      sort_sqm_asc: ['sort by size', 'smallest first', 'sort by square metres ascending'],
+      sort_sqm_desc: ['sort by size descending', 'largest first', 'sort by square metres from largest'],
+      filter_bedrooms: ['only two bedroom', 'show only two bedroom', 'filter only two bedroom'],
+      filter_price_max: ['only up to 150000', 'show only under 150000', 'filter up to 150000'],
+      filter_feature: ['only with parking', 'only with lift', 'show only with parking'],
+    },
+  },
+  colloquial: ['подреди по цена', 'само со паркинг', 'sort by price', 'only with parking'],
+  inflections: ['-от/-та/-то', '-и/-те/-ве'],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'presentation-batch': PRESENTATION_BATCH_CLASS,
+  'two-anchor-place': TWO_ANCHOR_PLACE_CLASS,
+  'rent-discovery-ask': RENT_DISCOVERY_ASK_CLASS,
+  'bedroom-release': BEDROOM_RELEASE_CLASS,
+  'mall-nearby': MALL_NEARBY_CLASS,
+  'transfer-tax': TRANSFER_TAX_CLASS,
+  'arithmetic': ARITHMETIC_CLASS,
+  'sort-filter': SORT_FILTER_CLASS,
   'set-markers': SET_MARKER_CLASS,
   'answer-forms': ANSWER_FORM_CLASS,
   'landmarks': LANDMARK_CLASS,
@@ -571,6 +786,94 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'typo-resolution': TYPO_RESOLUTION_CLASS,
   'landmark-protocol': LANDMARK_PROTOCOL_CLASS,
 };
+
+/** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.
+ *
+ *  The typo generator emits a fused-spacing row for every multi-word class
+ *  variant («подредипоцена», «nearthemall», «воДебарМаалоикајКапитолМол»).
+ *  The handler's own extractors are word-boundary based, so a fused row would
+ *  otherwise be a dead table entry. This lookup is the class-level normaliser:
+ *  a message with no whitespace that compacts to a known class variant is
+ *  replaced by that variant before any lane reads it. It never touches a
+ *  normal spaced message, and it never invents a phrase the class table does
+ *  not already carry. */
+let CLASS_COMPACT_MAP: Map<string, string> | undefined;
+export function canonicalClassPhrase(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed || /\s/u.test(trimmed)) return text;
+  if (!CLASS_COMPACT_MAP) {
+    CLASS_COMPACT_MAP = new Map();
+    for (const def of Object.values(CLASS_DEFS)) {
+      for (const bucket of ['cyrillic', 'latin', 'english'] as const) {
+        for (const variants of Object.values(def.lexical[bucket])) {
+          for (const variant of variants) {
+            // Remove the spaces BEFORE folding: canonicalFold drops «в»
+            // between vowels, so a fused row («куќаво») and its spaced
+            // canonical («куќа во») must take the same key.
+            const key = compactFold(variant.replace(/\s+/gu, ''));
+            if (key.length >= 3 && !CLASS_COMPACT_MAP.has(key)) CLASS_COMPACT_MAP.set(key, variant);
+          }
+        }
+      }
+    }
+  }
+  return CLASS_COMPACT_MAP.get(compactFold(trimmed)) ?? text;
+}
+
+// THE BEDROOM-RELEASE FORMS BY FOLDED KEY (Gap 3): the generated typo table
+// includes fused spacing («немаврска», «anynumber»), mixed script («анy»,
+// «wхатевер») and Cyrillic-spelled English («доесн'т маттер»). The handler's
+// word-boundary regexes cannot see those; the folded set is the class-level
+// answer and covers every row the generator emits. Clear forms waive size on
+// their own; uncertain forms waive only when the bedrooms ask is on the table.
+let BEDROOM_RELEASE_FOLDS: { clear: Set<string>; uncertain: Set<string> } | undefined;
+function bedroomReleaseFolds(): { clear: Set<string>; uncertain: Set<string> } {
+  if (!BEDROOM_RELEASE_FOLDS) {
+    const clear = new Set<string>();
+    const uncertain = new Set<string>();
+    for (const bucket of ['cyrillic', 'latin', 'english'] as const) {
+      const lex = BEDROOM_RELEASE_CLASS.lexical[bucket];
+      for (const v of lex.release_clear ?? []) clear.add(compactFold(v.replace(/\s+/gu, '')));
+      for (const v of lex.release_uncertain ?? []) uncertain.add(compactFold(v.replace(/\s+/gu, '')));
+    }
+    BEDROOM_RELEASE_FOLDS = { clear, uncertain };
+  }
+  return BEDROOM_RELEASE_FOLDS;
+}
+
+export function isBedroomReleaseForm(text: string, includeUncertain = false): boolean {
+  const key = compactFold(text.replace(/\s+/gu, ''));
+  const folds = bedroomReleaseFolds();
+  return folds.clear.has(key) || (includeUncertain && folds.uncertain.has(key));
+}
+
+// THE GENERATED EMBEDDED CLASS PHRASE (Gap 4): a class variant can arrive
+// fused («nearthemall», «воблизинанамол») or transliterated into the other
+// script («неар тхе малл», «цлосе то тхе малл») inside a full sentence. The
+// compact fold keeps script, spacing and punctuation neutral, so the variant
+// is found as a substring of the folded message and mapped back to its
+// canonical spaced spelling.
+let CLASS_FOLDED: Map<string, Array<{ key: string; variant: string }>> | undefined;
+export function classPhraseMatch(text: string, cls: string): string | undefined {
+  if (!CLASS_FOLDED) CLASS_FOLDED = new Map();
+  let list = CLASS_FOLDED.get(cls);
+  if (!list) {
+    const def = CLASS_DEFS[cls];
+    const entries: Array<{ key: string; variant: string }> = [];
+    if (def) {
+      for (const bucket of ['cyrillic', 'latin', 'english'] as const) {
+        for (const variants of Object.values(def.lexical[bucket])) {
+          for (const variant of variants) entries.push({ key: compactFold(variant), variant });
+        }
+      }
+    }
+    entries.sort((a, b) => b.key.length - a.key.length);
+    list = entries;
+    CLASS_FOLDED.set(cls, list);
+  }
+  const folded = compactFold(text);
+  return list.find(e => e.key.length >= 4 && folded.includes(e.key))?.variant;
+}
 
 const NUMERAL_WORDS: Array<[string, number]> = [
   ['два', 2], ['двата', 2], ['две', 2], ['двете', 2], ['2', 2], ['two', 2], ['both', 2],

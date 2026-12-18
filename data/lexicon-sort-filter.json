@@ -1,0 +1,229 @@
+{
+  "class": "sort-filter",
+  "structural_forms": [
+    "sort_price_asc",
+    "sort_price_desc",
+    "sort_sqm_asc",
+    "sort_sqm_desc",
+    "filter_bedrooms",
+    "filter_price_max",
+    "filter_feature"
+  ],
+  "variants": {
+    "cyrillic": {
+      "sort_price_asc": [
+        "подреди по цена",
+        "сортирај по цена",
+        "најевтино прво",
+        "подреди ги по цена растечки"
+      ],
+      "sort_price_desc": [
+        "подреди по цена опаѓачки",
+        "најскапо прво",
+        "сортирај од најскапо"
+      ],
+      "sort_sqm_asc": [
+        "подреди по квадратура",
+        "најмали прво",
+        "сортирај по м² растечки"
+      ],
+      "sort_sqm_desc": [
+        "подреди по квадратура опаѓачки",
+        "најголеми прво",
+        "сортирај по м² од најголеми"
+      ],
+      "filter_bedrooms": [
+        "само двособни",
+        "прикажи само двособни",
+        "филтрирај само двособни"
+      ],
+      "filter_price_max": [
+        "само до 150000",
+        "прикажи само под 150000",
+        "филтрирај до 150000"
+      ],
+      "filter_feature": [
+        "само со паркинг",
+        "само со лифт",
+        "прикажи само со паркинг"
+      ]
+    },
+    "latin": {
+      "sort_price_asc": [
+        "podredi po cena",
+        "sortiraj po cena",
+        "najevtino prvo",
+        "podredi gi po cena rastecki"
+      ],
+      "sort_price_desc": [
+        "podredi po cena opagjacki",
+        "najskapo prvo",
+        "sortiraj od najskapo"
+      ],
+      "sort_sqm_asc": [
+        "podredi po kvadratura",
+        "najmali prvo",
+        "sortiraj po m2 rastecki"
+      ],
+      "sort_sqm_desc": [
+        "podredi po kvadratura opagjacki",
+        "najgolemi prvo",
+        "sortiraj po m2 od najgolemi"
+      ],
+      "filter_bedrooms": [
+        "samo dvosobni",
+        "prikazi samo dvosobni",
+        "filtriraj samo dvosobni"
+      ],
+      "filter_price_max": [
+        "samo do 150000",
+        "prikazi samo pod 150000",
+        "filtriraj do 150000"
+      ],
+      "filter_feature": [
+        "samo so parking",
+        "samo so lift",
+        "prikazi samo so parking"
+      ]
+    },
+    "english": {
+      "sort_price_asc": [
+        "sort by price",
+        "cheapest first",
+        "sort by price ascending"
+      ],
+      "sort_price_desc": [
+        "sort by price descending",
+        "most expensive first",
+        "sort from highest price"
+      ],
+      "sort_sqm_asc": [
+        "sort by size",
+        "smallest first",
+        "sort by square metres ascending"
+      ],
+      "sort_sqm_desc": [
+        "sort by size descending",
+        "largest first",
+        "sort by square metres from largest"
+      ],
+      "filter_bedrooms": [
+        "only two bedroom",
+        "show only two bedroom",
+        "filter only two bedroom"
+      ],
+      "filter_price_max": [
+        "only up to 150000",
+        "show only under 150000",
+        "filter up to 150000"
+      ],
+      "filter_feature": [
+        "only with parking",
+        "only with lift",
+        "show only with parking"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "подреди по цена",
+    "само со паркинг",
+    "sort by price",
+    "only with parking"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "-и/-те/-ве"
+  ],
+  "sources": {
+    "detectors_lines": 13908,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190516,
+    "chat_rows": 545,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

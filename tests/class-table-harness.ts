@@ -28,11 +28,11 @@ class FailingLlm implements LlmClient {
 /** The four flats of the 21:59 capture (74, 78, 84, 66) plus a fifth for the
  *  numeral «five» rows of the set-marker table. */
 export const POOL: Property[] = [
-  { eb: 74, id: 74, location: 'Центар', address: 'УЛ. А 1', price: 190000, bedrooms: 3, sqm: 72, size: '72 м²', service: 'buy' },
-  { eb: 78, id: 78, location: 'Центар', address: 'УЛ. Б 2', price: 185000, bedrooms: 3, sqm: 82, size: '82 м²', service: 'buy' },
-  { eb: 84, id: 84, location: 'Центар', address: 'УЛ. В 3', price: 156000, bedrooms: 2, sqm: 64, size: '64 м²', service: 'buy' },
+  { eb: 74, id: 74, location: 'Центар', address: 'УЛ. А 1', price: 190000, bedrooms: 3, sqm: 72, size: '72 м²', service: 'buy', features: ['паркинг'] },
+  { eb: 78, id: 78, location: 'Центар', address: 'УЛ. Б 2', price: 185000, bedrooms: 3, sqm: 82, size: '82 м²', service: 'buy', features: ['лифт'] },
+  { eb: 84, id: 84, location: 'Центар', address: 'УЛ. В 3', price: 156000, bedrooms: 2, sqm: 64, size: '64 м²', service: 'buy', features: ['паркинг'] },
   { eb: 66, id: 66, location: 'Центар', address: 'УЛ. Г 4', price: 137000, bedrooms: 3, sqm: 79, size: '79 м²', service: 'buy' },
-  { eb: 90, id: 90, location: 'Центар', address: 'УЛ. Д 5', price: 180000, bedrooms: 3, sqm: 75, size: '75 м²', service: 'buy' },
+  { eb: 90, id: 90, location: 'Центар', address: 'УЛ. Д 5', price: 180000, bedrooms: 3, sqm: 75, size: '75 м²', service: 'buy', features: ['лифт'] },
 ];
 
 /** The rate of each flat, as the locale formats it (2.639 / 2.256 / …). */
@@ -46,6 +46,11 @@ class PoolProps extends PropertyService {
   async getByEb(eb: number): Promise<Property | undefined> { return this.rows.find(r => r.eb === eb); }
   async getById(id: number): Promise<Property | undefined> { return this.rows.find(r => r.id === id); }
   async getAllEbs(): Promise<Set<number>> { return new Set(this.rows.map(r => r.eb)); }
+  async locations(): Promise<string[]> { return [...new Set(this.rows.map(r => r.location).filter((x): x is string => !!x))]; }
+  async placesNamedIn(_text: string): Promise<string[]> { return []; }
+  async search(): Promise<Property[]> { return this.rows; }
+  async closestMatches(): Promise<Property[]> { return this.rows; }
+  async candidates(): Promise<Property[]> { return this.rows; }
   get healthy(): boolean { return true; }
 }
 
