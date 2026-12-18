@@ -776,3 +776,147 @@ passing 208, reported replay row 1)`.
 13. **Mechanism counter output.** From `logs/counter-output.log`: `[partial-description] extracted attributes {"type":"studio","area":"Центар","same_area":true,"that_you_had":true,"help_request":true}; feed search: 4 matches, ЕБ 60, ЕБ 61, ЕБ 63, ЕБ 89; presented to the client`; `[FIX2] state=property_locate presentedIds=[50,60,61,63,89] feeRejections=0 partialDescription={...}`; second turn `{"type":"studio","area":"Центар","same_area":true,"price":"cheap","floor":-1,"that_you_had":true,"help_request":true}; feed search: 1 match, ЕБ 60; presented to the client`.
 
 **Updated ledger row/status:** `FIX_LEDGER.md` Part B row: `partial-description second instance | tests/partial-description-second-instance-class-table.test.ts | data/lexicon-partial-description-second.json + data/lexicon-partial-description-second-typos.json | 612 | 612 | 234 | logs/ct-final-both.log | class table passes; operator TUI verification pending`.
+
+---
+
+## Class 15 — promised presentation batches (`presentation-batch`, Gap 5)
+
+1. **Class name.** “Show the next ones” after a promised presentation batch — the next-pair rule.
+2. **Design gap.** A promise that six more flats remained served all six at once instead of showing the next pair and keeping the remainder.
+3. **Class table.** `tests/class-tables/presentation-batch-class-table.test.ts`: **rows 310**, structural forms **3** (`show_pair_answer`, `show_next_pair_answer`, `unrelated_answer`), lexicon variants **61**, scripts **2** (Cyrillic, Latin), languages **2** (Macedonian, English), typo variants: **10 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, diacritic_omission, numeral, latin_to_cyrillic, misspelling), matrix **930** cases (forms × served counts 2/6/20), reported replay **row 2** (`ПОКАЖИ ГИ` with six remaining).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-presentation-batch.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-presentation-batch-typos.json` (310 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; canonical folding at runtime.
+7. **Failing class-table test before the fix.** `logs/gap5-presentation-batch-before.log`: **237 rows failed**; example `cyrillic/show_pair_answer/"покажи ги": pair rule for N=6: exactly the next pair is served` — all six were served at once.
+8. **Class fix.** Fix type: **record + resolver + handler contract.** `src/handlers/inbound.ts` caps a promised presentation turn at two cards and re-arms the next promise with the remaining count; `src/llm/answerForms.ts` and `src/llm/variantGrammar.ts` add the next-pair answer grammar; `scripts/build-training-set.ts` adds the training policy. Fee/commission/booking invariants untouched; no new lane/router order.
+9. **Passing class table.** `logs/gap5-presentation-batch-after.log`: `# tests 3`, `# pass 3`, `# fail 0`.
+10. **Full suite summary.** Class table and targeted pinned tests pass; TUI frame/PTY checks pass after the combined gap fixes (`logs/tui-frame-check-gap-fixes.log`, `logs/tui-pty-check-gap-fixes.log`). Full `npm test` was not completed in this session (limitation).
+11. **Architecture question.** Additive record/resolver contract, no new lane or `ROUTING_ORDER` change; operator acceptance of the combined batch pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder (operator-only). Real-handler replay log `logs/gap5-presentation-batch-after.log` passes: six remaining + `ПОКАЖИ ГИ` serves two and leaves four.
+13. **Mechanism counter output.** `logs/gap5-presentation-batch-after.log`: `[proposal] promised set resolved: 6 cards` then next-pair serve and `[proposal] recorded: present_set([3, 4]) src=served_set`; counter summary `# pass 3`.
+
+---
+
+## Class 16 — two-anchor place (`two-anchor-place`, Gap 1)
+
+1. **Class name.** An area and a landmark joined by `и`/`или` — two named geographies in one ask.
+2. **Design gap.** The area survived the budget turn but the landmark anchor was dropped when the pair was joined by `и` or in a questioned/typographic form, so the search locked to one geography.
+3. **Class table.** `tests/class-tables/two-anchor-place-class-table.test.ts`: **rows 196**, structural forms **4** (`area_and_landmark`, `area_or_landmark`, `landmark_and_area`, `landmark_or_area`), lexicon variants **36**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, diacritic_omission, translit_ambiguous, numeral, latin_to_cyrillic), reported replay **row 1** (`ВО ДЕБАР МААЛО И КАЈ КАПИТОЛ МОЛ` → `ДО 150000`).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-two-anchor-place.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-two-anchor-place-typos.json` (196 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; numeral aliases (`трите`/`3`/`trite` → `три`/`tri`) normalised at runtime.
+7. **Failing class-table test before the fix.** `logs/gap1-two-anchor-before.log`: 12 rows failed; before the fix the reported replay lost the anchor: `the anchor is Капитол: {"service":"buy","location":"Дебар Маало","house":false,"flat":true,"budget":"150000"}`.
+8. **Class fix.** Fix type: **grammar + resolver.** `src/handlers/inbound.ts` accepts `и` beside `или` in `areaAfterOr`/`placeAfterOr` and keeps both geographies; `resolvePlaceUncached` normalises definite/numeric landmark names, `deterministic.ts` lets numeric landmark names through the POI extractor, and `isDistanceQuestion` no longer treats a bare closeness locator with `?` as a distance question. Fee/commission/booking/place invariants preserved; no new lane or router change.
+9. **Passing class table.** `logs/gap1-two-anchor-after.log`: `# tests 2`, `# pass 2`, `# fail 0`, `EXIT:0`.
+10. **Full suite summary.** Targeted pinned tests + `distance-question.test.ts` + `lexicon-agreement.test.ts` + `targeted2` pass; full `npm test` not run in full in this session (limitation).
+11. **Architecture question.** Additive grammar/resolver fix; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Real-handler replay in `logs/gap1-two-anchor-after.log` passes: replay row keeps `Капитол` after `ДО 150000`; representative Cyrillic/Latin/English probes bind `Три Бисери` in both geographies.
+13. **Mechanism counter output.** `logs/gap1-two-anchor-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; replay turn reaches `discovery` with `poiAnchor` and both places recorded.
+
+---
+
+## Class 17 — rent discovery ask (`rent-discovery-ask`, Gap 2)
+
+1. **Class name.** Rent discovery asks for monthly rent — and business space also asks m².
+2. **Design gap.** Rent searches asked for purchase price or used purchase wording; business rent did not ask the area in m².
+3. **Class table.** `tests/class-tables/rent-discovery-ask-class-table.test.ts`: **rows 94**, structural forms **3** (`business_rent`, `house_rent`, `flat_rent`), lexicon variants **18**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, diacritic_omission, misspelling, translit_ambiguous, latin_to_cyrillic), reported replay **row 1** (business rent).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-rent-discovery-ask.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-rent-discovery-ask-typos.json` (94 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; English flat/apartment and business/commercial/office/shop/store/warehouse lexemes added to the shared property lexicon with singular/plural partition.
+7. **Failing class-table test before the fix.** `logs/gap2-rent-discovery-before.log`: **37 rows failed**; example `rent asks monthly rent (and m² for business)` — purchase-price wording served for rent.
+8. **Class fix.** Fix type: **handler contract + response data.** `src/data/responses.ts` and `src/scripts/generateResponses.ts` add `discovery.ask.budget.rent.house` and `.business` with monthly-rent wording; `src/llm/prompts.ts` selects the rent budget key; `detectService` probes raw + normalised text; `detectBusiness` adds Macedonian/English business lexemes and a `делоен` fuzzy fallback; `detectMarketPriceAsk` is vetoed on search wishes with a property type. Fee/commission invariants untouched.
+9. **Passing class table.** `logs/gap2-rent-discovery-after.log`: `# tests 2`, `# pass 2`, `# fail 0`, `EXIT:0`.
+10. **Full suite summary.** Class table passes; targeted pinned tests and TUI checks pass after the combined fixes; full `npm test` not completed in this session (limitation).
+11. **Architecture question.** Additive response key and handler selection; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Replay log `logs/gap2-rent-discovery-after.log`: business rent replay asks m² and monthly rent, never purchase price; flat/house ask monthly rent.
+13. **Mechanism counter output.** `logs/gap2-rent-discovery-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; each row slots `service=rent` and the ask copy matches `(месечн|кирија|monthly|rent)`.
+
+---
+
+## Class 18 — bedroom ask and release forms (`bedroom-release`, Gap 3)
+
+1. **Class name.** Flat and house both ask bedrooms; any release form waives the size question.
+2. **Design gap.** The funnel asked bedrooms inconsistently for houses, and answers such as `СЕЕДНО`, `НЕМА ВРСКА`, `КАКО САКАТЕ`, `any`, `whatever` re-asked the size criterion instead of releasing it.
+3. **Class table.** `tests/class-tables/bedroom-release-class-table.test.ts`: **rows 245**, structural forms **4** (`flat_bedrooms_ask`, `house_bedrooms_ask`, `release_clear`, `release_uncertain`), lexicon variants **51**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, diacritic_omission, misspelling, latin_to_cyrillic), reported replay **row 1** (`СЕЕДНО` after the bedrooms ask).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-bedroom-release.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-bedroom-release-typos.json` (245 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; release forms added in `src/llm/grammar.ts` and folded through `isBedroomReleaseForm()`.
+7. **Failing class-table test before the fix.** `logs/gap3-bedroom-release-before.log`: **43 rows failed** (and the first run had 202 rows failed); release answers re-asked size, English buy rows failed service detection.
+8. **Class fix.** Fix type: **grammar.** `src/llm/grammar.ts` adds release forms to `SIZE_WAIVED_NEADJ_BARE`/`_L` and `SIZE_WAIVED_EN`; `isBedroomReleaseForm()` in `src/llm/deterministic.ts` (folded matching) is used by `detectSizeWaived` and the handler uncertain-release gate; `src/llm/lexicon/service.ts` adds English `buy/buys/buying/purchase/purchas` stems. Fee/commission/booking invariants untouched.
+9. **Passing class table.** `logs/gap3-bedroom-release-after.log`: `# tests 2`, `# pass 2`, `# fail 0`, `EXIT:0`.
+10. **Full suite summary.** Class table passes; targeted pinned tests and TUI checks pass after the combined fixes; full `npm test` not completed in this session (limitation).
+11. **Architecture question.** Additive grammar/form recognition; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Replay log `logs/gap3-bedroom-release-after.log`: `СЕЕДНО` after the bedrooms ask waives size; flat and house asks name bedrooms.
+13. **Mechanism counter output.** `logs/gap3-bedroom-release-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; `detectSizeWaived` probe over all `release_clear` rows had 0 misses.
+
+---
+
+## Class 19 — mall nearby (`mall-nearby`, Gap 4)
+
+1. **Class name.** A proximity phrase plus a mall class noun (`близу мол`, `кај мол`, `near the mall`) resolves to the nearest mall anchor.
+2. **Design gap.** The generic class noun was refused as a place name, so the funnel re-asked the area instead of anchoring the nearest mall in the named area (or city centre).
+3. **Class table.** `tests/class-tables/mall-nearby-class-table.test.ts`: **rows 142**, structural forms **4** (`blizu_mall`, `kaj_mall`, `near_mall`, `blizu_center_mall`), lexicon variants **30**, scripts **2**, languages **2**, typo variants: **7 rule families** (canonical, case, punctuation, spacing, translit_standard, diacritic_omission, latin_to_cyrillic), reported replay **row 1** (`БЛИЗУ МОЛ`).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-mall-nearby.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-mall-nearby-typos.json` (142 rows).
+6. **Transliteration and diacritic rules.** Shared standard transliteration and diacritic omission tables; fused proximity+class forms and transliterated phrases are matched through `classPhraseMatch()`.
+7. **Failing class-table test before the fix.** `logs/gap4-mall-nearby-before.log`: 2 rows failed after the first pass (`inCentarnearthemall`, `inAerodromnearthemall`) because the class fallback depended on area cleanup instead of the canonical mall phrase.
+8. **Class fix.** Fix type: **resolver.** `src/geo/offlineMap.ts` adds `nearestPoisOfTypes()`; `src/geo/landmarks.ts` adds `findNearestByTypes()`; `resolvePlaceUncached` in `src/handlers/inbound.ts` uses `classPhraseMatch(said, 'mall-nearby')` for mall-only class types and area detection, with the fused/transliterated phrase scan in `placeWish`; `applySlots` remembers the proximity-class anchor. A general class-noun match was removed so a pronoun like `кафиќот` keeps the conversation anchor (Броз Кафе), not an unrelated restaurant.
+9. **Passing class table.** `logs/gap4-mall-nearby-after.log`: `# tests 2`, `# pass 2`, `# fail 0`, `EXIT:0`.
+10. **Full suite summary.** Class table, `targeted2` (`mall-place-answer`, `place-class-noun-veto`, `capture-1227-landmark-anaphor`, `area-and-place-routing`) and TUI checks pass; full `npm test` not completed in this session (limitation).
+11. **Architecture question.** Additive resolver/geo helper; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Replay log `logs/gap4-mall-nearby-after.log`: `близу мол` binds a mall instead of re-asking the area; Cyrillic/Latin/English and fused typo rows pass.
+13. **Mechanism counter output.** `logs/gap4-mall-nearby-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; `classPhraseMatch` probe resolves `воблизинанамол`, `nearthemall`, `inCentarnearthemall`, `inAerodromnearthemall` to canonical mall phrases.
+
+---
+
+## Class 20 — transfer tax (`transfer-tax`, Gap 6)
+
+1. **Class name.** Who pays the transfer tax — every tax inflection, spelling and question shape.
+2. **Design gap.** Tax inflections and typos fell through to the generic `who.buy` copy or were not recognised as a who-pays-tax question.
+3. **Class table.** `tests/class-tables/transfer-tax-class-table.test.ts`: **rows 212**, structural forms **4** (`who_pays_tax`, `tax_inflection`, `tax_typo`, `tax_phrase`), lexicon variants **46**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, diacritic_omission, misspelling, latin_to_cyrillic), reported replay **row 1** (`КОЈ ПЛАЌА ДАНАК?`).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-transfer-tax.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-transfer-tax-typos.json` (212 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; tax nouns and legal-cost phrases normalised in the detector.
+7. **Failing class-table test before the fix.** `logs/gap6-transfer-tax-before.log`: **187 rows failed** `detectProvisionWho`; example `not ok 1 - transfer-tax class table: every tax form is a who-pays question`.
+8. **Class fix.** Fix type: **handler contract / detector.** `src/llm/deterministic.ts` broadens `TAX_NOUN_SRC`, legal-cost patterns, canonical recursion and bare-tax fallback in `detectProvisionWho`; `src/handlers/inbound.ts` makes `provisionWhoKey` use `legalCostItems` so tax asks route to `provision.who.danok.buy`; `provision.rule.hold` remains digit-free and the commission/fee isolation contract is unchanged.
+9. **Passing class table.** `logs/gap6-transfer-tax-after.log`: `# tests 2`, `# pass 2`, `# fail 0`.
+10. **Full suite summary.** Class table passes; targeted pinned tests and TUI checks pass after the combined fixes; full `npm test` not completed in this session (limitation).
+11. **Architecture question.** Additive detector/answer-key recognition; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Replay log `logs/gap6-transfer-tax-after.log`: `КОЈ ПЛАЌА ДАНАК?` answers the tax key instead of generic `who.buy` copy; all tax inflections/typos resolve.
+13. **Mechanism counter output.** `logs/gap6-transfer-tax-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; detector probe over all 212 rows had 0 misses.
+
+---
+
+## Class 21 — simple arithmetic (`arithmetic`, Gap 7)
+
+1. **Class name.** Simple percent, divide, multiply and half questions over prices.
+2. **Design gap.** `КОЛКУ Е 3% ОД 100000?` had no lane; the amount was read as a budget and the turn fell into discovery, while a phone number in contact collection could be misread as a division.
+3. **Class table.** `tests/class-tables/arithmetic-class-table.test.ts`: **rows 164**, structural forms **6** (`percent_of`, `percent_add`, `percent_sub`, `divide`, `multiply`, `half_of`), lexicon variants **39**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, misspelling, latin_to_cyrillic, diacritic_omission), reported replay **row 1** (`КОЛКУ Е 3% ОД 100000?`).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-arithmetic.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-arithmetic-typos.json` (164 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; arithmetic expressions normalised with `arithmeticText()` and number formatting uses local decimal comma.
+7. **Failing class-table test before the fix.** `logs/gap7-arithmetic-before.log`: **164 rows failed** plus replay failure; example `not ok 1 - arithmetic class table: every arithmetic form returns the computed result`.
+8. **Class fix.** Fix type: **handler contract + deterministic detector.** `src/llm/deterministic.ts` adds `extractArithmetic()` and `formatArithmeticNumber()`; `src/handlers/inbound.ts` adds an arithmetic fast lane. Phone-shape guard and whole-message/ask qualification keep contact numbers (`ZORAN 078/914 196`) and dates out of the lane; the TUI PTY failure that exposed this is fixed. Fee/commission invariants untouched.
+9. **Passing class table.** `logs/gap7-arithmetic-after.log`: `# tests 2`, `# pass 2`, `# fail 0`, `EXIT:0`; rerun after the phone guard.
+10. **Full suite summary.** Class table, TUI frame/PTY checks pass; full `npm test` not completed in this session (limitation).
+11. **Architecture question.** Additive fast lane/detector; no new lane added to the 149-lane chain, router mirror or `ROUTING_ORDER`; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Real PTY check `logs/tui-pty-check-gap-fixes.log` passes: `ZORAN 078/914 196` is saved as contact data, not answered as arithmetic; class replay `КОЛКУ Е 3% ОД 100000?` returns `3000`.
+13. **Mechanism counter output.** `logs/gap7-arithmetic-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; detector probe over all 164 rows had 0 misses; `extractArithmetic('ZORAN 078/914 196')` returns `undefined`.
+
+---
+
+## Class 22 — sort and filter the current batch (`sort-filter`, Gap 8)
+
+1. **Class name.** `ПОДРЕДИ ПО ЦЕНА`, `САМО СО ПАРКИНГ` — re-order or narrow the batch already on the table.
+2. **Design gap.** A sort/filter request had no lane and fell through to discovery/presentation, re-serving the batch in its original order or asking for a criterion already given.
+3. **Class table.** `tests/class-tables/sort-filter-class-table.test.ts`: **rows 326**, structural forms **7** (`sort_price_asc`, `sort_price_desc`, `sort_sqm_asc`, `sort_sqm_desc`, `filter_bedrooms`, `filter_price_max`, `filter_feature`), lexicon variants **65**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, diacritic_omission, translit_ambiguous, latin_to_cyrillic, numeral), reported replay **row 1** (`ПОДРЕДИ ПО ЦЕНА`).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-sort-filter.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-sort-filter-typos.json` (326 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission tables; raw and normalised scripts are both matched by `parseSortFilter()`.
+7. **Failing class-table test before the fix.** `logs/gap8-sort-filter-before.log`: `not ok 2 - sort-filter reported replay: «ПОДРЕДИ ПО ЦЕНА» sorts the batch cheapest first` — `cheapest first: [90]` instead of `[66,84,78,74]`; the class table was skipped before the lane existed.
+8. **Class fix.** Fix type: **handler contract + deterministic parser/apply.** `src/llm/deterministic.ts` adds `parseSortFilter()` and `applySortFilter()`; `src/handlers/inbound.ts` re-serves the sorted/filtered batch cards without a fresh search. Existing batch/set records preserved; no new lane/router order change.
+9. **Passing class table.** `logs/gap8-sort-filter-after.log`: `# tests 2`, `# pass 2`, `# fail 0`.
+10. **Full suite summary.** Class table passes; targeted pinned tests and TUI checks pass after the combined fixes; full `npm test` not completed in this session (limitation).
+11. **Architecture question.** Additive handler lane on the current batch; no new lane in the 149-lane chain/router/`ROUTING_ORDER`; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Replay log `logs/gap8-sort-filter-after.log`: `ПОДРЕДИ ПО ЦЕНА` re-serves `[66,84,78,74]` cheapest first; filter rows narrow to the expected set.
+13. **Mechanism counter output.** `logs/gap8-sort-filter-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; probe over all 326 rows had 0 misses.
