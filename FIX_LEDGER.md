@@ -459,4 +459,6 @@ reported conversation are "instance fix, class fix pending" — the Part B/C wor
 | 410 | c9817b7 | 2026-12-15 | Record the pending proposal and the promised set, measure landmark anchors, name the EB in distance copy, and serve the per-m² list for the whole set | promised set | 11 | record | yes (tests/answer-forms-class-table.test.ts) | class fix (class table rows 542, passing 542, reported replay row 102) |
 | 411 | 440ac21 | 2026-12-17 | Class-fix expansion: lexicon query, typo generation, class tables, resolution paths, handler set contract, comparison handler, verification rules | comparison / rate list | 9 | handler contract | yes (tests/comparison-class-table.test.ts) | class fix (class table rows 372, passing 372, reported replay row 1) |
 
-Rows: 411. Class tables found: 14.
+| 412 | 640166d | 2026-12-18 | Serve promised presentations as the next pair and keep the remainder count | promised set | 11 | record | yes (tests/class-tables/presentation-batch-class-table.test.ts) | class fix (class table rows 310, passing 310, matrix 930 cases, reported replay row 2) |
+
+Rows: 412. Class tables found: 15.
