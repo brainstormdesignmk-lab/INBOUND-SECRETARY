@@ -80,7 +80,7 @@ const REL_DAY_RE = /(задутре|zadutre|утре|utre|денес|денес�
 // the CLIENT side had no such prefix, so the message carried no time at all,
 // never reached the owner, and the surroundings lane answered it with a
 // landmark. «накај» means "towards" and a bare hour after it is only a clock.
-const CLOCK_RE = /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj)\s*(\d{1,2})(?:[:.](\d{2}))?\b/i;
+const CLOCK_RE = /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj|at|after|around)\s*(\d{1,2})(?:[:.](\d{2}))?\b/i;
 // A bare hour WITH the hour-word suffix: "6 saat", "6 саати", "6 casot" —
 // Latin transcripts write the hour as digits + the hour noun. The suffix
 // anchors the digits as a clock (a bare "6" alone never parses as a time).
@@ -219,7 +219,7 @@ const DATE_RE = /(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/;
 // "претпладне" contains "пладне" — the alternation must never let the short
 // word shadow the long one.
 const PART_RE =
-  /(наутро|наутрото|утрово|утрина|nautro|utrovo|претпладне|pretpladne|попладне|popladne|навечер|вечерва|вечер|navecer|vecer|пладне|на пладне|pladne|на полноќ|polnok)/i;
+  /(наутро|наутрото|утрово|утрина|nautro|utrovo|претпладне|pretpladne|попладне|popladne|навечер|вечерва|вечер|navecer|vecer|пладне|на пладне|pladne|на полноќ|polnok|afternoon|evening|noon|midday|morning)/i;
 
 // DAY + TRAILING BARE HOUR ("PONEDELIK 6", "сабота 6", "петок 19") — the day
 // names the day and the trailing digit IS the clock, no prefix and no hour
@@ -267,11 +267,11 @@ export function hasPeriodHint(s: string): boolean {
 }
 
 function partHour(t: string): number | undefined {
-  if (/(наутро|утрово|утрина|nautro|utrovo)/i.test(t)) return 9;
+  if (/(наутро|утрово|утрина|nautro|utrovo|morning)/i.test(t)) return 9;
   if (/(претпладне|pretpladne)/i.test(t)) return 10;
-  if (/(попладне|popladne)/i.test(t)) return 16;
-  if (/(пладне|pladne)/i.test(t)) return 12;
-  if (/(навечер|вечерва|вечер|navecer|vecer)/i.test(t)) return 19;
+  if (/(попладне|popladne|afternoon)/i.test(t)) return 16;
+  if (/(пладне|pladne|noon|midday)/i.test(t)) return 12;
+  if (/(навечер|вечерва|вечер|navecer|vecer|evening)/i.test(t)) return 19;
   if (/(полноќ|polnok)/i.test(t)) return 0;
   return undefined;
 }
@@ -309,8 +309,8 @@ function offeredDow(t: string, digitIndex?: number): number | undefined {
 
 function relOffset(t: string): number | undefined {
   if (/(задутре|zadutre)/i.test(t)) return 2;
-  if (/(утре|utre)/i.test(t)) return 1;
-  if (/(денес|денеска|denes|deneska)/i.test(t)) return 0;
+  if (/(утре|utre|tomorrow)/i.test(t)) return 1;
+  if (/(денес|денеска|днес|днеска|денска|denes|deneska|dnes|dneska|today)/i.test(t)) return 0;
   return undefined;
 }
 
@@ -350,6 +350,7 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   const rg = t.match(TIME_RANGE_RE); // closed range → its FIRST clock
   const ah = t.match(ASSENT_HOUR_RE); // «PA NEKA BIDE 5» — consent frame + digit
   const clock = hw ?? th ?? t.match(CLOCK_RE);
+  const pm = t.match(/(?<![\p{L}\p{N}])(\d{1,2})\s*(?:pm|p\.m\.)(?![\p{L}\p{N}])/iu);
   if (hc !== undefined) {
     hour = hc * 60 + 30; // "пет и пол" = 5:30
   } else if (dhm) {
@@ -381,6 +382,9 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
     // exactly like every other bare clock.
     const h = Number(ah[1]);
     if (h >= 0 && h <= 23) hour = h * 60;
+  } else if (pm) {
+    const h = Number(pm[1]);
+    if (h >= 1 && h <= 23) hour = ((h % 12) + 12) * 60;
   } else if (clock) {
     const h = Number(clock[1]);
     const m = clock[2] ? Number(clock[2]) : 0;
@@ -497,7 +501,10 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   // A phrase that resolved into the past pushes forward: a weekday already
   // past this week -> next week; a relative day always lands ahead already.
   // An EXPLICIT date ("11.06.2026") is the client's stated day — respected.
-  if (!explicitYear && base.getTime() <= now.getTime()) base.setDate(base.getDate() + 7);
+  // An explicit TODAY stays today even when the named clock is already past:
+  // "денес напладне" / "today at noon" is still today's visit (Class 13).
+  const explicitToday = rel === 0 && !hasDate && dow === undefined;
+  if (!explicitYear && base.getTime() <= now.getTime() && !explicitToday) base.setDate(base.getDate() + 7);
   return base;
 }
 
@@ -622,7 +629,7 @@ export function hasClockHint(s: string): boolean {
   // одговара?» can be just «6». Without this the merge/validator gates treated
   // the client's answer as "no time" and the funnel asked the term again.
   if (LONE_HOUR_RE.test(s)) return true;
-  return /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj)\s*\d{1,2}\b/i.test(s);
+  return /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj|at|after|around)\s*\d{1,2}\b/i.test(s);
 }
 
 /** Canonical Macedonian weekday named in the phrase ("VTORNIK" → "вторник"),
@@ -665,7 +672,7 @@ export function isWeekendTerm(phrase: string, now: Date = new Date()): boolean {
 // weekday — it must not be re-anchored onto the term on the table, and it must
 // not be treated as "no day" (that would send the owner a needless re-ask).
 const RELATIVE_DAY_RE =
-  /(?<![\p{L}])(?:утре|utre|денес|denes|задутре|zadutre|другиот\s+ден|naredniot\s+den)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:утре|utre|tomorrow|денес|денеска|днес|днеска|денска|denes|deneska|dnes|dneska|today|задутре|zadutre|другиот\s+ден|naredniot\s+den)(?![\p{L}])/iu;
 
 /** Does the phrase name the DAY itself — a weekday in either script, a relative
  *  day, or an explicit date? THE [10:24] CONTRACT: a phrase that names a day is

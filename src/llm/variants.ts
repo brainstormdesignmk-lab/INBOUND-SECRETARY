@@ -173,10 +173,20 @@ export function expectedTokens(phrase: string): string[] {
  *   • one-slip token match on long words (станоиве);
  *   • the fused spacing variant (овиетри).
  */
+const TEXT_TOKENS_CACHE = new Map<string, string[]>();
+function matchTokens(text: string): string[] {
+  const hit = TEXT_TOKENS_CACHE.get(text);
+  if (hit) return hit;
+  const out = tokensOf(text);
+  if (TEXT_TOKENS_CACHE.size > 512) TEXT_TOKENS_CACHE.clear();
+  TEXT_TOKENS_CACHE.set(text, out);
+  return out;
+}
+
 export function matchVariantPhrase(text: string, phrase: string): boolean {
   const want = expectedTokens(phrase);
   if (want.length === 0) return false;
-  const have = tokensOf(text);
+  const have = matchTokens(text);
   if (have.length === 0) return false;
   if (want.length === 1) {
     if (have.some(t => tokenMatches(t, want[0]!))) return true;

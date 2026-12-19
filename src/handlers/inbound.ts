@@ -1,5 +1,6 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
+import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter } from '../llm/deterministic';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
 import { Db } from '../store/db';
@@ -3850,6 +3851,10 @@ export class InboundHandler {
       || (session.slots.visitEbs?.length ?? 0) > 0
       || session.slots.feeDisclosed === true
       || session.slots.visitPlan !== undefined
+      || session.slots.propertyId !== undefined
+      || session.slots.interestedPropertyId !== undefined
+      || (session.slots.presentedIds?.length ?? 0) > 0
+      || detectVisitInterest(text) || detectVisitRequest(text)
       || ['closing', 'contact_collection', 'visit_scheduling', 'owner_checking', 'time_confirm', 'pending']
         .includes(session.state);
     if (!live) return;
@@ -3868,6 +3873,370 @@ export class InboundHandler {
     if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return;
     if (parseVisitDateTime(said) === undefined) return;
     session.slots.visitTime = said;
+  }
+
+  /** V1 property-match resolver that runs at the TOP of the turn, before the
+   *  existing recall/availability/describe lanes read the session. It applies
+   *  the class grammar's type + region filters and binds the specific property
+   *  (feed row) the client names; the later lanes then answer with THAT row. */
+  private async preResolveV1Property(session: ChatSession, text: string): Promise<string | undefined> {
+    // FEE / COMMISSION TRAFFIC STANDS EVERY PROPERTY-MATCH LANE DOWN: a
+    // rhetorical fee challenge («KAJ SE VIDELO PARI ZA OTVARANJE STAN») carries
+    // a property noun and a place word, but it is a NAG on the fee ladder, not a
+    // request for a property card (AGENTS §2).
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectFeeWhy(text) || detectFeeAmountAsk(text)
+      || detectProvisionAsk(text) || detectProvisionWho(text) || detectProvisionResistance(text)
+      || detectVisitCancellation(text)) return undefined;
+    const pm = parsePropertyMatchClass(text);
+    const stock = parsePlaceStockClass(text);
+    if (!pm && !stock.matched) return undefined;
+    const s = session.slots;
+    if (pm) {
+      if (pm.type === 'house') { s.house = true; s.flat = undefined; s.business = undefined; s.plac = undefined; s.residential = undefined; }
+      else if (pm.type === 'flat') { s.house = false; s.flat = true; s.garsonjera = undefined; s.business = undefined; s.plac = undefined; s.residential = undefined; }
+      else if (pm.type === 'studio') { s.house = false; s.flat = true; s.garsonjera = true; s.business = undefined; s.plac = undefined; s.residential = undefined; }
+      else if (pm.type === 'business') { s.business = true; s.house = undefined; s.flat = undefined; s.plac = undefined; s.residential = undefined; }
+      else if (pm.type === 'plac') { s.plac = true; s.house = undefined; s.flat = undefined; s.business = undefined; s.residential = undefined; }
+      // A bare type noun is a filter only. The place/area resolver runs only
+      // when the sentence carries a class place/recall/availability/info form;
+      // a production wish like «стан кај Броз кафе» or a street search keeps
+      // its own existing lane.
+      const classPlaceIntent = pm.forms.includes('type_region') || pm.forms.includes('previous_ref')
+        || pm.availability || pm.info;
+      let hit: { name: string; lat: number; lon: number; type?: string } | undefined;
+      if (classPlaceIntent) {
+        if (pm.area) s.location = pm.area;
+        if (pm.placeQuery) hit = this.resolvePlace(pm.placeQuery, text);
+        if (!hit && pm.recall) hit = this.placeWish(text) ?? this.resolvePlace('Католичка', text);
+        if (hit) s.poiAnchor = hit.name;
+      }
+      const placeTerm = pm.placeQuery
+        ?? (pm.recall && !pm.area ? 'Католичка' : undefined);
+      const wantsSpecific = pm.specific && classPlaceIntent
+        && (pm.recall || pm.availability || pm.info || pm.forms.includes('type_region'));
+      if (wantsSpecific) {
+        const all = await this.deps.properties.getAll();
+        const matchesType = (p: Property): boolean => {
+          if (pm.type === 'house') return p.house === true;
+          if (pm.type === 'flat') return p.house !== true && p.business !== true && p.plac !== true && p.studio !== true;
+          if (pm.type === 'studio') return p.studio === true;
+          if (pm.type === 'business') return p.business === true;
+          if (pm.type === 'plac') return p.plac === true;
+          // no type in the sentence: take the bound/table row's own type
+          const bound = s.propertyId ?? s.interestedPropertyId
+            ?? (s.currentBatch ?? []).slice(-1)[0];
+          const ref = bound !== undefined ? all.find(p => p.eb === bound || p.id === bound) : undefined;
+          if (!ref) return true;
+          if (ref.house === true) return p.house === true;
+          if (ref.business === true) return p.business === true;
+          if (ref.plac === true) return p.plac === true;
+          if (ref.studio === true) return p.studio === true;
+          return p.house !== true && p.business !== true && p.plac !== true;
+        };
+        let rows = all.filter(matchesType);
+        if (s.service) rows = rows.filter(p => !p.service || p.service === s.service);
+        if (pm.area) {
+          const want = areaKey(pm.area);
+          const inA = rows.filter(p => areaKey(p.location ?? '') === want);
+          if (inA.length > 0) rows = inA;
+        }
+        if (hit || placeTerm) {
+          const near = rows.filter(p => {
+            const dist = hit && typeof p.lat === 'number' && typeof p.lon === 'number'
+              && p.lat !== 0 && p.lon !== 0 ? this.placeDistM(hit, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+            if (dist <= 700) return true;
+            if (hit && textNamesPlace(adText(p), hit.name)) return true;
+            const ad = adText(p).toLowerCase();
+            return !!placeTerm && !pm.area && ad.includes(placeTerm.toLowerCase());
+          });
+          if (near.length > 0) rows = near;
+        }
+        if (rows.length > 0) {
+          const ranked = hit
+            ? [...rows].sort((a, b) => {
+              const d = (p: Property): number => (typeof p.lat === 'number' && typeof p.lon === 'number') ? this.placeDistM(hit!, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+              return d(a) - d(b) || a.eb - b.eb;
+            })
+            : rows;
+          const chosen = ranked[0]!;
+          if (!s.service && chosen.service) s.service = chosen.service;
+          if (pm.availability || pm.info || pm.recall) {
+            // recall binds the houses AT the named place (one house near the
+            // Catholic church is EB 50); the card set is the houses found.
+            const set = (pm.recall && !pm.availability && !pm.info ? ranked.slice(0, 2) : ranked.slice(0, 1));
+            if (pm.availability) {
+              // PLACE-STOCK HANDLER CONTRACT (Class 16): answer the availability
+              // HERE, before the stock-absence/search lanes. Call the ack BEFORE
+              // replacing the table so it still names the resolved EB against
+              // the cards the client was reading.
+              session.state = 'closing';
+              s.ownerContactPending = true;
+              const ack = await this.availabilityReply(chosen, session, text);
+              s.propertyId = chosen.eb;
+              s.currentBatch = set.map(p => p.id);
+              s.presentedIds = set.map(p => p.id);
+              s.describedEbs = set.map(p => p.id);
+              s.lastServedEntities = set.map(p => ({ type: 'property' as const, propertyId: p.id }));
+              s.servedSet = [...new Set([...(s.servedSet ?? []), ...set.map(p => p.id)])];
+              // A specific-property ask always names the resolved row (the
+              // class contract: the client asked about THIS house).
+              return ack.includes(`Евидентен број ${chosen.eb}`)
+                ? ack : `${boundFlatIdentity(chosen)}\n${ack}`;
+            }
+            s.propertyId = chosen.eb;
+            s.currentBatch = set.map(p => p.id);
+            // REPLACE the table: the specific property is the whole subject
+            // now (old presented flats must not leak into its description or
+            // availability answer).
+            s.presentedIds = set.map(p => p.id);
+            s.describedEbs = set.map(p => p.id);
+            s.lastServedEntities = set.map(p => ({ type: 'property' as const, propertyId: p.id }));
+            s.servedSet = [...new Set([...(s.servedSet ?? []), ...set.map(p => p.id)])];
+            if (pm.info) {
+              session.state = 'presentation';
+              const intro = buildDescribeIntro(1, {
+                house: chosen.house, business: chosen.business,
+                plac: chosen.plac, garsonjera: chosen.studio === true,
+              });
+              return `${intro}\n\n${buildPropertyCard(chosen)}\n\n${INFO_CARD_CONFIRM}`;
+            }
+          }
+          // A PURE TYPE+REGION / RECALL TURN IS ANSWERED HERE with the
+          // resolved houses. It runs before the identity/recall/discovery
+          // lanes, so «куќата што ја видов» / «имаше една куќа…» can never be
+          // met with a discovery question or an EB prompt — the row is already
+          // resolved (Classes 14/16 contract).
+          const pureLocate = !pm.availability && !pm.info
+            && (pm.recall || (pm.forms.includes('type_region') && !detectAcquisitionWish(text)));
+          const sl = extractSlots(text);
+          const hasExtraCriteria = sl.budget != null || sl.bedrooms != null || sl.sqm != null || sl.priceMin != null;
+          if (pureLocate && !hasExtraCriteria) {
+            const set = ranked.slice(0, 2);
+            s.propertyId = chosen.eb;
+            s.currentBatch = set.map(p => p.id);
+            s.presentedIds = set.map(p => p.id);
+            s.describedEbs = set.map(p => p.id);
+            s.lastServedEntities = set.map(p => ({ type: 'property' as const, propertyId: p.id }));
+            s.servedSet = [...new Set([...(s.servedSet ?? []), ...set.map(p => p.id)])];
+            const lead = buildLocateLandmarkEntry(hit?.name ?? (pm.area ?? ''), s.location, s, set.length);
+            return `${lead}\n\n${buildLocateMatches(set, session.history.length)}`;
+          }
+        }
+      }
+    }
+    return undefined;
+  }
+
+  /** V1 Continuation classes: today's visit record + day memory, property-match
+   *  type/region resolver, and the place-stock availability/information
+   *  context. This runs once per turn after the ordinary slot merge and before
+   *  the discovery/presentation lanes, so the resolver reads the SAME slots the
+   *  funnel reads (no parallel state). */
+  private v1DayWord(label: string): string {
+    if (label === 'today') return 'денес';
+    if (label === 'tomorrow') return 'утре';
+    return label;
+  }
+
+  private v1DayLabelFromTerm(term: string, memLabel?: string): string | undefined {
+    const folded = canonicalFold(term);
+    if (/(денес|денеска|днес|днеска|денска|denes|deneska|dnes|dneska|today)/u.test(folded) || /\btoday\b/iu.test(term)) return 'today';
+    if (/(утре|utre|tomorrow)/u.test(folded) || /\btomorrow\b/iu.test(term)) return 'tomorrow';
+    const wd = extractDayWord(term);
+    if (wd) return wd;
+    return memLabel;
+  }
+
+  private v1IsoDate(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  private async applyV1ClassRecords(session: ChatSession, text: string): Promise<void> {
+    const now = new Date();
+    const today = resolveTodayVisitClass(text, now);
+    const daySpeech = resolveDaySpeechClass(text, now);
+    const pm = parsePropertyMatchClass(text);
+    const visitStates = ['visit_scheduling', 'owner_checking', 'time_confirm', 'contact_collection', 'closing'];
+    const visitLive = visitStates.includes(session.state)
+      || session.slots.visitWanted === true
+      || session.slots.viewingFeeAgreed === true
+      || (session.slots.visitEbs?.length ?? 0) > 0
+      || (session.slots.visitTime ?? '').trim().length > 0;
+
+    // ── TODAY-VISIT + DAY-MEMORY RECORD ────────────────────────────────────
+    if (daySpeech?.kind === 'day' && daySpeech.dateIso && daySpeech.dayLabel) {
+      session.slots.visitDayMemory = {
+        dateIso: daySpeech.dateIso, dayLabel: daySpeech.dayLabel,
+        phrase: this.v1DayWord(daySpeech.dayLabel), recordedAt: Date.now(),
+      };
+    }
+    if (today) {
+      session.slots.visitDayMemory = {
+        dateIso: today.dateIso, dayLabel: 'today', phrase: 'денес', recordedAt: Date.now(),
+      };
+      const stored = (session.slots.visitTime ?? '').trim();
+      if (today.oneTurn) {
+        // TODAY + TIME: one-turn completion — canonical complete term, record
+        // the proposal, never ask the day or the clock again.
+        session.slots.visitTime = today.canonical;
+        session.slots.visitProposal = {
+          dateIso: today.dateIso, time: today.time, dayLabel: 'today',
+          oneTurn: true, canonical: today.canonical, recordedAt: Date.now(),
+          operatorNotified: session.slots.visitProposal?.operatorNotified,
+        };
+      } else {
+        // Bare "today": the date is recorded; an existing clock is KEPT
+        // (day-confirmation), otherwise the clock is the only missing piece.
+        const storedParsed = stored ? parseVisitDateTime(stored, now) : undefined;
+        const storedHasClock = !!storedParsed && hasClockHint(stored);
+        if (!storedHasClock && visitLive) session.slots.visitTime = 'денес';
+        const time = storedHasClock ? `${String(storedParsed!.getHours()).padStart(2, '0')}:${String(storedParsed!.getMinutes()).padStart(2, '0')}` : undefined;
+        session.slots.visitProposal = {
+          dateIso: today.dateIso, time, dayLabel: 'today',
+          oneTurn: !!time, canonical: (session.slots.visitTime ?? 'денес'),
+          recordedAt: Date.now(), operatorNotified: session.slots.visitProposal?.operatorNotified,
+        };
+      }
+    } else if (daySpeech?.kind === 'day' && daySpeech.dateIso && daySpeech.dayLabel) {
+      const dayWord = this.v1DayWord(daySpeech.dayLabel);
+      const stored = (session.slots.visitTime ?? '').trim();
+      const storedParsed = stored ? parseVisitDateTime(stored, now) : undefined;
+      const storedHasClock = !!storedParsed && hasClockHint(stored) && hasDayWord(stored);
+      if (!stored && visitLive && visitStates.includes(session.state)) session.slots.visitTime = dayWord;
+      // A day-only statement after a clock retains the clock (applySlots
+      // already merged when stored was complete; this is the belt-and-braces
+      // for a day record whose canonical form is needed for the proposal).
+      if (storedHasClock) {
+        const label = this.v1DayLabelFromTerm(session.slots.visitTime ?? '', daySpeech.dayLabel);
+        const time = `${String(storedParsed!.getHours()).padStart(2, '0')}:${String(storedParsed!.getMinutes()).padStart(2, '0')}`;
+        session.slots.visitProposal = {
+          dateIso: daySpeech.dateIso, dayLabel: daySpeech.dayLabel, time,
+          oneTurn: label === 'today' && !!time, canonical: session.slots.visitTime ?? stored,
+          recordedAt: Date.now(), operatorNotified: session.slots.visitProposal?.operatorNotified,
+        };
+      } else {
+        session.slots.visitProposal = {
+          dateIso: daySpeech.dateIso, dayLabel: daySpeech.dayLabel,
+          time: undefined, oneTurn: false, canonical: session.slots.visitTime ?? dayWord,
+          recordedAt: Date.now(), operatorNotified: session.slots.visitProposal?.operatorNotified,
+        };
+      }
+    } else if (daySpeech?.kind === 'clock' && daySpeech.time) {
+      const stored = (session.slots.visitTime ?? '').trim();
+      const mem = session.slots.visitDayMemory;
+      const storedDayOnly = stored && hasDayWord(stored) && !hasClockHint(stored) ? stored : '';
+      const dayWord = storedDayOnly || (mem ? this.v1DayWord(mem.dayLabel) : '');
+      if (dayWord && (visitLive || stored)) {
+        const merged = `${dayWord} во ${daySpeech.time}`;
+        session.slots.visitTime = merged;
+        const parsed = parseVisitDateTime(merged, now)!;
+        const label = this.v1DayLabelFromTerm(merged, mem?.dayLabel);
+        session.slots.visitProposal = {
+          dateIso: this.v1IsoDate(parsed), time: daySpeech.time, dayLabel: label ?? 'today',
+          oneTurn: label === 'today', canonical: merged, recordedAt: Date.now(),
+          operatorNotified: session.slots.visitProposal?.operatorNotified,
+        };
+        if (label === 'today') {
+          session.slots.visitDayMemory = {
+            dateIso: this.v1IsoDate(parsed), dayLabel: 'today', phrase: 'денес', recordedAt: Date.now(),
+          };
+        }
+      }
+    }
+
+    // Keep day memory in sync with any complete/precise visitTime the funnel
+    // already holds (the old slot is still the source of truth for the owner
+    // ask, so the proposal record mirrors it when nothing above wrote one).
+    {
+      const vt = (session.slots.visitTime ?? '').trim();
+      const parsed = vt ? parseVisitDateTime(vt, now) : undefined;
+      if (vt && parsed && !session.slots.visitProposal && session.slots.visitWanted) {
+        const label = this.v1DayLabelFromTerm(vt, session.slots.visitDayMemory?.dayLabel);
+        if (label) {
+          session.slots.visitProposal = {
+            dateIso: this.v1IsoDate(parsed),
+            time: hasClockHint(vt) || hasPeriodHint(vt) ? `${String(parsed.getHours()).padStart(2, '0')}:${String(parsed.getMinutes()).padStart(2, '0')}` : undefined,
+            dayLabel: label, oneTurn: label === 'today' && (hasClockHint(vt) || hasPeriodHint(vt)),
+            canonical: vt, recordedAt: Date.now(),
+          };
+        }
+      }
+    }
+
+    // ── PROPERTY-MATCH / PLACE-STOCK RESOLVER ───────────────────────────────
+    if (!pm && !parsePlaceStockClass(text).matched) return;
+    if (pm) {
+      const s = session.slots;
+      if (pm.type === 'house') {
+        s.house = true; s.flat = undefined; s.business = undefined; s.plac = undefined; s.residential = undefined;
+      } else if (pm.type === 'flat') {
+        s.house = false; s.flat = true; s.garsonjera = undefined; s.business = undefined; s.plac = undefined; s.residential = undefined;
+      } else if (pm.type === 'studio') {
+        s.house = false; s.flat = true; s.garsonjera = true; s.business = undefined; s.plac = undefined; s.residential = undefined;
+      } else if (pm.type === 'business') {
+        s.business = true; s.house = undefined; s.flat = undefined; s.plac = undefined; s.residential = undefined;
+      } else if (pm.type === 'plac') {
+        s.plac = true; s.house = undefined; s.flat = undefined; s.business = undefined; s.residential = undefined;
+      }
+      const classPlaceIntent = pm.forms.includes('type_region') || pm.forms.includes('previous_ref')
+        || pm.availability || pm.info;
+      let hit: { name: string; lat: number; lon: number; type?: string } | undefined;
+      if (classPlaceIntent) {
+        if (pm.area) s.location = pm.area;
+        if (pm.placeQuery) hit = this.resolvePlace(pm.placeQuery, text) ?? this.placeWish(text);
+        if (!hit && pm.recall) {
+          hit = this.placeWish(text) ?? this.resolvePlace('Католичка', text);
+        }
+        if (hit) s.poiAnchor = hit.name;
+      }
+      if (pm.specific && classPlaceIntent && (pm.recall || pm.availability || pm.info) && pm.type) {
+        const all = await this.deps.properties.getAll();
+        const matchesType = (p: Property): boolean => {
+          if (pm.type === 'house') return p.house === true;
+          if (pm.type === 'flat') return p.house !== true && p.business !== true && p.plac !== true && p.studio !== true;
+          if (pm.type === 'studio') return p.studio === true;
+          if (pm.type === 'business') return p.business === true;
+          return p.plac === true;
+        };
+        let rows = all.filter(matchesType);
+        const svc = s.service;
+        if (svc) rows = rows.filter(p => !p.service || p.service === svc);
+        if (pm.area) {
+          const want = areaKey(pm.area);
+          rows = rows.filter(p => areaKey(p.location ?? '') === want);
+        }
+        if (hit) {
+          const near = rows.filter(p => (typeof p.lat === 'number' && typeof p.lon === 'number'
+            && p.lat !== 0 && p.lon !== 0 && this.placeDistM(hit!, p.lat, p.lon) <= 700)
+            || textNamesPlace(adText(p), hit!.name));
+          if (near.length > 0) rows = near;
+        }
+        if (rows.length === 0 && pm.area) {
+          // fall back to the type+service feed only when the area filter leaves
+          // nothing (honest no-stock), never to another type.
+          const loose = all.filter(matchesType).filter(p => !svc || !p.service || p.service === svc);
+          if (loose.length > 0) rows = loose;
+        }
+        if (rows.length > 0) {
+          const ranked = hit
+            ? [...rows].sort((a, b) => {
+              const d = (p: Property): number => (typeof p.lat === 'number' && typeof p.lon === 'number') ? this.placeDistM(hit!, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+              return d(a) - d(b) || a.eb - b.eb;
+            })
+            : rows;
+          const chosen = ranked[0]!;
+          if (!s.service && chosen.service) s.service = chosen.service;
+          if (pm.availability || pm.info) {
+            s.propertyId = chosen.eb;
+            s.currentBatch = [chosen.id];
+            s.presentedIds = [...new Set([...(s.presentedIds ?? []), chosen.id])];
+            s.describedEbs = [...new Set([...(s.describedEbs ?? []), chosen.id])];
+            s.lastServedEntities = [{ type: 'property' as const, propertyId: chosen.id }];
+            s.servedSet = [...new Set([...(s.servedSet ?? []), chosen.id])];
+          }
+        }
+      }
+    }
   }
 
   private multiVisitEbs(session: ChatSession, text: string, knownEbs?: Set<number>): number[] {
@@ -9790,17 +10159,65 @@ export class InboundHandler {
     }
     // SORT-AND-FILTER (Gap 8): re-order or narrow the batch already on the
     // table — never a fresh search, never the old order.
+    const listSort = resolveListSortClass(text);
     const sortFilter = parseSortFilter(text);
     const batchIds = session.slots.currentBatch ?? [];
-    if (sortFilter && batchIds.length > 0) {
-      const rows = (await Promise.all(batchIds.map(id => this.deps.properties.getById(id).catch(() => undefined))))
-        .filter((p): p is NonNullable<typeof p> => Boolean(p));
-      const next = applySortFilter(rows, sortFilter);
-      if (next.length > 0) {
+    if ((listSort || sortFilter) && (batchIds.length > 0 || listSort)) {
+      let rows = batchIds.length > 0
+        ? (await Promise.all(batchIds.map(id => this.deps.properties.getById(id).catch(() => undefined))))
+          .filter((p): p is NonNullable<typeof p> => Boolean(p))
+        : [];
+      // LIST-SORT CONTEXT (Class 15): no batch on the table yet (or the
+      // message also states fresh criteria) — resolve the context set from the
+      // feed with the client's criteria, then sort THAT set in the requested
+      // direction. Never fall through to the single-result extreme lane.
+      if (rows.length === 0 && listSort) {
+        const crit = extractSlots(text);
+        const maxSqm = (() => {
+          const m = /(?:до|do|under|up\s*to|max(?:imum)?)\s*(\d{2,3})\s*(?:квадрат\p{L}*|kvadrat\p{L}*|m2|м2|m²|м²|sqm)(?![\p{L}\p{N}])/iu.exec(text);
+          return m ? Number(m[1]) : undefined;
+        })();
+        const loc = crit.location ?? session.slots.location;
+        const svc = crit.service ?? session.slots.service;
+        const house = crit.house !== undefined ? crit.house
+          : session.slots.house !== undefined ? session.slots.house
+            : session.slots.residential ? 'both' as const : undefined;
+        const biz = crit.business ?? session.slots.business;
+        const plac = crit.plac ?? session.slots.plac;
+        const budget = crit.budget
+          ?? (/(?:до|do|under|up\s*to|max(?:imum)?)\s*(\d{3,})\s*(?:евр\p{L}*|evr\p{L}*|eur|€|ева|evra)/iu.exec(text)?.[1])
+          ?? session.slots.budget;
+        let pool = await this.deps.properties.candidates({
+          location: loc, bedrooms: crit.bedrooms ?? session.slots.bedrooms,
+          business: biz === true ? true : undefined,
+          house: house as boolean | 'both' | undefined,
+          plac: plac === true ? true : undefined,
+          service: svc, budget: budget ? String(budget) : undefined,
+          exclude: [],
+        });
+        if (maxSqm !== undefined) pool = pool.filter(p => p.sqm !== undefined && p.sqm <= maxSqm);
+        if (pool.length === 0) pool = [];
+        // Context fallback: a sorted list over the whole feed is never right;
+        // an empty context returns the funnel's honest no-match/ask line.
+        if (pool.length > 0) {
+          rows = sortRowsByListKey(pool, listSort.key, listSort.dir);
+        }
+      }
+      const next = listSort
+        ? sortRowsByListKey(rows, listSort.key, listSort.dir)
+        : (sortFilter ? applySortFilter(rows, sortFilter) : rows);
+      if (next.length > 0 && (listSort || sortFilter)) {
         session.slots.currentBatch = next.map(p => p.id);
+        if (session.slots.service === undefined) session.slots.service = next[0]?.service;
         session.slots.servedSet = [...new Set([...(session.slots.servedSet ?? []), ...next.map(p => p.id)])];
+        session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), ...next.map(p => p.id)])];
         session.slots.lastServedEntities = next.map(p => ({ type: 'property' as const, propertyId: p.id }));
-        const reply = `Ги подредив опциите според Вашето барање:\n\n${next.map(p => buildPropertyCard(p)).join('\n\n')}`;
+        const dirCopy = listSort?.dir === 'desc'
+          ? 'Ги подредив опциите од најскапо до најевтино'
+          : listSort?.dir === 'asc'
+            ? 'Ги подредив опциите од најевтино до најскапо'
+            : 'Ги подредив опциите според Вашето барање';
+        const reply = `${dirCopy}:\n\n${next.map(p => buildPropertyCard(p)).join('\n\n')}`;
         routeLog(chatId, text, 'SORT_FILTER');
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
@@ -9808,6 +10225,20 @@ export class InboundHandler {
         await this.sendRaw(session, reply, 'deterministic:sort-filter');
         return;
       }
+    }
+    // V1 PROPERTY-MATCH / PLACE-STOCK RESOLVER (Classes 14/16): resolve the
+    // client's specific property BEFORE the discovery/availability/describe
+    // lanes read the session, so the type+region filter and the resolved row
+    // are what every lane sees (the [23:12]/[22:03] captures).
+    const v1PropertyReply = await this.preResolveV1Property(session, text);
+    if (v1PropertyReply) {
+      if (session.state !== 'closing') session.state = 'presentation';
+      routeLog(chatId, text, 'PROPERTY_MATCH_CLASS');
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: v1PropertyReply }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, v1PropertyReply, 'deterministic');
+      return;
     }
     // THE CLIENT'S STATED RADIUS (the [18:28] capture): «ДО 2KM» widens the
     // ring for the rest of the search. A message that states none leaves the
@@ -17533,7 +17964,12 @@ export class InboundHandler {
           && inferPropertyId(text) === undefined
           && askSlots.bedrooms === undefined
           && !pluralType
-          && !detectInventoryAsk(text) && !detectAreaHaveAsk(text)
+          // V1 PLACE-STOCK CONTRACT: when the class grammar resolves the ask
+          // as availability for a specific property (recall clause + «дали е
+          // слободна»), the inventory/have guards must not veto it — the
+          // client asked about THAT house, not for stock.
+          && ((!detectInventoryAsk(text) && !detectAreaHaveAsk(text))
+            || parsePropertyMatchClass(text)?.availability === true)
           // SAME STAND-DOWN AS THE PLURAL LEG (defect #3 of the [05:20] capture):
           // «OSVEN OVIE … ДАЛИ ИМАТЕ ДРУГИ ?» is an ask for OTHER stock, and a
           // one-flat availability ack for the last card is the wrong answer to
@@ -18731,6 +19167,7 @@ export class InboundHandler {
     // would pre-empt the write, the event would look like an echo, and a
     // mid-route term change would fall through to a patience line.
     this.rememberVisitTerm(session, text);
+    await this.applyV1ClassRecords(session, text);
     // ALTERNATIVE BUDGET (the [20:08] capture): «MOZE SO EDNA DO 80000 ILI DVE
     // DO 140000» is ONE flat up to 80.000 OR TWO whose total stays inside
     // 140.000 — never "the budget is 140.000". This runs AFTER applySlots on
@@ -25153,6 +25590,10 @@ ${contactReminder}`;
       const ownerAskKey = routeAsk ? 'owner.routeAsk' : 'owner.ask';
       if (this.deps.enrichment) { try { this.deps.enrichment.insert({ chatId: session.chatId, state: session.state, eventType: 'OWNER_ASK', userMsg: session.slots.visitTime ?? proposedTime, replyText: ownerAskText, replySource: 'owner-relay', bankKey: ownerAskKey }); } catch { /* ignore */ } }
       this.onOwnerAsk?.(session.chatId, eb, ownerAskText);
+      if (session.slots.visitProposal) {
+        session.slots.visitProposal.operatorNotified = true;
+        this.deps.sessions.set(session);
+      }
       this.rememberOwnerLine(session.chatId, ownerAskText);
       // The composed ask rides the check so a REMOTE deliverer sends Lina's own
       // sentence (the bank-served owner.ask / follow-up), never a re-composition
@@ -27495,8 +27936,19 @@ ${contactReminder}`;
       // was gone. A day-less phrase never deletes a day: it supplies the CLOCK.
       // The [12:43] rule is preserved — the stored CLOCK is never resurrected,
       // only its DAY is carried.
-      const relDay = /(задутре|zadutre|утре|utre|денес|денеска|denes|deneska)/iu.exec(storedVt)?.[0];
-      if (!hasDayWord(phrase) && storedHasClock && (extractDayWord(storedVt) || relDay)) {
+      const relDay = /(задутре|zadutre|утре|utre|денес|денеска|денеска|днес|днеска|денска|denes|deneska|dnes|dneska|today|tomorrow)/iu.exec(storedVt)?.[0];
+      const phraseDayOnly = hasDayWord(phrase) && !hasClockHint(phrase) && !hasPeriodHint(phrase);
+      if (phraseDayOnly && storedHasClock) {
+        // DAY-CONFIRMATION / DAY-CHANGE KEEPS THE STORED CLOCK (day memory):
+        // «денеска во 5 и пол» followed by «денес» must not drop 17:30.
+        const storedDay = extractDayWord(storedVt) ?? relDay;
+        const clockPart = storedVt
+          .replace(/(?:задутре|zadutre|утре|utre|tomorrow|денес|денеска|днес|днеска|денска|denes|deneska|dnes|dneska|today|понеделни\p{L}*|понедник\p{L}*|понеделк\p{L}*|понеделок\p{L}*|вторни\p{L}*|вторик\p{L}*|втрик\p{L}*|сред[аио]\p{L}*|сретта|срета|средта|четврт\p{L}*|цетврт\p{L}*|петочн\p{L}*|петок|петк|сабот\p{L}*|сабта|субота|недел\p{L}*|ponedel\p{L}*|ponednik\p{L}*|ponedenik\p{L}*|vtorn\p{L}*|vtorik\p{L}*|vtrik\p{L}*|sred[ai]\p{L}*|sredta|sreta|cetvrt\p{L}*|četvrt\p{L}*|petocn\p{L}*|petok|petk|sabot\p{L}*|sabta|subota|nedel\p{L}*)/giu, ' ')
+          .replace(/\s+/gu, ' ').trim();
+        const sameDay = storedDay && phrase
+          && (phrase.toLowerCase().includes(storedDay.toLowerCase()) || storedDay.toLowerCase().includes(phrase.toLowerCase()));
+        session.slots.visitTime = sameDay || !clockPart ? storedVt : `${phrase.trim()} ${clockPart}`;
+      } else if (!hasDayWord(phrase) && storedHasClock && (extractDayWord(storedVt) || relDay)) {
         const keep = extractDayWord(storedVt) ?? relDay!;
         session.slots.visitTime = `${keep} ${phrase.trim()}`;
       } else if (hasDayWord(phrase) || !hasDayWord(storedVt) || (storedHasClock && !detectVagueTime(storedVt))) {

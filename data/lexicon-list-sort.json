@@ -1,0 +1,220 @@
+{
+  "class": "list-sort",
+  "structural_forms": [
+    "price_asc",
+    "price_desc",
+    "sqm_asc",
+    "sqm_desc",
+    "rate_asc",
+    "rate_desc"
+  ],
+  "variants": {
+    "cyrillic": {
+      "price_asc": [
+        "од најефтино до најскапо",
+        "од најевтино до најскупо",
+        "дај ми листа од најефтино до најскапо",
+        "направи ми листа од најевтино до најскупо",
+        "најевтино прво"
+      ],
+      "price_desc": [
+        "од најскапо до најефтино",
+        "од најскупо до најевтино",
+        "направи ми листа од најскапо до најефтино",
+        "дај ми листа од најскупо до најевтино",
+        "најскапо прво"
+      ],
+      "sqm_asc": [
+        "од најмал до најголем",
+        "од најмала до најголема",
+        "подреди по квадратура растечки",
+        "од најмалку квадрати до најмногу квадрати"
+      ],
+      "sqm_desc": [
+        "од најголем до најмал",
+        "од најголема до најмала",
+        "подреди по квадратура опаѓачки",
+        "од најмногу квадрати до најмалку квадрати"
+      ],
+      "rate_asc": [
+        "по цена за квадрат растечки",
+        "од најефтин квадрат до најскап квадрат"
+      ],
+      "rate_desc": [
+        "по цена за квадрат опаѓачки",
+        "од најскап квадрат до најефтин квадрат"
+      ]
+    },
+    "latin": {
+      "price_asc": [
+        "od najeftino do najskapo",
+        "od najevtino do najskupo",
+        "daj mi lista od najeftino do najskapo",
+        "napravi mi lista od najevtino do najskupo",
+        "najevtino prvo"
+      ],
+      "price_desc": [
+        "od najskapo do najeftino",
+        "od najskupo do najevtino",
+        "napravi mi lista od najskapo do najeftino",
+        "daj mi lista od najskupo do najevtino",
+        "najskapo prvo"
+      ],
+      "sqm_asc": [
+        "od najmal do najgolem",
+        "od najmala do najgolema",
+        "podredi po kvadratura rastecki",
+        "od najmalku kvadrati do najmnogu kvadrati"
+      ],
+      "sqm_desc": [
+        "od najgolem do najmal",
+        "od najgolema do najmala",
+        "podredi po kvadratura opagjacki",
+        "od najmnogu kvadrati do najmalku kvadrati"
+      ],
+      "rate_asc": [
+        "po cena za kvadrat rastecki",
+        "od najeftin kvadrat do najskap kvadrat"
+      ],
+      "rate_desc": [
+        "po cena za kvadrat opagjacki",
+        "od najskap kvadrat do najeftin kvadrat"
+      ]
+    },
+    "english": {
+      "price_asc": [
+        "cheapest to most expensive",
+        "list from cheapest to most expensive",
+        "cheapest first",
+        "ascending",
+        "ascending order",
+        "sort by price ascending"
+      ],
+      "price_desc": [
+        "most expensive to cheapest",
+        "list from most expensive to cheapest",
+        "most expensive first",
+        "descending",
+        "descending order",
+        "sort by price descending"
+      ],
+      "sqm_asc": [
+        "smallest to largest",
+        "sort by size ascending",
+        "ascending by size"
+      ],
+      "sqm_desc": [
+        "largest to smallest",
+        "sort by size descending",
+        "descending by size"
+      ],
+      "rate_asc": [
+        "cheapest per square metre to most expensive",
+        "sort by price per square metre ascending"
+      ],
+      "rate_desc": [
+        "most expensive per square metre to cheapest",
+        "sort by price per square metre descending"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "од најефтино до најскапо",
+    "од најскапо до најефтино",
+    "cheapest to most expensive",
+    "most expensive to cheapest"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 14126,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190522,
+    "chat_rows": 580,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

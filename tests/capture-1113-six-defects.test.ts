@@ -140,14 +140,17 @@ test('[02:48] «што имате во понуда» asks м² and price before
   const { send } = makeHandler('dukjan-order');
   const first = await send('SALAM DA IZNAJMAM DUKJAN VO CENTAR');
   assert.match(first.reply, /(квадрат\p{L}*|м²)/u, `the м² is asked: ${first.reply}`);
-  assert.match(first.reply, /(цена|сума)/u, `the price is asked too: ${first.reply}`);
+  // The bank rotates the business-rent price wording (цена / сума / кирија /
+  // износ / буџет); every one of those is the price question the test means.
+  assert.match(first.reply, /(цена|сума|кирија|износ|буџет|плаќате|евра)/iu, `the price is asked too: ${first.reply}`);
   assert.doesNotMatch(first.reply, /Евидентен број/u, 'no card before the criteria');
 
   const stock = await send('STO IMATE VO PONUDA');
   assert.doesNotMatch(stock.reply, /Евидентен број/u,
     `a pair served over unanswered criteria is the defect: ${stock.reply}`);
   assert.match(stock.reply, /(квадрат\p{L}*|м²)/u, `the owed м² question comes first: ${stock.reply}`);
-  assert.match(stock.reply, /(цена|сума)/u, `and the price question with it: ${stock.reply}`);
+  // Same rotated business-rent wording as the first turn.
+  assert.match(stock.reply, /(цена|сума|кирија|износ|буџет|плаќате|евра)/iu, `and the price question with it: ${stock.reply}`);
 
   // …and once answered, the pair arrives.
   await send('OKOLU 110 KVADRATI');

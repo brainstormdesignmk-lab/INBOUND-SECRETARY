@@ -1,5 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
+import { parsePlaceStockClass } from './v1Classes';
 import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
@@ -1568,7 +1569,7 @@ export function detectAvailabilityAsk(text: string): boolean {
   if (ebNumbersInText(text).length >= 1
     && /(?<![\p{L}])(?:дали|dali)(?![\p{L}])/iu.test(text)
     && /(?:на\s*продажба|na\s*prodazba|достапн|dostapn|слободн|slobodn|продаден|prodaden|издаден|izdaden)/iu.test(text)) return true;
-  if (AVAILABILITY_ASK_RE.test(text)) return true;
+  if (matchesBoth(AVAILABILITY_ASK_RE, text)) return true;
   // Sweep availability 24:09 companion classes (taken/gone/standing/raspolaganje)
   if (matchesBoth(AVAILABILITY_RE2, text)) return true;
   if (matchesBoth(AVAILABILITY_RE3, text)) return true;
@@ -1580,7 +1581,8 @@ export function detectAvailabilityAsk(text: string): boolean {
   if (matchesBoth(AVAILABILITY_MORPH_RE, text)) return true;
   // Single-letter-typo fallback: "dostapes li e?" (s→e slip) still asks about
   // availability. Long tokens only.
-  return fuzzyHasToken(text, ['достапен', 'слободен']) || extFires('availability', text);
+  return fuzzyHasToken(text, ['достапен', 'слободен']) || extFires('availability', text)
+    || parsePlaceStockClass(text).availability;
 }
 
 /** AN AVAILABILITY QUESTION ABOUT A FLAT THAT IS NOT ON THE TABLE.
@@ -5491,7 +5493,7 @@ export function splitRecallCategories(text: string): RecallPart[] {
 // slot stayed empty and the turn never reached the owner. Same money/size
 // guard as the на/од arms — «накај 180 евра» is a price, not a clock.
 const VISIT_TIME_RE =
-  /(утре|задутре|денес|денеска|вечерва|попладне|напладне|претпладне|утрово|наутро|вечер|викенд|во\s*\d{1,2}([.:]\d{2})?|околу\s*\d{1,2}|(?<![а-џ])(?:накај)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|после\s*\d{1,2}|по\s*\d{1,2}|(?<![а-џ])(?:на|од)\s*\d{1,2}(?![0-9а-џ])(?!\s*[.,]\d)(?!\s*(?:евр|кв|метар|м(?![а-џ])|м[²2]|мет(?:ар|ри|ра)|km|км|километ[а-џ]*|е(?![а-џ])))|понеделник|понеделок|вторник|среда|четврток|петок|сабота|недела|понеделни|вторни|среди|четврто|петочни|саботи|недели|\b\d{1,2}:\d{2}\b|utre|zadutre|denes|vecer|popladne|napladne|utrovo|vikend|posle\s*\d{1,2}|okolu\s*\d{1,2}|okolo\s*\d{1,2}|(?<![a-zа-џ])nakaj\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|po\s*\d{1,2}|(?<![a-zа-џ])(?:na|od)\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*[.,]\d)(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|m(?![a-z])|km|met(?:re|er)s?|e\b))|vo\s*\d{1,2}([.:]\d{2})?|ponedelnik|ponednik|ponedelok|vtornik|sreda|cetvrtok|petok|sabota|nedela)/i;
+  /(утре|задутре|денес|денеска|днес|днеска|денска|today|tomorrow|afternoon|evening|noon|at\s*\d{1,2}(?::\d{2})?\s*(?:pm|am)?|вечерва|попладне|напладне|претпладне|утрово|наутро|вечер|викенд|во\s*\d{1,2}([.:]\d{2})?|околу\s*\d{1,2}|(?<![а-џ])(?:накај)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|после\s*\d{1,2}|по\s*\d{1,2}|(?<![а-џ])(?:на|од)\s*\d{1,2}(?![0-9а-џ])(?!\s*[.,]\d)(?!\s*(?:евр|кв|метар|м(?![а-џ])|м[²2]|мет(?:ар|ри|ра)|km|км|километ[а-џ]*|е(?![а-џ])))|понеделник|понеделок|вторник|среда|четврток|петок|сабота|недела|понеделни|вторни|среди|четврто|петочни|саботи|недели|\b\d{1,2}:\d{2}\b|utre|zadutre|denes|deneska|dnes|dneska|vecer|popladne|napladne|utrovo|vikend|posle\s*\d{1,2}|okolu\s*\d{1,2}|okolo\s*\d{1,2}|(?<![a-zа-џ])nakaj\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|po\s*\d{1,2}|(?<![a-zа-џ])(?:na|od)\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*[.,]\d)(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|m(?![a-z])|km|met(?:re|er)s?|e\b))|vo\s*\d{1,2}([.:]\d{2})?|ponedelnik|ponednik|ponedelok|vtornik|sreda|cetvrtok|petok|sabota|nedela)/i;
 
 /** A REFUSAL THAT STILL ASKS FOR ANOTHER TIME (the [04:05] pin): «NE MOZAM VO
  *  18:00 DALI MOZE POKASNO» is ONE clause — the refusal and the counter are in
@@ -5632,7 +5634,7 @@ export function detectVisitTime(text: string): string | undefined {
 // prefixed a STALE day onto the new proposal («петок DA OSTAVIME ZA PONEDNIK
 // VO 6»).
 const DAY_WORD_RE =
-  /(?:понеделн|понедник|понеделк|понеделок|вторн|вторик|втрик|сред[аио]|сретта|срета|средта|четврт|цетврт|петочн|петок|петк|сабот|сабта|субота|недел|задутре|утре|денес|викенд|ponedel|ponednik|ponedenik|vtorn|vtorik|vtrik|sred[ai]|sredta|sreta|cetvrt|četvrt|petocn|petok|petk|sabot|sabta|subota|nedel|zadutre|utre|denes|vikend)/iu;
+  /(?:понеделн|понедник|понеделк|понеделок|вторн|вторик|втрик|сред[аио]|сретта|срета|средта|четврт|цетврт|петочн|петок|петк|сабот|сабта|субота|недел|задутре|утре|денес|денеска|днес|днеска|денска|викенд|today|tomorrow|ponedel|ponednik|ponedenik|vtorn|vtorik|vtrik|sred[ai]|sredta|sreta|cetvrt|četvrt|petocn|petok|petk|sabot|sabta|subota|nedel|zadutre|utre|denes|deneska|dnes|dneska|vikend)/iu;
 
 /** True when the phrase names an explicit DAY (weekday, relative day or the
  *  weekend). A bare clock ("6 SAAT") is NOT a day — the split [14:35] intake
@@ -8555,7 +8557,8 @@ export function detectDescribeAsk(text: string): boolean {
   const normalized = normalizeMc(text);
   if (INFO_REFUSAL_RE.test(normalized) || INFO_REFUSAL_RE.test(text)) return false;
   return DESCRIBE_ASK_RE.test(normalized) || TELL_ME_SCAFFOLD_RE.test(text)
-    || REFERENT_INFO_ASK_RE.test(normalized) || PROPERTY_INFO_OF_RE.test(normalized);
+    || REFERENT_INFO_ASK_RE.test(normalized) || PROPERTY_INFO_OF_RE.test(normalized)
+    || parsePlaceStockClass(text).info;
 }
 
 /** «УШТЕ НЕШТО ИМА ЛИ ИЛИ ТОА Е ТОА ?» — IS THE SET ON THE TABLE ALL THERE IS?

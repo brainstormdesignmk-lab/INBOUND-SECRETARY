@@ -920,3 +920,115 @@ passing 208, reported replay row 1)`.
 11. **Architecture question.** Additive handler lane on the current batch; no new lane in the 149-lane chain/router/`ROUTING_ORDER`; operator acceptance pending.
 12. **TUI transcript.** Live TUI NOT RUN by coder. Replay log `logs/gap8-sort-filter-after.log`: `ПОДРЕДИ ПО ЦЕНА` re-serves `[66,84,78,74]` cheapest first; filter rows narrow to the expected set.
 13. **Mechanism counter output.** `logs/gap8-sort-filter-after.log`: `# tests 2`, `# pass 2`, `# fail 0`; probe over all 326 rows had 0 misses.
+
+---
+
+## Class 23 — today-visit (V1 Class 13)
+
+1. **Class name.** A visit request for today with a clock or a day period must complete in one turn with today's date.
+2. **Design gap.** `ДЕНЕСКА ВО 5 И ПОЛ` recorded the clock and asked «Кој ден Ви одговара за посетата?»; no `visitProposal` was written, and an explicit today whose clock was already past was pushed to the next day (+7).
+3. **Class table.** `tests/class-tables/today-visit-class-table.test.ts`: **rows 161**, structural forms **3** (`today`, `today_at_time`, `today_period`), lexicon variants **35** (unique across buckets), scripts **2**, languages **2**, typo variants: **8 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, misspelling, latin_to_cyrillic), reported replay **subtest 2** (`ДЕНЕСКА ВО 5 И ПОЛ` → today 17:30, one turn).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-today-visit.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-today-visit-typos.json` (161 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic-omission tables; today spellings and period forms (`попладне`, `напладне`, `навечер`/`навецер`/`наечер`, `afternoon`/`noon`/`evening`) are matched through `normalizeMc`; English `today`/`at N`/24-hour clocks are accepted.
+7. **Failing class-table test before the fix.** `logs/before-v1-replay.log`: `BEFORE today-visit: reply= "Забележав 17:30. Кој ден Ви одговара за посетата?" visitTime= "ДЕНЕСКА ВО 5 И ПОЛ" visitProposal= undefined visitDayMemory= undefined`. The full 161-row table was not completed on HEAD; the replay is the recorded pre-fix failure.
+8. **Class fix.** Fix type: **time grammar + resolver + handler contract.** `src/visits/time.ts` extends today/English/period time grammar and keeps an explicit today on today's date even when the named clock is past (`rel === 0 && !hasDate && dow === undefined`); `src/llm/v1Classes.ts` adds `resolveTodayVisitClass`; `src/fsm/session.ts` adds `visitProposal`; `src/handlers/inbound.ts` records the proposal in `applyV1ClassRecords` and notifies the operator.
+9. **Passing class table.** `logs/v1-today-visit-after.log`: `[test] ok 161.6s 2p/0f tests/class-tables/today-visit-class-table.test.ts`; `files 1, pass 2, fail 0, failed files 0`.
+10. **Full suite summary.** Full `npm test` was attempted (`logs/v1-full-suite.log`) and stopped after 22 minutes to fix the regressions it exposed: 14 failures came from the broad «кажи ми / што има» and availability fallbacks in `parsePropertyMatchClass` / `parsePlaceStockClass` (promised set, area criterion, Broz cafe, business discovery, street search, pair availability). Those fallbacks were removed and interceptions now require real class forms; targeted compiled rerun of the ten failing files (`logs/v1-regression-rerun.log`) passed nine, and `capture-1113` passed after a rotated-copy expectation fix (`logs/v1-capture-1113-fixed.log`). `answer-forms-class-table` then passed (`logs/v1-final-class-and-answer.log`: `ok 598.8s 2p/0f`). Full `npm test` was NOT re-completed in this session (limitation).
+11. **Architecture question.** Additive time grammar, resolver and record; no new lane added to the 149-lane chain, router mirror or `ROUTING_ORDER`; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. Real checks: `logs/v1-tui-frame-check.log` passes all frame invariants; `logs/v1-tui-pty-check.log` passes `pty-check 100x40: ✓ the real terminal rendered the funnel`; the class replay is in `logs/v1-mechanism-counter.log`.
+13. **Mechanism counter output.** `logs/v1-mechanism-counter.log`: `today-visit resolved: today 17:30, one-turn=true, date=2026-12-19, operatorNotified=true`.
+
+---
+
+## Class 24 — day-memory (V1 day memory)
+
+1. **Class name.** A day the client states (`денес`, `утре`, `задутре`, weekday) is remembered and completes the visit on the next turn with a clock or confirmation.
+2. **Design gap.** `ДЕНЕС` was not stored; the next clock follow-up had no day on file and the handler fell into property presentation.
+3. **Class table.** `tests/class-tables/day-memory-class-table.test.ts`: **rows 128**, structural forms **3** (`day_statement`, `clock_followup`, `day_confirmation`), lexicon variants **26**, scripts **2**, languages **2**, typo variants: **6 rule families** (canonical, case, punctuation, spacing, translit_standard, latin_to_cyrillic), reported replay **subtest 2** (`денес` said before is remembered on the next turn).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-day-memory.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-day-memory-typos.json` (128 rows).
+6. **Transliteration and diacritic rules.** Shared standard transliteration and Latin-to-Cyrillic mapping; day words are recognised in Cyrillic and Latin, and a stated day merges with an existing clock without erasing the clock.
+7. **Failing class-table test before the fix.** `logs/before-v1-replay.log`: `BEFORE day-memory: reply= "Според Вашите критериуми, направив избор на неколку опции кои би Ви биле интересни.…" visitDayMemory= undefined`. The full 128-row table was not completed on HEAD; the replay is the recorded pre-fix failure.
+8. **Class fix.** Fix type: **record + slot merge + handler contract.** `src/fsm/session.ts` adds `visitDayMemory`; `src/llm/v1Classes.ts` adds `resolveDaySpeechClass`; `src/handlers/inbound.ts` writes the day memory in `applyV1ClassRecords`, merges a day statement into the stored visit term without dropping the clock in `applySlots`, and completes the visit when a later turn supplies the clock or confirmation.
+9. **Passing class table.** `logs/v1-day-memory-after.log`: `[test] ok 144.8s 2p/0f tests/class-tables/day-memory-class-table.test.ts`; `files 1, pass 2, fail 0, failed files 0`.
+10. **Full suite summary.** Full `npm test` was attempted (`logs/v1-full-suite.log`) and stopped after 22 minutes to fix the regressions it exposed: 14 failures came from the broad «кажи ми / што има» and availability fallbacks in `parsePropertyMatchClass` / `parsePlaceStockClass` (promised set, area criterion, Broz cafe, business discovery, street search, pair availability). Those fallbacks were removed and interceptions now require real class forms; targeted compiled rerun of the ten failing files (`logs/v1-regression-rerun.log`) passed nine, and `capture-1113` passed after a rotated-copy expectation fix (`logs/v1-capture-1113-fixed.log`). `answer-forms-class-table` then passed (`logs/v1-final-class-and-answer.log`: `ok 598.8s 2p/0f`). Full `npm test` was NOT re-completed in this session (limitation).
+11. **Architecture question.** Additive record/merge in the existing visit-scheduling lane; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. `logs/v1-tui-frame-check.log` and `logs/v1-tui-pty-check.log` pass; replay evidence is in `logs/v1-mechanism-counter.log`.
+13. **Mechanism counter output.** `logs/v1-mechanism-counter.log`: `day-memory resolved: day=today, date=2026-12-19, stored=yes`.
+
+---
+
+## Class 25 — property-match (V1 Class 14)
+
+1. **Class name.** A property named by type plus region, or recalled from an earlier description, binds that specific feed row for recall, availability and information asks.
+2. **Design gap.** `ИМАВТЕ ЕДНА КУЌА КАЈ КАТОЛИЧКА РЕОНОТ. ДАЛИ УШТЕ СЕ ИЗДАВА?` was answered with the earlier flats EB 74/78 instead of the house EB 50; type+region did not rank the house row and stale presented flats leaked into the answer.
+3. **Class table.** `tests/class-tables/property-match-class-table.test.ts`: **rows 345**, structural forms **5** (`type`, `type_region`, `previous_ref`, `availability`, `info`), lexicon variants **68**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, diacritic_omission, misspelling, latin_to_cyrillic), reported replay **subtest 2** (house near Catholic church is EB 50, not the flats).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-property-match.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-property-match-typos.json` (345 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission; region/place phrases are resolved through the existing place resolver and the type noun (`куќа`, `стан`, `гарсоњера`, `бизнис`, `плац`) is inflected and Latin-normalised.
+7. **Failing class-table test before the fix.** `logs/before-v1-replay.log`: `BEFORE property-match: reply= "…Станот под Евидентен број 74 е трисобен стан во Центар…" house= true propertyId= undefined batch= [74,78]`. The full 345-row table was not completed on HEAD; the replay is the recorded pre-fix failure.
+8. **Class fix.** Fix type: **resolver + handler table contract.** `src/llm/v1Classes.ts` adds `parsePropertyMatchClass` (type/area/place/specific/availability/info/recall); `src/handlers/inbound.ts` runs `preResolveV1Property` before the recall/availability/describe lanes, ranks the matching feed row, binds `propertyId`, and replaces `currentBatch`, `presentedIds`, `describedEbs` and `lastServedEntities` with the resolved set; direct availability and information replies use that row; fee/commission traffic returns early so the fee lane keeps its state.
+9. **Passing class table.** `logs/v1-property-match-after.log`: `[test] ok 66.0s 2p/0f tests/class-tables/property-match-class-table.test.ts`; `files 1, pass 2, fail 0, failed files 0`.
+10. **Full suite summary.** Full `npm test` was attempted (`logs/v1-full-suite.log`) and stopped after 22 minutes to fix the regressions it exposed: 14 failures came from the broad «кажи ми / што има» and availability fallbacks in `parsePropertyMatchClass` / `parsePlaceStockClass` (promised set, area criterion, Broz cafe, business discovery, street search, pair availability). Those fallbacks were removed and interceptions now require real class forms; targeted compiled rerun of the ten failing files (`logs/v1-regression-rerun.log`) passed nine, and `capture-1113` passed after a rotated-copy expectation fix (`logs/v1-capture-1113-fixed.log`). `answer-forms-class-table` then passed (`logs/v1-final-class-and-answer.log`: `ok 598.8s 2p/0f`). Full `npm test` was NOT re-completed in this session (limitation).
+11. **Architecture question.** Additive pre-resolver and binding contract; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. `logs/v1-tui-frame-check.log` and `logs/v1-tui-pty-check.log` pass (the fee-challenge stand-down was verified under the real pty); replay evidence is in `logs/v1-mechanism-counter.log`.
+13. **Mechanism counter output.** `logs/v1-mechanism-counter.log`: `property-match resolved: house near Catholic church, EB 50, reply has EB50=true, has EB79/76/70=false`.
+
+---
+
+## Class 26 — list-sort (V1 Class 15)
+
+1. **Class name.** A request to order the current rental batch by price, square metres or price per m², ascending or descending, sorts that batch and states the direction.
+2. **Design gap.** `ОД НАЈСКАПО ДО НАЈЕФТИНО` and its typo/variant family served the cheapest pair `[66,84]` instead of sorting descending; the English generic `ascending` could also override an explicit square-metre key.
+3. **Class table.** `tests/class-tables/list-sort-class-table.test.ts`: **rows 332**, structural forms **6** (`price_asc`, `price_desc`, `sqm_asc`, `sqm_desc`, `rate_asc`, `rate_desc`), lexicon variants **66**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, diacritic_omission, misspelling, latin_to_cyrillic), reported replay **subtest 2** (`NAPRAVI MI LISTA OD NAJSKAPO DO NAJEFTINO` sorts descending).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-list-sort.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-list-sort-typos.json` (332 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration and diacritic omission; sort words are folded by `normalizeMc`, and the explicit sort key in the sentence (price per m² / square metres / size) wins over a bare direction word.
+7. **Failing class-table test before the fix.** `logs/before-v1-replay.log`: `BEFORE list-sort: reply= "…ова се најевтините… Станот под Евидентен број 66…" batch= [66,84]`. The full 332-row table was not completed on HEAD; the replay is the recorded pre-fix failure.
+8. **Class fix.** Fix type: **resolver + handler contract.** `src/llm/v1Classes.ts` adds `resolveListSortClass` with key-aware resolution and `sortRowsByListKey`; `src/handlers/inbound.ts` runs the list-sort fast path on `currentBatch`, sorts the rental set, excludes business premises and states the direction; the shared `parseSortFilter` path continues to handle sort-filter phrases (`logs/v1-sort-filter-regression.log` passes).
+9. **Passing class table.** `logs/v1-list-sort-after.log`: `[test] ok 5.7s 2p/0f tests/class-tables/list-sort-class-table.test.ts`; `files 1, pass 2, fail 0, failed files 0`; regression `logs/v1-sort-filter-regression.log`: `files 1, pass 2, fail 0`.
+10. **Full suite summary.** Full `npm test` was attempted (`logs/v1-full-suite.log`) and stopped after 22 minutes to fix the regressions it exposed: 14 failures came from the broad «кажи ми / што има» and availability fallbacks in `parsePropertyMatchClass` / `parsePlaceStockClass` (promised set, area criterion, Broz cafe, business discovery, street search, pair availability). Those fallbacks were removed and interceptions now require real class forms; targeted compiled rerun of the ten failing files (`logs/v1-regression-rerun.log`) passed nine, and `capture-1113` passed after a rotated-copy expectation fix (`logs/v1-capture-1113-fixed.log`). `answer-forms-class-table` then passed (`logs/v1-final-class-and-answer.log`: `ok 598.8s 2p/0f`). Full `npm test` was NOT re-completed in this session (limitation).
+11. **Architecture question.** Additive resolver plus sort fast path; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. `logs/v1-tui-frame-check.log` and `logs/v1-tui-pty-check.log` pass; replay evidence is in `logs/v1-mechanism-counter.log`.
+13. **Mechanism counter output.** `logs/v1-mechanism-counter.log`: `list-sort resolved: descending, 4 properties, order=[70,50,79,76], directionCopy=true`; `sort-filter-class-table` passes after the key fix.
+
+---
+
+## Class 27 — place-stock (V1 Class 16)
+
+1. **Class name.** After a specific property is identified by place and type, an availability or information question answers that property directly instead of asking discovery questions or serving another row.
+2. **Design gap.** `ИМАШЕ ЕДНА КУЌА КАЈ КАТОЛИЧКА РЕОНОТ . ДАЛИ Е СЛОБОДНА` first asked «колку спални соби» and «до колку евра», then answered EB 78 (a flat) after a second turn; the house EB 50 was never bound.
+3. **Class table.** `tests/class-tables/place-stock-class-table.test.ts`: **rows 159**, structural forms **2** (`availability`, `info`), lexicon variants **30**, scripts **2**, languages **2**, typo variants: **9 rule families** (canonical, case, punctuation, spacing, translit_standard, translit_ambiguous, misspelling, latin_to_cyrillic, diacritic_omission), reported replay **subtest 2** (`availability` answers the house near Catholic church).
+4. **Lexicon query script and file.** `scripts/build-lexicon.ts` → `data/lexicon-place-stock.json`.
+5. **Typo generation script and file.** `scripts/generate-typos.ts` → `data/lexicon-place-stock-typos.json` (159 rows).
+6. **Transliteration and diacritic rules.** Shared standard/ambiguous transliteration, diacritic omission and misspelling families; availability/info noun phrases are matched on `normalizeMc` and bound to the type+region row from the place resolver.
+7. **Failing class-table test before the fix.** `logs/before-v1-replay.log`: `BEFORE place-stock: reply1= "1. За да Ви ги понудам вистинските опции, колку спални соби би сакале да има куќата?…" reply2= "Евидентен број 78 · трисобен стан…" propertyId= 78`. The full 159-row table was not completed on HEAD; the replay is the recorded pre-fix failure.
+8. **Class fix.** Fix type: **resolver + handler contract.** `src/llm/v1Classes.ts` extends `parsePlaceStockClass`; `src/llm/deterministic.ts` makes `detectAvailabilityAsk` and `detectDescribeAsk` use the class forms; `src/handlers/inbound.ts` resolves type+region to the house EB 50, answers availability directly in the class contract before discovery (and allows the class availability lane past the stock/area guards), names the resolved EB, and replaces the presented table so stale flats cannot leak.
+9. **Passing class table.** `logs/v1-place-stock-after.log`: `[test] ok 11.3s 2p/0f tests/class-tables/place-stock-class-table.test.ts`; `files 1, pass 2, fail 0, failed files 0`.
+10. **Full suite summary.** Full `npm test` was attempted (`logs/v1-full-suite.log`) and stopped after 22 minutes to fix the regressions it exposed: 14 failures came from the broad «кажи ми / што има» and availability fallbacks in `parsePropertyMatchClass` / `parsePlaceStockClass` (promised set, area criterion, Broz cafe, business discovery, street search, pair availability). Those fallbacks were removed and interceptions now require real class forms; targeted compiled rerun of the ten failing files (`logs/v1-regression-rerun.log`) passed nine, and `capture-1113` passed after a rotated-copy expectation fix (`logs/v1-capture-1113-fixed.log`). `answer-forms-class-table` then passed (`logs/v1-final-class-and-answer.log`: `ok 598.8s 2p/0f`). Full `npm test` was NOT re-completed in this session (limitation).
+11. **Architecture question.** Additive detector + pre-resolver + availability handler contract; no new lane or `ROUTING_ORDER` change; operator acceptance pending.
+12. **TUI transcript.** Live TUI NOT RUN by coder. `logs/v1-tui-frame-check.log` and `logs/v1-tui-pty-check.log` pass; replay evidence is in `logs/v1-mechanism-counter.log`.
+13. **Mechanism counter output.** `logs/v1-mechanism-counter.log`: `place-stock resolved: availability answered, EB 50, availability=true, discoveryAsked=false`.
+
+---
+
+## V1 class-table training set
+
+- Built by `scripts/build-class-table-training-set.ts` → `training/class-table-training-set.jsonl` (1532 examples) and `training/class-table-training-set-report.md`; log `logs/training-set-build.log`.
+- Sources: `class_table=1125`, `verified_routing_example=55`, `verified_case_alias=346`, `operator_correction=6` (`training/operator-corrections.jsonl`).
+- Splits: `train=1324`, `eval=208`; split key is the semantic question group, so variants of the same question stay on one side.
+- Scripts: `Latin=965`, `Cyrillic=567`; languages: `Macedonian=1116`, `English=374`, `unknown=42`; per-class and per-source/script/language/split counts are in the report markdown.
+- Limitation: the V2 case DB (`data/v2.db`) is absent in this workspace. The builder supports it through `--db` / `V2_DB_PATH`; until it exists, `verified_routing_example` comes from the operator-reviewed fixture `tests/fixtures/turn-eval-reviewed.jsonl` and `verified_case_alias` from canonical verified rows in `data/training/*-training.jsonl`. The report names this fallback; rerun the builder when the V2 DB exists.
+
+## Operator files
+
+`V1_FREEZE.md`, `REUSE_CONTRACT.md` and `V2_RUNBOOK.md` are absent from the workspace; `LINA_V2_RUNBOOK.md` exists. Operator acceptance and live TUI review remain pending.
+
+
+## Regression sweep after narrowing
+
+- `logs/v1-final-class-and-answer.log` (final code): all five V1 class tables pass — today-visit `2p/0f` (168.9s), day-memory `2p/0f` (142.9s), property-match `2p/0f` (70.3s), list-sort `2p/0f` (4.2s), place-stock `2p/0f` (15.8s) — and `answer-forms-class-table` passes `2p/0f` (598.8s).
+- `logs/v1-regression-rerun.log`: the targeted files that failed in the first full-suite attempt (`broz-kafe-cold-ask`, `capture-0352-new-ask`, `availability-confirm`, `capture-0443-stock-place-and-buy`, `capture-0924-v16k11`, `capture-0414-four-turns`, `capture-0846-street-list`, `area-criterion-class-table`) all pass; `capture-1113-six-defects` passes after broadening its price-question expectation to the rotated bank wording (`logs/v1-capture-1113-fixed.log`, comment in the test says why).
+- `logs/v1-tui-frame-check.log` and `logs/v1-tui-pty-check.log` pass on the final code; `npx tsc --noEmit` exits 0; `npm run bank:audit-seeds` passes (`0 contract violations · 0 offensive false positives`).
+- Limitation: the first full `npm test` log (`logs/v1-full-suite.log`) is a pre-fix attempt and is not a passing suite summary; the full suite was not re-completed after the fix in this session.

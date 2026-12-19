@@ -1,0 +1,170 @@
+{
+  "class": "today-visit",
+  "structural_forms": [
+    "today",
+    "today_at_time",
+    "today_period"
+  ],
+  "variants": {
+    "cyrillic": {
+      "today": [
+        "денес",
+        "денеска",
+        "днес",
+        "днеска"
+      ],
+      "today_at_time": [
+        "денеска во 5 и пол",
+        "денеска во 5 и 30",
+        "денес во 7",
+        "денес во 5 и 30",
+        "денеска во 7",
+        "денеска во 17:30"
+      ],
+      "today_period": [
+        "денес попладне",
+        "денес навечер",
+        "денес напладне",
+        "денеска попладне"
+      ]
+    },
+    "latin": {
+      "today": [
+        "denes",
+        "deneska",
+        "dnes",
+        "dneska"
+      ],
+      "today_at_time": [
+        "deneska vo 5 i pol",
+        "deneska vo 5 i 30",
+        "denes vo 7",
+        "denes vo 5 i 30",
+        "deneska vo 7",
+        "deneska vo 17:30"
+      ],
+      "today_period": [
+        "denes popladne",
+        "denes navecer",
+        "denes napladne",
+        "deneska popladne"
+      ]
+    },
+    "english": {
+      "today": [
+        "today"
+      ],
+      "today_at_time": [
+        "today at 5:30",
+        "today at 7",
+        "today at 19:00"
+      ],
+      "today_period": [
+        "today in the afternoon",
+        "today in the evening",
+        "today at noon"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "денес",
+    "денеска",
+    "today"
+  ],
+  "inflections": [
+    "денеска",
+    "deneska"
+  ],
+  "sources": {
+    "detectors_lines": 14126,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190522,
+    "chat_rows": 580,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

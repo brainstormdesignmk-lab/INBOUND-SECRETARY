@@ -468,4 +468,10 @@ reported conversation are "instance fix, class fix pending" — the Part B/C wor
 | 418 | 948977e | 2026-12-18 | Answer simple percent, divide, multiply and half questions with the computed result | fee arithmetic / calculation | 7 | handler contract | yes (tests/class-tables/arithmetic-class-table.test.ts) | class fix (class table rows 164, passing 164, reported replay row 1) |
 | 419 | 948977e | 2026-12-18 | Re-order or narrow the current batch on sort and filter requests | set markers / served set | 2 | handler contract | yes (tests/class-tables/sort-filter-class-table.test.ts) | class fix (class table rows 326, passing 326, reported replay row 1) |
 
-Rows: 419. Class tables found: 22.
+| 420 | 1402f96 | 2026-12-19 | Complete today's visit request in one turn and keep an explicit today on today's date | visit time grammar / today | 13 | grammar | yes (tests/class-tables/today-visit-class-table.test.ts) | class fix (class table rows 161, passing 161, reported replay subtest 2) |
+| 421 | 1402f96 | 2026-12-19 | Remember a stated day and complete the visit on the next turn with the clock | day memory / visit | — | record | yes (tests/class-tables/day-memory-class-table.test.ts) | class fix (class table rows 128, passing 128, reported replay subtest 2) |
+| 422 | 1402f96 | 2026-12-19 | Bind a property named by type and region and replace the presented table with it | property identity / place | — | resolver | yes (tests/class-tables/property-match-class-table.test.ts) | class fix (class table rows 345, passing 345, reported replay subtest 2) |
+| 423 | 1402f96 | 2026-12-19 | Sort the current rental batch by the requested key and direction and state the direction | set markers / sort | 2 | handler contract | yes (tests/class-tables/list-sort-class-table.test.ts) | class fix (class table rows 332, passing 332, reported replay subtest 2) |
+| 424 | 1402f96 | 2026-12-19 | Answer availability or information for the identified property instead of asking discovery | property availability / place | — | resolver | yes (tests/class-tables/place-stock-class-table.test.ts) | class fix (class table rows 159, passing 159, reported replay subtest 2) |
+
+Rows: 424. Class tables found: 27.

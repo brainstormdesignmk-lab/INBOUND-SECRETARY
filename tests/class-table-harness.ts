@@ -10,13 +10,14 @@ import { Db } from '../src/store/db';
 import { SessionStore, freshSession, ChatSession } from '../src/fsm/session';
 import { Classifier } from '../src/llm/classify';
 import { Responder } from '../src/llm/respond';
-import { PropertyService, Property } from '../src/data/properties';
+import { PropertyService, Property, areaKey } from '../src/data/properties';
 import { AppointmentStore } from '../src/store/appointments';
 import { EscalationStore } from '../src/store/escalations';
 import { MetaStore } from '../src/store/meta';
 import { ChannelRegistry } from '../src/channels/types';
 import { InboundHandler } from '../src/handlers/inbound';
 import { LandmarkService } from '../src/geo/landmarks';
+import { OfflineMapStore } from '../src/geo/offlineMap';
 import { LlmClient } from '../src/llm/types';
 
 const cfg = loadConfig();
@@ -42,6 +43,33 @@ export const RATE: Record<number, string> = {
 
 class PoolProps extends PropertyService {
   constructor(private rows: Property[]) { super('http://fake-feed'); }
+  private filtered(opts: Record<string, unknown> = {}): Property[] {
+    const loc = typeof opts.location === 'string' ? opts.location : undefined;
+    const service = typeof opts.service === 'string' ? opts.service : undefined;
+    const budget = opts.budget !== undefined ? Number(String(opts.budget).replace(/[^\d]/g, '')) : undefined;
+    return this.rows.filter(p => {
+      if (service && p.service && p.service !== service) return false;
+      if (loc) {
+        const want = areaKey(loc);
+        const have = areaKey(p.location ?? '');
+        if (have !== want && !(p.location ?? '').toLowerCase().includes(loc.toLowerCase())) return false;
+      }
+      if (opts.house === true && p.house !== true) return false;
+      if (opts.house === false && (p.house === true || p.business === true || p.plac === true)) return false;
+      if (opts.house === 'both' && (p.business === true || p.plac === true || p.studio === true)) return false;
+      if (opts.business === true && p.business !== true) return false;
+      if (opts.plac === true && p.plac !== true) return false;
+      if (opts.plac !== true && p.plac === true) return false;
+      if (opts.business !== true && opts.house === undefined && p.business === true) {
+        // an untyped context does not silently surface business stock unless asked
+        return false;
+      }
+      if (opts.bedrooms !== undefined && p.bedrooms !== opts.bedrooms) return false;
+      if (opts.maxSqm !== undefined && (p.sqm === undefined || p.sqm > Number(opts.maxSqm))) return false;
+      if (budget !== undefined && Number.isFinite(budget) && p.price !== undefined && p.price > budget) return false;
+      return true;
+    });
+  }
   async getAll(): Promise<Property[]> { return this.rows; }
   async getByEb(eb: number): Promise<Property | undefined> { return this.rows.find(r => r.eb === eb); }
   async getById(id: number): Promise<Property | undefined> { return this.rows.find(r => r.id === id); }
@@ -49,8 +77,8 @@ class PoolProps extends PropertyService {
   async locations(): Promise<string[]> { return [...new Set(this.rows.map(r => r.location).filter((x): x is string => !!x))]; }
   async placesNamedIn(_text: string): Promise<string[]> { return []; }
   async search(): Promise<Property[]> { return this.rows; }
-  async closestMatches(): Promise<Property[]> { return this.rows; }
-  async candidates(): Promise<Property[]> { return this.rows; }
+  async closestMatches(opts: Record<string, unknown> = {}): Promise<Property[]> { return this.filtered(opts); }
+  async candidates(opts: Record<string, unknown> = {}): Promise<Property[]> { return this.filtered(opts); }
   get healthy(): boolean { return true; }
 }
 
@@ -102,13 +130,14 @@ export function seedPromised(s: ChatSession): void {
   };
 }
 
-export function makeClassHandler(prefix: string) {
+export function makeClassHandler(prefix: string, rows: Property[] = POOL) {
   const db = new Db(':memory:');
   const sessions = new SessionStore(db);
-  const properties = new PoolProps(POOL);
+  const properties = new PoolProps(rows);
   const channels = new ChannelRegistry();
   const sent: string[] = [];
   channels.register({ name: 'test', send: async (_c: string, text: string) => { sent.push(text); } });
+  const offlineMap = new OfflineMapStore(cfg.skopjePoisDb);
   const handler = new InboundHandler({
     cfg, db, sessions,
     classifier: new Classifier(new FailingLlm(), cfg, properties),
@@ -118,7 +147,7 @@ export function makeClassHandler(prefix: string) {
     escalations: new EscalationStore(db),
     meta: new MetaStore(db),
     channels,
-    landmarks: new LandmarkService(db, { osm: false }),
+    landmarks: new LandmarkService(db, { osm: false, offlineMap: offlineMap.available ? offlineMap : undefined }),
   });
   let seq = 0;
   const run = async (
@@ -150,7 +179,7 @@ export function makeClassHandler(prefix: string) {
     }
     return { replies, s: sessions.get(chatId)! };
   };
-  return { run, runSeq, db, sessions };
+  return { run, runSeq, db, sessions, handler };
 }
 
 export interface TypoRow {

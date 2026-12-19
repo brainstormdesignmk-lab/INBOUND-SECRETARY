@@ -760,6 +760,143 @@ const SORT_FILTER_CLASS: ClassDef = {
   inflections: ['-от/-та/-то', '-и/-те/-ве'],
 };
 
+const TODAY_VISIT_CLASS: ClassDef = {
+  class: 'today-visit',
+  file: 'data/lexicon-today-visit.json',
+  structural_forms: ['today', 'today_at_time', 'today_period'],
+  lexical: {
+    cyrillic: {
+      today: ['денес', 'денеска', 'днес', 'днеска'],
+      today_at_time: ['денеска во 5 и пол', 'денеска во 5 и 30', 'денес во 7', 'денес во 5 и 30', 'денеска во 7', 'денеска во 17:30'],
+      today_period: ['денес попладне', 'денес навечер', 'денес напладне', 'денеска попладне'],
+    },
+    latin: {
+      today: ['denes', 'deneska', 'dnes', 'dneska'],
+      today_at_time: ['deneska vo 5 i pol', 'deneska vo 5 i 30', 'denes vo 7', 'denes vo 5 i 30', 'deneska vo 7', 'deneska vo 17:30'],
+      today_period: ['denes popladne', 'denes navecer', 'denes napladne', 'deneska popladne'],
+    },
+    english: {
+      today: ['today'],
+      today_at_time: ['today at 5:30', 'today at 7', 'today at 19:00'],
+      today_period: ['today in the afternoon', 'today in the evening', 'today at noon'],
+    },
+  },
+  colloquial: ['денес', 'денеска', 'today'],
+  inflections: ['денеска', 'deneska'],
+};
+
+const DAY_MEMORY_CLASS: ClassDef = {
+  class: 'day-memory',
+  file: 'data/lexicon-day-memory.json',
+  structural_forms: ['day_statement', 'clock_followup', 'day_confirmation'],
+  lexical: {
+    cyrillic: {
+      day_statement: ['денес', 'денеска', 'утре', 'петок'],
+      clock_followup: ['во 5', 'во 5 и пол', 'во 7', 'во 17:30', 'во 5 и 30'],
+      day_confirmation: ['денес', 'денеска'],
+    },
+    latin: {
+      day_statement: ['denes', 'deneska', 'utre', 'petok'],
+      clock_followup: ['vo 5', 'vo 5 i pol', 'vo 7', 'vo 17:30', 'vo 5 i 30'],
+      day_confirmation: ['denes', 'deneska'],
+    },
+    english: {
+      day_statement: ['today', 'tomorrow', 'friday'],
+      clock_followup: ['at 5', 'at 5:30', 'at 7', '17:30', '5 pm'],
+      day_confirmation: ['today'],
+    },
+  },
+  colloquial: ['денес', 'утре', 'today'],
+  inflections: ['денеска', 'утре'],
+};
+
+const PROPERTY_MATCH_CLASS: ClassDef = {
+  class: 'property-match',
+  file: 'data/lexicon-property-match.json',
+  structural_forms: ['type', 'type_region', 'previous_ref', 'availability', 'info'],
+  lexical: {
+    cyrillic: {
+      type: ['куќа', 'стан', 'гарсоњера', 'деловен простор', 'плац'],
+      type_region: ['куќа кај Католичка', 'куќа во Центар', 'куќа кај Католичка реонот'],
+      previous_ref: ['имавте една куќа кај Католичка', 'имаше една куќа кај Католичка', 'имавте една куќа кај Католичка реонот', 'куќата што ја видов', 'една куќа кај Католичка'],
+      availability: ['дали е слободна', 'дали уште се издава', 'дали е достапна', 'дали е слободна куќата', 'дали уште се издава куќата'],
+      info: ['информации за куќата', 'информации за куќиве', 'информации за куќата кај Католичка', 'кажи ми повеќе за куќата', 'што има за куќата'],
+    },
+    latin: {
+      type: ['kukja', 'stan', 'garsonjera', 'deloven prostor', 'plac'],
+      type_region: ['kukja kaj Katolichka', 'kukja vo Centar', 'kukja kaj Katolichka reonot'],
+      previous_ref: ['imavte edna kukja kaj Katolichka', 'imase edna kukja kaj Katolichka', 'imavte edna kukja kaj Katolichka reonot', 'kukjata sto ja vidov', 'edna kukja kaj Katolichka'],
+      availability: ['dali e slobodna', 'dali uste se izdava', 'dali e dostapna', 'dali e slobodna kukjata', 'dali uste se izdava kukjata'],
+      info: ['informacii za kukjata', 'informacii za kukjive', 'informacii za kukjata kaj Katolichka', 'kazi mi poveke za kukjata', 'sto ima za kukjata'],
+    },
+    english: {
+      type: ['house', 'apartment', 'flat', 'studio', 'business premises', 'land'],
+      type_region: ['house near the Catholic church', 'house in Centar'],
+      previous_ref: ['the house you had', 'the house I saw', 'the house you had near the Catholic church', 'you had a house near the Catholic church'],
+      availability: ['is it available', 'is it free', 'is it still for rent', 'is it still available', 'is the house still available'],
+      info: ['information about the house', 'information for the house', 'information for the houses', 'tell me more about the house', 'details about the house'],
+    },
+  },
+  colloquial: ['куќа кај Католичка', 'имавте една куќа кај Католичка', 'house near the Catholic church'],
+  inflections: ['куќата', 'куќиве', 'kukjata', 'kukjive'],
+};
+
+const LIST_SORT_CLASS: ClassDef = {
+  class: 'list-sort',
+  file: 'data/lexicon-list-sort.json',
+  structural_forms: ['price_asc', 'price_desc', 'sqm_asc', 'sqm_desc', 'rate_asc', 'rate_desc'],
+  lexical: {
+    cyrillic: {
+      price_asc: ['од најефтино до најскапо', 'од најевтино до најскупо', 'дај ми листа од најефтино до најскапо', 'направи ми листа од најевтино до најскупо', 'најевтино прво'],
+      price_desc: ['од најскапо до најефтино', 'од најскупо до најевтино', 'направи ми листа од најскапо до најефтино', 'дај ми листа од најскупо до најевтино', 'најскапо прво'],
+      sqm_asc: ['од најмал до најголем', 'од најмала до најголема', 'подреди по квадратура растечки', 'од најмалку квадрати до најмногу квадрати'],
+      sqm_desc: ['од најголем до најмал', 'од најголема до најмала', 'подреди по квадратура опаѓачки', 'од најмногу квадрати до најмалку квадрати'],
+      rate_asc: ['по цена за квадрат растечки', 'од најефтин квадрат до најскап квадрат'],
+      rate_desc: ['по цена за квадрат опаѓачки', 'од најскап квадрат до најефтин квадрат'],
+    },
+    latin: {
+      price_asc: ['od najeftino do najskapo', 'od najevtino do najskupo', 'daj mi lista od najeftino do najskapo', 'napravi mi lista od najevtino do najskupo', 'najevtino prvo'],
+      price_desc: ['od najskapo do najeftino', 'od najskupo do najevtino', 'napravi mi lista od najskapo do najeftino', 'daj mi lista od najskupo do najevtino', 'najskapo prvo'],
+      sqm_asc: ['od najmal do najgolem', 'od najmala do najgolema', 'podredi po kvadratura rastecki', 'od najmalku kvadrati do najmnogu kvadrati'],
+      sqm_desc: ['od najgolem do najmal', 'od najgolema do najmala', 'podredi po kvadratura opagjacki', 'od najmnogu kvadrati do najmalku kvadrati'],
+      rate_asc: ['po cena za kvadrat rastecki', 'od najeftin kvadrat do najskap kvadrat'],
+      rate_desc: ['po cena za kvadrat opagjacki', 'od najskap kvadrat do najeftin kvadrat'],
+    },
+    english: {
+      price_asc: ['cheapest to most expensive', 'list from cheapest to most expensive', 'cheapest first', 'ascending', 'ascending order', 'sort by price ascending'],
+      price_desc: ['most expensive to cheapest', 'list from most expensive to cheapest', 'most expensive first', 'descending', 'descending order', 'sort by price descending'],
+      sqm_asc: ['smallest to largest', 'sort by size ascending', 'ascending by size'],
+      sqm_desc: ['largest to smallest', 'sort by size descending', 'descending by size'],
+      rate_asc: ['cheapest per square metre to most expensive', 'sort by price per square metre ascending'],
+      rate_desc: ['most expensive per square metre to cheapest', 'sort by price per square metre descending'],
+    },
+  },
+  colloquial: ['од најефтино до најскапо', 'од најскапо до најефтино', 'cheapest to most expensive', 'most expensive to cheapest'],
+  inflections: [],
+};
+
+const PLACE_STOCK_CLASS: ClassDef = {
+  class: 'place-stock',
+  file: 'data/lexicon-place-stock.json',
+  structural_forms: ['availability', 'info'],
+  lexical: {
+    cyrillic: {
+      availability: ['дали е слободна', 'дали уште се издава', 'дали е достапна', 'дали е слободна куќата', 'дали уште се издава куќата'],
+      info: ['информации за куќата', 'информации за куќиве', 'информации за куќата кај Католичка', 'кажи ми повеќе за куќата', 'што има за куќата'],
+    },
+    latin: {
+      availability: ['dali e slobodna', 'dali uste se izdava', 'dali e dostapna', 'dali e slobodna kukjata', 'dali uste se izdava kukjata'],
+      info: ['informacii za kukjata', 'informacii za kukjive', 'informacii za kukjata kaj Katolichka', 'kazi mi poveke za kukjata', 'sto ima za kukjata'],
+    },
+    english: {
+      availability: ['is it available', 'is it free', 'is it still for rent', 'is it still available', 'is the house still available'],
+      info: ['information about the house', 'information for the house', 'information for the houses', 'tell me more about the house', 'details about the house'],
+    },
+  },
+  colloquial: ['дали е слободна', 'дали уште се издава', 'информации за куќата', 'is it available'],
+  inflections: ['слободна', 'куќата', 'куќиве'],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'presentation-batch': PRESENTATION_BATCH_CLASS,
   'two-anchor-place': TWO_ANCHOR_PLACE_CLASS,
@@ -785,6 +922,11 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'new-building-visit': NEW_BUILDING_VISIT_CLASS,
   'typo-resolution': TYPO_RESOLUTION_CLASS,
   'landmark-protocol': LANDMARK_PROTOCOL_CLASS,
+  'today-visit': TODAY_VISIT_CLASS,
+  'day-memory': DAY_MEMORY_CLASS,
+  'property-match': PROPERTY_MATCH_CLASS,
+  'list-sort': LIST_SORT_CLASS,
+  'place-stock': PLACE_STOCK_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.

@@ -416,6 +416,29 @@ export interface SlotData {
   pendingOffer?: { kind: 'compare' | 'show'; eb: number };
   // v2 — visit sub-funnel
   visitTime?: string;           // client's proposed time (free text)
+  /** TODAY-VISIT PROPOSAL RECORD (Class 13/14): the date (ISO), the clock
+   *  (HH:MM when named), the day label ("today" / "tomorrow" / weekday) and
+   *  the one-turn flag. `oneTurn` is true only for a visit TODAY with a time
+   *  available; the handler then completes the protocol without re-asking the
+   *  day or the clock. `operatorNotified` records the owner ping. */
+  visitProposal?: {
+    dateIso: string;
+    time?: string;
+    dayLabel: string;
+    oneTurn: boolean;
+    canonical: string;
+    recordedAt: number;
+    operatorNotified?: boolean;
+  };
+  /** DAY-MEMORY RECORD (Class 14): the day the client stated in an earlier
+   *  turn ("денес", "утре", "петок") survives the turns that do not complete
+   *  the visit; a later clock-only answer completes it. */
+  visitDayMemory?: {
+    dateIso: string;
+    dayLabel: string;
+    phrase: string;
+    recordedAt: number;
+  };
   /** Owner availability windows parsed by slotOffer (all-day/window) + the
    *  client's recorded consent, used to stop an unconsented hour. */
   ownerConsentWindows?: Record<string, { allDay: boolean; from: number; to: number }>;

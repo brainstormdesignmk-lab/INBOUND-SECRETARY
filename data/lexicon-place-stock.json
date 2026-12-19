@@ -1,0 +1,160 @@
+{
+  "class": "place-stock",
+  "structural_forms": [
+    "availability",
+    "info"
+  ],
+  "variants": {
+    "cyrillic": {
+      "availability": [
+        "дали е слободна",
+        "дали уште се издава",
+        "дали е достапна",
+        "дали е слободна куќата",
+        "дали уште се издава куќата"
+      ],
+      "info": [
+        "информации за куќата",
+        "информации за куќиве",
+        "информации за куќата кај Католичка",
+        "кажи ми повеќе за куќата",
+        "што има за куќата"
+      ]
+    },
+    "latin": {
+      "availability": [
+        "dali e slobodna",
+        "dali uste se izdava",
+        "dali e dostapna",
+        "dali e slobodna kukjata",
+        "dali uste se izdava kukjata"
+      ],
+      "info": [
+        "informacii za kukjata",
+        "informacii za kukjive",
+        "informacii za kukjata kaj Katolichka",
+        "kazi mi poveke za kukjata",
+        "sto ima za kukjata"
+      ]
+    },
+    "english": {
+      "availability": [
+        "is it available",
+        "is it free",
+        "is it still for rent",
+        "is it still available",
+        "is the house still available"
+      ],
+      "info": [
+        "information about the house",
+        "information for the house",
+        "information for the houses",
+        "tell me more about the house",
+        "details about the house"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "дали е слободна",
+    "дали уште се издава",
+    "информации за куќата",
+    "is it available"
+  ],
+  "inflections": [
+    "слободна",
+    "куќата",
+    "куќиве"
+  ],
+  "sources": {
+    "detectors_lines": 14126,
+    "agents_md_lines": 4205,
+    "tests_files": 456,
+    "drift_lines": 190522,
+    "chat_rows": 580,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}
