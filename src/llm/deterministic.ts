@@ -26,17 +26,22 @@ import {
 } from './lexicon';
 import { PLACE_ASK_WORDS, isPlaceAskGrammarNeedle } from './lexicon/place';
 import { extFires as extFiresRaw } from './detectorExt';
-const EXT_CACHE = new Map<string, boolean>();
+const EXT_CACHE = new Map<string, Map<string, boolean>>();
 const EXT_CACHE_MAX = 4096;
 /** Memoized wrapper for the generated detector-ext table: the same message is
- *  tested against the same family by many lanes in one turn. */
+ *  tested against the same family by many lanes in one turn. Two-level (family
+ *  -> text) so a hit does not concatenate a fresh key string per call. */
 function extFires(familyId: string, text: string): boolean {
-  const key = familyId + '\u0000' + text;
-  const hit = EXT_CACHE.get(key);
+  let perFamily = EXT_CACHE.get(familyId);
+  if (!perFamily) {
+    perFamily = new Map<string, boolean>();
+    EXT_CACHE.set(familyId, perFamily);
+  }
+  const hit = perFamily.get(text);
   if (hit !== undefined) return hit;
   const out = extFiresRaw(familyId, text);
-  if (EXT_CACHE.size >= EXT_CACHE_MAX) EXT_CACHE.clear();
-  EXT_CACHE.set(key, out);
+  if (perFamily.size >= EXT_CACHE_MAX) perFamily.clear();
+  perFamily.set(text, out);
   return out;
 }
 import { firstEbNumber, ebNumbersInText, EB_NUMBER_SOURCE } from './ebNumber';
@@ -88,7 +93,7 @@ function regexId(re: RegExp): number {
 const MATCH_CACHE = new Map<number, Map<string, boolean>>();
 const CAPTURE_CACHE = new Map<number, Map<string, string | null>>();
 let MATCH_CACHE_COUNT = 0;
-const MATCH_CACHE_MAX = 32768;
+const MATCH_CACHE_MAX = 131072;
 
 function matchesBoth(re: RegExp, text: string): boolean {
   if (re.global || re.sticky || text.length > 400) {
@@ -1532,7 +1537,7 @@ export function detectPluralFlatAsk(text: string): boolean {
   return /(?<![\p{L}\p{N}])(?:двата|двете|двава|двеве|овие\s+(?:два|две|двата|двете|три|четири|пет)|становиве|обидвата|обидвете|obidvata|obidvete|obidva|i\s+dvata|и\s+двата|и\s+двете|dvata|dvete|stanovive|both|the\s+two|these\s+(?:two|three|four|five)|all\s+(?:two|three|four|five)|site\s+(?:tri|dva|dve|cetiri|pet)|сите\s+(?:три|два|две|четири|пет))(?![\p{L}\p{N}])/iu.test(text);
 }
 
-export function detectAvailabilityAsk(text: string): boolean {
+function detectAvailabilityAskImpl(text: string): boolean {
   // THE OBSERVED TYPO FOLD runs before every arm: «продаца» / «prodaca» and
   // the other generated slips reach the canonical passive-sale grammar below.
   text = foldKnownTypos(text);
@@ -3018,7 +3023,7 @@ export function detectArrangementRecall(text: string): boolean {
  *    command lane keeps it;
  *  - fee words make it fee traffic (its own lanes own it).
  *  Uses VIEWING_NOUN_SRC so every visit spelling stays in sync. */
-export function detectVisitTimingQuestion(text: string): boolean {
+function detectVisitTimingQuestionImpl(text: string): boolean {
   const flat = text.trim().replace(/\n+/g, ' ');
   if (!flat) return false;
   if (detectVisitTime(flat) !== undefined) return false; // concrete time = scheduling answer
@@ -3234,7 +3239,7 @@ const _GREET_TOKENS = 'здраво|здр|добро\\s*утро|добро\\s*
 const _GREET_FILLER = "[\\s!.,?\\-:)('\"\\u00A0\\p{Extended_Pictographic}]";
 export const GREETING_ONLY_RE = new RegExp(`^(?:${_GREET_TOKENS}|${_GREET_FILLER})(?:${_GREET_FILLER}*(?:${_GREET_TOKENS}))?${_GREET_FILLER}*$`, 'iu');
 
-export function detectApartmentNeed(text: string): boolean {
+function detectApartmentNeedImpl(text: string): boolean {
   if (matchesBoth(NEED_NEGATION_RE, text)) return false;
   return NEED_STAN_RE.test(text);
 }
@@ -3243,7 +3248,7 @@ export function detectApartmentNeed(text: string): boolean {
 // rent marker must stay UNKNOWN — Lina asks "за купување или за изнајмување?"
 // instead of putting words in the client's mouth ("MI TREBA STANCE" is NOT a
 // buy statement). Only explicit markers decide.
-export function detectService(text: string): Service | undefined {
+function detectServiceImpl(text: string): Service | undefined {
   // Probe the raw text AND its Latin→Cyrillic normalisation: a client who
   // types one Latin letter inside a Cyrillic word («изнаjмам») must still
   // name the service (the class table's diacritic-omission rows).
@@ -3695,7 +3700,7 @@ const GARSONJERA_RE =
  * ("garsonjera mi treba", "барам гарсоњера"). The session then carries the
  * type (slots.garsonjera) instead of a fabricated "1 спална" criterion.
  */
-export function detectGarsonjera(text: string): boolean {
+function detectGarsonjeraImpl(text: string): boolean {
   if (matchesBoth(GARSONJERA_RE, text)) return true;
   // Typo fallback: "garsonera mi treba" — the category word is long and
   // unambiguous (distance-1 collisions are unlikely).
@@ -3777,7 +3782,7 @@ const NEGATED_GARSONJERA_RE =
   /(?:^|[\s,.:;!?])(?:ne|не)-?\s*(?:garsonj|гарсонj|гарсоњ|студи|studio)/iu;
 
 /** A garsonjera token that is NEGATED in its own phrase ("ne garsonjera"). */
-export function detectNegatedGarsonjera(text: string): boolean {
+function detectNegatedGarsonjeraImpl(text: string): boolean {
   return matchesBoth(NEGATED_GARSONJERA_RE, text);
 }
 
@@ -3808,14 +3813,14 @@ const YARD_RE =
 /** True when the client names a LAND PLOT ("плац за градење", "plac za
  *  gradenje", "земјиште"). Build-intent context is accepted but NOT required —
   * the noun alone is unambiguous. */
-export function detectPlac(text: string): boolean {
+function detectPlacImpl(text: string): boolean {
   return matchesBoth(PLAC_RE, text) || extFires('plac', text);
 }
 
 /** True when the client needs OUTDOOR SPACE: "со двор/дворче/градина". In a
  *  search context this implies a house (a yard in the feed features only
  *  rides on house rows) — mirrored here so slots/presentation agree. */
-export function detectYardNeed(text: string): boolean {
+function detectYardNeedImpl(text: string): boolean {
   return matchesBoth(YARD_RE, text) || extFires('yard', text);
 }
 
@@ -4081,7 +4086,7 @@ export function detectSubjectPerM2Ask(text: string, feedLocations: readonly stri
  *  their own lanes. The caller is the market lane (inbound.ts), which owns the
  *  scope (the stored area or the whole city).
  */
-export function detectGeneralMarketClarify(text: string): boolean {
+function detectGeneralMarketClarifyImpl(text: string): boolean {
   if (firstEbNumber(text) !== undefined) return false;
   if (collectMoneyMentions(text).length > 0) return false;
   if (detectLocation(text, []) !== undefined) return false;
@@ -4097,7 +4102,7 @@ export function detectGeneralMarketClarify(text: string): boolean {
   return notSpecific || (general && (askVerb || marketNoun) && !definiteFlat);
 }
 
-export function detectSqmRate(text: string): number | undefined {
+function detectSqmRateImpl(text: string): number | undefined {
   const mentions = collectMoneyMentions(text);
   // A BAND NAMES ITS CEILING (the [02:14] capture): «1500 1600 EVRA ZA
   // KVADRAT» is a RANGE, and a cap taken from the lower end would refuse the
@@ -4635,7 +4640,7 @@ export function detectBudgetWaived(text: string): boolean {
 }
 
 /** True when the client says "anywhere" — no location preference. */
-export function detectAnywhere(text: string): boolean {
+function detectAnywhereImpl(text: string): boolean {
   if (matchesBoth(_anywhereSlotsRe, text)) return true;
   // BARE DISMISSALS, answer-shaped (the [23:47]/[23:48] captures): the client
   // replies to "во кој дел од градот?" with the noun ELIDED — "NEBITNO"
@@ -4666,7 +4671,7 @@ export function detectAnywhere(text: string): boolean {
 const SIZE_WAIVED_RE = buildSizeWaivedSlots();
 
 /** True when the client says size/bedrooms don't matter. */
-export function detectSizeWaived(text: string): boolean {
+function detectSizeWaivedImpl(text: string): boolean {
   // THE GENERATED TYPO-FOLDED RELEASE FORMS (Gap 3): fused spacing, mixed
   // script and Cyrillic-spelled English rows are not word-boundary regex hits.
   if (isBedroomReleaseForm(text)) return true;
@@ -4707,7 +4712,7 @@ export function detectSizeWaived(text: string): boolean {
 const PRICE_PRIORITY_RE = buildPricePrioritySlots();
 
 /** True when the client says cheapest is the priority. */
-export function detectPricePriority(text: string): boolean {
+function detectPricePriorityImpl(text: string): boolean {
   if (matchesBoth(PRICE_PRIORITY_RE, text)) return true;
   // Typo fallback: "daj nesto poftinoo"-class slips that miss every listed
   // spelling. The keyword is long and unambiguous — distance-1 is safe.
@@ -4797,7 +4802,7 @@ export function detectDrugAlternative(text: string): boolean {
 }
 
 
-export function detectRejection(text: string): boolean {
+function detectRejectionImpl(text: string): boolean {
   return REJECT_RE.test(text) || extFires('rejection', text);
 }
 
@@ -5281,7 +5286,7 @@ const PROPERTY_DESC_RE =
 const PROPERTY_DESC_REV_RE =
   /(?<![\p{L}\p{N}])(?:кај|кaj|kaj|во|vo|near|close|околу|okolu|спроти|sproti|наспроти|nasproti|близу|blizu)(?![\p{L}\p{N}])\s+[^.!?\n]{2,30}\s+(?:е|е\s+ли)?\s*(?<![\p{L}\p{N}])(?:стан(?:от)?|stan(?:ot)?|куќ(?:ата|а)|kuk(?:ata|a)?|гарсоњер(?:ата|та|а)|garsonjer(?:ata|ta|a)?|lokal(?:ot|a)?|vila|vilata)(?![\p{L}\p{N}])/iu;
 /** True when the client describes a specific property they remember. */
-export function detectPropertyDescription(text: string): boolean {
+function detectPropertyDescriptionImpl(text: string): boolean {
   // The same class on the remembered-property lane: a request verb + a place
   // is a SEARCH («mi treba nesto od stranata na aerodrom…»), never a
   // description of a flat the client saw — the locate funnel would ask which
@@ -5893,7 +5898,7 @@ function detectHouseImpl(text: string): boolean | undefined {
 }
 
 /** Square meters for a commercial space: "40 м2", "40 квадрати", "150 kvadrata". */
-export function detectSqm(text: string): number | undefined {
+function detectSqmImpl(text: string): number | undefined {
   const m = text.match(/(\d{2,4})\s*(м{1,2}2|м{1,2}²|m2|m²|кв\.?\s*м|квадрат(и)?|kvadrat(a|i)?)/i);
   if (m) {
     const n = parseInt(m[1], 10);
@@ -6180,7 +6185,7 @@ const POSKAPO_TOKEN_RE = /(?<![\p{L}\p{N}])(?:poskap|поскап)\p{L}*(?![\p{L
  *  NOT a floor: a bare comparative with no number (that is the pricier-stock
  *  ask, `detectBudgetUpAsk`), a rate («над 1500 евра за м²» — a €/м² cap), and
  *  a REFUSAL to go higher («нема да дадам повеќе од 400»). */
-export function detectPriceFloor(text: string): string | undefined {
+function detectPriceFloorImpl(text: string): string | undefined {
   const flat = text.replace(/\n/g, ' ');
   // A refusal caps the money: «нема да одам над 200 000» is not a floor.
   if (/(?:нема|не\s+можам|nema|ne\s+mozam)[^.!?\n]{0,20}(?:повеќе|povekje|poveke|повеќe|preku|преку)/iu.test(flat)) return undefined;
@@ -6287,7 +6292,9 @@ export function detectSameAreaWiden(text: string): boolean {
 // locMatches would match the bare word "населба" inside them and kill every
 // legitimate "…во друга населба?" widen ask.
 const _widenSlotsRe = buildWidenSlots();
-export function detectExplicitWiden(text: string): boolean {
+const WIDEN_CAP_RE = new RegExp('(?<![\\p{L}\\p{N}])(?:do|до|nad|над)\\s*\\d[\\d.,]*\\s*(?:k|к)?', 'iu');
+const WIDEN_MODAL_RE = new RegExp('(?<![\\p{L}\\p{N}])(?:da\\s+)?(?:bide|биде|moz?h?e|може|bi|би|povek?e|повеќе|ajde|ајде|gledaj|гледај|pusti|пушти|baraj|барај)(?![\\p{L}\\p{N}])', 'iu');
+function detectExplicitWidenImpl(text: string): boolean {
   // RELAXATION escapes (sweep widen) — BEFORE the concrete-neighborhood guard:
   // "moze i nadvor od centar" relaxes the AREA criterion, but the guard read
   // "од центар" as a search FOR the center and vetoed the whole message. The
@@ -6301,8 +6308,7 @@ export function detectExplicitWiden(text: string): boolean {
   // near the cap. A bare amount with no modal ("do 300 evra" alone) stays a
   // budget search — the modal is what makes it a widen. Cyrillic needs
   // \p{L} boundaries — JS \b is ASCII-only ("до 350" never matched \bдо\b).
-  if (new RegExp('(?<![\\p{L}\\p{N}])(?:do|до|nad|над)\\s*\\d[\\d.,]*\\s*(?:k|к)?', 'iu').test(text)
-    && new RegExp('(?<![\\p{L}\\p{N}])(?:da\\s+)?(?:bide|биде|moz?h?e|може|bi|би|povek?e|повеќе|ajde|ајде|gledaj|гледај|pusti|пушти|baraj|барај)(?![\\p{L}\\p{N}])', 'iu').test(text)) return true;
+  if (WIDEN_CAP_RE.test(text) && WIDEN_MODAL_RE.test(text)) return true;
   if (/(?<![\p{L}\p{N}])(?:poskap?o|поскапо|pomalku|помалку)(?![\p{L}\p{N}])/iu.test(text) && /(?:nad|над)\s*\d/iu.test(text)) return true;
   if (/(?<![\p{L}\p{N}])(?:poskap?o|поскапо|pomalku|помалку)(?![\p{L}\p{N}])/iu.test(text) && /(?<![\p{L}\p{N}])(?:do|до)(?![\p{L}\p{N}])\s*\d/iu.test(text)) return true;
   // BARE BUDGET-UP ([25:2x] queue): "a nesto poskapo vo Centar?" — the upward
@@ -6886,7 +6892,7 @@ export const KNOWN_NEIGHBORHOODS = [
  * Skopje neighborhoods are always in the pool too, so detection works even
  * when the feed is down (locations() = []) — never a silent location loop.
  */
-export function detectLocation(text: string, feedLocations: string[]): string | undefined {
+function detectLocationImpl(text: string, feedLocations: string[]): string | undefined {
   // WIDEN-PHRASE GUARD (the [23:59] capture): "moze i vo druga naselba" is a
   // widen ANSWER, not a location ask. detectExplicitWiden matches the bare
   // area phrases ("druga nselba", "drugi naselbi", typos included) — when it
@@ -10569,7 +10575,7 @@ export function detectFeeAnaphoricRefusal(text: string): boolean {
  *  universal charge claim.
  *
  *  Fee-context-free on purpose: no state, no slots, no funnel knowledge. */
-export function detectFeeUniversalClaim(text: string): boolean {
+function detectFeeUniversalClaimImpl(text: string): boolean {
   const cyr = normalizeMc(text.replace(/\n/g, ' '));
   if (!UNIVERSAL_CLAIM_RE.test(cyr)) return false;
   // The charge OR the pay verb. «никoj ne naplakja» / «site drugi ne plakjaat»
@@ -11779,7 +11785,7 @@ export function isPlaceSearchPivot(text: string): boolean {
     || PLACE_SEARCH_FRAME_RE.test(normalizeMc(text));
 }
 
-export function isPoiConfirmQuestion(text: string): boolean {
+function isPoiConfirmQuestionImpl(text: string): boolean {
   // A PRICE CORRECTION/NEGOTIATION ASK IS NOT A PLACE CONFIRM (the 22:10
   // class): «DALI E VOZMOZNA KOREKCIJA NA CENATA ?» ends with «?» and carries
   // «NA CENATA», which the place extractor read as a candidate. The
@@ -12969,7 +12975,7 @@ export const ADVICE_GATES: Record<string, AdviceGate> = {
  *  never which side an existing flat is on, and never which flat he saw.
  *  Shared by the surroundings and remembered-property lanes (both claimed such
  *  turns in the [04:01] capture). */
-export function isPlaceAcquisition(text: string): boolean {
+function isPlaceAcquisitionImpl(text: string): boolean {
   if (matchesBoth(DISCUSSED_PROPERTY_RE, text)) return false;
   if (!matchesBoth(STOCK_VERB_RE, text)) return false;
   const norm = normalizeMc(text);
@@ -13556,7 +13562,7 @@ const COMPARISON_COMMAND_RE =
   /(?<![\p{L}\p{N}])(?:споредб|sporedb|споредув|sporeduv|спореден|sporeden|спореди|sporedi|сравн|sravn|споредува|sporeduva|упорeд|upored|поредб|poredb|compar)\p{L}*/iu;
 
 /** True when the client asks to compare properties. */
-export function detectComparison(text: string): boolean {
+function detectComparisonImpl(text: string): boolean {
   // BUDGET-UP veto (the [25:2x] queue): the bare upward ask (
   // "DAJ NESTO POSKAPO TOGAS") hits COMPARISON_RE's bare поскапо arm on its
   // way to the search machinery — comparison is an EVAL class about two
@@ -13580,7 +13586,7 @@ export function detectComparison(text: string): boolean {
  *  is the LLM's judgment lane — «која е подобра вредност?» has its own ranking
  *  lane — so the deterministic table diff may only claim the EXPLICIT command,
  *  never every comparative adjective. */
-export function detectComparisonRequest(text: string): boolean {
+function detectComparisonRequestImpl(text: string): boolean {
   if (matchesBoth(COMPARISON_COMMAND_RE, text)) return true;
   // The fused spacing variant ("направиспоредба", "napravisporedba") glues
   // the verb to the noun so the word-boundary lookbehind cannot fire.
@@ -13846,7 +13852,7 @@ const MARKET_UNDECIDED_L = '(?:можда|можеби|mo[zž]da|mo[zž]ebi|не
 const UNDECIDED_MARKET_RE = new RegExp(
   `^(?=[\\s\\S]*${MARKET_BUY_L})(?=[\\s\\S]*${MARKET_RENT_L})(?=[\\s\\S]*${MARKET_UNDECIDED_L})`, 'iu');
 
-export function detectBothServices(text: string): boolean {
+function detectBothServicesImpl(text: string): boolean {
   return matchesBoth(BOTH_SERVICES_RE, text) || matchesBoth(UNDECIDED_MARKET_RE, text)
     || extFires('both-services', text);
 }
@@ -13929,7 +13935,7 @@ export function detectVisitCancellation(text: string): boolean {
   return matchesBoth(CANCEL_RE, text) || extFires('visit-cancel', text);
 }
 
-export function extractSlots(text: string): DetectedSlots {
+function extractSlotsImpl(text: string): DetectedSlots {
   const out: DetectedSlots = {};
   const service = detectService(text);
   if (service) out.service = service;
@@ -14231,3 +14237,64 @@ export function detectSendToOwnerAsk(text: string): boolean {
   return matchesBoth(SEND_OWNER_RE, text);
 }
 
+// ── memoized detector wrappers ────────────────────────────────────────────────
+// The router, the classifier and the handler ask the SAME question about the
+// SAME message from many lanes in one turn. These detectors are pure functions
+// of the text, so their results are memoized (see memoByText); the bodies keep
+// their `…Impl` names above.
+
+export const detectExplicitWiden = memoByText(detectExplicitWidenImpl);
+export const detectAvailabilityAsk = memoByText(detectAvailabilityAskImpl);
+export const detectVisitTimingQuestion = memoByText(detectVisitTimingQuestionImpl);
+export const detectGeneralMarketClarify = memoByText(detectGeneralMarketClarifyImpl);
+export const detectPropertyDescription = memoByText(detectPropertyDescriptionImpl);
+export const isPoiConfirmQuestion = memoByText(isPoiConfirmQuestionImpl);
+export const isPlaceAcquisition = memoByText(isPlaceAcquisitionImpl);
+export const detectComparison = memoByText(detectComparisonImpl);
+export const detectComparisonRequest = memoByText(detectComparisonRequestImpl);
+export const detectService = memoByText(detectServiceImpl);
+export const detectPlac = memoByText(detectPlacImpl);
+export const detectYardNeed = memoByText(detectYardNeedImpl);
+export const detectGarsonjera = memoByText(detectGarsonjeraImpl);
+export const detectNegatedGarsonjera = memoByText(detectNegatedGarsonjeraImpl);
+export const detectRejection = memoByText(detectRejectionImpl);
+export const detectAnywhere = memoByText(detectAnywhereImpl);
+export const detectSizeWaived = memoByText(detectSizeWaivedImpl);
+export const detectPricePriority = memoByText(detectPricePriorityImpl);
+export const detectSqm = memoByText(detectSqmImpl);
+export const detectSqmRate = memoByText(detectSqmRateImpl);
+export const detectPriceFloor = memoByText(detectPriceFloorImpl);
+export const detectApartmentNeed = memoByText(detectApartmentNeedImpl);
+export const detectBothServices = memoByText(detectBothServicesImpl);
+
+const DETECT_LOCATION_CACHE = new Map<string, string | null>();
+const DETECT_LOCATION_CACHE_MAX = 2048;
+export function detectLocation(text: string, feedLocations: string[]): string | undefined {
+  const key = `${text}\u0000${feedLocations.join('\u0001')}`;
+  const hit = DETECT_LOCATION_CACHE.get(key);
+  if (hit !== undefined) return hit === null ? undefined : hit;
+  const out = detectLocationImpl(text, feedLocations);
+  if (DETECT_LOCATION_CACHE.size >= DETECT_LOCATION_CACHE_MAX) DETECT_LOCATION_CACHE.clear();
+  DETECT_LOCATION_CACHE.set(key, out ?? null);
+  return out;
+}
+
+const EXTRACT_SLOTS_CACHE = new Map<string, DetectedSlots>();
+const EXTRACT_SLOTS_CACHE_MAX = 2048;
+export function extractSlots(text: string): DetectedSlots {
+  const hit = EXTRACT_SLOTS_CACHE.get(text);
+  if (hit) return cloneDetectedSlots(hit);
+  const out = extractSlotsImpl(text);
+  if (EXTRACT_SLOTS_CACHE.size >= EXTRACT_SLOTS_CACHE_MAX) EXTRACT_SLOTS_CACHE.clear();
+  EXTRACT_SLOTS_CACHE.set(text, out);
+  return cloneDetectedSlots(out);
+}
+/** The returned slots object is mutated by some callers (`slots.location = …`
+ *  in classify), so the memo never hands out its stored instance. */
+function cloneDetectedSlots(s: DetectedSlots): DetectedSlots {
+  const out: DetectedSlots = { ...s };
+  if (s.countBudget) out.countBudget = { ...s.countBudget };
+  if (s.categoryBudgets) out.categoryBudgets = s.categoryBudgets.map(c => ({ ...c }));
+  return out;
+}
+export const detectFeeUniversalClaim = memoByText(detectFeeUniversalClaimImpl);

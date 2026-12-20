@@ -791,16 +791,18 @@ function _inflectedLoc(stem: string, form: string): boolean {
   return LOC_INFLECTION_TAIL_RE.test(form.slice(stem.length));
 }
 
+const LOC_WORD_CH_RE = /[\p{L}\p{N}]/u;
+const _locIsWordCh = (ch: string | undefined): boolean => !!ch && LOC_WORD_CH_RE.test(ch);
+
 function _containsLoc(small: string, big: string): boolean {
   if (!small || small.length > big.length) return false;
-  const isWordCh = (ch: string) => /[\p{L}\p{N}]/u.test(ch);
   let from = 0;
   for (;;) {
     const i = big.indexOf(small, from);
     if (i === -1) return false;
     const j = i + small.length;
-    const beforeOk = i === 0 || !isWordCh(big[i - 1]);
-    const afterOk = j === big.length || !isWordCh(big[j]);
+    const beforeOk = i === 0 || !_locIsWordCh(big[i - 1]);
+    const afterOk = j === big.length || !_locIsWordCh(big[j]);
     if (beforeOk && afterOk) {
       // Which word precedes the match? If it is a settlement modifier, the
       // contained name is a compound's base — not the same place.
@@ -812,25 +814,92 @@ function _containsLoc(small: string, big: string): boolean {
   }
 }
 
+/** The bare word-overlap vocabulary: only words >= 5 chars, never city,
+ *  modifier, modifier-adjacent or generic area words. */
+function _bareLocTokens(toks: string[]): string[] {
+  return toks.map((w, i) => ({ w, mod: _modAdjacent(toks, i) }))
+    .filter(x => x.w.length >= 5 && !CITY_TOKEN_RE.test(x.w) && !x.mod && !SETTLEMENT_MOD_WORDS.has(x.w)
+      && !GENERIC_TOKEN_RE.test(x.w))
+    .map(x => x.w);
+}
+
+interface PreparedLocKey {
+  key: string;
+  tokens: string[];
+  strippedTokens: string[];
+  bareTokens: string[];
+  bareStrippedTokens: string[];
+}
+
+interface PreparedLoc {
+  keys: PreparedLocKey[];
+}
+
+const LOC_PREP_CACHE = new Map<string, PreparedLoc>();
+const LOC_PREP_CACHE_MAX = 4096;
+const LOC_MATCH_CACHE = new Map<string, boolean>();
+const LOC_MATCH_CACHE_MAX = 16384;
+
+/** locKeys + the token splits the matcher needs, computed once per string
+ *  instead of once per (query, location) pair. */
+function _prepareLoc(s: string): PreparedLoc {
+  const cached = LOC_PREP_CACHE.get(s);
+  if (cached) return cached;
+  const keys: PreparedLocKey[] = [];
+  for (const key of locKeys(s)) {
+    if (key.length < 2) continue;
+    const tokens = key.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const stripped = key.replace(/\([^)]*\)/gu, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    keys.push({
+      key,
+      tokens,
+      strippedTokens: stripped,
+      bareTokens: _bareLocTokens(tokens),
+      bareStrippedTokens: _bareLocTokens(stripped),
+    });
+  }
+  const prep: PreparedLoc = { keys };
+  if (LOC_PREP_CACHE.size >= LOC_PREP_CACHE_MAX) LOC_PREP_CACHE.clear();
+  LOC_PREP_CACHE.set(s, prep);
+  return prep;
+}
+
 export function locMatches(query: string, feedLoc: string): boolean {
-  const qk = [...locKeys(query)].filter(k => k.length >= 2);
-  const lk = [...locKeys(feedLoc)].filter(k => k.length >= 2);
+  // A location ask compares the same message against every known neighborhood
+  // and the feed's locations, from several detectors in one turn. The answer
+  // is pure (fixed alias tables + the two strings), so it is memoized.
+  const cacheKey = `${query}\u0000${feedLoc}`;
+  const cached = LOC_MATCH_CACHE.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const out = _locMatchesUncached(query, feedLoc);
+  if (LOC_MATCH_CACHE.size >= LOC_MATCH_CACHE_MAX) LOC_MATCH_CACHE.clear();
+  LOC_MATCH_CACHE.set(cacheKey, out);
+  return out;
+}
+
+function _locMatchesUncached(query: string, feedLoc: string): boolean {
+  const qp = _prepareLoc(query);
+  const lp = _prepareLoc(feedLoc);
+  const qk = qp.keys;
+  const lk = lp.keys;
   if (!qk.length || !lk.length) return false; // a property with NO location never matches a location query
-  for (const a of qk) {
-    for (const b of lk) {
+  for (const ak of qk) {
+    const a = ak.key;
+    const aw0 = ak.tokens;
+    for (const bk of lk) {
+      const b = bk.key;
       // City ≠ district at KEY level: a bare city key ("skopje") must not be
       // swallowed by a multi-word district key that merely embeds the city
       // word ("skopje sever"). The reverse (district ask → bare-city feed)
       // stays a match: the district IS inside the city.
-      const aw0 = a.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
       // Parenthetical disambiguators ("Центар (населба)") are CATEGORY words,
       // not place names: the client's bare word "населба" ("moze i vo druga
       // naselba", the [23:59] capture) must never match them at token level —
       // it filled a location slot for a DRAINED area and the widen answer
-      // re-locked the search instead of widening. Strip the parenthetical
-      // from the FEED side before tokenizing; the concrete name ("центар")
-      // still matches through the alias/containment paths.
-      const bw0 = b.replace(/\([^)]*\)/gu, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      // re-locked the search instead of widening. The FEED side is stripped
+      // before tokenizing; the concrete name ("центар") still matches through
+      // the alias/containment paths.
+      const bw0 = bk.strippedTokens;
       if (aw0.length === 1 && CITY_TOKEN_RE.test(aw0[0]) && bw0.length > 1) continue;
       // Identical keys always match — MUST be checked before the sibling
       // guard, which fires on any compound vs itself ('ново лисиче' strips to
@@ -852,12 +921,8 @@ export function locMatches(query: string, feedLoc: string): boolean {
       // MODIFIER-ADJACENT tokens ("lisice" inside "novo lisice") and modifier
       // words themselves are excluded — the compound names a DIFFERENT
       // settlement than the bare token.
-      const bare = (toks: string[]) => toks.map((w, i) => ({ w, mod: _modAdjacent(toks, i) }))
-        .filter(x => x.w.length >= 5 && !CITY_TOKEN_RE.test(x.w) && !x.mod && !SETTLEMENT_MOD_WORDS.has(x.w)
-          && !GENERIC_TOKEN_RE.test(x.w))
-        .map(x => x.w);
-      const aw = bare(aw0);
-      const bw = bare(bw0);
+      const aw = ak.bareTokens;
+      const bw = bk.bareStrippedTokens;
       // …and the inflected WORD is the same word (КАРПОШИТЕ → Карпош III): the
       // full-key fold above cannot see it because «Карпош III» keeps its space.
       if (aw.some(w => bw.some(x => w === x || _inflectedLoc(w, x) || _inflectedLoc(x, w)))) return true;
