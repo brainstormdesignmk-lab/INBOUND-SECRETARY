@@ -220,16 +220,50 @@ function toLatin(cyr: string, map: Record<string, string> = CYR_TO_LAT): string 
   return out;
 }
 
-export function fuzzyHasToken(text: string, keywords: string[]): boolean {
+// The same keyword list is checked on every detector call (the class-table
+// tests run hundreds of messages through the whole stack). The three folded
+// forms of a keyword are pure and finite; cache them once per process instead
+// of re-folding and re-transliterating the keyword lists on every call.
+interface FuzzyKeywordForms { k: string; kc: string; kl: string; kla: string; }
+const FUZZY_KEYWORD_CACHE = new Map<string, FuzzyKeywordForms>();
+const FUZZY_KEYWORD_CACHE_MAX = 2048;
+function fuzzyKeywordForms(k: string): FuzzyKeywordForms {
+  const hit = FUZZY_KEYWORD_CACHE.get(k);
+  if (hit) return hit;
+  const kc = normalizeMc(k);
+  const forms: FuzzyKeywordForms = { k, kc, kl: toLatin(kc), kla: toLatin(kc, CYR_TO_LAT_ASCII) };
+  if (FUZZY_KEYWORD_CACHE.size >= FUZZY_KEYWORD_CACHE_MAX) FUZZY_KEYWORD_CACHE.clear();
+  FUZZY_KEYWORD_CACHE.set(k, forms);
+  return forms;
+}
+
+// The token split and its folded twin are pure per input text; detectors ask
+// several fuzzy questions about the same message in one turn.
+interface FuzzyTokens { raw: string[]; cyr: string[]; }
+const FUZZY_TOKEN_CACHE = new Map<string, FuzzyTokens>();
+const FUZZY_TOKEN_CACHE_MAX = 512;
+function fuzzyTokens(text: string): FuzzyTokens {
+  const cacheable = text.length <= 400;
+  if (cacheable) {
+    const hit = FUZZY_TOKEN_CACHE.get(text);
+    if (hit) return hit;
+  }
   const raw = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const out: FuzzyTokens = { raw, cyr: raw.map(normalizeMc) };
+  if (cacheable) {
+    if (FUZZY_TOKEN_CACHE.size >= FUZZY_TOKEN_CACHE_MAX) FUZZY_TOKEN_CACHE.clear();
+    FUZZY_TOKEN_CACHE.set(text, out);
+  }
+  return out;
+}
+
+export function fuzzyHasToken(text: string, keywords: string[]): boolean {
+  const { raw, cyr } = fuzzyTokens(text);
   if (raw.length === 0) return false;
-  const cyr = raw.map(normalizeMc);
   for (const kw of keywords) {
     const k = kw.toLowerCase();
     if (k.length < MIN_FUZZY_TOKEN || /\s/.test(k)) continue;
-    const kc = normalizeMc(k);
-    const kl = toLatin(kc);
-    const kla = toLatin(kc, CYR_TO_LAT_ASCII);
+    const { kc, kl, kla } = fuzzyKeywordForms(k);
     for (let i = 0; i < raw.length; i++) {
       if (editDistanceAtMost1(raw[i], k)          // Cyrillic token vs Cyrillic keyword
           || editDistanceAtMost1(cyr[i], kc)      // folded token vs folded keyword

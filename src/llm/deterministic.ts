@@ -19,13 +19,26 @@ import {
   BUY_RE, RENT_RE,
   PROPERTY_TYPE_LOOSE_RE, looseTypePattern, typeFormPattern, typeFormAlternation,
   typeSingularAlternation, typePluralAlternation, propertyCategoriesIn, readPropertyCategory,
-  readPropertyNoun, categoryLabel, detectCategoryTypo,
+  readPropertyNoun, categoryLabel, detectCategoryTypo, stripNegatedCategoryWords,
   MEMORY_HAD, MEMORY_WAS, MEMORY_SIGHT, MEMORY_UNIT, MEMORY_AD_NOUN, MEMORY_AD_SAID, adNounPattern,
   selectionPattern, negatedSelectionPattern, questionedSelectionPattern,
   NB, NA,
 } from './lexicon';
 import { PLACE_ASK_WORDS, isPlaceAskGrammarNeedle } from './lexicon/place';
-import { extFires } from './detectorExt';
+import { extFires as extFiresRaw } from './detectorExt';
+const EXT_CACHE = new Map<string, boolean>();
+const EXT_CACHE_MAX = 4096;
+/** Memoized wrapper for the generated detector-ext table: the same message is
+ *  tested against the same family by many lanes in one turn. */
+function extFires(familyId: string, text: string): boolean {
+  const key = familyId + '\u0000' + text;
+  const hit = EXT_CACHE.get(key);
+  if (hit !== undefined) return hit;
+  const out = extFiresRaw(familyId, text);
+  if (EXT_CACHE.size >= EXT_CACHE_MAX) EXT_CACHE.clear();
+  EXT_CACHE.set(key, out);
+  return out;
+}
 import { firstEbNumber, ebNumbersInText, EB_NUMBER_SOURCE } from './ebNumber';
 // The recommendation grammar lives in its own module (the [11:39] family).
 // Imported here so the advice lanes consult ONE predicate for "the client asks
@@ -57,21 +70,37 @@ import { buildAvailabilitySlots, buildVisitSlots, buildSeenSlots, buildSizeWaive
  * by text is behavior-preserving; a stateful `g`/`y` regex bypasses the cache
  * so `lastIndex` semantics never change.
  */
-const MATCH_CACHE = new WeakMap<RegExp, Map<string, boolean>>();
-const CAPTURE_CACHE = new WeakMap<RegExp, Map<string, string | null>>();
-const MATCH_CACHE_MAX = 256;
+// Keyed by a stable (source, flags) id + text, NOT by RegExp identity: most
+// call sites pass a regex LITERAL, which is a fresh object on every call — a
+// WeakMap keyed by the object missed every time and allocated a Map per call.
+// Interning source+flags once avoids rebuilding/hashing a long pattern string
+// together with every text on every call.
+const RE_SOURCE_IDS = new Map<string, Map<string, number>>();
+let NEXT_RE_ID = 0;
+function regexId(re: RegExp): number {
+  if (RE_SOURCE_IDS.size >= 2048) RE_SOURCE_IDS.clear();
+  let byFlags = RE_SOURCE_IDS.get(re.source);
+  if (!byFlags) { byFlags = new Map(); RE_SOURCE_IDS.set(re.source, byFlags); }
+  let id = byFlags.get(re.flags);
+  if (id === undefined) { id = ++NEXT_RE_ID; byFlags.set(re.flags, id); }
+  return id;
+}
+const MATCH_CACHE = new Map<number, Map<string, boolean>>();
+const CAPTURE_CACHE = new Map<number, Map<string, string | null>>();
+let MATCH_CACHE_COUNT = 0;
+const MATCH_CACHE_MAX = 32768;
 
 function matchesBoth(re: RegExp, text: string): boolean {
   if (re.global || re.sticky || text.length > 400) {
     return re.test(text) || re.test(normalizeMc(text));
   }
-  let m = MATCH_CACHE.get(re);
-  if (!m) { m = new Map(); MATCH_CACHE.set(re, m); }
+  const id = regexId(re);
+  let m = MATCH_CACHE.get(id);
+  if (!m) { m = new Map(); MATCH_CACHE.set(id, m); }
   const hit = m.get(text);
   if (hit !== undefined) return hit;
   const out = re.test(text) || re.test(normalizeMc(text));
-  if (m.size >= MATCH_CACHE_MAX) m.clear();
-  m.set(text, out);
+  if (++MATCH_CACHE_COUNT >= MATCH_CACHE_MAX) { MATCH_CACHE.clear(); MATCH_CACHE_COUNT = 0; } else { m.set(text, out); }
   return out;
 }
 
@@ -80,14 +109,27 @@ function matchesBothCapture(re: RegExp, text: string): string | undefined {
   if (re.global || re.sticky || text.length > 400) {
     return re.exec(text)?.[1] ?? re.exec(normalizeMc(text))?.[1];
   }
-  let m = CAPTURE_CACHE.get(re);
-  if (!m) { m = new Map(); CAPTURE_CACHE.set(re, m); }
-  const hit = m.get(text);
-  if (hit !== undefined) return hit ?? undefined;
+  const id = regexId(re);
+  let m = CAPTURE_CACHE.get(id);
+  if (!m) { m = new Map(); CAPTURE_CACHE.set(id, m); }
+  if (m.has(text)) return m.get(text) ?? undefined;
   const out = re.exec(text)?.[1] ?? re.exec(normalizeMc(text))?.[1] ?? null;
-  if (m.size >= MATCH_CACHE_MAX) m.clear();
+  if (m.size >= 256) m.clear();
   m.set(text, out);
   return out ?? undefined;
+}
+
+/** Bounded memo for pure text detectors: the same message is asked about by
+ *  many lanes in one turn (router, extractSlots, fee guards, replies). */
+function memoByText<T>(fn: (text: string) => T, max = 2048): (text: string) => T {
+  const cache = new Map<string, T>();
+  return (text: string): T => {
+    if (cache.has(text)) return cache.get(text) as T;
+    const out = fn(text);
+    if (cache.size >= max) cache.clear();
+    cache.set(text, out);
+    return out;
+  };
 }
 
 // LLM-independent intent/slot extraction. When every LLM is down (or the model
@@ -182,7 +224,14 @@ export const POI_WISH_RE =
 // [20:24] capture: an ad 5 km away in Кисела Вода). Returns the offset of the
 // FIRST whole-word opener inside `tail` that is not at its start, or -1.
 function embeddedOpenerAt(tail: string): number {
-  const re = /(?<![\p{L}\p{N}])(?:покрај|pokraj|кај|бли[зж]у|околу|спроти|наспроти|до)(?![\p{L}\p{N}])/giu;
+  // THE SAME OPENER FAMILY AS POI_WISH_RE, multiword arms included: a price
+  // opener («до 2000 …») can match first and swallow the real «во близина на
+  // Капитол» opener that follows it; without «во близина на» here the scan
+  // never re-read from the real place (the [09:23] capture).
+  const re = new RegExp(
+    '(?<![\\p{L}\\p{N}])(?:' + PROXIMITY_OPENER_SRC + ')(?![\\p{L}\\p{N}])',
+    'giu',
+  );
   const m = re.exec(tail);
   if (!m || m.index === 0) return -1;
   return m.index;
@@ -216,7 +265,7 @@ export function extractPoiWishCandidates(text: string, opts: { withCriteria?: bo
   // A numeral that COUNTS a place name is not a budget: "3 Бисери" is the
   // landmark «Три Бисери», so a digit followed by a name word is allowed. A
   // bare figure ("околу 150000") stays a price/spec veto.
-  const TARGETING_RE = /(?:евра|евро|eur|денар|denar|спалн|spaln|квадрат|kvadrat|м2|м²|број|broj|\d+(?!\d)(?!\s*[\p{L}]))/iu;
+  const TARGETING_RE = /(?:евра|евро|еври|evra|evro|evri|eur|денар|denar|спалн|spaln|квадрат|kvadrat|м2|м²|број|broj|\d+(?!\d)(?!\s*[\p{L}]))/iu;
   const collect = (re: RegExp, src: string): string[] => {
     re.lastIndex = 0;
     const out: string[] = [];
@@ -902,7 +951,8 @@ const INV_VERB_TAIL_RE =
 /** True when the client asks for the INVENTORY — what is available — as
  *  opposed to advice about where to live. Anchored either on a demonstrative
  *  («во тој реон») or on a feed area the client named («во Аеродром»). */
-export function detectInventoryAsk(text: string): boolean {
+export const detectInventoryAsk = memoByText(detectInventoryAskImpl);
+function detectInventoryAskImpl(text: string): boolean {
   if (INVENTORY_ASK_RE.test(text)) return true;
   const norm = normalizeMc(text);
   if (INVENTORY_ASK_RE.test(norm)) return true;
@@ -1048,31 +1098,9 @@ const FLAT_WORD_RE = new RegExp(typeFormPattern(['flat', 'garsonjera', 'apartmen
 // covers both scripts (the old pair existed only because the lists were local).
 const FLAT_WORD_LATIN_RE = FLAT_WORD_RE;
 
-// THE NEGATED CATEGORY IS NOT THE CATEGORY (the [19:07] capture): «SAKAM DUKJAN
-// DA ZEMAM , NE STAN» IS a business search — but `detectBusiness` vetoes itself
-// on ANY residential word and `detectFlat` read the same «NE STAN» as "the
-// client wants a flat", so the funnel kept asking about «станот» and the type
-// the client had just corrected was never on file. A category word behind a
-// CORRECTION negation («ne/не/namesto/наместо/без» + an optional want-verb) is
-// the category being REFUSED: strip that span before every category reader,
-// the same way the fee detectors strip a negated complaint (an «oваа политика
-// не ми е ок» is not approval either). The rule is symmetric on purpose —
-// «NE DUKJAN, STAN» releases the business category the same way.
-const NEGATED_CATEGORY_RE = new RegExp(
-  '(?<![\\p{L}\\p{N}])(?:ne|не|namesto|наместо|bez|без)\\s+'
-  // The optional want-verb between the negation and the noun, including the
-  // dative clitic the spoken language puts there («не МИ треба стан»).
-  + '(?:(?:sakam|сакам|baram|барам|treba|треба|sum|сум|sme|сме|taka|така'
-  + '|mi|ми|ni|ни|ti|ти|vi|ви|go|го|ja|ја|mu|му)\\s+){0,2}'
-  + typeFormPattern(['house', 'flat', 'garsonjera', 'apartment', 'land', 'business', 'garage']),
-  'giu');
-
-/** The message with every NEGATED category mention removed — the input every
- *  category reader must use, so a correction («NE STAN») releases the category
- *  it names instead of arming it. */
-export function stripNegatedCategoryWords(text: string): string {
-  return text.replace(NEGATED_CATEGORY_RE, ' ');
-}
+// Re-export: the negated-category stripper lives in the shared property lexicon
+// (so the V1 class grammar and every deterministic reader use the SAME rule).
+export { stripNegatedCategoryWords };
 
 /** True when the message names a FLAT (стан/апартман/гарсоњера). A flat is a
  *  real category — it just has no flag, so the discovery funnel reads it here. */
@@ -1108,7 +1136,8 @@ const ROOM_ADJECTIVE_RE = /(?:soben|собен)/iu;
 /** True when the client means «a place to LIVE» — flats and houses alike —
  *  without pinning one: either a living clause («за живеење», «да живеам»), or
  *  BOTH station and house words in one un-negated message («стан или куќа»). */
-export function detectResidentialNeed(text: string): boolean {
+export const detectResidentialNeed = memoByText(detectResidentialNeedImpl);
+function detectResidentialNeedImpl(text: string): boolean {
   // A CORRECTION IS NEVER A UNION: «NE GARSONJERI I KUKJI» names the types in
   // order to REFUSE them, and reading the two nouns as "either will do" armed
   // the residential pool (then the house correction was lost). The negated-span
@@ -1247,7 +1276,7 @@ const SMALL_SIZE_RE: RegExp = (() => {
  *    ("do 300 evra, nesto pomalo" is a size ask with a budget, not a price
  *    comment; digits are excluded from the gap so a budget number never
  *    bridges money→small). */
-function smallWordIsMoneyModifier(text: string): boolean {
+const SMALL_MONEY_RE = (() => {
   const small =
     '(?:(?:na[jј]?|po)?(?:mal(?:[aeio]|iot|ata|oto|ite|ečok|ecko)?|маль?(?:[аои]|иот|ата|ото|ите|ецок|ечок)?)' +
     '|(?:kompakt|компакт|mini|мин)\\p{L}*)';
@@ -1263,16 +1292,22 @@ function smallWordIsMoneyModifier(text: string): boolean {
   const slipped = '(?:polmal|полмал)\\p{L}*';
   const slippedNoun = new RegExp(slipped + '\\s*' + money, 'iu');
   const slippedFirst = new RegExp(money + '[^.!?\\d\\n]{0,16}' + slipped, 'iu');
-  const hasObjectNoun = /(?:стан|stan|куќ|kukj|kuc?j|нешто|nesto|нesto|простор|prostor|соба|soba|имот|imot|дуплекс|duplex)/iu.test(text);
+  return { moneyNoun, moneyFirst, slippedNoun, slippedFirst };
+})();
+const SMALL_OBJECT_NOUN_RE = /(?:стан|stan|куќ|kukj|kuc?j|нешто|nesto|нesto|простор|prostor|соба|soba|имот|imot|дуплекс|duplex)/iu;
+
+function smallWordIsMoneyModifier(text: string): boolean {
+  const { moneyNoun, moneyFirst, slippedNoun, slippedFirst } = SMALL_MONEY_RE;
   if (moneyNoun.test(text) || slippedNoun.test(text)) return true;
-  if ((moneyFirst.test(text) || slippedFirst.test(text)) && !hasObjectNoun) return true;
+  if ((moneyFirst.test(text) || slippedFirst.test(text)) && !SMALL_OBJECT_NOUN_RE.test(text)) return true;
   return false;
 }
 
 /** True when the client asks for something SMALLER than what was shown —
  *  the whole мал/компакт/мини family, comparative and superlative included,
  *  money-modifier and bare-quantity false positives excluded. */
-export function detectPomaloAsk(text: string): boolean {
+export const detectPomaloAsk = memoByText(detectPomaloAskImpl);
+function detectPomaloAskImpl(text: string): boolean {
   // TYPO SECOND CHANCE (the [11:28] capture): "nesto POLMALO" — the adjective's
   // last two letters inverted — matches none of the generated forms, and Lina
   // re-asked the discovery question the client had just ignored, while a
@@ -1692,8 +1727,11 @@ const FEE_HAVE_WORD_RE = new RegExp(_mB + _feeHave + '(?![\\p{L}\\p{N}])', 'iu')
 /** True when a HAVE-word sits within ±40 characters of a ONE-EDIT slip of a fee
  *  noun. The window is wide enough for «имате ли некаква …» and narrow enough
  *  that a fee noun in an unrelated clause cannot lend its typo to the HAVE word. */
+const FEE_HAVE_WORD_G_RE = new RegExp(FEE_HAVE_WORD_RE.source, 'giu');
+
 function feeNounTypoBesideHave(flat: string): boolean {
-  const re = new RegExp(FEE_HAVE_WORD_RE.source, 'giu');
+  const re = FEE_HAVE_WORD_G_RE;
+  re.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(flat)) !== null) {
     if (m[0].length === 0) { re.lastIndex++; continue; }
@@ -1734,7 +1772,8 @@ export function isFeeWhyAmountFrame(text: string): boolean {
   return Number.isFinite(nWhy) && (isEvrWhy ? nWhy <= 100 : nWhy <= 2000);
 }
 
-export function detectFeeWhy(text: string): boolean {
+export const detectFeeWhy = memoByText(detectFeeWhyImpl);
+function detectFeeWhyImpl(text: string): boolean {
   // Normalize: join multi-line bursts into one line so cross-line patterns work
   const flat = text.replace(/\n/g, ' ');
   // FORMAL-YOU charge+money question, WHY-FIRST (the [20:0x] V16K11 capture:
@@ -1859,7 +1898,8 @@ function whyLeadsAccusation(text: string): boolean {
  *  declined: a why/rules/complaint/surprise frame is traffic of its OWN, and
  *  a provision ask or a payment refusal keeps its lane too. Genuine questions
  *  (kolku/dali) belong to the amount/provision family, never here. */
-export function detectFeeChargePushback(text: string): boolean {
+export const detectFeeChargePushback = memoByText(detectFeeChargePushbackImpl);
+function detectFeeChargePushbackImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   // A why-word only defers to the explanation lane when it LEADS the message;
   // a trailing "zosto" after "pari za poseta zemate ?" is part of the
@@ -1921,7 +1961,8 @@ const _feeRulesSlotsRe = buildFeeRulesSlots();
  *  Distinct from detectFeeWhy: different bank (fee.rules — the agency-rules
  *  rationale), so the SERVE must distinguish them even though both are
  *  fee-explanation traffic. */
-export function detectFeeRules(text: string): boolean {
+export const detectFeeRules = memoByText(detectFeeRulesImpl);
+function detectFeeRulesImpl(text: string): boolean {
   if (detectNegatedAgreement(text) || detectRejection(text) || detectInvestmentOpinion(text)) return false;
   const flat = text.replace(/\n/g, ' ');
   return matchesBoth(_feeRulesSlotsRe, flat);
@@ -1930,7 +1971,8 @@ export function detectFeeRules(text: string): boolean {
 /** True for the multiplication total-cost complaint ("10 стана … 5000 од мој
  *  џеб"). Public so ANY-state callers (the pre-classifier intercept) can own
  *  it — the detector itself is state-free; the CALLER gates the states. */
-export function detectFeeTotalCost(text: string): boolean {
+export const detectFeeTotalCost = memoByText(detectFeeTotalCostImpl);
+function detectFeeTotalCostImpl(text: string): boolean {
   return _feeTotalCostSlotsRe.test(text.replace(/\n/g, ' '));
 }
 
@@ -1961,7 +2003,8 @@ const _feeAmountPropObjectRe = new RegExp('(?<![\\p{L}\\p{N}])' + FEE_AMOUNT_PRO
 
 /** True when the client asks the PRICE OF THE VISIT (`fee.amount.ask`) — the
  *  amount question the property-price lane must never answer. */
-export function detectFeeAmountAsk(text: string): boolean {
+export const detectFeeAmountAsk = memoByText(detectFeeAmountAskImpl);
+function detectFeeAmountAskImpl(text: string): boolean {
   const m = _feeAmountHeadRe.exec(text.replace(/\n/g, ' '));
   if (!m) return false;
   const slot = m[1];
@@ -2166,7 +2209,8 @@ export function extractNamedEbs(text: string): number[] {
 /** True when the client asks about the fee ARITHMETIC — per property, the
  *  total for N flats, N × the fee, or whether the fee is per flat/per visit.
  *  State-free (the handler gates the serve; the class table seeds fee context). */
-export function detectFeeScalingAsk(text: string): boolean {
+export const detectFeeScalingAsk = memoByText(detectFeeScalingAskImpl);
+function detectFeeScalingAskImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ').trim();
   if (!flat) return false;
   if (detectFeeWhy(flat) || detectFeeComplaint(flat) || detectFeeSurprise(flat) || detectFeeRules(flat)) return false;
@@ -2243,7 +2287,8 @@ export function detectFeeScalingAsk(text: string): boolean {
 
 /** The legacy entry point: the class predicate plus the narrow legacy grammar
  *  for forms outside the class table (twelve old field families). */
-export function detectFeePerPropertyAsk(text: string): boolean {
+export const detectFeePerPropertyAsk = memoByText(detectFeePerPropertyAskImpl);
+function detectFeePerPropertyAskImpl(text: string): boolean {
   return detectFeeScalingAsk(text) || detectFeePerPropertyAskLegacy(text);
 }
 
@@ -2262,50 +2307,60 @@ export function namesVisitAnchor(text: string): boolean {
 /** HOW MANY properties the client is multiplying the fee by — «dvata»/«dvete»
  *  → 2, «3 poseti» → 3. Undefined when the burst names no count: the serve
  *  then states the per-property rule without inventing a total. */
-export function feeArithmeticCount(text: string): number | undefined {
+const FEE_ARITH_OP_SRC = '(?:[xх*×]|кс|пати|pati)';
+const FEE_ARITH_OP_RE = new RegExp(`(?<!\\d)(\\d{1,2})\\s*${FEE_ARITH_OP_SRC}\\s*(\\d{2,5})(?!\\d)`, 'u');
+const FEE_ARITH_OP_REV_RE = new RegExp(`(?<!\\d)(\\d{2,5})\\s*${FEE_ARITH_OP_SRC}\\s*(\\d{1,2})(?!\\d)`, 'u');
+const FEE_ARITH_DVATA_RE = /(?<![\p{L}])(?:двата|двете)(?![\p{L}])/u;
+const FEE_ARITH_EN_DIGIT_RE = new RegExp(`(?<!\\d)(\\d{1,2})\\s*${FEE_SCALE_EN_OBJ_SRC}`, 'u');
+const FEE_ARITH_EN_WORD_RE = new RegExp(`(?<![\\p{L}])([a-z]+)\\s*${FEE_SCALE_EN_OBJ_SRC}`, 'u');
+const FEE_ARITH_VISIT_DIGIT_RE = new RegExp(`(?<!\\d)(\\d{1,2})\\s*${FEE_SCALE_OBJ_CYR_SRC}`, 'u');
+const FEE_ARITH_VISIT_WORD_RE = new RegExp(`(?<![\\p{L}])([\\p{L}]+)\\s*${FEE_SCALE_OBJ_CYR_SRC}`, 'u');
+const FEE_ARITH_EN_FUSED_RE = FEE_SCALE_EN_WORDS_SORTED.map(([w, n]) => [new RegExp(`${w}${FEE_SCALE_EN_OBJ_SRC}`, 'u'), n] as const);
+const FEE_ARITH_CYR_FUSED_RE = FEE_SCALE_CYR_WORDS_SORTED.map(([w, n]) => [new RegExp(`${w}(?:те|та|то|от)?${FEE_SCALE_OBJ_CYR_SRC}`, 'u'), n] as const);
+const FEE_ARITH_MONEY_RE = /(?:€|евр|evr|ден|den|квадрат|kvadrat|(?:м|m)\s*[²2])/u;
+const FEE_ARITH_BARE_RE = /(?<![\p{L}])(?:посетам|посетиме|посети|посетил|посетиле|посетувам|посетуваме|posetam|posetime|poseti|posetil|posetile|posetuvam|posetuvame|видам|vidam|видиме|vidime)\s+(?:уште\s+|uste\s+)?(\d{1,2}|[\p{L}]+)(?![\p{L}\d])/u;
+
+export const feeArithmeticCount = memoByText(feeArithmeticCountImpl);
+function feeArithmeticCountImpl(text: string): number | undefined {
   const raw = text.replace(/\n/g, ' ').trim().toLowerCase();
   const cyr = normalizeMc(raw);
   if (!raw) return undefined;
-  if (/(?<![\p{L}])(?:двата|двете)(?![\p{L}])/u.test(cyr)) return 2;
+  if (FEE_ARITH_DVATA_RE.test(cyr)) return 2;
   const feeAmt = (n: number) => n >= 50 && n <= 20000;
   // N × fee (verbatim arithmetic, any script/operator spelling; spacing-safe).
-  const OP = '(?:[xх*×]|кс|пати|pati)';
-  const op = raw.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${OP}\\s*(\\d{2,5})(?!\\d)`, 'u'))
-    ?? cyr.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${OP}\\s*(\\d{2,5})(?!\\d)`, 'u'));
+  const op = raw.match(FEE_ARITH_OP_RE) ?? cyr.match(FEE_ARITH_OP_RE);
   if (op && feeAmt(Number(op[2]))) { const c = Number(op[1]); if (c >= 1 && c <= 20) return c; }
-  const opRev = raw.match(new RegExp(`(?<!\\d)(\\d{2,5})\\s*${OP}\\s*(\\d{1,2})(?!\\d)`, 'u'))
-    ?? cyr.match(new RegExp(`(?<!\\d)(\\d{2,5})\\s*${OP}\\s*(\\d{1,2})(?!\\d)`, 'u'));
+  const opRev = raw.match(FEE_ARITH_OP_REV_RE) ?? cyr.match(FEE_ARITH_OP_REV_RE);
   if (opRev && feeAmt(Number(opRev[1]))) { const c = Number(opRev[2]); if (c >= 1 && c <= 20) return c; }
   // THE OBJECT IS ANY THING A VISIT IS PAID FOR (the [05:13] field capture):
   // «KOLKU TREBA DA PLATAM ZA 3 KUKJI DA VIDAM?» is three visits — 3 × 500 —
   // and the count missed it because the noun list held only стан/посета/објект
   // words. The list is a grammar (stems + inflections) shared by every arm,
   // including the decapitalised/misspelled forms of the class table.
-  const VISIT_OBJECTS = FEE_SCALE_OBJ_CYR_SRC;
   // English count rows (class table): "10 flats 5000", "ten visits", ...
-  const enDigit = raw.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${FEE_SCALE_EN_OBJ_SRC}`, 'u'));
+  const enDigit = raw.match(FEE_ARITH_EN_DIGIT_RE);
   if (enDigit) { const n = Number(enDigit[1]); if (n >= 1 && n <= 20) return n; }
-  const enWord = raw.match(new RegExp(`(?<![\\p{L}])([a-z]+)\\s*${FEE_SCALE_EN_OBJ_SRC}`, 'u'));
+  const enWord = raw.match(FEE_ARITH_EN_WORD_RE);
   if (enWord) { const n = FEE_SCALE_EN_WORDS[enWord[1]]; if (n !== undefined) return n; }
   const rawCompact = raw.replace(/[^\p{L}\p{N}]/gu, '');
-  for (const [w, n] of FEE_SCALE_EN_WORDS_SORTED) {
-    if (new RegExp(`${w}${FEE_SCALE_EN_OBJ_SRC}`, 'u').test(rawCompact)) return n;
+  for (const [re, n] of FEE_ARITH_EN_FUSED_RE) {
+    if (re.test(rawCompact)) return n;
   }
   // «2 стана» / «3 стана» / «10 станов…» — digits 1..20 (was capped at 9,
   // which made the live 10-flat fee question lose its count).
-  const m = cyr.match(new RegExp(`(?<!\\d)(\\d{1,2})\\s*${VISIT_OBJECTS}`, 'u'));
+  const m = cyr.match(FEE_ARITH_VISIT_DIGIT_RE);
   if (m) {
     const n = Number(m[1]);
     if (n >= 1 && n <= 20) return n;
   }
   // WORDED COUNTS COUNT TOO (the [12:00] capture): «АКО ПОСЕТАМ ТРИ ?» is the
   // same as «3 ?», and «три посети» the same as «3 посети». 10/20 included.
-  const wordObject = cyr.match(new RegExp(`(?<![\\p{L}])([\\p{L}]+)\\s*${VISIT_OBJECTS}`, 'u'));
+  const wordObject = cyr.match(FEE_ARITH_VISIT_WORD_RE);
   if (wordObject) { const n = feeScaleWordCount(wordObject[1]); if (n !== undefined && n >= 1 && n <= 20) return n; }
   // Fused spacing typo of a worded count ("акоразгледамдесетстана").
   const cyrCompact = cyr.replace(/[^\p{L}\p{N}]/gu, '');
-  for (const [w, n] of FEE_SCALE_CYR_WORDS_SORTED) {
-    if (new RegExp(`${w}(?:те|та|то|от)?${VISIT_OBJECTS}`, 'u').test(cyrCompact)) return n;
+  for (const [re, n] of FEE_ARITH_CYR_FUSED_RE) {
+    if (re.test(cyrCompact)) return n;
   }
   // THE BARE VISIT-COUNT QUESTION (the [12:00] capture): «АКО ПОСЕТАМ 3 ?» names
   // the visits with a VERB and a figure — no object noun at all, because the
@@ -2313,8 +2368,8 @@ export function feeArithmeticCount(text: string): number | undefined {
   // amount lanes (a rate question is not arithmetic), and a figure outside 1–9
   // is an Евидентен број («АКО ПОСЕТАМ 82») — a visit TO 82, not eighty-two
   // visits.
-  if (/(?:€|евр|evr|ден|den|квадрат|kvadrat|(?:м|m)\s*[²2])/u.test(cyr)) return undefined;
-  const bare = cyr.match(/(?<![\p{L}])(?:посетам|посетиме|посети|посетил|посетиле|посетувам|посетуваме|posetam|posetime|poseti|posetil|posetile|posetuvam|posetuvame|видам|vidam|видиме|vidime)\s+(?:уште\s+|uste\s+)?(\d{1,2}|[\p{L}]+)(?![\p{L}\d])/u);
+  if (FEE_ARITH_MONEY_RE.test(cyr)) return undefined;
+  const bare = cyr.match(FEE_ARITH_BARE_RE);
   if (!bare) return undefined;
   const rawCount = bare[1];
   const n = /^\d+$/u.test(rawCount) ? Number(rawCount) : feeScaleWordCount(rawCount);
@@ -3036,7 +3091,8 @@ const FEE_SURPRISE_RE =
 /** True when the message is the fee-surprise reaction ("ova e nesto novo").
  *  Callers MUST gate on state === 'closing' — outside a fee context this
  *  pattern must never route to fee.why. */
-export function detectFeeSurprise(text: string): boolean {
+export const detectFeeSurprise = memoByText(detectFeeSurpriseImpl);
+function detectFeeSurpriseImpl(text: string): boolean {
   return FEE_SURPRISE_RE.test(text.replace(/\n/g, ' ')) || extFires('fee-surprise', text.replace(/\n/g, ' '));
 }
 
@@ -3108,7 +3164,8 @@ const FEE_GRAMMAR_RE = new RegExp(
   '[^.\\n]{0,60}' +
   '(?:скап|skap|премногу|premnogu)',
   'iu');
-export function detectFeeComplaint(text: string): boolean {
+export const detectFeeComplaint = memoByText(detectFeeComplaintImpl);
+function detectFeeComplaintImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   // A cheap-price compliment is the opposite of a fee complaint (valence veto).
   if (isCheapPriceEval(flat)) return false;
@@ -3454,7 +3511,8 @@ export function detectBedroomsRange(text: string): { min: number; max: number } 
   return attempt(text) ?? attempt(normalizeMc(text));
 }
 
-export function detectBedrooms(text: string): number | undefined {
+export const detectBedrooms = memoByText(detectBedroomsImpl);
+function detectBedroomsImpl(text: string): number | undefined {
   // ALTERNATIVE BUDGET (the [20:08] capture): «SPALNI BILO KOLKU . MOZE SO EDNA
   // DO 80000 ILI DVE DO 140000» counts FLATS, not rooms. The "so edna … ili
   // dve" pair was read as 2 rooms, which pinned the whole pool to двособни and
@@ -3904,7 +3962,8 @@ function collectMoneyMentions(text: string): MoneyMention[] {
   return out;
 }
 
-export function detectBudget(text: string): string | undefined {
+export const detectBudget = memoByText(detectBudgetImpl);
+function detectBudgetImpl(text: string): string | undefined {
   let bestN = 0;
   for (const m of collectMoneyMentions(text)) if (m.amount > bestN) bestN = m.amount;
   return bestN > 0 ? String(bestN) : undefined;
@@ -4674,7 +4733,8 @@ const CHEAPER_DEMAND_RE =
   /(?:isto e skapo|исто е скапо|пак е скапо|пак скапо|пак e skapo|isto skapo|istata cena|истата цена|skapa e|скапо е|skapo e|сЀ уште е скапо|сè уште е скапо|previsoko e|превисоко е|preskapo|прескапо|ne mi odgovara cenata|не ми одговара цената|cenata ne mi odgovara|цената не ми одговара|ne odgovara cenata|не одговара цената|poeftino|poeftina|poektino|poektina|poftino|poftina|поевтино|поевтина|поефтино|поефтина|појефтино|појефтина|pojeftino|pojeftina)/iu;
 
 /** True when the client asks for something cheaper (any spelling). */
-export function detectCheaperSearch(text: string): boolean {
+export const detectCheaperSearch = memoByText(detectCheaperSearchImpl);
+function detectCheaperSearchImpl(text: string): boolean {
   // A cheap-price EVALUATION is not a request for cheaper options: the client
   // says the quoted price is good. "многу ефтина" used to ride the "многу е"
   // fragment of the alternatives list and dump unrelated cheaper properties.
@@ -5249,6 +5309,9 @@ export function detectPropertyDescription(text: string): boolean {
 // category word only has to sit in the same clause as the possessive verb.
 const SEEN_LISTING_CATEGORY = typeFormAlternation(
   ['house', 'flat', 'garsonjera', 'land', 'business', 'apartment']);
+// The recall arms are fixed patterns over the shared lexicons; compile each
+// pattern once per process instead of building a new RegExp on every message.
+const SEEN_LISTING_RECALL_RES = new Map<string, RegExp>();
 
 /** A MESSAGE THAT IS OUR OWN SCREEN, NOT A CLIENT (the operator's 2026-11-13
  *  [02:04] capture).
@@ -5283,21 +5346,28 @@ export function looksLikeScreenEcho(text: string): boolean {
  *  A stock ask («ПОКАЖИ МИ ШТО ИМАШ») is the same exit through
  *  `detectMoreStockRequest`; this covers the wording that predicate does not
  *  carry (the show verb behind «сакам ти да…»). */
-export function detectNoSeenShowMe(text: string): boolean {
-  const t = normalizeMc(text);
+const NO_SEEN_SHOWME_RES = (() => {
   const NB = '(?<![\\p{L}\\p{N}])';
   const NA = '(?![\\p{L}\\p{N}])';
-  if (new RegExp(`${NB}(?:ne sum|не сум)${NA}(?:(?:go|го|ja|ја|gi|ги)\\s+)?(?:gledal|гледал|gledala|гледала|razgledal|разгледал|razgledala|разгледала|videl|видел|videla|видела)${NA}`, 'iu').test(t)) return true;
-  if (new RegExp(`${NB}(?:nemam|немам)${NA}\\s+(?:gledano|гледано|videno|видено)${NA}`, 'iu').test(t)) return true;
-  if (new RegExp(`${NB}(?:sakam|сакам)${NA}\\s+(?:(?:ti|ти|vie|вие|da|да|mi|ми)\\s+){0,4}(?:pokaz|покаж)\\p{L}*`, 'iu').test(t)) return true;
-  if (new RegExp(`${NB}(?:pokazi|покажи|pokazete|покажете)${NA}\\s+(?:mi|ми)\\s*(?:sto|што|se|сè|sve)${NA}\\s*(?:imas|имаш|imate|имате)`, 'iu').test(t)) return true;
+  return [
+    new RegExp(`${NB}(?:ne sum|не сум)${NA}(?:(?:go|го|ja|ја|gi|ги)\\s+)?(?:gledal|гледал|gledala|гледала|razgledal|разгледал|razgledala|разгледала|videl|видел|videla|видела)${NA}`, 'iu'),
+    new RegExp(`${NB}(?:nemam|немам)${NA}\\s+(?:gledano|гледано|videno|видено)${NA}`, 'iu'),
+    new RegExp(`${NB}(?:sakam|сакам)${NA}\\s+(?:(?:ti|ти|vie|вие|da|да|mi|ми)\\s+){0,4}(?:pokaz|покаж)\\p{L}*`, 'iu'),
+    new RegExp(`${NB}(?:pokazi|покажи|pokazete|покажете)${NA}\\s+(?:mi|ми)\\s*(?:sto|што|se|сè|sve)${NA}\\s*(?:imas|имаш|imate|имате)`, 'iu'),
+  ];
+})();
+
+export function detectNoSeenShowMe(text: string): boolean {
+  const t = normalizeMc(text);
+  for (const re of NO_SEEN_SHOWME_RES) if (re.test(t)) return true;
   return false;
 }
 
 /** True when the client RECALLS a listing he saw with the agency («имавте една
  *  куќа накај Скопје Север»). The recalled place/price is the description —
  *  the funnel must find that listing, never ask him to describe it again. */
-export function detectSeenListingRecall(text: string): boolean {
+export const detectSeenListingRecall = memoByText(detectSeenListingRecallImpl);
+function detectSeenListingRecallImpl(text: string): boolean {
   const flat = text.replace(/\s+/g, ' ');
   // A SEARCH WISH OR A DENIAL IS NOT A RECALL (one reader, see
   // isSearchNotSeenRecall): the [13:05] capture entered this lane on «гледав
@@ -5346,7 +5416,14 @@ export function detectSeenListingRecall(text: string): boolean {
   const still = '(?:уште ли|уште|се уште|сеуште|uste|se uste|seuste)';
   // INFLECTED (AGENTS §4b-2): «активен/активна/активно/активни», «стои/стојт».
   const active = '(?:актив|aktiv|стои|стој|stoi|stoj)\\p{L}*';
-  const B = (re: string): RegExp => new RegExp(re, 'iu');
+  const B = (re: string): RegExp => {
+    let hit = SEEN_LISTING_RECALL_RES.get(re);
+    if (!hit) {
+      hit = new RegExp(re, 'iu');
+      SEEN_LISTING_RECALL_RES.set(re, hit);
+    }
+    return hit;
+  };
   const NB = '(?<![\\p{L}\\p{N}])';
   const NA = '(?![\\p{L}\\p{N}])';
   const GAP = '[^.!?\\n]';
@@ -5493,7 +5570,7 @@ export function splitRecallCategories(text: string): RecallPart[] {
 // slot stayed empty and the turn never reached the owner. Same money/size
 // guard as the на/од arms — «накај 180 евра» is a price, not a clock.
 const VISIT_TIME_RE =
-  /(утре|задутре|денес|денеска|днес|днеска|денска|today|tomorrow|afternoon|evening|noon|at\s*\d{1,2}(?::\d{2})?\s*(?:pm|am)?|вечерва|попладне|напладне|претпладне|утрово|наутро|вечер|викенд|во\s*\d{1,2}([.:]\d{2})?|околу\s*\d{1,2}|(?<![а-џ])(?:накај)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|после\s*\d{1,2}|по\s*\d{1,2}|(?<![а-џ])(?:на|од)\s*\d{1,2}(?![0-9а-џ])(?!\s*[.,]\d)(?!\s*(?:евр|кв|метар|м(?![а-џ])|м[²2]|мет(?:ар|ри|ра)|km|км|километ[а-џ]*|е(?![а-џ])))|понеделник|понеделок|вторник|среда|четврток|петок|сабота|недела|понеделни|вторни|среди|четврто|петочни|саботи|недели|\b\d{1,2}:\d{2}\b|utre|zadutre|denes|deneska|dnes|dneska|vecer|popladne|napladne|utrovo|vikend|posle\s*\d{1,2}|okolu\s*\d{1,2}|okolo\s*\d{1,2}|(?<![a-zа-џ])nakaj\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|po\s*\d{1,2}|(?<![a-zа-џ])(?:na|od)\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*[.,]\d)(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|m(?![a-z])|km|met(?:re|er)s?|e\b))|vo\s*\d{1,2}([.:]\d{2})?|ponedelnik|ponednik|ponedelok|vtornik|sreda|cetvrtok|petok|sabota|nedela)/i;
+  /(утре|задутре|денес|денеска|днес|днеска|денска|today|tomorrow|afternoon|evening|noon|at\s*\d{1,2}(?!\d)(?::\d{2})?\s*(?:pm|am)?(?!\s*(?:[.,]\d|evr|eur|kvadrat|kv|m2|met(?:er|re)s?|km|m(?![a-z])|e\b))|вечерва|попладне|напладне|претпладне|утрово|наутро|вечер|викенд|во\s*\d{1,2}([.:]\d{2})?|околу\s*\d{1,2}|(?<![а-џ])(?:накај)\s*\d{1,2}(?![0-9а-џ])(?!\s*(?:евр|кв|метар|е(?![а-џ])))|после\s*\d{1,2}|по\s*\d{1,2}|(?<![а-џ])(?:на|од)\s*\d{1,2}(?![0-9а-џ])(?!\s*[.,]\d)(?!\s*(?:евр|кв|метар|м(?![а-џ])|м[²2]|мет(?:ар|ри|ра)|km|км|километ[а-џ]*|е(?![а-џ])))|понеделник|понеделок|вторник|среда|четврток|петок|сабота|недела|понеделни|вторни|среди|четврто|петочни|саботи|недели|\b\d{1,2}:\d{2}\b|utre|zadutre|denes|deneska|dnes|dneska|vecer|popladne|napladne|utrovo|vikend|posle\s*\d{1,2}|okolu\s*\d{1,2}|okolo\s*\d{1,2}|(?<![a-zа-џ])nakaj\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|e\b))|po\s*\d{1,2}|(?<![a-zа-џ])(?:na|od)\s*\d{1,2}(?![0-9a-zа-џ])(?!\s*[.,]\d)(?!\s*(?:evr|eur|kvadrat|kv|m2|metar|m(?![a-z])|km|met(?:re|er)s?|e\b))|vo\s*\d{1,2}([.:]\d{2})?|ponedelnik|ponednik|ponedelok|vtornik|sreda|cetvrtok|petok|sabota|nedela)/i;
 
 /** A REFUSAL THAT STILL ASKS FOR ANOTHER TIME (the [04:05] pin): «NE MOZAM VO
  *  18:00 DALI MOZE POKASNO» is ONE clause — the refusal and the counter are in
@@ -5748,7 +5825,8 @@ const BUSINESS_NEED_RE = /(ми треба|барам|сакам|треба|по
 const RESIDENTIAL_WORD_RE = new RegExp(
   looseTypePattern(['house', 'flat', 'garsonjera', 'apartment', 'garage']), 'iu');
 
-export function detectBusiness(text: string): boolean {
+export const detectBusiness = memoByText(detectBusinessImpl);
+function detectBusinessImpl(text: string): boolean {
   // THE NEGATED SPAN IS STRIPPED FIRST (the [19:07] capture «SAKAM DUKJAN DA
   // ZEMAM , NE STAN»): the residential word there is the category the client
   // is REFUSING, so it must not veto the business word he just named.
@@ -5794,7 +5872,8 @@ const APARTMENT_RE = new RegExp(typeFormPattern(['flat', 'apartment']), 'iu');
  * funnel into a стан search (the old always-false made "DVE SPALNI…" reset a
  * куќа buyer to стан — Lina then presented an apartment).
  */
-export function detectHouse(text: string): boolean | undefined {
+export const detectHouse = memoByText(detectHouseImpl);
+function detectHouseImpl(text: string): boolean | undefined {
   // Same correction rule as the flat/business readers: «NE KUKJA, STAN» names
   // the flat, not a house being refused.
   const clean = stripNegatedCategoryWords(text);
@@ -6420,7 +6499,8 @@ const ARRANGE_VERB_RE = new RegExp(
 const VISIT_COMMAND_OBJECT_RE =
   /(?:да\s+го\s+вид|da\s+go\s+vid|да\s+ја\s+вид|da\s+ja\s+vid|да\s+посет|da\s+poset|посета|poseta|посетиме|posetime|разгледув|razgleduv|(?:^|[^\p{L}])(?:договори|договорете|dogovori|dogovorete)\s+(?:ми|ни|mi|ni)(?=$|[^\p{L}]))/iu;
 
-export function detectFeePaymentAgreement(text: string): boolean {
+export const detectFeePaymentAgreement = memoByText(detectFeePaymentAgreementImpl);
+function detectFeePaymentAgreementImpl(text: string): boolean {
   // A NEGATED agreement phrase is the OPPOSITE of consent. "не ви е во ред, пари
   // за посета земате зошто" (a nag) contains "во ред" and the token scan below
   // read it as the yes — in the fee context that is the rent-capture class of
@@ -8757,7 +8837,8 @@ export function detectIdentifyByFigure(text: string): { kind: 'sqm' | 'price'; v
  *  see-more verb («сакам да видам уште», «уште да видам»). A lone «уште» never
  *  fires: it is also the word in «дали е уште достапна» (a stock question about
  *  one flat) and in «уште колку време» — those keep their own lanes. */
-export function detectMoreStockRequest(text: string): boolean {
+export const detectMoreStockRequest = memoByText(detectMoreStockRequestImpl);
+function detectMoreStockRequestImpl(text: string): boolean {
   const t = normalizeMc(text);
   // A WIDEN ANSWER IS NOT A CONTINUATION (the [03:45] capture's fifth turn:
   // «DAJ MI STO IMAS PODALEKU»). The same show/what-have words plus a distance
@@ -9269,7 +9350,8 @@ export function detectWaitingAck(text: string): boolean {
 const ADDRESS_HAVE_RE =
   /(?<![\p{L}\p{N}])(?:адрес(?:а|ата|у)|adres(?:a|ata|u)|улиц(?:а|ата|у)|ulic(?:a|ata|u)|локациј(?:а|ата|у)|lokacij(?:a|ata|u))\s+(?:имаш|имате|imas|imate|imaš)(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:имаш|имате|imas|imate|imaš)\s+(?:(?:ли|li)\s+)?(?:адрес(?:а|ата|у)|adres(?:a|ata|u)|улиц(?:а|ата|у)|ulic(?:a|ata|u)|локациј(?:а|ата|у)|lokacij(?:a|ata|u))(?![\p{L}\p{N}])/iu;
 
-export function detectExactAddressAsk(text: string): boolean {
+export const detectExactAddressAsk = memoByText(detectExactAddressAskImpl);
+function detectExactAddressAskImpl(text: string): boolean {
   // FUSED ADDRESS ASKS: «којамуеадресата» / «tochnataadresa» — the address
   // demand grammar read without spaces (the where-word gate still keeps
   // genuine каде questions in WHERE_IS).
@@ -9458,7 +9540,8 @@ const DEFER_SECOND_PERSON_RE = new RegExp(
   'iu');
 
 /** True when the client wants to defer the decision. */
-export function detectDefer(text: string): boolean {
+export const detectDefer = memoByText(detectDeferImpl);
+function detectDeferImpl(text: string): boolean {
   // A DEFERRAL CARRYING A SEARCH IS STILL A SEARCH (the lane sweep): «ke se
   // javam podocna, baram stan do 80000 vo aerodrom» gives the criteria the
   // funnel needs — the “when you call, I'll be here” line would ignore them.
@@ -9715,7 +9798,8 @@ export function counterOfferFeeSized(text: string): boolean {
 }
 
 /** True when the client wants to negotiate the price. */
-export function detectNegotiate(text: string): boolean {
+export const detectNegotiate = memoByText(detectNegotiateImpl);
+function detectNegotiateImpl(text: string): boolean {
   // A CHEAPER SEARCH IS NOT A NEGOTIATION (the lane sweep): «daj mi poevtino
   // stan do 70000 vo karpos», «sakam stan so popust do 80000» name new rows —
   // the cheaper/re-search lane owns them, and the fixed-price answer is wrong.
@@ -9997,7 +10081,8 @@ export type PriceEval = 'cheap' | 'expensive';
 /** The client's VALENCE about the price on the table. Cheap is the safe, wired
  *  half (see detectPriceEval callers); expensive stays detected but un-routed
  *  until the fee/property ambiguity is resolved by the arbitration layer. */
-export function detectPriceEval(text: string): PriceEval | undefined {
+export const detectPriceEval = memoByText(detectPriceEvalImpl);
+function detectPriceEvalImpl(text: string): PriceEval | undefined {
   // A SEARCH REQUEST IS NOT A VALENCE REMARK (the route-drift replay): «MI
   // TREBA DUKJAN VO CENTAR / MOZE DA GO IZNAJMAM , A AKO IMA DOBRA CENA MOZE I
   // DA KUPAM» names a request, a type and BOTH services — «ako ima dobra cena»
@@ -10052,7 +10137,8 @@ export const PRICE_EVAL_EXPENSIVE_FALLBACK =
   'Разбирам — цената изгледа висока. Таа е одредена од самиот сопственик и за оваа локација е во рамките на пазарот. Сакате да ја видите во живо за сами да ја оцените?';
 
 /** True only for the POSITIVE price evaluation (the valence-veto predicate). */
-export function isCheapPriceEval(text: string): boolean {
+export const isCheapPriceEval = memoByText(isCheapPriceEvalImpl);
+function isCheapPriceEvalImpl(text: string): boolean {
   return detectPriceEval(text) === 'cheap';
 }
 
@@ -10153,7 +10239,19 @@ export interface FeeNagOptions {
   feeContext?: boolean;
 }
 
+const FEE_NAG_CACHE = new Map<string, boolean>();
 export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
+  const feeContext = opts.feeContext !== false;
+  const key = `${feeContext ? '1' : '0'}\u0000${text}`;
+  const hit = FEE_NAG_CACHE.get(key);
+  if (hit !== undefined) return hit;
+  const out = detectFeeNagImpl(text, opts);
+  if (FEE_NAG_CACHE.size >= 2048) FEE_NAG_CACHE.clear();
+  FEE_NAG_CACHE.set(key, out);
+  return out;
+}
+
+function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   const feeContext = opts.feeContext !== false;
   const flat = text.replace(/\n/g, ' ');
   // VALENCE VETO: praising the price is not resisting the fee. The fee is never
@@ -10481,7 +10579,8 @@ export function detectFeeUniversalClaim(text: string): boolean {
   return NAG_PAY_STEM_RE.test(cyr) || NAG_CHARGE_STEM_RE.test(cyr);
 }
 
-export function isFeeTraffic(text: string): boolean {
+export const isFeeTraffic = memoByText(isFeeTrafficImpl);
+function isFeeTrafficImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   // VALENCE VETO: a cheap-price remark is property traffic, never fee traffic.
   // Without this the generate+store gate refuses a learnable turn as "money".
@@ -11005,7 +11104,8 @@ const TOTAL_COST_BRING_RE = new RegExp(
   + '|' + _mB + '(?:treba|треба)\\s+da\\s+(?:imam|имам|nosam|носам)[^.!?\\n]{0,20}(?:so|со)\\s+(?:mene|мене)',
   'iu');
 
-export function detectTotalCostAsk(text: string): boolean {
+export const detectTotalCostAsk = memoByText(detectTotalCostAskImpl);
+function detectTotalCostAskImpl(text: string): boolean {
   // Amount-bearing messages route through extractRentMath (the math lane
   // owns stated numbers); this family is amount-free — the rent anchor
   // comes from the property on the table. An ЕВИДЕНТЕН БРОЈ is not an amount:
@@ -11247,7 +11347,8 @@ const _provisionNegatedComplaintRe = new RegExp(
 /** True when the client RESISTS the rent commission (its own ladder). An
  *  informational question never fires here — it carries neither a payment
  *  refusal nor a complaint word, so provision.ask / provision.who keep it. */
-export function detectProvisionResistance(text: string): boolean {
+export const detectProvisionResistance = memoByText(detectProvisionResistanceImpl);
+function detectProvisionResistanceImpl(text: string): boolean {
   const t = text.replace(/\n/g, ' ');
   // (c) a demand to drop the commission at all
   if (_provisionDropDemandRe.test(t)) return true;
@@ -11356,7 +11457,8 @@ const PRICE_ASK_RE2 = new RegExp(
 // EB noun ("cena za ev broj 44") is always the anchor.
 const PRICE_ASK_EB_RE = /(?:цен\p{L}*|cena\p{L}*)\s*(?:за|za|на|na)\s*(?:(?:евидентен\s*бро(?:ј|j)(?:от)?|еvidenten\s*bro(?:j|у)?|ев\.?\s*бро(?:ј|j)|ев\.?\s*бр|\bev\b)\s*)?\d{1,4}\s*(?:[!?.]|$)/iu;
 
-export function detectPriceAsk(text: string): boolean {
+export const detectPriceAsk = memoByText(detectPriceAskImpl);
+function detectPriceAskImpl(text: string): boolean {
   // "колку саати работите" matches because 'работите' ends with 'е' —
   // false positive. Require at least one price-related keyword (цена/евра/чини)
   // so the regex only fires for actual price questions.
@@ -12730,7 +12832,8 @@ function hasAskShape(text: string): boolean {
  *  will actually store. Shared by the advice lanes swept after the [22:34]
  *  capture: a message carrying specs is a search, and the funnel — not an
  *  advice script — owns it. */
-function carriesSearchSpecs(text: string): boolean {
+const carriesSearchSpecs = memoByText(carriesSearchSpecsImpl);
+function carriesSearchSpecsImpl(text: string): boolean {
   const ev = extractSlots(text);
   // A €/m² CEILING IS A SPEC TOO (the [02:09] capture's sibling): «DAJ MI
   // POEVTINI STANOVI OD 1.200 EVRA ZA M2 VO AERODROM» stopped reading as a
@@ -12764,7 +12867,8 @@ const STOCK_VERB_RE =
 const STOCK_TYPE_RE =
   /(?:stan|стан|kukj|куќ|kuka|куќа|lokal|локал|dukj|дукј|duќ|duc|plac|плац|garsonj|гарсоњ|deloven|деловен|biznis|бизнис)/iu;
 
-function isStockSearch(text: string): boolean {
+const isStockSearch = memoByText(isStockSearchImpl);
+function isStockSearchImpl(text: string): boolean {
   if (!carriesSearchSpecs(text)) return false;
   if (!matchesBoth(STOCK_VERB_RE, text)) return false;
   if (matchesBoth(STOCK_TYPE_RE, text)) return true;
@@ -12930,7 +13034,8 @@ const AREA_HAVE_ASK_REV_RE =
   /(?<![\p{L}\p{N}])(?:нешто|nesto|несто)(?:\s+(?:vo|во|во)\s+[^\s,.;:?!]+)?\s*,?\s*(?:ima|има)\s*(?:li|ли)?\s*[?.!]?/iu;
 
 /** True when the client asks "ima (li) nesto [vo X]?" — anything in an area. */
-export function detectAreaHaveAsk(text: string): boolean {
+export const detectAreaHaveAsk = memoByText(detectAreaHaveAskImpl);
+function detectAreaHaveAskImpl(text: string): boolean {
   // «во која населба има?» is the same probe with the area LEFT OPEN — it is an
   // area-availability ask too, so every guard that excludes the probe excludes
   // this shape as well.

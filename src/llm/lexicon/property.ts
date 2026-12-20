@@ -277,6 +277,19 @@ export function categoryLabel(cat: PropertyCategory): string {
   return PROPERTY_WORDS[cat].label;
 }
 
+// The alternation strings are pure per category subset; detectors ask for the
+// same subset on every turn, so build each string once instead of re-sorting
+// and re-joining the form lists on every call.
+const ALT_CACHE = new Map<string, string>();
+function cachedAlternation(kind: string, cats: readonly PropertyCategory[], build: () => string): string {
+  const key = `${kind}:${cats.join('|')}`;
+  const hit = ALT_CACHE.get(key);
+  if (hit !== undefined) return hit;
+  const out = build();
+  ALT_CACHE.set(key, out);
+  return out;
+}
+
 /**
  * LOOSE reading — stem + `\p{L}*`, whole-word bounded. For "is this message
  * about a стан?" (mention/description reading), never for a category lock.
@@ -286,8 +299,10 @@ export function looseTypePattern(cats: readonly PropertyCategory[] = ALL): strin
   // shares no stem with «куќа» because «кук» alone would match «кукуруз») must
   // still be inside the wider class — the FORM reading is a SUBSET of LOOSE by
   // contract, and the agreement sweep enforces it.
-  const list = cats.flatMap((c) => [...PROPERTY_WORDS[c].stems, ...PROPERTY_WORDS[c].forms]);
-  return `${NB}${stemList(list)}${NA}`;
+  return cachedAlternation('loose', cats, () => {
+    const list = cats.flatMap((c) => [...PROPERTY_WORDS[c].stems, ...PROPERTY_WORDS[c].forms]);
+    return `${NB}${stemList(list)}${NA}`;
+  });
 }
 
 /**
@@ -311,13 +326,47 @@ export function typeFormAlternation(cats: readonly PropertyCategory[] = ALL): st
   // An IDENTITY-SAFE stem (formStems) joins INFLECTED — a stem is a prefix by
   // definition, so the bare letters would match nothing («kukj» in «KUKJAA»).
   // Every other entry joins verbatim, which is what keeps «станбен» out.
-  const list = cats
-    .flatMap((c) => [
-      ...PROPERTY_WORDS[c].forms,
-      ...(PROPERTY_WORDS[c].formStems ?? []).map((stem) => `${stem}\\p{L}*`),
-    ])
-    .sort((a, b) => b.length - a.length);
-  return `(?:${list.join('|')})`;
+  return cachedAlternation('form', cats, () => {
+    const list = cats
+      .flatMap((c) => [
+        ...PROPERTY_WORDS[c].forms,
+        ...(PROPERTY_WORDS[c].formStems ?? []).map((stem) => `${stem}\\p{L}*`),
+      ])
+      .sort((a, b) => b.length - a.length);
+    return `(?:${list.join('|')})`;
+  });
+}
+
+// THE NEGATED CATEGORY IS NOT THE CATEGORY (the [19:07] capture): «SAKAM DUKJAN
+// DA ZEMAM , NE STAN» IS a business search — but `detectBusiness` vetoes itself
+// on ANY residential word and `detectFlat` read the same «NE STAN» as "the
+// client wants a flat", so the funnel kept asking about «станот» and the type
+// the client had just corrected was never on file. A category word behind a
+// CORRECTION negation («ne/не/namesto/наместо/без» + an optional want-verb) is
+// the category being REFUSED: strip that span before every category reader,
+// the same way the fee detectors strip a negated complaint (an «oваа политика
+// не ми е ок» is not approval either). The rule is symmetric on purpose —
+// «NE DUKJAN, STAN» releases the business category the same way.
+//
+// A CONJUNCTION CONTINUES THE NEGATED LIST («NE GARSONJERI I KUKJI», «ne X ni
+// Y»), so every later noun belongs to the refused set too. A COMMA does NOT:
+// «NE KUKJA, STAN» is a correction whose second noun is the POSITIVE choice.
+const NEGATED_CATEGORY_LEAD =
+  '(?<![\\p{L}\\p{N}])(?:ne|не|namesto|наместо|bez|без)\\s+'
+  // The optional want-verb between the negation and the noun, including the
+  // dative clitic the spoken language puts there («не МИ треба стан»).
+  + '(?:(?:sakam|сакам|baram|барам|treba|треба|sum|сум|sme|сме|taka|така'
+  + '|mi|ми|ni|ни|ti|ти|vi|ви|go|го|ja|ја|mu|му)\\s+){0,2}';
+const NEGATED_CATEGORY_RE = new RegExp(
+  `${NEGATED_CATEGORY_LEAD}${typeFormAlternation()}(?![\\p{L}\\p{N}])`
+  + `(?:\\s*(?:\\b(?:i|и|or|или|ni|ни)\\b)\\s*${typeFormAlternation()}(?![\\p{L}\\p{N}]))*`,
+  'giu');
+
+/** The message with every NEGATED category mention removed — the input every
+ *  category reader must use, so a correction («NE STAN») releases the category
+ *  it names instead of arming it. */
+export function stripNegatedCategoryWords(text: string): string {
+  return text.replace(NEGATED_CATEGORY_RE, ' ');
 }
 
 /**
@@ -327,18 +376,22 @@ export function typeFormAlternation(cats: readonly PropertyCategory[] = ALL): st
  * honest (the router and `hasMarketTypePlural` each had their own list).
  */
 export function typePluralAlternation(cats: readonly PropertyCategory[] = ALL): string {
-  const list = cats
-    .flatMap((c) => [...PROPERTY_WORDS[c].pluralForms])
-    .sort((a, b) => b.length - a.length);
-  return `(?:${list.join('|')})`;
+  return cachedAlternation('plural', cats, () => {
+    const list = cats
+      .flatMap((c) => [...PROPERTY_WORDS[c].pluralForms])
+      .sort((a, b) => b.length - a.length);
+    return `(?:${list.join('|')})`;
+  });
 }
 
 /** Singular-only FORM alternation (no boundaries) — the unit-less recall arm. */
 export function typeSingularAlternation(cats: readonly PropertyCategory[] = ALL): string {
-  const list = cats
-    .flatMap((c) => [...PROPERTY_WORDS[c].singularForms])
-    .sort((a, b) => b.length - a.length);
-  return `(?:${list.join('|')})`;
+  return cachedAlternation('singular', cats, () => {
+    const list = cats
+      .flatMap((c) => [...PROPERTY_WORDS[c].singularForms])
+      .sort((a, b) => b.length - a.length);
+    return `(?:${list.join('|')})`;
+  });
 }
 
 /** Compiled loose matcher (stems + inflection), for the mention reading. */
@@ -358,15 +411,41 @@ function formRe(): RegExp {
   return FORM_RE;
 }
 
+const CATEGORY_FORMS_RE = new Map<PropertyCategory, RegExp>();
+const SUB_FORMS_RE = new WeakMap<object, RegExp>();
+function compileFormsRe(forms: readonly string[]): RegExp {
+  return new RegExp(`${NB}(?:${forms.map(escapeRe).join('|')})${NA}`, 'iu');
+}
+function categoryFormsRe(cat: PropertyCategory): RegExp {
+  let re = CATEGORY_FORMS_RE.get(cat);
+  if (!re) {
+    re = compileFormsRe(PROPERTY_WORDS[cat].forms);
+    CATEGORY_FORMS_RE.set(cat, re);
+  }
+  return re;
+}
+function subFormsRe(sub: { forms: readonly string[] }): RegExp {
+  let re = SUB_FORMS_RE.get(sub);
+  if (!re) {
+    re = compileFormsRe(sub.forms);
+    SUB_FORMS_RE.set(sub, re);
+  }
+  return re;
+}
+
+const CATEGORY_RESULTS_CACHE = new Map<string, PropertyCategory[]>();
+const CATEGORY_RESULTS_CACHE_MAX = 1024;
 export function propertyCategoriesIn(text: string): PropertyCategory[] {
+  const hit = CATEGORY_RESULTS_CACHE.get(text);
+  if (hit) return [...hit];
   const seen: PropertyCategory[] = [];
   const probe = `${text}\n${normalizeMc(text)}`;
   for (const cat of ALL) {
-    const forms = PROPERTY_WORDS[cat].forms;
-    const re = new RegExp(`${NB}(?:${forms.map(escapeRe).join('|')})${NA}`, 'iu');
-    if (re.test(probe)) seen.push(cat);
+    if (categoryFormsRe(cat).test(probe)) seen.push(cat);
   }
-  return seen;
+  if (CATEGORY_RESULTS_CACHE.size >= CATEGORY_RESULTS_CACHE_MAX) CATEGORY_RESULTS_CACHE.clear();
+  CATEGORY_RESULTS_CACHE.set(text, seen);
+  return [...seen];
 }
 
 /** Does the message NAME this category (or, for a home, a narrower one)? */
@@ -397,7 +476,17 @@ export function readPropertyCategory(text: string): PropertyCategory | undefined
  * локал, «деловен простор» for the family, «куќа» for a куќа). Used by the copy
  * readers so the ack never calls a локал a деловен простор.
  */
+const READ_NOUN_CACHE = new Map<string, string | undefined>();
+const READ_NOUN_CACHE_MAX = 1024;
 export function readPropertyNoun(text: string): string | undefined {
+  if (READ_NOUN_CACHE.has(text)) return READ_NOUN_CACHE.get(text);
+  const out = readPropertyNounImpl(text);
+  if (READ_NOUN_CACHE.size >= READ_NOUN_CACHE_MAX) READ_NOUN_CACHE.clear();
+  READ_NOUN_CACHE.set(text, out);
+  return out;
+}
+
+function readPropertyNounImpl(text: string): string | undefined {
   const probe = `${text}\n${normalizeMc(text)}`;
   const order: PropertyCategory[] = [
     'business', 'land', 'garsonjera', 'apartment', 'house', 'flat', 'garage', 'generic',
@@ -405,12 +494,11 @@ export function readPropertyNoun(text: string): string | undefined {
   for (const cat of order) {
     const words = PROPERTY_WORDS[cat];
     for (const sub of words.subNouns ?? []) {
-      if (new RegExp(`${NB}(?:${sub.forms.map(escapeRe).join('|')})${NA}`, 'iu').test(probe)) {
+      if (subFormsRe(sub).test(probe)) {
         return sub.label;
       }
     }
-    const forms = words.forms;
-    if (new RegExp(`${NB}(?:${forms.map(escapeRe).join('|')})${NA}`, 'iu').test(probe)) {
+    if (categoryFormsRe(cat).test(probe)) {
       return words.label;
     }
   }
@@ -439,22 +527,38 @@ export function namesHomeCategory(text: string): boolean {
  *  ambiguous by construction and names nothing. The shared reader is
  *  `fuzzyHasToken` (normalize.ts) — the same one the day words use.
  */
+const CATEGORY_TYPO_CACHE = new Map<string, PropertyCategory | undefined>();
+const CATEGORY_TYPO_CACHE_MAX = 1024;
 export function detectCategoryTypo(text: string): PropertyCategory | undefined {
   const probe = String(text ?? '').trim();
   if (!probe) return undefined;
+  if (CATEGORY_TYPO_CACHE.has(probe)) return CATEGORY_TYPO_CACHE.get(probe);
+  const out = detectCategoryTypoImpl(probe);
+  if (CATEGORY_TYPO_CACHE.size >= CATEGORY_TYPO_CACHE_MAX) CATEGORY_TYPO_CACHE.clear();
+  CATEGORY_TYPO_CACHE.set(probe, out);
+  return out;
+}
+
+function detectCategoryTypoImpl(probe: string): PropertyCategory | undefined {
   // An EXACT name is never overruled by a fuzzy one (the caller asks the typo
   // reader only when the form reader found nothing, but this keeps the helper
   // honest on its own as well).
   if (propertyCategoriesIn(probe).length > 0) return undefined;
   const hits: PropertyCategory[] = [];
-  for (const cat of ALL) {
-    if (cat === 'generic') continue;
-    const words = (PROPERTY_WORDS[cat].forms as readonly string[])
-      .filter((w) => w.length >= 5 && !/\s/u.test(w));
-    if (words.length > 0 && fuzzyHasToken(probe, [...words])) hits.push(cat);
+  for (const { cat, words } of FUZZY_CATEGORY_WORDS) {
+    if (fuzzyHasToken(probe, words)) hits.push(cat);
   }
   return hits.length === 1 ? hits[0] : undefined;
 }
+
+const FUZZY_CATEGORY_WORDS: Array<{ cat: PropertyCategory; words: string[] }> = ALL
+  .filter((cat) => cat !== 'generic')
+  .map((cat) => ({
+    cat,
+    words: (PROPERTY_WORDS[cat].forms as readonly string[])
+      .filter((w) => w.length >= 5 && !/\s/u.test(w)) as string[],
+  }))
+  .filter((entry) => entry.words.length > 0);
 
 /** Unused import guard (formRe is kept for callers that want the raw matcher). */
 export function propertyFormMatcher(): RegExp {

@@ -659,7 +659,14 @@ const LAT_ALIASES: Record<string, string> = {
 };
 
 /** Canonical matching keys: raw + transliterations, lowercased, single-spaced. */
+// A location ask runs locMatches against EVERY known neighborhood; the query
+// side would otherwise re-transliterate the same message dozens of times per
+// turn. The key set is pure per input string, so cache it (bounded).
+const LOC_KEYS_CACHE = new Map<string, Set<string>>();
+const LOC_KEYS_CACHE_MAX = 4096;
 function locKeys(s: string): Set<string> {
+  const cached = LOC_KEYS_CACHE.get(s);
+  if (cached) return cached;
   const low = s.toLowerCase().trim().replace(/\s+/g, ' ');
   const keys = new Set<string>([low]);
   keys.add(cyrToLat(low, MK_CYR2LAT));   // "капиштец" -> "kapishtec"
@@ -721,6 +728,8 @@ function locKeys(s: string): Set<string> {
     const pairAlias = LAT_ALIASES[`${lowWords[i]} ${lowWords[i + 1]}`];
     if (pairAlias) keys.add(pairAlias);
   }
+  if (LOC_KEYS_CACHE.size >= LOC_KEYS_CACHE_MAX) LOC_KEYS_CACHE.clear();
+  LOC_KEYS_CACHE.set(s, keys);
   return keys;
 }
 
