@@ -1,33 +1,31 @@
 /**
- * Build the V2 local-router training set for the V1 continuation classes.
+ * Build the local-router training set from:
+ *   1. the generated class tables (structural form × lexicon variant × script ×
+ *      language × typo variant);
+ *   2. operator-verified routing examples (`router_decisions` with
+ *      `verification_status = 'verified'`);
+ *   3. verified case aliases (when the DB has the case base);
+ *   4. operator corrections (the /curate events and operator-corrections.jsonl).
  *
- * Sources:
- *  - class tables: data/lexicon-<class>-typos.json (Classes 13–16)
- *  - verified routing examples: router_decisions with verification_status =
- *    'verified' in the V2 DB (V2_DB_PATH, or --db <path>), when present
- *  - verified case aliases: cases.status = 'verified' + case_aliases, when the
- *    V2 DB is present
- *  - operator corrections: training/operator-corrections.jsonl
+ * Every row carries a `source` marker:
+ *   'class_table' | 'verified_routing_example' | 'verified_case_alias' |
+ *   'operator_correction'
  *
- * Output: training/class-table-training-set.jsonl (one example per line) and
- * training/class-table-training-set-report.md (counts per class, script,
- * language, source, split). The split is deterministic by semantic question
- * group (no random split, no paraphrase leakage).
+ * The train/eval split is deterministic by `semantic_group` (FNV-1a), so all
+ * script/language/typo variants of the same question stay in one split. This
+ * builds DATA for the future local router; it does not train a model.
  *
- * This builds DATA for the future local router; it does not train a model.
+ * Output: training/class-table-training-set.jsonl and
+ *         training/class-table-training-set-report.md
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import Database from 'better-sqlite3';
 import { normalizeMc } from '../src/llm/normalize';
-import { canonicalFold, tokensOf } from '../src/llm/variants';
 
 const ROOT = path.resolve(__dirname, '..');
-const CLASSES = ['today-visit', 'day-memory', 'property-match', 'list-sort', 'place-stock'] as const;
 
-type TypoRow = { variant: string; rules: string[]; script: string; language: string };
-type TypoFile = { class: string; rules: string[]; variants: Record<string, Record<string, TypoRow[]>> };
-type LexiconFile = { class: string; variants: Record<string, Record<string, string[]>> };
+type Source = 'class_table' | 'verified_routing_example' | 'verified_case_alias' | 'operator_correction';
 
 interface Example {
   text: string;
@@ -35,7 +33,7 @@ interface Example {
   state: string;
   slot_signature: string;
   verified_label: string;
-  source: 'class_table' | 'verified_routing_example' | 'verified_case_alias' | 'operator_correction';
+  source: Source;
   class: string;
   structural_form: string;
   script: 'Cyrillic' | 'Latin' | 'unknown';
@@ -45,363 +43,502 @@ interface Example {
   semantic_group: string;
   split: 'train' | 'eval';
   provenance: string;
+  // Source-specific optional metadata.
+  interaction_id?: number;
+  decision_id?: number;
+  router?: string;
+  outcome?: string | null;
+  verified_by?: string | null;
+  verified_at?: number | null;
+  case_id?: number;
+  alias_source?: string | null;
+  note?: string | null;
 }
 
-const FORM_POLICY: Record<string, Record<string, { state: string; slot: string; label: string }>> = {
-  'today-visit': {
-    today: { state: 'visit_scheduling', slot: 'day=today;oneTurn=false', label: 'class:today-visit:today' },
-    today_at_time: { state: 'visit_scheduling', slot: 'day=today;time=HH:MM;oneTurn=true;operatorNotified=true', label: 'class:today-visit:today_at_time' },
-    today_period: { state: 'visit_scheduling', slot: 'day=today;period=afternoon|evening|noon;oneTurn=true', label: 'class:today-visit:today_period' },
-  },
-  'day-memory': {
-    day_statement: { state: 'presentation', slot: 'visitDayMemory={dateIso,dayLabel}', label: 'class:day-memory:day_statement' },
-    clock_followup: { state: 'visit_scheduling', slot: 'day=remembered;time=HH:MM;oneTurn=true', label: 'class:day-memory:clock_followup' },
-    day_confirmation: { state: 'visit_scheduling', slot: 'day=confirmed;time=existing;oneTurn=true', label: 'class:day-memory:day_confirmation' },
-  },
-  'property-match': {
-    type: { state: 'discovery', slot: 'type=house|flat|studio|business|plac', label: 'class:property-match:type' },
-    type_region: { state: 'presentation', slot: 'type=house;region=Католичка|Центар;propertyId=50', label: 'class:property-match:type_region' },
-    previous_ref: { state: 'presentation', slot: 'recall=houseNearCatholicChurch;propertyId=50', label: 'class:property-match:previous_ref' },
-    availability: { state: 'closing', slot: 'propertyId=50;ask=availability', label: 'class:property-match:availability' },
-    info: { state: 'presentation', slot: 'propertyId=50;ask=info', label: 'class:property-match:info' },
-  },
-  'list-sort': {
-    price_asc: { state: 'presentation', slot: 'sortKey=price;sortDir=asc;context=rent', label: 'class:list-sort:price_asc' },
-    price_desc: { state: 'presentation', slot: 'sortKey=price;sortDir=desc;context=rent', label: 'class:list-sort:price_desc' },
-    sqm_asc: { state: 'presentation', slot: 'sortKey=sqm;sortDir=asc;context=rent', label: 'class:list-sort:sqm_asc' },
-    sqm_desc: { state: 'presentation', slot: 'sortKey=sqm;sortDir=desc;context=rent', label: 'class:list-sort:sqm_desc' },
-    rate_asc: { state: 'presentation', slot: 'sortKey=rate;sortDir=asc;context=rent', label: 'class:list-sort:rate_asc' },
-    rate_desc: { state: 'presentation', slot: 'sortKey=rate;sortDir=desc;context=rent', label: 'class:list-sort:rate_desc' },
-  },
-  'place-stock': {
-    availability: { state: 'closing', slot: 'propertyId=50;ask=availability', label: 'class:place-stock:availability' },
-    info: { state: 'presentation', slot: 'propertyId=50;ask=info', label: 'class:place-stock:info' },
-  },
-};
-
-function compactKey(text: string): string {
-  return tokensOf(text).join('');
+function scriptOf(text: string): 'Cyrillic' | 'Latin' | 'unknown' {
+  if (/[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(text)) return 'Cyrillic';
+  if (/[A-Za-z]/u.test(text)) return 'Latin';
+  return 'unknown';
 }
 
-/** Deterministic 85/15 split by semantic group (FNV-1a). */
-function splitFor(group: string): 'train' | 'eval' {
+function languageOf(text: string): 'Macedonian' | 'English' | 'unknown' {
+  if (scriptOf(text) === 'Cyrillic') return 'Macedonian';
+  if (/(?:^|\s)(?:the|what|where|how|is|are|do|you|have|please|price|rent|buy|flat|house|house|available)(?:\s|$|\?)/i.test(text)) return 'English';
+  if (/[A-Za-z]/u.test(text)) return 'Macedonian';
+  return 'unknown';
+}
+
+/** Deterministic FNV-1a hash used to order semantic groups for the split. */
+function groupHash(group: string): number {
   let h = 0x811c9dc5;
   for (const ch of group) {
     h ^= ch.codePointAt(0) ?? 0;
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return (h % 100) < 15 ? 'eval' : 'train';
+  return h;
 }
 
-function readJson<T>(file: string): T | undefined {
-  if (!fs.existsSync(file)) return undefined;
-  return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
-}
-
-function classTableExamples(): Example[] {
-  const out: Example[] = [];
-  for (const cls of CLASSES) {
-    const typoFile = readJson<TypoFile>(path.join(ROOT, 'data', `lexicon-${cls}-typos.json`));
-    const lexFile = readJson<LexiconFile>(path.join(ROOT, 'data', `lexicon-${cls}.json`));
-    if (!typoFile) throw new Error(`missing data/lexicon-${cls}-typos.json`);
-    const policy = FORM_POLICY[cls];
-    for (const [bucket, forms] of Object.entries(typoFile.variants)) {
-      for (const [form, rows] of Object.entries(forms)) {
-        const pol = policy[form];
-        if (!pol) throw new Error(`no training policy for ${cls}/${form}`);
-        const bases = lexFile?.variants?.[bucket]?.[form] ?? [];
-        for (const row of rows) {
-          // Map each typo/script row to its base lexical variant so all
-          // paraphrase/typo variants of the same question share one split.
-          const rowKey = compactKey(row.variant);
-          const base = bases.find(b => compactKey(b) === rowKey
-            || canonicalFold(b).replace(/\s+/gu, '') === rowKey);
-          const semanticGroup = `${cls}:${form}:${bucket}:${base ? compactKey(base) : rowKey}`;
-          out.push({
-            text: row.variant,
-            normalized_text: normalizeMc(row.variant).toLowerCase(),
-            state: pol.state,
-            slot_signature: pol.slot,
-            verified_label: pol.label,
-            source: 'class_table',
-            class: cls,
-            structural_form: form,
-            script: (row.script === 'Cyrillic' || row.script === 'Latin') ? row.script : (/[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(row.variant) ? 'Cyrillic' : 'Latin'),
-            language: (row.language === 'English' || row.language === 'Macedonian') ? row.language : (bucket === 'english' ? 'English' : 'Macedonian'),
-            typo: row.rules.some(r => r !== 'canonical'),
-            rules: row.rules,
-            semantic_group: semanticGroup,
-            split: splitFor(semanticGroup),
-            provenance: `data/lexicon-${cls}-typos.json`,
-          });
-        }
-      }
+/** Deterministic 85/15 split by semantic group. Groups are scoped per
+ *  class/source, sorted by FNV-1a hash, and ~15% (at least one when a class
+ *  has two or more groups) go to eval. Every script/language/typo variant of
+ *  the same question stays together because the group, not the row, is split. */
+function assignSemanticSplits(rows: Example[]): void {
+  const byScope = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const scope = `${r.source}:${r.class}`;
+    let groups = byScope.get(scope);
+    if (!groups) { groups = new Set(); byScope.set(scope, groups); }
+    groups.add(r.semantic_group);
+  }
+  const evalKeys = new Set<string>();
+  for (const [scope, groups] of byScope) {
+    const sorted = [...groups].sort((a, b) => groupHash(a) - groupHash(b) || a.localeCompare(b));
+    if (sorted.length < 2) continue;
+    const evalCount = Math.max(1, Math.round(sorted.length * 0.15));
+    for (let i = 0; i < evalCount; i++) {
+      const idx = Math.min(sorted.length - 1, Math.floor((i + 0.5) * sorted.length / evalCount));
+      evalKeys.add(`${scope}\u0000${sorted[idx]}`);
     }
   }
-  return out;
+  for (const r of rows) {
+    const scope = `${r.source}:${r.class}`;
+    r.split = evalKeys.has(`${scope}\u0000${r.semantic_group}`) ? 'eval' : 'train';
+  }
 }
 
-function operatorCorrectionExamples(): Example[] {
-  const file = path.join(ROOT, 'training', 'operator-corrections.jsonl');
-  if (!fs.existsSync(file)) return [];
-  const out: Example[] = [];
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const s = line.trim();
-    if (!s || s.startsWith('//')) continue;
-    const r = JSON.parse(s) as Record<string, string>;
-    const cls = r.class ?? 'unknown';
-    const form = r.structural_form ?? 'unknown';
-    const group = `operator:${cls}:${form}:${r.verified_label ?? ''}`;
-    out.push({
-      text: r.text,
-      normalized_text: normalizeMc(r.text).toLowerCase(),
-      state: r.state ?? 'unknown',
-      slot_signature: r.slot_signature ?? '',
-      verified_label: r.verified_label ?? '',
-      source: 'operator_correction',
-      class: cls,
-      structural_form: form,
-      script: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(r.text) ? 'Cyrillic' : 'Latin',
-      language: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(r.text) ? 'Macedonian' : 'Latin',
-      typo: false,
-      rules: ['operator'],
-      semantic_group: group,
-      split: splitFor(group),
-      provenance: 'training/operator-corrections.jsonl',
-    });
-  }
-  return out;
+function classOfLabel(label: string): string {
+  if (label.startsWith('route_to_case:')) return 'route_to_case';
+  if (label.startsWith('route_to_event:')) return 'route_to_event';
+  return label;
 }
 
-function v2DbExamples(dbPath: string | undefined): { routing: Example[]; aliases: Example[]; note: string } {
-  if (!dbPath || !fs.existsSync(dbPath)) {
-    return { routing: [], aliases: [], note: `V2 DB not found (${dbPath ?? 'V2_DB_PATH not set'}); verified_routing_example/verified_case_alias counts are 0.` };
+function defaultDbPath(): string {
+  if (process.env.V2_DB_PATH) return process.env.V2_DB_PATH;
+  for (const candidate of ['v2.db', 'tui.db', 'lina.db']) {
+    const p = path.join(ROOT, 'data', candidate);
+    if (fs.existsSync(p)) return p;
   }
-  const db = new Database(dbPath, { readonly: true });
-  const routing: Example[] = [];
-  const aliases: Example[] = [];
-  const tableNames = new Set(db.prepare("select name from sqlite_master where type='table'").all().map((x: any) => x.name));
-  const tableCols = (t: string): Set<string> => new Set(db.prepare(`pragma table_info(${t})`).all().map((x: any) => x.name));
-  if (tableNames.has('router_decisions') && tableNames.has('routing_interactions')) {
-    const dc = tableCols('router_decisions');
-    const ic = tableCols('routing_interactions');
-    const textCol = ['text', 'user_text', 'message_text', 'raw_text', 'question_text'].find(c => ic.has(c));
-    const joinCol = ic.has('id') ? 'i.id = d.interaction_id' : undefined;
-    if (textCol && joinCol) {
-      const rows = db.prepare(`select i.${textCol} as text, d.verified_label as label, d.decision as decision, d.id as id
-        from router_decisions d join routing_interactions i on ${joinCol}
-        where d.verification_status = 'verified' and d.verified_label is not null`).all() as any[];
-      for (const r of rows) {
-        if (!r.text || !r.label) continue;
-        const label = String(r.label);
-        const mid = label.lastIndexOf(':');
-        const cls = label.startsWith('route_to_case:') ? 'v2_case' : 'v2_abstain';
-        const form = mid >= 0 ? label.slice(mid + 1) : label;
-        const group = `routing:${label}:${String(r.text).toLowerCase()}`;
-        routing.push({
-          text: String(r.text),
-          normalized_text: normalizeMc(String(r.text)).toLowerCase(),
-          state: 'unknown',
-          slot_signature: '',
-          verified_label: label,
-          source: 'verified_routing_example',
-          class: cls,
-          structural_form: form,
-          script: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(String(r.text)) ? 'Cyrillic' : 'Latin',
-          language: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(String(r.text)) ? 'Macedonian' : 'unknown',
-          typo: false,
-          rules: ['router_decision'],
-          semantic_group: group,
-          split: splitFor(group),
-          provenance: `${dbPath}#router_decisions:${r.id}`,
-        });
-      }
-    }
-  }
-  if (tableNames.has('cases') && tableNames.has('case_aliases')) {
-    const cc = tableCols('cases');
-    const ac = tableCols('case_aliases');
-    const qCol = ['question_text', 'question', 'text', 'title'].find(c => cc.has(c));
-    const aCol = ['alias_text', 'text', 'alias'].find(c => ac.has(c));
-    const statusCol = cc.has('status') ? 'c.status' : '1';
-    const hasId = cc.has('id') && ac.has('case_id');
-    if (qCol && aCol && hasId) {
-      const rows = db.prepare(`select c.id as case_id, c.${qCol} as question_text, a.${aCol} as alias_text, ${ac.has('alias_source') ? 'a.alias_source' : "'unknown'"} as alias_source
-        from case_aliases a join cases c on c.id = a.case_id where ${statusCol} = 'verified'`).all() as any[];
-      for (const r of rows) {
-        if (!r.alias_text) continue;
-        const label = `route_to_case:${r.case_id}`;
-        const group = `case_alias:${r.case_id}:${String(r.alias_text).toLowerCase()}`;
-        aliases.push({
-          text: String(r.alias_text),
-          normalized_text: normalizeMc(String(r.alias_text)).toLowerCase(),
-          state: 'unknown',
-          slot_signature: '',
-          verified_label: label,
-          source: 'verified_case_alias',
-          class: 'v2_case',
-          structural_form: 'alias',
-          script: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(String(r.alias_text)) ? 'Cyrillic' : 'Latin',
-          language: /[А-яЃѓќЌќЉљЊњЏџЅѕЈј]/u.test(String(r.alias_text)) ? 'Macedonian' : 'unknown',
-          typo: false,
-          rules: [`alias_source:${r.alias_source ?? 'unknown'}`],
-          semantic_group: group,
-          split: splitFor(group),
-          provenance: `${dbPath}#case_aliases:${r.case_id}`,
-        });
-      }
-    }
-  }
-  db.close();
-  return { routing, aliases, note: `read V2 DB ${dbPath}` };
+  return path.join(ROOT, 'data', 'v2.db');
 }
 
-
-/** Fallback when the V2 DB (router_decisions / cases) is not built yet in the
- *  workspace: the operator-reviewed routing fixture and the previously
- *  verified class training sets are the verified examples that exist on disk.
- *  The report names this fallback explicitly. */
-function reviewedRoutingFallback(): Example[] {
-  const file = path.join(ROOT, 'tests', 'fixtures', 'turn-eval-reviewed.jsonl');
-  if (!fs.existsSync(file)) return [];
-  const out: Example[] = [];
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const s = line.trim();
-    if (!s || s.startsWith('//')) continue;
-    const r = JSON.parse(s) as Record<string, string>;
-    if (!r.text || !r.expect) continue;
-    const label = r.expect === 'FALLTHROUGH' || r.expect === 'STAY'
-      ? 'abstain_unknown' : `route_to_case:${r.expect}`;
-    const group = `reviewed_route:${label}:${String(r.text).toLowerCase()}`;
-    out.push({
-      text: r.text,
-      normalized_text: normalizeMc(r.text).toLowerCase(),
-      state: 'reviewed',
-      slot_signature: '',
-      verified_label: label,
-      source: 'verified_routing_example',
-      class: 'reviewed_route',
-      structural_form: r.expect,
-      script: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(r.text) ? 'Cyrillic' : 'Latin',
-      language: /[А-яЃѓЌќЉљЊњЏџЅѕЈј]/u.test(r.text) ? 'Macedonian' : 'unknown',
-      typo: false,
-      rules: ['operator_reviewed'],
-      semantic_group: group,
-      split: splitFor(group),
-      provenance: `tests/fixtures/turn-eval-reviewed.jsonl (reviewed ${r.reviewed ?? ''})`,
-    });
+/** Semantic question group for the class-table split. The four new classes
+ *  group by the question the client is asking, not by one structural wording,
+ *  so paraphrases/scripts/typos never leak across train/eval. */
+function classSemanticGroup(cls: string, form: string): string {
+  if (cls === 'find-the-house') {
+    if (form === 'cheap_house_area') return 'find-the-house:cheap-house-center';
+    if (form === 'site_listing' || form === 'site_listing_availability') return 'find-the-house:site-listing-referent';
+    return 'find-the-house:house-near-universal-hall';
   }
-  return out;
+  if (cls === 'rent-not-fee') return 'rent-not-fee:rent-is-300-eur';
+  if (cls === 'discovery-vs-helpful') {
+    return form === 'general_search'
+      ? 'discovery-vs-helpful:general-search'
+      : 'discovery-vs-helpful:specific-property-ref';
+  }
+  if (cls === 'site-listing') return 'site-listing:site-listing-referent';
+  return `${cls}:${form}`;
 }
 
-function verifiedAliasFallback(): Example[] {
-  const dir = path.join(ROOT, 'data', 'training');
-  if (!fs.existsSync(dir)) return [];
-  const out: Example[] = [];
-  for (const name of fs.readdirSync(dir).sort()) {
-    if (!name.endsWith('-training.jsonl')) continue;
-    const file = path.join(dir, name);
-    for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-      const s = line.trim();
-      if (!s || s.startsWith('//')) continue;
-      const r = JSON.parse(s) as Record<string, any>;
-      if (r.verification_status !== 'verified') continue;
-      // One canonical alias per structural form; typo twins stay in the
-      // class_table source and must not be counted twice as aliases.
-      if (!Array.isArray(r.rules) || !(r.rules.length === 1 && r.rules[0] === 'canonical')) continue;
-      const cls = name.replace(/-training\.jsonl$/u, '');
-      const form = String(r.form ?? 'unknown');
-      const label = `route_to_case:${cls}:${form}`;
-      const group = `verified_alias:${label}:${String(r.text).toLowerCase()}`;
-      out.push({
-        text: String(r.text),
-        normalized_text: normalizeMc(String(r.text)).toLowerCase(),
-        state: 'presentation',
-        slot_signature: String(r.expected_resolution ?? ''),
-        verified_label: label,
-        source: 'verified_case_alias',
-        class: cls,
-        structural_form: form,
-        script: r.script === 'Cyrillic' ? 'Cyrillic' : 'Latin',
-        language: r.language === 'English' ? 'English' : 'Macedonian',
-        typo: false,
-        rules: [`alias_source:${r.verified_by ?? 'v1_class_table_verified'}`],
-        semantic_group: group,
-        split: splitFor(group),
-        provenance: `data/training/${name} (${r.verified_by ?? 'verified'})`,
-      });
-    }
-  }
-  return out;
+function classTableState(cls: string, form: string): string {
+  if (cls === 'discovery-vs-helpful' && form === 'general_search') return 'discovery';
+  if (cls === 'find-the-house' || cls === 'rent-not-fee' || cls === 'site-listing' || cls === 'discovery-vs-helpful') return 'presentation';
+  return 'unknown';
 }
 
 function counts(rows: Example[], key: keyof Example): Record<string, number> {
   const out: Record<string, number> = {};
   for (const r of rows) {
-    const k = String(r[key]);
+    const k = String(r[key] ?? 'none');
     out[k] = (out[k] ?? 0) + 1;
   }
   return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
 }
 
 function mdTable(obj: Record<string, number>): string {
+  if (Object.keys(obj).length === 0) return '_none_';
   return ['| key | examples |', '| --- | ---: |', ...Object.entries(obj).map(([k, v]) => `| ${k} | ${v} |`)].join('\n');
+}
+
+function readClassTableRows(): { rows: Example[]; files: number; note: string } {
+  const dataDir = path.join(ROOT, 'data');
+  const files = fs.readdirSync(dataDir).filter(f => /^lexicon-.*-typos\.json$/u.test(f)).sort();
+  const out: Example[] = [];
+  const seen = new Set<string>();
+  let loaded = 0;
+  for (const file of files) {
+    const full = path.join(dataDir, file);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+    } catch {
+      continue;
+    }
+    const cls = String(parsed?.class ?? '').trim();
+    const variants = parsed?.variants;
+    if (!cls || !variants || typeof variants !== 'object') continue;
+    loaded++;
+    for (const bucket of ['cyrillic', 'latin', 'english'] as const) {
+      const forms = variants[bucket];
+      if (!forms || typeof forms !== 'object') continue;
+      for (const [form, entries] of Object.entries(forms)) {
+        if (!Array.isArray(entries)) continue;
+        for (const e of entries as Array<Record<string, any>>) {
+          const text = String(e.variant ?? '').trim();
+          if (!text) continue;
+          const label = `route_to_class:${cls}`;
+          const key = `${label}\u0000${text}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const rules = Array.isArray(e.rules) ? e.rules.map(String) : ['canonical'];
+          const group = classSemanticGroup(cls, form);
+          const script = e.script === 'Cyrillic' || e.script === 'Latin'
+            ? e.script : scriptOf(text);
+          const language = e.language === 'English' || e.language === 'Macedonian'
+            ? e.language : (bucket === 'english' ? 'English' : languageOf(text));
+          out.push({
+            text,
+            normalized_text: normalizeMc(text).toLowerCase(),
+            state: classTableState(cls, form),
+            slot_signature: '',
+            verified_label: label,
+            source: 'class_table',
+            class: cls,
+            structural_form: form,
+            script,
+            language,
+            typo: rules.some(r => r !== 'canonical'),
+            rules,
+            semantic_group: group,
+            split: 'train',
+            provenance: `${path.relative(ROOT, full)}#${bucket}/${form}/${rules.join('+')}`,
+          });
+        }
+      }
+    }
+  }
+  return {
+    rows: out,
+    files: loaded,
+    note: loaded === files.length
+      ? `read ${loaded} class-table typo files from data/`
+      : `read ${loaded}/${files.length} class-table typo files from data/`,
+  };
+}
+
+function readVerifiedRouting(dbPath: string): { rows: Example[]; candidate: number; rejected: number; note: string } {
+  if (!dbPath || !fs.existsSync(dbPath)) {
+    return { rows: [], candidate: 0, rejected: 0, note: `DB not found (${dbPath ?? 'none'}); no verified labels exist yet.` };
+  }
+  let candidate = 0;
+  let rejected = 0;
+  const rows: Example[] = [];
+  const db = new Database(dbPath, { readonly: true });
+  try {
+    const tableNames = new Set(db.prepare("select name from sqlite_master where type='table'").all().map((x: any) => x.name));
+    if (!tableNames.has('router_decisions') || !tableNames.has('routing_interactions')) {
+      return { rows, candidate, rejected, note: `DB ${dbPath} has no routing_interactions/router_decisions tables; no verified labels yet.` };
+    }
+    const statusRows = db.prepare(
+      'SELECT verification_status AS status, COUNT(*) AS n FROM router_decisions GROUP BY verification_status',
+    ).all() as Array<{ status: string; n: number }>;
+    candidate = statusRows.find(r => r.status === 'candidate')?.n ?? 0;
+    rejected = statusRows.find(r => r.status === 'rejected')?.n ?? 0;
+    const verified = db.prepare(`
+      SELECT i.text AS text, i.normalized_text AS normalized_text,
+             i.fsm_state AS fsm_state, i.slot_signature AS slot_signature,
+             i.outcome AS outcome,
+             d.id AS decision_id, d.interaction_id AS interaction_id,
+             d.router AS router, d.verified_label AS verified_label,
+             d.verified_by AS verified_by, d.verified_at AS verified_at
+      FROM router_decisions d
+      JOIN routing_interactions i ON i.id = d.interaction_id
+      WHERE d.verification_status = 'verified'
+        AND d.verified_label IS NOT NULL
+      ORDER BY d.id ASC
+    `).all() as Array<Record<string, any>>;
+    for (const r of verified) {
+      if (!r.text || !r.verified_label) continue;
+      const text = String(r.text);
+      const label = String(r.verified_label);
+      const normalized = String(r.normalized_text ?? normalizeMc(text)).toLowerCase();
+      const group = `routing:${label}:${normalized}`;
+      rows.push({
+        text,
+        normalized_text: normalized,
+        state: String(r.fsm_state ?? 'unknown'),
+        slot_signature: String(r.slot_signature ?? ''),
+        verified_label: label,
+        source: 'verified_routing_example',
+        class: classOfLabel(label),
+        structural_form: label,
+        script: scriptOf(text),
+        language: languageOf(text),
+        typo: false,
+        rules: ['operator_verified', `router:${String(r.router ?? 'unknown')}`, `verified_by:${String(r.verified_by ?? 'unknown')}`],
+        semantic_group: group,
+        split: 'train',
+        provenance: `${dbPath}#router_decisions:${r.decision_id}`,
+        interaction_id: Number(r.interaction_id),
+        decision_id: Number(r.decision_id),
+        router: String(r.router ?? 'unknown'),
+        outcome: r.outcome == null ? null : String(r.outcome),
+        verified_by: r.verified_by == null ? null : String(r.verified_by),
+        verified_at: r.verified_at == null ? null : Number(r.verified_at),
+      });
+    }
+  } finally {
+    db.close();
+  }
+  return {
+    rows,
+    candidate,
+    rejected,
+    note: `read verified labels from ${dbPath}: verified=${rows.length}, candidate=${candidate}, rejected=${rejected}.`,
+  };
+}
+
+/** Read verified case aliases from the case base when present. The current
+ *  appliance DB has no cases/case_aliases tables, so this returns zero and
+ *  says so instead of inventing aliases. */
+function readVerifiedCaseAliases(dbPath: string): { rows: Example[]; note: string } {
+  if (!dbPath || !fs.existsSync(dbPath)) return { rows: [], note: 'no DB; verified case aliases=0.' };
+  const rows: Example[] = [];
+  const db = new Database(dbPath, { readonly: true });
+  try {
+    const tableNames = new Set(db.prepare("select name from sqlite_master where type='table'").all().map((x: any) => x.name));
+    const aliasTable = tableNames.has('case_aliases') ? 'case_aliases' : tableNames.has('aliases') ? 'aliases' : undefined;
+    if (!tableNames.has('cases') || !aliasTable) {
+      return { rows, note: `DB ${dbPath} has no cases/${'case_aliases'} tables; verified case aliases=0.` };
+    }
+    const caseCols = new Set((db.prepare('PRAGMA table_info(cases)').all() as Array<{ name: string }>).map(c => c.name));
+    const aliasCols = new Set((db.prepare(`PRAGMA table_info(${aliasTable})`).all() as Array<{ name: string }>).map(c => c.name));
+    const caseIdCol = ['id', 'case_id', 'caseId'].find(c => caseCols.has(c));
+    const textCol = ['text', 'alias', 'phrase', 'utterance', 'question'].find(c => aliasCols.has(c));
+    const aliasCaseCol = ['case_id', 'caseId', 'case', 'id_case'].find(c => aliasCols.has(c));
+    const sourceCol = aliasCols.has('alias_source') ? 'alias_source' : undefined;
+    if (!caseIdCol || !textCol || !aliasCaseCol) return { rows, note: `DB ${dbPath} case tables lack expected columns; verified case aliases=0.` };
+    const caseRows = db.prepare(`SELECT * FROM cases${caseCols.has('status') ? " WHERE status = 'verified'" : ''}`).all() as Array<Record<string, any>>;
+    const verifiedCases = new Map<number, Record<string, any>>();
+    for (const c of caseRows) verifiedCases.set(Number(c[caseIdCol]), c);
+    if (verifiedCases.size === 0) return { rows, note: `DB ${dbPath}: cases verified=0; verified case aliases=0.` };
+    const query = `SELECT rowid AS __rowid, * FROM ${aliasTable}${sourceCol ? ` WHERE ${sourceCol} IS NOT NULL AND ${sourceCol} <> ''` : ''}`;
+    const aliases = db.prepare(query).all() as Array<Record<string, any>>;
+    for (const a of aliases) {
+      const caseId = Number(a[aliasCaseCol]);
+      const c = verifiedCases.get(caseId);
+      const text = String(a[textCol] ?? '').trim();
+      if (!c || !text) continue;
+      const label = `route_to_case:${caseId}`;
+      const aliasSource = sourceCol ? String(a[sourceCol] ?? '') : null;
+      const group = `case:${caseId}`;
+      rows.push({
+        text,
+        normalized_text: normalizeMc(text).toLowerCase(),
+        state: String(c.state ?? c.fsm_state ?? 'unknown'),
+        slot_signature: String(c.slot_signature ?? ''),
+        verified_label: label,
+        source: 'verified_case_alias',
+        class: 'route_to_case',
+        structural_form: aliasSource ?? 'alias',
+        script: scriptOf(text),
+        language: languageOf(text),
+        typo: false,
+        rules: ['verified_case_alias', `alias_source:${aliasSource ?? 'unknown'}`],
+        semantic_group: group,
+        split: 'train',
+        provenance: `${dbPath}#${aliasTable}:${String(a.__rowid ?? a.id ?? '')}`,
+        case_id: caseId,
+        alias_source: aliasSource,
+      });
+    }
+    return { rows, note: `read verified case aliases from ${dbPath}: cases=${verifiedCases.size}, aliases=${rows.length}.` };
+  } finally {
+    db.close();
+  }
+}
+
+function readOperatorCorrections(dbPath: string): { rows: Example[]; note: string } {
+  const rows: Example[] = [];
+  const seen = new Set<string>();
+  const add = (r: Example): void => {
+    const key = `${r.source}\u0000${r.verified_label}\u0000${r.text}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    rows.push(r);
+  };
+  const file = path.join(ROOT, 'training', 'operator-corrections.jsonl');
+  let fileRows = 0;
+  if (fs.existsSync(file)) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n').map(l => l.trim()).filter(Boolean);
+    lines.forEach((line, idx) => {
+      let o: any;
+      try { o = JSON.parse(line); } catch { return; }
+      const text = String(o.text ?? '').trim();
+      if (!text) return;
+      const label = String(o.verified_label ?? `route_to_case:${String(o.class ?? 'unknown')}:${String(o.structural_form ?? 'unknown')}`);
+      const normalized = normalizeMc(text).toLowerCase();
+      const group = `operator:${String(o.class ?? 'unknown')}:${String(o.structural_form ?? label)}:${normalized}`;
+      fileRows++;
+      add({
+        text,
+        normalized_text: normalized,
+        state: String(o.state ?? 'unknown'),
+        slot_signature: String(o.slot_signature ?? ''),
+        verified_label: label,
+        source: 'operator_correction',
+        class: String(o.class ?? classOfLabel(label)),
+        structural_form: String(o.structural_form ?? label),
+        script: scriptOf(text),
+        language: languageOf(text),
+        typo: false,
+        rules: ['operator_correction', `verified_by:${String(o.verified_by ?? 'operator')}`],
+        semantic_group: group,
+        split: 'train',
+        provenance: `training/operator-corrections.jsonl#${idx + 1}`,
+        verified_by: o.verified_by == null ? null : String(o.verified_by),
+        note: o.note == null ? null : String(o.note),
+      });
+    });
+  }
+  let dbRows = 0;
+  if (dbPath && fs.existsSync(dbPath)) {
+    const db = new Database(dbPath, { readonly: true });
+    try {
+      const tableNames = new Set(db.prepare("select name from sqlite_master where type='table'").all().map((x: any) => x.name));
+      if (tableNames.has('curation_events') && tableNames.has('router_decisions') && tableNames.has('routing_interactions')) {
+        const events = db.prepare(`
+          SELECT e.id AS event_id, e.action AS action, e.label AS label, e.reason AS reason,
+                 e.operator AS operator, e.created_at AS created_at,
+                 d.id AS decision_id, d.interaction_id AS interaction_id, d.router AS router, d.verified_label AS verified_label,
+                 d.verified_by AS verified_by, d.verified_at AS verified_at,
+                 i.text AS text, i.normalized_text AS normalized_text,
+                 i.fsm_state AS fsm_state, i.slot_signature AS slot_signature
+          FROM curation_events e
+          JOIN router_decisions d ON d.id = e.decision_id
+          JOIN routing_interactions i ON i.id = d.interaction_id
+          WHERE e.label IS NOT NULL AND e.label <> ''
+          ORDER BY e.id ASC
+        `).all() as Array<Record<string, any>>;
+        for (const r of events) {
+          const text = String(r.text ?? '').trim();
+          const label = String(r.label ?? r.verified_label ?? '').trim();
+          if (!text || !label) continue;
+          const normalized = String(r.normalized_text ?? normalizeMc(text)).toLowerCase();
+          const group = `routing:${label}:${normalized}`;
+          dbRows++;
+          add({
+            text,
+            normalized_text: normalized,
+            state: String(r.fsm_state ?? 'unknown'),
+            slot_signature: String(r.slot_signature ?? ''),
+            verified_label: label,
+            source: 'operator_correction',
+            class: classOfLabel(label),
+            structural_form: `curate:${String(r.action ?? 'unknown')}`,
+            script: scriptOf(text),
+            language: languageOf(text),
+            typo: false,
+            rules: ['operator_correction', `/curate:${String(r.action ?? 'unknown')}`, `operator:${String(r.operator ?? 'operator')}`],
+            semantic_group: group,
+            split: 'train',
+            provenance: `${dbPath}#curation_events:${String(r.event_id)}`,
+            interaction_id: Number(r.interaction_id ?? 0),
+            decision_id: Number(r.decision_id ?? 0),
+            router: String(r.router ?? 'unknown'),
+            verified_by: r.verified_by == null ? null : String(r.verified_by),
+            verified_at: r.verified_at == null ? null : Number(r.verified_at),
+            note: r.reason == null ? null : String(r.reason),
+          });
+        }
+      }
+    } finally {
+      db.close();
+    }
+  }
+  return { rows, note: `operator corrections: file=${fileRows}, /curate DB=${dbRows}, unique=${rows.length}.` };
 }
 
 function main(): void {
   const args = process.argv.slice(2);
   const dbArgIdx = args.indexOf('--db');
-  const v2DbPath = dbArgIdx >= 0 ? args[dbArgIdx + 1] : process.env.V2_DB_PATH ?? path.join(ROOT, 'data', 'v2.db');
-  const classRows = classTableExamples();
-  const corrections = operatorCorrectionExamples();
-  const v2 = v2DbExamples(v2DbPath);
-  const routing = v2.routing.length > 0 ? v2.routing : reviewedRoutingFallback();
-  const aliases = v2.aliases.length > 0 ? v2.aliases : verifiedAliasFallback();
-  const rows = [...classRows, ...routing, ...aliases, ...corrections];
+  const dbPath = dbArgIdx >= 0 ? args[dbArgIdx + 1] : defaultDbPath();
+  const outArgIdx = args.indexOf('--out');
+  const outDir = outArgIdx >= 0 ? path.resolve(args[outArgIdx + 1]) : path.join(ROOT, 'training');
 
-  const outDir = path.join(ROOT, 'training');
+  const classTables = readClassTableRows();
+  const verified = readVerifiedRouting(dbPath);
+  const aliases = readVerifiedCaseAliases(dbPath);
+  const corrections = readOperatorCorrections(dbPath);
+
+  // Deduplicate by source + label + text across the four sources.
+  const rows: Example[] = [];
+  const seen = new Set<string>();
+  for (const group of [classTables.rows, verified.rows, aliases.rows, corrections.rows]) {
+    for (const r of group) {
+      const key = `${r.source}\u0000${r.verified_label}\u0000${r.text}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push(r);
+    }
+  }
+  assignSemanticSplits(rows);
+
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'class-table-training-set.jsonl');
   fs.writeFileSync(outPath, rows.map(r => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''));
 
   const total = rows.length;
+  const perSource = counts(rows, 'source');
+  const perSplit = counts(rows, 'split');
+  const perClass = counts(rows, 'class');
+  const perScript = counts(rows, 'script');
+  const perLanguage = counts(rows, 'language');
+  const newClasses = perClass['find-the-house'] !== undefined || perClass['rent-not-fee'] !== undefined
+    || perClass['discovery-vs-helpful'] !== undefined || perClass['site-listing'] !== undefined;
+
   const report = [
-    '# V1 continuation class-table training set',
+    '# Class-table and verified-label local-router training set',
     '',
     `Generated: ${new Date().toISOString().slice(0, 10)}`,
     '',
     `File: \`training/class-table-training-set.jsonl\` — **${total} examples**.`,
     '',
-    'This is the DATA for the future V2 local router (Phase 3.5); it is not the model.',
-    'Every row carries: `text`, `state`, `slot_signature`, `verified_label`, `source`.',
-    `Sources: class_table=${classRows.length}, verified_routing_example=${routing.length}, verified_case_alias=${aliases.length}, operator_correction=${corrections.length}.`,
+    'Sources:',
+    '- `class_table` — generated class tables (structural form × lexicon variant × script × language × typo variant).',
+    '- `verified_routing_example` — `router_decisions` with `verification_status = \'verified\'` joined to `routing_interactions`.',
+    '- `verified_case_alias` — verified case base aliases (`cases.status = \'verified\'`, alias `alias_source`).',
+    '- `operator_correction` — `/curate` events and `training/operator-corrections.jsonl`.',
     '',
-    `V2 DB note: ${v2.note}`,
-    v2.routing.length === 0 ? 'Fallback routing source: tests/fixtures/turn-eval-reviewed.jsonl (operator-reviewed routes; V2 DB absent).' : '',
-    v2.aliases.length === 0 ? 'Fallback case-alias source: canonical rows of data/training/*-training.jsonl (verified class phrasings; V2 DB absent).' : '',
+    `Class tables: ${classTables.note}.`,
+    `Routing DB: ${verified.note}`,
+    `Case base: ${aliases.note}`,
+    `Operator corrections: ${corrections.note}`,
+    `Candidate backlog (not in training): ${verified.candidate}. Rejected decisions (audit/negatives, not in training): ${verified.rejected}.`,
+    `New classes present: ${newClasses ? 'yes' : 'no'} (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing).`,
     '',
     '## Counts per source',
-    mdTable(counts(rows, 'source')),
+    mdTable(perSource),
     '',
     '## Counts per split',
-    mdTable(counts(rows, 'split')),
+    mdTable(perSplit),
     '',
     '## Counts per class',
-    mdTable(counts(rows, 'class')),
+    mdTable(perClass),
     '',
     '## Counts per script',
-    mdTable(counts(rows, 'script')),
+    mdTable(perScript),
     '',
     '## Counts per language',
-    mdTable(counts(rows, 'language')),
+    mdTable(perLanguage),
     '',
-    '## Counts per class × split',
-    mdTable(counts(rows, 'class')),
+    '## Counts per label',
+    mdTable(counts(rows, 'verified_label')),
     '',
     '## Split rule',
-    'Deterministic FNV-1a hash of `semantic_group` (class × structural form × bucket × canonical base variant;',
-    'operator corrections by class/form/label). All typo/script variants of one question share a group and stay in',
-    'one split, so there is no paraphrase leakage between train and eval. No random split.',
+    'Deterministic semantic-group split: distinct `semantic_group` values are scoped per class/source, sorted by FNV-1a hash, and about 15% (at least one when a class has two or more groups) go to eval. All script, language and typo variants of the same question — and all aliases of the same case — share one semantic group and stay in one split. No random row split.',
+    '',
+    'Classes with only one semantic question group (rent-not-fee and site-listing in this build) stay train-only: splitting variants of the same question would leak that question across train/eval.',
     '',
   ].join('\n');
   const reportPath = path.join(outDir, 'class-table-training-set-report.md');
@@ -409,12 +546,14 @@ function main(): void {
   console.log(`wrote ${total} examples → ${path.relative(ROOT, outPath)}`);
   console.log(`report → ${path.relative(ROOT, reportPath)}`);
   console.log(JSON.stringify({
-    total,
-    per_source: counts(rows, 'source'),
-    per_split: counts(rows, 'split'),
-    per_class: counts(rows, 'class'),
-    per_script: counts(rows, 'script'),
-    per_language: counts(rows, 'language'),
+    total, candidate_backlog: verified.candidate, rejected: verified.rejected,
+    per_source: perSource,
+    per_split: perSplit,
+    per_class_new: Object.fromEntries(Object.entries(perClass).filter(([k]) =>
+      ['find-the-house', 'rent-not-fee', 'discovery-vs-helpful', 'site-listing'].includes(k))),
+    per_script: perScript,
+    per_language: perLanguage,
+    per_label: counts(rows, 'verified_label'),
   }, null, 2));
 }
 

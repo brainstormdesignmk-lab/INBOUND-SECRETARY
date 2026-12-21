@@ -1,6 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass, parseArithmeticCompoundClass } from './v1Classes';
+import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention } from './v1Classes';
 import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
@@ -10389,6 +10389,12 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
 function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   const feeContext = opts.feeContext !== false;
   const flat = text.replace(/\n/g, ' ');
+  // THE RENT IS NEVER THE VIEWING FEE (Class B — the [23:05] capture):
+  // «NEZNAM … BESE 300E KIRIJA» names the property's rent. The bare-hesitation
+  // arm used to read «не знам» as fee resistance and burn rung 1, serving the
+  // «300 денари (5 евра)» viewing-fee text for a 300 EUR rent statement. The
+  // rent mention carries no viewing-fee object, so the fee ladder stands down.
+  if (isRentMention(flat)) return false;
   // VALENCE VETO: praising the price is not resisting the fee. The fee is never
   // "cheap" — this is the one-directional signal that separates the two topics.
   if (isCheapPriceEval(flat)) return false;
@@ -10717,6 +10723,9 @@ function detectFeeUniversalClaimImpl(text: string): boolean {
 export const isFeeTraffic = memoByText((text: string) => anyLine(text, isFeeTrafficImpl));
 function isFeeTrafficImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
+  // A RENT MENTION IS PROPERTY TRAFFIC, NEVER FEE TRAFFIC (Class B): the
+  // viewing-fee gate must not claim «300 EUR rent» / «300 евра месечно».
+  if (isRentMention(flat)) return false;
   // VALENCE VETO: a cheap-price remark is property traffic, never fee traffic.
   // Without this the generate+store gate refuses a learnable turn as "money".
   if (isCheapPriceEval(flat)) return false;
@@ -10776,6 +10785,8 @@ export function isFeeFrame(text: string): boolean {
 function isFeeFrameImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   const cyr = normalizeMc(flat);
+  // A RENT MENTION IS PROPERTY MONEY, NOT THE FEE FRAME (Class B).
+  if (isRentMention(flat)) return false;
   // Denar money is never a property price in this feed.
   if (/\d[\d\s.,]*\s*(?:den|ден|denar|денар|денари|denari|mkd|мкд)(?![\p{L}\p{N}])/iu.test(cyr)) return true;
   const noun = FEE_VISIT_NOUN_RE.test(cyr) || FEE_CHARGE_NOUN_RE.test(cyr);

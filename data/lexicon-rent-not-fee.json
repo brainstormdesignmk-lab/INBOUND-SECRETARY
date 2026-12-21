@@ -1,0 +1,202 @@
+{
+  "class": "rent-not-fee",
+  "structural_forms": [
+    "rent_was",
+    "rent_is",
+    "rent_amount_noun",
+    "rent_monthly",
+    "full_replay"
+  ],
+  "variants": {
+    "cyrillic": {
+      "rent_was": [
+        "беше 300 евра кирија",
+        "киријата беше 300 евра",
+        "беше 300 евра месечно",
+        "киријата беше 300 евра месечно",
+        "беше 300 евра кирија месечно"
+      ],
+      "rent_is": [
+        "киријата е 300 евра",
+        "кирија е 300 евра",
+        "киријата изнесува 300 евра",
+        "киријата е 300 евра месечно"
+      ],
+      "rent_amount_noun": [
+        "300 евра кирија",
+        "300 евра кирија месечно",
+        "300 евра за кирија"
+      ],
+      "rent_monthly": [
+        "300 евра месечно",
+        "кирија 300 евра месечно",
+        "300 евра месечна кирија"
+      ],
+      "full_replay": [
+        "незнам колку спални имаше оваа, ама беше 300 евра кирија",
+        "не знам колку спални имаше оваа, ама беше 300 евра кирија",
+        "незнам колку спални имаше, ама киријата беше 300 евра"
+      ]
+    },
+    "latin": {
+      "rent_was": [
+        "bese 300e kirija",
+        "kirijata bese 300 evra",
+        "bese 300 evra mesecno",
+        "kirijata bese 300 evra mesecno",
+        "bese 300 evra kirija"
+      ],
+      "rent_is": [
+        "kirijata e 300 evra",
+        "kirija e 300 evra",
+        "kirijata iznesuva 300 evra",
+        "kirijata e 300 evra mesecno"
+      ],
+      "rent_amount_noun": [
+        "300e kirija",
+        "300 evra kirija",
+        "300 evra mesecno kirija"
+      ],
+      "rent_monthly": [
+        "300 evra mesecno",
+        "kirija 300 evra mesecno",
+        "300 evra mesecna kirija"
+      ],
+      "full_replay": [
+        "NEZNAM KOLKU SPALNI IMASE OVAA, AMA BESE 300E KIRIJA",
+        "neznam kolku spalni imase ovaa, ama bese 300e kirija",
+        "ne znam kolku spalni imase ovaa, ama kirijata bese 300 evra"
+      ]
+    },
+    "english": {
+      "rent_was": [
+        "the rent was 300 EUR",
+        "the rent was 300 euros",
+        "it was 300 EUR rent",
+        "the monthly rent was 300 EUR"
+      ],
+      "rent_is": [
+        "the rent is 300 EUR",
+        "the rent is 300 euros",
+        "the monthly rent is 300 EUR"
+      ],
+      "rent_amount_noun": [
+        "300 EUR rent",
+        "300 euros rent",
+        "300 EUR monthly rent"
+      ],
+      "rent_monthly": [
+        "300 EUR monthly",
+        "300 euros a month",
+        "300 EUR per month",
+        "300 euros monthly"
+      ],
+      "full_replay": [
+        "i don't know how many bedrooms it had, but the rent was 300 EUR",
+        "i do not know how many bedrooms it had, but it was 300 EUR rent",
+        "no idea how many bedrooms, but the rent was 300 EUR"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "bese 300e kirija",
+    "беше 300 евра кирија",
+    "the rent was 300 EUR"
+  ],
+  "inflections": [
+    "киријата",
+    "kirijata"
+  ],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190630,
+    "chat_rows": 644,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

@@ -1,0 +1,165 @@
+{
+  "class": "discovery-vs-helpful",
+  "structural_forms": [
+    "specific_property_ref",
+    "general_search"
+  ],
+  "variants": {
+    "cyrillic": {
+      "specific_property_ref": [
+        "сакам да изнајмам куќа во центар, имавте една ефтина кај Универзална",
+        "имавте една ефтина куќа кај Универзална",
+        "имавте една ефтина кај Универзална негде",
+        "куќа кај Универзална",
+        "куќа во центар ефтина",
+        "ефтината куќа кај Универзална",
+        "ефтина куќа кај Универзална",
+        "кука кај Универзална"
+      ],
+      "general_search": [
+        "сакам да изнајмам куќа во Центар",
+        "барам куќа под кирија во Центар",
+        "сакам да изнајмам стан во Центар",
+        "барам стан под кирија во Центар",
+        "сакам да изнајмам куќа",
+        "сакам стан во Центар"
+      ]
+    },
+    "latin": {
+      "specific_property_ref": [
+        "sakam da iznajmam kukja vo centar, imavte edna eftina kaj Univerzalna",
+        "imavte edna eftina kukja kaj Univerzalna",
+        "imavte edna eftina kaj Univerzalna negde",
+        "kukja kaj Univerzalna",
+        "kukja kaj Univerzarna",
+        "kukja vo centar eftina",
+        "eftinata kukja kaj Univerzalna",
+        "eftina kukja kaj Univerzalna"
+      ],
+      "general_search": [
+        "sakam da iznajmam kukja vo Centar",
+        "baram kukja pod kirija vo Centar",
+        "sakam da iznajmam stan vo Centar",
+        "baram stan pod kirija vo Centar",
+        "sakam da iznajmam kukja",
+        "sakam stan vo Centar"
+      ]
+    },
+    "english": {
+      "specific_property_ref": [
+        "i want to rent a house in the center, you had a cheap one near Universal Hall",
+        "you had a cheap house near Universal Hall",
+        "the house near Universal Hall",
+        "the cheap house near Universal Hall",
+        "the house in the center, cheap"
+      ],
+      "general_search": [
+        "i want to rent a house in Centar",
+        "looking for a house for rent in Centar",
+        "i want to rent a flat in Centar",
+        "i want to rent a house",
+        "i want to rent a flat"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "sakam da iznajmam kukja vo centar, imavte edna eftina kaj Univerzalna",
+    "i want to rent a house in Centar"
+  ],
+  "inflections": [
+    "куќата",
+    "kukjata"
+  ],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190630,
+    "chat_rows": 644,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

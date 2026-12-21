@@ -1,81 +1,158 @@
-# V1 continuation class-table training set
+# Class-table and verified-label local-router training set
 
-Generated: 2026-12-19
+Generated: 2026-12-21
 
-File: `training/class-table-training-set.jsonl` — **1532 examples**.
+File: `training/class-table-training-set.jsonl` — **10361 examples**.
 
-This is the DATA for the future V2 local router (Phase 3.5); it is not the model.
-Every row carries: `text`, `state`, `slot_signature`, `verified_label`, `source`.
-Sources: class_table=1125, verified_routing_example=55, verified_case_alias=346, operator_correction=6.
+Sources:
+- `class_table` — generated class tables (structural form × lexicon variant × script × language × typo variant).
+- `verified_routing_example` — `router_decisions` with `verification_status = 'verified'` joined to `routing_interactions`.
+- `verified_case_alias` — verified case base aliases (`cases.status = 'verified'`, alias `alias_source`).
+- `operator_correction` — `/curate` events and `training/operator-corrections.jsonl`.
 
-V2 DB note: V2 DB not found (/home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/v2.db); verified_routing_example/verified_case_alias counts are 0.
-Fallback routing source: tests/fixtures/turn-eval-reviewed.jsonl (operator-reviewed routes; V2 DB absent).
-Fallback case-alias source: canonical rows of data/training/*-training.jsonl (verified class phrasings; V2 DB absent).
+Class tables: read 47 class-table typo files from data/.
+Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=30, rejected=0.
+Case base: DB /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db has no cases/case_aliases tables; verified case aliases=0.
+Operator corrections: operator corrections: file=6, /curate DB=2, unique=8.
+Candidate backlog (not in training): 30. Rejected decisions (audit/negatives, not in training): 0.
+New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing).
 
 ## Counts per source
 | key | examples |
 | --- | ---: |
-| class_table | 1125 |
-| verified_case_alias | 346 |
-| verified_routing_example | 55 |
-| operator_correction | 6 |
+| class_table | 10351 |
+| operator_correction | 8 |
+| verified_routing_example | 2 |
 
 ## Counts per split
 | key | examples |
 | --- | ---: |
-| train | 1324 |
-| eval | 208 |
+| train | 8060 |
+| eval | 2301 |
 
 ## Counts per class
 | key | examples |
 | --- | ---: |
-| property-match | 347 |
-| list-sort | 333 |
-| today-visit | 162 |
-| place-stock | 160 |
-| day-memory | 129 |
-| sort-filter | 65 |
-| presentation-batch | 61 |
-| reviewed_route | 55 |
-| bedroom-release | 51 |
-| transfer-tax | 46 |
-| arithmetic | 39 |
-| two-anchor-place | 36 |
-| mall-nearby | 30 |
-| rent-discovery-ask | 18 |
+| fee-scaling | 770 |
+| partial-description | 647 |
+| answer-forms | 578 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | 476 |
+| find-the-house | 443 |
+| landmarks | 381 |
+| set-markers | 380 |
+| comparison | 357 |
+| property-match | 326 |
+| list-sort | 295 |
+| sort-filter | 294 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
+| presentation-batch | 279 |
+| served-entity-deictic | 266 |
+| rent-not-fee | 260 |
+| visit-lifecycle-recipients | 205 |
+| discovery-vs-helpful | 203 |
+| distance | 199 |
+| set-reference-plus-place | 198 |
+| two-anchor-place | 196 |
+| bedroom-release | 192 |
+| landmark-name | 188 |
+| arithmetic-compound | 182 |
+| site-listing | 170 |
+| transfer-tax | 165 |
+| landmark-protocol | 164 |
+| discovery-change | 154 |
+| new-building-visit | 152 |
+| place-stock | 149 |
+| today-visit | 135 |
+| anchor-selection | 128 |
+| area-criterion | 126 |
+| mixed-anchor | 124 |
+| arithmetic | 115 |
+| typo-resolution | 112 |
+| poi-wish-currency | 111 |
+| day-memory | 110 |
+| list-append | 107 |
+| rent-discovery-ask | 94 |
+| mall-nearby | 93 |
+| comparison-list | 91 |
+| gologanov | 87 |
+| bare-numbers | 85 |
+| slot-offer | 80 |
+| fee-acceptance | 75 |
+| route-lanes | 74 |
+| visit-lifecycle | 52 |
+| route_to_event | 4 |
 
 ## Counts per script
 | key | examples |
 | --- | ---: |
-| Latin | 965 |
-| Cyrillic | 567 |
+| Latin | 6176 |
+| Cyrillic | 4185 |
 
 ## Counts per language
 | key | examples |
 | --- | ---: |
-| Macedonian | 1116 |
-| English | 374 |
-| unknown | 42 |
+| Macedonian | 8061 |
+| English | 2300 |
 
-## Counts per class × split
+## Counts per label
 | key | examples |
 | --- | ---: |
-| property-match | 347 |
-| list-sort | 333 |
-| today-visit | 162 |
-| place-stock | 160 |
-| day-memory | 129 |
-| sort-filter | 65 |
-| presentation-batch | 61 |
-| reviewed_route | 55 |
-| bedroom-release | 51 |
-| transfer-tax | 46 |
-| arithmetic | 39 |
-| two-anchor-place | 36 |
-| mall-nearby | 30 |
-| rent-discovery-ask | 18 |
+| route_to_class:fee-scaling | 770 |
+| route_to_class:partial-description | 647 |
+| route_to_class:answer-forms | 578 |
+| route_to_class:partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | 476 |
+| route_to_class:find-the-house | 443 |
+| route_to_class:landmarks | 381 |
+| route_to_class:set-markers | 380 |
+| route_to_class:comparison | 357 |
+| route_to_class:property-match | 324 |
+| route_to_class:list-sort | 294 |
+| route_to_class:sort-filter | 294 |
+| route_to_class:fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
+| route_to_class:presentation-batch | 279 |
+| route_to_class:served-entity-deictic | 266 |
+| route_to_class:rent-not-fee | 260 |
+| route_to_class:visit-lifecycle-recipients | 205 |
+| route_to_class:discovery-vs-helpful | 203 |
+| route_to_class:distance | 199 |
+| route_to_class:set-reference-plus-place | 198 |
+| route_to_class:two-anchor-place | 196 |
+| route_to_class:bedroom-release | 192 |
+| route_to_class:landmark-name | 188 |
+| route_to_class:arithmetic-compound | 182 |
+| route_to_class:site-listing | 170 |
+| route_to_class:transfer-tax | 165 |
+| route_to_class:landmark-protocol | 164 |
+| route_to_class:discovery-change | 154 |
+| route_to_class:new-building-visit | 152 |
+| route_to_class:place-stock | 148 |
+| route_to_class:today-visit | 134 |
+| route_to_class:anchor-selection | 128 |
+| route_to_class:area-criterion | 126 |
+| route_to_class:mixed-anchor | 124 |
+| route_to_class:arithmetic | 115 |
+| route_to_class:typo-resolution | 112 |
+| route_to_class:poi-wish-currency | 111 |
+| route_to_class:day-memory | 109 |
+| route_to_class:list-append | 107 |
+| route_to_class:rent-discovery-ask | 94 |
+| route_to_class:mall-nearby | 93 |
+| route_to_class:comparison-list | 91 |
+| route_to_class:gologanov | 87 |
+| route_to_class:bare-numbers | 85 |
+| route_to_class:slot-offer | 80 |
+| route_to_class:fee-acceptance | 75 |
+| route_to_class:route-lanes | 74 |
+| route_to_class:visit-lifecycle | 52 |
+| route_to_event:STAY | 4 |
+| route_to_case:day-memory:day_statement | 1 |
+| route_to_case:list-sort:price_desc | 1 |
+| route_to_case:place-stock:availability | 1 |
+| route_to_case:property-match:info | 1 |
+| route_to_case:property-match:previous_ref | 1 |
+| route_to_case:today-visit:today_at_time | 1 |
 
 ## Split rule
-Deterministic FNV-1a hash of `semantic_group` (class × structural form × bucket × canonical base variant;
-operator corrections by class/form/label). All typo/script variants of one question share a group and stay in
-one split, so there is no paraphrase leakage between train and eval. No random split.
+Deterministic semantic-group split: distinct `semantic_group` values are scoped per class/source, sorted by FNV-1a hash, and about 15% (at least one when a class has two or more groups) go to eval. All script, language and typo variants of the same question — and all aliases of the same case — share one semantic group and stay in one split. No random row split.
+
+Classes with only one semantic question group (rent-not-fee and site-listing in this build) stay train-only: splitting variants of the same question would leak that question across train/eval.

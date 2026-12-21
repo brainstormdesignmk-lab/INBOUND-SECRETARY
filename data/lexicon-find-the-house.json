@@ -1,0 +1,235 @@
+{
+  "class": "find-the-house",
+  "structural_forms": [
+    "house_place",
+    "cheap_house_place",
+    "cheap_house_area",
+    "site_listing",
+    "site_listing_availability"
+  ],
+  "variants": {
+    "cyrillic": {
+      "house_place": [
+        "куќа кај Универзална",
+        "куќа кај Универзална Сала",
+        "куќа близу Универзална",
+        "куќа во близина на Универзална",
+        "куќата кај Универзална",
+        "ја видов куќата кај Универзална",
+        "кука кај Универзална"
+      ],
+      "cheap_house_place": [
+        "имавте една ефтина куќа кај Универзална",
+        "имавте една ефтина кај Универзална негде",
+        "имавте една ефтина кај Универзална",
+        "ефтината куќа кај Универзална",
+        "ефтина куќа кај Универзална",
+        "имаше една ефтина куќа кај Универзална"
+      ],
+      "cheap_house_area": [
+        "куќа во центар ефтина",
+        "куќа во Центар ефтина",
+        "ефтина куќа во центар",
+        "ефтината куќа во центар",
+        "сакам да изнајмам куќа во центар, имавте една ефтина кај Универзална",
+        "имавте една ефтина куќа во центар"
+      ],
+      "site_listing": [
+        "таа што ја видов кај вас на сајт",
+        "таа што ја видов кај вас на сајтот",
+        "онаа што ја видов на сајтот",
+        "куќата што ја видов",
+        "таа што ја видов",
+        "онаа што ја видов",
+        "куќата од сајтот",
+        "таа од сајтот"
+      ],
+      "site_listing_availability": [
+        "а таа што ја видов кај вас на сајт дали е слободна сега",
+        "таа што ја видов кај вас на сајт дали е слободна сега",
+        "таа што ја видов кај вас на сајт дали е слободна",
+        "онаа што ја видов на сајтот дали е слободна"
+      ]
+    },
+    "latin": {
+      "house_place": [
+        "kukja kaj Univerzalna",
+        "kukja kaj Univerzalna Sala",
+        "kukja blizu Univerzalna",
+        "kukja kaj Univerzarna",
+        "kukjata kaj Univerzalna",
+        "ja vidov kukjata kaj Univerzalna"
+      ],
+      "cheap_house_place": [
+        "imavte edna eftina kukja kaj Univerzalna",
+        "imavte edna eftina kaj Univerzalna negde",
+        "imavte edna eftina kaj Univerzalna",
+        "imavte edna eftina kaj Univerzarna",
+        "eftinata kukja kaj Univerzalna",
+        "eftina kukja kaj Univerzalna",
+        "imase edna eftina kukja kaj Univerzalna"
+      ],
+      "cheap_house_area": [
+        "kukja vo centar eftina",
+        "kukja vo Centar eftina",
+        "eftina kukja vo centar",
+        "sakam da iznajmam kukja vo centar, imavte edna eftina kaj Univerzalna",
+        "imavte edna eftina kukja vo centar"
+      ],
+      "site_listing": [
+        "taa sto ja vidov kaj vas na sajt",
+        "taa sto ja vidov kaj vas na sajtot",
+        "onaa sto ja vidov na sajtot",
+        "kukjata sto ja vidov",
+        "taa sto ja vidov",
+        "kukjata od sajtot",
+        "taa od sajtot"
+      ],
+      "site_listing_availability": [
+        "a taa sto ja vidov kaj vas na sajt dali e slobodna sega",
+        "taa sto ja vidov kaj vas na sajt dali e slobodna sega",
+        "taa sto ja vidov kaj vas na sajt dali e slobodna",
+        "onaa sto ja vidov na sajtot dali e slobodna"
+      ]
+    },
+    "english": {
+      "house_place": [
+        "the house near Universal Hall",
+        "house near Universal Hall",
+        "the house near the Universal Hall",
+        "the house by Universal Hall"
+      ],
+      "cheap_house_place": [
+        "the cheap house near Universal Hall",
+        "cheap house near Universal Hall",
+        "you had a cheap house near Universal Hall",
+        "you had a cheap one near Universal Hall"
+      ],
+      "cheap_house_area": [
+        "the house in the center, cheap",
+        "cheap house in the center",
+        "house in the center, cheap",
+        "a cheap house in the center",
+        "i want to rent a house in the center, you had a cheap one near Universal Hall"
+      ],
+      "site_listing": [
+        "the one I saw on your site",
+        "the one I saw on the site",
+        "the house I saw on your site",
+        "the house I saw",
+        "the one I saw",
+        "the listing I saw on your site",
+        "the house from your site"
+      ],
+      "site_listing_availability": [
+        "the one I saw on your site, is it available now",
+        "the one I saw on the site, is it available",
+        "is the one I saw on your site available now",
+        "the house I saw on your site, is it still available"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "имавте една ефтина кај Универзална негде",
+    "taa sto ja vidov kaj vas na sajt",
+    "the one I saw on your site"
+  ],
+  "inflections": [
+    "куќата",
+    "kukjata",
+    "куќи",
+    "kukji"
+  ],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190630,
+    "chat_rows": 644,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

@@ -21,6 +21,19 @@ export const V1_ROWS: Property[] = [
 
 export const V1_RENT_BATCH = [50, 79, 76, 70];
 
+/** The 23:01–23:05 fixture: the same rent stock, but EB 50 is the cheap
+ *  two-bedroom house near Universal Hall that the client saw on the site. */
+export const UNIVERSAL_ROWS: Property[] = V1_ROWS.map(p => p.eb === 50 ? {
+  ...p,
+  bedrooms: 2,
+  address: 'Булевар Илинден',
+  details: 'се издава ефтина куќа кај Универзална Сала, Центар',
+  landmark: 'Универзална Сала',
+  landmarks: [{ type: 'landmark', landmark: 'Универзална Сала', distance_m: 350 }],
+} : p);
+
+export const UNIVERSAL_HOUSE_RECALL = 'ИМАВТЕ ЕДНА ЕФТИНА КАЈ УНИВЕРЗАЛНА НЕГДЕ';
+
 export function localIso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

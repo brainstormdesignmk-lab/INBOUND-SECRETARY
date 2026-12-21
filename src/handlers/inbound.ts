@@ -1,6 +1,6 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
-import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass } from '../llm/v1Classes';
+import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, type FindTheHouseResolution } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, extractPropertyArithmetic, extractArithmeticCompound, applyPropertyArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter, type PropertyArithmeticSpec, type ArithmeticResult } from '../llm/deterministic';
 import { namesVisitTerms } from '../llm/visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
@@ -4069,11 +4069,241 @@ export class InboundHandler {
     session.slots.visitTime = said;
   }
 
+  /** CLASS A/C/D + CLASS B: the specific-property / site-listing / rent
+   *  resolver. It runs before every fee and property lane so the client's
+   *  reference to the house he saw (or the rent he states) reaches the
+   *  helpful mode, never discovery and never the viewing-fee ladder. */
+  private async resolveNewClassTurn(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput } | undefined> {
+    const s = session.slots;
+    // CLASS B — the stated rent is the property's rent, not the viewing fee.
+    const rent = parseRentNotFeeClass(text);
+    if (rent) {
+      const target = await this.resolveRentProperty(session, text, rent.amount);
+      s.rentStated = rent.amount;
+      if (target) {
+        s.service = 'rent';
+        s.recallQuery = {
+          ...(s.recallQuery ?? {}),
+          price: rent.amount,
+          service: 'rent',
+          kind: s.recallQuery?.kind ?? (target.house ? 'куќа' : target.studio ? 'гарсоњера' : target.business ? 'деловен простор' : target.plac ? 'плац' : 'стан'),
+          place: s.recallQuery?.place ?? target.landmark,
+          area: s.recallQuery?.area ?? target.location,
+        };
+        return this.bindHelpfulProperty(session, target, text, rent.amount);
+      }
+      // Even if no row matches yet, the rent is recorded and no fee copy runs.
+      s.service = s.service ?? 'rent';
+      return { reply: `Забележав кирија од ${rent.amount} евра месечно. За која недвижност да ја забележам?` };
+    }
+    // CLASS A/C/D — a specific property reference or the site-listing referent.
+    const site = parseSiteListingClass(text);
+    const dvh = parseDiscoveryVsHelpfulClass(text);
+    if (dvh?.kind === 'general' && !site) return undefined;
+    const find = parseFindTheHouseClass(text);
+    const res = site ?? find ?? dvh?.resolution;
+    if (!res || !res.specific) return undefined;
+    let target: Property | undefined;
+    if (site || res.siteListing) {
+      target = await this.propertyFromHistory(session);
+      if (!target) {
+        // An explicit site reference with no recorded view gets a clarification
+        // (never a discovery grill). An ambiguous «the house I saw» with no
+        // site marker keeps its existing property-match/recall lane.
+        if (/(?:сајт|sajt|сајтот|sajtot|website|\bsite\b|on\s+your\s+site|на\s+сајт)/iu.test(text)) {
+          return { reply: 'Не можам да најдам која недвижност ја видовте на сајтот. Кажете ми го Евидентниот број или населбата и типот на недвижноста.' };
+        }
+        return undefined;
+      }
+    } else {
+      target = await this.propertyFromCriteria(session, text, res);
+    }
+    if (!target) return undefined;
+    return this.bindHelpfulProperty(session, target, text);
+  }
+
+  /** The property-history record lookup (Class D). The newest recorded view
+   *  wins; propertyId/interestedPropertyId and the served-entity ring are the
+   *  fallback for sessions written before propertyHistory existed. */
+  private async propertyFromHistory(session: ChatSession): Promise<Property | undefined> {
+    const s = session.slots;
+    const ids: number[] = [];
+    for (const eb of [...(s.propertyHistory ?? [])].reverse()) ids.push(eb);
+    if (s.propertyId !== undefined) ids.push(s.propertyId);
+    if (s.interestedPropertyId !== undefined) ids.push(s.interestedPropertyId);
+    for (const eb of ids) {
+      const p = await this.deps.properties.getByEb(eb).catch(() => undefined)
+        ?? await this.deps.properties.getById(eb).catch(() => undefined);
+      if (p) return p;
+    }
+    const q = s.recallQuery;
+    if (q?.kind) {
+      const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
+      const kind = q.kind;
+      let rows = all.filter(p => {
+        if (kind === 'куќа') return p.house === true;
+        if (kind === 'деловен простор') return p.business === true;
+        if (kind === 'плац') return p.plac === true;
+        if (kind === 'гарсоњера') return p.studio === true;
+        if (kind === 'стан') return p.house !== true && p.business !== true && p.plac !== true && p.studio !== true;
+        return true;
+      });
+      if (q.area) {
+        const want = areaKey(q.area);
+        const inArea = rows.filter(p => areaKey(p.location ?? '') === want);
+        if (inArea.length > 0) rows = inArea;
+      }
+      if (q.price !== undefined) {
+        const byPrice = rows.filter(p => p.price === q.price);
+        if (byPrice.length > 0) rows = byPrice;
+      }
+      if (q.service) rows = rows.filter(p => !p.service || p.service === q.service);
+      rows = rows.sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY) || a.eb - b.eb);
+      if (rows[0]) return rows[0];
+    }
+    return undefined;
+  }
+
+  /** The rent target (Class B): the property on the table when the message
+   *  points at it, else the feed row whose rent equals the stated amount. */
+  private async resolveRentProperty(session: ChatSession, text: string, amount: number): Promise<Property | undefined> {
+    const s = session.slots;
+    const deictic = /(?:оваа|ова|таа|тој|овој|this\s+one|that\s+one|this\s+house|that\s+house|оваа\s+куќа|таа\s+куќа)/iu.test(text);
+    const currentIds: number[] = [];
+    if (s.propertyId !== undefined) currentIds.push(s.propertyId);
+    if (s.interestedPropertyId !== undefined) currentIds.push(s.interestedPropertyId);
+    for (const e of [...(s.lastServedEntities ?? [])].reverse()) {
+      if (e.type === 'property' && e.propertyId !== undefined) currentIds.push(e.propertyId);
+    }
+    for (const eb of [...(s.propertyHistory ?? [])].reverse()) currentIds.push(eb);
+    let current: Property | undefined;
+    for (const eb of currentIds) {
+      const p = await this.deps.properties.getByEb(eb).catch(() => undefined)
+        ?? await this.deps.properties.getById(eb).catch(() => undefined);
+      if (p) { current = p; break; }
+    }
+    if (current && (deictic || current.price === amount)) return current;
+    const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
+    let rows = all.filter(p => (p.service === 'rent' || p.service === undefined) && p.price === amount);
+    if (rows.length === 0) return current;
+    if (s.location) {
+      const want = areaKey(s.location);
+      const inArea = rows.filter(p => areaKey(p.location ?? '') === want);
+      if (inArea.length > 0) rows = inArea;
+    }
+    if (current && rows.some(p => p.eb === current!.eb)) return current;
+    rows = rows.sort((a, b) => a.eb - b.eb);
+    return rows[0];
+  }
+
+  /** Resolve the feed row from the class criteria (type + region/place +
+   *  cheap criterion). The site/previous reference path is handled above. */
+  private async propertyFromCriteria(session: ChatSession, text: string, res: FindTheHouseResolution): Promise<Property | undefined> {
+    const s = session.slots;
+    const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
+    const svc = res.service ?? s.service;
+    let rows = all.filter(p => p.eb > 0 && (!svc || !p.service || p.service === svc));
+    if (res.type === 'house') rows = rows.filter(p => p.house === true);
+    else if (res.type === 'flat') rows = rows.filter(p => p.house !== true && p.business !== true && p.plac !== true && p.studio !== true);
+    else if (res.type === 'studio') rows = rows.filter(p => p.studio === true);
+    else if (res.type === 'business') rows = rows.filter(p => p.business === true);
+    else if (res.type === 'plac') rows = rows.filter(p => p.plac === true);
+    else if (s.house === true) rows = rows.filter(p => p.house === true);
+    if (res.area) {
+      const want = areaKey(res.area);
+      const inArea = rows.filter(p => areaKey(p.location ?? '') === want);
+      if (inArea.length > 0) rows = inArea;
+    }
+    let hit: { name: string; lat: number; lon: number; type?: string } | undefined;
+    const pq = res.placeQuery;
+    if (pq) {
+      const pqBoth = `${pq} ${normalizeMc(pq)} ${canonicalFold(pq)}`;
+      if (/(?:универз|униерз|универс|univerz|universal)/u.test(pqBoth)) {
+        hit = this.resolvePlace('Универзална Сала', text) ?? this.resolvePlace('Универзална', text);
+      }
+      if (!hit) hit = this.resolvePlace(pq, text) ?? this.placeWish(text);
+    } else {
+      hit = this.placeWish(text);
+    }
+    if (hit) {
+      const near = rows.filter(p => {
+        const dist = typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0
+          ? this.placeDistM(hit!, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+        if (dist <= 700) return true;
+        if (textNamesPlace(adText(p), hit!.name)) return true;
+        return false;
+      });
+      if (near.length > 0) rows = near;
+    } else if (pq) {
+      const pqFold = canonicalFold(pq);
+      const near = rows.filter(p => {
+        const ad = `${adText(p)} ${p.landmark ?? ''}`;
+        const adFold = canonicalFold(ad);
+        if (adFold.includes(pqFold)) return true;
+        return /(?:универз|униерз|универс|univerz|universal)/u.test(`${pqFold} ${canonicalFold(ad)}`)
+          && /(?:универз|униерз|univerz)/u.test(adFold);
+      });
+      if (near.length > 0) rows = near;
+    }
+    if (rows.length === 0) return undefined;
+    const distOf = (p: Property): number => hit && typeof p.lat === 'number' && typeof p.lon === 'number'
+      ? this.placeDistM(hit, p.lat, p.lon) : Number.POSITIVE_INFINITY;
+    const ranked = res.cheap
+      ? [...rows].sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY) || distOf(a) - distOf(b) || a.eb - b.eb)
+      : hit
+        ? [...rows].sort((a, b) => distOf(a) - distOf(b) || a.eb - b.eb)
+        : rows;
+    return ranked[0];
+  }
+
+  /** Bind the resolved property into the record and serve the helpful reply:
+   *  property details + availability, never a discovery question. When a rent
+   *  was stated, the reply states the rent and records it in slots.rentStated. */
+  private async bindHelpfulProperty(session: ChatSession, p: Property, text: string, rentAmount?: number): Promise<{ reply: string; proposal?: ActionProposalInput }> {
+    const s = session.slots;
+    if (!s.service && p.service) s.service = p.service;
+    s.propertyId = p.eb;
+    s.interestedPropertyId = p.eb;
+    s.askedEb = p.eb;
+    s.currentBatch = [p.eb];
+    s.presentedIds = [p.eb];
+    s.describedEbs = [p.eb];
+    s.lastServedEntities = [{ type: 'property', propertyId: p.eb }];
+    s.servedSet = [...new Set([...(s.servedSet ?? []), p.eb])];
+    s.propertyHistory = [...new Set([...(s.propertyHistory ?? []), p.eb])].slice(-20);
+    if (rentAmount !== undefined) s.rentStated = rentAmount;
+    if (!s.recallQuery) {
+      s.recallQuery = {
+        kind: p.house ? 'куќа' : p.business ? 'деловен простор' : p.plac ? 'плац' : p.studio ? 'гарсоњера' : 'стан',
+        place: p.landmark ?? p.landmarks?.[0]?.landmark,
+        area: p.location,
+        ...(rentAmount !== undefined ? { price: rentAmount } : {}),
+        service: s.service,
+      };
+    } else if (rentAmount !== undefined) {
+      s.recallQuery = { ...s.recallQuery, price: rentAmount, service: s.service ?? s.recallQuery.service };
+    }
+    let proposal: ActionProposalInput | undefined;
+    const ack = await this.availabilityReply(p, session, text, input => { proposal = input; });
+    const card = buildPropertyCard(p);
+    const rentLine = rentAmount !== undefined ? `Забележав кирија од ${rentAmount} евра месечно.\n\n` : '';
+    return { reply: `${rentLine}${card}\n\n${ack}`, proposal };
+  }
+
   /** V1 property-match resolver that runs at the TOP of the turn, before the
    *  existing recall/availability/describe lanes read the session. It applies
    *  the class grammar's type + region filters and binds the specific property
    *  (feed row) the client names; the later lanes then answer with THAT row. */
   private async preResolveV1Property(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput } | undefined> {
+    // CLASS A/C/D + CLASS B: the specific property/site-listing/rent resolver
+    // runs before every fee/property lane (and before the fee guards, because
+    // a rent mention has already stood the fee ladder down in deterministic.ts).
+    const newClassTurn = await this.resolveNewClassTurn(session, text);
+    if (newClassTurn) return newClassTurn;
+    // CLASS C — a general search keeps the discovery lane. Returning here also
+    // stops the generic property-match type+region resolver from treating the
+    // stated type+area as a specific-property match.
+    if (parseDiscoveryVsHelpfulClass(text)?.kind === 'general') return undefined;
     // FEE / COMMISSION TRAFFIC STANDS EVERY PROPERTY-MATCH LANE DOWN: a
     // rhetorical fee challenge («KAJ SE VIDELO PARI ZA OTVARANJE STAN») carries
     // a property noun and a place word, but it is a NAG on the fee ladder, not a
@@ -30830,6 +31060,10 @@ ${contactReminder}`;
       .filter(e => e.type === 'property' && e.propertyId != null)
       .map(e => e.propertyId!))];
     session.slots.servedSet = set.length > 0 ? set : undefined;
+    if (set.length > 0) {
+      const history = [...new Set([...(session.slots.propertyHistory ?? []), ...set])].slice(-20);
+      session.slots.propertyHistory = history;
+    }
     if (list.length > 0) {
       session.slots.recentServedEntities = [...(session.slots.recentServedEntities ?? []), list].slice(-5);
     }

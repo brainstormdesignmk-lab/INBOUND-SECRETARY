@@ -275,6 +275,15 @@ export interface SlotData {
    *  before `presentedIds` and `visitEbs` because those can name an older
    *  turn's cards. */
   servedSet?: number[];
+  /** PROPERTY HISTORY (Class D): every property this chat resolved/served,
+   *  oldest first. It records the property the client saw on the site (the
+   *  viewed properties and recent views) so a site-listing referent resolves
+   *  from the record instead of the discovery funnel. */
+  propertyHistory?: number[];
+  /** THE RENT THE CLIENT STATED (Class B): a stated monthly rent is property
+   *  money, never the viewing fee; the handler records it here so the rent
+   *  mention cannot be read back as a fee rung. */
+  rentStated?: number;
   /** The EBs she just DESCRIBED in the which-one ask (the [09:59] capture).
    *  Two things read it: «опиши ми ги?» serves the bank's own data for THESE
    *  flats (the records she has — never «немам детали»), and a pick of one of

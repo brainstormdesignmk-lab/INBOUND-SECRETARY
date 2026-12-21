@@ -489,3 +489,191 @@ export function parseDiscoveryChangeClass(text: string): DiscoveryChangeResoluti
     location,
   };
 }
+
+// ── CLASSES 21–24: FIND-THE-HOUSE / RENT-NOT-FEE / DISCOVERY-VS-HELPFUL /
+// SITE-LISTING ───────────────────────────────────────────────────────────────
+// The grammar is the structural form family (find-the-house, rent-not-fee,
+// discovery-vs-helpful, site-listing) shared with the lexicon and typo builder.
+// The parsers below only read the matched canonical variant and the client's
+// own sentence; they never enumerate one phrasing at a time.
+const FEE_VISIT_NOUN_RE =
+  /(?:посет\p{L}*|poset\p{L}*|гледањ\p{L}*|gledanj\p{L}*|разглед\p{L}*|razgled\p{L}*|надомест\p{L}*|nadomest\p{L}*|такс\p{L}*|taks\p{L}*|провизи\p{L}*|provizi\p{L}*|комиси\p{L}*|komisi\p{L}*|влезниц\p{L}*|vleznic\p{L}*)/iu;
+
+function feeVisitNounIn(text: string): boolean {
+  return FEE_VISIT_NOUN_RE.test(text) || FEE_VISIT_NOUN_RE.test(normalizeMc(text));
+}
+
+function cleanPlaceQuery(raw: string): string | undefined {
+  let s = raw.replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  s = s.split(/\s+(?:дали|dali|is|it|e|е|sakam|сакам|ama|ама)\s+/iu)[0]!.trim();
+  const tokens = s.split(/\s+/u).filter(Boolean);
+  const filler = /^(?:негде|negde|некаде|nekade|somewhere|around|now|сега|sada|дали|dali|is|it|e|е|available|slobodna|слободна|достапна|dostapna)$/iu;
+  while (tokens.length > 0 && filler.test(tokens[tokens.length - 1]!)) tokens.pop();
+  const out = tokens.join(' ').trim();
+  return out.length >= 3 ? out : undefined;
+}
+
+function extractPlaceQuery(text: string): string | undefined {
+  const re = /(?:^|[\s,])(?:кај|kaj|близу|blizu|покрај|pokraj|во\s*близина\s*на|во близина на|near|close\s*to|next\s*to|by)\s+([\p{L}][\p{L}\s.'-]{1,42})/giu;
+  for (const source of [text, normalizeMc(text)]) {
+    const matches = [...source.matchAll(re)];
+    for (const m of matches) {
+      const q = cleanPlaceQuery(m[1] ?? '');
+      if (q) return q;
+    }
+  }
+  return undefined;
+}
+
+export interface FindTheHouseResolution {
+  form: string;
+  variant: string;
+  type?: PropertyTypeKey;
+  area?: string;
+  placeQuery?: string;
+  cheap: boolean;
+  siteListing: boolean;
+  availability: boolean;
+  recall: boolean;
+  specific: boolean;
+  service?: 'rent' | 'buy';
+  matched: string[];
+}
+
+function findTextFlags(text: string, hits: ClassVariantHit[]): ObservableFlags {
+  const variants = hits.map(h => h.variant).join(' ');
+  const bothText = `${text} ${normalizeMc(text)} ${canonicalFold(text)}`;
+  const bothHits = `${variants} ${normalizeMc(variants)} ${canonicalFold(variants)}`;
+  const both = `${bothText} ${bothHits}`;
+  return {
+    cheap: /(?:ефтин\p{L}*|eftin\p{L}*|cheap\p{L}*)/iu.test(both),
+    siteListing: /(?:сајт|sajt|сајтот|sajtot|website|web\s*site|\bsite\b|што\s+ја\s+видов|sto\s+ja\s+vidov|the\s+one\s+i\s+saw|the\s+house\s+i\s+saw|house\s+i\s+saw|listing\s+i\s+saw|што\s+го\s+видов)/iu.test(both),
+    availability: /(?:слободн\p{L}*|slobodn\p{L}*|достапн\p{L}*|dostapn\p{L}*|available|still\s+for\s+rent|уште\s+се\s+издава|издава\s+ли|is\s+it\s+free|is\s+it\s+available|се\s+издава\s+уште)/iu.test(both),
+    recall: /(?:имавте|имаше|imavte|imase|you\s+had|видов|vidov|i\s+saw|saw\s+the)/iu.test(both),
+    service: /(?:изнајм|iznajm|rent|под\s+кирија|pod\s+kirija|наем|najam)/iu.test(both) ? 'rent'
+      : /(?:купув|kupuv|buy|sale|продаж|prodaz)/iu.test(both) ? 'buy' : undefined,
+  };
+}
+
+interface ObservableFlags {
+  cheap: boolean;
+  siteListing: boolean;
+  availability: boolean;
+  recall: boolean;
+  service?: 'rent' | 'buy';
+}
+
+function placeQueryFor(text: string, hits: ClassVariantHit[], siteListing: boolean): string | undefined {
+  if (siteListing) return undefined;
+  const fromText = extractPlaceQuery(text);
+  if (fromText) return fromText;
+  for (const hit of hits) {
+    const fromHit = extractPlaceQuery(hit.variant);
+    if (fromHit) return fromHit;
+  }
+  return undefined;
+}
+
+function buildFindResolution(text: string, hits: ClassVariantHit[], siteListingOverride?: boolean): FindTheHouseResolution {
+  const flags = findTextFlags(text, hits);
+  const siteListing = siteListingOverride === true || flags.siteListing
+    || hits.some(h => h.form === 'site_listing' || h.form === 'site_listing_availability');
+  const forms = new Set(hits.map(h => h.form));
+  const type = typeFromText(text) ?? (siteListing ? undefined : 'house');
+  const area = detectAreaClass(text) ?? hits.map(h => detectAreaClass(h.variant)).find(Boolean);
+  const placeQuery = placeQueryFor(text, hits, siteListing);
+  const best = [...hits].sort((a, b) => tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  return {
+    form: best.form,
+    variant: best.variant,
+    ...(type ? { type } : {}),
+    ...(area ? { area } : {}),
+    ...(placeQuery ? { placeQuery } : {}),
+    ...(flags.service ? { service: flags.service } : {}),
+    cheap: flags.cheap,
+    siteListing,
+    availability: flags.availability || siteListing,
+    recall: flags.recall || forms.has('cheap_house_place') || forms.has('cheap_house_area'),
+    specific: true,
+    matched: [...new Set(hits.map(h => h.variant))],
+  };
+}
+
+/** Class A/D: every lexical variant of the find-the-house grammar maps to one
+ *  property reference (type + place/area + cheap criterion + site referent). */
+export function parseFindTheHouseClass(text: string): FindTheHouseResolution | undefined {
+  const hits = matchAllClassForms(foldKnownTypos(text), 'find-the-house');
+  if (hits.length === 0) return undefined;
+  return buildFindResolution(foldKnownTypos(text), hits);
+}
+
+/** Class D: a reference to the listing the client saw on the site (or in the
+ *  previous conversation). The record lookup belongs to the handler. */
+export function parseSiteListingClass(text: string): FindTheHouseResolution | undefined {
+  const hits = matchAllClassForms(foldKnownTypos(text), 'site-listing');
+  if (hits.length === 0) return undefined;
+  return buildFindResolution(foldKnownTypos(text), hits, true);
+}
+
+export interface DiscoveryVsHelpfulResolution {
+  kind: 'specific' | 'general';
+  form: string;
+  variant: string;
+  matched: string[];
+  resolution?: FindTheHouseResolution;
+}
+
+/** Class C: separates a specific property reference from a general search.
+ *  The general-search forms keep the discovery path; specific references
+ *  return the find-the-house resolver's criteria. */
+export function parseDiscoveryVsHelpfulClass(text: string): DiscoveryVsHelpfulResolution | undefined {
+  const hits = matchAllClassForms(foldKnownTypos(text), 'discovery-vs-helpful');
+  if (hits.length === 0) return undefined;
+  const specific = hits.filter(h => h.form === 'specific_property_ref');
+  if (specific.length > 0) {
+    const best = [...specific].sort((a, b) => tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+    const resolution = parseFindTheHouseClass(text) ?? buildFindResolution(foldKnownTypos(text), specific);
+    return { kind: 'specific', form: best.form, variant: best.variant, matched: hits.map(h => h.variant), resolution };
+  }
+  const best = [...hits].sort((a, b) => tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  return { kind: 'general', form: best.form, variant: best.variant, matched: hits.map(h => h.variant) };
+}
+
+export interface RentNotFeeResolution {
+  form: string;
+  variant: string;
+  amount: number;
+  matched: string[];
+}
+
+/** The rent grammars: a stated monthly rent is property money, not the
+ *  viewing fee. The amount is read from the sentence (or the canonical
+ *  variant when a typo changed only the surrounding words). */
+export function parseRentNotFeeClass(text: string): RentNotFeeResolution | undefined {
+  if (feeVisitNounIn(text)) return undefined;
+  const folded = foldKnownTypos(text);
+  const hits = matchAllClassForms(folded, 'rent-not-fee');
+  if (hits.length === 0) return undefined;
+  const best = [...hits].sort((a, b) => tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  const amountFrom = (s: string): number | undefined => {
+    const m = /(?:^|[^\p{L}\p{N}])(\d[\d\s.,]*)\s*(?:e|е|eur|evr|evra|евра|евро|€)?(?![\p{L}\p{N}])/iu.exec(s);
+    if (!m) return undefined;
+    const n = Number(m[1]!.replace(/\s+/gu, '').replace(/,/gu, '.').replace(/\.(?=\d{3}(?:\D|$))/gu, ''));
+    return Number.isFinite(n) && n >= 10 && n <= 100000 ? Math.round(n) : undefined;
+  };
+  const amount = amountFrom(text) ?? amountFrom(best.variant);
+  if (amount === undefined) return undefined;
+  return { form: best.form, variant: best.variant, amount, matched: hits.map(h => h.variant) };
+}
+
+/** Fee-ladder isolation predicate: true for a rent mention that carries no
+ *  viewing-fee object. Every fee detector that might read the amount as its
+ *  own (the bare-hesitation nag, the fee-traffic gate) consults this one. */
+export function isRentMention(text: string): boolean {
+  if (feeVisitNounIn(text)) return false;
+  if (parseRentNotFeeClass(text)) return true;
+  const both = `${text} ${normalizeMc(text)} ${canonicalFold(text)}`;
+  const hasRent = /(?:кириј\p{L}*|kirij\p{L}*|кира|kira|наем|naem|рент|rent(?:al|ing)?|месечн\p{L}*|mesecn\w*|monthly)/iu.test(both);
+  const hasAmount = /\d/u.test(text) || /\d/u.test(normalizeMc(text));
+  return hasRent && hasAmount;
+}
