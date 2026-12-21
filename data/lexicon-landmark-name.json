@@ -1,0 +1,172 @@
+{
+  "class": "landmark-name",
+  "structural_forms": [
+    "kaj_e",
+    "kade_e",
+    "kade_se_naogja",
+    "where_is"
+  ],
+  "variants": {
+    "cyrillic": {
+      "kaj_e": [
+        "кај е Дени Маркет",
+        "кај е Католичка",
+        "кај е Беверли Хилс",
+        "кај е Непозната Локација",
+        "кај е Агротехна"
+      ],
+      "kade_e": [
+        "каде е Дени Маркет",
+        "каде е Католичка",
+        "каде е Беверли Хилс",
+        "каде е Непозната Локација",
+        "каде е Агротехна"
+      ],
+      "kade_se_naogja": [
+        "каде се наоѓа Дени Маркет",
+        "каде се наоѓа Католичка",
+        "каде се наоѓа Беверли Хилс",
+        "каде се наоѓа Непозната Локација"
+      ],
+      "where_is": []
+    },
+    "latin": {
+      "kaj_e": [
+        "kaj e Deni Market",
+        "kaj e Katolichka",
+        "kaj e Beverli Hils",
+        "kaj e Nepoznata Lokacija",
+        "kaj e Agrotehna"
+      ],
+      "kade_e": [
+        "kade e Deni Market",
+        "kade e Katolichka",
+        "kade e Beverli Hils",
+        "kade e Nepoznata Lokacija",
+        "kade e Agrotehna"
+      ],
+      "kade_se_naogja": [
+        "kade se naogja Deni Market",
+        "kade se naogja Katolichka",
+        "kade se naogja Beverli Hils",
+        "kade se naogja Nepoznata Lokacija"
+      ],
+      "where_is": []
+    },
+    "english": {
+      "kaj_e": [],
+      "kade_e": [],
+      "kade_se_naogja": [],
+      "where_is": [
+        "where is Deni Market",
+        "where is Katolichka",
+        "where is Beverly Hills",
+        "where is Unknown Landmark",
+        "where is Agrotehna"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "кај е Дени Маркет",
+    "kade e Deni Market",
+    "where is Deni Market"
+  ],
+  "inflections": [
+    "каде",
+    "кај",
+    "kade",
+    "kaj"
+  ],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190627,
+    "chat_rows": 639,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

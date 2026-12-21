@@ -1,0 +1,190 @@
+{
+  "class": "served-entity-deictic",
+  "structural_forms": [
+    "deictic_location",
+    "deictic_landmark",
+    "deictic_alone"
+  ],
+  "variants": {
+    "cyrillic": {
+      "deictic_location": [
+        "дај ми информации за овој на Водно",
+        "дај ми информации за оваа во Центар",
+        "дај ми информации за тој во Аеродром",
+        "какви се овој на Водно",
+        "какви се оваа во Центар",
+        "покажи ми го овој на Водно",
+        "покажи ми ја оваа во Центар",
+        "информации за овој на Водно",
+        "повеќе за тој во Аеродром"
+      ],
+      "deictic_landmark": [
+        "дај ми информации за овој кај Дени Маркет",
+        "дај ми информации за оваа кај Католичка",
+        "покажи ми го овој кај Дени Маркет",
+        "информации за оваа кај Католичка"
+      ],
+      "deictic_alone": [
+        "дај ми информации за овој",
+        "дај ми информации за оваа",
+        "дај ми информации за тој",
+        "какви се ова",
+        "покажи ми го тој",
+        "информации за овој"
+      ]
+    },
+    "latin": {
+      "deictic_location": [
+        "daj mi informacii za ovoj na Vodno",
+        "daj mi informacii za ovaa vo Centar",
+        "daj mi informacii za toj vo Aerodrom",
+        "kakvi se ovoj na Vodno",
+        "prikazi mi go ovoj na Vodno",
+        "informacii za ovoj na Vodno",
+        "poveke za toj vo Aerodrom"
+      ],
+      "deictic_landmark": [
+        "daj mi informacii za ovoj kaj Deni Market",
+        "daj mi informacii za ovaa kaj Katolichka",
+        "prikazi mi go ovoj kaj Deni Market",
+        "informacii za ovaa kaj Katolichka"
+      ],
+      "deictic_alone": [
+        "daj mi informacii za ovoj",
+        "daj mi informacii za ovaa",
+        "daj mi informacii za toj",
+        "kakvi se ova",
+        "prikazi mi go toj",
+        "informacii za ovoj"
+      ]
+    },
+    "english": {
+      "deictic_location": [
+        "give me information about this one in Vodno",
+        "give me information about that one in Centar",
+        "show me this one in Aerodrom",
+        "show me that one in Aerodrom",
+        "tell me about this one in Vodno"
+      ],
+      "deictic_landmark": [
+        "give me information about this one near Deni Market",
+        "show me that one near Katolichka",
+        "tell me about this one near Deni Market",
+        "show me this one near Katolichka"
+      ],
+      "deictic_alone": [
+        "give me information about this one",
+        "give me information about that one",
+        "show me this one",
+        "show me that one",
+        "give me information about the one"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "дај ми информации за овој",
+    "give me information about this one"
+  ],
+  "inflections": [
+    "овој",
+    "оваа",
+    "ова",
+    "тој",
+    "ovoj",
+    "ovaa",
+    "ova",
+    "toj"
+  ],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190627,
+    "chat_rows": 639,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

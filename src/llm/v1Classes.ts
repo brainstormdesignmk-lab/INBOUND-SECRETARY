@@ -12,7 +12,8 @@
  */
 import { CLASS_DEFS, type ClassDef } from './variantGrammar';
 import { canonicalFold, matchVariantPhrase, tokensOf } from './variants';
-import { normalizeMc } from './normalize';
+import { normalizeMc, foldKnownTypos } from './normalize';
+import { stripNegatedCategoryWords } from './lexicon/property';
 import {
   parseVisitDateTime, formatTimeOnly, extractDayWord,
 } from '../visits/time';
@@ -181,6 +182,7 @@ export function resolveDaySpeechClass(text: string, now = new Date()): DaySpeech
 // ── AREA + PLACE READERS (class-level, script-aware) ────────────────────────
 const KNOWN_AREAS: Array<{ label: string; aliases: string[] }> = [
   { label: 'Центар', aliases: ['центар', 'центарот', 'centar', 'centarot', 'center', 'centre'] },
+  { label: 'Дебар Маало', aliases: ['дебар маало', 'debar maalo'] },
   { label: 'Водно', aliases: ['водно', 'vodno'] },
   { label: 'Карпош', aliases: ['карпош', 'karpos', 'karposh'] },
   { label: 'Тафталиџе', aliases: ['тафталиџе', 'тафталице', 'taftalidze', 'taftalidje'] },
@@ -287,17 +289,23 @@ export function parsePropertyMatchClass(text: string): PropertyMatchResolution |
   const recall = forms.includes('previous_ref');
   const availabilityMatches = forms.includes('availability');
   const infoMatches = forms.includes('info');
+  // NEGATION STRIKES A TYPE NOUN: «STAN … NE GARSONJERI I KUKJI» names the
+  // FLAT and refuses the other two. The class hits still matched the negated
+  // nouns, so type extraction reads the negation-stripped text and drops any
+  // type hit that occurs only in a negated span (the cheaper-restatement bug
+  // that read «NE GARSONJERI I KUKJI» as a studio request).
+  const cleanText = stripNegatedCategoryWords(text);
   // The specific property referent wins over a generic union ("стан или куќа"):
   // the recall clause names ONE type, and that type is the filter.
   const recallHits = hits.filter(h => h.form === 'previous_ref' || h.form === 'type_region');
-  const recallType = recallHits.map(h => typeFromVariant(h.variant)).find(Boolean) ?? typeFromText(text);
-  const typeHits = hits.filter(h => h.form === 'type');
+  const recallType = recallHits.map(h => typeFromVariant(h.variant)).find(Boolean) ?? typeFromText(cleanText);
+  const typeHits = hits.filter(h => h.form === 'type' && matchVariantPhrase(cleanText, h.variant));
   const explicitTypes = new Set(typeHits.map(h => typeFromVariant(h.variant)).filter(Boolean));
-  const unionText = /(?:стан\s*(?:или|ili)\s*куќ|куќ\w*\s*(?:или|ili)\s*стан|flat\s+or\s+house|house\s+or\s+apartment|apartment\s+or\s+house)/iu.test(text);
+  const unionText = /(?:стан\s*(?:или|ili)\s*куќ|куќ\w*\s*(?:или|ili)\s*стан|flat\s+or\s+house|house\s+or\s+apartment|apartment\s+or\s+house)/iu.test(cleanText);
   let type: PropertyTypeKey | undefined;
   if (recallType) type = recallType;
   else if (explicitTypes.size === 1) type = [...explicitTypes][0];
-  else if (!unionText && explicitTypes.size > 1) type = typeFromText(text);
+  else if (!unionText && explicitTypes.size > 1) type = typeFromText(cleanText);
   else type = undefined;
   // For a union with no recall clause the type stays open (the funnel serves
   // both residential kinds); a recall clause has already chosen above.
@@ -378,4 +386,106 @@ export function sortRowsByListKey<T extends { price?: number; sqm?: number }>(
     const cmp = av - bv;
     return dir === 'asc' ? cmp : -cmp;
   });
+}
+
+// ── CLASS 17: SERVED-ENTITY DEICTIC REFERENCE ───────────────────────────────
+export interface ServedEntityDeicticResolution {
+  form: 'deictic_location' | 'deictic_landmark' | 'deictic_alone';
+  attribute: 'location' | 'landmark' | 'none';
+  variant: string;
+  matched: string[];
+}
+
+/** Match a deictic reference plus its optional location/landmark attribute.
+ *  The class grammar is the whole family (scripts, languages, inflections,
+ *  typo folds); the canonical variant is what the handler compares with the
+ *  served property rows. */
+export function parseServedEntityDeicticClass(text: string): ServedEntityDeicticResolution | undefined {
+  const hits = matchAllClassForms(foldKnownTypos(text), 'served-entity-deictic');
+  if (hits.length === 0) return undefined;
+  const best = [...hits].sort((a, b) => tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  const form = best.form as ServedEntityDeicticResolution['form'];
+  return {
+    form,
+    attribute: form === 'deictic_location' ? 'location' : form === 'deictic_landmark' ? 'landmark' : 'none',
+    variant: best.variant,
+    matched: hits.map(h => h.variant),
+  };
+}
+
+// ── CLASS 18: LANDMARK-NAME RESOLUTION ──────────────────────────────────────
+export interface LandmarkNameResolution {
+  landmark: string;
+  form: string;
+  variant: string;
+  script: 'Cyrillic' | 'Latin';
+  language: 'Macedonian' | 'English';
+}
+
+/** Read the named landmark out of the matched canonical class variant. The
+ *  variant is already script/space-canonical, so a fused or misspelled client
+ *  sentence cannot leak punctuation into the map lookup. */
+export function parseLandmarkNameClass(text: string): LandmarkNameResolution | undefined {
+  const hit = matchClassVariant(foldKnownTypos(text), 'landmark-name');
+  if (!hit) return undefined;
+  const landmark = hit.variant
+    .replace(/^(?:каде|кај|kade|kaj|where)\s*(?:се|se)?\s*(?:наоѓа|naogja|naodzja|located)?\s*(?:е|e|is)?\s*(?:тоа|toa|тој|toj|таа|taa|that|this)?\s*/iu, '')
+    .trim();
+  if (!landmark) return undefined;
+  return { landmark, form: hit.form, variant: hit.variant, script: hit.script, language: hit.language };
+}
+
+// ── CLASS 19: ARITHMETIC COMPOUND REQUEST ───────────────────────────────────
+export interface ArithmeticCompoundResolution {
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+export function parseArithmeticCompoundClass(text: string): ArithmeticCompoundResolution | undefined {
+  const hit = matchClassVariant(foldKnownTypos(text), 'arithmetic-compound');
+  if (!hit) return undefined;
+  return { form: hit.form, variant: hit.variant, matched: [hit.variant] };
+}
+
+// ── CLASS 20: DISCOVERY-CRITERION CHANGE ────────────────────────────────────
+export interface DiscoveryChangeResolution {
+  form: string;
+  variant: string;
+  matched: string[];
+  house?: true;
+  garsonjera?: true;
+  bedrooms?: number;
+  location?: string;
+}
+
+/** Parse a type + location criterion change from the class grammar's canonical
+ *  variant. The lexical type/location vocabulary is the class table's own
+ *  vocabulary, so every script/language/typo row reaches the same slots. */
+export function parseDiscoveryChangeClass(text: string): DiscoveryChangeResolution | undefined {
+  const hit = matchClassVariant(foldKnownTypos(text), 'discovery-change');
+  if (!hit) return undefined;
+  const raw = hit.variant.toLowerCase();
+  const folded = canonicalFold(hit.variant);
+  const both = `${raw} ${folded}`;
+  const has = (re: RegExp): boolean => re.test(raw) || re.test(folded) || re.test(both);
+  let house: true | undefined;
+  let garsonjera: true | undefined;
+  let bedrooms: number | undefined;
+  if (has(/куќ|кука|kukj|kuka|house/u)) house = true;
+  else if (has(/гарсоњер|garsonjer|студио|studio/u)) garsonjera = true;
+  else if (has(/трособен|trosoben|three[\s-]*bedroom|3[\s-]*bedroom/u)) bedrooms = 3;
+  else if (has(/двособен|dvosoben|two[\s-]*bedroom|2[\s-]*bedroom/u)) bedrooms = 2;
+  if (!house && !garsonjera && bedrooms === undefined) return undefined;
+  const location = detectAreaClass(hit.variant) ?? detectAreaClass(text);
+  if (!location) return undefined;
+  return {
+    form: hit.form,
+    variant: hit.variant,
+    matched: [hit.variant],
+    ...(house ? { house: true } : {}),
+    ...(garsonjera ? { garsonjera: true } : {}),
+    ...(bedrooms !== undefined ? { bedrooms } : {}),
+    location,
+  };
 }

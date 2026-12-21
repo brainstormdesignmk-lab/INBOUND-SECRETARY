@@ -1,6 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass } from './v1Classes';
+import { parsePlaceStockClass, parseArithmeticCompoundClass } from './v1Classes';
 import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
@@ -16,7 +16,7 @@ import { assentSource, detectPolarity, isBareYes } from './assent';
 // spelling the vocabulary out again — two lists of the same family drift, and
 // a drifted list answers the wrong question for one spelling only.
 import {
-  BUY_RE, RENT_RE,
+  BUY_RE, RENT_RE, readServiceWords, stripNegatedServiceWords,
   PROPERTY_TYPE_LOOSE_RE, looseTypePattern, typeFormPattern, typeFormAlternation,
   typeSingularAlternation, typePluralAlternation, propertyCategoriesIn, readPropertyCategory,
   readPropertyNoun, categoryLabel, detectCategoryTypo, stripNegatedCategoryWords,
@@ -2189,13 +2189,30 @@ function feeScaleWordCount(word: string): number | undefined {
 /** Fee-acceptance grammar (13:36 class): DOBRO / OK / DA / VO RED / FINE / YES /
  *  MOŽE / SE SOGLASUVAM / PRIFAЌAM — a positive acceptance token, never a
  *  negated agreement, refusal, complaint, why-question or fee objection. */
+/** Evaluate a predicate per MESSAGE line: queued TUI lines arrive joined by
+ *  a newline, but each line is a separate client message. Combining them let
+ *  «RAZGLEDUVAM SVASTA\nSVE E SKAPO» read as one fee complaint. */
+function anyLine(text: string, fn: (line: string) => boolean): boolean {
+  const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+  if (lines.length === 0) return false;
+  return lines.some(line => fn(line));
+}
+
 export function detectFeeAcceptance(text: string): boolean {
+  return anyLine(text, detectFeeAcceptanceImpl);
+}
+function detectFeeAcceptanceImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ').trim();
   if (!flat) return false;
   if (detectNegatedAgreement(flat) || detectNegatedFeePay(flat) || detectRejection(flat)) return false;
   if (detectFeeWhy(flat) || detectFeeComplaint(flat) || detectFeeSurprise(flat)) return false;
   if (detectFeeNag(flat) || detectProvisionResistance(flat) || detectFeeChargePushback(flat)) return false;
   const cyr = normalizeMc(flat).toLowerCase();
+  // «DA LI …» / «ДАЛИ …» is a yes/no question, never fee acceptance: the
+  // bare «да/da» token used to match before the «ли/li» question particle.
+  const lead = cyr.replace(/^[^a-z0-9а-шѓќљњѕџ]+/g, '');
+  if (lead.startsWith('da li') || lead.startsWith('dali')
+    || lead.startsWith('да ли') || lead.startsWith('дали')) return false;
   return /^[^\p{L}]*(?:добро|добар|во\s*ред|ок|океј|да|може|се\s+согласувам|согласувам|прифаќам|fine|yes|ok|okay|moze|soglasuvam|prifakjam)(?![\p{L}])/iu.test(cyr)
     || /^[^\p{L}]*(?:dobro|vo\s+red|okej|moze|soglasuvam|prifakjam|fine|yes|ok|okay)(?![\p{L}])/iu.test(flat);
 }
@@ -2553,17 +2570,66 @@ export function detectNewBuildingCriterion(text: string): boolean {
 }
 
 /** Structural VISIT-CONDITIONS ask: the conditions/terms/requirements of a
- *  visit (услови(те) за посета, што е потребно за посета, visit conditions /
- *  what is needed for a visit), in either script and spaced or fused. */
-export function detectVisitConditionsAsk(text: string): boolean {
+ *  visit (услови(те) за посета, условот за посета, услови за разгледување,
+ *  што треба/е потребно за посета, visit conditions / terms of the visit /
+ *  what is needed for a visit), in either script and spaced or fused.
+ *
+ *  THE DEICTIC FOLLOW-UP (Class B): after a line that put the visit terms on
+ *  the table, an elliptical «POJASNI GI», «Објасни ги», «Кои услови?» or
+ *  «what are the terms?» is the SAME ask — its noun is in the record, not in
+ *  the message. `termsOnTable` is the handler's record check (`namesVisitTerms`
+ *  on her last line / the session slot); without it the bare follow-up shapes
+ *  do nothing and a rent-terms ask is never hijacked. */
+export function detectVisitConditionsAsk(text: string, opts: { termsOnTable?: boolean } = {}): boolean {
   const raw = String(text ?? '');
-  const folded = compactFold(raw);
-  if (/усло(?:в)?и/u.test(folded) && /посет/u.test(folded)) return true;
-  if (/потребн/u.test(folded) && /посет/u.test(folded)) return true;
-  const eng = raw.toLowerCase().replace(/[^a-z]+/gu, '');
-  if (/(?:visitconditions|conditionsforavisit|termsforavisit|neededforavisit|whatisneededforavisit|whatareyourconditionsforavisit)/u.test(eng)) return true;
-  if (/visit/u.test(eng) && /(?:condition|terms|needed|requirement)/u.test(eng)) return true;
-  return false;
+  const flat = raw.replace(/\n/g, ' ');
+  const folded = compactFold(flat);
+  const eng = flat.toLowerCase();
+  // compactFold drops the в between vowels («условите» → «услоите»), so the stem
+  // keeps the optional в: усло(в)…
+  const hasTerms = /усло(?:в)?/u.test(folded)
+    || /(?<![a-z])(?:terms?|conditions?|requirements?)(?![a-z])/u.test(eng);
+  const hasVisit = /(?:посет|разглед)/u.test(folded)
+    || /(?<![a-z])(?:visit|viewing)(?![a-z])/u.test(eng);
+  const hasRent = /(?:изнајм|наем|закуп|кириј|рент)/u.test(folded)
+    || /(?<![a-z])rent(?:al|ing)?(?![a-z])/u.test(eng);
+  // A fee RESISTANCE / complaint under the words is the ladder's turn, never a terms ask.
+  if (detectFeeComplaint(flat) || detectProvisionResistance(flat) || detectFeeNag(flat)) return false;
+  // A FEE AGREEMENT IS NEVER A TERMS ASK: «DOBRO, SE SOGLASUVAM SO USLOVITE» names
+  // the fee's conditions and accepts them — it proceeds to contact collection.
+  if (detectFeePaymentAgreement(flat) || detectFeeAcceptance(flat)) return false;
+  if (hasTerms && hasVisit) return true;
+  // Fused English spellings («whatarethevisitconditions», «visitconditions»,
+  // «whatareyourtermsforavisit») have no word boundary for the arm above.
+  const engCompact = eng.replace(/[^a-z]+/gu, '');
+  if (/(?:visit|viewing)/u.test(engCompact) && /(?:condition|terms|needed|requirement)/u.test(engCompact)) return true;
+  if (hasVisit) {
+    if (/потребн/u.test(folded)) return true;
+    if (/треба/u.test(folded) && /(?:знам|потреб|услов)/u.test(folded)) return true;
+    if (/(?<![a-z])(?:need|needed|necessary|require[sd]?)(?![a-z])/u.test(eng)) return true;
+  }
+  if (!opts.termsOnTable) return false;
+  // A RENT-TERMS ask keeps its own lane (provision.ask.rent), never the visit fee.
+  if (hasRent && !hasVisit) return false;
+  if (detectFeeWhy(flat)) return false;
+  // The terms noun is the subject ONLY in an ask frame: «Кои се тие услови?»,
+  // «Кои услови?», «Какви услови?», «what are the terms?», «условите?». A bare
+  // mention in a statement (not a question, deictic or explain verb) is not an
+  // ask — the fee lanes below own those turns.
+  if (hasTerms) {
+    const askFrame = /\?/u.test(flat)
+      || /(?<![\p{L}\p{N}])(?:кои|која|кое|какви|каков|што|koi|koja|koe|kakvi|kakov|shto|what|which)(?![\p{L}\p{N}])/iu.test(flat)
+      || /(?<![\p{L}\p{N}])(?:тие|овие|тиеве|овиеве|these|those)(?![\p{L}\p{N}])/iu.test(flat)
+      || /(?<![\p{L}])(?:појасни|објасни|разјасни|кажи|покажи|испиши|наведи|повтори|explain|clarify|show|repeat)(?![\p{L}])/iu.test(normalizeMc(flat))
+      || /(?<![a-z])(?:explain|clarify|show|repeat)(?![a-z])/iu.test(flat);
+    if (askFrame) return true;
+    return false;
+  }
+  // An imperative that points back at the terms with no noun: «POJASNI GI»,
+  // «Објасни ги», «Кажи ми ги», «Разјасни ги», «explain them», «explain».
+  const explainBare = /^\s*(?:појасни|објасни|разјасни|објаснувај|кажи|покажи|испиши|наведи|повтори|explain|clarify|show|repeat)(?:\s+(?:ми|mi|ги|gi|го|go|ја|ja|се|se|them|it|the|these|those|тоа|toa|ова|ova|условите|услови|terms|conditions)){0,4}\s*[?!.,]*$/iu;
+  // Both scripts: «POJASNI GI» is Latin and normalizes to the Cyrillic verb list.
+  return explainBare.test(flat.trim()) || explainBare.test(normalizeMc(flat).trim());
 }
 
 export function detectWhichPropertyAsk(text: string): boolean {
@@ -3252,10 +3318,13 @@ function detectServiceImpl(text: string): Service | undefined {
   // Probe the raw text AND its Latin→Cyrillic normalisation: a client who
   // types one Latin letter inside a Cyrillic word («изнаjмам») must still
   // name the service (the class table's diacritic-omission rows).
-  const probe = `${text}\n${normalizeMc(text)}`;
+  const probe = stripNegatedServiceWords(`${text}\n${normalizeMc(text)}`);
   const b = probe.search(BUY_RE);
   const r = probe.search(RENT_RE);
-  if (b >= 0 && (r < 0 || b < r)) return 'buy';
+  // BOTH MARKETS IN ONE MESSAGE IS NEVER A SILENT SINGLE-MARKET GUESS:
+  // «DA KUPAM ILI DA IZNAJMAM» must reach the dual-market lane, not buy.
+  if (b >= 0 && r >= 0) return undefined;
+  if (b >= 0) return 'buy';
   if (r >= 0) return 'rent';
   // Single-letter-typo fallback (poeKtino lesson): "куSaM STAN" must still be
   // a BUY. Only long unambiguous tokens — never the short confirmation words.
@@ -6643,6 +6712,66 @@ export function detectRemark(text: string): boolean {
   return matchesBoth(REMARK_RE, text);
 }
 
+// PROPERTY-STOCK OPINION — a client's declarative GOOD or BAD comment about the
+// agency's offers/properties as a group ("GI GLEDAV VASITE PONUDI … IMATE
+// INTERESNI PONUDI", "VASITE PONUDI SE LOSI", "YOUR OFFERS ARE INTERESTING").
+// This is a conversational remark about the portfolio, not a search, not a
+// choice of one flat and never fee resistance. The fee-nag grammar used to
+// read «ВАСИТЕ» as the universal quantifier «СИТЕ» beside the viewing verb
+// «гледав», so the [19:21] comment was answered with a fee rationale. The
+// structural check runs FIRST (cheap, both scripts); the question/request/
+// money/fee vetoes run only on a structural candidate so the hot path stays
+// free for ordinary funnel traffic.
+const OPINION_POSS_PRE_TOKEN = '(?<![\\p{L}\\p{N}])(?:ваш\\p{L}*|вас\\p{L}*|тво\\p{L}*)(?![\\p{L}\\p{N}])';
+const OPINION_POSS_POST_TOKEN = '(?<![\\p{L}\\p{N}])(?:ваш\\p{L}*|вас\\p{L}*|тво\\p{L}*|ви)(?![\\p{L}\\p{N}])';
+const OPINION_NOUN = '(?<![\\p{L}\\p{N}])(?:понуд\\p{L}*|недви[жз]н\\p{L}*|некретнин\\p{L}*|стан(?:от|а|и|ите|че|чето|ови|овите)?|куќ\\p{L}*|кук(?:а|ата|и|ите|иве|ичка)?|апартман\\p{L}*|гараж\\p{L}*|дуплекс\\p{L}*|локал(?:от|и|ите|иве|а)?|плац\\p{L}*|вил(?:а|ата|и|ите|иве)?|простор\\p{L}*|објект\\p{L}*|имот(?:от|и|ите|иве)?|гарсоњер\\p{L}*)(?![\\p{L}\\p{N}])';
+const OPINION_EVAL = '(?<![\\p{L}\\p{N}])(?:интерес\\p{L}*|убав\\p{L}*|преубав\\p{L}*|добр\\p{L}*|одли[чц]н\\p{L}*|прекрасн\\p{L}*|привле[чц]н\\p{L}*|пријатн\\p{L}*|занимлив\\p{L}*|посебн\\p{L}*|уникатн\\p{L}*|единствен\\p{L}*|солидн\\p{L}*|ло[шс]\\p{L}*|слаб\\p{L}*|безвезн\\p{L}*|ру[жз]н\\p{L}*|грозн\\p{L}*|никакв\\p{L}*|незадоволувачк\\p{L}*|разочарувачк\\p{L}*|супер)(?![\\p{L}\\p{N}])';
+const CYR_PROPERTY_OPINION_RE = new RegExp(
+  `(?:${OPINION_POSS_PRE_TOKEN}(?:\\s+[\\p{L}\\p{N}]+){0,2}\\s+${OPINION_NOUN}(?:\\s+[\\p{L}\\p{N}]+){0,5}\\s+${OPINION_EVAL})`
+  + `|(?:${OPINION_POSS_PRE_TOKEN}(?:\\s+[\\p{L}\\p{N}]+){0,2}\\s+${OPINION_EVAL}(?:\\s+[\\p{L}\\p{N}]+){0,1}\\s+${OPINION_NOUN})`
+  + `|(?:(?:имате|имаме|имаат|имавте|имавме|има|имаше)(?:\\s+[\\p{L}\\p{N}]+){0,2}\\s+${OPINION_EVAL}(?:\\s+[\\p{L}\\p{N}]+){0,1}\\s+${OPINION_NOUN})`
+  + `|(?:${OPINION_EVAL}(?:\\s+[\\p{L}\\p{N}]+){0,2}\\s+${OPINION_NOUN}(?:\\s+[\\p{L}\\p{N}]+){0,2}\\s+(?:имате|имаме|имаат|имавте|имавме|има))`
+  + `|(?:${OPINION_NOUN}\\s+${OPINION_POSS_POST_TOKEN}(?:\\s+[\\p{L}\\p{N}]+){0,4}\\s+${OPINION_EVAL})`
+  + `|(?:(?:не\\s+)?ми\\s+се\\s+(?:допа[ѓг]а|сви[ѓг]а)\\p{L}*(?:\\s+[\\p{L}\\p{N}]+){0,2}\\s+${OPINION_POSS_PRE_TOKEN}\\s+${OPINION_NOUN})`
+  + `|(?:${OPINION_POSS_PRE_TOKEN}\\s+${OPINION_NOUN}(?:\\s+[\\p{L}\\p{N}]+){0,5}\\s+(?:не\\s+)?ми\\s+се\\s+(?:допа[ѓг]а|сви[ѓг]а)\\p{L}*)`,
+  'iu',
+);
+const EN_OPINION_NOUN = '(?:offers?|properties|property|listings?|flats?|apartments?|houses?|homes?|places?|spaces?|portfolio)';
+const EN_OPINION_EVAL = '(?:interesting|nice|good|great|beautiful|lovely|attractive|unique|special|solid|excellent|amazing|bad|poor|weak|ugly|terrible|awful|boring)';
+const EN_PROPERTY_OPINION_RE = new RegExp(
+  `(?:\\byour\\s+(?:[a-z]+\\s+){0,2}${EN_OPINION_NOUN}\\b(?:\\s+[a-z]+){0,5}\\s+${EN_OPINION_EVAL}\\b)`
+  + `|(?:\\byou\\s+(?:have|ve\\s+got|got)\\s+(?:[a-z]+\\s+){0,2}${EN_OPINION_EVAL}\\s+(?:[a-z]+\\s+){0,2}${EN_OPINION_NOUN}\\b)`
+  + `|(?:\\b(?:i\\s+like|i\\s+love|we\\s+like)\\s+your\\s+(?:[a-z]+\\s+){0,2}${EN_OPINION_NOUN}\\b)`
+  + `|(?:\\b(?:do\\s+not|don't|dont)\\s+like\\s+your\\s+(?:[a-z]+\\s+){0,2}${EN_OPINION_NOUN}\\b)`
+  + `|(?:\\b${EN_OPINION_EVAL}\\s+(?:[a-z]+\\s+){0,2}${EN_OPINION_NOUN}\\s+you\\s+have\\b)`,
+  'iu',
+);
+const OPINION_QUESTION_RE = /(?<![\p{L}\p{N}])(?:дали|што|кои|кој|која|кое|како|каков|каква|какви|колку|каде|кај|кога|зошто|зашто|имате\s+ли|има\s+ли|може\s+ли)(?![\p{L}\p{N}])/iu;
+const OPINION_REQUEST_RE = /(?<![\p{L}\p{N}])(?:сакам|сакаме|сакате|барам|бараме|треба|покажи|покажете|дај|дајте|видиме|видете|изберете|испрати|прати|најди|барај)(?![\p{L}\p{N}])/iu;
+const OPINION_MONEY_RE = /(?<![\p{L}\p{N}])(?:цена|цени|цената|цените|евра|евро|еур|денар|денари|мкд|надомест|такс|такси|провизи|комиси|посет\p{L}*|разгледува\p{L}*|плат\p{L}*|плаќ\p{L}*|наплат\p{L}*|наплаќ\p{L}*|скап\p{L}*|евтин\p{L}*|буџет|кириј\p{L}*|кирија\p{L}*|куп\p{L}*|прода\p{L}*|изнајм\p{L}*)(?![\p{L}\p{N}])/iu;
+const EN_OPINION_QUESTION_RE = /\b(?:do\s+you\s+have|are\s+there|is\s+there|any|which|what|where|when|how\s+much|how\s+many|i\s+want|i\s+need|i\s+am\s+looking|i'm\s+looking|looking\s+for|show\s+me|send\s+me|can\s+you\s+show|give\s+me|do\s+you\s+sell)\b/iu;
+const EN_OPINION_MONEY_RE = /\b(?:price|prices|cost|expensive|cheap|fee|fees|commission|visit|visits|viewing|euro|euros|denars?|budget|payment|pay|rent|buy|sale)\b/iu;
+
+function detectPropertyOpinionImpl(text: string): boolean {
+  const flat = text.replace(/\n+/g, ' ').trim();
+  if (!flat || /\?/.test(flat) || /\d/.test(flat)) return false;
+  const cyr = normalizeMc(flat);
+  if (!CYR_PROPERTY_OPINION_RE.test(cyr) && !EN_PROPERTY_OPINION_RE.test(flat)) return false;
+  if (OPINION_QUESTION_RE.test(cyr) || OPINION_REQUEST_RE.test(cyr) || OPINION_MONEY_RE.test(cyr)) return false;
+  if (EN_OPINION_QUESTION_RE.test(flat) || EN_OPINION_MONEY_RE.test(flat)) return false;
+  if (detectBudget(flat) || detectPriceAsk(flat) || detectPriceEval(flat) !== undefined
+    || detectNegotiate(flat) || detectCheaperSearch(flat) || detectService(flat) !== undefined
+    || detectBothServices(flat) || detectInvestmentOpinion(flat)) return false;
+  if (isFeeTraffic(flat) || detectFeeNag(flat, { feeContext: false }) || detectFeeWhy(flat)
+    || detectFeeComplaint(flat) || detectFeeSurprise(flat) || detectFeeChargePushback(flat)
+    || detectFeePaymentAgreement(flat) || detectProvisionAsk(flat) || detectProvisionWho(flat)
+    || detectProvisionResistance(flat) || detectFeeUniversalClaim(flat)) return false;
+  return true;
+}
+
+/** True for a general good/bad remark about the agency's property stock. */
+export const detectPropertyOpinion = memoByText(detectPropertyOpinionImpl);
+
 // --- Exhausted follow-up detector -----------------------------------------------
 // When the bot just said "we exhausted all options in X" and the client asks
 // about rent/buy/availability in that area ("skapa kirija ima za toj reon",
@@ -9920,7 +10049,7 @@ const NAG_PAY_STEM_RE = /(?:плат|плаќ|плацк|прифаќ|прифа
 // deliberately NARROWER than NAG_UNIVERSAL_RE: «сите» is a quantifier over
 // FLATS («сите станови се мали»), so it is absent here and only the
 // comparison-with-the-market shapes ride.
-const UNIVERSAL_CLAIM_RE = /(?:никој|ниту еден|другите|сите\s+(?:други|останати)|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де)/iu;
+const UNIVERSAL_CLAIM_RE = /(?<![\p{L}\p{N}])(?:никој|ниту еден|другите|сите\s+(?:други|останати)|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де)(?![\p{L}\p{N}])/iu;
 const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплат|бара|дава|плаќ)\p{L}*/iu;
 // THE ABSENCE SHAPE (the 2026-12-01 backlog sweep): «500 DEN ZA POSETA NEMA
 // NIKADE» — "you will not find this charge anywhere" — is the same universal
@@ -9930,7 +10059,7 @@ const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплат|бара|да�
 // VISIT-fee objection with the commission terms (§2 isolation breach).
 // Scoped by the same arms as every other universal: a visit/fee referent is
 // still required, so «nema nikade stan vo aerodrom» stays a stock remark.
-const NAG_UNIVERSAL_RE = /(?:никој|ниту еден|сите|другите|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де|ni(?:ka|g)de)/iu;
+const NAG_UNIVERSAL_RE = /(?<![\p{L}\p{N}])(?:никој|ниту еден|сите|другите|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де|ni(?:ka|g)de)(?![\p{L}\p{N}])/iu;
 // A universal claim whose ONLY fee referent is the charge verb is resistance
 // when it is PERSONAL: «НИКОЈ НЕ МИ НАПЛАТИЛ ДО СЕГА» — no one has ever charged
 // ME (the [12:27] capture). The bare generic («NIKOJ NE NAPLAKJA» — nobody
@@ -10251,7 +10380,7 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
   const key = `${feeContext ? '1' : '0'}\u0000${text}`;
   const hit = FEE_NAG_CACHE.get(key);
   if (hit !== undefined) return hit;
-  const out = detectFeeNagImpl(text, opts);
+  const out = anyLine(text, line => detectFeeNagImpl(line, opts));
   if (FEE_NAG_CACHE.size >= 2048) FEE_NAG_CACHE.clear();
   FEE_NAG_CACHE.set(key, out);
   return out;
@@ -10585,7 +10714,7 @@ function detectFeeUniversalClaimImpl(text: string): boolean {
   return NAG_PAY_STEM_RE.test(cyr) || NAG_CHARGE_STEM_RE.test(cyr);
 }
 
-export const isFeeTraffic = memoByText(isFeeTrafficImpl);
+export const isFeeTraffic = memoByText((text: string) => anyLine(text, isFeeTrafficImpl));
 function isFeeTrafficImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   // VALENCE VETO: a cheap-price remark is property traffic, never fee traffic.
@@ -10642,6 +10771,9 @@ const FEE_CHARGE_NOUN_RE =
 /** True when the message is FEE traffic by STRUCTURE (fee noun + a figure or a
  *  pay/charge verb, or a denar amount) — the price lanes' single gate. */
 export function isFeeFrame(text: string): boolean {
+  return anyLine(text, isFeeFrameImpl);
+}
+function isFeeFrameImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
   const cyr = normalizeMc(flat);
   // Denar money is never a property price in this feed.
@@ -10921,7 +11053,11 @@ export function extractRentMath(text: string): RentMathResult | undefined {
 export interface ArithmeticResult { expression: string; value: number; }
 
 function arithmeticNum(raw: string): number {
-  return Number(raw.replace(/\./gu, '').replace(',', '.'));
+  const s = raw.trim();
+  // A dot/comma group of exactly three digits is a thousands separator
+  // («100.000»); a comma before 1-2 digits is a decimal («11.366,16»).
+  if (/^\d{1,3}(?:[.,]\d{3})+$/u.test(s)) return Number(s.replace(/[.,]/gu, ''));
+  return Number(s.replace(/\./gu, '').replace(',', '.'));
 }
 
 function arithmeticText(text: string): string {
@@ -10933,16 +11069,34 @@ function arithmeticText(text: string): string {
 
 export function extractArithmetic(text: string): ArithmeticResult | undefined {
   const t = arithmeticText(text);
+  // A PROPERTY-SUM SENTENCE IS NOT A NUMBER-PAIR EXPRESSION (Class A): «KOLKU E
+  // ZBIROT NA CENATA NA 84 + 66» used to match the bare operator and answer
+  // 150 (84 + 66) instead of the two flats' prices. It belongs to
+  // extractPropertyArithmetic, which resolves the EBs against the feed.
+  if (/(?:zbirot?|zbir|suma|sum|total|vkupno|kostale|збир|вкупно|сума|коштале)/iu.test(t)
+    && /(?:cena|ceni|cenata|price|prices|vrednost|цена|цени|вредност|stan|stana|stanovi|flats?|станови?)/iu.test(t)) return undefined;
   // A PHONE NUMBER IS NOT ARITHMETIC: «ZORAN 078/914 196» in the contact
   // collection turn matched 78 / 914 and answered «0,09» instead of saving the
   // contact. A Macedonian phone shape is never a sum.
   if (/(?:^|\D)0\d{2}[\s/-]\d{3}[\s-]\d{3}(?!\d)/u.test(t)) return undefined;
   const trimmed = t.replace(/^[\s.,!?]+|[\s.,!?]+$/gu, '');
-  const num = '(\\d{1,9}(?:[.,]\\d{1,2})?)';
+  const num = '(\\d{1,3}(?:\\.\\d{3})+|\\d{1,9}(?:[.,]\\d{1,2})?)';
   const pct = '(?:%|процент\\p{L}*|procent\\p{L}*|percent\\p{L}*|posto\\p{L}*)';
   const of = '(?:од|od|of|на|na|от|ot)';
   const ask = /(?:колку|kolku|how\s+much|пресметај|presmetaj|calculate|=|\?)/iu.test(t);
   let m: RegExpMatchArray | null;
+  // Square root: «KOLKU E KOREN OD 9», «квадратен корен од 9», «square root of 9».
+  m = new RegExp(`(?:квадратен\\s+)?(?:корен|koren|(?:square\\s+)?root)\\s*(?:${of})?\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const a = arithmeticNum(m[1]!);
+    if (Number.isFinite(a) && a >= 0) return { expression: `sqrt(${a})`, value: Math.sqrt(a) };
+  }
+  // Power: «9^2», «9^2=», «2^3 ?». The operator is explicit; no ask word needed.
+  m = new RegExp(`${num}\\s*(?:\\^|\\*\\*)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const a = arithmeticNum(m[1]!); const b = arithmeticNum(m[2]!);
+    if (Number.isFinite(a) && Number.isFinite(b)) return { expression: `${a} ^ ${b}`, value: a ** b };
+  }
   // X% of Y
   m = new RegExp(`${num}\\s*${pct}\\s*${of}\\s*${num}`, 'iu').exec(t);
   if (m) {
@@ -11070,6 +11224,241 @@ export function applySortFilter<T extends { price?: number; sqm?: number; bedroo
     });
   }
   return out;
+}
+
+// -------------------------------------------------------------------------
+// ANAPHORIC PROPERTY ARITHMETIC (Class A): the operation is over the flat's
+// OWN figure — «KOLKU E 2% OD CENATA ?», «2% OD NEGOVATA CENA», «половина од
+// цената», «2% од киријата», «2% од цената на 66». The base is not typed as a
+// number; it is the price/rent of the property on the table (or the EB the
+// message names). The grammar returns a DESCRIPTOR (form, operand, kind, EB) and
+// the handler resolves the base figure from the property data, so the detector
+// stays pure and the feed is read in one place (the handler).
+export type PropertyArithmeticForm = 'percent_of' | 'percent_add' | 'percent_sub' | 'divide' | 'multiply' | 'subtract' | 'root' | 'half_of' | 'sum_ebs' | 'sum_set';
+
+export interface PropertyArithmeticSpec {
+  form: PropertyArithmeticForm;
+  /** Percent for percent_*; divisor/multiplier for divide/multiply; 0 for half_of/sums. */
+  operand: number;
+  /** The figure noun the message used: the sale price or the rent. */
+  kind: 'price' | 'rent';
+  /** The Евидентен број named inside the base phrase («цената на 66»), if any. */
+  eb?: number;
+  /** Sum inputs: explicit EBs named in the message. */
+  ebs?: number[];
+  /** Which referent the base names: the flat, the last computed result, the
+   *  served set, or explicit EBs. Absent means the property base word. */
+  source?: 'property' | 'computed' | 'served_set' | 'named_ebs' | 'contextual';
+}
+
+export function extractPropertyArithmetic(text: string): PropertyArithmeticSpec | undefined {
+  const t = arithmeticText(text);
+  const trimmed = t.replace(/^[\s.,!?]+|[\s.,!?]+$/gu, '');
+  const num = '(\\d{1,3}(?:\\.\\d{3})+|\\d{1,9}(?:[.,]\\d{1,2})?)';
+  const pct = '(?:%|процент\\p{L}*|procent\\p{L}*|percent\\p{L}*|posto\\p{L}*|отсто)';
+  const of = '(?:од|od|of|на|na|от|ot)';
+  const poss = '(?:неговата|неговиот|нејзината|нејзиниот|нивната|нивниот|оваа|овој|тоа|тој|тие|станот|negovata|negoviot|nejzinata|nejziniot|nivnata|nivniot|ovoj|ovaa|toj|toa|tie|stanot|its|their|the|this|that|these|those)';
+  const priceWord = '(?:цен[аеиу]\\p{L}*|cen[a-z]*|вредност\\p{L}*|vrednost[a-z]*|кириј\\p{L}*|kirij[a-z]*|price|prices|value|worth|rent)';
+  // The base noun, optionally followed by «на / of / … <EB>» (цената на 66).
+  const base = `(?<![\\p{L}])${priceWord}(?:\\s+${of}\\s*(?:станот|stanot|стан|stan|eb|еб|број|broj)?\\s*(\\d{1,5}))?(?![\\p{L}])`;
+  const computedWord = '(?:toa|тоа|that|it|toj|тој|rezultat\\p{L}*|резултат\\p{L}*|prethodn\\p{L}*|претходн\\p{L}*)';
+  const computed = `(?<![\\p{L}])${computedWord}(?![\\p{L}])`;
+  const kind: 'price' | 'rent' = /(?:кириј|kirij|(?<![a-z])rent(?![a-z]))/iu.test(t) ? 'rent' : 'price';
+  let m: RegExpMatchArray | null;
+  // Sum cues first: «ZBIROT NA CENITE NA 84 I 66», «sum of their prices»,
+  // «PRESMETAJ MI KOLKU BI KOSTALE DVATA STANA ZAEDNO : 84 I 66».
+  const sumCue = /(?:zbirot?|zbir|suma|sum|total|vkupno|kostale|збир\p{L}*|вкупно|сума|коштале)/iu.test(t);
+  const priceCue = /(?:cena|ceni|cenata|price|prices|vrednost|цена|цени|вредност|stan|stana|stanovi|flats?|станови?)/iu.test(t);
+  if (sumCue && priceCue) {
+    const ebs = [...new Set([...t.matchAll(/(?<![\d.,])(\d{1,4})(?![\d.,])/gu)]
+      .map(x => Number(x[1]))
+      .filter(n => Number.isInteger(n) && n >= 1 && n <= 9999))];
+    if (ebs.length >= 2) {
+      return { form: 'sum_ebs', operand: 0, kind, ebs, source: 'named_ebs' };
+    }
+    if (/(?:nivni\p{L}*|nivnata|their|the\s+prices|cena|ceni|cenata|cenite|price|prices|цени|цена|цената|цените|these|ovie|овие|dvata|both|двата|set|сет)/iu.test(t)) {
+      return { form: 'sum_set', operand: 0, kind, source: 'served_set' };
+    }
+  }
+  // X% of COMPUTED RESULT (the previous calculator answer, typed in slots).
+  m = new RegExp(`${num}\\s*${pct}\\s*${of}\\s*(?:${poss}\\s+)?${computed}`, 'iu').exec(t);
+  if (m) {
+    const p = arithmeticNum(m[1]!);
+    if (Number.isFinite(p)) return { form: 'percent_of', operand: p, kind, source: 'computed' };
+  }
+  // COMPUTED plus/minus X%.
+  m = new RegExp(`${computed}\\s*(\\+|плус|plus|минус|minus|-)\\s*${num}\\s*${pct}`, 'iu').exec(t);
+  if (m) {
+    const op = m[1]!; const p = arithmeticNum(m[2]!);
+    if (Number.isFinite(p)) {
+      return { form: /(?:минус|minus|-)/iu.test(op) ? 'percent_sub' : 'percent_add', operand: p, kind, source: 'computed' };
+    }
+  }
+  // COMPUTED divided by X.
+  m = new RegExp(`${computed}\\s*(?:поделен\\p{L}*\\s*на|podelen\\p{L}*\\s*na|divided\\s*by|дел\\s*со|del\\s*so)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const b = arithmeticNum(m[1]!);
+    if (Number.isFinite(b) && b !== 0) return { form: 'divide', operand: b, kind, source: 'computed' };
+  }
+  // COMPUTED multiplied by X.
+      m = new RegExp(`${computed}\\s*(?:помн\\p{L}*\\s*со|pomnoz(?:h|en)?\\p{L}*\\s*so|multiplied\\s*by|times|пати|pati)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const b = arithmeticNum(m[1]!);
+    if (Number.isFinite(b)) return { form: 'multiply', operand: b, kind, source: 'computed' };
+  }
+  // half of COMPUTED.
+  m = new RegExp(`(?:полов\\p{L}*|пола\\p{L}*|поло\\p{L}*|pol[ao]\\p{L}*|polov\\p{L}*|(?:one\\s*)?half)\\s*(?:${of})?\\s*(?:${poss}\\s+)?${computed}`, 'iu').exec(t);
+  if (m) return { form: 'half_of', operand: 0, kind, source: 'computed' };
+  // Square root of a constant (the compound root part): «корен од 9»,
+  // «koren od 9», «root of 9». No property base is needed.
+  m = new RegExp(`(?:квадратен\\s+)?(?:корен|koren|(?:square\\s+)?root)\\s*(?:${of})?\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const a = arithmeticNum(m[1]!);
+    if (Number.isFinite(a) && a >= 0) return { form: 'root', operand: a, kind, source: 'property' };
+  }
+  // X% of BASE (property/rent base, optionally names an EB).
+  m = new RegExp(`${num}\\s*${pct}\\s*${of}\\s*(?:${poss}\\s+)?${base}`, 'iu').exec(t);
+  if (m) {
+    const p = arithmeticNum(m[1]!);
+    if (Number.isFinite(p)) {
+      return { form: 'percent_of', operand: p, kind, source: 'property', ...(m[2] ? { eb: Number(m[2]) } : {}) };
+    }
+  }
+  // BASE plus/minus X%
+  m = new RegExp(`${base}\\s*(\\+|плус|plus|минус|minus|-)\\s*${num}\\s*${pct}`, 'iu').exec(t);
+  if (m) {
+    const op = m[2]!; const p = arithmeticNum(m[3]!);
+    if (Number.isFinite(p)) {
+      return { form: /(?:минус|minus|-)/iu.test(op) ? 'percent_sub' : 'percent_add', operand: p, kind, source: 'property', ...(m[1] ? { eb: Number(m[1]) } : {}) };
+    }
+  }
+  // BASE minus/mнcyc a flat amount: «цената минус 10000», «price minus 10000».
+  m = new RegExp(`${base}\\s*(?:минус|minus)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const b = arithmeticNum(m[2]!);
+    if (Number.isFinite(b)) {
+      return { form: 'subtract', operand: b, kind, source: 'property', ...(m[1] ? { eb: Number(m[1]) } : {}) };
+    }
+  }
+  // BASE divided by X
+  m = new RegExp(`${base}\\s*(?:поделен\\p{L}*\\s*на|podelen\\p{L}*\\s*na|divided\\s*by|дел\\s*со|del\\s*so)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const b = arithmeticNum(m[2]!);
+    if (Number.isFinite(b) && b !== 0) {
+      return { form: 'divide', operand: b, kind, source: 'property', ...(m[1] ? { eb: Number(m[1]) } : {}) };
+    }
+  }
+  // BASE multiplied by X
+  m = new RegExp(`${base}\\s*(?:помн\\p{L}*\\s*со|pomnoz(?:h|en)?\\p{L}*\\s*so|multiplied\\s*by|times|пати|pati)\\s*${num}`, 'iu').exec(t);
+  if (m) {
+    const b = arithmeticNum(m[2]!);
+    if (Number.isFinite(b)) {
+      return { form: 'multiply', operand: b, kind, source: 'property', ...(m[1] ? { eb: Number(m[1]) } : {}) };
+    }
+  }
+  // X times BASE: «2 пати цената», «2 times the price».
+  m = new RegExp(`${num}\\s*(?:пати|pati|times|multiplied\\s+by)\\s+${base}`, 'iu').exec(t);
+  if (m) {
+    const b = arithmeticNum(m[1]!);
+    if (Number.isFinite(b)) {
+      return { form: 'multiply', operand: b, kind, source: 'property', ...(m[2] ? { eb: Number(m[2]) } : {}) };
+    }
+  }
+  // half of BASE
+  m = new RegExp(`(?:полов\\p{L}*|пола\\p{L}*|поло\\p{L}*|pol[ao]\\p{L}*|polov\\p{L}*|(?:one\\s*)?half)\\s*(?:${of})?\\s*(?:${poss}\\s+)?${base}`, 'iu').exec(t);
+  if (m) {
+    return { form: 'half_of', operand: 0, kind, source: 'property', ...(m[1] ? { eb: Number(m[1]) } : {}) };
+  }
+  // Bare contextual percentage: «KOLKU E 10%», «10% ?», «20% =». No formula
+  // words, so the base is the flat on the table (or it clarifies if absent).
+  m = new RegExp(`^(?:[\\s.,!?]*(?:kolku|колку|how\\s+much|presmetaj|пресметај|calculate)(?:\\s+(?:e|е))?)?[\\s.,!?]*(?:mi\\s+|ми\\s+)?${num}\\s*${pct}[\\s.,!?]*(?:e|е)?[\\s.,!?]*$`, 'iu').exec(trimmed);
+  if (m) {
+    const p = arithmeticNum(m[1]!);
+    const asks = /(?:kolku|колку|how\s+much|presmetaj|пресметај|calculate|[?=])/iu.test(t);
+    if (Number.isFinite(p) && asks) return { form: 'percent_of', operand: p, kind, source: 'contextual' };
+  }
+  return undefined;
+}
+
+export function applyPropertyArithmetic(spec: PropertyArithmeticSpec, base: number): ArithmeticResult | undefined {
+  if (!Number.isFinite(base)) return undefined;
+  switch (spec.form) {
+    case 'percent_of': return { expression: `${spec.operand}% of ${base}`, value: base * spec.operand / 100 };
+    case 'percent_add': return { expression: `${base} + ${spec.operand}%`, value: base * (1 + spec.operand / 100) };
+    case 'percent_sub': return { expression: `${base} - ${spec.operand}%`, value: base * (1 - spec.operand / 100) };
+    case 'divide': return spec.operand === 0 ? undefined : { expression: `${base} / ${spec.operand}`, value: base / spec.operand };
+    case 'multiply': return { expression: `${base} * ${spec.operand}`, value: base * spec.operand };
+    case 'subtract': return { expression: `${base} - ${spec.operand}`, value: base - spec.operand };
+    case 'root': return spec.operand >= 0 ? { expression: `sqrt(${spec.operand})`, value: Math.sqrt(spec.operand) } : undefined;
+    case 'half_of': return { expression: `half of ${base}`, value: base / 2 };
+    default: return undefined;
+  }
+}
+
+/** A COMPOUND ARITHMETIC REQUEST: two parts joined by «I» / «AND» / «и» /
+ *  «плус» / «plus». The reported phrase «PRESMETAJ MI ZBIR NA CENATA I 2% OD
+ *  CENATA» is a sum of the served set AND 2% of the flat's price. The old
+ *  parser grabbed the percentage only and dropped the sum; this parser keeps
+ *  BOTH parts so the handler can answer both with labels. */
+export interface ArithmeticCompoundSpec {
+  sum: PropertyArithmeticSpec;
+  part: PropertyArithmeticSpec;
+  partLabel: string;
+}
+
+function compoundPartSpec(text: string, kind: 'price' | 'rent'): PropertyArithmeticSpec | undefined {
+  const direct = extractPropertyArithmetic(text);
+  if (direct) return direct.kind === 'price' && kind === 'rent' ? { ...direct, kind } : direct;
+  const t = arithmeticText(text).replace(/^[\s.,!?]+|[\s.,!?]+$/gu, '');
+  const m = /^(?:kolku\s+e|колку\s+е|how\s+much\s+is\s+)?(\d{1,3}(?:\.\d{3})+|\d{1,9}(?:[.,]\d{1,2})?)\s*(?:%|процент\p{L}*|procent\p{L}*|percent\p{L}*|posto\p{L}*)$/iu.exec(t);
+  if (m) {
+    const p = arithmeticNum(m[1]!);
+    if (Number.isFinite(p)) return { form: 'percent_of', operand: p, kind, source: 'property' };
+  }
+  return undefined;
+}
+
+function compoundPartLabel(spec: PropertyArithmeticSpec): string {
+  const n = formatArithmeticNumber(spec.operand);
+  switch (spec.form) {
+    case 'percent_of': return `${n}% од цената`;
+    case 'percent_add': return `цената плус ${n}%`;
+    case 'percent_sub': return `цената минус ${n}%`;
+    case 'subtract': return `цената минус ${n}`;
+    case 'multiply': return `цената помножена со ${n}`;
+    case 'divide': return `цената поделена на ${n}`;
+    case 'root': return `корен од ${n}`;
+    case 'half_of': return 'половина од цената';
+    default: return `резултат ${n}`;
+  }
+}
+
+export function extractArithmeticCompound(text: string): ArithmeticCompoundSpec | undefined {
+  const cls = parseArithmeticCompoundClass(text);
+  const raw = cls?.variant ?? text;
+  const t = arithmeticText(text);
+  const kind: 'price' | 'rent' = /(?:кириј|kirij|(?<![a-z])rent(?![a-z]))/iu.test(t) ? 'rent' : 'price';
+  const sumCue = /(?:zbirot?|zbir|suma|summ?|total|vkupno|kostale|збир\p{L}*|вкупно|сума|коштале)/iu;
+  const conj = /(?<![\p{L}\p{N}])(?:и|i|and|plus|плус)(?![\p{L}\p{N}])/giu;
+  const cuts = [...raw.matchAll(conj)];
+  for (const cut of cuts) {
+    const at = cut.index ?? -1;
+    if (at <= 0) continue;
+    const left = raw.slice(0, at).trim();
+    const right = raw.slice(at + cut[0].length).trim();
+    if (!left || !right) continue;
+    if (!sumCue.test(left) && !sumCue.test(raw)) continue;
+    const part = compoundPartSpec(right, kind);
+    if (!part) continue;
+    const ebs = [...new Set([...left.matchAll(/(?<![\d.,])(\d{1,4})(?![\d.,])/gu)]
+      .map(x => Number(x[1]))
+      .filter(n => Number.isInteger(n) && n >= 1 && n <= 9999))];
+    const sum: PropertyArithmeticSpec = ebs.length >= 2
+      ? { form: 'sum_ebs', operand: 0, kind, ebs, source: 'named_ebs' }
+      : { form: 'sum_set', operand: 0, kind, source: 'served_set' };
+    return { sum, part, partLabel: compoundPartLabel(part) };
+  }
+  return undefined;
 }
 
 export function formatArithmeticNumber(n: number): string {
@@ -11917,6 +12306,7 @@ export function hasWhereWord(text: string): boolean {
  *  tc ?", "kade e skopjanka?"). These are landmark questions — the number in
  *  the text belongs to the place name, never to the Евидентен-број intake. */
 export function isWhereLandmarkQuestion(text: string): boolean {
+  text = foldKnownTypos(text);
   // FEE-TRAFFIC STAND-DOWN — the mirror of detectWhereIs' veto: "KADE PISE
   // DEKA SE PLATKA ZA POSETA" is a fee challenge that merely opens with каде,
   // and it must never be resolved as a place (nor carry its number into the
@@ -11926,17 +12316,22 @@ export function isWhereLandmarkQuestion(text: string): boolean {
   // + property-family ("kade mu e lokacijata?", "каде се наоѓа станот") has
   // its own WHERE_IS lane with the property as topic. Landmark questions
   // name the place — usually after "тоа/toa" ("каде ти е ТОА 26 Јули ТЦ").
-  if (!matchesBoth(/(?:каде|кде|kade|gde)/iu, text)) return false;
+  // «кај» is a where-word only in a where-is frame (кај е / кај се наоѓа /
+  // kaj e …); the locative «кај Капитол» in a property request is a place
+  // anchor, not a landmark question. «каде/где/where» stay broad where-words.
+  const hasWhereQuestion = matchesBoth(/(?:каде|кде|kade|gde|where)/iu, text)
+    || matchesBoth(/(?:кај|kaj)\s*(?:е|e|се|se|наоѓа|наога|naogja|naoga|is|located)/iu, text);
+  if (!hasWhereQuestion) return false;
   // A possessive about the discussed property ("kade mu e lokacijata",
   // "kade mu e adresata") is the property's where-is, not a landmark probe.
-  if (matchesBoth(/(?:каде|kade)[^.?!\n]{0,30}(?:му|mu|нејзе|nejze)[^.?!\n]{0,30}(?:локаци|адрес|lokaci|adres|наоѓ|naog)/iu, text)) return false;
+  if (matchesBoth(/(?:каде|kade|кај|kaj|where)[^.?!\n]{0,30}(?:му|mu|нејзе|nejze)[^.?!\n]{0,30}(?:локаци|адрес|lokaci|adres|наоѓ|naog)/iu, text)) return false;
   // "каде се наоѓа станот/куќата/имотот…" — a property-noun tail means the
   // PROPERTY is the topic (its own WHERE_IS lane); "kade se naogja 26 juli
   // tc" carries a PLACE name and stays a landmark question.
-  if (matchesBoth(/(?:каде|kade)[^.?!\n]{0,40}(?:стан(?:от|ов)?|куќ(?:ата)|куќа|имот(?:от)?|imot(?:ot)?|garsonjer\p{L}*|гарсоњер\p{L}*|локал(?:от)?|lokal(?:ot)?|апартамент\p{L}*|dvosoben|trosoben|двособен|трособен)/iu, text)) return false;
+  if (matchesBoth(/(?:каде|kade|кај|kaj|where)[^.?!\n]{0,40}(?:стан(?:от|ов)?|куќ(?:ата)|куќа|имот(?:от)?|imot(?:ot)?|garsonjer\p{L}*|гарсоњер\p{L}*|локал(?:от)?|lokal(?:ot)?|апартамент\p{L}*|dvosoben|trosoben|двособен|трособен|apartment|flat|house|property|studio)/iu, text)) return false;
   // A bare EB probe ("kade e 26?") stays the property lane — a bare number
   // after каде is the client asking about THAT property.
-  if (matchesBoth(/(?:каде|kade)\s*(?:е|e|is)?\s*\d{1,3}\s*[.?!]?\s*$/iu, text)) return false;
+  if (matchesBoth(/(?:каде|kade|кај|kaj|where)\s*(?:е|e|is)?\s*\d{1,3}\s*[.?!]?\s*$/iu, text)) return false;
   return true;
 }
 
@@ -11944,14 +12339,15 @@ export function isWhereLandmarkQuestion(text: string): boolean {
  *  the demonstrative ("каде ти е тоа X" → X), else after the каде-cluster.
  *  Returns undefined when no place-looking tail exists. */
 export function extractWhereLandmarkPlace(text: string): string | undefined {
+  text = foldKnownTypos(text);
   if (!isWhereLandmarkQuestion(text)) return undefined;
   // After the demonstrative "тоа/toa" ("KADE TI E TOA 26 JULI TC" → "26 JULI TC")
-  const dem = matchesBothCapture(/(?:каде|кде|kade|gde)[^.?!\n]{0,40}?(?:тоа|toa|тој|toj|таа|taa)\s+([^.?!\n]{2,60})/iu, text);
+  const dem = matchesBothCapture(/(?:каде|кде|kade|gde|кај|kaj|where)[^.?!\n]{0,40}?(?:тоа|toa|тој|toj|таа|taa|that|this)\s+([^.?!\n]{2,60})/iu, text);
   let place: string | undefined = dem?.trim().replace(/[.?!,:;]+$/u, '').trim();
   if (!place) {
     // "kade e skopjanka" / "kade se naogja 26 juli tc" — the каде + copula/
     // naogja cluster is SKIPPED (never captured), the place follows it.
-    const m = matchesBothCapture(/(?:каде|кде|kade|gde)\s*(?:ти|ti)?\s*(?:се|se)?\s*(?:е|e)?\s*(?:наоѓа|наодзи|naogja|naodzja)?\s*([\p{L}\p{N}][\p{L}\p{N}'\- ]{1,60})/iu, text);
+    const m = matchesBothCapture(/(?:каде|кде|kade|gde|кај|kaj|where)\s*(?:ти|ti)?\s*(?:се|se)?\s*(?:е|e|is)?\s*(?:наоѓа|наога|наодзи|naogja|naoga|naodzja|located)?\s*([\p{L}\p{N}][\p{L}\p{N}'\- ]{1,60})/iu, text);
     place = m?.trim().replace(/[.?!,:;]+$/u, '').trim();
   }
   if (!place) return undefined;
@@ -11996,7 +12392,7 @@ const PLACE_TAIL_PREDICATE_RE =
  *  turns the tail into the place the FLAT stands in rather than the place asked
  *  about. */
 const WHERE_LANDMARK_TAIL_REJECT_RE =
-  /^(?:точно|tocno|tacno|поточно|potocno|potochno|наоѓа|naogja|наога|naoga|се\s+наоѓа|se\s+naogja|се\s+наога|se\s+naoga|во|vo|на|na|кај|kaj|до|do|близу|blizu|близина|blizina|околу|okolu|спроти|sproti|наспроти|nasproti)(?![\p{L}\p{N}])/iu;
+  /^(?:точно|tocno|tacno|поточно|potocno|potochno|наоѓа|naogja|наога|naoga|се\s+наоѓа|se\s+naogja|се\s+наога|se\s+naoga|во|vo|на|na|кај|kaj|до|do|близу|blizu|близина|blizina|околу|okolu|спроти|sproti|наспроти|nasproti|за|za|дали|dali|што|sto|кој|koj|како|kako|зошто|zosto)(?![\p{L}\p{N}])/iu;
 
 /** «ВО КОЈА НАСЕЛБА ИМА?» — WHICH neighbourhood holds what the client asked
  *  for. After «нема двособни до 300 евра месечно во Центар» this is the client
@@ -13853,8 +14249,23 @@ const UNDECIDED_MARKET_RE = new RegExp(
   `^(?=[\\s\\S]*${MARKET_BUY_L})(?=[\\s\\S]*${MARKET_RENT_L})(?=[\\s\\S]*${MARKET_UNDECIDED_L})`, 'iu');
 
 function detectBothServicesImpl(text: string): boolean {
+  // FIRST-PERSON VERBS ONLY (the market-noun contract above): the shared
+  // BUY_RE/RENT_RE also matches «купување/изнајмување» in «дали е за купување
+  // или изнајмување?», which asks which market the FLAT is in, not an
+  // undecided intention. A fused prefix («DAKUPAM», «сакамдакупам») is allowed
+  // only when it directly leads the verb; negated service words are stripped.
+  const verbProbe = stripNegatedServiceWords(`${text}\n${normalizeMc(text)}`);
+  const prefixL = '(?:да|da|сакам|sakam|сака|saka|барам|baram|бара|bara|ќе|kje|ke|би|bi)(?:\\s+)?';
+  const verbBuy = new RegExp(
+    `(?:^|(?<![\\p{L}]))(?:${prefixL})*(?:куп(?:ам|увам|уваме|име|ував|увавме)|kup(?:am|uvam|uvame|ime|uvav|uvavme))(?![\\p{L}])`,
+    'iu',
+  ).test(verbProbe);
+  const verbRent = new RegExp(
+    `(?:^|(?<![\\p{L}]))(?:${prefixL})*(?:изнајм(?:ам|увам|уваме|име|ував|увавме)|iznajm(?:am|uvam|uvame|ime|uvav|uvavme)|кириј(?:ам|аме|авам)|kirij(?:am|ame|avam)|најмам|најмаме|najmam|najmame|rent(?:am|ame|iram|irav))(?![\\p{L}])`,
+    'iu',
+  ).test(verbProbe);
   return matchesBoth(BOTH_SERVICES_RE, text) || matchesBoth(UNDECIDED_MARKET_RE, text)
-    || extFires('both-services', text);
+    || (verbBuy && verbRent) || extFires('both-services', text);
 }
 
 /** «I DVETE» — the BARE answer to the two-option market question (the operator's

@@ -1,0 +1,184 @@
+{
+  "class": "arithmetic-compound",
+  "structural_forms": [
+    "sum_and_percent",
+    "sum_and_subtract",
+    "sum_and_multiply",
+    "sum_and_divide",
+    "sum_and_root"
+  ],
+  "variants": {
+    "cyrillic": {
+      "sum_and_percent": [
+        "пресметај ми збир на цените и 2% од цената",
+        "колку е збирот на цените и 10% од цената",
+        "пресметај ми збир на цените и 10% од цената",
+        "збир на цените и 2% од цената",
+        "пресметај ми збир на цените плус 2% од цената"
+      ],
+      "sum_and_subtract": [
+        "пресметај ми збир на цените и цената минус 10000",
+        "збир на цените и цената минус 10000",
+        "пресметај ми збир на цените плус цената минус 10000"
+      ],
+      "sum_and_multiply": [
+        "пресметај ми збир на цените и цената помножена со 2",
+        "збир на цените и цената помножена со 2",
+        "пресметај ми збир на цените и 2 пати цената"
+      ],
+      "sum_and_divide": [
+        "пресметај ми збир на цените и цената поделена на 2",
+        "збир на цените и цената поделена на 2"
+      ],
+      "sum_and_root": [
+        "пресметај ми збир на цените и корен од 9",
+        "збир на цените и корен од 9"
+      ]
+    },
+    "latin": {
+      "sum_and_percent": [
+        "presmetaj mi zbir na cenite i 2% od cenata",
+        "kolku e zbirot na cenata i 10% od cenata",
+        "zbir na cenite i 2% od cenata",
+        "zbir na cenite plus 10% od cenata",
+        "suma na cenite i 2% od cenata"
+      ],
+      "sum_and_subtract": [
+        "zbir na cenite i cenata minus 10000",
+        "suma na cenite i cenata minus 10000"
+      ],
+      "sum_and_multiply": [
+        "zbir na cenite i cenata pomnozena so 2",
+        "zbir na cenite i 2 pati cenata"
+      ],
+      "sum_and_divide": [
+        "zbir na cenite i cenata podelena na 2"
+      ],
+      "sum_and_root": [
+        "zbir na cenite i koren od 9"
+      ]
+    },
+    "english": {
+      "sum_and_percent": [
+        "sum of the prices and 2% of the price",
+        "compute the sum of the prices and 10% of the price",
+        "summ and 2%",
+        "sum and 2%",
+        "sum of the prices plus 2% of the price",
+        "sum and 10%"
+      ],
+      "sum_and_subtract": [
+        "sum of the prices and price minus 10000",
+        "compute the sum of the prices and price minus 10000"
+      ],
+      "sum_and_multiply": [
+        "sum of the prices and price times 2",
+        "sum of the prices and price multiplied by 2"
+      ],
+      "sum_and_divide": [
+        "sum of the prices and price divided by 2"
+      ],
+      "sum_and_root": [
+        "sum of the prices and square root of 9",
+        "sum of the prices and root of 9"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "збир на цените и 2% од цената",
+    "sum and 2%"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190627,
+    "chat_rows": 639,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

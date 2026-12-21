@@ -788,26 +788,87 @@ const TODAY_VISIT_CLASS: ClassDef = {
 const DAY_MEMORY_CLASS: ClassDef = {
   class: 'day-memory',
   file: 'data/lexicon-day-memory.json',
-  structural_forms: ['day_statement', 'clock_followup', 'day_confirmation'],
+  structural_forms: ['day_statement', 'clock_followup', 'day_confirmation', 'owner_day_only'],
   lexical: {
     cyrillic: {
       day_statement: ['денес', 'денеска', 'утре', 'петок'],
       clock_followup: ['во 5', 'во 5 и пол', 'во 7', 'во 17:30', 'во 5 и 30'],
       day_confirmation: ['денес', 'денеска'],
+      // The [01:17]/[01:20] class: during an owner exchange a day-only
+      // counter is a NEW day proposal and must not inherit the refused clock.
+      owner_day_only: ['понеделник', 'вторник', 'среда', 'петок'],
     },
     latin: {
       day_statement: ['denes', 'deneska', 'utre', 'petok'],
       clock_followup: ['vo 5', 'vo 5 i pol', 'vo 7', 'vo 17:30', 'vo 5 i 30'],
       day_confirmation: ['denes', 'deneska'],
+      owner_day_only: ['ponedelnik', 'vtornik', 'sreda', 'petok'],
     },
     english: {
       day_statement: ['today', 'tomorrow', 'friday'],
       clock_followup: ['at 5', 'at 5:30', 'at 7', '17:30', '5 pm'],
       day_confirmation: ['today'],
+      owner_day_only: ['today', 'tomorrow'],
     },
   },
   colloquial: ['денес', 'утре', 'today'],
   inflections: ['денеска', 'утре'],
+};
+
+const POI_WISH_CURRENCY_CLASS: ClassDef = {
+  class: 'poi-wish-currency',
+  file: 'data/lexicon-poi-wish-currency.json',
+  structural_forms: ['do_n_evra', 'around_n_evra', 'do_n_denari', 'do_n_square', 'do_n_evra_q'],
+  lexical: {
+    cyrillic: {
+      do_n_evra: ['до 250 евра', 'до 200 000 евра'],
+      around_n_evra: ['околу 250 евра', 'околу 100 000 евра'],
+      do_n_denari: ['до 50000 денари', 'до 25000 денари'],
+      do_n_square: ['до 60 квадрати', 'до 45 квадрати'],
+      do_n_evra_q: ['до 250 евра?', 'дали е до 250 евра?'],
+    },
+    latin: {
+      do_n_evra: ['do 250 evra', 'do 200 000 evra'],
+      around_n_evra: ['okolu 250 evra', 'okolu 100 000 evra'],
+      do_n_denari: ['do 50000 denari', 'do 25000 denari'],
+      do_n_square: ['do 60 kvadrati', 'do 45 kvadrati'],
+      do_n_evra_q: ['do 250 evra?', 'dali e do 250 evra?'],
+    },
+    english: {
+      do_n_evra: ['up to 250 euros', 'up to 200000 euros'],
+      around_n_evra: ['around 250 euros', 'around 100000 euros'],
+      do_n_denari: ['up to 50000 denars', 'up to 25000 denars'],
+      do_n_square: ['up to 60 square meters', 'up to 45 square meters'],
+      do_n_evra_q: ['up to 250 euros?', 'is it up to 250 euros?'],
+    },
+  },
+  colloquial: ['do 250 evra', 'до 250 евра', 'up to 250 euros'],
+  inflections: [],
+};
+
+const ROUTE_LANE_CLASS: ClassDef = {
+  class: 'route-lanes',
+  file: 'data/lexicon-route-lanes.json',
+  structural_forms: ['arithmetic', 'sort_filter', 'property_match_class'],
+  lexical: {
+    cyrillic: {
+      arithmetic: ['колку 500+300?', 'колку 250+500?'],
+      sort_filter: ['подреди по цена', 'подреди по квадратура'],
+      property_match_class: ['куќа кај Католичка', 'куќа во Центар'],
+    },
+    latin: {
+      arithmetic: ['kolku 500+300?', 'kolku 250+500?'],
+      sort_filter: ['podredi po cena', 'podredi po kvadratura'],
+      property_match_class: ['kukja kaj Katolichka', 'kukja vo Centar'],
+    },
+    english: {
+      arithmetic: ['calculate 500+300?', 'calculate 250+500?'],
+      sort_filter: ['sort by price', 'sort by size'],
+      property_match_class: ['house near the Catholic church', 'house in Centar'],
+    },
+  },
+  colloquial: ['подреди по цена', 'sort by price', 'куќа кај Католичка'],
+  inflections: [],
 };
 
 const PROPERTY_MATCH_CLASS: ClassDef = {
@@ -897,6 +958,248 @@ const PLACE_STOCK_CLASS: ClassDef = {
   inflections: ['слободна', 'куќата', 'куќиве'],
 };
 
+const SERVED_ENTITY_DEICTIC_CLASS: ClassDef = {
+  class: 'served-entity-deictic',
+  file: 'data/lexicon-served-entity-deictic.json',
+  structural_forms: ['deictic_location', 'deictic_landmark', 'deictic_alone'],
+  lexical: {
+    cyrillic: {
+      deictic_location: [
+        'дај ми информации за овој на Водно',
+        'дај ми информации за оваа во Центар',
+        'дај ми информации за тој во Аеродром',
+        'какви се овој на Водно',
+        'какви се оваа во Центар',
+        'покажи ми го овој на Водно',
+        'покажи ми ја оваа во Центар',
+        'информации за овој на Водно',
+        'повеќе за тој во Аеродром',
+      ],
+      deictic_landmark: [
+        'дај ми информации за овој кај Дени Маркет',
+        'дај ми информации за оваа кај Католичка',
+        'покажи ми го овој кај Дени Маркет',
+        'информации за оваа кај Католичка',
+      ],
+      deictic_alone: [
+        'дај ми информации за овој',
+        'дај ми информации за оваа',
+        'дај ми информации за тој',
+        'какви се ова',
+        'покажи ми го тој',
+        'информации за овој',
+      ],
+    },
+    latin: {
+      deictic_location: [
+        'daj mi informacii za ovoj na Vodno',
+        'daj mi informacii za ovaa vo Centar',
+        'daj mi informacii za toj vo Aerodrom',
+        'kakvi se ovoj na Vodno',
+        'prikazi mi go ovoj na Vodno',
+        'informacii za ovoj na Vodno',
+        'poveke za toj vo Aerodrom',
+      ],
+      deictic_landmark: [
+        'daj mi informacii za ovoj kaj Deni Market',
+        'daj mi informacii za ovaa kaj Katolichka',
+        'prikazi mi go ovoj kaj Deni Market',
+        'informacii za ovaa kaj Katolichka',
+      ],
+      deictic_alone: [
+        'daj mi informacii za ovoj',
+        'daj mi informacii za ovaa',
+        'daj mi informacii za toj',
+        'kakvi se ova',
+        'prikazi mi go toj',
+        'informacii za ovoj',
+      ],
+    },
+    english: {
+      deictic_location: [
+        'give me information about this one in Vodno',
+        'give me information about that one in Centar',
+        'show me this one in Aerodrom',
+        'show me that one in Aerodrom',
+        'tell me about this one in Vodno',
+      ],
+      deictic_landmark: [
+        'give me information about this one near Deni Market',
+        'show me that one near Katolichka',
+        'tell me about this one near Deni Market',
+        'show me this one near Katolichka',
+      ],
+      deictic_alone: [
+        'give me information about this one',
+        'give me information about that one',
+        'show me this one',
+        'show me that one',
+        'give me information about the one',
+      ],
+    },
+  },
+  colloquial: ['дај ми информации за овој', 'give me information about this one'],
+  inflections: ['овој', 'оваа', 'ова', 'тој', 'ovoj', 'ovaa', 'ova', 'toj'],
+};
+
+const LANDMARK_NAME_CLASS: ClassDef = {
+  class: 'landmark-name',
+  file: 'data/lexicon-landmark-name.json',
+  structural_forms: ['kaj_e', 'kade_e', 'kade_se_naogja', 'where_is'],
+  lexical: {
+    cyrillic: {
+      kaj_e: ['кај е Дени Маркет', 'кај е Католичка', 'кај е Беверли Хилс', 'кај е Непозната Локација', 'кај е Агротехна'],
+      kade_e: ['каде е Дени Маркет', 'каде е Католичка', 'каде е Беверли Хилс', 'каде е Непозната Локација', 'каде е Агротехна'],
+      kade_se_naogja: ['каде се наоѓа Дени Маркет', 'каде се наоѓа Католичка', 'каде се наоѓа Беверли Хилс', 'каде се наоѓа Непозната Локација'],
+    },
+    latin: {
+      kaj_e: ['kaj e Deni Market', 'kaj e Katolichka', 'kaj e Beverli Hils', 'kaj e Nepoznata Lokacija', 'kaj e Agrotehna'],
+      kade_e: ['kade e Deni Market', 'kade e Katolichka', 'kade e Beverli Hils', 'kade e Nepoznata Lokacija', 'kade e Agrotehna'],
+      kade_se_naogja: ['kade se naogja Deni Market', 'kade se naogja Katolichka', 'kade se naogja Beverli Hils', 'kade se naogja Nepoznata Lokacija'],
+    },
+    english: {
+      where_is: ['where is Deni Market', 'where is Katolichka', 'where is Beverly Hills', 'where is Unknown Landmark', 'where is Agrotehna'],
+    },
+  },
+  colloquial: ['кај е Дени Маркет', 'kade e Deni Market', 'where is Deni Market'],
+  inflections: ['каде', 'кај', 'kade', 'kaj'],
+};
+
+const ARITHMETIC_COMPOUND_CLASS: ClassDef = {
+  class: 'arithmetic-compound',
+  file: 'data/lexicon-arithmetic-compound.json',
+  structural_forms: ['sum_and_percent', 'sum_and_subtract', 'sum_and_multiply', 'sum_and_divide', 'sum_and_root'],
+  lexical: {
+    cyrillic: {
+      sum_and_percent: [
+        'пресметај ми збир на цените и 2% од цената',
+        'колку е збирот на цените и 10% од цената',
+        'пресметај ми збир на цените и 10% од цената',
+        'збир на цените и 2% од цената',
+        'пресметај ми збир на цените плус 2% од цената',
+      ],
+      sum_and_subtract: [
+        'пресметај ми збир на цените и цената минус 10000',
+        'збир на цените и цената минус 10000',
+        'пресметај ми збир на цените плус цената минус 10000',
+      ],
+      sum_and_multiply: [
+        'пресметај ми збир на цените и цената помножена со 2',
+        'збир на цените и цената помножена со 2',
+        'пресметај ми збир на цените и 2 пати цената',
+      ],
+      sum_and_divide: [
+        'пресметај ми збир на цените и цената поделена на 2',
+        'збир на цените и цената поделена на 2',
+      ],
+      sum_and_root: [
+        'пресметај ми збир на цените и корен од 9',
+        'збир на цените и корен од 9',
+      ],
+    },
+    latin: {
+      sum_and_percent: [
+        'presmetaj mi zbir na cenite i 2% od cenata',
+        'kolku e zbirot na cenata i 10% od cenata',
+        'zbir na cenite i 2% od cenata',
+        'zbir na cenite plus 10% od cenata',
+        'suma na cenite i 2% od cenata',
+      ],
+      sum_and_subtract: [
+        'zbir na cenite i cenata minus 10000',
+        'suma na cenite i cenata minus 10000',
+      ],
+      sum_and_multiply: [
+        'zbir na cenite i cenata pomnozena so 2',
+        'zbir na cenite i 2 pati cenata',
+      ],
+      sum_and_divide: ['zbir na cenite i cenata podelena na 2'],
+      sum_and_root: ['zbir na cenite i koren od 9'],
+    },
+    english: {
+      sum_and_percent: [
+        'sum of the prices and 2% of the price',
+        'compute the sum of the prices and 10% of the price',
+        'summ and 2%',
+        'sum and 2%',
+        'sum of the prices plus 2% of the price',
+        'sum and 10%',
+      ],
+      sum_and_subtract: [
+        'sum of the prices and price minus 10000',
+        'compute the sum of the prices and price minus 10000',
+      ],
+      sum_and_multiply: [
+        'sum of the prices and price times 2',
+        'sum of the prices and price multiplied by 2',
+      ],
+      sum_and_divide: ['sum of the prices and price divided by 2'],
+      sum_and_root: ['sum of the prices and square root of 9', 'sum of the prices and root of 9'],
+    },
+  },
+  colloquial: ['збир на цените и 2% од цената', 'sum and 2%'],
+  inflections: [],
+};
+
+const DISCOVERY_CHANGE_CLASS: ClassDef = {
+  class: 'discovery-change',
+  file: 'data/lexicon-discovery-change.json',
+  structural_forms: ['ponudi_type_location', 'sakam_type_location', 'offer_type_location', 'want_type_location'],
+  lexical: {
+    cyrillic: {
+      ponudi_type_location: [
+        'понуди ми трособен во Дебар Маало',
+        'понуди ми двособен во Центар',
+        'понуди ми гарсоњера во Аеродром',
+        'понуди ми куќа во Дебар Маало',
+        'понуди ми трособен стан во Дебар Маало',
+        'понуди ми двособен стан во Центар',
+      ],
+      sakam_type_location: [
+        'сакам трособен во Дебар Маало',
+        'сакам двособен во Центар',
+        'сакам гарсоњера во Аеродром',
+        'сакам куќа во Дебар Маало',
+        'сакам трособен стан во Дебар Маало',
+        'сакам двособен стан во Центар',
+      ],
+    },
+    latin: {
+      ponudi_type_location: [
+        'ponudi mi trosoben vo Debar Maalo',
+        'ponudi mi dvosoben vo Centar',
+        'ponudi mi garsonjera vo Aerodrom',
+        'ponudi mi kukja vo Debar Maalo',
+        'ponudi mi trosoben stan vo Debar Maalo',
+      ],
+      sakam_type_location: [
+        'sakam trosoben vo Debar Maalo',
+        'sakam dvosoben vo Centar',
+        'sakam garsonjera vo Aerodrom',
+        'sakam kukja vo Debar Maalo',
+        'sakam trosoben stan vo Debar Maalo',
+      ],
+    },
+    english: {
+      offer_type_location: [
+        'offer me a three-bedroom in Debar Maalo',
+        'offer me a two-bedroom in Centar',
+        'offer me a studio in Aerodrom',
+        'offer me a house in Debar Maalo',
+        'offer me a three-bedroom apartment in Debar Maalo',
+      ],
+      want_type_location: [
+        'i want a three-bedroom in Debar Maalo',
+        'i want a two-bedroom in Centar',
+        'i want a studio in Aerodrom',
+        'i want a house in Debar Maalo',
+      ],
+    },
+  },
+  colloquial: ['понуди ми трособен во Дебар Маало', 'offer me a three-bedroom in Debar Maalo'],
+  inflections: ['трособен', 'двособен', 'гарсоњера', 'куќа', 'trosoben', 'dvosoben', 'garsonjera', 'kukja'],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'presentation-batch': PRESENTATION_BATCH_CLASS,
   'two-anchor-place': TWO_ANCHOR_PLACE_CLASS,
@@ -927,6 +1230,12 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'property-match': PROPERTY_MATCH_CLASS,
   'list-sort': LIST_SORT_CLASS,
   'place-stock': PLACE_STOCK_CLASS,
+  'poi-wish-currency': POI_WISH_CURRENCY_CLASS,
+  'route-lanes': ROUTE_LANE_CLASS,
+  'served-entity-deictic': SERVED_ENTITY_DEICTIC_CLASS,
+  'landmark-name': LANDMARK_NAME_CLASS,
+  'arithmetic-compound': ARITHMETIC_COMPOUND_CLASS,
+  'discovery-change': DISCOVERY_CHANGE_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.

@@ -1,0 +1,172 @@
+{
+  "class": "discovery-change",
+  "structural_forms": [
+    "ponudi_type_location",
+    "sakam_type_location",
+    "offer_type_location",
+    "want_type_location"
+  ],
+  "variants": {
+    "cyrillic": {
+      "ponudi_type_location": [
+        "понуди ми трособен во Дебар Маало",
+        "понуди ми двособен во Центар",
+        "понуди ми гарсоњера во Аеродром",
+        "понуди ми куќа во Дебар Маало",
+        "понуди ми трособен стан во Дебар Маало",
+        "понуди ми двособен стан во Центар"
+      ],
+      "sakam_type_location": [
+        "сакам трособен во Дебар Маало",
+        "сакам двособен во Центар",
+        "сакам гарсоњера во Аеродром",
+        "сакам куќа во Дебар Маало",
+        "сакам трособен стан во Дебар Маало",
+        "сакам двособен стан во Центар"
+      ],
+      "offer_type_location": [],
+      "want_type_location": []
+    },
+    "latin": {
+      "ponudi_type_location": [
+        "ponudi mi trosoben vo Debar Maalo",
+        "ponudi mi dvosoben vo Centar",
+        "ponudi mi garsonjera vo Aerodrom",
+        "ponudi mi kukja vo Debar Maalo",
+        "ponudi mi trosoben stan vo Debar Maalo"
+      ],
+      "sakam_type_location": [
+        "sakam trosoben vo Debar Maalo",
+        "sakam dvosoben vo Centar",
+        "sakam garsonjera vo Aerodrom",
+        "sakam kukja vo Debar Maalo",
+        "sakam trosoben stan vo Debar Maalo"
+      ],
+      "offer_type_location": [],
+      "want_type_location": []
+    },
+    "english": {
+      "ponudi_type_location": [],
+      "sakam_type_location": [],
+      "offer_type_location": [
+        "offer me a three-bedroom in Debar Maalo",
+        "offer me a two-bedroom in Centar",
+        "offer me a studio in Aerodrom",
+        "offer me a house in Debar Maalo",
+        "offer me a three-bedroom apartment in Debar Maalo"
+      ],
+      "want_type_location": [
+        "i want a three-bedroom in Debar Maalo",
+        "i want a two-bedroom in Centar",
+        "i want a studio in Aerodrom",
+        "i want a house in Debar Maalo"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "понуди ми трособен во Дебар Маало",
+    "offer me a three-bedroom in Debar Maalo"
+  ],
+  "inflections": [
+    "трособен",
+    "двособен",
+    "гарсоњера",
+    "куќа",
+    "trosoben",
+    "dvosoben",
+    "garsonjera",
+    "kukja"
+  ],
+  "sources": {
+    "detectors_lines": 14712,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190627,
+    "chat_rows": 639,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

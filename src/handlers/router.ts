@@ -42,7 +42,7 @@ import {
   detectVisitDayChoice, detectSetConfirmationAsk, detectComparisonRequest,
   detectFeeTotalCost, detectAgreement, detectVisitRequest, detectCheaperSearch, detectSeeOffers,
   detectVisitTimingQuestion, detectProceedAfterCheck, detectPriceFreshness,
-  detectPriceAsk, detectRemark, detectSqmRate, detectProvisionResistance, detectBye,
+  detectPriceAsk, detectRemark, detectPropertyOpinion, detectSqmRate, detectProvisionResistance, detectBye,
   detectPriceChangeComplaint, detectRentTermsAsk, detectTotalCostAsk, extractRentMath,
   detectMoreOptions, detectSmallerPerM2Ask, detectBudget, fsmRequired,
   detectLocation, hasMarketTypePlural, isMarketRentWordAsk, detectMarketLevelFollowUp,
@@ -62,8 +62,10 @@ import {
   isAreaOfPlaceQuestion, extractAreaOfPlaceQuestion,
   isWhereLandmarkQuestion, extractWhereLandmarkPlace, isPoiConfirmQuestion, extractPoiConfirmPlace,
   detectPropertyInterest, detectPropertySelection, detectFeeUniversalClaim,
-  detectRemainderContinue,
+  detectRemainderContinue, extractArithmetic, extractPropertyArithmetic, parseSortFilter, detectAcquisitionWish,
+  detectVisitConditionsAsk,
 } from '../llm/deterministic';
+import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass } from '../llm/v1Classes';
 import { detectInfoFacets } from '../llm/infoAnswer';
 import { detectNamedEbReference, ebNumbersInText } from '../llm/ebNumber';
 import { detectGlossaryAsk } from '../llm/glossary';
@@ -289,6 +291,37 @@ function isBarePriceReference(t: string, sl: RouteSlots): boolean {
   return onTable || recalledLastTurn || !sl.service;
 }
 
+/** The V1 property-match / place-stock early resolver's text-level serve gate
+ *  (inbound.ts preResolveV1Property): fee/commission traffic stands it down,
+ *  and a reply is built only for a specific class-place/recall/availability/
+ *  info ask (or a pure type+region locate without extra criteria). The feed
+ *  lookup can still return no rows; this is the text mirror, not a feed read. */
+function v1PropertyMatchServes(t: string, slots: RouteSlots = NO_SLOTS): boolean {
+  if (isFeeTraffic(t) || detectFeeNag(t) || detectFeeWhy(t) || detectFeeAmountAsk(t)
+    || detectProvisionAsk(t) || detectProvisionWho(t) || detectProvisionResistance(t)
+    || detectVisitCancellation(t)) return false;
+  // The old-listing recall row belongs to MARKET_MEMORY, never the V1 resolver.
+  if (detectMarketMemoryAsk(t)) return false;
+  const pm = parsePropertyMatchClass(t);
+  if (!pm) return false;
+  const classPlaceIntent = pm.forms.includes('type_region') || pm.forms.includes('previous_ref')
+    || pm.availability || pm.info;
+  // Mirror the executor's context guard: a bare availability/info form with no
+  // type, region, recall or bound flat is NOT the V1 resolver's turn.
+  const boundProperty = slots.propertyId ?? slots.interestedPropertyId;
+  const hasSpecificContext = !!(pm.type || pm.recall || pm.forms.includes('type_region')
+    || boundProperty != null);
+  const wantsSpecific = hasSpecificContext && pm.specific && classPlaceIntent
+    && (pm.recall || pm.availability || pm.info || pm.forms.includes('type_region'));
+  if (!wantsSpecific) return false;
+  if (pm.availability || pm.info) return true;
+  const pureLocate = !pm.availability && !pm.info
+    && (pm.recall || (pm.forms.includes('type_region') && !detectAcquisitionWish(t)));
+  const sl = extractSlots(t);
+  const hasExtraCriteria = sl.budget != null || sl.bedrooms != null || sl.sqm != null || sl.priceMin != null;
+  return pureLocate && !hasExtraCriteria;
+}
+
 export const ROUTING_ORDER: RouteRule[] = [
   // A TERMINAL ECHO IS NOT A CLIENT — the intake guard in processMessage runs
   // before the session is even read, so it precedes even the offensive check
@@ -296,6 +329,27 @@ export const ROUTING_ORDER: RouteRule[] = [
   // calibration registry sees the lane instead of a silent early return.
   { intent: 'ECHO_IGNORED', note: 'our own painted frame delivered as input ([02:04] capture: «[02:50] ЛИНА [без LLM]: … │») — dropped with no reply and no state change, before the zero-output policy',
     fires: t => looksLikeScreenEcho(t) },
+  // V1 CONTINUATION EARLY LANES (inbound.ts processTurn 10150/10162/10234):
+  // arithmetic, list sort/filter and the property-match resolver run at the top
+  // of the turn, before every funnel lane. ARITHMETIC stands down on fee
+  // scaling so the §2 fee-arithmetic answer keeps its lane (the pinned
+  // fee-scaling class table).
+  { intent: 'ARITHMETIC', note: 'simple or property arithmetic question (Gap 7 + Class A: computed result, typed computed-result referent, set sums, or a clarifying question for an absent/ambiguous base); fee-arithmetic traffic keeps the fee lane except property-sum forms',
+    fires: (t, _s) => {
+      const prop = extractPropertyArithmetic(t);
+      if (prop && (prop.form === 'sum_ebs' || prop.form === 'sum_set' || !detectFeePerPropertyAsk(t))) return true;
+      return !detectFeePerPropertyAsk(t) && extractArithmetic(t) !== undefined;
+    } },
+  { intent: 'DISCOVERY_CHANGE', note: 'a new type + location criterion change («PONUDI MI TROSOBEN VO DEBAR MAALO», «SAKAM GARSONJERA VO AERODROM») rewrites the slot signature and serves the matching rows directly before sort/property-match, never the generic discovery fallback',
+    fires: t => parseDiscoveryChangeClass(t) !== undefined },
+  { intent: 'SORT_FILTER', note: 're-order or narrow the batch already on the table (Gap 8; inbound.ts 10162) — never a fresh search; a no-batch sort resolves its context set',
+    fires: (t, _s, sl) => {
+      const sort = resolveListSortClass(t);
+      const filter = parseSortFilter(t);
+      return !!(sort || filter) && ((sl.currentBatch?.length ?? 0) > 0 || !!sort);
+    } },
+  { intent: 'PROPERTY_MATCH_CLASS', note: 'V1 property-match / place-stock resolver (Classes 14/16; inbound.ts 10234) — bind the specific type+region/recall/availability/info row before the funnel reads the session',
+    fires: (t, _s, sl) => v1PropertyMatchServes(t, sl) },
   { intent: 'OFFENSIVE', note: 'zero-output policy wins over everything',
     fires: t => classifyOffensive(t).isOffensive },
   // THE PERSONAL LANE (inbound.ts 5022) — the client asking about LINA herself
@@ -800,8 +854,8 @@ export const ROUTING_ORDER: RouteRule[] = [
         && !detectInventoryAsk(t) && !detectAreaHaveAsk(t)
         && !sl.viewingFeeAgreed;
     } },
-  { intent: 'REMARK', note: 'a generic remark (inbound.ts 10699 bank / 10722 deterministic) — acknowledged and moved on, never a fee lane and never a search. One intent for both tags: `REMARK:bank` and `REMARK:fast` are the same lane with different wording sources',
-    fires: t => detectRemark(t) },
+  { intent: 'REMARK', note: 'a generic remark (inbound.ts bank / deterministic) OR a general property-stock opinion (good/bad comment about the agency offers as a group, handled early with the frozen `remark.property.opinion` pool) — acknowledged and moved on, never a fee lane and never a search. One intent for both tags: `REMARK:bank` and `REMARK:fast` are the same lane with different wording sources',
+    fires: t => detectRemark(t) || detectPropertyOpinion(t) },
   { intent: 'INVESTMENT_OPINION', note: 'an investment-advice ask (inbound.ts 11041, the fast leg) — the honest «investment is a judgement, here is what the figures say» answer, never a price promise. The PRICE-EXTREME serve (6455) runs long before this leg, so a «koja e najvisokata cena vo aerodrom?» is the price lane: the mirror must refuse it here or it reports a drift on a correct serve',
     fires: t => detectInvestmentOpinion(t) && !detectPriceExtremeAsk(t) },
   { intent: 'FEE_PUSH', note: 'fee charge pushback — the nag ladder, incl. the rhetorical «KAJ SE VIDELO PARI ZA OTVARANJE STAN» ([22:03]). Sits after SURROUNDINGS and before the where-is/description rows, because a fee nag is NEVER a place question (§2: the location lanes stand down on fee traffic) — without this row the challenge was predicted PROPERTY_DESCRIPTION. The options-ask veto is the executor\'s own: a choice about the flats on the table keeps the recommendation lane, never the ladder. NO WHY-WORD VETO: the executor\'s nag claim (inbound.ts 7285) runs BEFORE the fee.why legs (10118+), so «NIKOJ NE ZEMA PARI ZA POSETA?» / «PARI ZA POSETA ZEMATE ? ZOSTO?» / «MNOGU NEKAKO 500DEN ZA POSETA» climb rung 1 — the R1 row predicted FEE_WHY for them and reported a drift the ladder never caused',
@@ -827,6 +881,16 @@ export const ROUTING_ORDER: RouteRule[] = [
   // and before the agreement lane, exactly as the executor orders them.
   { intent: 'RENT_TERMS', note: 'the conditions of renting — provision.ask.rent, never the viewing fee (the [20:40] capture: the client asked what renting costs up front and was told the visit fee twice)',
     fires: t => detectRentTermsAsk(t) },
+  // ── THE VISIT-TERMS ANSWER (Class B; inbound.ts 14712, after RENT_TERMS) ───
+  // «KOI TI SE USLOVITE ZA POSETATA ?» and its deictic follow-up «POJASNI GI»
+  // ask what the CONDITIONS OF THE VISIT are; the answer is the visit-fee
+  // disclosure for the session's market, never the closing fallback promise.
+  // The follow-up binds to the record of her last line (the slot), exactly as
+  // the executor reads it. A rent-terms ask keeps RENT_TERMS above; a stock
+  // request that happens to ask conditions is claimed earlier by STOCK_ABSENCE_ASK.
+  { intent: 'VISIT_TERMS', note: 'the visit terms — the visit-fee disclosure for the session market (buy 500/10 EUR, rent 300/5 EUR), never the closing promise; explicit terms asks and their deictic follow-up «POJASNI GI» after a line that named the visit terms (Class B)',
+    fires: (t, _s, sl) => !detectRentTermsAsk(t)
+      && detectVisitConditionsAsk(t, { termsOnTable: sl.lastReplyNamedVisitTerms === true }) },
   // ── THE MONEY-FAMILY MIRROR (Phase 4, slice 2) ────────────────────────────
   // The executor\'s fee legs are ONE region with a fixed order (inbound.ts
   // 7397–10180), and each leg logs a different tag for the same words: a
@@ -1804,6 +1868,10 @@ const K = (note: string): LaneEntry => ({ intent: null, marker: true, note: `not
 export const ROUTE_LANES: Record<string, LaneEntry> = {
   // --- already mirrored by a ROUTING_ORDER row ---
   ECHO_IGNORED: M('ECHO_IGNORED', 'a painted frame delivered as input — dropped at intake, before the session is read (the [02:04] capture: the funnel answered her own sentence with the fee)'),
+  ARITHMETIC: M('ARITHMETIC', 'simple arithmetic question (Gap 7) — the computed result, never a budget/search; fee-arithmetic traffic keeps its lane'),
+  DISCOVERY_CHANGE: M('DISCOVERY_CHANGE', 'a new type + location criterion change (Class 20; inbound.ts early lane) — rewrites the slot signature and serves the matching rows, never the generic discovery fallback'),
+  SORT_FILTER: M('SORT_FILTER', 're-order or narrow the batch on the table (Gap 8) — never a fresh search'),
+  PROPERTY_MATCH_CLASS: M('PROPERTY_MATCH_CLASS', 'V1 property-match / place-stock resolver (Classes 14/16) — the specific type+region/recall/availability/info row is bound before the funnel reads the session'),
   OFFENSIVE: M('OFFENSIVE', 'zero-output policy beats everything (logged for drift)'),
   WORKDAYS_QUESTION: M('WORKDAYS_QUESTION', 'agency hours, never an owner term'),
   BUSINESS_BUDGET_ASK: M('BUSINESS_BUDGET_ASK', 'state-gated money/lane in intake states'),
@@ -1881,6 +1949,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   // farewell lanes (inbound.ts 9967), so its mirror is BYE / SOFT_REFUSAL — the
   // lane that actually answers.
   'EXIT_CHECK_REPEAT': K('the repeat of an exit-shaped turn — logs and CONTINUES into the farewell lanes, so it has no serve of its own'),
+  PENDING_EXPIRED: K('the stale-offer expiry notice — answered before route prediction so an expired bare «да» cannot reopen the ladder or the fallback; there is no routable ask for the mirror to predict'),
   'FEE_AMOUNT_ASK:fast': M('FEE_AMOUNT_ASK', 'exact fee amount asked (the arbiter feeAmount claim)'),
   'FEE_COMPLAINT:fast': M('FEE_COMPLAINT', 'fee resistance in the ladder'),
   FEE_ASK: M('FEE_ASK', 'the deterministic visit-fee disclosure served by the responder when no money lane claimed the closing turn — logged so the disclose is never an unaddressed serve'),
@@ -1944,6 +2013,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   PROXY_CONTACT: M('PROXY_CONTACT', 'contact via the agency, never in closing (where the fee protocol owns the contact)'),
   RECOMMEND_ASK: M('RECOMMEND_ASK', '“koj bi mi go preporacale?” — a judgment over the discussed flats, never the same cards again (inbound.ts 10432)'),
   RENT_TERMS: M('RENT_TERMS', 'the conditions of renting (commission tiers, first rent + deposit, one-year minimum) — provision.ask.rent, never the viewing fee'),
+  VISIT_TERMS: M('VISIT_TERMS', 'the visit terms — the visit-fee disclosure for the session market, never the closing fallback promise; explicit asks and the deictic follow-up «POJASNI GI» bound to the record of her last line (Class B)'),
   FEE_AGREED_FIRST: M('FEE_AGREED_FIRST', 'the first «да» after the fee disclosure — agreement opens contact collection'),
   'REMARK:bank': M('REMARK', 'bank-backed generic remark — the same lane as REMARK:fast, different wording source'),
   'REMARK:fast': M('REMARK', 'generic remark (deterministic) — one intent for both tags'),
