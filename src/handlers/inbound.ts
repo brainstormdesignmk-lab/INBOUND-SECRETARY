@@ -1,6 +1,6 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
-import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, type FindTheHouseResolution } from '../llm/v1Classes';
+import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseRegionFilterClass, type FindTheHouseResolution } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, extractPropertyArithmetic, extractArithmeticCompound, applyPropertyArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter, type PropertyArithmeticSpec, type ArithmeticResult } from '../llm/deterministic';
 import { namesVisitTerms } from '../llm/visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
@@ -4069,12 +4069,384 @@ export class InboundHandler {
     session.slots.visitTime = said;
   }
 
+  /** THE FULL SERVED HISTORY (Classes E/F): every property presented in this
+   *  chat, in order — presentedIds, propertyHistory, servedSet and the typed
+   *  entity ring. servedSet alone is the LAST answer (§3), not the whole list. */
+  private servedHistoryIds(session: ChatSession): number[] {
+    const s = session.slots;
+    const out: number[] = [];
+    const add = (id: number): void => {
+      if (Number.isFinite(id) && id > 0 && !out.includes(id)) out.push(id);
+    };
+    for (const id of s.presentedIds ?? []) add(id);
+    for (const id of s.propertyHistory ?? []) add(id);
+    for (const id of s.servedSet ?? []) add(id);
+    const addEnts = (list?: ServedEntity[]): void => {
+      for (const e of list ?? []) {
+        if (e.type === 'property' && e.propertyId != null) add(e.propertyId);
+      }
+    };
+    addEnts(s.lastServedEntities);
+    const ring = s.recentServedEntities ?? [];
+    for (let i = ring.length - 1; i >= 0; i--) addEnts(ring[i]);
+    return out;
+  }
+
+  /** The rows still promised/queued after the cards already on screen: the
+   *  one-turn offer arm, the batch remainder queue, the ladder queue and any
+   *  live proposal's promised set, in that order. */
+  private pendingRemainderIds(session: ChatSession): number[] {
+    const s = session.slots;
+    const out: number[] = [];
+    const add = (ids?: number[]): void => {
+      for (const id of ids ?? []) {
+        if (Number.isFinite(id) && id > 0 && !out.includes(id)) out.push(id);
+      }
+    };
+    add(s.moreOfferPending);
+    add(s.batchRemainder?.queue);
+    add(s.ladderQueue);
+    add(session.pendingActionProposal?.promisedSet);
+    return out;
+  }
+
+  private async propertiesForIds(ids: number[]): Promise<Property[]> {
+    const out: Property[] = [];
+    const seen = new Set<number>();
+    for (const id of ids) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const p = await this.deps.properties.getByEb(id).catch(() => undefined)
+        ?? await this.deps.properties.getById(id).catch(() => undefined);
+      if (p) out.push(p);
+    }
+    return out;
+  }
+
+  /** CLASS E — the last/rest/all reply: serve the promised row(s) as fresh
+   *  cards AND repeat the FULL list of everything served in this chat. The
+   *  old rows are compact list lines (ЕБ N), never new cards. servedSet grows
+   *  to the full list via the typed entities returned to processTurn. */
+  private async handleTheLastOneClass(
+    session: ChatSession,
+    text: string,
+    parsed: NonNullable<ReturnType<typeof parseTheLastOneClass>>,
+  ): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
+    const s = session.slots;
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return undefined;
+    // A bare «и последниот» after the floor answer belongs to the floor/info lane.
+    if (s.lastReplyNamedFloor === true && parsed.form === 'last_one_bare') return undefined;
+    const prior = this.servedHistoryIds(session);
+    const pending = this.pendingRemainderIds(session).filter(id => !prior.includes(id));
+    // With no queued remainder the ordinary presentation/comparison lanes own
+    // «сите»/«all of them» (e.g. «НА СИТЕ» after a rate list).
+    if (pending.length === 0) return undefined;
+    const newIds = parsed.kind === 'last' ? [pending[pending.length - 1]!] : pending;
+    const newProps = await this.propertiesForIds(newIds);
+    if (newProps.length === 0) return undefined;
+    const fullIds = [...new Set([...prior, ...newIds])];
+    const fullProps = await this.propertiesForIds(fullIds);
+    if (fullProps.length === 0) return undefined;
+    const validFull = fullProps.map(p => p.eb);
+    s.currentBatch = newIds;
+    s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...newIds])];
+    s.servedSet = validFull;
+    s.propertyHistory = [...new Set([...(s.propertyHistory ?? []), ...validFull])].slice(-20);
+    s.moreOfferPending = undefined;
+    s.moreOfferInbound = undefined;
+    s.batchRemainder = undefined;
+    s.areaExhausted = false;
+    if (s.ladderQueue?.length) {
+      s.ladderQueue = s.ladderQueue.filter(id => !newIds.includes(id));
+      if (s.ladderQueue.length === 0) s.ladderQueue = undefined;
+    }
+    if (session.pendingActionProposal?.promisedSet?.some(id => newIds.includes(id))) {
+      session.pendingActionProposal = undefined;
+    }
+    const cards = newProps.map(p => buildPropertyCard(p)).join('\n\n');
+    const intro = parsed.kind === 'last' && newProps.length === 1
+      ? 'Еве го и последниот имот од листата:'
+      : `Еве ги останатите опции (${newProps.length}):`;
+    const money = (n: number): string => n.toLocaleString('mk-MK');
+    const fullLine = `Целата листа досега (${fullProps.length}): ` + fullProps.map(p =>
+      `ЕБ ${p.eb}${typeof p.price === 'number' ? ` — ${money(p.price)} евра` : ''}`).join(' · ');
+    const reply = `${intro}\n\n${cards}\n\n${fullLine}\n\nАко сакате, можам да Ви дадам цена за м² за сите станови од листата.`;
+    console.log(`[class-fix] the-last-one kind=${parsed.kind} new=${newIds.join(',')} total=${validFull.length}`);
+    return { reply, entities: fullProps.map(p => ({ type: 'property' as const, propertyId: p.eb })) };
+  }
+
+  /** CLASS F — the price-per-m² list for EVERY served flat, resolved from the
+   *  whole served history (not only the last servedSet). */
+  private async handlePricePerM2ListClass(
+    session: ChatSession,
+    text: string,
+    parsed: NonNullable<ReturnType<typeof parsePricePerM2ListClass>>,
+  ): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
+    if (detectProvisionAsk(text) || detectProvisionWho(text) || detectFeeWhy(text)
+      || detectFeeAmountAsk(text) || detectVisitCancellation(text)
+      || detectVisitRequest(text) || detectVisitInterest(text)) return undefined;
+    // «на сите» trips the fee-universal detector even on a property list; only
+    // a sentence that actually talks about the viewing charge is fee traffic.
+    const feeObject = /(?:посета|посети|viewing|fee|надомест|такса|провизиј|provision|commission|наплат\p{L}*|naplat\p{L}*)/iu.test(text);
+    if (feeObject && (isFeeTraffic(text) || detectFeeNag(text))) return undefined;
+    const s = session.slots;
+    const ids = this.servedHistoryIds(session);
+    if (ids.length === 0) return undefined;
+    const rates = await this.perM2TableSet(session, { ids });
+    if (rates.length === 0) return undefined;
+    const rateIds = rates.map(r => r.p.eb);
+    s.comparisonList = { ids: rateIds, type: 'per_m2', state: 'open', updatedAt: Date.now() };
+    s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...rateIds])];
+    s.servedSet = rateIds;
+    const lines = rates.map(({ p, rate }) => {
+      noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
+      return this.perM2RateLine(p, rate, session);
+    });
+    const answer = lines.join('\n');
+    console.log(`[class-fix] price-per-m2-list form=${parsed.form} ids=${rateIds.join(',')} count=${rateIds.length}`);
+    return { reply: answer, entities: rates.map(r => ({ type: 'property' as const, propertyId: r.p.eb })) };
+  }
+
+  private static readonly REGION_PLACE_TYPES = new Set([
+    'suburb', 'neighbourhood', 'neighborhood', 'quarter', 'street', 'locality', 'city_district',
+  ]);
+
+  /** CLASS G — resolve every named place to a REGION/STREET type. A landmark,
+   *  mall, church, hall or bus stop makes the whole class stand down. */
+  private async resolveRegionFilterPlaces(candidates: string[]): Promise<Array<{ name: string; lat: number; lon: number; type?: string; street?: string }> | undefined> {
+    if (candidates.length === 0) return undefined;
+    const out: Array<{ name: string; lat: number; lon: number; type?: string; street?: string }> = [];
+    for (const cand of candidates) {
+      const name = cand.trim();
+      if (!name) return undefined;
+      const hit = this.findPlaceCached(name)
+        ?? this.streetHitFor(name)
+        ?? this.resolvePlace(name);
+      if (!hit) return undefined;
+      const type = (hit.type ?? '').toLowerCase();
+      if (!InboundHandler.REGION_PLACE_TYPES.has(type)) return undefined;
+      const resolvedName = hit.name || name;
+      out.push({
+        name: resolvedName, lat: hit.lat, lon: hit.lon, type,
+        ...(type === 'street' ? { street: resolvedName } : {}),
+      });
+    }
+    return out;
+  }
+
+  private applyRegionCriteria(s: SlotData, text: string): void {
+    const ex = extractSlots(text);
+    if (ex.service !== undefined) s.service = ex.service;
+    if (ex.bedrooms !== undefined) {
+      s.bedrooms = ex.bedrooms;
+      delete s.bedroomsMin;
+      delete s.bedroomsMax;
+      delete s.bedroomsAlt;
+    }
+    if (ex.bedroomsMin !== undefined) {
+      s.bedroomsMin = ex.bedroomsMin;
+      s.bedroomsMax = ex.bedroomsMax ?? ex.bedroomsMin;
+      delete s.bedrooms;
+    }
+    if (ex.categoryBudgets && ex.categoryBudgets.length >= 2) {
+      const obj: Record<string, string> = {};
+      for (const c of ex.categoryBudgets) obj[String(c.rooms)] = c.budget;
+      s.categoryBudgets = obj;
+      s.bedroomsMin = ex.bedroomsMin ?? Math.min(...ex.categoryBudgets.map(c => c.rooms));
+      s.bedroomsMax = ex.bedroomsMax ?? Math.max(...ex.categoryBudgets.map(c => c.rooms));
+      delete s.bedrooms;
+    }
+    if (ex.budget !== undefined) s.budget = ex.budget;
+    if (ex.priceMin !== undefined) s.priceMin = ex.priceMin;
+    if (ex.sqm !== undefined) s.sqm = ex.sqm;
+    if (ex.sqmRate !== undefined) s.sqmRate = ex.sqmRate;
+    if (ex.house !== undefined) s.house = ex.house;
+    if (ex.business !== undefined) s.business = ex.business;
+    if (ex.plac !== undefined) s.plac = ex.plac;
+    if (ex.garsonjera !== undefined) s.garsonjera = ex.garsonjera;
+  }
+
+  private regionRowMatches(session: ChatSession, p: Property, places: Array<{ name: string; lat: number; lon: number; type?: string; street?: string }>): boolean {
+    const inRegion = places.some(place => {
+      if (place.street && p.address && streetNameAgrees(place.street, p.address)) return true;
+      if (typeof p.lat === 'number' && typeof p.lon === 'number' && p.lat !== 0 && p.lon !== 0) {
+        return this.placeDistM(place, p.lat, p.lon) <= 1000;
+      }
+      return false;
+    });
+    if (!inRegion) return false;
+    const s = session.slots;
+    if (s.service && p.service && p.service !== s.service) return false;
+    if (s.plac === true) { if (p.plac !== true) return false; } else if (p.plac === true) return false;
+    if (s.business === true) { if (p.business !== true) return false; } else if (p.business === true) return false;
+    if (s.house === true) { if (p.house !== true) return false; } else if (p.house === true) return false;
+    if (s.flat === true || s.house === false) {
+      if (p.house === true || p.business === true || p.plac === true) return false;
+    }
+    if (s.garsonjera === true && p.studio !== true) return false;
+    const num = (v: unknown): number | undefined => {
+      if (v === undefined || v === null) return undefined;
+      const n = Number(String(v).replace(/[^\d]/gu, ''));
+      return Number.isFinite(n) ? n : undefined;
+    };
+    const price = typeof p.price === 'number' ? p.price : undefined;
+    const pBed = p.bedrooms ?? (p.studio ? 1 : undefined);
+    const cats = Object.entries(s.categoryBudgets ?? {}).map(([k, v]) => [Number(k), num(v)] as [number, number | undefined]);
+    if (cats.length >= 2) {
+      const hit = cats.find(([rooms]) => pBed !== undefined && rooms === pBed);
+      if (!hit || hit[1] === undefined || price === undefined || price > hit[1]) return false;
+    } else {
+      if (s.bedrooms !== undefined && pBed !== s.bedrooms) return false;
+      if (s.bedroomsMin !== undefined || s.bedroomsMax !== undefined) {
+        if (pBed === undefined) return false;
+        if (s.bedroomsMin !== undefined && pBed < s.bedroomsMin) return false;
+        if (s.bedroomsMax !== undefined && pBed > s.bedroomsMax) return false;
+      }
+      const budget = num(s.budget);
+      if (budget !== undefined && price !== undefined && price > budget) return false;
+    }
+    const min = num(s.priceMin);
+    if (min !== undefined && price !== undefined && price < min) return false;
+    if (s.sqmRate !== undefined && price !== undefined && typeof p.sqm === 'number' && p.sqm > 0) {
+      if (price / p.sqm > s.sqmRate) return false;
+    }
+    if (s.sqm !== undefined && typeof p.sqm === 'number' && p.sqm < s.sqm) return false;
+    return true;
+  }
+
+  /** CLASS G — serve ALL matching options in the named region(s) at once. */
+  private async handleRegionFilterClass(
+    session: ChatSession,
+    text: string,
+    parsed: NonNullable<ReturnType<typeof parseRegionFilterClass>>,
+    followUp: boolean,
+  ): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectProvisionAsk(text)
+      || detectProvisionWho(text) || detectVisitCancellation(text) || detectVisitRequest(text)
+      || detectVisitInterest(text)) return undefined;
+    const s = session.slots;
+    if (['closing', 'contact_collection', 'visit_scheduling', 'owner_checking', 'time_confirm',
+      'pending', 'queued', 'escalated', 'terminated'].includes(session.state)) return undefined;
+    const places = await this.resolveRegionFilterPlaces(parsed.names);
+    if (!places) return undefined;
+    if (!followUp) {
+      // A new region filter is a fresh full-set presentation: clear the old
+      // search's cards/queues so servedSet is exactly this region's options.
+      s.presentedIds = [];
+      s.currentBatch = [];
+      s.servedSet = [];
+      s.propertyHistory = [];
+      s.describedEbs = [];
+      s.askedEbs = [];
+      s.ladderQueue = undefined;
+      s.batchRemainder = undefined;
+      s.moreOfferPending = undefined;
+      s.moreOfferInbound = undefined;
+      s.areaExhausted = false;
+      session.pendingActionProposal = undefined;
+      s.comparisonList = undefined;
+      s.location = undefined;
+      s.streetArea = undefined;
+      s.areaAlternative = undefined;
+      s.ladderKey = undefined;
+    }
+    if (!followUp) this.applyRegionCriteria(s, text);
+    s.regionFilter = places.map(p => p.name);
+    s.poiPlaces = places.map(p => ({ name: p.name, lat: p.lat, lon: p.lon, ...(p.street ? { street: p.street } : {}) }));
+    s.poiAnchor = places[0]!.name;
+    const streetPlaces = places.filter(p => p.street);
+    if (streetPlaces.length > 0) {
+      s.streetAnchor = streetPlaces[0]!.street;
+      s.streetAnchors = streetPlaces.map(p => p.street!).filter(Boolean);
+    } else {
+      s.streetAnchor = undefined;
+      s.streetAnchors = undefined;
+    }
+    const all = await this.deps.properties.getAll().catch(() => []);
+    const distToPlaces = (p: Property): number => {
+      if (typeof p.lat !== 'number' || typeof p.lon !== 'number' || p.lat === 0 || p.lon === 0) return Number.POSITIVE_INFINITY;
+      return Math.min(...places.map(place => this.placeDistM(place, p.lat!, p.lon!)));
+    };
+    const matched = all
+      .filter(p => this.regionRowMatches(session, p, places))
+      .sort((a, b) => distToPlaces(a) - distToPlaces(b) || a.eb - b.eb);
+    const props = await this.propertiesForIds(matched.map(p => p.eb));
+    const regionLabel = places.map(p => p.name).join(' и ');
+    if (props.length === 0) {
+      return { reply: `Во реоните ${regionLabel} моментално немам опции што одговараат на Вашите барања. Дали сакате да го прошириме пребарувањето?` };
+    }
+    await this.landmarks.enrich(props);
+    const ids = props.map(p => p.eb);
+    s.currentBatch = ids;
+    s.presentedIds = ids;
+    s.servedSet = ids;
+    s.propertyHistory = ids.slice(-20);
+    s.describedEbs = ids;
+    s.askedEbs = ids;
+    s.batchRemainder = undefined;
+    s.moreOfferPending = undefined;
+    s.moreOfferInbound = undefined;
+    s.ladderQueue = undefined;
+    s.areaExhausted = false;
+    const intro = `Еве ги сите достапни опции за ${regionLabel}:`;
+    const reply = `${intro}\n\n${props.map(p => buildPropertyCard(p)).join('\n\n')}`;
+    console.log(`[class-fix] region-filter regions=${places.map(p => p.name).join('/')} matched=${ids.join(',')} count=${ids.length}`);
+    return { reply, entities: props.map(p => ({ type: 'property' as const, propertyId: p.eb })) };
+  }
+
+  /** CLASSES E/F/G turn resolver: region filter (including a criteria follow-up
+   *  inside the active region filter), the last-one class and the all-served
+   *  price-per-m² list. Existing lanes keep every shape they own. */
+  private async resolveRelatedClassTurn(
+    session: ChatSession,
+    text: string,
+  ): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
+    const s = session.slots;
+    const region = parseRegionFilterClass(text);
+    if (region) {
+      const handled = await this.handleRegionFilterClass(session, text, region, false);
+      if (handled) return handled;
+    }
+    if (s.regionFilter?.length) {
+      const looksLikeSearch = /(?:sakam|baram|kupam|iznajmam|барам|сакам|купувам|изнајмувам|search|looking|want|treba|треба)/iu.test(text);
+      const ex = extractSlots(text);
+      const hasNumeric = ex.budget !== undefined || ex.bedrooms !== undefined
+        || ex.bedroomsMin !== undefined || !!ex.categoryBudgets?.length
+        || ex.sqm !== undefined || ex.sqmRate !== undefined || ex.priceMin !== undefined;
+      if (!looksLikeSearch && hasNumeric
+        && !isFeeTraffic(text) && !detectFeeNag(text) && !detectVisitCancellation(text)
+        && !detectVisitRequest(text) && !detectVisitInterest(text)) {
+        this.applyRegionCriteria(s, text);
+        const handled = await this.handleRegionFilterClass(session, text, {
+          names: s.regionFilter, form: 'region_followup', variant: text, matched: [],
+        }, true);
+        if (handled) return handled;
+      }
+    }
+    const last = parseTheLastOneClass(text);
+    if (last) {
+      const handled = await this.handleTheLastOneClass(session, text, last);
+      if (handled) return handled;
+    }
+    const rates = parsePricePerM2ListClass(text);
+    if (rates) {
+      const handled = await this.handlePricePerM2ListClass(session, text, rates);
+      if (handled) return handled;
+    }
+    return undefined;
+  }
+
   /** CLASS A/C/D + CLASS B: the specific-property / site-listing / rent
    *  resolver. It runs before every fee and property lane so the client's
    *  reference to the house he saw (or the rent he states) reaches the
    *  helpful mode, never discovery and never the viewing-fee ladder. */
-  private async resolveNewClassTurn(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput } | undefined> {
+  private async resolveNewClassTurn(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
     const s = session.slots;
+    // CLASSES E/F/G — the last-one full-list serve, the price-per-m² list for
+    // ALL served flats, and the named-region filter (all options in the
+    // region(s), not discovery and not a pair).
+    const related = await this.resolveRelatedClassTurn(session, text);
+    if (related) return related;
     // CLASS B — the stated rent is the property's rent, not the viewing fee.
     const rent = parseRentNotFeeClass(text);
     if (rent) {
@@ -4294,7 +4666,7 @@ export class InboundHandler {
    *  existing recall/availability/describe lanes read the session. It applies
    *  the class grammar's type + region filters and binds the specific property
    *  (feed row) the client names; the later lanes then answer with THAT row. */
-  private async preResolveV1Property(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput } | undefined> {
+  private async preResolveV1Property(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
     // CLASS A/C/D + CLASS B: the specific property/site-listing/rent resolver
     // runs before every fee/property lane (and before the fee guards, because
     // a rent mention has already stood the fee ladder down in deterministic.ts).
@@ -11296,7 +11668,7 @@ export class InboundHandler {
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
       pushHistory(session, { role: 'assistant', text: v1Resolved.reply }, this.cfg.maxHistory);
       this.deps.sessions.set(session);
-      await this.sendRaw(session, v1Resolved.reply, 'deterministic', undefined, v1Resolved.proposal);
+      await this.sendRaw(session, v1Resolved.reply, 'deterministic', v1Resolved.entities, v1Resolved.proposal);
       return;
     }
     // THE CLIENT'S STATED RADIUS (the [18:28] capture): «ДО 2KM» widens the

@@ -1,0 +1,211 @@
+{
+  "class": "price-per-m2-list",
+  "structural_forms": [
+    "list_with_rate",
+    "rate_for_flats",
+    "list_rate",
+    "comparison_rate",
+    "comparison_command"
+  ],
+  "variants": {
+    "cyrillic": {
+      "list_with_rate": [
+        "направи ми листа со цена за м2 на становиве",
+        "направи ми листа со цена за м2 на сите станови",
+        "направи ми листа на становиве со цена за м2",
+        "дај ми листа со цена за м2 на становиве",
+        "направи ми листа со цени по м2",
+        "направи ми листа со цена по квадрат на становите"
+      ],
+      "rate_for_flats": [
+        "цена за м2 на становиве",
+        "цена за м2 на сите станови",
+        "цени по м2 на становиве",
+        "цена по квадрат на становиве",
+        "цени по квадрат на сите станови"
+      ],
+      "list_rate": [
+        "листа со цена за м2",
+        "листа со цени по м2",
+        "листа со цена по квадрат",
+        "листа на цени по м2"
+      ],
+      "comparison_rate": [
+        "споредба на цени по квадрат",
+        "споредба на цените по м2",
+        "споредба на цени по м2"
+      ],
+      "comparison_command": [
+        "направи ми компарација",
+        "направи ми споредба",
+        "направи ми табела со цени по м2"
+      ]
+    },
+    "latin": {
+      "list_with_rate": [
+        "napravi mi lista so cena za m2 na stanovive",
+        "napravi mi lista so cena za m2 na site stanovi",
+        "napravi mi lista na stanovive so cena za m2",
+        "daj mi lista so cena za m2 na stanovive",
+        "napravi mi lista so ceni po m2",
+        "napravi mi lista so cena po kvadrat na stanovite"
+      ],
+      "rate_for_flats": [
+        "cena za m2 na stanovive",
+        "cena za m2 na site stanovi",
+        "ceni po m2 na stanovive",
+        "cena po kvadrat na stanovive",
+        "ceni po kvadrat na site stanovi"
+      ],
+      "list_rate": [
+        "lista so cena za m2",
+        "lista so ceni po m2",
+        "lista so cena po kvadrat",
+        "lista na ceni po m2"
+      ],
+      "comparison_rate": [
+        "sporedba na ceni po kvadrat",
+        "sporedba na cenite po m2",
+        "sporedba na ceni po m2"
+      ],
+      "comparison_command": [
+        "napravi mi komparacija",
+        "napravi mi sporedba",
+        "napravi mi tabela so ceni po m2"
+      ]
+    },
+    "english": {
+      "list_with_rate": [
+        "make me a list with the price per m² for the flats",
+        "make me a list with price per m² for the flats",
+        "make a list of flats with price per square metre",
+        "list with the price per m2 for the flats"
+      ],
+      "rate_for_flats": [
+        "the price per m² for the flats",
+        "price per m² for the flats",
+        "the price per m² for all the flats",
+        "price per square for all flats"
+      ],
+      "list_rate": [
+        "price per square list",
+        "price per m² list",
+        "price per m2 list",
+        "list of prices per square"
+      ],
+      "comparison_rate": [
+        "comparison of prices per square",
+        "comparison of prices per m²",
+        "comparison of price per square metre"
+      ],
+      "comparison_command": [
+        "make me a comparison",
+        "make a comparison",
+        "compare the flats",
+        "make me a comparison table"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "направи ми листа со цена за м2 на становиве",
+    "price per square list"
+  ],
+  "inflections": [
+    "становиве",
+    "становите",
+    "stanovive",
+    "stanovite"
+  ],
+  "sources": {
+    "detectors_lines": 14723,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190630,
+    "chat_rows": 652,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

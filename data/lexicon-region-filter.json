@@ -1,0 +1,196 @@
+{
+  "class": "region-filter",
+  "structural_forms": [
+    "around_region",
+    "on_street",
+    "region_around",
+    "near_region_or_street",
+    "street_or_street",
+    "reported_phrase"
+  ],
+  "variants": {
+    "cyrillic": {
+      "around_region": [
+        "околу Буњаковец",
+        "околу Рузвелтова"
+      ],
+      "on_street": [
+        "на Рузвелтова",
+        "на Ленинова"
+      ],
+      "region_around": [
+        "реонот околу Буњаковец",
+        "реонот околу Рузвелтова"
+      ],
+      "near_region_or_street": [
+        "близу Буњаковец или Рузвелтова",
+        "околу Буњаковец или Рузвелтова"
+      ],
+      "street_or_street": [
+        "на Рузвелтова или на Ленинова",
+        "на Рузвелтова или Ленинова"
+      ],
+      "reported_phrase": [
+        "околу Буњаковец реонот ми е интересен или на Рузвелтова"
+      ]
+    },
+    "latin": {
+      "around_region": [
+        "okolu Bunjakovec",
+        "okolu Bunyakovets",
+        "okolu Ruzveltova",
+        "okolu Roosevelt"
+      ],
+      "on_street": [
+        "na Ruzveltova",
+        "na Roosevelt",
+        "na Leninova"
+      ],
+      "region_around": [
+        "reonot okolu Bunjakovec",
+        "reonot okolu Bunyakovets",
+        "reonot okolu Ruzveltova"
+      ],
+      "near_region_or_street": [
+        "near Bunjakovec or Roosevelt",
+        "near Bunyakovets or Roosevelt",
+        "around Bunjakovec or Roosevelt",
+        "around Bunyakovets or Roosevelt"
+      ],
+      "street_or_street": [
+        "na Ruzveltova ili na Leninova",
+        "na Ruzveltova ili Leninova"
+      ],
+      "reported_phrase": [
+        "okolu Bunyakovets reonot mi e interesen ili na Ruzveltova",
+        "okolu Bunjakovec reonot mi e interesen ili na Ruzveltova"
+      ]
+    },
+    "english": {
+      "around_region": [
+        "around Bunjakovets",
+        "around Bunyakovets",
+        "around Roosevelt"
+      ],
+      "on_street": [
+        "on Roosevelt",
+        "on Ruzveltova"
+      ],
+      "region_around": [
+        "the region around Bunyakovets",
+        "the region around Bunjakovets",
+        "the region around Roosevelt"
+      ],
+      "near_region_or_street": [
+        "near Bunyakovets or Roosevelt",
+        "near Bunjakovets or Roosevelt",
+        "around Bunyakovets or Roosevelt",
+        "near Roosevelt or Bunyakovets"
+      ],
+      "street_or_street": [
+        "on Roosevelt or on Ruzveltova",
+        "on Roosevelt or Ruzveltova"
+      ],
+      "reported_phrase": [
+        "around Bunyakovets region is interesting or on Roosevelt"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "околу Буњаковец",
+    "near Bunyakovets or Roosevelt"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 14723,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190630,
+    "chat_rows": 652,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

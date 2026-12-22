@@ -659,6 +659,10 @@ export interface SlotData {
    *  (1/2, 3/1, 2/3 for three places). Absent or a single entry keeps the
    *  single-anchor serve (the two nearest to that place). */
   poiPlaces?: Array<{ name: string; lat: number; lon: number; street?: string }>;
+  /** CLASS G — named region/street filter: the canonical map names the client
+   *  gave as FILTERS (e.g. Буњаковец, Рузвелтова), kept so the next criteria
+   *  answer stays inside the same regions. */
+  regionFilter?: string[];
   /** AN AREA THE CLIENT OFFERED AS AN ALTERNATIVE TO A PLACE («кај X ИЛИ ВО
    *  Аеродром», the [10:20] capture): both sides of the «или» keep their stock.
    *  The area stays in `location` for the wording, but it is ALSO a geography —

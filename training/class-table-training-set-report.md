@@ -1,8 +1,8 @@
 # Class-table and verified-label local-router training set
 
-Generated: 2026-12-21
+Generated: 2026-12-22
 
-File: `training/class-table-training-set.jsonl` — **10361 examples**.
+File: `training/class-table-training-set.jsonl` — **11018 examples**.
 
 Sources:
 - `class_table` — generated class tables (structural form × lexicon variant × script × language × typo variant).
@@ -10,24 +10,24 @@ Sources:
 - `verified_case_alias` — verified case base aliases (`cases.status = 'verified'`, alias `alias_source`).
 - `operator_correction` — `/curate` events and `training/operator-corrections.jsonl`.
 
-Class tables: read 47 class-table typo files from data/.
-Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=30, rejected=0.
+Class tables: read 50 class-table typo files from data/.
+Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=34, rejected=0.
 Case base: DB /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db has no cases/case_aliases tables; verified case aliases=0.
 Operator corrections: operator corrections: file=6, /curate DB=2, unique=8.
-Candidate backlog (not in training): 30. Rejected decisions (audit/negatives, not in training): 0.
-New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing).
+Candidate backlog (not in training): 34. Rejected decisions (audit/negatives, not in training): 0.
+New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter).
 
 ## Counts per source
 | key | examples |
 | --- | ---: |
-| class_table | 10351 |
+| class_table | 11008 |
 | operator_correction | 8 |
 | verified_routing_example | 2 |
 
 ## Counts per split
 | key | examples |
 | --- | ---: |
-| train | 8060 |
+| train | 8717 |
 | eval | 2301 |
 
 ## Counts per class
@@ -46,8 +46,10 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 | sort-filter | 294 |
 | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
 | presentation-batch | 279 |
+| price-per-m2-list | 272 |
 | served-entity-deictic | 266 |
 | rent-not-fee | 260 |
+| region-filter | 218 |
 | visit-lifecycle-recipients | 205 |
 | discovery-vs-helpful | 203 |
 | distance | 199 |
@@ -57,6 +59,7 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 | landmark-name | 188 |
 | arithmetic-compound | 182 |
 | site-listing | 170 |
+| the-last-one | 167 |
 | transfer-tax | 165 |
 | landmark-protocol | 164 |
 | discovery-change | 154 |
@@ -85,14 +88,14 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 ## Counts per script
 | key | examples |
 | --- | ---: |
-| Latin | 6176 |
-| Cyrillic | 4185 |
+| Latin | 6589 |
+| Cyrillic | 4429 |
 
 ## Counts per language
 | key | examples |
 | --- | ---: |
-| Macedonian | 8061 |
-| English | 2300 |
+| Macedonian | 8538 |
+| English | 2480 |
 
 ## Counts per label
 | key | examples |
@@ -110,8 +113,10 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 | route_to_class:sort-filter | 294 |
 | route_to_class:fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
 | route_to_class:presentation-batch | 279 |
+| route_to_class:price-per-m2-list | 272 |
 | route_to_class:served-entity-deictic | 266 |
 | route_to_class:rent-not-fee | 260 |
+| route_to_class:region-filter | 218 |
 | route_to_class:visit-lifecycle-recipients | 205 |
 | route_to_class:discovery-vs-helpful | 203 |
 | route_to_class:distance | 199 |
@@ -121,6 +126,7 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 | route_to_class:landmark-name | 188 |
 | route_to_class:arithmetic-compound | 182 |
 | route_to_class:site-listing | 170 |
+| route_to_class:the-last-one | 167 |
 | route_to_class:transfer-tax | 165 |
 | route_to_class:landmark-protocol | 164 |
 | route_to_class:discovery-change | 154 |

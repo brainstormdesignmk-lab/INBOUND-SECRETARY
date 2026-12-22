@@ -147,7 +147,7 @@ export const COMPARISON_CLASS: ClassDef = {
       comparison_command: ['спореди ги', 'направи споредба', 'направи ми споредба на цени по квадрат', 'споредба на цени по м²', 'споредба', 'спореди ги овие станови'],
       list_ask: ['направи ми листа на становиве со цена за м²', 'дај ми листа на станови со цени по м²', 'листа на цени по квадрат', 'излистај станови по м²', 'направи ми листа со цени'],
       set_2: ['овие два по м²', 'двете по м²', 'овие два по квадрат', 'колку е овие два по м²'],
-      set_3: ['овие три по м²', 'овие три по квадрат', 'колку е овие три по м²', 'сите три по м²'],
+      set_3: ['овие три по м²', 'овие три по квадрат', 'колку е овие три по м²', 'сите три по м²', 'КОЛКУ БИ ДОШЛЕ ОВИЕ ТРИ СТАНА ПО М2'],
       set_4: ['овие четири по м²', 'сите четири по квадрат', 'колку е овие четири по м²'],
     },
     latin: {
@@ -1528,6 +1528,129 @@ const SITE_LISTING_CLASS: ClassDef = {
   inflections: ['куќата', 'kukjata'],
 };
 
+const THE_LAST_ONE_CLASS: ClassDef = {
+  class: 'the-last-one',
+  file: 'data/lexicon-the-last-one.json',
+  structural_forms: ['last_one_command', 'last_one_bare', 'rest', 'all'],
+  lexical: {
+    cyrillic: {
+      last_one_command: ['дај го и последниот', 'дај ми го последниот', 'покажи го и последниот', 'покажи ми го последниот'],
+      last_one_bare: ['последниот', 'последниов', 'последната', 'последното', 'последните'],
+      rest: ['останатите', 'останатиот', 'сите останати', 'останативе'],
+      all: ['сите', 'сите нив', 'целата листа'],
+    },
+    latin: {
+      last_one_command: ['daj go i posledniot', 'daj mi go posledniot', 'pokazi go i posledniot', 'pokazi mi go posledniot'],
+      last_one_bare: ['posledniot', 'posledniov', 'poslednata', 'poslednoto', 'poslednite'],
+      rest: ['ostanatite', 'ostanatiot', 'site ostanati'],
+      all: ['site', 'site niv', 'celata lista'],
+    },
+    english: {
+      last_one_command: ['give me the last one', 'show me the last one', 'give me the last property', 'show the last one'],
+      last_one_bare: ['the last one', 'the last flat', 'the last property'],
+      rest: ['the rest', 'the rest of them', 'the remaining ones'],
+      all: ['all of them', 'all of the flats', 'all the flats'],
+    },
+  },
+  colloquial: ['дај го и последниот', 'give me the last one'],
+  inflections: ['последниот', 'последниов', 'последната', 'последното', 'последните'],
+};
+
+const PRICE_PER_M2_LIST_CLASS: ClassDef = {
+  class: 'price-per-m2-list',
+  file: 'data/lexicon-price-per-m2-list.json',
+  structural_forms: ['list_with_rate', 'rate_for_flats', 'list_rate', 'comparison_rate', 'comparison_command'],
+  lexical: {
+    cyrillic: {
+      list_with_rate: [
+        'направи ми листа со цена за м2 на становиве',
+        'направи ми листа со цена за м2 на сите станови',
+        'направи ми листа на становиве со цена за м2',
+        'дај ми листа со цена за м2 на становиве',
+        'направи ми листа со цени по м2',
+        'направи ми листа со цена по квадрат на становите',
+      ],
+      rate_for_flats: [
+        'цена за м2 на становиве', 'цена за м2 на сите станови',
+        'цени по м2 на становиве', 'цена по квадрат на становиве',
+        'цени по квадрат на сите станови',
+      ],
+      list_rate: ['листа со цена за м2', 'листа со цени по м2', 'листа со цена по квадрат', 'листа на цени по м2'],
+      comparison_rate: ['споредба на цени по квадрат', 'споредба на цените по м2', 'споредба на цени по м2'],
+      comparison_command: ['направи ми компарација', 'направи ми споредба', 'направи ми табела со цени по м2'],
+    },
+    latin: {
+      list_with_rate: [
+        'napravi mi lista so cena za m2 na stanovive',
+        'napravi mi lista so cena za m2 na site stanovi',
+        'napravi mi lista na stanovive so cena za m2',
+        'daj mi lista so cena za m2 na stanovive',
+        'napravi mi lista so ceni po m2',
+        'napravi mi lista so cena po kvadrat na stanovite',
+      ],
+      rate_for_flats: [
+        'cena za m2 na stanovive', 'cena za m2 na site stanovi',
+        'ceni po m2 na stanovive', 'cena po kvadrat na stanovive',
+        'ceni po kvadrat na site stanovi',
+      ],
+      list_rate: ['lista so cena za m2', 'lista so ceni po m2', 'lista so cena po kvadrat', 'lista na ceni po m2'],
+      comparison_rate: ['sporedba na ceni po kvadrat', 'sporedba na cenite po m2', 'sporedba na ceni po m2'],
+      comparison_command: ['napravi mi komparacija', 'napravi mi sporedba', 'napravi mi tabela so ceni po m2'],
+    },
+    english: {
+      list_with_rate: [
+        'make me a list with the price per m² for the flats',
+        'make me a list with price per m² for the flats',
+        'make a list of flats with price per square metre',
+        'list with the price per m2 for the flats',
+      ],
+      rate_for_flats: [
+        'the price per m² for the flats', 'price per m² for the flats',
+        'the price per m² for all the flats', 'price per square for all flats',
+      ],
+      list_rate: ['price per square list', 'price per m² list', 'price per m2 list', 'list of prices per square'],
+      comparison_rate: ['comparison of prices per square', 'comparison of prices per m²', 'comparison of price per square metre'],
+      comparison_command: ['make me a comparison', 'make a comparison', 'compare the flats', 'make me a comparison table'],
+    },
+  },
+  colloquial: ['направи ми листа со цена за м2 на становиве', 'price per square list'],
+  inflections: ['становиве', 'становите', 'stanovive', 'stanovite'],
+};
+
+const REGION_FILTER_CLASS: ClassDef = {
+  class: 'region-filter',
+  file: 'data/lexicon-region-filter.json',
+  structural_forms: ['around_region', 'on_street', 'region_around', 'near_region_or_street', 'street_or_street', 'reported_phrase'],
+  lexical: {
+    cyrillic: {
+      around_region: ['околу Буњаковец', 'околу Рузвелтова'],
+      on_street: ['на Рузвелтова', 'на Ленинова'],
+      region_around: ['реонот околу Буњаковец', 'реонот околу Рузвелтова'],
+      near_region_or_street: ['близу Буњаковец или Рузвелтова', 'околу Буњаковец или Рузвелтова'],
+      street_or_street: ['на Рузвелтова или на Ленинова', 'на Рузвелтова или Ленинова'],
+      reported_phrase: ['околу Буњаковец реонот ми е интересен или на Рузвелтова'],
+    },
+    latin: {
+      around_region: ['okolu Bunjakovec', 'okolu Bunyakovets', 'okolu Ruzveltova', 'okolu Roosevelt'],
+      on_street: ['na Ruzveltova', 'na Roosevelt', 'na Leninova'],
+      region_around: ['reonot okolu Bunjakovec', 'reonot okolu Bunyakovets', 'reonot okolu Ruzveltova'],
+      near_region_or_street: ['near Bunjakovec or Roosevelt', 'near Bunyakovets or Roosevelt', 'around Bunjakovec or Roosevelt', 'around Bunyakovets or Roosevelt'],
+      street_or_street: ['na Ruzveltova ili na Leninova', 'na Ruzveltova ili Leninova'],
+      reported_phrase: ['okolu Bunyakovets reonot mi e interesen ili na Ruzveltova', 'okolu Bunjakovec reonot mi e interesen ili na Ruzveltova'],
+    },
+    english: {
+      around_region: ['around Bunjakovets', 'around Bunyakovets', 'around Roosevelt'],
+      on_street: ['on Roosevelt', 'on Ruzveltova'],
+      region_around: ['the region around Bunyakovets', 'the region around Bunjakovets', 'the region around Roosevelt'],
+      near_region_or_street: ['near Bunyakovets or Roosevelt', 'near Bunjakovets or Roosevelt', 'around Bunyakovets or Roosevelt', 'near Roosevelt or Bunyakovets'],
+      street_or_street: ['on Roosevelt or on Ruzveltova', 'on Roosevelt or Ruzveltova'],
+      reported_phrase: ['around Bunyakovets region is interesting or on Roosevelt'],
+    },
+  },
+  colloquial: ['околу Буњаковец', 'near Bunyakovets or Roosevelt'],
+  inflections: [],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'find-the-house': FIND_THE_HOUSE_CLASS,
   'rent-not-fee': RENT_NOT_FEE_CLASS,
@@ -1568,6 +1691,9 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'landmark-name': LANDMARK_NAME_CLASS,
   'arithmetic-compound': ARITHMETIC_COMPOUND_CLASS,
   'discovery-change': DISCOVERY_CHANGE_CLASS,
+  'the-last-one': THE_LAST_ONE_CLASS,
+  'price-per-m2-list': PRICE_PER_M2_LIST_CLASS,
+  'region-filter': REGION_FILTER_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.

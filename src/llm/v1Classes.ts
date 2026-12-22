@@ -11,7 +11,7 @@
  * availability/information reader.
  */
 import { CLASS_DEFS, type ClassDef } from './variantGrammar';
-import { canonicalFold, matchVariantPhrase, tokensOf } from './variants';
+import { canonicalFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
 import { normalizeMc, foldKnownTypos } from './normalize';
 import { stripNegatedCategoryWords } from './lexicon/property';
 import {
@@ -677,3 +677,166 @@ export function isRentMention(text: string): boolean {
   const hasAmount = /\d/u.test(text) || /\d/u.test(normalizeMc(text));
   return hasRent && hasAmount;
 }
+
+// ── CLASS E: THE LAST ONE ────────────────────────────────────────────────────
+export interface TheLastOneResolution {
+  kind: 'last' | 'rest' | 'all';
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+export function parseTheLastOneClass(text: string): TheLastOneResolution | undefined {
+  const raw = String(text ?? '');
+  if (!raw.trim()) return undefined;
+  // A real site-listing referent keeps its own lane (Class D). Bare «site» is
+  // the Latin transliteration of «сите» and stays with this class.
+  if (/(?:сајт|sajt|website|on\s+your\s+site|на\s+сајт|from\s+your\s+site|the\s+site)/iu.test(raw)) return undefined;
+  const folded = foldKnownTypos(raw);
+  const hits = matchAllClassForms(folded, 'the-last-one');
+  if (hits.length === 0) return undefined;
+  const norm = normalizeMc(folded).toLowerCase();
+  // A storey question and «last time» are not stock asks.
+  if (/(?<![\p{L}\p{N}])(?:спрат|кат)(?:от|а|ови|овите|че|чето|чиња|ната)?(?![\p{L}\p{N}])/u.test(norm)) return undefined;
+  if (/(?<![\p{L}\p{N}])(?:floor|storey|story)(?![\p{L}\p{N}])/iu.test(raw)) return undefined;
+  if (/(?<![\p{L}\p{N}])(?:последн\p{L}*\s+пат)(?![\p{L}\p{N}])/u.test(norm)
+    || /(?<![\p{L}\p{N}])(?:last\s+time)(?![\p{L}\p{N}])/iu.test(raw)) return undefined;
+  // «НА СИТЕ» after a rate list is the per-m² all-served marker (Class F/4).
+  if (/(?<![\p{L}\p{N}])(?:на|na)\s+(?:сите|site)(?![\p{L}\p{N}])/u.test(norm)) return undefined;
+  // Locative «на последниот» without a show/give verb is the top-floor
+  // elliptical reply, not a stock ask.
+  if (/(?<![\p{L}\p{N}])на\s+последниот(?![\p{L}\p{N}])/u.test(norm)
+    && !/(?:покажи|дај|кажи|опиши|pokazi|daj|kazi|opisi|show|give|tell|describe)/iu.test(folded)) return undefined;
+  const best = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  const kind: TheLastOneResolution['kind'] = best.form === 'rest' ? 'rest' : best.form === 'all' ? 'all' : 'last';
+  return { kind, form: best.form, variant: best.variant, matched: hits.map(h => h.variant) };
+}
+
+// ── CLASS F: PRICE-PER-M² LIST ───────────────────────────────────────────────
+export interface PricePerM2ListResolution {
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+export function parsePricePerM2ListClass(text: string): PricePerM2ListResolution | undefined {
+  const raw = String(text ?? '');
+  if (!raw.trim()) return undefined;
+  // An explicitly named flat/EB keeps the direct rate lane.
+  if (/(?:ЕБ|EB|Евидентен\s+број)\s*\d{1,5}/iu.test(raw)) return undefined;
+  const folded = foldKnownTypos(raw);
+  const hits = matchAllClassForms(folded, 'price-per-m2-list');
+  if (hits.length === 0) return undefined;
+  const best = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  return { form: best.form, variant: best.variant, matched: hits.map(h => h.variant) };
+}
+
+// ── CLASS G: REGION AS FILTER ────────────────────────────────────────────────
+export interface RegionFilterResolution {
+  names: string[];
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+const REGION_FILLER_CANON = new Set([
+  'реон', 'реонот', 'реони', 'регион', 'региони', 'ми', 'ни', 'му', 'е',
+  'интересен', 'интересна', 'интересно', 'интересни', 'mi', 'ni', 'mu', 'e',
+  'interesen', 'interesna', 'interesno', 'interesni', 'region', 'regions',
+  'is', 'are', 'interesting', 'in', 'the', 'a', 'an', 'во', 'на',
+].flatMap(s => tokensOf(s)).filter(Boolean));
+
+const REGION_LEAD = new Set([
+  'околу', 'около', 'okolu', 'okolo', 'around', 'near', 'близу', 'близо', 'blizu', 'blizo',
+  'на', 'na', 'on', 'во', 'vo', 'in', 'реонот', 'реони', 'region', 'regions', 'reonot', 'reoni',
+  'крај', 'kaj', 'кај', 'до', 'do', 'тука', 'tuka', 'the', 'a', 'an',
+]);
+const REGION_TAIL = new Set([
+  'реонот', 'реони', 'reonot', 'reoni', 'region', 'regions', 'ми', 'mi', 'ни', 'ni', 'е', 'e',
+  'интересен', 'interesen', 'интересна', 'interesna', 'интересно', 'interesno', 'интересни', 'interesni',
+  'is', 'are', 'interesting', 'the',
+]);
+
+function canonicalRegionName(name: string): string {
+  const trimmed = name.trim().replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, '');
+  const oneToken = /^[^\s]+$/u.test(trimmed);
+  if (oneToken) {
+    if (/^(?:бун.?ак|bun.?ak)/iu.test(trimmed)) return 'Буњаковец';
+    if (/^(?:рузвелт|ruzvelt|roosevelt)/iu.test(trimmed)) return 'Рузвелтова';
+    if (/^(?:ленин|lenin)/iu.test(trimmed)) return 'Ленинова';
+  }
+  return trimmed;
+}
+
+function cleanRegionNames(source: string): string[] {
+  let work = source.toLowerCase();
+  work = work.replace(/(?:(?:реон(?:от|и)?|reon(?:ot|i)?)\s+)?(?:ми|ни|му|mi|ni|mu)\s+(?:е|e)\s+(?:интерес(?:ен|на|но|ни)|interesen|interesna|interesno|interesni)|(?:(?:the\s+)?regions?\s+(?:is|are)\s+interesting)/giu, ' ');
+  const pieces = work.split(/\s+(?:или|ili|or|and|i|и)\s+|[;,/]+/gu);
+  const out: string[] = [];
+  for (const piece of pieces) {
+    const words = piece.split(/\s+/u).map(w => w.replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, '')).filter(Boolean);
+    while (words.length && REGION_LEAD.has(words[0]!.toLowerCase())) words.shift();
+    while (words.length && REGION_TAIL.has(words[words.length - 1]!.toLowerCase())) words.pop();
+    const joined = words.join(' ').trim();
+    if (!joined) continue;
+    const name = canonicalRegionName(joined);
+    if (name && !out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+export function parseRegionFilterClass(text: string): RegionFilterResolution | undefined {
+  const raw = String(text ?? '');
+  if (!raw.trim()) return undefined;
+  const folded = foldKnownTypos(raw);
+  const hits = matchAllClassForms(folded, 'region-filter');
+  if (hits.length > 0) {
+    const best = [...hits].sort((a, b) =>
+      tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+    const rawTokens = tokensOf(folded);
+    const varTokens = tokensOf(best.variant);
+    const rawCompact = rawTokens.join('');
+    const varCompact = varTokens.join('');
+    const fused = rawTokens.length === 1
+      || (Math.abs(rawCompact.length - varCompact.length) <= 1 && editDistanceAtMost1(rawCompact, varCompact));
+    if (!fused && rawTokens.length !== varTokens.length) {
+      const extra = rawTokens.filter(t =>
+        !varTokens.some(v => tokenMatches(t, v))
+        && !REGION_FILLER_CANON.has(t)
+        && ![...REGION_FILLER_CANON].some(f => tokenMatches(t, f)));
+      if (extra.length > 0) return undefined;
+    }
+    const names = cleanRegionNames(best.variant);
+    if (names.length === 0) return undefined;
+    return { names, form: best.form, variant: best.variant, matched: hits.map(h => h.variant) };
+  }
+  // A generic around/near phrase is still read through the same place-type
+  // gate in the handler; landmarks/malls/churches make the handler stand down.
+  const at = raw.toLowerCase().search(/(?:околу|около|okolu|okolo|близу|близо|blizu|blizo|around|near)/u);
+  if (at < 0) return undefined;
+  const before = raw.slice(0, at).trim();
+  if (before) {
+    // A generic around/near phrase must be the message itself (or follow only
+    // harmless fillers). «add them those near Prashka» is a list-append
+    // request, not a region-filter sentence.
+    const words = before.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const allowed = new Set([
+      'тука', 'tuka', 'и', 'i', 'или', 'ili', 'само', 'samo', 'ве', 'молам', 'molam', 'molim',
+      'please', 'the', 'a', 'an',
+    ]);
+    if (!words.every(w => allowed.has(w))) return undefined;
+  }
+  const tail = raw.slice(at).trim();
+  if (!tail) return undefined;
+  const names = cleanRegionNames(tail);
+  if (names.length === 0) return undefined;
+  // A generic multi-word piece that carries a known region plus an extra
+  // non-filler token («Буњаковец Пазарчето») is not a pure region filter.
+  for (const n of names) {
+    if (/\s/u.test(n) && /(?:бун.?ак|bun.?ak|рузвелт|ruzvelt|roosevelt|ленин|lenin)/iu.test(n)) return undefined;
+  }
+  return { names, form: 'generic_around', variant: tail, matched: [] };
+}
+

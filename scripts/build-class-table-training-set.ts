@@ -137,12 +137,17 @@ function classSemanticGroup(cls: string, form: string): string {
       : 'discovery-vs-helpful:specific-property-ref';
   }
   if (cls === 'site-listing') return 'site-listing:site-listing-referent';
+  if (cls === 'the-last-one') return 'the-last-one:last-one-and-full-list';
+  if (cls === 'price-per-m2-list') return 'price-per-m2-list:all-served-rates';
+  if (cls === 'region-filter') return 'region-filter:region-as-filter';
   return `${cls}:${form}`;
 }
 
 function classTableState(cls: string, form: string): string {
   if (cls === 'discovery-vs-helpful' && form === 'general_search') return 'discovery';
   if (cls === 'find-the-house' || cls === 'rent-not-fee' || cls === 'site-listing' || cls === 'discovery-vs-helpful') return 'presentation';
+  if (cls === 'the-last-one' || cls === 'price-per-m2-list') return 'presentation';
+  if (cls === 'region-filter') return 'discovery';
   return 'unknown';
 }
 
@@ -495,7 +500,9 @@ function main(): void {
   const perScript = counts(rows, 'script');
   const perLanguage = counts(rows, 'language');
   const newClasses = perClass['find-the-house'] !== undefined || perClass['rent-not-fee'] !== undefined
-    || perClass['discovery-vs-helpful'] !== undefined || perClass['site-listing'] !== undefined;
+    || perClass['discovery-vs-helpful'] !== undefined || perClass['site-listing'] !== undefined
+    || perClass['the-last-one'] !== undefined || perClass['price-per-m2-list'] !== undefined
+    || perClass['region-filter'] !== undefined;
 
   const report = [
     '# Class-table and verified-label local-router training set',
@@ -515,7 +522,7 @@ function main(): void {
     `Case base: ${aliases.note}`,
     `Operator corrections: ${corrections.note}`,
     `Candidate backlog (not in training): ${verified.candidate}. Rejected decisions (audit/negatives, not in training): ${verified.rejected}.`,
-    `New classes present: ${newClasses ? 'yes' : 'no'} (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing).`,
+    `New classes present: ${newClasses ? 'yes' : 'no'} (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter).`,
     '',
     '## Counts per source',
     mdTable(perSource),
@@ -550,7 +557,8 @@ function main(): void {
     per_source: perSource,
     per_split: perSplit,
     per_class_new: Object.fromEntries(Object.entries(perClass).filter(([k]) =>
-      ['find-the-house', 'rent-not-fee', 'discovery-vs-helpful', 'site-listing'].includes(k))),
+      ['find-the-house', 'rent-not-fee', 'discovery-vs-helpful', 'site-listing',
+        'the-last-one', 'price-per-m2-list', 'region-filter'].includes(k))),
     per_script: perScript,
     per_language: perLanguage,
     per_label: counts(rows, 'verified_label'),

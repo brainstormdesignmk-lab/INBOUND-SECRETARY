@@ -1,0 +1,188 @@
+{
+  "class": "the-last-one",
+  "structural_forms": [
+    "last_one_command",
+    "last_one_bare",
+    "rest",
+    "all"
+  ],
+  "variants": {
+    "cyrillic": {
+      "last_one_command": [
+        "дај го и последниот",
+        "дај ми го последниот",
+        "покажи го и последниот",
+        "покажи ми го последниот"
+      ],
+      "last_one_bare": [
+        "последниот",
+        "последниов",
+        "последната",
+        "последното",
+        "последните"
+      ],
+      "rest": [
+        "останатите",
+        "останатиот",
+        "сите останати",
+        "останативе"
+      ],
+      "all": [
+        "сите",
+        "сите нив",
+        "целата листа"
+      ]
+    },
+    "latin": {
+      "last_one_command": [
+        "daj go i posledniot",
+        "daj mi go posledniot",
+        "pokazi go i posledniot",
+        "pokazi mi go posledniot"
+      ],
+      "last_one_bare": [
+        "posledniot",
+        "posledniov",
+        "poslednata",
+        "poslednoto",
+        "poslednite"
+      ],
+      "rest": [
+        "ostanatite",
+        "ostanatiot",
+        "site ostanati"
+      ],
+      "all": [
+        "site",
+        "site niv",
+        "celata lista"
+      ]
+    },
+    "english": {
+      "last_one_command": [
+        "give me the last one",
+        "show me the last one",
+        "give me the last property",
+        "show the last one"
+      ],
+      "last_one_bare": [
+        "the last one",
+        "the last flat",
+        "the last property"
+      ],
+      "rest": [
+        "the rest",
+        "the rest of them",
+        "the remaining ones"
+      ],
+      "all": [
+        "all of them",
+        "all of the flats",
+        "all the flats"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "дај го и последниот",
+    "give me the last one"
+  ],
+  "inflections": [
+    "последниот",
+    "последниов",
+    "последната",
+    "последното",
+    "последните"
+  ],
+  "sources": {
+    "detectors_lines": 14723,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190630,
+    "chat_rows": 652,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}
