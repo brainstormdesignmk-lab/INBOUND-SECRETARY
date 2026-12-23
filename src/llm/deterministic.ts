@@ -702,6 +702,13 @@ const BED_WORDS: Array<[RegExp, number]> = [
   [/(две\s+спални|два\s+спални|dve\s+spalni)/i, 3],  // 2 bedrooms → 3-room
   [/(три\s+спални|tri\s+spalni)/i, 4],           // 3 bedrooms → 4-room
   [/(четири\s+спални|chetiri\s+spalni|cetiri\s+spalni)/i, 5],  // 4 bedrooms → 5-room
+  // English bedroom phrases (operator brief 2026-12-22, Class I): the class
+  // language column includes English, so «two bedrooms» must land on the same
+  // room-count convention as «две спални» (bedrooms + 1).
+  [/(?:one|1)\s+bedrooms?/i, 2],
+  [/(?:two|2)\s+bedrooms?/i, 3],
+  [/(?:three|3)\s+bedrooms?/i, 4],
+  [/(?:four|4)\s+bedrooms?/i, 5],
 ];
 
 const REJECT_RE =
@@ -939,10 +946,12 @@ const INV_ASK_TYPE_PLACE_RE = new RegExp(
   '(?:'
   // wh + TYPE … HAVE … place  (the capture's own order)
   + `(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])[^.?!,\\n]{0,25}?(?<![\\p{L}\\p{N}])${INV_HAVE_ANY}(?![\\p{L}\\p{N}])`
-  // HAVE (li) … TYPE … place
-  + `|(?<![\\p{L}\\p{N}])${INV_HAVE_2ND}(?:\\s+(?:ли|li))?[^.?!,\\n]{0,12}?(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])`
+  // HAVE (li) … TYPE … place. The trailing boundary is REQUIRED: without it
+  // the raw Latin past-tense recall «IMASE EDEN STAN KAJ VAS» matched «imas» +
+  // «e» and became a present inventory ask instead of the recall lane.
+  + `|(?<![\\p{L}\\p{N}])${INV_HAVE_2ND}(?![\\p{L}\\p{N}])(?:\\s+(?:ли|li))?[^.?!,\\n]{0,12}?(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])`
   // дали/имате ли … TYPE … place — the verb-led arm with the question prefix
-  + `|(?<![\\p{L}\\p{N}])(?:дали|dali)\\s+(?:${INV_HAVE_2ND}|има|ima)(?:\\s+(?:ли|li))?[^.?!,\\n]{0,12}?(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])`
+  + `|(?<![\\p{L}\\p{N}])(?:дали|dali)\\s+(?:${INV_HAVE_2ND}|има|ima)(?![\\p{L}\\p{N}])(?:\\s+(?:ли|li))?[^.?!,\\n]{0,12}?(?<![\\p{L}\\p{N}])${INV_TYPE_FORM}(?![\\p{L}\\p{N}])`
   + ')'
   + `[^.?!,\\n]{0,12}?${INV_PLACE_TAIL}`,
   'iu');
@@ -3587,6 +3596,10 @@ export function detectBedroomsRange(text: string): { min: number; max: number } 
 
 export const detectBedrooms = memoByText(detectBedroomsImpl);
 function detectBedroomsImpl(text: string): number | undefined {
+  // THE OBSERVED TYPO FOLD runs before every arm: «дбе» / «dbe» is «две» /
+  // «dve» (operator brief 2026-12-22, Class I), so the noun convention below
+  // reads the same two-bedroom answer as the correct spelling.
+  text = foldKnownTypos(text);
   // ALTERNATIVE BUDGET (the [20:08] capture): «SPALNI BILO KOLKU . MOZE SO EDNA
   // DO 80000 ILI DVE DO 140000» counts FLATS, not rooms. The "so edna … ili
   // dve" pair was read as 2 rooms, which pinned the whole pool to двособни and
@@ -4592,17 +4605,23 @@ export function detectBareCriterionDismissal(text: string): boolean {
  *  («не ти кажав», «I didn't tell you») is the opposite claim and stays out. */
 const TOLD_YOU_VERB = '(?:каж|каз)(?:ав|авме|авте)|рек(?:ов|овме)|напиш(?:ав|авме)|напис(?:ав|авме)|пиш(?:ав|авме)';
 const TOLD_YOU_RE = new RegExp(
-  '(?:^|[^\\p{L}])(?:(?:па|pa)\\s+)?(?:'
+  '(?:^|[^\\p{L}])'
+  // English told-you shapes (Class I includes the English column): «i told
+  // you …», «i already told you …», «two bedrooms i told you», «i said …».
+  + '(?:(?:i|we)\\s+(?:(?:already|ve|ве)\\s+)?(?:told|said)(?:\\s+you)?'
+  + '|(?:told|told\\s+you)\\b'
+  + '|(?:(?:па|pa)\\s+)?(?:'
   // a PERSON marker + the verb: «(па) ти кажав», «веќе ти кажав», «ти веќе реков»
   + '(?:ти|ве|ви|ti|ve|vi)\\s+(?:(?:веќе|веќе|vekje|veke)\\s+)?'
   + '|(?:(?:веќе|веќе|vekje|veke)\\s+(?:(?:ти|ве|ви|ti|ve|vi)\\s+)?)'
   + ')'
   + TOLD_YOU_VERB
+  + ')'
   + '(?=$|[^\\p{L}])',
   'iu');
 /** The negated claim is the opposite one — never a recall complaint. */
 const NOT_TOLD_YOU_RE = new RegExp(
-  `(?:^|[^\\p{L}])(?:не|ne)\\s+(?:(?:ти|ве|ви|ti|ve|vi)\\s+)?(?:${TOLD_YOU_VERB})(?=$|[^\\p{L}])`, 'iu');
+  `(?:^|[^\\p{L}])(?:(?:не|ne)\\s+(?:(?:ти|ве|ви|ti|ve|vi)\\s+)?(?:${TOLD_YOU_VERB})|(?:i|we)\\s+(?:didn't|did\\s+not|never)\\s+(?:tell|say)|(?:didn't|did\\s+not)\\s+tell)(?=$|[^\\p{L}])`, 'iu');
 
 /** THE CLIENT'S OWN FORGETTING («не го запишав бројчето», «не му го памтам
  *  бројот», «не се сеќавам на бројчето»). It is the sentence that follows a
@@ -5408,7 +5427,11 @@ export function looksLikeScreenEcho(text: string): boolean {
   if (!t) return false;
   const gutters = (t.match(/[\u2500-\u257F\u2580-\u259F]/gu) ?? []).length;
   if (gutters >= 2) return true;
-  return /(?:^|\n)\s*\[\d{1,2}:\d{2}\]\s*(?:ЛИНА|КЛИЕНТ|LINA|CLIENT)\b/iu.test(t);
+  // A chat-log header line: `[HH:MM] <role> …` — the role token can be
+  // Cyrillic/Latin/transliterated («ЛИНА», «КЛИЕНТ», «klient», «цлиент») and
+  // may carry the `[без LLM]` bracket before the colon. Match the timestamp +
+  // role/token shape rather than one spelling (Class N table covers all rows).
+  return /(?:^|\n)\s*\[\d{1,2}:\d{2}\]\s*(?:[\p{L}]{3,20})(?:\s*\[[^\]]*\])?\s*:?/iu.test(t);
 }
 
 /** «НЕ СУМ РАЗГЛЕДАЛ КАЈ ВАС ШТО ИМА / САКАМ ТИ ДА МИ ПОКАЖЕШ» — the
@@ -6756,6 +6779,10 @@ function detectPropertyOpinionImpl(text: string): boolean {
   const flat = text.replace(/\n+/g, ' ').trim();
   if (!flat || /\?/.test(flat) || /\d/.test(flat)) return false;
   const cyr = normalizeMc(flat);
+  // A PAST-TENSE have-verb is a client recalling a listing he saw, not a
+  // remark about the current stock: «ИМАВТЕ И ЕДЕН ИНТЕРЕСЕН СТАН ВО МАЏАР
+  // МААЛО» is the 09:14 area-criterion recall, never an opinion.
+  if (INV_PAST_RECALL_RE.test(cyr) || INV_PAST_RECALL_RE.test(flat)) return false;
   if (!CYR_PROPERTY_OPINION_RE.test(cyr) && !EN_PROPERTY_OPINION_RE.test(flat)) return false;
   if (OPINION_QUESTION_RE.test(cyr) || OPINION_REQUEST_RE.test(cyr) || OPINION_MONEY_RE.test(cyr)) return false;
   if (EN_OPINION_QUESTION_RE.test(flat) || EN_OPINION_MONEY_RE.test(flat)) return false;
@@ -12340,9 +12367,21 @@ export function isWhereLandmarkQuestion(text: string): boolean {
   // PROPERTY is the topic (its own WHERE_IS lane); "kade se naogja 26 juli
   // tc" carries a PLACE name and stays a landmark question.
   if (matchesBoth(/(?:каде|kade|кај|kaj|where)[^.?!\n]{0,40}(?:стан(?:от|ов)?|куќ(?:ата)|куќа|имот(?:от)?|imot(?:ot)?|garsonjer\p{L}*|гарсоњер\p{L}*|локал(?:от)?|lokal(?:ot)?|апартамент\p{L}*|dvosoben|trosoben|двособен|трособен|apartment|flat|house|property|studio)/iu, text)) return false;
-  // A bare EB probe ("kade e 26?") stays the property lane — a bare number
-  // after каде is the client asking about THAT property.
-  if (matchesBoth(/(?:каде|kade|кај|kaj|where)\s*(?:е|e|is)?\s*\d{1,3}\s*[.?!]?\s*$/iu, text)) return false;
+  // A DEICTIC («овој / оваа / ова / ово / овие») IS THE PROPERTY ON THE TABLE,
+  // not a landmark name (the 12:33 «KADE SE NAOGJA OVOJ KAJ CRNOGORSKA AMBASADA?»
+  // capture): the where-is lane binds the property by its descriptor (EB 63)
+  // and answers its landmark; reading the demonstrative as part of the place
+  // sent the turn to the unknown-landmark clarification.
+  if (matchesBoth(/(?:каде|кде|kade|gde|кај|kaj|where)[^.?!\n]{0,40}(?<![\p{L}])(?:овој|оваа|ова|ово|овие|ovoj|ovaa|ova|ovo|ovie)(?![\p{L}])/iu, text)) return false;
+  // A bare EB probe ("kade e 26?", "KADE SE NAOGJA 999 ?") stays the
+  // property lane — a bare number after каде (with or without the copula /
+  // «се наоѓа») is the client asking about THAT property, never a landmark
+  // named «999». The old guard missed the «се наоѓа» shape and the unknown
+  // EB was answered as an unknown PLACE (the P0 location safe-fail). Clitics
+  // between the where-word and the verb («kade vi se naogja 76», «каде му е
+  // 76») are part of the question, and the verb family is inflected
+  // («se naogjaa» — the phase-13 live capture).
+  if (matchesBoth(/(?:каде|кде|kade|gde|кај|kaj|where)\s*(?:(?:ти|ti|ви|vi|му|mu|ми|mi|не|ne|ни|ni)\s*)?(?:се|se)?\s*(?:е|e|is)?\s*(?:наоѓа\p{L}*|наога\p{L}*|наодзи|naogja\p{L}*|naoga\p{L}*|naodzja|located)?\s*\d{1,5}\s*[.?!]?\s*$/iu, text)) return false;
   return true;
 }
 
@@ -13437,18 +13476,32 @@ export function detectNeighborhoodAsk(text: string): boolean {
 // guard excludes it so the client is never answered "Не, станот 41 всушност
 // се наоѓа во Ѓорче Петров" right after asking to leave that area.
 const AREA_HAVE_ASK_RE =
-  /(?<![\p{L}\p{N}])(?:ima|има)(?:\s*(?:li|ли))?\s+(?:нешто|nesto|несто)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(?:ima|има|imate|имате)(?:\s*(?:li|ли))?\s+(?:нешто|nesto|несто)(?![\p{L}\p{N}])/iu;
 
 // …and its REVERSED word order (the [13:48] capture "NESTO VO GJORCE IMA?"):
 // „нешто во X ima?“ — the object leads, the have-verb follows. Without this
 // arm the ask passed the location-COMFIRM guard (`!detectAreaHaveAsk`) and the
 // confirm lane answered nothing at all (the empty-reply serve).
 const AREA_HAVE_ASK_REV_RE =
-  /(?<![\p{L}\p{N}])(?:нешто|nesto|несто)(?:\s+(?:vo|во|во)\s+[^\s,.;:?!]+)?\s*,?\s*(?:ima|има)\s*(?:li|ли)?\s*[?.!]?/iu;
+  /(?<![\p{L}\p{N}])(?:нешто|nesto|несто)(?:\s+(?:vo|во|во)\s+[^\s,.;:?!]+)?\s*,?\s*(?:ima|има|imate|имате)\s*(?:li|ли)?\s*[?.!]?/iu;
+
+/** TRUE «има(те) нешто [во X]?» / «нешто во X има?» — the Class L anything probe.
+ *  Deliberately NARROWER than detectAreaHaveAsk: it carries ONLY the two
+ *  anything-word regexes (no type-named stock ask, no «во која населба има?»).
+ *  The class lane must not steal type-named probes («КАКВИ КУЌИ ИМАТЕ ВО БУТЕЛ?»),
+ *  widen asks («имаш ли уште куќи…») or plain recalls («IMATE LI KUKJA VO
+ *  SKOPJE SEVER?») that the regular funnel/exhausted lanes own. */
+export function detectAnythingAreaAsk(text: string): boolean {
+  const t = foldKnownTypos(text);
+  if (isFeeTraffic(t)) return false;
+  return matchesBoth(AREA_HAVE_ASK_RE, t) || matchesBoth(AREA_HAVE_ASK_REV_RE, t);
+}
 
 /** True when the client asks "ima (li) nesto [vo X]?" — anything in an area. */
 export const detectAreaHaveAsk = memoByText(detectAreaHaveAskImpl);
 function detectAreaHaveAskImpl(text: string): boolean {
+  // THE OBSERVED TYPO FOLD: «БО БИЗБЕГОВО ИМАТЕ НЕШТО?» (Class L).
+  text = foldKnownTypos(text);
   // «во која населба има?» is the same probe with the area LEFT OPEN — it is an
   // area-availability ask too, so every guard that excludes the probe excludes
   // this shape as well.
@@ -14358,6 +14411,9 @@ export function detectVisitCancellation(text: string): boolean {
 }
 
 function extractSlotsImpl(text: string): DetectedSlots {
+  // THE OBSERVED TYPO FOLD (дбе→две, бо→во) runs once for the whole extractor:
+  // every detector below sees the canonical spelling.
+  text = foldKnownTypos(text);
   const out: DetectedSlots = {};
   const service = detectService(text);
   if (service) out.service = service;

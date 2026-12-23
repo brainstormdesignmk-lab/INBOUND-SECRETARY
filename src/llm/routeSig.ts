@@ -69,7 +69,9 @@ const MONEY_RE =
  *  HINTS for the signature, not copy decisions — a wrong hint can only make a
  *  route abstain, never serve. */
 const AWAITING_RULES: Array<{ kind: AwaitingKind; re: RegExp }> = [
-  { kind: 'fee', re: /(?:посет|poset|надомест|nadomest|провизи|provizij|одржа|500\s*ден|300\s*ден)/iu },
+  // FEE IS MONEY, NOT THE WORD «visit»: «Дали да организираме посета?» is a
+  // viewing question, and treating it as a fee await mis-routed the answer.
+  { kind: 'fee', re: /(?:надомест|nadomest|провизи|provizij|одржа|(?<!\d)(?:500|300)\s*(?:ден|mkd|мкд|denari)|плаќа\p{L}*\s+(?:500|300))/iu },
   { kind: 'contact', re: /(?:телефон|telefon|број|broj|вашето име|vaseto ime|контакт|kontakt)/iu },
   { kind: 'bedrooms', re: /(?:колку соби|kolku sobi|спални|spalni|гарсоњер|garsonjer)/iu },
   { kind: 'budget', re: /(?:буџет|budzet|цена до|cena do|до колку|do kolku|колку евра|kolku evra|до\s*\d)/iu },
@@ -107,7 +109,22 @@ export function awaitingKind(assistantText: string): AwaitingKind {
   // (a card, an acknowledgement) that expects no answer shape at all.
   const isQuestion = /[?？]\s*$/u.test(assistantText.trim());
   if (!isQuestion) return 'none';
-  for (const rule of AWAITING_RULES) if (rule.re.test(assistantText)) return rule.kind;
+  // SEVERAL QUESTIONS IN ONE TURN HAVE NO SINGLE AWAITING KIND (the Incident A
+  // capture: viewing + remainder offer was stamped `fee`). The pending-question
+  // records own the resolution; the signature stays generic.
+  const questionCount = (assistantText.match(/[?？]/gu) ?? []).length;
+  if (questionCount >= 2) return 'confirm';
+  // A fee disclosure may put the amount in the previous sentence and ask
+  // consent in the last one: money evidence anywhere in the reply owns it.
+  const feeDisclosure = /(?:надомест|nadomest|провизи|provizij|(?<!\d)(?:500|300)\s*(?:ден|mkd|мкд|denari))/iu.test(assistantText);
+  if (feeDisclosure) return 'fee';
+  // Score the QUESTION lines only: cards mention «Евидентен број» and must not
+  // turn an offer question into a property await.
+  const questionText = assistantText.split(/\n+/u).map(l => l.trim())
+    .filter(l => /[?？]/u.test(l)).join(' ') || assistantText;
+  for (const rule of AWAITING_RULES) {
+    if (rule.kind !== 'fee' && rule.re.test(questionText)) return rule.kind;
+  }
   return 'none';
 }
 

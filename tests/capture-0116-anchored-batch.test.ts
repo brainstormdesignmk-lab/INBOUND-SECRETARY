@@ -196,10 +196,12 @@ test('[01:21] the 1,4 km Кисела Вода flat is proposed with its distanc
   const served = sent[sent.length - 1] ?? '';
   assert.notEqual(served, ringLine,
     'the identical paragraph must never be served twice — the yes was not read');
-  // That «да» answers the closer (a viewing), so the funnel moves on to the
-  // contact details instead of re-serving the proposal.
-  assert.match(served, /телефон|контакт|име/iu,
-    `the yes moves the visit forward: ${served}`);
+  // APPROVED INCIDENT A + FEE-FIRST CONTRACT: the single pending viewing
+  // question resolves directly to the visit-fee disclosure; contact details
+  // come only after the fee is agreed. (The old expectation pinned the
+  // pre-fee contact ask and conflicted with the fee-first ladder.)
+  assert.match(served, /500\s*ден|надомест|согласувате/iu,
+    `the yes moves the visit forward to the fee disclosure: ${served}`);
 });
 
 test('[01:20] the wrong-type card is never the answer to a dvosoben search', async () => {

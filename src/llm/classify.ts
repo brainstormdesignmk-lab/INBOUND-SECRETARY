@@ -38,6 +38,10 @@ export interface Classified {
   latencyMs?: number;
   /** Provider callbacks observed — a fallback chain shows up here. */
   attempts?: number;
+  /** Local-model confidence and ranked alternatives, when the local tier or
+   *  route table supplies them. Recorded on router_decisions for /curate. */
+  confidence?: number;
+  alternatives?: Array<{ label: string; score: number }>;
   /** TRUE when the remote call FAILED (timeout or every key refused). A STAY
    *  from a dead classifier is not a decision, and must never be counted as
    *  one: without this flag the appliance looks healthy while it is mute. */

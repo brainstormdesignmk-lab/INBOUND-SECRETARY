@@ -20,7 +20,8 @@ import { QUICK_INTROS } from './intros';
 import { buildLayout, esc, guardGlyphs, hhmm, wrapMarked, paneTextWidth, visibleWidth, CHAT_PANE_FRACTION } from './layout';
 import { FramePainter, paneAtBottom, setPaneScroll, owedHeal } from './paint';
 import type { OwnerVerdict } from '../backoffice/ownerAgent';
-import { detectOwnerVerdict, detectOwnerAddressReply, looksLikeScreenEcho } from '../llm/deterministic';
+import { detectOwnerVerdict, detectOwnerAddressReply } from '../llm/deterministic';
+import { EchoRecovery, stripEchoGlyphs } from './terminalEcho';
 import { namedOpenEb, ownerSentence } from './owner';
 import { buildOwnerAskAgain } from '../llm/prompts';
 import { LandmarkService } from '../geo/landmarks';
@@ -33,6 +34,8 @@ import { OwnerStore } from '../store/owners';
 import { EnrichmentStore } from '../store/enrichment';
 import { ClassifyTurnStore } from '../store/classifyTurns';
 import { RouteStore } from '../store/routes';
+import { RoutingRecordStore } from '../store/routingRecords';
+import { runCurateCommand } from './curate';
 import { BankStore } from '../store/bank';
 import { loopStatusLines } from './status';
 import { setLearnedBank } from '../data/responseBank';
@@ -57,7 +60,7 @@ interface Lead {
 }
 type Mode = 'chat' | 'naming' | 'menu';
 
-const HELP = `КОНТРОЛИ: [Space] нов клиент · [↑/↓] префрли клиент · [Enter] испрати / bypass типинг · [F1] нов клиент · [F2] брз почеток · [F3] пишувај како сопственик · [F8] избриши ги закажаните посети (два пати во 5 сек — рачен ресет на календарот, не се брише само) · [PgUp/PgDn] скрол на разговорот · [/reset] ресетирај сесија · [/status] здравствена проверка (клучеви, мапа, фид, мозок) · [/routes N] последни рутирани намери · [/brain hybrid|gemini|groq|free] мозок (free = LLM-без, детерминистички) · [/owner <eb> ok|sold|rented|counter|price <time|износ>] одговори на сопственик (price = нова цена — се складира за Hermes) · [/visit <apptId> confirm|location] испали протокол-термин сега (тест) · [/visits] список закажани посети · [/agents] квоти · [/customers] редица · [C-q] излез`;
+const HELP = `КОНТРОЛИ: [Space] нов клиент · [↑/↓] префрли клиент · [Enter] испрати / bypass типинг · [F1] нов клиент · [F2] брз почеток · [F3] пишувај како сопственик · [F8] избриши ги закажаните посети (два пати во 5 сек — рачен ресет на календарот, не се брише само) · [PgUp/PgDn] скрол на разговорот · [/reset] ресетирај сесија · [/status] здравствена проверка (клучеви, мапа, фид, мозок) · [/routes N] последни рутирани намери · [/brain hybrid|gemini|groq|free] мозок (free = LLM-без, детерминистички) · [/curate] преглед и потврда на рутирани кандидати (операторски верификувани етикети) · [/owner <eb> ok|sold|rented|counter|price <time|износ>] одговори на сопственик (price = нова цена — се складира за Hermes) · [/visit <apptId> confirm|location] испали протокол-термин сега (тест) · [/visits] список закажани посети · [/agents] квоти · [/customers] редица · [C-q] излез`;
 
 // The brain chooser: 'hybrid' = Gemini pool -> Groq fallback (production),
 // 'gemini' = the 3 rotating keys only, 'groq' = Groq only, 'free' = always-throw
@@ -104,6 +107,8 @@ export class TuiApp {
    *  different identity from last run's client-1 (see src/tui/chatId.ts). */
   private readonly runId = runStamp();
   private inputBuf = '';
+  /** CLASS N (operator brief 2026-12-22): silent terminal-echo recovery. */
+  private echo = new EchoRecovery();
   private nameBuf = '';
   private mode: Mode = 'chat';
   private ownerMode = false; // true = the input writes as the OWNER (ping-pong)
@@ -296,6 +301,7 @@ export class TuiApp {
       // hand, so it is the richest source of labelled route decisions.
       classifyTurns: new ClassifyTurnStore(this.db),
       routes: new RouteStore(this.db),
+      routingRecords: new RoutingRecordStore(this.db),
       // THE TEACHER/EXAM POLICY: hybrid teaches the bank (replies logged for
       // the cron), free is the exam (nothing logged — the deterministic+bank
       // stack must answer alone, proving the enrichment worked). The CAPTURE
@@ -451,7 +457,7 @@ export class TuiApp {
       if (key.name === 'enter') return this.confirmName();
       if (key.name === 'escape') { this.mode = 'chat'; this.renderAll(); return; }
       if (key.name === 'backspace') this.nameBuf = this.nameBuf.slice(0, -1);
-      else if (ch && !key.ctrl && !key.meta) this.nameBuf += ch;
+      else if (ch && !key.ctrl && !key.meta) this.nameBuf += stripEchoGlyphs(ch);
       this.renderAll(); // full repaint — incremental box updates get dropped by some web terminals
       return;
     }
@@ -502,7 +508,12 @@ export class TuiApp {
         if (this.inputBuf.length === 0) { this.startNewClient(); return; }
         this.inputBuf += ' '; break;
       default:
-        if (ch && !key.ctrl && !key.meta) this.inputBuf += ch;
+        if (ch && !key.ctrl && !key.meta) {
+          // Frame-glyph echo is dropped before it reaches the buffer; the rest
+          // of a mixed chunk types normally (Class N — never a warning).
+          const clean = stripEchoGlyphs(ch);
+          if (clean) this.inputBuf += clean;
+        }
         this.renderAll(); // full repaint — incremental box updates get dropped by some web terminals
         return;
     }
@@ -661,14 +672,32 @@ export class TuiApp {
     if (!lead || !text) return;
     this.inputBuf = '';
     // A REFLECTED FRAME IS NOT TYPING (the operator's 2026-11-13 [02:04]
-    // capture): a web terminal can echo the canvas back at the pty, so a slice
-    // of the painted screen lands in the input line and Enter sends it as a
-    // client message — the handler would then answer Lina's own sentence. Drop
-    // the buffer, say so in the system line, and never route it. (InboundHandler
-    // refuses the same shape, so no channel can be fooled.)
-    if (looksLikeScreenEcho(text)) {
-      this.appendMsg(lead.chatId, { role: 'system', text: '⚠ терминалот врати дел од екранот — не е испратено.' , at: Date.now() });
+    // capture; Class N brief 2026-12-22): a web terminal can echo the canvas
+    // back at the pty, so a slice of the painted screen lands in the input
+    // line and Enter sends it as a client message. The recovery is SILENT — no
+    // warning line: drop the buffer and, once per cooldown, re-send the last
+    // real client message. A genuine message always goes through the normal
+    // path below (InboundHandler still refuses the echo shape on every channel).
+    const echoDecision = this.echo.handleEcho(text);
+    if (echoDecision.action === 'ignore') {
+      this.inputBuf = '';
       this.renderAll();
+      return;
+    }
+    if (echoDecision.action === 'resend_last' && echoDecision.text) {
+      const resend = echoDecision.text;
+      this.inputBuf = '';
+      this.appendMsg(lead.chatId, { role: 'user', text: resend, at: Date.now() });
+      if (this.clientWindow && this.clientWindow.chatId !== lead.chatId) {
+        this.flushClient();
+      }
+      const delay = this.cfg.clientTypingDelayMs;
+      if (this.clientTimer) { clearTimeout(this.clientTimer); this.clientTimer = null; }
+      this.clientWindow = { chatId: lead.chatId, until: Date.now() + delay, queue: [resend] };
+      this.clientTimer = setTimeout(() => this.flushClient(), delay);
+      this.renderInput();
+      this.renderStatus();
+      this.repaint();
       return;
     }
     if (text === '/help') {
@@ -689,6 +718,8 @@ export class TuiApp {
       const routeStats = new RouteStore(this.db).stats();
       const degradedToday = new ClassifyTurnStore(this.db).stats(Date.now() - 86_400_000).degraded;
       lines.push(`рути: активни=${routeStats.active} чекаат=${routeStats.staged} послужени=${routeStats.hits} · деградирани=${degradedToday}`);
+      const curateStats = new RoutingRecordStore(this.db).stats();
+      lines.push(`курација: чекаат=${curateStats.pending} одложени=${curateStats.deferred} потврдени=${curateStats.verified} одбиени=${curateStats.rejected} правила=${curateStats.rules}`);
       // WHICH MODEL IS LIVE — the loop's other silent failure. A servable file
       // nobody mentions is indistinguishable from no model at all, and the
       // nightly job can replace it without the operator ever being told. One
@@ -741,6 +772,12 @@ export class TuiApp {
         }
       }
       this.appendMsg(lead.chatId, { role: 'system', text: `СТАТУС:\n${lines.join('\n')}`, at: Date.now() });
+      this.renderAll();
+      return;
+    }
+    if (text === '/curate' || text.startsWith('/curate ')) {
+      const output = runCurateCommand(new RoutingRecordStore(this.db), text);
+      this.appendMsg(lead.chatId, { role: 'system', text: output, at: Date.now() });
       this.renderAll();
       return;
     }
@@ -1006,6 +1043,7 @@ export class TuiApp {
       return;
     }
     // --- end v3 commands ---
+    this.echo.noteClientMessage(text);
     this.appendMsg(lead.chatId, { role: 'user', text, at: Date.now() });
     // Client 30s typing window: Lina waits for the client to finish before
     // replying. Follow-up messages RESET the timer; when it fires (or [Enter]

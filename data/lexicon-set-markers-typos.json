@@ -703,6 +703,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "дбе",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "двете",
           "rules": [
             "numeral"
@@ -2212,6 +2220,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dbe",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {

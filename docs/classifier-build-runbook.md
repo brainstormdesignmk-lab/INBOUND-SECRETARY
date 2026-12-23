@@ -288,9 +288,12 @@ yes. That is what the review file is for.
 
 ```bash
 npm run typecheck                       # tsc --noEmit
-npm test                                # authoritative suite
+npm test                                # fast tier (same as test:fast), sharded runner
 npx tsx --test tests/<file>.test.ts     # fast loop on one file
-npm run test:fast                       # compiled, no PTY file
+npm run test:fast                       # fast tier; shard with --test-shard=1/2 --test-concurrency=4
+npm run test:slow                       # slow tier (class tables, sweeps, seed audit)
+npm run test:eval                       # turn eval + offline exam
+npm run gate:predeploy                  # real TUI frame/PTY checks + PTY tests (pre-deploy)
 npm run bank:audit-seeds                # contracts + offensive sweep
 npx tsx scripts/tui-frame-check.ts      # headless layout/painter
 npx tsx scripts/tui-pty-check.ts        # real TUI under a real pty
@@ -299,7 +302,12 @@ npm run route:health                    # read-only routing report
 npm run replay -- <file>                # transcript replay
 ```
 
-`npm run test:c` exceeds a 600 s tool timeout — run BACKGROUND with a log.
+The PTY/frame checks live in the separate pre-deploy gate (`npm run gate:predeploy`),
+not in the slow tier: a real terminal under the loaded batch pool times out
+without a code defect. `npm run test:c` exceeds a 600 s tool timeout — run it
+BACKGROUND with a log. Operator curation is `/curate` in the TUI; the
+verified-label training set is built by `npx tsx scripts/build-class-table-training-set.ts`
+and never falls back to pre-`/curate` data.
 
 ---
 

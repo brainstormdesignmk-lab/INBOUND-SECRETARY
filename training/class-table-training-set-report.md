@@ -2,7 +2,7 @@
 
 Generated: 2026-12-22
 
-File: `training/class-table-training-set.jsonl` — **11018 examples**.
+File: `training/class-table-training-set.jsonl` — **12719 examples**.
 
 Sources:
 - `class_table` — generated class tables (structural form × lexicon variant × script × language × typo variant).
@@ -10,145 +10,161 @@ Sources:
 - `verified_case_alias` — verified case base aliases (`cases.status = 'verified'`, alias `alias_source`).
 - `operator_correction` — `/curate` events and `training/operator-corrections.jsonl`.
 
-Class tables: read 50 class-table typo files from data/.
-Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=34, rejected=0.
+Class tables: read 58 class-table typo files from data/.
+Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=54, rejected=0.
 Case base: DB /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db has no cases/case_aliases tables; verified case aliases=0.
 Operator corrections: operator corrections: file=6, /curate DB=2, unique=8.
-Candidate backlog (not in training): 34. Rejected decisions (audit/negatives, not in training): 0.
-New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter).
+Candidate backlog (not in training): 54. Rejected decisions (audit/negatives, not in training): 0.
+New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter, platz-area, dbe-told-you, place-ring-house, which-neighborhood, neighborhood-search, more-expensive, terminal-echo).
 
 ## Counts per source
 | key | examples |
 | --- | ---: |
-| class_table | 11008 |
+| class_table | 12709 |
 | operator_correction | 8 |
 | verified_routing_example | 2 |
 
 ## Counts per split
 | key | examples |
 | --- | ---: |
-| train | 8717 |
-| eval | 2301 |
+| train | 10129 |
+| eval | 2590 |
 
 ## Counts per class
 | key | examples |
 | --- | ---: |
 | fee-scaling | 770 |
 | partial-description | 647 |
-| answer-forms | 578 |
+| answer-forms | 595 |
+| unavailable-followup | 545 |
 | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | 476 |
-| find-the-house | 443 |
+| find-the-house | 453 |
+| set-markers | 382 |
 | landmarks | 381 |
-| set-markers | 380 |
-| comparison | 357 |
-| property-match | 326 |
+| comparison | 366 |
+| property-match | 328 |
 | list-sort | 295 |
 | sort-filter | 294 |
 | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
-| presentation-batch | 279 |
+| presentation-batch | 287 |
 | price-per-m2-list | 272 |
-| served-entity-deictic | 266 |
+| served-entity-deictic | 270 |
 | rent-not-fee | 260 |
+| two-anchor-place | 220 |
 | region-filter | 218 |
+| discovery-vs-helpful | 216 |
 | visit-lifecycle-recipients | 205 |
-| discovery-vs-helpful | 203 |
-| distance | 199 |
+| distance | 203 |
+| more-expensive | 199 |
+| bedroom-release | 198 |
 | set-reference-plus-place | 198 |
-| two-anchor-place | 196 |
-| bedroom-release | 192 |
 | landmark-name | 188 |
 | arithmetic-compound | 182 |
+| discovery-change | 176 |
 | site-listing | 170 |
+| landmark-protocol | 168 |
 | the-last-one | 167 |
 | transfer-tax | 165 |
-| landmark-protocol | 164 |
-| discovery-change | 154 |
-| new-building-visit | 152 |
+| new-building-visit | 159 |
+| which-neighborhood | 150 |
 | place-stock | 149 |
-| today-visit | 135 |
-| anchor-selection | 128 |
-| area-criterion | 126 |
-| mixed-anchor | 124 |
+| today-visit | 147 |
+| place-ring-house | 146 |
+| platz-area | 142 |
+| area-criterion | 136 |
+| dbe-told-you | 131 |
+| anchor-selection | 130 |
+| neighborhood-search | 127 |
+| mixed-anchor | 126 |
+| day-memory | 120 |
 | arithmetic | 115 |
 | typo-resolution | 112 |
 | poi-wish-currency | 111 |
-| day-memory | 110 |
-| list-append | 107 |
-| rent-discovery-ask | 94 |
-| mall-nearby | 93 |
-| comparison-list | 91 |
+| list-append | 108 |
+| rent-discovery-ask | 104 |
+| mall-nearby | 99 |
+| comparison-list | 93 |
 | gologanov | 87 |
 | bare-numbers | 85 |
 | slot-offer | 80 |
+| route-lanes | 76 |
 | fee-acceptance | 75 |
-| route-lanes | 74 |
+| terminal-echo | 72 |
 | visit-lifecycle | 52 |
 | route_to_event | 4 |
 
 ## Counts per script
 | key | examples |
 | --- | ---: |
-| Latin | 6589 |
-| Cyrillic | 4429 |
+| Latin | 7570 |
+| Cyrillic | 5149 |
 
 ## Counts per language
 | key | examples |
 | --- | ---: |
-| Macedonian | 8538 |
-| English | 2480 |
+| Macedonian | 9945 |
+| English | 2774 |
 
 ## Counts per label
 | key | examples |
 | --- | ---: |
 | route_to_class:fee-scaling | 770 |
 | route_to_class:partial-description | 647 |
-| route_to_class:answer-forms | 578 |
+| route_to_class:answer-forms | 595 |
+| route_to_class:unavailable-followup | 545 |
 | route_to_class:partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | 476 |
-| route_to_class:find-the-house | 443 |
+| route_to_class:find-the-house | 453 |
+| route_to_class:set-markers | 382 |
 | route_to_class:landmarks | 381 |
-| route_to_class:set-markers | 380 |
-| route_to_class:comparison | 357 |
-| route_to_class:property-match | 324 |
+| route_to_class:comparison | 366 |
+| route_to_class:property-match | 326 |
 | route_to_class:list-sort | 294 |
 | route_to_class:sort-filter | 294 |
 | route_to_class:fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
-| route_to_class:presentation-batch | 279 |
+| route_to_class:presentation-batch | 287 |
 | route_to_class:price-per-m2-list | 272 |
-| route_to_class:served-entity-deictic | 266 |
+| route_to_class:served-entity-deictic | 270 |
 | route_to_class:rent-not-fee | 260 |
+| route_to_class:two-anchor-place | 220 |
 | route_to_class:region-filter | 218 |
+| route_to_class:discovery-vs-helpful | 216 |
 | route_to_class:visit-lifecycle-recipients | 205 |
-| route_to_class:discovery-vs-helpful | 203 |
-| route_to_class:distance | 199 |
+| route_to_class:distance | 203 |
+| route_to_class:more-expensive | 199 |
+| route_to_class:bedroom-release | 198 |
 | route_to_class:set-reference-plus-place | 198 |
-| route_to_class:two-anchor-place | 196 |
-| route_to_class:bedroom-release | 192 |
 | route_to_class:landmark-name | 188 |
 | route_to_class:arithmetic-compound | 182 |
+| route_to_class:discovery-change | 176 |
 | route_to_class:site-listing | 170 |
+| route_to_class:landmark-protocol | 168 |
 | route_to_class:the-last-one | 167 |
 | route_to_class:transfer-tax | 165 |
-| route_to_class:landmark-protocol | 164 |
-| route_to_class:discovery-change | 154 |
-| route_to_class:new-building-visit | 152 |
+| route_to_class:new-building-visit | 159 |
+| route_to_class:which-neighborhood | 150 |
 | route_to_class:place-stock | 148 |
-| route_to_class:today-visit | 134 |
-| route_to_class:anchor-selection | 128 |
-| route_to_class:area-criterion | 126 |
-| route_to_class:mixed-anchor | 124 |
+| route_to_class:place-ring-house | 146 |
+| route_to_class:today-visit | 146 |
+| route_to_class:platz-area | 142 |
+| route_to_class:area-criterion | 136 |
+| route_to_class:dbe-told-you | 131 |
+| route_to_class:anchor-selection | 130 |
+| route_to_class:neighborhood-search | 127 |
+| route_to_class:mixed-anchor | 126 |
+| route_to_class:day-memory | 119 |
 | route_to_class:arithmetic | 115 |
 | route_to_class:typo-resolution | 112 |
 | route_to_class:poi-wish-currency | 111 |
-| route_to_class:day-memory | 109 |
-| route_to_class:list-append | 107 |
-| route_to_class:rent-discovery-ask | 94 |
-| route_to_class:mall-nearby | 93 |
-| route_to_class:comparison-list | 91 |
+| route_to_class:list-append | 108 |
+| route_to_class:rent-discovery-ask | 104 |
+| route_to_class:mall-nearby | 99 |
+| route_to_class:comparison-list | 93 |
 | route_to_class:gologanov | 87 |
 | route_to_class:bare-numbers | 85 |
 | route_to_class:slot-offer | 80 |
+| route_to_class:route-lanes | 76 |
 | route_to_class:fee-acceptance | 75 |
-| route_to_class:route-lanes | 74 |
+| route_to_class:terminal-echo | 72 |
 | route_to_class:visit-lifecycle | 52 |
 | route_to_event:STAY | 4 |
 | route_to_case:day-memory:day_statement | 1 |
@@ -161,4 +177,249 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 ## Split rule
 Deterministic semantic-group split: distinct `semantic_group` values are scoped per class/source, sorted by FNV-1a hash, and about 15% (at least one when a class has two or more groups) go to eval. All script, language and typo variants of the same question — and all aliases of the same case — share one semantic group and stay in one split. No random row split.
 
-Classes with only one semantic question group (rent-not-fee and site-listing in this build) stay train-only: splitting variants of the same question would leak that question across train/eval.
+Semantic groups: 238. Groups in both splits: 0.
+
+Classes with no eval rows (only one semantic question group in this build): dbe-told-you, more-expensive, neighborhood-search, place-ring-house, platz-area, price-per-m2-list, region-filter, rent-not-fee, site-listing, terminal-echo, the-last-one, which-neighborhood. They stay train-only: splitting variants of the same question would leak that question across train/eval.
+
+## Train/eval split by semantic question group
+
+| class | semantic_group | split | rows |
+| --- | --- | --- | ---: |
+| anchor-selection | anchor-selection:client_street_anchor | train | 40 |
+| anchor-selection | anchor-selection:house_number_point | train | 40 |
+| anchor-selection | anchor-selection:primary_distance | train | 27 |
+| anchor-selection | anchor-selection:secondary_reference | eval | 23 |
+| answer-forms | answer-forms:addition | eval | 70 |
+| answer-forms | answer-forms:affirmative | train | 127 |
+| answer-forms | answer-forms:contact_owner_ask | train | 92 |
+| answer-forms | answer-forms:correction | train | 64 |
+| answer-forms | answer-forms:negative | train | 74 |
+| answer-forms | answer-forms:promised_answer | train | 113 |
+| answer-forms | answer-forms:unrelated | train | 55 |
+| area-criterion | area-criterion:area_criterion | eval | 82 |
+| area-criterion | area-criterion:landmark_anchor | train | 54 |
+| arithmetic | arithmetic:divide | eval | 15 |
+| arithmetic | arithmetic:half_of | train | 25 |
+| arithmetic | arithmetic:multiply | train | 17 |
+| arithmetic | arithmetic:percent_add | train | 11 |
+| arithmetic | arithmetic:percent_of | train | 36 |
+| arithmetic | arithmetic:percent_sub | train | 11 |
+| arithmetic-compound | arithmetic-compound:sum_and_divide | eval | 18 |
+| arithmetic-compound | arithmetic-compound:sum_and_multiply | train | 36 |
+| arithmetic-compound | arithmetic-compound:sum_and_percent | train | 73 |
+| arithmetic-compound | arithmetic-compound:sum_and_root | train | 22 |
+| arithmetic-compound | arithmetic-compound:sum_and_subtract | train | 33 |
+| bare-numbers | bare-numbers:bare_other | train | 45 |
+| bare-numbers | bare-numbers:visit_time_bare | eval | 40 |
+| bedroom-release | bedroom-release:flat_bedrooms_ask | train | 34 |
+| bedroom-release | bedroom-release:house_bedrooms_ask | eval | 36 |
+| bedroom-release | bedroom-release:release_clear | train | 82 |
+| bedroom-release | bedroom-release:release_uncertain | train | 46 |
+| comparison | comparison:comparison_command | train | 95 |
+| comparison | comparison:list_ask | train | 67 |
+| comparison | comparison:set_2 | eval | 66 |
+| comparison | comparison:set_3 | train | 88 |
+| comparison | comparison:set_4 | train | 50 |
+| comparison-list | comparison-list:list_reference | train | 33 |
+| comparison-list | comparison-list:list_request | eval | 60 |
+| day-memory | day-memory:clock_followup | eval | 68 |
+| day-memory | day-memory:day_statement | train | 33 |
+| day-memory | day-memory:owner_day_only | train | 18 |
+| day-memory | operator:day-memory:day_statement:денес | train | 1 |
+| dbe-told-you | dbe-told-you:two-bedrooms-told-you | train | 131 |
+| discovery-change | discovery-change:offer_type_location | eval | 20 |
+| discovery-change | discovery-change:ponudi_type_location | train | 70 |
+| discovery-change | discovery-change:sakam_type_location | train | 70 |
+| discovery-change | discovery-change:want_type_location | train | 16 |
+| discovery-vs-helpful | discovery-vs-helpful:general-search | eval | 96 |
+| discovery-vs-helpful | discovery-vs-helpful:specific-property-ref | train | 120 |
+| distance | distance:anchor_distance | train | 48 |
+| distance | distance:deictic_distance | train | 47 |
+| distance | distance:distance_question | eval | 48 |
+| distance | distance:which_distance | train | 60 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):condition | train | 28 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):details | train | 42 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):english_more | train | 8 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):floor | train | 28 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):give_more | train | 14 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):location | train | 28 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):more_info | train | 63 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):photos | eval | 28 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):show_more | eval | 22 |
+| fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch):what_else | train | 28 |
+| fee-acceptance | fee-acceptance:acceptance_bare | train | 11 |
+| fee-acceptance | fee-acceptance:acceptance_plus_booking | eval | 23 |
+| fee-acceptance | fee-acceptance:booking_requests | train | 31 |
+| fee-acceptance | fee-acceptance:eb_sets | train | 10 |
+| fee-scaling | fee-scaling:each_flat | train | 91 |
+| fee-scaling | fee-scaling:for_n_flats_how_much | train | 77 |
+| fee-scaling | fee-scaling:for_the_visit | eval | 54 |
+| fee-scaling | fee-scaling:how_much_for_n_flats | eval | 87 |
+| fee-scaling | fee-scaling:if_i_look_at_n_flats | train | 92 |
+| fee-scaling | fee-scaling:n_flats_total | train | 90 |
+| fee-scaling | fee-scaling:n_times_fee | train | 56 |
+| fee-scaling | fee-scaling:n_visits | train | 82 |
+| fee-scaling | fee-scaling:per_flat | train | 80 |
+| fee-scaling | fee-scaling:per_visit | train | 61 |
+| find-the-house | find-the-house:cheap-house-center | eval | 87 |
+| find-the-house | find-the-house:house-near-universal-hall | train | 196 |
+| find-the-house | find-the-house:site-listing-referent | train | 170 |
+| gologanov | gologanov:street_full | train | 11 |
+| gologanov | gologanov:street_pair | train | 30 |
+| gologanov | gologanov:street_short | eval | 17 |
+| gologanov | gologanov:street_single | train | 29 |
+| landmark-name | landmark-name:kade_e | train | 58 |
+| landmark-name | landmark-name:kade_se_naogja | train | 53 |
+| landmark-name | landmark-name:kaj_e | eval | 57 |
+| landmark-name | landmark-name:where_is | train | 20 |
+| landmark-protocol | landmark-protocol:address_ask | eval | 40 |
+| landmark-protocol | landmark-protocol:area_confirm_location_ask | train | 36 |
+| landmark-protocol | landmark-protocol:far_landmark_distance | train | 48 |
+| landmark-protocol | landmark-protocol:where_is_ask | train | 44 |
+| landmarks | landmarks:blizu+landmark | train | 64 |
+| landmarks | landmarks:close_to+landmark | train | 16 |
+| landmarks | landmarks:do+landmark | train | 92 |
+| landmarks | landmarks:kaj+landmark | train | 115 |
+| landmarks | landmarks:near+landmark | eval | 24 |
+| landmarks | landmarks:pokraj+landmark | train | 70 |
+| list-append | list-append:additive_lead | eval | 38 |
+| list-append | list-append:append_action | train | 70 |
+| list-sort | list-sort:price_asc | train | 69 |
+| list-sort | list-sort:price_desc | train | 69 |
+| list-sort | list-sort:rate_asc | train | 27 |
+| list-sort | list-sort:rate_desc | train | 29 |
+| list-sort | list-sort:sqm_asc | train | 49 |
+| list-sort | list-sort:sqm_desc | eval | 51 |
+| list-sort | operator:list-sort:price_desc:направи ми листа од најскапо до најефтино | train | 1 |
+| mall-nearby | mall-nearby:blizu_center_mall | eval | 32 |
+| mall-nearby | mall-nearby:blizu_mall | train | 26 |
+| mall-nearby | mall-nearby:kaj_mall | train | 26 |
+| mall-nearby | mall-nearby:near_mall | train | 15 |
+| mixed-anchor | mixed-anchor:house_number_point | train | 40 |
+| mixed-anchor | mixed-anchor:reply_template | train | 14 |
+| mixed-anchor | mixed-anchor:secondary_reference | train | 23 |
+| mixed-anchor | mixed-anchor:street_anchor | train | 25 |
+| mixed-anchor | mixed-anchor:uncertain_marker | eval | 24 |
+| more-expensive | more-expensive:price-extension | train | 199 |
+| neighborhood-search | neighborhood-search:named-area-stock | train | 127 |
+| new-building-visit | new-building-visit:area_stock_with_building_and_visit | train | 34 |
+| new-building-visit | new-building-visit:new_building_criterion | eval | 70 |
+| new-building-visit | new-building-visit:visit_conditions_ask | train | 55 |
+| partial-description | partial-description:building | train | 32 |
+| partial-description | partial-description:disclaimer | train | 103 |
+| partial-description | partial-description:floor | train | 46 |
+| partial-description | partial-description:full_description | train | 69 |
+| partial-description | partial-description:landmark | train | 58 |
+| partial-description | partial-description:price_band | eval | 56 |
+| partial-description | partial-description:street | train | 71 |
+| partial-description | partial-description:transaction_buy | train | 41 |
+| partial-description | partial-description:transaction_rent | train | 51 |
+| partial-description | partial-description:type_one_bedroom | train | 21 |
+| partial-description | partial-description:type_studio | train | 48 |
+| partial-description | partial-description:type_three_bedroom | eval | 28 |
+| partial-description | partial-description:type_two_bedroom | train | 23 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):area_direct | train | 31 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):area_same | train | 37 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):disclaimer_no_eb | train | 27 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):disclaimer_no_memory | eval | 20 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):disclaimer_no_sqm | train | 25 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):floor_basement | train | 17 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):floor_ground | train | 20 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):floor_number | eval | 18 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):full_description_first | train | 16 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):full_description_second | train | 27 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):had_it | train | 59 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):help_request | eval | 54 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):price_cheap | train | 24 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):price_max | train | 29 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_house | train | 12 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_one_bedroom | train | 10 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_studio | train | 16 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_three_bedroom | train | 19 |
+| partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_two_bedroom | train | 15 |
+| place-ring-house | place-ring-house:house-near-place | train | 146 |
+| place-stock | operator:place-stock:availability:имаше една куќа кај католичка реонот . дали е слободна | train | 1 |
+| place-stock | place-stock:availability | eval | 70 |
+| place-stock | place-stock:info | train | 78 |
+| platz-area | platz-area:plot-criteria | train | 142 |
+| poi-wish-currency | poi-wish-currency:around_n_evra | train | 24 |
+| poi-wish-currency | poi-wish-currency:do_n_denari | train | 24 |
+| poi-wish-currency | poi-wish-currency:do_n_evra | eval | 23 |
+| poi-wish-currency | poi-wish-currency:do_n_evra_q | train | 16 |
+| poi-wish-currency | poi-wish-currency:do_n_square | train | 24 |
+| presentation-batch | presentation-batch:show_next_pair_answer | train | 92 |
+| presentation-batch | presentation-batch:show_pair_answer | train | 131 |
+| presentation-batch | presentation-batch:unrelated_answer | eval | 64 |
+| price-per-m2-list | price-per-m2-list:all-served-rates | train | 272 |
+| property-match | operator:property-match:info:информации за куќиве може | train | 1 |
+| property-match | operator:property-match:previous_ref:имавте една куќа кај католичка реонот. дали уште се издава? | eval | 1 |
+| property-match | property-match:availability | train | 70 |
+| property-match | property-match:info | train | 78 |
+| property-match | property-match:previous_ref | eval | 76 |
+| property-match | property-match:type | train | 56 |
+| property-match | property-match:type_region | train | 46 |
+| region-filter | region-filter:region-as-filter | train | 218 |
+| rent-discovery-ask | rent-discovery-ask:business_rent | train | 34 |
+| rent-discovery-ask | rent-discovery-ask:flat_rent | train | 34 |
+| rent-discovery-ask | rent-discovery-ask:house_rent | eval | 36 |
+| rent-not-fee | rent-not-fee:rent-is-300-eur | train | 260 |
+| route_to_event | routing:route_to_event:STAY:здраво | eval | 2 |
+| route_to_event | routing:route_to_event:STAY:кој е тој на 490м од ленинова | train | 2 |
+| route-lanes | route-lanes:arithmetic | train | 18 |
+| route-lanes | route-lanes:property_match_class | eval | 34 |
+| route-lanes | route-lanes:sort_filter | train | 24 |
+| served-entity-deictic | served-entity-deictic:deictic_alone | train | 80 |
+| served-entity-deictic | served-entity-deictic:deictic_landmark | train | 67 |
+| served-entity-deictic | served-entity-deictic:deictic_location | eval | 123 |
+| set-markers | set-markers:combination | train | 75 |
+| set-markers | set-markers:definite | train | 48 |
+| set-markers | set-markers:demonstrative | train | 52 |
+| set-markers | set-markers:demonstrative+noun | train | 45 |
+| set-markers | set-markers:numeral | eval | 83 |
+| set-markers | set-markers:quantifier | train | 51 |
+| set-markers | set-markers:quantifier+noun | train | 28 |
+| set-reference-plus-place | set-reference-plus-place:place_criterion | train | 92 |
+| set-reference-plus-place | set-reference-plus-place:set_marker | train | 33 |
+| set-reference-plus-place | set-reference-plus-place:set_place_reference | eval | 73 |
+| site-listing | site-listing:site-listing-referent | train | 170 |
+| slot-offer | slot-offer:client_mismatch | train | 9 |
+| slot-offer | slot-offer:client_yes | eval | 19 |
+| slot-offer | slot-offer:owner_all_day | train | 27 |
+| slot-offer | slot-offer:owner_window | train | 25 |
+| sort-filter | sort-filter:filter_bedrooms | train | 42 |
+| sort-filter | sort-filter:filter_feature | train | 38 |
+| sort-filter | sort-filter:filter_price_max | train | 39 |
+| sort-filter | sort-filter:sort_price_asc | train | 48 |
+| sort-filter | sort-filter:sort_price_desc | train | 42 |
+| sort-filter | sort-filter:sort_sqm_asc | train | 41 |
+| sort-filter | sort-filter:sort_sqm_desc | eval | 44 |
+| terminal-echo | terminal-echo:screen-echo-recovery | train | 72 |
+| the-last-one | the-last-one:last-one-and-full-list | train | 167 |
+| today-visit | operator:today-visit:today_at_time:денеска во 5 и пол | train | 1 |
+| today-visit | today-visit:today | train | 27 |
+| today-visit | today-visit:today_at_time | train | 72 |
+| today-visit | today-visit:today_period | eval | 47 |
+| transfer-tax | transfer-tax:tax_inflection | eval | 50 |
+| transfer-tax | transfer-tax:tax_phrase | train | 38 |
+| transfer-tax | transfer-tax:tax_typo | train | 35 |
+| transfer-tax | transfer-tax:who_pays_tax | train | 42 |
+| two-anchor-place | two-anchor-place:area_and_landmark | eval | 55 |
+| two-anchor-place | two-anchor-place:area_or_landmark | train | 55 |
+| two-anchor-place | two-anchor-place:landmark_and_area | train | 55 |
+| two-anchor-place | two-anchor-place:landmark_or_area | train | 55 |
+| typo-resolution | typo-resolution:availability_question | eval | 60 |
+| typo-resolution | typo-resolution:location_question | train | 52 |
+| unavailable-followup | unavailable-followup:missing_status_question | train | 337 |
+| unavailable-followup | unavailable-followup:release_date_question | eval | 208 |
+| visit-lifecycle | visit-lifecycle:operator | train | 16 |
+| visit-lifecycle | visit-lifecycle:timing | train | 10 |
+| visit-lifecycle | visit-lifecycle:turn1 | eval | 8 |
+| visit-lifecycle | visit-lifecycle:turn2 | train | 7 |
+| visit-lifecycle | visit-lifecycle:turn3 | train | 11 |
+| visit-lifecycle-recipients | visit-lifecycle-recipients:leak_phrase | train | 54 |
+| visit-lifecycle-recipients | visit-lifecycle-recipients:operator_copy | eval | 42 |
+| visit-lifecycle-recipients | visit-lifecycle-recipients:recipient_rule | train | 22 |
+| visit-lifecycle-recipients | visit-lifecycle-recipients:turn1_message | train | 30 |
+| visit-lifecycle-recipients | visit-lifecycle-recipients:turn2_message | train | 27 |
+| visit-lifecycle-recipients | visit-lifecycle-recipients:turn3_message | train | 30 |
+| which-neighborhood | which-neighborhood:inventory-list | train | 150 |

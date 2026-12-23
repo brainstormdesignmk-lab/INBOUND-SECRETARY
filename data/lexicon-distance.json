@@ -40,7 +40,8 @@
       "which_distance": [
         "koj e toj stan na 490 m od Leninova",
         "koj e toj stan na 490 metri od Leninova",
-        "koj e toj stan na 80 m od Ruzveltova"
+        "koj e toj stan na 80 m od Ruzveltova",
+        "KOJ E TOJ NA 490M OD LENINOVA"
       ],
       "deictic_distance": [
         "toj na 490 m od Leninova",
@@ -166,11 +167,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 13540,
-    "agents_md_lines": 4205,
-    "tests_files": 435,
-    "drift_lines": 190433,
-    "chat_rows": 455,
+    "detectors_lines": 14742,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190644,
+    "chat_rows": 677,
     "bank_rows": 223,
     "feed_names": 5873
   },
@@ -189,6 +190,13 @@
         "variant": "КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА",
         "form": "which_distance",
         "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "KOJ E TOJ NA 490M OD LENINOVA",
+        "form": "which_distance",
+        "script": "Latin",
         "language": "Macedonian",
         "source": "chat_log"
       }

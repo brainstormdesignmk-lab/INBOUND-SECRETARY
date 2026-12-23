@@ -178,7 +178,10 @@ test('E: plac widen surfaces land in other areas (no paren re-lock)', async () =
   const chatId = 'plac-E';
   const send = async (m: string) => { await handler.handle('test', chatId, m); return sessions.get(chatId)!; };
 
+  // Class H: the plot needs its area (м²) beside the budget before a card.
   await send('sakam da kupam plac vo vlae do 25000'); // EB 81 (30k) over budget
+  assert.match(sent.at(-1)!, /површина|м²|квадрат/iu, `plot area question first: ${sent.at(-1)!}`);
+  await send('300 м²'); // completes the plot criteria; EB 81 over budget, EB 85 surfaces
   const body = sent.at(-1)!;
   assert.match(body, /Евидентен број 85/, 'plac widen must surface the Аеродром plot');
   assert.doesNotMatch(body, /Центар \(населба\)/, 'plac widen must not re-lock to a parenthetical area');

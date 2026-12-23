@@ -305,7 +305,7 @@ const LEXICON: LexiconEntry[] = [
   { id: 'S0p', category: 'sexual', severity: 3, confidence: 0.9, stems: ['imam ponuda za tebe'], reason: 'imam ponuda za tebe' },
   { id: 'S0q', category: 'sexual', severity: 3, confidence: 0.9, stems: ['sakam da te vidam'], reason: 'sakam da te vidam' },
   { id: 'S0r', category: 'sexual', severity: 3, confidence: 0.9, stems: ['ke te voljam', 'kje te voljam', 'ke te voleam'], reason: 'ke te voljam' },
-  { id: 'S0s', category: 'sexual', severity: 3, confidence: 0.85, stems: ['elena'], requireRegex: /\d/, reason: 'elena + phone digits (prostitution reference)' },
+  { id: 'S0s', category: 'sexual', severity: 3, confidence: 0.85, boundary: true, stems: ['elena'], requireRegex: /\d/, reason: 'elena + phone digits (prostitution reference; letter-bounded so «podelena» stays clean)' },
   { id: 'S0t', category: 'sexual', severity: 3, confidence: 0.9, stems: ['masaza', 'masage', 'masazi', 'masaze'], reason: 'masaza (massage parlour)' },
   // 'erot' is LETTER-BOUNDED: unbounded it matched "менаџерот" (the manager) →
   // "menadzEROT" — so asking for the manager ("сакам да зборувам со менаџерот")
@@ -378,6 +378,20 @@ const LEXICON: LexiconEntry[] = [
   { id: 'S0v2', category: 'sexual', severity: 3, confidence: 0.9, stems: [],
     pattern: /^(?:(?:ti|vie|pa|ama|ajde|ajde de|more|bre)\s+)*(?:ne\s+)?(?:da\s+)?(?:mi\s+)?go\s+(?:zemes|zemis|zemete|zemime|zemi)(?:\s+(?:malce|malku|sega|vednas|cel)?)?$/u,
     reason: 'bare «TI DA GO ZEMES» (take it) — the whole message is the idiom, so «da go zemes klucot» stays clean' },
+  // «KAKVA USTA IMAS ?» — the [10:12] live miss: the client asked the crude
+  // rhetorical question about the agent's mouth and the fee push answered it.
+  // Grammar row: question word + usta + 1st/2nd-person imati inflection, in
+  // either script (normalize folds Cyrillic and diacritics to the same form).
+  { id: 'S0y', category: 'sexual', severity: 3, confidence: 0.9, stems: [],
+    pattern: /(?:^| )kakv[aoi] usta (?:imas|imate|imam|imame)(?: |$)/u,
+    reason: 'crude «KAKVA USTA IMAS» question (the [10:12] live miss)' },
+  // WHOLE-MESSAGE «PUSIS ?» — the [10:13] live miss: the bare 2nd-person
+  // verbal jab without the explicit «kur» object. Only the whole message (with
+  // optional digit noise) fires, so a normal smoking question («DALI PUSIS ?»)
+  // and «PUSENJE NA BALKON» stay clean (S0w still excludes smoking contexts).
+  { id: 'S0z', category: 'sexual', severity: 3, confidence: 0.9, stems: [],
+    pattern: /^(?:\d+ )?(?:pusis|pusi|pusam|pusas)(?: \d+)?$/u,
+    reason: 'whole-message «PUSIS» family (the [10:13] live miss)' },
   { id: 'S0w', category: 'sexual', severity: 3, confidence: 0.9, stems: ['pusenje', 'pusi', 'pusis', 'pusam', 'pusas'],
     boundary: true,
     requireRegex: /(gratis|darmo|besplat|so toa|kaj tebe|za tebe|sakam da mi|sakam da ti|da mi pus|da ti pus)/,

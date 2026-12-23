@@ -165,12 +165,21 @@ export function classifyAnswerForm(text: string): AnswerForm {
   // The spacing typo fuses the English deictic + conjunction + figure
   // ("himand78"): test the RAW compact key, not the transliterated one.
   const compactRaw = lower.replace(/\s+/gu, '');
-  const deicticGlued = /(?:него|nego|him|theone|thatone)/u.test(compactRaw)
+  // The glued deictic must NOT read the possessive stem «негов…/negov…»
+  // («2% од неговата цена» is arithmetic, not an addition to the visit set).
+  const deicticGlued = /(?:него(?![вv])|nego(?![v]))|him|theone|thatone/u.test(compactRaw)
     || /(?:^|[^a-z])it(?:and|plus)\d/u.test(compactRaw);
-  if (toks.length <= 7 && numbersIn(raw).length >= 1
+  // A PERCENTAGE IS ARITHMETIC, NEVER AN ADDITION: «2% OD TOA E» / «2% од
+  // неговата цена» ask for a commission share, not another flat in the set.
+  if (toks.length <= 7 && numbersIn(raw).length >= 1 && !/[%‰]/u.test(raw)
     && (deictic.test(lower) || deictic.test(norm) || deicticGlued)) return 'addition';
   if (toks.length <= 2 && (/(?<![\p{L}\p{N}])(?:both|двата|двете|dvata|dvete|обидвата|obidvata)(?![\p{L}\p{N}])/iu.test(lower)
-    || /(?<![\p{L}\p{N}])(?:both|двата|двете|dvata|dvete)(?![\p{L}\p{N}])/iu.test(norm))) {
+    || /(?<![\p{L}\p{N}])(?:both|двата|двете|dvata|dvete)(?![\p{L}\p{N}])/iu.test(norm)
+    // THE FUSED SPACING TYPO: «ZADVATA» / «задвата» is «за двата» (both).
+    || /^(?:za|за|i|и|samo|само|so|со|na|на)?(?:dvata|dvete|obidvata|obidvete|двата|двете|обидвата|обидвете|both)$/iu
+      .test(lower.replace(/[\s.!?,;:'"-]+/gu, ''))
+    || /^(?:za|за|i|и|samo|само|so|со|na|на)?(?:dvata|dvete|obidvata|obidvete|двата|двете|обидвата|обидвете|both)$/iu
+      .test(norm.toLowerCase().replace(/[\s.!?,;:'"-]+/gu, '')))) {
     return 'addition';
   }
 

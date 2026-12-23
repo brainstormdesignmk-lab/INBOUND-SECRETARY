@@ -1,0 +1,149 @@
+{
+  "class": "neighborhood-search",
+  "structural_forms": [
+    "have_something_in_place",
+    "something_in_place"
+  ],
+  "variants": {
+    "cyrillic": {
+      "have_something_in_place": [
+        "во визбегово имате нешто",
+        "имате нешто во визбегово",
+        "има ли нешто во визбегово",
+        "во визбегово има ли нешто",
+        "нешто во визбегово имате",
+        "да не имате нешто во визбегово"
+      ],
+      "something_in_place": [
+        "нешто во визбегово",
+        "нешто за визбегово",
+        "нешто има во визбегово"
+      ]
+    },
+    "latin": {
+      "have_something_in_place": [
+        "vo vizbegovo imate nesto",
+        "imate nesto vo vizbegovo",
+        "ima li nesto vo vizbegovo",
+        "vo vizbegovo ima li nesto",
+        "nesto vo vizbegovo imate",
+        "da ne imate nesto vo vizbegovo"
+      ],
+      "something_in_place": [
+        "nesto vo vizbegovo",
+        "nesto za vizbegovo",
+        "nesto ima vo vizbegovo"
+      ]
+    },
+    "english": {
+      "have_something_in_place": [
+        "do you have something in vizbegovo",
+        "is there anything in vizbegovo",
+        "do you have anything in vizbegovo"
+      ],
+      "something_in_place": [
+        "something in vizbegovo",
+        "anything in vizbegovo"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "во визбегово имате нешто",
+    "имате нешто во визбегово"
+  ],
+  "inflections": [
+    "-а/-и"
+  ],
+  "sources": {
+    "detectors_lines": 14742,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190644,
+    "chat_rows": 677,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

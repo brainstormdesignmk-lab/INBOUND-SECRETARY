@@ -1,7 +1,7 @@
-// Version: 2026-10-19-v11 - Terrace/basement/cooling/last-floor/renovation/net areas
+// Version: 2026-12-22-v12 - Taken-until-date rentals (`taken` list for Lina)
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-const DEPLOY_VERSION = "v11-20261019-property-attributes";
+const DEPLOY_VERSION = "v12-20261222-taken-availability";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://qkgioqotxjxffiaufgwd.supabase.co";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZ2lvcW90eGp4ZmZpYXVmZ3dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMTU0NjUsImV4cCI6MjA3MDY5MTQ2NX0.WVno6c6_rvFqFwj1fN8UWHYmlit0C-6J_h57P8d5eOI";
 const LOCAL_BACKUP_URL = Deno.env.get("LOCAL_BACKUP_URL") ?? "";
@@ -76,6 +76,26 @@ serve(async (req) => {
     
     // If JSON format requested, return formatted data for AI systems like Lina
     if (format === "json") {
+      // RENTALS THAT ARE STILL IN THE SYSTEM BUT OFF THE LIVE PAGE: published
+      // rows whose `available_from` is in the future (the date picker in the web
+      // app). The live query above filters them out, so without this second
+      // list Lina cannot tell a taken flat from one that does not exist.
+      let takenRows: Array<any> = [];
+      try {
+        takenRows = await fetchJSON(
+          `/rest/v1/properties?select=property_number,service_type,available_from&is_published=eq.true&available_from=gt.${today}&order=available_from.asc`
+        );
+      } catch (err) {
+        // A failed auxiliary query must never take the live feed down.
+        console.warn(`[public-properties] taken query failed: ${err instanceof Error ? err.message : err}`);
+      }
+      const taken = (Array.isArray(takenRows) ? takenRows : []).map((p: any) => ({
+        evidenten_broj: p.property_number,
+        servis: p.service_type,
+        dostapno_od: p.available_from,
+        available_from: p.available_from,
+      }));
+
       const formattedProperties = properties.map((p: any) => ({
         id: p.id,
         evidenten_broj: p.property_number,
@@ -134,6 +154,7 @@ serve(async (req) => {
         version: DEPLOY_VERSION,
         properties: formattedProperties, 
         count: formattedProperties.length,
+        taken,
         napomena: "Koristi garaza, lift, greenje, dvor, terasa, podrum, klima, parking, opremenost za karakteristiki na imotot."
       }), {
         headers: {

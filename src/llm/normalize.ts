@@ -98,7 +98,17 @@ export function foldKnownTypos(text: string): string {
   return String(text ?? '')
     .replace(/(?<![\p{L}])продац(?=[а-џ])/giu, 'продав')
     .replace(/(?<![\p{L}])prodac(?=[a-z])/giu, 'prodav')
-    .replace(/(?<![\p{L}])cate(?![\p{L}])/giu, 'kade');
+    .replace(/(?<![\p{L}])cate(?![\p{L}])/giu, 'kade')
+    // THE «ДБЕ» SLIP (operator brief 2026-12-22, [17:34]: «ДБЕ СПАЛНИ»): the
+    // numeral «две» typed with «б» for «в». Word-level only, both scripts; a
+    // fused phrase folds after normalizeMc reaches the canonical spelling.
+    .replace(/(?<![\p{L}])дбе(?![\p{L}])/giu, m => (m[0] === 'Д' ? 'Две' : 'две'))
+    .replace(/(?<![\p{L}])dbe(?![\p{L}])/giu, m => (m[0] === 'D' ? 'Dve' : 'dve'))
+    // THE «БО» SLIP (operator brief 2026-12-22, [17:36]: «БО БИЗБЕГОВО ИМАТЕ
+    // НЕШТО?»): the preposition «во/vo» typed with «б/б». Standalone tokens
+    // only — «боја» and other words are untouched.
+    .replace(/(?<![\p{L}])бо(?![\p{L}])/giu, m => (m[0] === 'Б' ? (m[1] === 'О' ? 'ВО' : 'Во') : 'во'))
+    .replace(/(?<![\p{L}])bo(?![\p{L}])/giu, m => (m[0] === 'B' ? (m[1] === 'O' ? 'VO' : 'Vo') : 'vo'));
 }
 
 export function normalizeMc(text: string): string {

@@ -26,6 +26,13 @@
 //
 // Usage:
 //   node scripts/test-run.mjs                       # full, sharded
+//   node scripts/test-run.mjs --tier fast           # tests/tiers.json fast tier
+//   node scripts/test-run.mjs --tier slow           # slow tier + its checks/commands
+//   node scripts/test-run.mjs --tier eval           # eval tier + its checks/commands
+//   node scripts/test-run.mjs --tier predeploy      # TUI frame/PTY checks (pre-deploy gate)
+//   node scripts/test-run.mjs --tier fast --test-concurrency=4 --test-shard=1/2
+//                         # one shard on one machine; both shards together
+//                         # cover the tier (checks run only unsharded)
 //   node scripts/test-run.mjs --level smoke
 //   node scripts/test-run.mjs --level integration
 //   node scripts/test-run.mjs tests/a.test.ts tests/b.test.ts
@@ -36,7 +43,7 @@
 //   node scripts/test-run.mjs --match "fee ladder"  # node --test-name-pattern
 //
 // Knobs:
-//   TEST_CONCURRENCY=n    files in flight (default cores*2, i.e. 8 on 4 cores).
+//   TEST_CONCURRENCY=n    files in flight (default tier concurrency, else cores*2).
 //                         MEASURED 2026-11-13: 6,317 s of per-file wall in
 //                         831 s — 7.6x of the 8 slots, so the pool is already
 //                         near-linear and the rest of the wall is INSIDE the
@@ -56,12 +63,14 @@
 //                         under the 8-way pool, and was killed as a "hang"
 //                         even though it was working. After the first result,
 //                         silence is a hang again (TEST_FILE_TIMEOUT).
-//   TEST_FILE_CEILING=s   hard cap on one file (default 1800) for the
+//   TEST_FILE_CEILING=s   hard cap on one file (default 1800, or the tier's
+//                         `fileCeilingSeconds` from tests/tiers.json) for the
 //                         pathological case that keeps printing forever
 //   TEST_NO_BUNDLE=1      run the .ts files through tsx instead of bundling
 //
-// --skip-slow reads scripts/test-slow.json (data, not a hardcoded regex): the
-// measured pre-deploy-only files. The gate never passes the flag.
+// --skip-slow skips the slow tier plus the predeploy tier files (the measured
+// pre-deploy-only set; legacy fallback scripts/test-slow.json). The gate never
+// passes the flag.
 // --changed reads `git diff <base>` plus untracked files, follows STATIC
 // relative imports upward, and runs every test that reaches a changed file —
 // plus the smoke set, so a no-op diff still proves the core is alive.
@@ -102,20 +111,32 @@ const MARKERS_INTEGRATION = [
   /createServer|http\.request/,
 ];
 
+const TIERS_FILE = path.join(ROOT, 'tests', 'tiers.json');
 const argv = process.argv.slice(2);
-const opts = { level: 'full', profile: false, list: false, match: null, skipSlow: false, changed: false, base: 'HEAD', files: [] };
+const opts = { level: 'full', tier: null, profile: false, list: false, match: null, skipSlow: false, changed: false, base: 'HEAD', concurrency: null, shard: null, files: [] };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (a === '--level') opts.level = argv[++i];
-  else if (a === '--profile') opts.profile = true;
-  else if (a === '--list') opts.list = true;
-  else if (a === '--skip-slow') opts.skipSlow = true;
-  else if (a === '--changed') opts.changed = true;
-  else if (a === '--base') opts.base = argv[++i] || 'HEAD';
-  else if (a === '--match') opts.match = argv[++i];
-  else if (a === '-h' || a === '--help') opts.help = true;
-  else if (a.startsWith('-')) { console.error(`unknown flag: ${a}`); process.exit(2); }
+  const eq = a.indexOf('=');
+  const flag = eq > 0 ? a.slice(0, eq) : a;
+  const inline = eq > 0 ? a.slice(eq + 1) : null;
+  const value = () => inline ?? argv[++i];
+  if (flag === '--level') opts.level = value();
+  else if (flag === '--tier') opts.tier = value();
+  else if (flag === '--profile') opts.profile = true;
+  else if (flag === '--list') opts.list = true;
+  else if (flag === '--skip-slow') opts.skipSlow = true;
+  else if (flag === '--changed') opts.changed = true;
+  else if (flag === '--base') opts.base = value() || 'HEAD';
+  else if (flag === '--match') opts.match = value();
+  else if (flag === '--test-concurrency' || flag === '--concurrency') opts.concurrency = Number(value());
+  else if (flag === '--test-shard' || flag === '--shard') opts.shard = value();
+  else if (flag === '-h' || flag === '--help') opts.help = true;
+  else if (flag.startsWith('-')) { console.error(`unknown flag: ${a}`); process.exit(2); }
   else opts.files.push(a);
+}
+if (opts.concurrency !== null && (!Number.isInteger(opts.concurrency) || opts.concurrency < 1)) {
+  console.error(`--test-concurrency needs a positive integer (got ${opts.concurrency})`);
+  process.exit(2);
 }
 
 function listTestFiles(dir) {
@@ -129,7 +150,70 @@ function listTestFiles(dir) {
 }
 const allFiles = listTestFiles(TESTS).sort();
 
+function loadTiers() {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(TIERS_FILE, 'utf8')); }
+  catch (err) { console.error(`cannot read tests/tiers.json: ${err.message}`); process.exit(2); }
+  return data;
+}
+
+function globToRe(pattern) {
+  let out = '^';
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === '*' && pattern[i + 1] === '*') {
+      if (pattern[i + 2] === '/') { out += '(?:.*/)?'; i += 2; }
+      else { out += '.*'; i += 1; }
+    } else if (c === '*') out += '[^/]*';
+    else if (c === '?') out += '[^/]';
+    else out += /[.+^${}()|[\]\\]/.test(c) ? `\\${c}` : c;
+  }
+  return new RegExp(out + '$');
+}
+
+function matchesPattern(file, pattern) {
+  const rel = path.relative(ROOT, file).split(path.sep).join('/');
+  if (!/[*?]/.test(pattern)) return rel === pattern.replace(/^\.\//, '');
+  return globToRe(pattern.replace(/^\.\//, '')).test(rel);
+}
+
+function resolveTierFiles(tier) {
+  const patterns = Array.isArray(tier.files) ? tier.files : (Array.isArray(tier.include) ? tier.include : []);
+  const out = new Set();
+  for (const pat of patterns) {
+    if (/[*?]/.test(pat)) {
+      for (const f of allFiles) if (matchesPattern(f, pat)) out.add(f);
+    } else {
+      const f = path.resolve(ROOT, pat);
+      if (!fs.existsSync(f)) { console.error(`tier names missing file: ${pat}`); process.exit(2); }
+      out.add(f);
+    }
+  }
+  return [...out];
+}
+
+function tierSelection(name) {
+  if (!name) { console.error('--tier needs a name (fast|slow|eval|predeploy)'); process.exit(2); }
+  const tiers = loadTiers();
+  const tier = tiers[name];
+  if (!tier) { console.error(`unknown --tier ${name} (have: ${Object.keys(tiers).filter(k => !k.startsWith('$')).join(', ')})`); process.exit(2); }
+  let picked = resolveTierFiles(tier);
+  if (name === 'fast') {
+    // A test lives in exactly ONE tier: the fast tier is everything included
+    // minus every file named by slow and eval. Pinned files stay fast unless a
+    // tier explicitly lists them elsewhere.
+    const other = new Set();
+    for (const n of ['slow', 'eval', 'predeploy']) if (tiers[n]) for (const f of resolveTierFiles(tiers[n])) other.add(f);
+    picked = picked.filter(f => !other.has(f));
+  }
+  if (Array.isArray(tier.exclude) && tier.exclude.length) {
+    picked = picked.filter(f => !tier.exclude.some(p => matchesPattern(f, p)));
+  }
+  return [...new Set(picked)].sort();
+}
+
 function select() {
+  if (opts.tier) return tierSelection(opts.tier);
   if (opts.files.length) return opts.files.map(f => path.resolve(ROOT, f));
   if (opts.level === 'full') return allFiles;
   if (opts.level === 'smoke') {
@@ -258,19 +342,44 @@ if (opts.help) {
   process.exit(0);
 }
 
+let tierConfig = null;
+if (opts.tier) {
+  const tiers = loadTiers();
+  tierConfig = tiers[opts.tier];
+}
 let files = select();
 if (opts.changed) files = changedSelection();
-// --skip-slow: the pre-deploy-only files live in scripts/test-slow.json — a
-// DATA list measured by `npm run test:profile`, never a guess and never the
-// gate. Missing/invalid data falls back to the PTY funnel (the original rule).
+// --skip-slow: the pre-deploy-only files are data (`tests/tiers.json` slow and
+// predeploy files, legacy fallback scripts/test-slow.json), measured by
+// `npm run test:profile`, never a guess and never the gate. Missing/invalid
+// data falls back to the PTY funnel (the original rule).
 if (opts.skipSlow) {
   let slow = ['tests/tui-pty-funnel.test.ts'];
   try {
-    const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'test-slow.json'), 'utf8'));
-    if (Array.isArray(list.files) && list.files.length > 0) slow = list.files;
-  } catch { /* keep the fallback */ }
+    const tiers = loadTiers();
+    const lists = [...(tiers.slow?.files ?? []), ...(tiers.predeploy?.files ?? [])];
+    if (lists.length > 0) slow = lists;
+  } catch {
+    try {
+      const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'test-slow.json'), 'utf8'));
+      if (Array.isArray(list.files) && list.files.length > 0) slow = list.files;
+    } catch { /* keep the fallback */ }
+  }
   const slowAbs = new Set(slow.map(f => path.resolve(ROOT, f)));
   files = files.filter(f => !slowAbs.has(f));
+}
+if (opts.shard) {
+  const m = /^(\d+)\/(\d+)$/.exec(String(opts.shard));
+  if (!m) { console.error(`--test-shard needs i/n (got ${opts.shard})`); process.exit(2); }
+  const index = Number(m[1]);
+  const count = Number(m[2]);
+  if (count < 1 || index < 1 || index > count) {
+    console.error(`--test-shard out of range (got ${opts.shard})`); process.exit(2);
+  }
+  // Sorted, deterministic round-robin: each shard gets an independent slice of
+  // the tier and both shards together cover it exactly once.
+  files = [...files].sort().filter((_, i) => i % count === index - 1);
+  if (!files.length) { console.error(`shard ${opts.shard} selected no test files`); process.exit(2); }
 }
 if (!files.length) { console.error('no test files selected'); process.exit(2); }
 
@@ -280,7 +389,11 @@ if (absent.length) { console.error(`no such test file:\n  ${absent.join('\n  ')}
 
 if (opts.list) { for (const f of files) console.log(path.relative(ROOT, f)); process.exit(0); }
 
-const CONCURRENCY = Number(process.env.TEST_CONCURRENCY || Math.max(2, os.cpus().length * 2));
+const CONCURRENCY = Number(opts.concurrency ?? process.env.TEST_CONCURRENCY ?? tierConfig?.concurrency ?? Math.max(2, os.cpus().length * 2));
+if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
+  console.error(`invalid test concurrency: ${CONCURRENCY}`);
+  process.exit(2);
+}
 // THE WATCHDOG MEASURES SILENCE, NOT WALL TIME. It exists to catch a HANG, and
 // a file emitting a passing subtest every few seconds is not hung: `stuck.test.ts`
 // is 129 real handler turns over 278 s on its own (all passing), so a flat 300 s
@@ -291,7 +404,10 @@ const CONCURRENCY = Number(process.env.TEST_CONCURRENCY || Math.max(2, os.cpus()
 const IDLE_TIMEOUT_MS = Number(process.env.TEST_FILE_TIMEOUT || 300) * 1000;
 const FIRST_RESULT_TIMEOUT_MS = Number(process.env.TEST_FILE_FIRST_RESULT_TIMEOUT || 900) * 1000;
 const FILE_TIMEOUT_MS = IDLE_TIMEOUT_MS;
-const FILE_CEILING_MS = Number(process.env.TEST_FILE_CEILING || 1800) * 1000;
+const TIER_CEILING_SECONDS = Number(tierConfig?.fileCeilingSeconds);
+const DEFAULT_CEILING_SECONDS = Number.isFinite(TIER_CEILING_SECONDS) && TIER_CEILING_SECONDS > 0
+  ? TIER_CEILING_SECONDS : 1800;
+const FILE_CEILING_MS = Number(process.env.TEST_FILE_CEILING || DEFAULT_CEILING_SECONDS) * 1000;
 const NO_BUNDLE = process.env.TEST_NO_BUNDLE === '1';
 
 // ── bundle (one esbuild invocation, exact same contract as the old script) ───
@@ -458,6 +574,7 @@ if (!NO_BUNDLE) {
   catch (err) { console.error(`bundle failed: ${err.message}`); process.exit(1); }
 }
 console.log(`[test] ${files.length} file(s), concurrency ${CONCURRENCY}, ` +
+  (opts.shard ? `shard ${opts.shard}, ` : '') +
   (NO_BUNDLE ? 'tsx (no bundle)' : `bundled in ${(bundleMs / 1000).toFixed(1)}s`));
 
 fs.rmSync(TAP_DIR, { recursive: true, force: true });
@@ -519,17 +636,43 @@ if (failed.length) {
 console.log(`\n[test] files ${results.length}, pass ${sumPass}, fail ${sumFail}, ` +
   `failed files ${failed.length}`);
 console.log(`[test] wall ${(wallMs / 1000).toFixed(1)}s ` +
-  `(bundle ${(bundleMs / 1000).toFixed(1)}s, concurrency ${CONCURRENCY})`);
+  `(bundle ${(bundleMs / 1000).toFixed(1)}s, concurrency ${CONCURRENCY}${opts.shard ? `, shard ${opts.shard}` : ''})`);
 console.log(`[test] slowest: ` + slowest.slice(0, 8)
   .map(r => `${path.basename(r.file, '.test.ts')} ${(r.ms / 1000).toFixed(1)}s`).join(', '));
 
 if (opts.profile) {
   fs.mkdirSync(path.dirname(PROFILE), { recursive: true });
   fs.writeFileSync(PROFILE, JSON.stringify({
-    when: new Date().toISOString(), wallMs, bundleMs, concurrency: CONCURRENCY,
+    when: new Date().toISOString(), wallMs, bundleMs, concurrency: CONCURRENCY, shard: opts.shard,
     files: results.map(r => ({ file: r.file, ms: r.ms, pass: r.pass, fail: r.fail, ok: r.ok })),
   }, null, 2));
   console.log(`[test] profile → ${path.relative(ROOT, PROFILE)}`);
+}
+
+// Tier-specific non-node:test checks and commands (frame check, PTY check,
+// seed audit, eval scripts). A tier that names them runs them only after all
+// its test files passed — a failed test file must never be hidden by later
+// checks, and a failed check must fail the tier.
+if (failed.length === 0 && tierConfig && opts.shard) {
+  console.log(`[test] shard ${opts.shard}: tier checks/commands skipped (run the tier unsharded for those)`);
+}
+if (failed.length === 0 && tierConfig && !opts.shard) {
+  for (const check of tierConfig.checks || []) {
+    const checkPath = path.resolve(ROOT, check);
+    if (!fs.existsSync(checkPath)) { console.error(`tier ${opts.tier} check missing: ${check}`); process.exit(2); }
+    console.log(`\n[test] tier ${opts.tier} check: ${check}`);
+    // Use the local tsx CLI, not `node --import tsx`: on Node 18 the ESM import
+    // hook registers only after the main entry is resolved and a .ts entry dies
+    // with ERR_UNKNOWN_FILE_EXTENSION (the predeploy frame check hit this).
+    const tsxBin = path.join(ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+    const r = spawnSync(tsxBin, [checkPath], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' });
+    if (r.status !== 0) { console.error(`tier ${opts.tier} check failed: ${check} (exit ${r.status})`); process.exit(r.status || 1); }
+  }
+  for (const command of tierConfig.commands || []) {
+    console.log(`\n[test] tier ${opts.tier} command: ${command}`);
+    const r = spawnSync(command, { cwd: ROOT, stdio: 'inherit', shell: true });
+    if (r.status !== 0) { console.error(`tier ${opts.tier} command failed: ${command} (exit ${r.status})`); process.exit(r.status || 1); }
+  }
 }
 
 process.exit(failed.length ? 1 : 0);

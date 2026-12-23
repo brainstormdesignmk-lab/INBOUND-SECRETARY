@@ -133,8 +133,15 @@ test('[09:24] «66 И 65» is answered for BOTH — the sold number is named, no
   // names 65 and never claims it is available.
   const line65 = reply.split('\n').find(l => l.includes('65')) ?? '';
   assert.notEqual(line65, '', `a line about 65 is owed: ${reply}`);
-  assert.doesNotMatch(line65, /достап|актив|слободн|на продажба/u,
+  // «не е активна понуда» IS one of the sanctioned not-found bank wordings
+  // (responseBank `property.missing`); the old regex matched «актив» inside
+  // that negated phrase and read an honest absence line as a claim of
+  // availability. The invariant is: no affirmative availability claim, and
+  // if the word «активна» is used it must be the negated not-found wording.
+  assert.doesNotMatch(line65, /достап|слободн|на продажба/u,
     `the sold number is never called available: ${line65}`);
+  assert.ok(!/активна понуда/u.test(line65) || /не\s+е\s+активна понуда/u.test(line65),
+    `the sold number is never called an active offer: ${line65}`);
   // One flat exists, so the per-property arithmetic may only be for one.
   assert.doesNotMatch(reply, /за двете|вкупно 1\.000/u,
     'the fee is not multiplied over a flat the agency does not have');

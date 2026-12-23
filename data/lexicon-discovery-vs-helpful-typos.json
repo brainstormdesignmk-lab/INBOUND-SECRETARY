@@ -73,7 +73,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "сакам да изнајмам куќа во центар, имавте една ефтина кај Униерзална",
+          "variant": "сакам да изнајмам куќа бо центар, имавте една ефтина кај Униерзална",
           "rules": [
             "misspelling"
           ],
@@ -321,6 +321,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "куќа бо центар ефтина",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "ефтината куќа кај Универзална",
           "rules": [
             "canonical"
@@ -547,6 +555,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам да изнајмам куќа бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "барам куќа под кирија во Центар",
           "rules": [
             "canonical"
@@ -603,6 +619,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "барам куќа под кирија бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "сакам да изнајмам стан во Центар",
           "rules": [
             "canonical"
@@ -651,6 +675,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам да изнајмам стан бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "барам стан под кирија во Центар",
           "rules": [
             "canonical"
@@ -694,6 +726,14 @@
           "variant": "барам стан под кириjа во Центар",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "барам стан под кирија бо Центар",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -793,6 +833,14 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "сакам стан бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ]
     },
@@ -836,6 +884,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sakam da iznajmam kukja bo centar, imavte edna eftina kaj Univerzalna",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -1039,6 +1095,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "kukja bo centar eftina",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "eftinata kukja kaj Univerzalna",
           "rules": [
             "canonical"
@@ -1161,6 +1225,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam da iznajmam kukja bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "baram kukja pod kirija vo Centar",
           "rules": [
             "canonical"
@@ -1198,6 +1270,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "baram kukja pod kirija bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -1241,6 +1321,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam da iznajmam stan bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "baram stan pod kirija vo Centar",
           "rules": [
             "canonical"
@@ -1278,6 +1366,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "baram stan pod kirija bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -1358,6 +1454,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sakam stan bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ]

@@ -1651,6 +1651,385 @@ const REGION_FILTER_CLASS: ClassDef = {
   inflections: [],
 };
 
+/** THE MISSING/TAKEN PROPERTY FOLLOW-UP CLASS (the operator's 2026-12-22
+ *  brief). After Lina said EB 65 does not exist (or a rental is taken until
+ *  a date), the client asks TWO families of follow-up: why is it gone / is
+ *  it sold (answered with the sold-or-withdrawn sentence) and when is it
+ *  free again (answered with the system release date). The forms are
+ *  structural; the wording rotates through the script/language/typo fold, so
+ *  every generated inflection reaches the same resolver. */
+const UNAVAILABLE_FOLLOWUP_CLASS: ClassDef = {
+  class: 'unavailable-followup',
+  file: 'data/lexicon-unavailable-followup.json',
+  structural_forms: ['missing_status_question', 'release_date_question'],
+  lexical: {
+    cyrillic: {
+      missing_status_question: [
+        'а што е со него', 'што е со него', 'а што е со неа', 'што е со неа',
+        'што се случи со него', 'што се случи со неа',
+        'дали е продаден', 'дали е продадена', 'дали е изнајмен', 'дали е изнајмена',
+        'дали е издаден', 'дали е издадена', 'дали е тргнат', 'дали е тргната',
+        'дали е повлечен', 'дали е повлечена', 'дали е активен', 'дали е активна',
+        'го видов на оглас', 'ја видов на оглас', 'видов на оглас',
+        'го видов на сајт', 'ја видов на сајтот', 'го видов на страната',
+        'зошто го нема', 'зошто ја нема', 'зошто го нема на оглас',
+        'дали уште е достапен', 'дали сè уште е достапен', 'дали е сè уште достапен',
+      ],
+      release_date_question: [
+        'кога ќе биде слободен', 'кога ќе биде слободна',
+        'кога ќе се ослободи', 'кога се ослободува', 'кога ќе се празни',
+        'кога ќе биде достапен', 'кога ќе биде достапна',
+        'од кој датум би бил слободен', 'од кој датум ќе биде слободен',
+        'од кој датум е слободен', 'од кога е слободен', 'од кога ќе биде слободен',
+        'кога повторно ќе биде достапен', 'кога излегува од оглас',
+        'дали е слободен', 'дали е слободна', 'дали е достапен', 'дали е достапна',
+      ],
+    },
+    latin: {
+      missing_status_question: [
+        'a sto e so nego', 'sto e so nego', 'a sto e so nea', 'sto e so nea',
+        'sto se sluci so nego', 'sto se sluci so nea',
+        'dali e prodaden', 'dali e prodadena', 'dali e iznajmen', 'dali e iznajmena',
+        'dali e izdaden', 'dali e izdadena', 'dali e trgnat', 'dali e trgnata',
+        'dali e povlecen', 'dali e povlecena', 'dali e aktiven', 'dali e aktivna',
+        'go vidov na oglas', 'ja vidov na oglas', 'vidov na oglas',
+        'go vidov na sajt', 'ja vidov na sajtot', 'go vidov na stranata',
+        'zosto go nema', 'zosto ja nema', 'zosto go nema na oglas',
+        'dali uste e dostapen', 'dali se uste e dostapen', 'dali e se uste dostapen',
+      ],
+      release_date_question: [
+        'koga kje bide sloboden', 'koga kje bide slobodna',
+        'koga kje se oslobodi', 'koga se oslobodova', 'koga kje se prazni',
+        'koga kje bide dostapen', 'koga kje bide dostapna',
+        'od koj datum bi bil sloboden', 'od koj datum kje bide sloboden',
+        'od koj datum e sloboden', 'od koga e sloboden', 'od koga kje bide sloboden',
+        'koga povtorno kje bide dostapen', 'koga izleguva od oglas',
+        'dali e sloboden', 'dali e slobodna', 'dali e dostapen', 'dali e dostapna',
+      ],
+    },
+    english: {
+      missing_status_question: [
+        'what about it', 'what about the flat', 'what happened to it',
+        'is it sold', 'was it sold', 'is it rented', 'has it been rented',
+        'is it withdrawn', 'is it still available', 'is it active', 'why is it gone',
+        'i saw it on the listing', 'i saw it on the website', 'i saw it in the ad',
+        'i saw it on your site',
+      ],
+      release_date_question: [
+        'when will it be free', 'when will it be available again', 'when is it released',
+        'when does it become available', 'from which date will it be available',
+        'from what date will it be free', 'what date will it be free',
+        'is it free', 'is it available', 'when is it free again',
+      ],
+    },
+  },
+  colloquial: ['а што е со него', 'дали е продаден', 'кога ќе биде слободен', 'is it sold', 'when will it be free'],
+  inflections: ['-ен/-ена/-ено', '-ат/-ата', '-от/-та'],
+};
+
+/** CLASS H — the land-plot request on the discovery path (operator brief
+ *  2026-12-22, [17:44] capture: «ПЛАЦ САКАМ ДАА КУПАМ ВО ЦЕНТАР» → price ask →
+ *  no area ask → immediate no-match). The lexicon carries the request and the
+ *  price-answer shapes; the handler/discovery contract is that a плац asks
+ *  sqm (area) beside the price, never only the cap. */
+const PLATZ_AREA_CLASS: ClassDef = {
+  class: 'platz-area',
+  file: 'data/lexicon-platz-area.json',
+  structural_forms: ['plac_request', 'plac_price_given'],
+  lexical: {
+    cyrillic: {
+      plac_request: [
+        'плац сакам да купам во центар', 'плац сакам да купам',
+        'сакам да купам плац во центар', 'сакам да купам плац',
+        'барам плац за купување во центар', 'треба ми плац во центар',
+        'ми треба плац за купување', 'купете ми плац во центар',
+      ],
+      plac_price_given: ['до 500000', 'до 500.000 евра', 'буџет до 500000', 'до 300000 евра'],
+    },
+    latin: {
+      plac_request: [
+        'plac sakam da kupam vo centar', 'plac sakam da kupam',
+        'sakam da kupam plac vo centar', 'baram plac za kupuvanje vo centar',
+        'treba mi plac vo centar', 'mi treba plac za kupuvanje',
+      ],
+      plac_price_given: ['do 500000', 'do 500.000 evra', 'budzet do 500000', 'do 300000 evra'],
+    },
+    english: {
+      plac_request: [
+        'i want to buy a plot in centar', 'i want to buy a land plot',
+        'looking for a plot in centar', 'looking for a land plot for sale in centar',
+        'i need a plot in centar', 'i need a plot for sale',
+      ],
+      plac_price_given: ['up to 500000', 'budget up to 500000', 'up to 500,000 euros'],
+    },
+  },
+  colloquial: ['плац сакам да купам', 'до 500000'],
+  inflections: ['-от/-та/-и'],
+};
+
+/** CLASS I — the «две спални» typo and the told-you correction (operator
+ *  2026-12-22, [17:34] capture: «ДБЕ СПАЛНИ» / «ДБЕ СПАЛНИ ТИ КАЖАВ»).
+ *  A slip in a numeral word is a typo, not a new criterion; the correction
+ *  turn carries the criterion it repeats, so the answer applies it and never
+ *  re-asks it. */
+const DBE_TOLD_YOU_CLASS: ClassDef = {
+  class: 'dbe-told-you',
+  file: 'data/lexicon-dbe-told-you.json',
+  structural_forms: ['dbe_bedrooms', 'dbe_told_you'],
+  lexical: {
+    cyrillic: {
+      dbe_bedrooms: ['дбе спални', 'две спални', 'дбе спална', 'две спални соби', 'две соби'],
+      dbe_told_you: [
+        'дбе спални ти кажав', 'дбе спални ти реков', 'две спални ти кажав',
+        'две спални веќе ти реков', 'две спални ти напишав',
+      ],
+    },
+    latin: {
+      dbe_bedrooms: ['dbe spalni', 'dve spalni', 'dbe spalna', 'dve spalni sobi'],
+      dbe_told_you: [
+        'dbe spalni ti kazav', 'dbe spalni ti rekov', 'dve spalni ti kazav',
+        'dve spalni vekje ti rekov', 'dve spalni ti napisav',
+      ],
+    },
+    english: {
+      dbe_bedrooms: ['2 bedrooms', 'two bedrooms'],
+      dbe_told_you: ['i told you 2 bedrooms', 'i already told you two bedrooms', 'two bedrooms i told you'],
+    },
+  },
+  colloquial: ['две спални', 'две спални ти кажав'],
+  inflections: ['-а/-и'],
+};
+
+/** CLASS J — a house search anchored on a place (the place ring). The ring
+ *  and every fallback tier must keep the category: a house search is never
+ *  answered with an apartment because it stood closer to the place. */
+const PLACE_RING_HOUSE_CLASS: ClassDef = {
+  class: 'place-ring-house',
+  file: 'data/lexicon-place-ring-house.json',
+  structural_forms: ['house_near_place', 'house_area_search'],
+  lexical: {
+    cyrillic: {
+      house_near_place: [
+        'сакам да купам куќа во близина на влае', 'куќа во близина на влае',
+        'барам куќа во близина на влае', 'куќа близу влае', 'сакам куќа накај влае',
+      ],
+      house_area_search: [
+        'куќа сакам да купам во влае', 'сакам да купам куќа во влае',
+        'куќа во влае', 'барам куќа во влае', 'куќа накај влае',
+      ],
+    },
+    latin: {
+      house_near_place: [
+        'sakam da kupam kukja vo blizina na vlae', 'kukja vo blizina na vlae',
+        'baram kukja vo blizina na vlae', 'kukja blizu vlae', 'sakam kukja nakaj vlae',
+      ],
+      house_area_search: [
+        'kukja sakam da kupam vo vlae', 'sakam da kupam kukja vo vlae',
+        'kukja vo vlae', 'baram kukja vo vlae', 'kukja nakaj vlae',
+      ],
+    },
+    english: {
+      house_near_place: [
+        'i want to buy a house near vlae', 'house near vlae', 'house close to vlae',
+        'looking for a house near vlae',
+      ],
+      house_area_search: [
+        'i want to buy a house in vlae', 'house for sale in vlae',
+        'house in vlae', 'looking for a house in vlae',
+      ],
+    },
+  },
+  colloquial: ['куќа во близина на влае', 'куќа во влае'],
+  inflections: ['-а/-и/-ата'],
+};
+
+/** CLASS K — the neighborhood list question («во која населба имате куќи на
+ *  продажба»): an inventory answer grouped by neighborhood with count and price
+ *  range per neighborhood, never one pair and never a location ask. */
+const WHICH_NEIGHBORHOOD_CLASS: ClassDef = {
+  class: 'which-neighborhood',
+  file: 'data/lexicon-which-neighborhood.json',
+  structural_forms: ['which_neighborhood_has', 'which_areas_have_type'],
+  lexical: {
+    cyrillic: {
+      which_neighborhood_has: [
+        'во која населба имате добри куќи на продажба',
+        'во која населба имате куќи на продажба',
+        'во која населба има куќи на продажба',
+        'во која населба имате куќи',
+        'каде имате куќи на продажба', 'каде има куќи на продажба',
+      ],
+      which_areas_have_type: [
+        'во кои населби имате куќи на продажба',
+        'во кои населби има куќи на продажба',
+        'во кои населби имате куќи', 'во кои населби има куќи',
+      ],
+    },
+    latin: {
+      which_neighborhood_has: [
+        'vo koja naselba imate dobri kukji na prodazba',
+        'vo koja naselba imate kukji na prodazba',
+        'vo koja naselba ima kukji na prodazba',
+        'vo koja naselba imate kukji', 'kade imate kukji na prodazba',
+      ],
+      which_areas_have_type: [
+        'vo koi naselbi imate kukji na prodazba', 'vo koi naselbi ima kukji na prodazba',
+        'vo koi naselbi imate kukji',
+      ],
+    },
+    english: {
+      which_neighborhood_has: [
+        'which neighborhood has houses for sale', 'in which neighborhood do you have houses for sale',
+        'where do you have houses for sale', 'which neighborhood has houses',
+      ],
+      which_areas_have_type: [
+        'which neighborhoods have houses for sale', 'in which neighborhoods do you have houses for sale',
+        'where do you have houses',
+      ],
+    },
+  },
+  colloquial: ['во која населба имате куќи на продажба', 'каде има куќи на продажба'],
+  inflections: ['-а/-и/-ите'],
+};
+
+/** CLASS L — «во Визбегово имате нешто?»: a neighborhood-scoped stock probe.
+ *  Named neighborhoods are searched with the current criteria; an empty result
+ *  says so and offers the neighborhoods that DO hold matching stock. */
+const NEIGHBORHOOD_SEARCH_CLASS: ClassDef = {
+  class: 'neighborhood-search',
+  file: 'data/lexicon-neighborhood-search.json',
+  structural_forms: ['have_something_in_place', 'something_in_place'],
+  lexical: {
+    cyrillic: {
+      have_something_in_place: [
+        'во визбегово имате нешто', 'имате нешто во визбегово',
+        'има ли нешто во визбегово', 'во визбегово има ли нешто',
+        'нешто во визбегово имате', 'да не имате нешто во визбегово',
+      ],
+      something_in_place: ['нешто во визбегово', 'нешто за визбегово', 'нешто има во визбегово'],
+    },
+    latin: {
+      have_something_in_place: [
+        'vo vizbegovo imate nesto', 'imate nesto vo vizbegovo',
+        'ima li nesto vo vizbegovo', 'vo vizbegovo ima li nesto',
+        'nesto vo vizbegovo imate', 'da ne imate nesto vo vizbegovo',
+      ],
+      something_in_place: ['nesto vo vizbegovo', 'nesto za vizbegovo', 'nesto ima vo vizbegovo'],
+    },
+    english: {
+      have_something_in_place: [
+        'do you have something in vizbegovo', 'is there anything in vizbegovo',
+        'do you have anything in vizbegovo',
+      ],
+      something_in_place: ['something in vizbegovo', 'anything in vizbegovo'],
+    },
+  },
+  colloquial: ['во визбегово имате нешто', 'имате нешто во визбегово'],
+  inflections: ['-а/-и'],
+};
+
+/** CLASS M — the price extension («поскапо», «поскапо ти реков»). The old
+ *  cap becomes the floor, the ceiling is released, the named neighborhoods
+ *  become the geography, and a told-you correction records the same extension
+ *  without re-asking the cap the client just rejected. */
+const MORE_EXPENSIVE_CLASS: ClassDef = {
+  class: 'more-expensive',
+  file: 'data/lexicon-more-expensive.json',
+  structural_forms: ['more_expensive', 'more_expensive_with_places', 'more_expensive_told_you'],
+  lexical: {
+    cyrillic: {
+      more_expensive: [
+        'поскапо', 'нешто поскапо', 'може и поскапо', 'може поскапо',
+        'сакам поскапо', 'дај нешто поскапо', 'поскапо нешто', 'поскапи опции',
+      ],
+      more_expensive_with_places: [
+        'може и поскапо нешто во бутел или визбегово',
+        'поскапо нешто во бутел', 'поскапо во визбегово',
+        'поскапо нешто во бутел или влае',
+      ],
+      more_expensive_told_you: [
+        'поскапо ти реков', 'поскапо ти кажав', 'веќе ти реков поскапо',
+        'поскапо ти напишав', 'поскапо реков',
+      ],
+    },
+    latin: {
+      more_expensive: [
+        'poskapo', 'nesto poskapo', 'moze i poskapo', 'moze poskapo',
+        'sakam poskapo', 'daj nesto poskapo', 'poskapo nesto',
+      ],
+      more_expensive_with_places: [
+        'moze i poskapo nesto vo butel ili vizbegovo',
+        'poskapo nesto vo butel', 'poskapo vo vizbegovo',
+        'poskapo nesto vo butel ili vlae',
+      ],
+      more_expensive_told_you: [
+        'poskapo ti rekov', 'poskapo ti kazav', 'vekje ti rekov poskapo',
+        'poskapo ti napisav',
+      ],
+    },
+    english: {
+      more_expensive: [
+        'more expensive', 'something more expensive', 'can it be more expensive',
+        'more expensive please', 'something pricier',
+      ],
+      more_expensive_with_places: [
+        'something more expensive in butel or vizbegovo',
+        'something pricier in butel or vizbegovo',
+      ],
+      more_expensive_told_you: [
+        'i told you more expensive', 'more expensive i told you',
+        'i already said more expensive',
+      ],
+    },
+  },
+  colloquial: ['поскапо', 'поскапо ти реков'],
+  inflections: ['-о/-и'],
+};
+
+/** CLASS N — the terminal echo (the reflected frame captured after
+ *  inactivity). Echoes are the layout's own gutters or the chat-log header;
+ *  the input layer ignores them silently and re-sends the client message, never
+ *  repeating a warning. */
+const TERMINAL_ECHO_CLASS: ClassDef = {
+  class: 'terminal-echo',
+  file: 'data/lexicon-terminal-echo.json',
+  structural_forms: ['screen_echo_gutter', 'screen_echo_header'],
+  lexical: {
+    cyrillic: {
+      screen_echo_gutter: [
+        '│ [17:35] ЛИНА [без LLM]: Да, имаме делови простори во близина   │',
+        '│ > Да    │', '│ [02:50] КЛИЕНТ: здраво   │',
+      ],
+      screen_echo_header: [
+        '[17:35] ЛИНА [без LLM]: Да, имаме делови простори во близина',
+        '[02:50] КЛИЕНТ: здраво',
+      ],
+    },
+    latin: {
+      screen_echo_gutter: [
+        '│ [17:35] LINA [no LLM]: Da, imame delovni prostori vo blizina   │',
+        '│ > Da    │', '│ [02:50] CLIENT: zdravo   │',
+      ],
+      screen_echo_header: [
+        '[17:35] LINA [no LLM]: Da, imame delovni prostori vo blizina',
+        '[02:50] CLIENT: zdravo',
+      ],
+    },
+    english: {
+      screen_echo_gutter: [
+        '│ [17:35] LINA [no LLM]: Yes, we have properties nearby   │',
+        '│ > Yes    │',
+      ],
+      screen_echo_header: [
+        '[17:35] LINA [no LLM]: Yes, we have properties nearby',
+        '[02:50] CLIENT: hello',
+      ],
+    },
+  },
+  colloquial: ['│ > Да    │'],
+  inflections: [],
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'find-the-house': FIND_THE_HOUSE_CLASS,
   'rent-not-fee': RENT_NOT_FEE_CLASS,
@@ -1694,6 +2073,14 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'the-last-one': THE_LAST_ONE_CLASS,
   'price-per-m2-list': PRICE_PER_M2_LIST_CLASS,
   'region-filter': REGION_FILTER_CLASS,
+  'unavailable-followup': UNAVAILABLE_FOLLOWUP_CLASS,
+  'platz-area': PLATZ_AREA_CLASS,
+  'dbe-told-you': DBE_TOLD_YOU_CLASS,
+  'place-ring-house': PLACE_RING_HOUSE_CLASS,
+  'which-neighborhood': WHICH_NEIGHBORHOOD_CLASS,
+  'neighborhood-search': NEIGHBORHOOD_SEARCH_CLASS,
+  'more-expensive': MORE_EXPENSIVE_CLASS,
+  'terminal-echo': TERMINAL_ECHO_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.

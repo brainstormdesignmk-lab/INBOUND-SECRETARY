@@ -82,6 +82,15 @@ export function linkOutcomes(
       windowMs,
     );
     store.markOutcome(row.id, outcome);
+    // STEP 2 — the outcome belongs to the routing interaction too, so `/curate`
+    // can show the signal. It is ONLY a signal: router_decisions keeps its
+    // verification_status unchanged (outcomes create candidates, never verified
+    // labels). The routing row is joined through turn_id = classify_turns.id.
+    try {
+      db.db.prepare(
+        'UPDATE routing_interactions SET outcome = ?, outcome_at = ? WHERE turn_id = ?',
+      ).run(outcome, Date.now(), row.id);
+    } catch { /* older DB without routing tables — classify ledger still links */ }
     stats.linked++;
     stats.byOutcome[outcome] = (stats.byOutcome[outcome] ?? 0) + 1;
     stats.byTier[row.tier] = (stats.byTier[row.tier] ?? 0) + 1;

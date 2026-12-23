@@ -65,6 +65,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "бо Маџар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "во Центар",
           "rules": [
             "canonical"
@@ -102,6 +110,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -153,6 +169,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "бо Капиштец",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "во Дебар Маало",
           "rules": [
             "canonical"
@@ -190,6 +214,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         }
       ],
@@ -447,6 +479,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo Madzhar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo Madzar Maalo",
           "rules": [
             "canonical"
@@ -484,6 +524,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo Madzar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -527,6 +575,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo Madzir Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo Centar",
           "rules": [
             "canonical"
@@ -564,6 +620,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -607,6 +671,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo Kapishtec",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo Debar Maalo",
           "rules": [
             "canonical"
@@ -644,6 +716,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

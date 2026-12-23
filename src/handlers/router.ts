@@ -65,7 +65,7 @@ import {
   detectRemainderContinue, extractArithmetic, extractPropertyArithmetic, parseSortFilter, detectAcquisitionWish,
   detectVisitConditionsAsk,
 } from '../llm/deterministic';
-import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass } from '../llm/v1Classes';
+import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass, parseUnavailableFollowup } from '../llm/v1Classes';
 import { detectInfoFacets } from '../llm/infoAnswer';
 import { detectNamedEbReference, ebNumbersInText } from '../llm/ebNumber';
 import { detectGlossaryAsk } from '../llm/glossary';
@@ -329,6 +329,18 @@ export const ROUTING_ORDER: RouteRule[] = [
   // calibration registry sees the lane instead of a silent early return.
   { intent: 'ECHO_IGNORED', note: 'our own painted frame delivered as input ([02:04] capture: «[02:50] ЛИНА [без LLM]: … │») — dropped with no reply and no state change, before the zero-output policy',
     fires: t => looksLikeScreenEcho(t) },
+  // UNAVAILABLE FOLLOW-UP (operator brief 2026-12-22): the next question
+  // about the missing/taken EB recorded on the session («дали е продаден?»,
+  // «кога ќе биде слободен?») is answered from the record before any funnel
+  // lane. Mirrored on the same slots/expiry/text predicate the executor uses.
+  { intent: 'UNAVAILABLE_FOLLOWUP', note: 'the follow-up question about the missing/taken property recorded on the session (property.missing / property.taken notice) — sold/withdrawn sentence or the system release date; sits before arithmetic and every funnel lane',
+    fires: (t, _s, sl) => {
+      const un = sl.unavailableProperty;
+      if (!un || Date.now() > un.expiresAt) return false;
+      const named = ebNumbersInText(t);
+      if (named.length > 0 && !named.includes(un.eb)) return false;
+      return parseUnavailableFollowup(t) !== undefined;
+    } },
   // V1 CONTINUATION EARLY LANES (inbound.ts processTurn 10150/10162/10234):
   // arithmetic, list sort/filter and the property-match resolver run at the top
   // of the turn, before every funnel lane. ARITHMETIC stands down on fee
@@ -1969,6 +1981,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   SLOT_OFFER_MISMATCH: M('VISIT_TIME_PROVIDED', 'client named an hour outside the owner consent window (slot-offer class): refused with the offered slots instead of booking the unconsented hour (inbound.ts slot-offer guard)'),
   'FEE_SURPRISE:fast': M('FEE_SURPRISE', 'fee surprise reaction'),
   'GHOST:fast': M('GHOST', 'the flat the turn would serve is gone from the feed — the not-found pivot (inbound.ts 10664)'),
+  UNAVAILABLE_FOLLOWUP: M('UNAVAILABLE_FOLLOWUP', 'the follow-up question about the missing/taken property recorded on the session — the sold/withdrawn sentence or the system release date (inbound.ts processTurn early lane, 2026-12-22)'),
   GLOSSARY: M('GLOSSARY', 'a term-definition ask — answered from the vocabulary, never re-rendered as a property facet'),
   INFO_ASK: M('INFO_ASK', 'a fact ask about the flat on the table — the price facet is why the plain price ask rarely fires with a property on the table'),
   INFO_ASK_YEAR: M('INFO_ASK_YEAR', 'year of construction ask with nothing bound — the property-agnostic miss line; a bound flat keeps INFO_ASK (inbound.ts 8040–8049)'),

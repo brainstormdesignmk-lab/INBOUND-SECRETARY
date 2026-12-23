@@ -30,16 +30,31 @@ class FixedJsonLlm implements LlmClient {
 
 const PROSE_REPLY = 'Еве ги деталите за имотот. Дали би сакале да организираме посета?';
 
-test('respond: code-built states report deterministic — never an LLM call', async () => {
+test('respond: discovery and contact code-built states report deterministic — never an LLM call', async () => {
   const cfg = loadConfig();
-  // discovery (criteria ask), contact_collection (name ask), closing (fee ask)
-  for (const state of ['discovery', 'contact_collection', 'closing'] as const) {
+  // discovery (criteria ask), contact_collection (name ask)
+  for (const state of ['discovery', 'contact_collection'] as const) {
     const s = freshSession('test', `x-${state}`);
     s.state = state;
     const r = await new Responder(new DownLlm(), cfg).respond(s, [], 'zdravo');
     assert.equal(r.source, 'deterministic', state);
     assert.ok(r.text.length > 0, state);
   }
+});
+
+// Contract change (fee-stance class table): the closing STATE alone is not fee
+// traffic — non-fee text in closing with no property rows must not be answered
+// with the fee disclosure, so it falls through to the LLM (here DownLlm, so the
+// code-built fallback reports `fallback`). The fee ask itself stays deterministic
+// (pinned by the next test).
+test('respond: closing state is not a blanket deterministic fee lane for non-fee text', async () => {
+  const cfg = loadConfig();
+  const s = freshSession('test', 'x-closing-empty');
+  s.state = 'closing';
+  s.slots.service = 'buy';
+  const r = await new Responder(new DownLlm(), cfg).respond(s, [], 'zdravo');
+  assert.equal(r.source, 'fallback');
+  assert.ok(r.text.length > 0);
 });
 
 test('respond: LLM prose reports the provider that served (via onProvider)', async () => {

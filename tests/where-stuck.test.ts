@@ -157,7 +157,7 @@ test('coordinate-less low-confidence rows stay blocked (no invented geography)',
   assert.equal(nearby.length, 0, 'no coords → no rotation, honest fallback stands');
 });
 
-test('named-but-missing EB → the not-found pivot names the EB and offers the area', async () => {
+test('named-but-missing EB → the missing notice names the EB (operator brief 2026-12-22)', async () => {
   const svc = new LandmarkService(new Db(':memory:'), { osm: false, offlineMap: buildTestMap() });
   const { handler, sessions, sent } = makeHandler(svc);
   const chatId = 'eb999';
@@ -169,7 +169,12 @@ test('named-but-missing EB → the not-found pivot names the EB and offers the a
   const reply = sent[sent.length - 1];
   assert.ok(!VISIT_PITCH.test(reply), `must not repeat the visit pitch: ${reply}`);
   assert.ok(/999/.test(reply), `the missing EB must be named: ${reply}`);
-  assert.ok(/побар|прикаж|предлож|понуд|сличн|алтернат/iu.test(reply), `must offer an out (search/pivot): ${reply}`);
+  // POLICY UPDATE (operator brief 2026-12-22): the missing-EB copy is one of
+  // the three exact operator variants and carries no extra similar-property
+  // offer. The old expectation required a search/pivot offer that the new
+  // policy wording no longer contains.
+  assert.match(reply, /Евидентен број 999 (?:не постои во нашата база на податоци|не е активна понуда на агенцијата|го нема во системот на агенцијата)/u,
+    `must serve one of the three missing-property variants: ${reply}`);
   assert.ok(EB_NAMED.test('77')); // sanity: the EB-naming helper itself
 });
 

@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTypoFile, tableRows, detectScriptOf, makeClassHandler, seedCards } from '../class-table-harness';
 import { V1_ROWS, visitSeed, todayIso, tomorrowIso, expectedTimeOf } from './v1-fixture';
+import { hasDayWord } from '../../src/llm/deterministic';
+import { hasClockHint } from '../../src/visits/time';
 
 const rows = tableRows(loadTypoFile('day-memory'));
 
@@ -47,6 +49,20 @@ test('day-memory class table: day statements are memorized and clock follow-ups 
         assert.equal(proposal.time, expected, `time for ${label}`);
         assert.equal(proposal.dayLabel, 'today', `remembered day kept for ${label}`);
         assert.equal(proposal.oneTurn, true, `one-turn for ${label}`);
+      } else if (row.form === 'owner_day_only') {
+        // The [01:17]/[01:20] class: during an owner exchange a day-only
+        // counter is a NEW day proposal and must not inherit the refused clock.
+        const { s } = await h.run(seed => {
+          visitSeed(seed);
+          seed.state = 'owner_checking';
+          seed.slots.visitTime = 'Петок, 23.10.2026 во 18:00';
+          seed.slots.ownerAskTime = 'Петок, 23.10.2026 во 18:00';
+          seed.slots.ownerCounterTime = 'Петок, 23.10.2026 во 18:00';
+        }, row.variant);
+        const vt = s.slots.visitTime ?? '';
+        assert.ok(hasDayWord(vt), `owner day-only keeps the day word for ${label}: ${JSON.stringify(vt)}`);
+        assert.equal(hasClockHint(vt), false, `owner day-only must not inherit the refused clock for ${label}: ${JSON.stringify(vt)}`);
+        assert.ok(!/18:00/u.test(vt), `refused clock must not survive for ${label}: ${JSON.stringify(vt)}`);
       } else {
         const { s } = await h.run(seed => {
           visitSeed(seed);

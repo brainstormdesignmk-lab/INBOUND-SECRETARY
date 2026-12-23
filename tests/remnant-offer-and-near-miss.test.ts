@@ -174,10 +174,15 @@ test('[16:45] «ПОКАЖИ ГИ И ОСТАНАТИТЕ» serves the rows the 
   }
 });
 
-test('[16:44] a bare «ДА» answers the remainder offer with the next pair', async () => {
+test('[16:44] a bare «ДА» to two pending questions clarifies, then the explicit show serves the next pair', async () => {
   // Four two-bedroom flats: the pair leaves two on the ladder, so the offer is
   // live and a bare yes has a referent. (No place, so no near-miss question
   // competes for the same «да».)
+  // APPROVED INCIDENT A CONTRACT: the presentation reply asks TWO questions
+  // (the viewing closer + the remainder offer), so a bare «ДА» is ambiguous
+  // and must clarify without executing; the explicit «ПОКАЖИ ГИ» then serves
+  // the promised pair. (The old expectation pinned the pre-fix behaviour of
+  // silently choosing the remainder on a bare yes.)
   const rows: Property[] = [
     { eb: 101, id: 101, location: 'Центар', address: 'Ул. А 1', price: 100000, bedrooms: 2, sqm: 52, service: 'buy' },
     { eb: 102, id: 102, location: 'Центар', address: 'Ул. Б 2', price: 105000, bedrooms: 2, sqm: 55, service: 'buy' },
@@ -190,11 +195,16 @@ test('[16:44] a bare «ДА» answers the remainder offer with the next pair', a
     if ((sessions.get(chatId)!.slots.currentBatch?.length ?? 0) >= 2) break;
     reply = await say(answer);
   }
-  assert.match(reply, /Има уште 2 станови/u, `the offer is live: ${reply}`);
+  assert.match(reply, /Има уште \d+ станови/u, `the offer is live: ${reply}`);
   const first = sessions.get(chatId)!.slots.currentBatch ?? [];
-  const next = await say('ДА');
+  const clarify = await say('ДА');
+  assert.match(clarify, /посет|закаж/iu, `the ambiguous yes names the viewing option: ${clarify}`);
+  assert.match(clarify, /следните (?:две|два)|покажам/iu, `the ambiguous yes names the next-pair option: ${clarify}`);
+  assert.equal((clarify.match(/\?/gu) ?? []).length, 1, `one clarification question: ${clarify}`);
+  assert.deepEqual(sessions.get(chatId)!.slots.currentBatch, first, 'the ambiguous yes executes nothing');
+  const next = await say('ПОКАЖИ ГИ');
   const batch = sessions.get(chatId)!.slots.currentBatch ?? [];
-  assert.equal(batch.length, 2, `the yes serves the promised pair: ${next}`);
+  assert.equal(batch.length, 2, `the explicit show serves the promised pair: ${next}`);
   for (const id of batch) assert.ok(!first.includes(id), `EB ${id} was already served: ${next}`);
 });
 

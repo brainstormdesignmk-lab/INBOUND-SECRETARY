@@ -38,6 +38,15 @@ const EXPLICIT: Record<string, CodeSource> = {
   // (buildAvailabilityClaim) — there is no pool to edit, by design.
   'availability.claim': { file: 'src/llm/prompts.ts', symbol: 'buildAvailabilityClaim' },
   'where.landmark': { file: 'src/store/bank.ts', symbol: "'where.landmark'" },
+  // The operator-approved property-stock opinion pool lives in FIXED_SEEDS
+  // (responseBank.ts), not the generated response file.
+  'remark.property.opinion': { file: 'src/data/responseBank.ts', symbol: 'PROPERTY_OPINION_SEEDS' },
+  // Missing/taken property copy (operator brief 2026-12-22) — hand-written
+  // policy seeds in FIXED_SEEDS, not the generated response file.
+  'property.missing': { file: 'src/data/responseBank.ts', symbol: 'PROPERTY_MISSING_SEEDS' },
+  'property.taken': { file: 'src/data/responseBank.ts', symbol: 'PROPERTY_TAKEN_SEEDS' },
+  'property.missing.followup': { file: 'src/data/responseBank.ts', symbol: 'PROPERTY_MISSING_FOLLOWUP_SEEDS' },
+  'property.taken.release': { file: 'src/data/responseBank.ts', symbol: 'PROPERTY_TAKEN_RELEASE_SEEDS' },
 };
 
 /**

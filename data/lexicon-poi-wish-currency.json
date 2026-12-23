@@ -1,0 +1,176 @@
+{
+  "class": "poi-wish-currency",
+  "structural_forms": [
+    "do_n_evra",
+    "around_n_evra",
+    "do_n_denari",
+    "do_n_square",
+    "do_n_evra_q"
+  ],
+  "variants": {
+    "cyrillic": {
+      "do_n_evra": [
+        "до 250 евра",
+        "до 200 000 евра"
+      ],
+      "around_n_evra": [
+        "околу 250 евра",
+        "околу 100 000 евра"
+      ],
+      "do_n_denari": [
+        "до 50000 денари",
+        "до 25000 денари"
+      ],
+      "do_n_square": [
+        "до 60 квадрати",
+        "до 45 квадрати"
+      ],
+      "do_n_evra_q": [
+        "до 250 евра?",
+        "дали е до 250 евра?"
+      ]
+    },
+    "latin": {
+      "do_n_evra": [
+        "do 250 evra",
+        "do 200 000 evra"
+      ],
+      "around_n_evra": [
+        "okolu 250 evra",
+        "okolu 100 000 evra"
+      ],
+      "do_n_denari": [
+        "do 50000 denari",
+        "do 25000 denari"
+      ],
+      "do_n_square": [
+        "do 60 kvadrati",
+        "do 45 kvadrati"
+      ],
+      "do_n_evra_q": [
+        "do 250 evra?",
+        "dali e do 250 evra?"
+      ]
+    },
+    "english": {
+      "do_n_evra": [
+        "up to 250 euros",
+        "up to 200000 euros"
+      ],
+      "around_n_evra": [
+        "around 250 euros",
+        "around 100000 euros"
+      ],
+      "do_n_denari": [
+        "up to 50000 denars",
+        "up to 25000 denars"
+      ],
+      "do_n_square": [
+        "up to 60 square meters",
+        "up to 45 square meters"
+      ],
+      "do_n_evra_q": [
+        "up to 250 euros?",
+        "is it up to 250 euros?"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "do 250 evra",
+    "до 250 евра",
+    "up to 250 euros"
+  ],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 14742,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190644,
+    "chat_rows": 677,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

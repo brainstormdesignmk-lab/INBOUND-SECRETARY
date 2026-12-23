@@ -339,6 +339,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "што има бо листата",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "покажи ми ја листата",
           "rules": [
             "canonical"
@@ -598,6 +606,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sto ima bo listata",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ]

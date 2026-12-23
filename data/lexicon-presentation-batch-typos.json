@@ -555,6 +555,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "покажи ги следните дбе",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "покажи ги следните 2",
           "rules": [
             "numeral"
@@ -675,6 +683,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "само следните дбе",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "само следните 2",
           "rules": [
             "numeral"
@@ -728,6 +744,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "следните дбе",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -792,6 +816,14 @@
             "translit_ambiguous"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "покажи ми ги следните дбе",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -1483,6 +1515,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "pokazi gi slednite dbe",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "pokazi gi slednite dvete",
           "rules": [
             "numeral"
@@ -1579,6 +1619,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "samo slednite dbe",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "samo slednite dvete",
           "rules": [
             "numeral"
@@ -1627,6 +1675,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "slednite dbe",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "slednite dvete",
           "rules": [
             "numeral"
@@ -1672,6 +1728,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pokazi mi gi slednite dbe",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {

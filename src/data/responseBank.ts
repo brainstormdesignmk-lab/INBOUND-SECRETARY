@@ -81,6 +81,44 @@ export const PRICE_EVAL_EXPENSIVE_SEEDS: string[] = [
   'Цената ја става самиот сопственик — јас не преговарам во чат. Но ако Ви се допаѓа самата недвижност, да Ви закажам посета да ја оцените во живо?',
 ];
 
+/** Operator-approved property-stock opinion remark — the exact four wordings.
+ *  No Gemini variants: the operator approved these verbatim and froze the pool
+ *  so a generated or learned line cannot change the meaning. */
+export const PROPERTY_OPINION_SEEDS: string[] = [
+  'Убавината е во очите на набљудувачот. Секоја недвижност има свои посебни карактеристики и квалитети.',
+  'Секоја недвижност има свои посебни карактеристики. Кажете ми што точно барате за да Ве погодам.',
+  'Секој простор е посебен на свој начин. Прашањето е кои се Вашите барања.',
+  'Убавината е субјективна категорија. Каков простор Ви е потребен во моментов?',
+];
+
+/** MISSING PROPERTY (operator brief 2026-12-22): a sale or rental EB that is
+ *  not in the feed/database at all gets one of the three exact variants. The
+ *  EB is filled at serve time; frozen so a learned line cannot soften it. */
+export const PROPERTY_MISSING_SEEDS: string[] = [
+  'Евидентен број {eb} не постои во нашата база на податоци.',
+  'Евидентен број {eb} не е активна понуда на агенцијата.',
+  'Евидентен број {eb} го нема во системот на агенцијата.',
+];
+
+/** TAKEN RENTAL: still in the system but off the live page until the system's
+ *  release date (`available_from`). Three exact variants, EB filled at serve. */
+export const PROPERTY_TAKEN_SEEDS: string[] = [
+  'Евидентен број {eb} е издаден во моментов.',
+  'Евидентен број {eb} е зафатен моментално.',
+  'Евидентен број {eb} не е слободен во моментов.',
+];
+
+/** FOLLOW-UP after a missing property: why it is gone / is it sold. */
+export const PROPERTY_MISSING_FOLLOWUP_SEEDS: string[] = [
+  'Недвижноста е продадена или тргната од агенциската понуда по желба на сопственикот.',
+];
+
+/** FOLLOW-UP after a taken rental: the system release date (the web app's
+ *  `available_from` date picker), when it returns to the live page. */
+export const PROPERTY_TAKEN_RELEASE_SEEDS: string[] = [
+  'Евидентен број {eb} ќе биде слободен од {date}, кога повторно ќе се врати во нашата понуда.',
+];
+
 /** PUBLIC for tests/review: the hand-written policy seeds (the generated
  *  bank RESPONSE_BANK is the decorative layer; these are the guarded ones). */
 export const FIXED_SEEDS: Record<string, string[]> = {
@@ -106,6 +144,16 @@ export const FIXED_SEEDS: Record<string, string[]> = {
   // EXPENSIVE-PRICE REMARK (wired P5.2): the negative valence half — see the
   // seeds above for the policy guard (no amounts, no discounts, no fee talk).
   'remark.price.expensive': PRICE_EVAL_EXPENSIVE_SEEDS,
+  // PROPERTY-STOCK OPINION REMARK — a client's general good/bad comment about
+  // the agency's offers as a group. Operator-approved verbatim wordings only;
+  // frozen in FROZEN_BANK_KEYS (no generated or learned variants).
+  'remark.property.opinion': PROPERTY_OPINION_SEEDS,
+  // MISSING / TAKEN PROPERTY (operator brief 2026-12-22): frozen exact wording
+  // and the two follow-up answers (sold/withdrawn sentence + release date).
+  'property.missing': PROPERTY_MISSING_SEEDS,
+  'property.taken': PROPERTY_TAKEN_SEEDS,
+  'property.missing.followup': PROPERTY_MISSING_FOLLOWUP_SEEDS,
+  'property.taken.release': PROPERTY_TAKEN_RELEASE_SEEDS,
   // MONEY WITHOUT A TARGET (hard invariant 3): money vocabulary whose object is
   // unresolved (no fee referent, no property noun, nothing bound). The serve is
   // the ONE safe script — a clarification — never a protocol/ladder line.
@@ -286,6 +334,11 @@ export const POOL_CONTRACTS: Record<string, RegExp> = {
   'owner.relay:counter.bare': /друг/iu,
   'vague.time': /колку/iu,
   'vague.time.owner': /колку/iu,
+  // Missing/taken property policy copy (operator brief 2026-12-22).
+  'property.missing': /^(?=[\s\S]*Евидентен број (?:\{eb\}|\d+))(?=[\s\S]*(?:не постои во нашата база|не е активна понуда|го нема во системот))/u,
+  'property.taken': /^(?=[\s\S]*Евидентен број (?:\{eb\}|\d+))(?=[\s\S]*(?:издаден во моментов|зафатен моментално|не е слободен во моментов))/u,
+  'property.missing.followup': /продадена или тргната од агенциската понуда по желба на сопственикот/u,
+  'property.taken.release': /^(?=[\s\S]*Евидентен број (?:\{eb\}|\d+))(?=[\s\S]*(?:\{date\}|\d{2}\.\d{2}\.\d{4}))/u,
   'address.exact':
     / два часа пред |(?<![A-Za-z\u0400-\u04FF])ден(?:о)?(?:т)?\s*на\s*(?:посет|закажаното\s*гледање)|(?<![A-Za-z\u0400-\u04FF])на\s*самиот\s*ден|(?<![A-Za-z\u0400-\u04FF])непосредно\s*пред/iu,
 };

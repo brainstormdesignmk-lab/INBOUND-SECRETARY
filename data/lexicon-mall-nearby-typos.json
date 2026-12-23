@@ -135,6 +135,14 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "бо близина на мол",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "kaj_mall": [
@@ -399,6 +407,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "бо Центар близу мол",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "во Аеродром близу мол",
           "rules": [
             "canonical"
@@ -436,6 +452,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо Аеродром близу мол",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         }
       ]
@@ -560,6 +584,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo blizina na mol",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],
@@ -809,6 +841,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo Centar blizu mol",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo Aerodrom blizu mol",
           "rules": [
             "canonical"
@@ -846,6 +886,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo Aerodrom blizu mol",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ]

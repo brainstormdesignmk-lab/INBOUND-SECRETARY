@@ -15,7 +15,11 @@ import { UNIVERSAL_ROWS } from './v1-fixture';
 const rows = tableRows(loadTypoFile('discovery-vs-helpful'));
 // A general search may ask the area/location first (when no area was given),
 // or bedrooms/budget (when it was); every one of these is the discovery ask.
-const DISCOVERY_RE = /спални соби|колку евра|буџет|bedrooms|budget|колку соби|во кој дел од градот|населба|на која локација|која локација|во кој дел|дел од градот|омилен дел|точн[ао] локација|where in the city|which (?:part|area|location)|what area|what location/iu;
+// The location-ask bank rotates its seeds: one is «Дали имате одредена
+// локација во градот …» with neither «населба» nor «дел од градот», so the
+// contract matches the location-ask family (see tests/respond.test.ts for the
+// same wording-agnostic lesson), not two pinned nouns.
+const DISCOVERY_RE = /спални соби|колку евра|буџет|bedrooms|budget|колку соби|во кој дел од градот|населба|на која локација|која локација|во кој дел|дел од градот|омилен дел|точн[ао] локација|одредена локација|омилена локација|локација во градот|where in the city|which (?:part|area|location)|what area|what location/iu;
 
 function namesEb50(reply: string): boolean {
   return ebsIn(reply).includes(50) || /Евидентен број 50|EB 50|ЕБ 50/iu.test(reply);

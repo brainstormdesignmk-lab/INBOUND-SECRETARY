@@ -487,6 +487,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "Се наоѓа бо близина на Прашка 24а.",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "во близина на Гологанов 63",
           "rules": [
             "canonical"
@@ -524,6 +532,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо близина на Гологанов 63",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         }
       ]

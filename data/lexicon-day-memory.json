@@ -3,7 +3,8 @@
   "structural_forms": [
     "day_statement",
     "clock_followup",
-    "day_confirmation"
+    "day_confirmation",
+    "owner_day_only"
   ],
   "variants": {
     "cyrillic": {
@@ -23,6 +24,12 @@
       "day_confirmation": [
         "денес",
         "денеска"
+      ],
+      "owner_day_only": [
+        "понеделник",
+        "вторник",
+        "среда",
+        "петок"
       ]
     },
     "latin": {
@@ -42,6 +49,12 @@
       "day_confirmation": [
         "denes",
         "deneska"
+      ],
+      "owner_day_only": [
+        "ponedelnik",
+        "vtornik",
+        "sreda",
+        "petok"
       ]
     },
     "english": {
@@ -59,6 +72,10 @@
       ],
       "day_confirmation": [
         "today"
+      ],
+      "owner_day_only": [
+        "today",
+        "tomorrow"
       ]
     }
   },
@@ -154,11 +171,11 @@
     "утре"
   ],
   "sources": {
-    "detectors_lines": 14126,
-    "agents_md_lines": 4205,
-    "tests_files": 456,
-    "drift_lines": 190522,
-    "chat_rows": 580,
+    "detectors_lines": 14742,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190644,
+    "chat_rows": 677,
     "bank_rows": 223,
     "feed_names": 5873
   },

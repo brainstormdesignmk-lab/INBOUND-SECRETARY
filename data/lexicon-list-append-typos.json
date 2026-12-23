@@ -57,7 +57,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "стаи ги во листата",
+          "variant": "стаи ги бо листата",
           "rules": [
             "misspelling"
           ],
@@ -468,6 +468,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stavi gi bo listata",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {

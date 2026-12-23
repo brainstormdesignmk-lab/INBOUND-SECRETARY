@@ -36,6 +36,7 @@ import { Db } from '../store/db';
 import { PropertyService } from '../data/properties';
 import { OwnerVerdict } from '../backoffice/ownerAgent';
 import { OwnerStore } from '../store/owners';
+import { customerLeadPayload } from '../leads/leadWatch';
 import { parseVisitDateTime } from '../visits/time';
 
 export interface HermesApiDeps {
@@ -105,6 +106,9 @@ export function registerHermesApi(app: Express, deps: HermesApiDeps): void {
         .map(r => ({ id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice })),
       address_changes: pipeline.addressChanges.listPending()
         .map(r => ({ id: r.id, eb: r.eb, old_address: r.oldAddress, new_address: r.newAddress })),
+      // Captured client leads waiting for the web-app /clients insert.
+      customer_leads: pipeline.leadWatches.listPendingSync()
+        .map(r => ({ id: r.id, ...customerLeadPayload(r) })),
       owner_checks: ownerChecks,
       visits: thisVisits(),
     });
@@ -183,6 +187,24 @@ export function registerHermesApi(app: Express, deps: HermesApiDeps): void {
       return;
     }
     if (ok) pipeline.addressChanges.resolve(id);
+    res.json({ resolved: ok });
+  });
+
+  // Hermes applied a captured client lead via save-customer-lead — report back.
+  app.post('/hermes/v1/leads/:id/result', guard, (req, res) => {
+    const id = Number(req.params.id);
+    const row = pipeline.leadWatches.getById(id);
+    if (!row) {
+      res.json({ resolved: false, reason: 'no lead row' });
+      return;
+    }
+    const ok = req.body?.ok === true;
+    if (ok) {
+      const remoteId = typeof req.body?.remote_lead_id === 'string' ? req.body.remote_lead_id : undefined;
+      pipeline.leadWatches.markSynced(id, remoteId);
+    } else {
+      pipeline.leadWatches.markSyncFailed(id);
+    }
     res.json({ resolved: ok });
   });
 

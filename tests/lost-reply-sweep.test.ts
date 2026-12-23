@@ -192,4 +192,13 @@ test('lost-reply sweep: the candidate list is finite and reviewed', () => {
 // the responder's key (the 26th/30th/31st reads, moved); @23405→@23485 is the
 // same fee-lead→plural-visit pair read on the 33rd pass. Both benign; no new
 // fall-through was introduced.
-const REVIEWED = 36;
+// 35th read 2026-12-22: the missing/taken property notice block added early
+// lines, and the sweep reports 38. The two new pairs are @26212→@26337 and
+// @26337→@26417 — the SAME shapes read on the 26th/30th/31st/33rd/34th passes:
+// @26212 is the LLM-responder arm (`reply = r.text`, bankKey unset); @26337 is
+// the MONEY QUESTION + FEE lead (price/rent ask only, prefixes the serving
+// reply and never runs on the responder arm's key); @26417 is the visit-subject
+// rebuild (gated on fee.ask.* and no existing subject line, CONSUMING the reply
+// the money lead extended). Sequential edits of one fee answer, not dropped
+// messages. The count is the ratchet, not a verdict.
+const REVIEWED = 38;

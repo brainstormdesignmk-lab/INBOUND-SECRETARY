@@ -57,6 +57,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "понуди ми трособен бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "понуди ми двособен во Центар",
           "rules": [
             "canonical"
@@ -94,6 +102,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "понуди ми двособен бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -148,6 +164,14 @@
           "variant": "понуди ми гарсонера во Аеродром",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "понуди ми гарсоњера бо Аеродром",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -209,6 +233,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "понуди ми куќа бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "понуди ми трособен стан во Дебар Маало",
           "rules": [
             "canonical"
@@ -249,6 +281,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "понуди ми трособен стан бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "понуди ми двособен стан во Центар",
           "rules": [
             "canonical"
@@ -286,6 +326,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "понуди ми двособен стан бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         }
       ],
@@ -331,6 +379,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам трособен бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "сакам двособен во Центар",
           "rules": [
             "canonical"
@@ -368,6 +424,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сакам двособен бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -422,6 +486,14 @@
           "variant": "сакам гарсонера во Аеродром",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сакам гарсоњера бо Аеродром",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -483,6 +555,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам куќа бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "сакам трособен стан во Дебар Маало",
           "rules": [
             "canonical"
@@ -523,6 +603,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам трособен стан бо Дебар Маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "сакам двособен стан во Центар",
           "rules": [
             "canonical"
@@ -560,6 +648,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сакам двособен стан бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         }
       ],
@@ -609,6 +705,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "ponudi mi trosoben bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "ponudi mi dvosoben vo Centar",
           "rules": [
             "canonical"
@@ -646,6 +750,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ponudi mi dvosoben bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -689,6 +801,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "ponudi mi garsonjera bo Aerodrom",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "ponudi mi kukja vo Debar Maalo",
           "rules": [
             "canonical"
@@ -729,6 +849,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "ponudi mi kukja bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "ponudi mi trosoben stan vo Debar Maalo",
           "rules": [
             "canonical"
@@ -766,6 +894,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ponudi mi trosoben stan bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],
@@ -811,6 +947,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam trosoben bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "sakam dvosoben vo Centar",
           "rules": [
             "canonical"
@@ -848,6 +992,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sakam dvosoben bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -891,6 +1043,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam garsonjera bo Aerodrom",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "sakam kukja vo Debar Maalo",
           "rules": [
             "canonical"
@@ -931,6 +1091,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam kukja bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "sakam trosoben stan vo Debar Maalo",
           "rules": [
             "canonical"
@@ -968,6 +1136,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sakam trosoben stan bo Debar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

@@ -46,6 +46,11 @@ import {
 import { assertsStockAtPlace } from '../src/llm/placeTemplate';
 import { dispatchSimple } from '../src/handlers/router';
 
+// THE BANK ROTATES THE BUDGET QUESTION. Every rent/buy wording is one price
+// question, so pin the contract (a price/money ask is present), never one
+// rotating noun — «Колку евра месечно … плаќате …» carries no «цена/кирија».
+const PRICE_ASK = /(?:цена|сума|кирија|износ|буџет|плаќате|евра)/iu;
+
 class FailingLlm implements LlmClient {
   async complete(): Promise<string> { throw new Error('429 quota exhausted'); }
 }
@@ -63,6 +68,14 @@ const ROWS: Property[] = [
   // plot (no bedrooms — it is sized in м², and only its price is asked).
   { eb: 925, id: 925, location: 'Центар', address: 'Ул. Буњаковец 12', price: 600, service: 'rent', house: true, bedrooms: 4, sqm: 150, size: '150 м²', lat: 41.9972, lon: 21.4185 },
   { eb: 926, id: 926, location: 'Центар', address: 'Ул. Буњаковец 20', price: 45000, service: 'buy', plac: true, sqm: 300, size: '300 м²', lat: 41.9980, lon: 21.4190 },
+  // BUY flats around the same pin: the [20:39] STANCE turn after «ZA
+  // KUPUVANJE SUM» + «DVOSOBEN DO 80000» needs a buy pair of two-bedroom flats
+  // — the rent rows above are filtered out by the service slot and the only
+  // buy row was the plot, which the category invariant now excludes from a
+  // flat search (the fixture used to pass only because the missing category
+  // filter let the plot stand in for a flat).
+  { eb: 927, id: 927, location: 'Центар', address: 'Ул. Никола Вапцаров 10', price: 75000, service: 'buy', bedrooms: 2, sqm: 70, size: '70 м²', lat: 41.9977, lon: 21.4184 },
+  { eb: 928, id: 928, location: 'Центар', address: 'Ул. Буњаковец 7', price: 72000, service: 'buy', bedrooms: 2, sqm: 68, size: '68 м²', lat: 41.9973, lon: 21.4187 },
 ];
 
 class FakeProps extends PropertyService {
@@ -233,7 +246,7 @@ test('[16:57]/[17:30] the owner chain: prose → market → TYPE → the pair', 
   assert.doesNotMatch(third, /Евидентен број/u,
     `no card before the category's criteria are known: ${third}`);
   assert.match(third, /спалн/iu, `the flat's own size question: ${third}`);
-  assert.match(third, /цена|буџет|кирија/iu, `and its price question: ${third}`);
+  assert.match(third, PRICE_ASK, `and its price question: ${third}`);
 
   // STEP 4 — with the criteria on file the pair is served, from that place.
   const fourth = await say('DVOSOBEN DO 80000');
@@ -268,7 +281,7 @@ test('[20:39] «STANCE» is a flat — the plural the type word knows is still t
   assert.doesNotMatch(third, /Евидентен број/u,
     `no pair before the criteria are known: ${third}`);
   assert.match(third, /спалн/iu, `the flat's size question is asked FIRST: ${third}`);
-  assert.match(third, /цена|буџет/iu, `and its price question: ${third}`);
+  assert.match(third, PRICE_ASK, `and its price question: ${third}`);
   const s = sessions.get(chatId)!;
   assert.equal(s.slots.flat, true, 'the plural armed the flat slot');
   assert.deepEqual(s.slots.presentedIds ?? [], [], 'nothing was presented');
@@ -321,7 +334,7 @@ test('e2e [02:16] sibling: a BUSINESS ask gets м² + price, never the bedrooms 
   assert.doesNotMatch(ask, /колку спални|спални соби/iu, `a business ask was asked for bedrooms: ${ask}`);
   assert.doesNotMatch(ask, /Евидентен број/u, `no card before the criteria: ${ask}`);
   assert.match(ask, /површина|м²|квадрат/iu, `the business size question: ${ask}`);
-  assert.match(ask, /цена|кирија|износ/iu, `and its price question: ${ask}`);
+  assert.match(ask, PRICE_ASK, `and its price question: ${ask}`);
 
   const reply = await say('60 KVADRATI DO 800');
   assert.match(reply, /Евидентен број 92[34]/u, `a business card must serve: ${reply}`);
@@ -344,7 +357,7 @@ test('e2e [02:16] sibling: a HOUSE ask asks the house criteria, never the flat w
   assert.doesNotMatch(ask, LOCATION_ASK, `the place must not be re-asked: ${ask}`);
   assert.doesNotMatch(ask, /Евидентен број/u, `no card before the criteria: ${ask}`);
   assert.match(ask, /спалн/iu, `the house is asked for bedrooms: ${ask}`);
-  assert.match(ask, /кирија|цена/iu, `and for its money: ${ask}`);
+  assert.match(ask, PRICE_ASK, `and for its money: ${ask}`);
 
   const reply = await say('CETIRISOBEN DO 700');
   assert.match(reply, /Евидентен број 925/u, `the house card must serve: ${reply}`);
@@ -367,9 +380,14 @@ test('e2e [02:16] sibling: a PLOT ask is asked for the plot — no bedrooms, no 
   assert.doesNotMatch(ask, /спалн/iu, `a land plot was asked for bedrooms: ${ask}`);
   assert.doesNotMatch(ask, /станот/iu, `a land plot was called a flat: ${ask}`);
   assert.match(ask, /плац/iu, `the plot question names the plot: ${ask}`);
-  assert.match(ask, /цена/iu, `and asks its price: ${ask}`);
+  assert.match(ask, PRICE_ASK, `and asks its price: ${ask}`);
   assert.doesNotMatch(ask, /Евидентен број/u, `no card before the criteria: ${ask}`);
 
-  const reply = await say('DO 50000');
+  // Class H: a plot's size is a required criterion beside its price, so the
+  // price alone asks the м² question first (no card yet).
+  const priceOnly = await say('DO 50000');
+  assert.doesNotMatch(priceOnly, /Евидентен број 926/u, `no plot card before the area: ${priceOnly}`);
+  assert.match(priceOnly, /површина|м²|квадрат/iu, `the plot area question: ${priceOnly}`);
+  const reply = await say('300 м²');
   assert.match(reply, /Евидентен број 926/u, `the plot card must serve: ${reply}`);
 });

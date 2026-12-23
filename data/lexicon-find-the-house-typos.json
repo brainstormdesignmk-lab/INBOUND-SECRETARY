@@ -265,7 +265,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "куќа во близина на Униерзална",
+          "variant": "куќа бо близина на Униерзална",
           "rules": [
             "misspelling"
           ],
@@ -869,6 +869,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "куќа бо центар ефтина",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "куќа во Центар ефтина",
           "rules": [
             "canonical"
@@ -896,6 +904,14 @@
           "variant": "кука во Центар ефтина",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "куќа бо Центар ефтина",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -957,6 +973,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "ефтина куќа бо центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "ефтината куќа во центар",
           "rules": [
             "canonical"
@@ -1008,6 +1032,14 @@
           "variant": "ефтината кука во центар",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ефтината куќа бо центар",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -1069,7 +1101,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "сакам да изнајмам куќа во центар, имавте една ефтина кај Униерзална",
+          "variant": "сакам да изнајмам куќа бо центар, имавте една ефтина кај Униерзална",
           "rules": [
             "misspelling"
           ],
@@ -1128,6 +1160,14 @@
           "variant": "имавте една ефтина кука во центар",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте една ефтина куќа бо центар",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -2369,6 +2409,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "kukja bo centar eftina",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "kukja vo Centar eftina",
           "rules": [
             "canonical"
@@ -2388,6 +2436,14 @@
           "variant": "kukjavoCentareftina",
           "rules": [
             "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kukja bo Centar eftina",
+          "rules": [
+            "misspelling"
           ],
           "script": "Latin",
           "language": "Macedonian"
@@ -2433,6 +2489,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "eftina kukja bo centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "sakam da iznajmam kukja vo centar, imavte edna eftina kaj Univerzalna",
           "rules": [
             "canonical"
@@ -2473,6 +2537,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam da iznajmam kukja bo centar, imavte edna eftina kaj Univerzalna",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "imavte edna eftina kukja vo centar",
           "rules": [
             "canonical"
@@ -2510,6 +2582,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte edna eftina kukja bo centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

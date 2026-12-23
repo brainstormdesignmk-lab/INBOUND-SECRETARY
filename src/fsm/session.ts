@@ -1,6 +1,7 @@
 import { State, Service } from './machine';
 import { randomGreeting } from '../data/greetings';
 import { Db } from '../store/db';
+import { namesVisitTerms } from '../llm/visitTerms';
 // TYPE-ONLY: the audit record is produced by the handler, but the next turn
 // reads it off the session (the "why did you tell me X?" lane explains the turn
 // it is asking about). Erased at runtime — no module cycle.
@@ -12,6 +13,23 @@ import type { PartialDescriptionAttributes } from '../llm/partialDescription';
  *  them from a batch or a booking. `property` names a card or a row the answer
  *  referred to; `distance` binds a measured row to the anchor and metres the
  *  answer stated; `street`/`price` are the other named facts. */
+/** A property the client asked about that is NOT on the live page (the
+ *  missing/taken class fix). `missing` = not in the database at all (or no
+ *  longer an active offer); `taken` = a rental still in the system with a
+ *  release date (`available_from`). Follow-up questions about it (is it sold,
+ *  when is it free) answer from this record instead of re-entering the funnel. */
+export interface UnavailableProperty {
+  eb: number;
+  kind: 'missing' | 'taken';
+  service?: Service;
+  /** ISO date from the system for a taken rental. */
+  releaseDate?: string;
+  /** 30 minutes after the notice was served. */
+  expiresAt: number;
+  /** Last turn the record is valid (inclusive). */
+  expiresTurn: number;
+}
+
 export interface ServedEntity {
   type: 'property' | 'price' | 'distance' | 'street';
   propertyId?: number;
@@ -29,7 +47,7 @@ export interface ServedEntity {
  *  action handler. Additive: no existing slot changes meaning. */
 export interface PendingActionProposal {
   action: 'book_visit' | 'contact_owner' | 'fee_agreement' | 'visit_time'
-    | 'present_set' | 'compare_properties';
+    | 'present_set' | 'compare_properties' | 'details';
   /** The question the client is answering, verbatim. */
   question: string;
   chatId: string;
@@ -55,6 +73,31 @@ export interface PendingActionProposal {
    *  resolution step itself, before any lane and its state gate. */
   promisedAction?: 'show_promised_set';
   source: 'comparison' | 'served_set' | 'served_entities' | 'reply_fallback' | 'proposal' | 'promised_set';
+  answered?: 'yes' | 'no';
+}
+
+/** ONE UNANSWERED QUESTION LINA ASKED (P0 contextual understanding).
+ *  The single `pendingActionProposal` can describe one action; a reply that
+ *  asks two questions (viewing + remainder) needs one record per question so
+ *  a short answer is resolved by its target, or clarified when both targets
+ *  are plausible. `propertyIds` is the set the question is ABOUT; for a
+ *  viewing question it is the pair on the table, for a remainder offer it is
+ *  the promised set. */
+export interface PendingQuestion {
+  id: string;
+  kind: 'viewing' | 'show_remainder' | 'fee_agreement' | 'contact_owner' | 'visit_time' | 'present_set';
+  action: PendingActionProposal['action'];
+  /** The question text Lina asked (verbatim or the full reply carrying it). */
+  question: string;
+  propertyIds: number[];
+  promisedSet?: number[];
+  promisedAction?: 'show_promised_set';
+  recommended?: number;
+  alternatives?: number[];
+  source?: PendingActionProposal['source'];
+  turnId: number;
+  expiresTurn: number;
+  expiresAt: number;
   answered?: 'yes' | 'no';
 }
 
@@ -238,6 +281,16 @@ export interface SlotData {
    *  never asked again and the search runs uncapped. Distinct from
    *  pricePriority (cheapest first): a waived price has no order at all. */
   budgetWaived?: boolean;
+  /** CLASS M (operator brief 2026-12-22): a price extension was requested
+   *  («поскапо» / «поскапо ти реков»). The old cap moved to priceMin (the
+   *  floor) and the ceiling was released — the notebook records that the old
+   *  cap must not be asked again. */
+  priceExtended?: boolean;
+  priceExtendedFrom?: string;
+  /** Criteria areas captured before a bare «да/може» widened the search to
+   *  the city (operator brief 2026-12-22, client watch): the lead record still
+   *  knows which neighborhood the client originally named. */
+  leadCriteriaAreas?: string[];
   garsonjera?: boolean;        // "гарсоњера mi treba" — explicit studio category (NOT "1 спална")
   /** The client NAMED a flat (стан/апартман/гарсоњера). Flats are the one
    *  category with no flag of their own, so without this slot the discovery ask
@@ -259,6 +312,9 @@ export interface SlotData {
   lastGhostEb?: number;         // last EB served the not-found pivot — where-is
                                  // follow-ups still NAME it (the where-stuck fix);
                                  // never used to arm the funnel
+  /** The last missing/taken property the client asked about; its follow-ups
+   *  (sold? / when free?) are answered from this record before any funnel. */
+  unavailableProperty?: UnavailableProperty;
    presentedIds?: number[];      // ALL EBs shown so far (excluded from later batches)
   currentBatch?: number[];      // EBs in the CURRENT presentation batch
   /** WHAT HER LAST ANSWER NAMED, AS TYPED DATA (the [12:25]/[14:20] captures):
@@ -771,6 +827,15 @@ export interface SlotData {
    *  text, state and slots). Recording it when the line is pushed keeps ONE
    *  source, so the mirror can predict the lane the executor serves. */
   lastQuotedEb?: number;         // the flat her last line quoted a price for («… Евидентен број 69 чини …»)
+  /** THE LAST COMPUTED ARITHMETIC RESULT, typed: «2% OD TOA» must point at
+   *  THIS result (e.g. 568.308), never at a quoted price or a guessed card. */
+  lastComputedResult?: { value: number; expression: string; turnId: number };
+  /** THE LAST PAIR/SET THE CLIENT NAMED or the answer served: used by set-sum
+   *  arithmetic and the details action without re-deriving it from history. */
+  lastNamedSet?: number[];
+  /** THE EBs THE CLIENT SAID HE SAW («GI GLEDAV»): distinct from served set,
+   *  which is what Lina last showed. */
+  visitedEbs?: number[];
   /** THE ROWS BEHIND A PRICE BAND (the [16:58] field capture): «цените
    *  варираат од 1.986 до 2.296 евра за м² околу ТЦ Лептокарија» states
    *  figures FROM ROWS without naming them, so «кој ти е за 1.986?» had no
@@ -779,6 +844,10 @@ export interface SlotData {
    *  per-m² lane resolves a figure the client quotes against THEM. */
   lastBandRows?: number[];
   lastReplyNamedFloor?: boolean; // her last line named a кат/спрат — what makes a bare «POSLEDEN ?» a top-floor ask
+  /** Her last line put the VISIT TERMS in play (named «условите за посетата»
+   *  or stated the visit-fee disclosure): what makes a bare «POJASNI GI» /
+   *  «Кои услови?» / «what are the terms?» the TERMS ask (Class B). */
+  lastReplyNamedVisitTerms?: boolean;
   /** The OWNER's own strike counter — the same 3-strike insult protocol the
    *  client runs, kept SEPARATE: a rude owner must never ban the client's
    *  chat, and the client's strikes must never silence the owner. */
@@ -851,6 +920,10 @@ export interface ChatSession {
    *  instead of re-asking the same question (the 13:40 class). */
   pendingQuestion?: { action: 'visit_time' | 'budget' | 'bedrooms' | 'flats_count' | 'floor' | 'day'; question?: string };
   pendingActionProposal?: PendingActionProposal;
+  /** ALL unanswered questions Lina asked on the last question turn. One
+   *  record per question; a two-question reply stores both so a short answer
+   *  can be resolved by target or clarified instead of falling to the bank. */
+  pendingQuestions?: PendingQuestion[];
   /** One increment per client turn — the proposal's 5-turn TTL. */
   turnSeq?: number;
 }
@@ -897,6 +970,8 @@ export function resetToIdle(s: ChatSession): void {
   s.returnState = undefined;
   s.terminatedAt = undefined;
   s.pendingActionProposal = undefined;
+  s.pendingQuestions = undefined;
+  s.pendingQuestion = undefined;
   s.turnSeq = undefined;
   s.resetGreeting = true; // next inbound gets a fresh greeting (prototype resetSession)
   s.resetFromTerminated = fromTerminated;
@@ -925,6 +1000,7 @@ function rememberAssistantLine(s: ChatSession, text: string): void {
   const quote = /Евидентен број\s+(\d{1,6})\s+чини\b/u.exec(text);
   s.slots.lastQuotedEb = quote ? Number(quote[1]) : undefined;
   s.slots.lastReplyNamedFloor = /(?:кат|спрат|приземје|сутерен)/iu.test(text) || undefined;
+  s.slots.lastReplyNamedVisitTerms = namesVisitTerms(text) || undefined;
 }
 
 /** Assistant texts already sent in this session — the response bank uses these

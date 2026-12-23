@@ -339,6 +339,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "куќа бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "куќа кај Католичка реонот",
           "rules": [
             "canonical"
@@ -1484,6 +1492,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kukja bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {

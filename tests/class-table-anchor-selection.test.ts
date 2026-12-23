@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canonicalFold } from '../src/llm/variants';
+import { foldKnownTypos } from '../src/llm/normalize';
 import { buildPropertyCard } from '../src/llm/prompts';
 import { loadTypoFile, tableRows, detectScriptOf } from './class-table-harness';
 import { SIX_ROWS } from './six-fixture';
@@ -52,8 +53,10 @@ test('class 3: the anchor-selection class table keeps the street anchor primary'
       continue;
     }
     // secondary_reference: the canonical secondary wording is «во близина на» / «near», and
-    // the card renders the house point that way.
-    const vn = v.replace(/\s+/gu, '').toLowerCase();
+    // the card renders the house point that way. The generated typo table
+    // includes the sanctioned «во → бо» slip, so fold known typos before the
+    // surface check — «бо близина на» is the same secondary wording.
+    const vn = foldKnownTypos(v).replace(/\s+/gu, '').toLowerCase();
     assert.ok(vn.includes('воблизинана') || vn.includes('voblizinana') || /near|неар/iu.test(v), `${v} → secondary reference wording`);
     const card = buildPropertyCard(P, {
       anchor: { name: 'Прашка', lat: 42.001, lon: 21.405 },

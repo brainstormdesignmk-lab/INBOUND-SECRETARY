@@ -4,7 +4,7 @@
 // These tests pin the feed keys to the feature phrases the replies use.
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { absentFeaturePhrases, featurePhrases, mapRow } from '../src/data/properties';
+import { absentFeaturePhrases, featurePhrases, mapRow, PropertyService } from '../src/data/properties';
 
 const feedRow = (extra: Record<string, unknown>) => ({
   evidenten_broj: '95',
@@ -61,4 +61,31 @@ test('feed v11: a 0 total_floors from the old empty card is not a building', () 
   assert.ok(p);
   assert.equal(p!.floor, 0, 'приземје is floor 0');
   assert.equal(p!.totalFloors, undefined, '0 storeys must stay unknown');
+});
+
+// The live query hides rows whose available_from is in the future; the feed's
+// `taken` list carries them (operator brief 2026-12-22) so a taken rental is
+// not indistinguishable from an EB that does not exist.
+test('feed v12: `taken` rows parse with service and system release date', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({
+    properties: [feedRow({})],
+    taken: [
+      { evidenten_broj: 61, servis: 'Издава', available_from: '2026-02-06' },
+      { evidenten_broj: 70, servis: 'Продава', available_from: '2026-03-01' },
+    ],
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } })) as typeof fetch;
+  try {
+    const svc = new PropertyService('http://fake-feed-v12');
+    const live = await svc.getAll();
+    assert.equal(live.length, 1, 'live list still parses');
+    const rent = await svc.getTakenByEb(61);
+    assert.equal(rent?.service, 'rent');
+    assert.equal(rent?.availableFrom, '2026-02-06');
+    const sale = await svc.getTakenByEb(70);
+    assert.equal(sale?.service, 'buy');
+    assert.equal(await svc.getTakenByEb(999), undefined, 'unknown EB stays missing');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

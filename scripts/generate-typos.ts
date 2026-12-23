@@ -62,7 +62,14 @@ function misspell(v: string): string {
     .replace(/(?<![\p{L}])prodav/giu, 'prodac')
     .replace(/([аеиоу])в(?=[аеиоу])/gu, '$1')
     .replace(/ност/gu, 'нст')
-    .replace(/(?<![\p{L}])kade(?![\p{L}])/giu, m => /^[A-Z]/u.test(m) ? 'Cate' : 'cate');
+    .replace(/(?<![\p{L}])kade(?![\p{L}])/giu, m => /^[A-Z]/u.test(m) ? 'Cate' : 'cate')
+    // Rule 4 (operator brief 2026-12-22, Class I): the observed «две» → «дбе»
+    // slip (and Latin dve → dbe), plus the observed preposition slip во → бо
+    // (vo → bo). Whole-token only so normal words stay untouched.
+    .replace(/(?<![\p{L}])две(?![\p{L}])/giu, m => (m[0] === 'Д' ? 'Дбе' : 'дбе'))
+    .replace(/(?<![\p{L}])dve(?![\p{L}])/giu, m => (m[0] === 'D' ? 'Dbe' : 'dbe'))
+    .replace(/(?<![\p{L}])во(?![\p{L}])/giu, m => (m[0] === 'В' ? 'Бо' : 'бо'))
+    .replace(/(?<![\p{L}])vo(?![\p{L}])/giu, m => (m[0] === 'V' ? 'Bo' : 'bo'));
 }
 
 function numeralVariant(v: string, phase: 'digit' | 'definite'): string | undefined {

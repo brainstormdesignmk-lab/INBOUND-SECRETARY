@@ -57,7 +57,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "во ноа зграда",
+          "variant": "бо ноа зграда",
           "rules": [
             "misspelling"
           ],
@@ -153,7 +153,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "во поноа зграда",
+          "variant": "бо поноа зграда",
           "rules": [
             "misspelling"
           ],
@@ -201,7 +201,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "во нооградба",
+          "variant": "бо нооградба",
           "rules": [
             "misspelling"
           ],
@@ -252,6 +252,14 @@
           "variant": "во нов обjект",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо нов објект",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -501,7 +509,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "кажи ми еден стан имавте во Маџар Маало. во поноа зграда беше и кажи ми кои Ви се услоите за посета",
+          "variant": "кажи ми еден стан имавте бо Маџар Маало. бо поноа зграда беше и кажи ми кои Ви се услоите за посета",
           "rules": [
             "misspelling"
           ],
@@ -557,7 +565,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "имавте стан во Маџар Маало во ноа зграда и кои се услоите за посета",
+          "variant": "имавте стан бо Маџар Маало бо ноа зграда и кои се услоите за посета",
           "rules": [
             "misspelling"
           ],
@@ -606,6 +614,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo nova zgrada",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -689,6 +705,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo ponova zgrada",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo novogradba",
           "rules": [
             "canonical"
@@ -729,6 +753,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo novogradba",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo nov objekt",
           "rules": [
             "canonical"
@@ -766,6 +798,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo nov objekt",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],
@@ -973,6 +1013,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "kazi mi eden stan imavte bo Madjar Maalo. bo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "imavte stan vo Madjar Maalo vo nova zgrada i koi se uslovite za poseta",
           "rules": [
             "canonical"
@@ -1010,6 +1058,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte stan bo Madjar Maalo bo nova zgrada i koi se uslovite za poseta",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ]

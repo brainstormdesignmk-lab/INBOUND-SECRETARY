@@ -7,6 +7,7 @@
  * the context is rental.
  */
 import type { Property } from '../../src/data/properties';
+import { foldKnownTypos } from '../../src/llm/normalize';
 
 export const V1_ROWS: Property[] = [
   { eb: 50, id: 50, location: 'Центар', address: 'Христо Смирненски 41', price: 300, bedrooms: 3, sqm: 74, size: '74 м²', service: 'rent', house: true, details: 'се издава куќа кај Католичка', features: ['двор'], lat: 41.9962, lon: 21.4147 },
@@ -50,7 +51,9 @@ export function tomorrowIso(): string {
 
 /** Expected HH:MM for a today-visit / clock-followup lexicon variant. */
 export function expectedTimeOf(variant: string): string {
-  const l = variant.toLowerCase();
+  // The generated typo table includes the sanctioned «во → бо» slip
+  // («бо 7», «bo 5»); fold known typos before deriving the expected clock.
+  const l = foldKnownTypos(variant).toLowerCase();
   if (/17:30/.test(l) || /5\s*[:иi]\s*(?:30|пол|pol)/u.test(l)) return '17:30';
   if (/19:00/.test(l) || /(?:во|vo|at)\s*7(?!\d)/u.test(l)) return '19:00';
   if (/5\s*pm/u.test(l)) return '17:00';

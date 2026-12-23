@@ -140,6 +140,14 @@ function classSemanticGroup(cls: string, form: string): string {
   if (cls === 'the-last-one') return 'the-last-one:last-one-and-full-list';
   if (cls === 'price-per-m2-list') return 'price-per-m2-list:all-served-rates';
   if (cls === 'region-filter') return 'region-filter:region-as-filter';
+  // Batch 2026-12-22 (Classes H–N): one semantic group per class question.
+  if (cls === 'platz-area') return 'platz-area:plot-criteria';
+  if (cls === 'dbe-told-you') return 'dbe-told-you:two-bedrooms-told-you';
+  if (cls === 'place-ring-house') return 'place-ring-house:house-near-place';
+  if (cls === 'which-neighborhood') return 'which-neighborhood:inventory-list';
+  if (cls === 'neighborhood-search') return 'neighborhood-search:named-area-stock';
+  if (cls === 'more-expensive') return 'more-expensive:price-extension';
+  if (cls === 'terminal-echo') return 'terminal-echo:screen-echo-recovery';
   return `${cls}:${form}`;
 }
 
@@ -148,6 +156,8 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'find-the-house' || cls === 'rent-not-fee' || cls === 'site-listing' || cls === 'discovery-vs-helpful') return 'presentation';
   if (cls === 'the-last-one' || cls === 'price-per-m2-list') return 'presentation';
   if (cls === 'region-filter') return 'discovery';
+  if (cls === 'platz-area' || cls === 'dbe-told-you' || cls === 'place-ring-house') return 'discovery';
+  if (cls === 'which-neighborhood' || cls === 'neighborhood-search' || cls === 'more-expensive') return 'presentation';
   return 'unknown';
 }
 
@@ -499,10 +509,32 @@ function main(): void {
   const perClass = counts(rows, 'class');
   const perScript = counts(rows, 'script');
   const perLanguage = counts(rows, 'language');
-  const newClasses = perClass['find-the-house'] !== undefined || perClass['rent-not-fee'] !== undefined
-    || perClass['discovery-vs-helpful'] !== undefined || perClass['site-listing'] !== undefined
-    || perClass['the-last-one'] !== undefined || perClass['price-per-m2-list'] !== undefined
-    || perClass['region-filter'] !== undefined;
+  const NEW_CLASS_NAMES = [
+    'find-the-house', 'rent-not-fee', 'discovery-vs-helpful', 'site-listing',
+    'the-last-one', 'price-per-m2-list', 'region-filter',
+    'platz-area', 'dbe-told-you', 'place-ring-house', 'which-neighborhood',
+    'neighborhood-search', 'more-expensive', 'terminal-echo',
+  ];
+  const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);
+  // Every class with no eval row is train-only by construction (one semantic
+  // question group: splitting its variants would leak the question). Compute
+  // the list; never hardcode a subset of it.
+  const allClassNames = [...new Set(rows.map(r => r.class))].sort();
+  const trainOnlyClasses = allClassNames.filter(c => !rows.some(r => r.class === c && r.split === 'eval'));
+  // Report by SEMANTIC QUESTION GROUP (class + group), the unit the split must
+  // keep atomic. The splitter scopes by source too; when a group appears in a
+  // second source it must still land in the SAME split, and that is checked here.
+  const groupMap = new Map<string, { className: string; group: string; rows: number; splits: Set<string> }>();
+  for (const r of rows) {
+    const key = `${r.class}\u0000${r.semantic_group}`;
+    const g = groupMap.get(key) ?? { className: r.class, group: r.semantic_group, rows: 0, splits: new Set<string>() };
+    g.rows++;
+    g.splits.add(r.split);
+    groupMap.set(key, g);
+  }
+  const groupRows = [...groupMap.values()].sort((a, b) =>
+    a.className.localeCompare(b.className) || a.group.localeCompare(b.group));
+  const groupsInBothSplits = groupRows.filter(g => g.splits.size > 1).length;
 
   const report = [
     '# Class-table and verified-label local-router training set',
@@ -522,7 +554,7 @@ function main(): void {
     `Case base: ${aliases.note}`,
     `Operator corrections: ${corrections.note}`,
     `Candidate backlog (not in training): ${verified.candidate}. Rejected decisions (audit/negatives, not in training): ${verified.rejected}.`,
-    `New classes present: ${newClasses ? 'yes' : 'no'} (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter).`,
+    `New classes present: ${newClasses ? 'yes' : 'no'} (${NEW_CLASS_NAMES.join(', ')}).`,
     '',
     '## Counts per source',
     mdTable(perSource),
@@ -545,7 +577,14 @@ function main(): void {
     '## Split rule',
     'Deterministic semantic-group split: distinct `semantic_group` values are scoped per class/source, sorted by FNV-1a hash, and about 15% (at least one when a class has two or more groups) go to eval. All script, language and typo variants of the same question — and all aliases of the same case — share one semantic group and stay in one split. No random row split.',
     '',
-    'Classes with only one semantic question group (rent-not-fee and site-listing in this build) stay train-only: splitting variants of the same question would leak that question across train/eval.',
+    `Semantic groups: ${groupRows.length}. Groups in both splits: ${groupsInBothSplits}.`,
+    '',
+    `Classes with no eval rows (only one semantic question group in this build): ${trainOnlyClasses.length ? trainOnlyClasses.join(', ') : 'none'}. They stay train-only: splitting variants of the same question would leak that question across train/eval.`,
+    '',
+    '## Train/eval split by semantic question group',
+    '',
+    ['| class | semantic_group | split | rows |', '| --- | --- | --- | ---: |',
+      ...groupRows.map(g => `| ${g.className} | ${g.group} | ${[...g.splits].join('/')} | ${g.rows} |`)].join('\n'),
     '',
   ].join('\n');
   const reportPath = path.join(outDir, 'class-table-training-set-report.md');
@@ -557,8 +596,7 @@ function main(): void {
     per_source: perSource,
     per_split: perSplit,
     per_class_new: Object.fromEntries(Object.entries(perClass).filter(([k]) =>
-      ['find-the-house', 'rent-not-fee', 'discovery-vs-helpful', 'site-listing',
-        'the-last-one', 'price-per-m2-list', 'region-filter'].includes(k))),
+      NEW_CLASS_NAMES.includes(k))),
     per_script: perScript,
     per_language: perLanguage,
     per_label: counts(rows, 'verified_label'),

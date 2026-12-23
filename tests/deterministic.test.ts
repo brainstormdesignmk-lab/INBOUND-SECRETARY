@@ -1062,6 +1062,14 @@ test('detectVisitTime: a proposed time is recognized without any LLM', () => {
   assert.equal(detectVisitTime('petok vo 17:30'), 'petok vo 17:30');
   assert.equal(detectVisitTime('OKOLU 18:00 ?'), 'OKOLU 18:00 ?'); // Latin okolu
   assert.equal(detectVisitTime('околу 18:00'), 'околу 18:00'); // Cyrillic околу
+  assert.equal(detectVisitTime('at 5 pm'), 'at 5 pm');
+  assert.equal(detectVisitTime('at 17:30'), 'at 17:30');
+  // A DISTANCE FIGURE IS NOT A CLOCK: «at 490 m» used to match the English
+  // «at <hour>» arm on its first two digits, and the ring-row answer was then
+  // suppressed as if the client had proposed a visit time.
+  assert.equal(detectVisitTime('what is that one at 490 m from Leninova'), undefined);
+  assert.equal(detectVisitTime('which flat is at 5 m from Leninova'), undefined);
+  assert.equal(detectVisitTime('at 5 eur'), undefined);
   assert.equal(detectVisitTime('zdravo'), undefined);
   assert.equal(detectVisitTime('STO IMAS VO KARPOS ?'), undefined);
 });

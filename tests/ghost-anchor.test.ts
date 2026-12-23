@@ -72,7 +72,13 @@ test('ghost sequence: availability + praise about a dead EB never claim or arm t
   const chatId = 'ghost-e2e';
   const send = async (m: string) => { await handler.handle('test', chatId, m); };
 
-  const NOTFOUND_FAMILY = /не\s+се\s+(наоѓа|појавува)|нема во нашата понуда|не можам да го најдам|моменталната листа|Не го гледам|продаден или привремено повлечен/i;
+  // POLICY UPDATE (operator brief 2026-12-22): a missing EB now gets one of
+  // the three exact missing-property variants (property.missing) instead of
+  // the old not-found pivot with a similar-properties offer. The contract is
+  // still an honest not-found answer that names the EB.
+  // …and the follow-up answer for a missing property (sold / withdrawn by
+  // the owner's wish) is the operator-approved missing-status sentence.
+  const NOTFOUND_FAMILY = /не постои во нашата база на податоци|не е активна понуда на агенцијата|го нема во системот на агенцијата|продадена или тргната од агенциската понуда|не\s+се\s+(наоѓа|појавува)|нема во нашата понуда|не можам да го најдам|моменталната листа|Не го гледам|продаден или привремено повлечен/i;
 
   await send('ZA EB 999');
   assert.ok(NOTFOUND_FAMILY.test(sent[sent.length - 1]), `not-found pivot: ${sent[sent.length - 1].slice(0, 60)}`);

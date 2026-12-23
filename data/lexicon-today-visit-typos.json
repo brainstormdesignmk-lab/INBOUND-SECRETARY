@@ -187,6 +187,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "денеска бо 5 и пол",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "денеска во 5 и 30",
           "rules": [
             "canonical"
@@ -224,6 +232,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "денеска бо 5 и 30",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -267,6 +283,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "денес бо 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "денес во 5 и 30",
           "rules": [
             "canonical"
@@ -304,6 +328,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "денес бо 5 и 30",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -347,6 +379,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "денеска бо 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "денеска во 17:30",
           "rules": [
             "canonical"
@@ -384,6 +424,14 @@
             "translit_standard"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "денеска бо 17:30",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         }
       ],
@@ -739,6 +787,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "deneska bo 5 i pol",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "deneska vo 5 i 30",
           "rules": [
             "canonical"
@@ -776,6 +832,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "deneska bo 5 i 30",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -819,6 +883,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "denes bo 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "denes vo 5 i 30",
           "rules": [
             "canonical"
@@ -856,6 +928,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "denes bo 5 i 30",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -899,6 +979,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "deneska bo 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "deneska vo 17:30",
           "rules": [
             "canonical"
@@ -936,6 +1024,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "deneska bo 17:30",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

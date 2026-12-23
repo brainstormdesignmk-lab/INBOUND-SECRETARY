@@ -108,6 +108,11 @@ supabase functions deploy update-property-price --no-verify-jwt 2>&1
 echo "  ✓ update-property-price deployed."
 echo ""
 
+echo "[3b/5] Deploying save-customer-lead (client leads → /clients)..."
+supabase functions deploy save-customer-lead --no-verify-jwt 2>&1
+echo "  ✓ save-customer-lead deployed."
+echo ""
+
 # --- Step 4: the feed Lina reads --------------------------------------------
 # Deploying it here is what stops it from drifting: it was maintained by hand,
 # out of band, and nobody could tell that the deployed copy had stopped emitting

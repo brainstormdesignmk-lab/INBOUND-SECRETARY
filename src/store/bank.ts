@@ -60,6 +60,10 @@ export const FROZEN_BANK_KEYS = new Set([
   // owner-approved wording only. Gemini-grown variants were removed by
   // request — the key serves the seeded clientela lines and never grows.
   'recommend.close',
+  // The property-stock opinion remark (good/bad comments about the agency's
+  // offers as a group): operator-approved verbatim wordings only, no Gemini
+  // variants — frozen, seeded-only.
+  'remark.property.opinion',
   // The RENT-COMMISSION ladder (the second money topic, see provisionLadder):
   // one persuasion, the published agency rule, the binary decision. All three
   // are funnel-critical protocol wording with sanctioned figures only — frozen,
@@ -78,6 +82,11 @@ export const FROZEN_BANK_KEYS = new Set([
   // not-found pivot (with {eb} substitution). Data-carrying (the EB) + a
   // policy-critical dead-end breaker — frozen, seeded-only.
   'property.notfound',
+  // MISSING / TAKEN PROPERTY (operator brief 2026-12-22): three exact
+  // variants for a missing EB, three for a taken rental, plus the two
+  // follow-up answers (sold/withdrawn sentence + system release date).
+  'property.missing', 'property.taken',
+  'property.missing.followup', 'property.taken.release',
   // The 21:05 fix: the visit-command accept close ("dogovori mi" after the
   // fee talk). Funnel-critical transition line — frozen, seeded-only.
   'visit.scheduled',
@@ -134,10 +143,24 @@ export interface BankHit {
  *  only claim a whole token sequence: „kade ima reptil“ must NOT match
  *  „kade ima reptilche“, or a conservative exact recall turns into a loose one.
  *  Both sides are space-padded so the boundary check needs no regex escaping. */
+const BANK_NEGATION_RE = /(?<![\p{L}])(?:ne|не|no|not|nemoj|немој)(?![\p{L}])/iu;
+
+function bankHasNegation(s: string): boolean {
+  return BANK_NEGATION_RE.test(s);
+}
+
 function phraseMatch(low: string, stored: string): boolean {
-  if (stored === low) return true;
-  if (Math.min(low.length, stored.length) < 8) return false;
-  return (` ${low} `).includes(` ${stored} `) || (` ${stored} `).includes(` ${low} `);
+  const a = low.replace(/\s+/g, ' ').trim();
+  const b = stored.replace(/\s+/g, ' ').trim();
+  if (!a || !b) return false;
+  if (a === b) return true;
+  // A SHORT AFFIRMATIVE NEVER INHERITS A LONGER NEGATIVE (or vice versa):
+  // «SAKAM» is not an example of «NE SAKAM DA PLAKJAM ZA DA VIDAM STAN».
+  if (bankHasNegation(a) !== bankHasNegation(b)) return false;
+  if (Math.min(a.length, b.length) < 8) return false;
+  const padA = ` ${a} `;
+  const padB = ` ${b} `;
+  return padA.includes(padB) || padB.includes(padA);
 }
 
 export class BankStore {
@@ -436,8 +459,10 @@ export class BankStore {
     const low = foldScript(msg);
     for (const r of rows) {
       const m = foldScript(r.msg);
-      if (m === low || (m.length >= 8 && (low.includes(m) || m.includes(low)))) return { key: r.key, answer: r.answer, msg: r.msg };
+      if (phraseMatch(low, m)) return { key: r.key, answer: r.answer, msg: r.msg };
     }
+    // A SHORT ANSWER IS NOT A FUZZY BANK QUESTION.
+    if (low.length < 12) return undefined;
     const norm = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
     const tg = (s: string): Set<string> => {
       const t = norm(s); const set = new Set<string>();
@@ -712,10 +737,10 @@ export class BankStore {
     const low = foldScript(msg);
     for (const r of rows) {
       const m = foldScript(r.msg);
-      if (m === low || (m.length >= 8 && (low.includes(m) || m.includes(low)))) {
-        return { key: r.key, text: '' };
-      }
+      if (phraseMatch(low, m)) return { key: r.key, text: '' };
     }
+    // A SHORT ANSWER IS NOT A FUZZY BANK QUESTION.
+    if (low.length < 12) return undefined;
     // Trigram similarity, best example wins. Scored on script-folded forms:
     // Cyrillic/Latin spellings of the same words overlap after the fold, not
     // before it.

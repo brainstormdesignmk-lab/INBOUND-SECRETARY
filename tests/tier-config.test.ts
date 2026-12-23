@@ -1,16 +1,16 @@
 // The tier split is data (`tests/tiers.json`). These tests keep it honest:
 // every test file belongs to exactly ONE tier, the pinned fee/commission/visit
-// contracts stay in the fast tier, the seed audit stays in slow, the real
-// TUI frame/PTY checks live in the separate predeploy tier, and the eval tier
-// names its commands. A file silently falling out of the gate is the failure
-// this prevents.
+// contracts AND every class-table test stay in the fast tier (the fix gate), the
+// seed audit stays in slow, the real TUI frame/PTY checks live in the separate
+// predeploy tier, and the eval tier names its commands. A file silently falling
+// out of the gate is the failure this prevents.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 interface TierConfig {
-  fast: { include?: string[]; files?: string[]; exclude?: string[]; concurrency?: number };
+  fast: { include?: string[]; files?: string[]; exclude?: string[]; concurrency?: number; fileCeilingSeconds?: number };
   slow: { files?: string[]; checks?: string[]; commands?: string[]; concurrency?: number; fileCeilingSeconds?: number };
   eval: { files?: string[]; commands?: string[]; concurrency?: number };
   predeploy?: { files?: string[]; checks?: string[]; commands?: string[]; concurrency?: number };
@@ -84,9 +84,9 @@ test('tier config: slow, eval and predeploy name only real test files and no ove
   assert.deepEqual(overlap, [], `tiers overlap: ${overlap.join(', ')}`);
 });
 
-test('tier config: pinned fee/commission/booking/visit contracts stay fast', () => {
-  // The exhaustive class-table sweeps are slow-tier by operator decision;
-  // the core contract tests stay in the fast fix gate.
+test('tier config: pinned fee/commission/booking/visit contracts and every class table stay fast', () => {
+  // Operator decision 2026-12-22: the class-table sweeps are the fix gate's
+  // tests and live in the fast tier beside the core contracts.
   const pinned = [
     'tests/fee-serve-routing.test.ts',
     'tests/fee-nag-ladder.test.ts',
@@ -94,8 +94,11 @@ test('tier config: pinned fee/commission/booking/visit contracts stay fast', () 
     'tests/route-fee-ownership.test.ts',
   ];
   for (const f of pinned) assert.ok(fastFiles.has(f), `pinned test is not in the fast tier: ${f}`);
-  for (const f of all.filter(f => /class-table/i.test(f))) {
-    assert.ok(slowFiles.has(f), `class-table test must be in the slow tier: ${f}`);
+  const classTables = all.filter(f => /class-table/i.test(f));
+  assert.ok(classTables.length > 0, 'class-table tests must exist');
+  for (const f of classTables) {
+    assert.ok(fastFiles.has(f), `class-table test must be in the fast tier: ${f}`);
+    assert.ok(!slowFiles.has(f), `class-table test must not be in the slow tier: ${f}`);
   }
 });
 
@@ -117,9 +120,12 @@ test('tier config: every tier sets a concurrency and the fast tier is the remain
   }
   assert.ok(fastFiles.size > 0 && slowFiles.size > 0, 'fast and slow tiers must both be non-empty');
   assert.ok(predeployFiles.size > 0, 'predeploy tier must be non-empty');
-  // The 641-row answer-forms table makes real progress for longer than the
-  // generic 30-minute ceiling when 8 slow processes share the 4 laptop threads;
-  // the tier names its own ceiling rather than weakening any assertion.
+  // The 641-row answer-forms class table makes real progress for longer than
+  // the generic 30-minute ceiling when 8 processes share the 4 laptop threads;
+  // fast (the fix gate) and slow each name their own ceiling rather than
+  // weakening any assertion.
+  assert.ok(typeof cfg.fast.fileCeilingSeconds === 'number' && cfg.fast.fileCeilingSeconds >= 3600,
+    'fast tier needs a long-file ceiling for the class tables');
   assert.ok(typeof cfg.slow.fileCeilingSeconds === 'number' && cfg.slow.fileCeilingSeconds >= 3600,
-    'slow tier needs a long-file ceiling for the class tables');
+    'slow tier needs a long-file ceiling for its large-session tests');
 });

@@ -52,6 +52,11 @@ const ROWS: Property[] = [
   { eb: 53, id: 53, location: 'Аеродром', address: 'ул. 53', price: 55000, bedrooms: 2, sqm: 44, size: '44 м²', service: 'buy', lat: 41.9860, lon: 21.4666, geo_source: 'stored', details: '' },
   { eb: 84, id: 84, location: 'Центар', address: 'ул. 84', price: 117000, bedrooms: 3, sqm: 48, size: '48 м²', service: 'buy', lat: 41.9972, lon: 21.4192, geo_source: 'stored', details: '' },
   { eb: 82, id: 82, location: 'Аеродром', address: 'ул. 82', price: 143000, bedrooms: 3, sqm: 77, size: '77 м²', service: 'buy', lat: 41.9862, lon: 21.4668, geo_source: 'stored', details: '' },
+  // The [13:53] capture's two flats: the fake feed must hold BOTH rows —
+  // the visit lane now refuses to issue an owner ask for an ЕБ the feed does
+  // not know (missing-property policy), so 51 + 91 must exist here.
+  { eb: 51, id: 51, location: 'Центар', address: 'ул. 51', price: 110000, bedrooms: 2, sqm: 50, size: '50 м²', service: 'buy', lat: 41.9971, lon: 21.4191, geo_source: 'stored', details: '' },
+  { eb: 91, id: 91, location: 'Аеродром', address: 'ул. 91', price: 125000, bedrooms: 2, sqm: 60, size: '60 м²', service: 'buy', lat: 41.9861, lon: 21.4667, geo_source: 'stored', details: '' },
 ] as Property[];
 
 class FakeProps extends PropertyService {

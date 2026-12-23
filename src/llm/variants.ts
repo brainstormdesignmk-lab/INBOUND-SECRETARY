@@ -204,8 +204,27 @@ export function matchVariantPhrase(text: string, phrase: string): boolean {
   const wantCompact = want.join('');
   if (wantCompact.length >= 4) {
     const haveCompact = have.join('');
-    if (haveCompact.includes(wantCompact)) return true;
-    // one slip on the fused form
+    // A fused-spacing match must start and end on a token boundary. «васите
+    // станови» compacts to «васитестанови», which CONTAINS «ситестанови»
+    // inside the first token — that is the letters of «васите», not the
+    // quantifier «сите». Fused spacing is «овиетри» (a whole token equal to
+    // the phrase), never an interior substring of another word.
+    const starts = new Set<number>();
+    const ends = new Set<number>();
+    let off = 0;
+    for (const t of have) {
+      starts.add(off);
+      off += t.length;
+      ends.add(off);
+    }
+    let from = 0;
+    for (;;) {
+      const at = haveCompact.indexOf(wantCompact, from);
+      if (at === -1) break;
+      if (starts.has(at) && ends.has(at + wantCompact.length)) return true;
+      from = at + 1;
+    }
+    // one slip on the fused form (whole-text shape, as before)
     if (haveCompact.length <= wantCompact.length + 1
       && haveCompact.length >= wantCompact.length - 1
       && editDistanceAtMost1(haveCompact, wantCompact)) return true;

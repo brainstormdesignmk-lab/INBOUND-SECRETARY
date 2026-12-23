@@ -25,6 +25,17 @@ export type GeoSource =
 
 // v2: THE IDENTITY IS "evidenten_broj" (EB). The feed's "id" is a UUID and
 // must NOT be used for lookups — it only builds deep links.
+/** A property that is STILL IN THE SYSTEM but OFF THE LIVE PAGE (a rental
+ *  with a future release date — the web app's `available_from` date picker).
+ *  The live feed filters these rows out, so the feed carries them in a
+ *  separate `taken` list. Without it a taken rental and a property that does
+ *  not exist are indistinguishable. */
+export interface TakenProperty {
+  eb: number;
+  service?: Service;
+  availableFrom?: string;  // ISO YYYY-MM-DD from the system
+}
+
 export interface Property {
   eb: number;              // Евидентен број — THE identity
   id: number;              // alias of eb (kept for existing code)
@@ -1777,6 +1788,8 @@ export class PropertyService {
    *  served the pharmacy again). */
   private cache: { at: number; data: Property[]; screenGen: number } | null = null;
   private ok = false;
+  /** Future-release rows the feed's live query hides (see TakenProperty). */
+  private taken: TakenProperty[] = [];
   /** THE CATEGORY LOCK (the [20:37] capture, set by InboundHandler each turn):
    *  once the client has chosen a type — кућа / деловен простор / плац /
    *  гарсоњера — NO lane may serve another category, however it builds its
@@ -1883,8 +1896,18 @@ export class PropertyService {
         const res = await fetch(this.url, { signal: ctrl.signal });
         if (!res.ok && res.status < 500) throw new Error(`HTTP ${res.status}`); // no retry for 4xx
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = (await res.json()) as { properties?: Record<string, unknown>[] };
+        const body = (await res.json()) as { properties?: Record<string, unknown>[]; taken?: Record<string, unknown>[] };
         const rows = Array.isArray(body) ? body : (body.properties ?? []);
+        const takenRows = !Array.isArray(body) && Array.isArray(body.taken) ? body.taken : [];
+        const taken: TakenProperty[] = [];
+        for (const r of takenRows) {
+          if (!r || typeof r !== 'object') continue;
+          const eb = Math.floor(Number(str(r.evidenten_broj) || str(r.eb) || str(r.property_number)));
+          if (!Number.isFinite(eb) || eb <= 0) continue;
+          const availableFrom = str(r.available_from) || str(r.dostapno_od) || undefined;
+          taken.push({ eb, service: parseService(r.servis ?? r.service_type ?? r.service), availableFrom });
+        }
+        this.taken = taken;
         const data = rows.map(mapRow).filter((p): p is Property => p !== null)
           // The claim screen runs at the DOOR (see landmarkScreen): a cached
           // feed row must never carry an anchor no client could name.
@@ -1926,6 +1949,13 @@ export class PropertyService {
   async getByEb(eb: number): Promise<Property | undefined> {
     const all = await this.getAll();
     return all.find(p => p.eb === eb);
+  }
+
+  /** A row that is in the system but hidden from the live page (future
+   *  release date). `getAll()` is awaited so a cold cache fills the list. */
+  async getTakenByEb(eb: number): Promise<TakenProperty | undefined> {
+    await this.getAll();
+    return this.taken.find(t => t.eb === eb);
   }
 
   async getById(id: number): Promise<Property | undefined> {

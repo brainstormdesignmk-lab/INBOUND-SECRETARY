@@ -16,6 +16,7 @@
         "споредба на цени по м²",
         "споредба",
         "спореди ги овие станови",
+        "СПОРЕДИ МИ ЦЕНА ПО КВАДРАТ НЕ СТАНОВИВЕ",
         "СПОРЕДИ МИ КОЛКУ СЕ ПО КВАДРАТ"
       ],
       "list_ask": [
@@ -54,7 +55,8 @@
         "sporedi gi ovie stanovi",
         "SPOREDI GI PO CENA ZA KVADRAT",
         "NAPRAJ MI SPOREDBA SO PONUDENITE PRETHODNO",
-        "NAPRAVI MI SPOREDBA SO CENA PO M2"
+        "NAPRAVI MI SPOREDBA SO CENA PO M2",
+        "SPOREDI MI KAKVA CENA IMAAT PO KVADRAT STANOVIVE"
       ],
       "list_ask": [
         "napravi mi lista na stanovive so cena za m2",
@@ -204,11 +206,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 13540,
-    "agents_md_lines": 4205,
-    "tests_files": 435,
-    "drift_lines": 190433,
-    "chat_rows": 455,
+    "detectors_lines": 14742,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190644,
+    "chat_rows": 677,
     "bank_rows": 223,
     "feed_names": 5873
   },
@@ -227,19 +229,26 @@
         "script": "Latin",
         "language": "Macedonian",
         "source": "drift"
+      },
+      {
+        "variant": "СПОРЕДИ МИ ЦЕНА ПО КВАДРАТ НЕ СТАНОВИВЕ",
+        "form": "comparison_command",
+        "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "drift"
+      },
+      {
+        "variant": "SPOREDI MI KAKVA CENA IMAAT PO KVADRAT STANOVIVE",
+        "form": "comparison_command",
+        "script": "Latin",
+        "language": "Macedonian",
+        "source": "drift"
       }
     ],
     "chat_log": [
       {
         "variant": "СПОРЕДИ МИ КОЛКУ СЕ ПО КВАДРАТ",
         "form": "comparison_command",
-        "script": "Cyrillic",
-        "language": "Macedonian",
-        "source": "chat_log"
-      },
-      {
-        "variant": "КОЛКУ БИ ДОШЛЕ ОВИЕ ТРИ СТАНА ПО М2",
-        "form": "set_3",
         "script": "Cyrillic",
         "language": "Macedonian",
         "source": "chat_log"

@@ -105,6 +105,11 @@ test('[19:07] a negated category is stripped — the correction, not the categor
   // the apartment is still the subject, the shop is the landmark.
   assert.equal(detectFlat('STANOT NE E BLIZU DO DUKJANOT'), true);
   assert.equal(stripNegatedCategoryWords('NE STAN').trim(), '');
+  // A CONJUNCTION CONTINUES THE NEGATION: «ne garsonjeri i kukji» refuses
+  // BOTH types (the trailing house must not arm a house category).
+  assert.equal(stripNegatedCategoryWords('NE GARSONJERI I KUKJI').trim(), '');
+  assert.equal(detectHouse('NE GARSONJERI I KUKJI'), undefined,
+    'the refused house in a negated list must not arm a house');
 });
 
 test('[19:06] e2e: with no type named the funnel ASKS it, never assumes the flat', async () => {

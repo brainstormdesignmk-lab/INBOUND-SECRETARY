@@ -8,6 +8,26 @@ import { OwnerVerdict } from '../backoffice/ownerAgent';
 export interface LandmarkCandidate { id?: number; address?: string; location?: string; }
 export interface PriceChangeWork { id: number; eb: number; old_price: number | null; new_price: number; }
 export interface AddressChangeWork { id: number; eb: number; old_address: string | null; new_address: string; }
+/** A captured client lead (name + phone + criteria) waiting for the web-app
+ *  customer_leads insert (operator brief 2026-12-22). Fields match the app's
+ *  /clients table. */
+export interface CustomerLeadWork {
+  id: number;
+  client_name: string;
+  client_phone: string;
+  service_type?: string;
+  property_type?: string;
+  room_type?: string;
+  preferred_neighborhoods?: string[];
+  min_price?: number | null;
+  max_price?: number | null;
+  min_area?: number | null;
+  needs_yard?: boolean;
+  status?: string;
+  priority?: string;
+  source?: string;
+  notes?: string;
+}
 export interface OwnerCheckWork {
   chat_id: string;
   eb: number | null;
@@ -24,6 +44,7 @@ export interface HermesWork {
   landmarks: LandmarkCandidate[];
   price_changes: PriceChangeWork[];
   address_changes: AddressChangeWork[];
+  customer_leads?: CustomerLeadWork[];
   owner_checks: OwnerCheckWork[];
   visits: Array<Record<string, unknown>>;
 }
@@ -58,6 +79,12 @@ export function reportPriceResult(baseUrl: string, token: string, id: number, ok
 
 export function reportAddressResult(baseUrl: string, token: string, id: number, ok: boolean): Promise<{ resolved: boolean }> {
   return request(baseUrl, token, `/hermes/v1/addresses/${id}/result`, { method: 'POST', body: JSON.stringify({ ok }) });
+}
+
+export function reportLeadResult(baseUrl: string, token: string, id: number, ok: boolean, remoteLeadId?: string): Promise<{ resolved: boolean }> {
+  return request(baseUrl, token, `/hermes/v1/leads/${id}/result`, {
+    method: 'POST', body: JSON.stringify({ ok, remote_lead_id: remoteLeadId }),
+  });
 }
 
 export function answerOwner(

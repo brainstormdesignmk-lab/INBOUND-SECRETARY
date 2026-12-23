@@ -273,6 +273,38 @@
           "language": "Macedonian"
         },
         {
+          "variant": "СПОРЕДИ МИ ЦЕНА ПО КВАДРАТ НЕ СТАНОВИВЕ",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СПОРЕДИ МИ ЦЕНА ПО КВАДРАТ НЕ СТАНОВИВЕ?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СПОРЕДИМИЦЕНАПОКВАДРАТНЕСТАНОВИВЕ",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sporedi mi cena po kvadrat ne stanovive",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "СПОРЕДИ МИ КОЛКУ СЕ ПО КВАДРАТ",
           "rules": [
             "canonical"
@@ -1650,6 +1682,46 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SPOREDI MI KAKVA CENA IMAAT PO KVADRAT STANOVIVE",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SPOREDI MI KAKVA CENA IMAAT PO KVADRAT STANOVIVE?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SPOREDIMIKAKVACENAIMAATPOKVADRATSTANOVIVE",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "спореди ми каква цена имаат по квадрат становиве",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SPOREDI MI KAKVA CENA IMAAT PO KVADRAT stanovi",
+          "rules": [
+            "colloquial"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

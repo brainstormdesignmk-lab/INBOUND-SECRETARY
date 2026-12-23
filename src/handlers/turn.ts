@@ -90,6 +90,13 @@ export interface TurnContext {
    *  in the turn, so the reference must be recorded BEFORE the bind. Per-turn by
    *  construction (AsyncLocalStorage), so concurrent chats cannot see it. */
   subjectBeforeBind?: number;
+  /** Routing records for this turn (Step 1). One interaction is created at
+   *  turn start; the classifier/router layer adds its candidate decision; the
+   *  first sendRaw records the served answer and final serving source. */
+  routingInteractionId?: number;
+  routingDecisionId?: number;
+  routingFinalSource?: string;
+  routingServed?: boolean;
 }
 
 const MAX_REPLY_CHARS = 600;

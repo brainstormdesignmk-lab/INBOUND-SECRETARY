@@ -10,7 +10,7 @@
  * availability + information), the list-sort grammar and the place-stock
  * availability/information reader.
  */
-import { CLASS_DEFS, type ClassDef } from './variantGrammar';
+import { CLASS_DEFS, numeralSize, type ClassDef } from './variantGrammar';
 import { canonicalFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
 import { normalizeMc, foldKnownTypos } from './normalize';
 import { stripNegatedCategoryWords } from './lexicon/property';
@@ -33,6 +33,34 @@ function scriptOf(text: string): 'Cyrillic' | 'Latin' {
   return /[\u0400-\u04FF]/u.test(text) ? 'Cyrillic' : 'Latin';
 }
 
+/** A numeral WORD and its DIGIT spelling are one class token (the typo
+ *  generator's `numeral` rule turns «две»→«2», «two»→«2»): a class variant
+ *  written with words must match the digit row of the class table and back. */
+function classTokenMatches(typed: string, expected: string): boolean {
+  if (tokenMatches(typed, expected)) return true;
+  const a = numeralSize(typed);
+  const b = numeralSize(expected);
+  return a !== undefined && b !== undefined && a === b;
+}
+
+/** The class grammar's phrase match: the shared typo fold plus numeral
+ *  word/digit equivalence, so every generated class-table row reaches the
+ *  canonical variant regardless of the numeral's spelling. */
+function classVariantMatches(text: string, variant: string): boolean {
+  if (matchVariantPhrase(text, variant)) return true;
+  const want = tokensOf(variant);
+  const have = tokensOf(text);
+  if (want.length === 0 || want.length > have.length) return false;
+  for (let i = 0; i + want.length <= have.length; i++) {
+    let ok = true;
+    for (let j = 0; j < want.length; j++) {
+      if (!classTokenMatches(have[i + j]!, want[j]!)) { ok = false; break; }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
 /** Every canonical variant of one class matched against the text; the most
  *  specific (longest token sequence) hit is returned. The match uses the one
  *  script/language/typo fold, so fused spacing, diacritic omission, ambiguous
@@ -44,7 +72,7 @@ export function matchClassVariant(text: string, cls: string): ClassVariantHit | 
   for (const bucket of BUCKETS) {
     for (const form of def.structural_forms) {
       for (const variant of def.lexical[bucket][form] ?? []) {
-        if (!matchVariantPhrase(text, variant)) continue;
+        if (!classVariantMatches(text, variant)) continue;
         const score = tokensOf(variant).length * 100 + variant.length;
         hits.push({
           form, variant, bucket,
@@ -74,7 +102,7 @@ export function matchAllClassForms(text: string, cls: string): ClassVariantHit[]
   for (const bucket of BUCKETS) {
     for (const form of def.structural_forms) {
       for (const variant of def.lexical[bucket][form] ?? []) {
-        if (!matchVariantPhrase(text, variant)) continue;
+        if (!classVariantMatches(text, variant)) continue;
         out.push({ form, variant, bucket, script: scriptOf(variant), language: bucket === 'english' ? 'English' : 'Macedonian' });
       }
     }
@@ -838,5 +866,50 @@ export function parseRegionFilterClass(text: string): RegionFilterResolution | u
     if (/\s/u.test(n) && /(?:бун.?ак|bun.?ak|рузвелт|ruzvelt|roosevelt|ленин|lenin)/iu.test(n)) return undefined;
   }
   return { names, form: 'generic_around', variant: tail, matched: [] };
+}
+
+/** Missing/taken property follow-up class resolver (operator brief
+ *  2026-12-22). The grammar lives in variantGrammar.ts; the generated
+ *  lexicon/typo table covers every script, language and typo shape. */
+export function parseUnavailableFollowup(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(text, 'unavailable-followup');
+}
+
+/** Batch 2026-12-22 (Classes H–N): one class-grammar reader per class. Every
+ *  reader folds the observed typos first (дбе→две, бо→во, …), then matches the
+ *  canonical lexical forms through the shared script/language fold. */
+export function parsePlatzAreaClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'platz-area');
+}
+export function parseDbeToldYouClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'dbe-told-you');
+}
+export function parsePlaceRingHouseClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'place-ring-house');
+}
+export function parseWhichNeighborhoodClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'which-neighborhood');
+}
+export function parseNeighborhoodSearchClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'neighborhood-search');
+}
+export function parseMoreExpensiveClass(text: string): ClassVariantHit | undefined {
+  const folded = foldKnownTypos(text);
+  const hit = matchClassVariant(folded, 'more-expensive');
+  if (!hit) return undefined;
+  // SINGLE-TOKEN VARIANTS ARE EXACT CANONICAL TOKENS (the Class M sibling
+  // cases): the shared fuzzy matcher tolerates one edit on tokens of length 4+,
+  // which let «поскапа» / «поскапи» (a comparison about the clean/market price)
+  // ride the «поскапо» price-extension class and serve pricier cards instead of
+  // answering the question. Multi-token phrases keep the fuzzy matcher.
+  const vTokens = tokensOf(hit.variant);
+  if (vTokens.length === 1) {
+    const wanted = vTokens[0]!;
+    if (!new Set(tokensOf(folded)).has(wanted)) return undefined;
+  }
+  return hit;
+}
+export function parseTerminalEchoClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(text, 'terminal-echo');
 }
 

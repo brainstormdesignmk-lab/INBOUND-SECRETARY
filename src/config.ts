@@ -77,6 +77,12 @@ export interface AppConfig {
   ownerAgentMode: 'local' | 'deferred'; // local = instant verdicts (sim), deferred = wait for /owner or Hermes
   hermesWriteUrl: string;  // private Supabase edge function that updates the price (Lovable)
   hermesAddressWriteUrl: string; // same, for the owner-corrected ADDRESS (Turn 0 of the visit protocol)
+  /** Client-capture sync (operator brief 2026-12-22): pushes a captured client
+   *  lead (name + phone + criteria) into the web app customer_leads table
+   *  (/clients). Derived from HERMES_WRITE_URL when not set explicitly. */
+  hermesLeadWriteUrl: string;
+  /** Base URL of the public property pages the lead notice links to. */
+  leadSiteUrl: string;
   hermesLandmarksWriteUrl: string; // edge function that writes the RANKED landmark list per property
   hermesToken: string;     // shared admin token the function checks (x-admin-token by default)
   hermesAuthHeader: string; // request header carrying the token
@@ -194,6 +200,12 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     // needs no new env var, and an explicit HERMES_ADDRESS_WRITE_URL wins.
     hermesAddressWriteUrl: process.env.HERMES_ADDRESS_WRITE_URL
       || (process.env.HERMES_WRITE_URL || '').replace(/\/ingest\/[a-z-]+$/, '/ingest/address'),
+    // The lead endpoint is the same Supabase functions hub: derive it from the
+    // price function URL (`.../functions/v1/update-property-price` →
+    // `.../functions/v1/save-customer-lead`), an explicit env var wins.
+    hermesLeadWriteUrl: process.env.HERMES_LEAD_WRITE_URL
+      || (process.env.HERMES_WRITE_URL || '').replace(/\/update-property-price\/?$/, '/save-customer-lead'),
+    leadSiteUrl: process.env.LEAD_SITE_URL || 'https://www.metropolis-realestate.de5.net',
     hermesLandmarksWriteUrl: process.env.HERMES_LANDMARKS_WRITE_URL || '',
     hermesToken: process.env.HERMES_TOKEN || '',
     hermesAuthHeader: process.env.HERMES_AUTH_HEADER || 'x-admin-token',

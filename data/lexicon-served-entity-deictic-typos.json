@@ -121,7 +121,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "дај ми информации за оаа во Центар",
+          "variant": "дај ми информации за оаа бо Центар",
           "rules": [
             "misspelling"
           ],
@@ -172,6 +172,14 @@
           "variant": "даj ми информации за тоj во Аеродром",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "дај ми информации за тој бо Аеродром",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -273,7 +281,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "какви се оаа во Центар",
+          "variant": "какви се оаа бо Центар",
           "rules": [
             "misspelling"
           ],
@@ -401,7 +409,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "покажи ми ја оаа во Центар",
+          "variant": "покажи ми ја оаа бо Центар",
           "rules": [
             "misspelling"
           ],
@@ -521,7 +529,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "поеќе за тој во Аеродром",
+          "variant": "поеќе за тој бо Аеродром",
           "rules": [
             "misspelling"
           ],
@@ -1185,6 +1193,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "daj mi informacii za ovaa bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "daj mi informacii za toj vo Aerodrom",
           "rules": [
             "canonical"
@@ -1222,6 +1238,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "daj mi informacii za toj bo Aerodrom",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         },
         {
@@ -1382,6 +1406,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "poveke za toj bo Aerodrom",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

@@ -414,10 +414,34 @@ plumbing (the 2026-10 review rows that motivated this: #235 genre mismatch,
   visible, the end-to-end dismissal→corrections write, and the planner's
   grouping/skip rules.
 
+## V1 Step 1 — verified routing records and `/curate`
+
+- `routing_interactions` holds one row per client turn (text, normalized text,
+  state, slot signature, served answer/source, outcome signal).
+- `router_decisions` holds one prediction per router per interaction. Every
+  prediction starts as `candidate`; an outcome (`clean`, `moved`, `repeat`,
+  `corrected`) updates only `routing_interactions.outcome` and never verifies a
+  label.
+- `/curate` lists candidates with outcome, router, decision, confidence,
+  alternatives and the served answer. Operator commands: `confirm <id>`,
+  `reject <id> [reason]`, `correct <id> <label>`, `retract <id> [reason]`,
+  `defer <id> [note]`, `rule <label> <text>`, `rules [n]`. A correction rejects
+  the original row and adds a NEW verified row linked by
+  `corrected_by_decision_id`. Valid labels: `route_to_case:<positive id>`,
+  `route_to_event:<EVENT>`, `abstain_unknown`, `abstain_ambiguous`.
+- `scripts/build-class-table-training-set.ts` reads ONLY verified decisions
+  joined to their interactions and writes the verified-label training set. It
+  has no fallback to pre-`/curate` class tables, the reviewed fixture, old
+  aliases or `operator-corrections.jsonl`; with zero verified rows it writes an
+  empty file and reports the candidate backlog.
+- `npm run route:corpus` links turn outcomes onto `routing_interactions` and
+  still never changes `verification_status`.
+
 ## Operating loop
 
 1. Serve decisions are code; no review step is required for safety.
 2. A misroute either auto-rehomes (Phase 3) or surfaces in `route:health`
    (Phase 4) — nothing sits silent in a frozen bucket.
 3. New vocabulary collision = new corpus row first, then the guard.
-4. No new cron. Checks run in `npm test` / CI / pre-deploy.
+4. No new cron. Checks run in `npm test` (fast tier) / `npm run gate` (phase
+   gate) / `npm run gate:predeploy` (real TUI frame and PTY checks).

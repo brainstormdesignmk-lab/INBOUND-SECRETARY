@@ -373,6 +373,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "бо Маџар Маало ли е\nќе може ли локација",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "во Маџар Маало ли е. ќе може ли локација",
           "rules": [
             "canonical"
@@ -424,6 +432,14 @@
           "variant": "во Маџар Маало ли е. ке може ли локациjа",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо Маџар Маало ли е. ќе може ли локација",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -903,6 +919,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "bo Madjar Maalo li e\nke moze li lokacija",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "vo Madjar Maalo li e. ke moze li lokacija",
           "rules": [
             "canonical"
@@ -940,6 +964,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo Madjar Maalo li e. ke moze li lokacija",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

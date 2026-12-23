@@ -78,7 +78,11 @@ console.log(`  properties       : ${props.length}`);
 console.log(`  with lat/lon     : ${withGeo.length}`);
 console.log(`  with landmarks   : ${withLandmarks.length}`);
 console.log(`  geo_source       : ${JSON.stringify(bySource)}`);
+console.log(`  taken (future)   : ${Array.isArray(body.taken) ? body.taken.length : '— (missing)'}`);
 
+if (!Array.isArray(body.taken)) {
+  bad.push('payload carries no `taken` list — future-release rentals are indistinguishable from missing EBs (deploy public-properties v12)');
+}
 if (!body.version) bad.push('payload carries no `version` field');
 else if (expected && body.version !== expected) {
   bad.push(`served version ${body.version} != source ${expected} — the deploy did not land HERE (wrong project, or a stale function)`);

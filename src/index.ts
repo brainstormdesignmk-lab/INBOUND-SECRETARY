@@ -29,8 +29,10 @@ import { OwnerStore } from './store/owners';
 import { EnrichmentStore } from './store/enrichment';
 import { ClassifyTurnStore } from './store/classifyTurns';
 import { RouteStore } from './store/routes';
+import { RoutingRecordStore } from './store/routingRecords';
 import { CaptureStore } from './store/capture';
 import { registerHermesApi } from './hermes/api';
+import { runLeadWatchPass } from './leads/leadWatch';
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
@@ -99,6 +101,7 @@ async function main(): Promise<void> {
   // The learned route tier: rows are written by route:seed from the corpus and
   // serve only when LINA_ROUTES=serve AND the row is active.
   const routes = new RouteStore(db);
+  const routingRecords = new RoutingRecordStore(db);
   // Learned bank layer — SQLite-backed, live without rebuild. Attached to the
   // responseBank picker so pickVariant merges seed + learned everywhere, and
   // retrieval (free answers for known questions) works in the request path.
@@ -117,7 +120,7 @@ async function main(): Promise<void> {
 
   const pipeline = new InboundHandler({
     cfg, db, sessions, classifier, responder, properties, appointments, escalations, meta, channels,
-    landmarks, visits, enrichment, capture, classifyTurns, routes,
+    landmarks, visits, enrichment, capture, classifyTurns, routes, routingRecords,
     // THE CLIENT IS NEVER LEFT ON A SILENT PROMISE (visit audit #5): the owner
     // check timed out, so the operator is told and the client hears a true
     // status line instead of «ќе Ве известам штом потврдам» followed by nothing.
@@ -155,6 +158,19 @@ async function main(): Promise<void> {
   };
 
   const visitTimer = visits.start(60_000);
+
+  // CLIENT WATCH PASS (operator brief 2026-12-22): every five minutes check
+  // the recorded lead_watches against the feed and notify a client ONCE per
+  // matching property with the exact 3-line notice + the public link.
+  const leadTimer = setInterval(() => {
+    void runLeadWatchPass({
+      store: pipeline.leadWatches,
+      properties,
+      send: (chatId, text) => channels.send('viber', chatId, text),
+      siteUrl: cfg.leadSiteUrl,
+    }).catch((e) => console.error('[lead-watch] pass failed:', (e as Error).message));
+  }, 5 * 60_000);
+  leadTimer.unref();
 
   // VIBER_OUTBOUND_MODE=relay: replies queue on the ATOM4 relay (client
   // viber1) for the phone bridge to deliver through the REAL Viber app — the
@@ -229,6 +245,7 @@ async function main(): Promise<void> {
     console.log(`[shutdown] ${sig} — closing`);
     clearInterval(sweeper);
     clearInterval(visitTimer);
+    clearInterval(leadTimer);
     db.close();
     process.exit(0);
   };

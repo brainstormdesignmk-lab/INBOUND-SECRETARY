@@ -10,7 +10,7 @@ import { Db } from '../src/store/db';
 import { SessionStore, freshSession, ChatSession } from '../src/fsm/session';
 import { Classifier } from '../src/llm/classify';
 import { Responder } from '../src/llm/respond';
-import { PropertyService, Property, areaKey } from '../src/data/properties';
+import { PropertyService, Property, TakenProperty, areaKey } from '../src/data/properties';
 import { AppointmentStore } from '../src/store/appointments';
 import { EscalationStore } from '../src/store/escalations';
 import { MetaStore } from '../src/store/meta';
@@ -19,6 +19,7 @@ import { InboundHandler } from '../src/handlers/inbound';
 import { LandmarkService } from '../src/geo/landmarks';
 import { OfflineMapStore } from '../src/geo/offlineMap';
 import { LlmClient } from '../src/llm/types';
+import { foldKnownTypos } from '../src/llm/normalize';
 
 const cfg = loadConfig();
 
@@ -42,7 +43,7 @@ export const RATE: Record<number, string> = {
 };
 
 class PoolProps extends PropertyService {
-  constructor(private rows: Property[]) { super('http://fake-feed'); }
+  constructor(private rows: Property[], private taken: TakenProperty[] = []) { super('http://fake-feed'); }
   private filtered(opts: Record<string, unknown> = {}): Property[] {
     const loc = typeof opts.location === 'string' ? opts.location : undefined;
     const service = typeof opts.service === 'string' ? opts.service : undefined;
@@ -73,6 +74,7 @@ class PoolProps extends PropertyService {
   async getAll(): Promise<Property[]> { return this.rows; }
   async getByEb(eb: number): Promise<Property | undefined> { return this.rows.find(r => r.eb === eb); }
   async getById(id: number): Promise<Property | undefined> { return this.rows.find(r => r.id === id); }
+  async getTakenByEb(eb: number): Promise<TakenProperty | undefined> { return this.taken.find(t => t.eb === eb); }
   async getAllEbs(): Promise<Set<number>> { return new Set(this.rows.map(r => r.eb)); }
   async locations(): Promise<string[]> { return [...new Set(this.rows.map(r => r.location).filter((x): x is string => !!x))]; }
   async placesNamedIn(_text: string): Promise<string[]> { return []; }
@@ -130,10 +132,10 @@ export function seedPromised(s: ChatSession): void {
   };
 }
 
-export function makeClassHandler(prefix: string, rows: Property[] = POOL) {
+export function makeClassHandler(prefix: string, rows: Property[] = POOL, taken: TakenProperty[] = []) {
   const db = new Db(':memory:');
   const sessions = new SessionStore(db);
-  const properties = new PoolProps(rows);
+  const properties = new PoolProps(rows, taken);
   const channels = new ChannelRegistry();
   const sent: string[] = [];
   channels.register({ name: 'test', send: async (_c: string, text: string) => { sent.push(text); } });
@@ -230,8 +232,11 @@ export function ebsIn(text: string): number[] {
 /** The numeral value a set-marker variant names (Cyrillic/Latin/English,
  *  fused spacing included), or undefined when the variant carries none. */
 export function numeralOf(v: string): number | undefined {
+  // Fold the sanctioned «дбе → две» / «dbe → dve» slip before reading the
+  // numeral; the generated typo row names the same set as «две»/«dve».
+  const folded = foldKnownTypos(v);
   // The rate unit carries a digit (m2/м²) that is not a set numeral.
-  const l = v.toLowerCase().replace(/(?:m|м)\s*[²2]/gu, ' ');
+  const l = folded.toLowerCase().replace(/(?:m|м)\s*[²2]/gu, ' ');
   if (/четири|цетири|chetiri|cetiri|four|(?<!\d)4(?!\d)/u.test(l)) return 4;
   if (/три|tri|three|(?<!\d)3(?!\d)/u.test(l)) return 3;
   if (/пет|pet|five|(?<!\d)5(?!\d)/u.test(l)) return 5;

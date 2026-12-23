@@ -25,7 +25,9 @@ import { anchorIsOwnArea } from './ownArea';
 import { SYSTEM_PROMPT, stateTask, FALLBACKS, buildPropertyContext, buildPropertyCards, buildDiscoveryAsk, missingCriteriaAsk, displayPlaceName, buildFeeAsk, buildContactAsk, feeLadder, waiverAck, FIRST_QUESTIONS_PREFIX, LAST_INFO_PREFIX, pairBatchMeta } from './prompts';
 import { detectInvestmentOpinion, detectFeeWhy, detectRemark, detectVisitTime, hasDayWord, hasClockHint } from './deterministic';
 import { isFeeLaneContent } from './feeEntry';
+import { namesVisitTerms } from './visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from './moreInfo';
+import { classifyAnswerForm } from './answerForms';
 
 // Anchored so a property price like "68.300 евра" never trips it — only a
 // STANDALONE 300/500/600 in денари (the viewing fee; buy is 500, rent 300)
@@ -631,7 +633,17 @@ export class Responder {
     const protocolState = ['closing', 'contact_collection', 'visit_scheduling',
       'owner_checking', 'time_confirm', 'pending', 'queued'].includes(session.state)
       || !!session.slots.viewingFeeAgreed || !!session.slots.ownerContactPending;
-    const bankLine = protocolState
+    // A SHORT ANSWER TO A PENDING QUESTION IS NOT A BANK QUESTION: it must be
+    // resolved against the actual pending question or clarified, never matched
+    // by learned prose (the «SAKAM» → fee-objection bank variant incident).
+    const pendingContext = (session.pendingQuestions?.length ?? 0) > 0
+      || !!session.pendingQuestion || !!session.pendingActionProposal;
+    const tokens = userText.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const compact = userText.toLowerCase().replace(/[^a-zа-яѓѕјљњќџ0-9]+/giu, '');
+    const shortAnswer = tokens.length > 0 && tokens.length <= 4
+      && (classifyAnswerForm(userText) !== 'unrelated'
+        || /^(?:sakam|сакам|moze|може|ajde|ајде|ok|ок|yes|no|ne|не|fala|фала)$/iu.test(compact));
+    const bankLine = protocolState || (pendingContext && shortAnswer)
       ? undefined
       : retrieveVariant(userText, { recent: assistantTexts(session) });
     if (bankLine) {
@@ -696,7 +708,15 @@ export class Responder {
       const visitEbs = session.slots.visitEbs ?? [];
       const restatedVisitSet = visitEbs.length > 0
         && visitEbs.every(eb => new RegExp(`(?:^|\\D)${eb}(?:\\D|$)`).test(userText));
-      if (!isDigression && (isFeeLaneContent(userText) || timeTermUnderFee || restatedVisitSet || properties.length === 0)) {
+      // THE VISIT-TERMS RECORD (Class B): a bare «POJASNI GI» / «Кои услови?»
+      // is the terms ask only after a line that put the visit terms on the table
+      // (the slot, or the history line itself for a session written before it).
+      const termsOnTable = session.slots.lastReplyNamedVisitTerms === true
+        || namesVisitTerms(assistantTexts(session).at(-1) ?? '');
+      // NO EMPTY-LIST FEE FALLBACK: the closing state alone is not evidence of
+      // fee traffic (the fee-stance class table: a non-fee message with an empty
+      // feed must not be answered with the fee disclosure).
+      if (!isDigression && (isFeeLaneContent(userText, { termsOnTable }) || timeTermUnderFee || restatedVisitSet)) {
       // The fee disclosure/persuasion is bank-backed but stays DETERMINISTIC in
       // spirit: every variant was validated at generation time to carry the
       // exact amounts (500/300 денари) and the 0%-commission / "Дали се

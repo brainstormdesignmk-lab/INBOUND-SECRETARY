@@ -41,6 +41,7 @@ import { LandmarkService } from '../src/geo/landmarks';
 import {
   detectFeatureAsk, detectCriteriaStatement, detectNegatedType, extractSlots,
 } from '../src/llm/deterministic';
+import { parsePropertyMatchClass } from '../src/llm/v1Classes';
 
 class FailingLlm implements LlmClient {
   async complete(): Promise<string> { throw new Error('429 quota exhausted'); }
@@ -116,6 +117,10 @@ test('detectors: the restatement is criteria, NOT a feature ask; negated garsonj
   assert.equal(slots.garsonjera, undefined, '"NE GARSONJERI" must not arm the studio category');
   assert.equal(slots.house, false, '"NE ... KUKJI" keeps houses out');
   assert.equal(slots.bedrooms, 3, 'dve spalni = 3 rooms (rooms convention)');
+  // THE V1 CLASS PARSER MUST HEAR THE SAME CORRECTION: the refused studio and
+  // house must not become pm.type 'studio'/'house' for the resolver to arm.
+  assert.equal(parsePropertyMatchClass(t)?.type, 'flat',
+    'the negated studio/house must not override the named flat');
   // Sanity: a real feature ask keeps firing.
   assert.equal(detectFeatureAsk('kolku spalni ima 74?'), true);
 });

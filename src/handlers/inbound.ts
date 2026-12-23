@@ -1,10 +1,12 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
-import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseRegionFilterClass, type FindTheHouseResolution } from '../llm/v1Classes';
+import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseRegionFilterClass, parseUnavailableFollowup, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, type FindTheHouseResolution } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, extractPropertyArithmetic, extractArithmeticCompound, applyPropertyArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter, type PropertyArithmeticSpec, type ArithmeticResult } from '../llm/deterministic';
 import { namesVisitTerms } from '../llm/visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
 import { Db } from '../store/db';
+import { LeadWatchStore } from '../store/leadWatches';
+import { leadInputFromSlots } from '../leads/leadWatch';
 import { ChatLogStore } from '../store/chatLog';
 import { decideCapture } from '../store/capture';
 import {
@@ -18,7 +20,7 @@ import { buildRouteSig, sigKey } from '../llm/routeSig';
 import { findRoute, routeVerdict, noteShadowAgreement } from '../llm/routeServe';
 import { localVerdict, localDecision, loadLocalModel } from '../llm/localClassify';
 import { decisionForEvent } from '../store/routingRecords';
-import { routeNorm, normalizeMc } from '../llm/normalize';
+import { routeNorm, normalizeMc, foldKnownTypos } from '../llm/normalize';
 import { sessionPlaces, shouldTryDynamic, validateDynamicAnswer, typeEstablished } from '../llm/dynamicFallback';
 import { PLACE_PROMOTE_AFTER, PLACE_TEMPLATE_KEY, assertsStockAtPlace, placeTemplateFrom, renderPlaceTemplate } from '../llm/placeTemplate';
 import { detectPersonalAsk, personalReply } from '../llm/personal';
@@ -36,7 +38,7 @@ import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAd
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectBareLocationAsk, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectDeicticAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, detectGeneralMarketClarify, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
   distanceAskIsPlural, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
-  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectPropertyOpinion, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk, detectFeeScalingAsk, detectFeeAcceptance, extractNamedEbs,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectNewBuildingCriterion, detectVisitConditionsAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
+  memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectPropertyOpinion, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectAnythingAreaAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk, detectFeeScalingAsk, detectFeeAcceptance, extractNamedEbs,  detectBye, detectSoftRefusal, detectVisitTimingQuestion, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectNewBuildingCriterion, detectVisitConditionsAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { resolveBareAnswer } from '../llm/bareNumber';
 import { parseOwnerConsentTime, buildFreeSlots, parseClientConsentTime } from '../visits/slotOffer';
 import { arbitrateMoney, collisionTag } from '../llm/moneyArbitration';
@@ -2255,6 +2257,7 @@ export class InboundHandler {
   readonly ownerAgent: OwnerAgent;
   readonly agents: AgentStore;
   readonly customers: CustomerStore;
+  readonly leadWatches: LeadWatchStore;
   readonly events: EventStore;
   readonly priceChanges: PriceChangeStore;
   /** Owner-corrected addresses, queued for the same Hermes pass that carries
@@ -2503,6 +2506,7 @@ export class InboundHandler {
     this.agents = new AgentStore(deps.db);
     this.agents.ensureDefault(deps.cfg.agentDefaultPhone);
     this.customers = new CustomerStore(deps.db);
+    this.leadWatches = new LeadWatchStore(deps.db);
     this.events = new EventStore(deps.db);
     this.blocklist = new BlocklistStore(deps.db);
     this.priceChanges = new PriceChangeStore(deps.db);
@@ -4194,15 +4198,18 @@ export class InboundHandler {
     if (ids.length === 0) return undefined;
     const rates = await this.perM2TableSet(session, { ids });
     if (rates.length === 0) return undefined;
+    const isComparison = parsed.form === 'comparison_command' || parsed.form === 'comparison_rate';
     const rateIds = rates.map(r => r.p.eb);
-    s.comparisonList = { ids: rateIds, type: 'per_m2', state: 'open', updatedAt: Date.now() };
+    s.comparisonList = { ids: rateIds, type: isComparison ? 'comparison' : 'per_m2', state: 'open', updatedAt: Date.now() };
     s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...rateIds])];
     s.servedSet = rateIds;
-    const lines = rates.map(({ p, rate }) => {
-      noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
-      return this.perM2RateLine(p, rate, session);
-    });
-    const answer = lines.join('\n');
+    for (const { p, rate } of rates) noteTurnFact(this.turn.audit, `perM2:${p.eb}`, rate);
+    // A comparison command («НАПРАВИ МИ СПОРЕДБА») keeps the comparison lane's
+    // established copy (header «Споредба …», per-м² column, best rate, one way
+    // forward); list commands keep the compact one-line-per-flat rate list.
+    const answer = isComparison
+      ? buildTableComparison(rates.map(r => r.p))
+      : rates.map(({ p, rate }) => this.perM2RateLine(p, rate, session)).join('\n');
     console.log(`[class-fix] price-per-m2-list form=${parsed.form} ids=${rateIds.join(',')} count=${rateIds.length}`);
     return { reply: answer, entities: rates.map(r => ({ type: 'property' as const, propertyId: r.p.eb })) };
   }
@@ -4327,6 +4334,18 @@ export class InboundHandler {
     const s = session.slots;
     if (['closing', 'contact_collection', 'visit_scheduling', 'owner_checking', 'time_confirm',
       'pending', 'queued', 'escalated', 'terminated'].includes(session.state)) return undefined;
+    // AN ANSWER TO THE AREA QUESTION IS A LOCATION ANSWER, NOT A REGION FILTER
+    // (the street-area capture): after «ZDRAVO SAKAM DA KUPAM STAN» the funnel
+    // asked «во која населба?», and «НА ЛЕНИНОВА» is the street the client
+    // answers with — the street intake must record its feed area (Центар) and
+    // continue the funnel. The class table's fresh-region seed has no history,
+    // so a bare region/filter sentence still serves all matching region rows.
+    if (!followUp) {
+      const lastAssistant = assistantTexts(session).at(-1) ?? '';
+      if (/(?:во која|конкретна|одредена|некоја)[^?.!]{0,90}(?:населба|локаци)|дел од градот/iu.test(lastAssistant)) {
+        return undefined;
+      }
+    }
     const places = await this.resolveRegionFilterPlaces(parsed.names);
     if (!places) return undefined;
     if (!followUp) {
@@ -4425,8 +4444,21 @@ export class InboundHandler {
     }
     const last = parseTheLastOneClass(text);
     if (last) {
-      const handled = await this.handleTheLastOneClass(session, text, last);
-      if (handled) return handled;
+      // A PROMISED-SET OFFER OWNS ITS OWN ANSWER (the [21:18]→[21:19]
+      // contract): «show the rest» / «the rest» / «all of them» are also in
+      // Class E's rest/all lexicon, but when a live present_set proposal
+      // promised a set, the pending-proposal lane must serve the WHOLE promised
+      // set via servePromisedSet — not Class E's remainder-only slice.
+      const offer = session.pendingActionProposal;
+      const promisedOwnsTurn = offer?.promisedAction === 'show_promised_set'
+        && (offer.promisedSet?.length ?? 0) > 0
+        && Date.now() <= offer.expiresAt
+        && (session.turnSeq ?? 0) <= offer.expiresTurn
+        && detectPromiseAnswer(text);
+      if (!promisedOwnsTurn) {
+        const handled = await this.handleTheLastOneClass(session, text, last);
+        if (handled) return handled;
+      }
     }
     const rates = parsePricePerM2ListClass(text);
     if (rates) {
@@ -4440,8 +4472,333 @@ export class InboundHandler {
    *  resolver. It runs before every fee and property lane so the client's
    *  reference to the house he saw (or the rent he states) reaches the
    *  helpful mode, never discovery and never the viewing-fee ladder. */
+  /** Batch 2026-12-22 (Classes K/L/M): the class-grammar turns that run at the
+   *  top of the V1 resolver — the neighborhood inventory list, the named-area
+   *  stock probe and the price extension. Each turn applies its criteria/state
+   *  and answers deterministically from the feed pool. */
+  private async resolveClassFixTurn(
+    session: ChatSession,
+    text: string,
+  ): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return undefined;
+    const s = session.slots;
+    // CLASS H — a plot REQUEST phrase locks plac before any type question (the
+    // English «plot» rows are not in the Cyrillic detectPlac family). Only the
+    // plac_request form may lock the type: the price-only form («до 500000»)
+    // is a table fixture for the seeded plac follow-up and a bare budget
+    // message («DO 100.000») must stay with the normal budget lane — matching
+    // it here flipped every house/flat funnel to плац.
+    const platzHit = parsePlatzAreaClass(text);
+    if (platzHit?.form === 'plac_request') {
+      s.plac = true;
+      s.house = undefined;
+      s.business = undefined;
+      s.flat = undefined;
+      s.residential = undefined;
+    }
+    // CLASS J — a house class phrase locks the category before any ring runs.
+    if (parsePlaceRingHouseClass(text) && detectHouse(text) !== false) {
+      s.house = true;
+      s.flat = undefined;
+      s.plac = undefined;
+      s.business = undefined;
+      s.residential = undefined;
+    }
+    // CLASS K — the neighborhood list question (count + price range per area).
+    if (parseWhichNeighborhoodClass(text)) {
+      const r = await this.handleWhichNeighborhoodClass(session, text);
+      if (r) return r;
+    }
+    // CLASS L — «во Визбегово имате нешто?» (and the general area-have probe).
+    const neighborhoodHit = parseNeighborhoodSearchClass(text);
+    if (neighborhoodHit
+      || (detectAnythingAreaAsk(text) && !detectWhichAreaHas(text))) {
+      // The class hit carries the CANONICAL variant; the generated typo row
+      // («визбегоо», fused spacing) is resolved through it, so the place name
+      // is not lost just because the feed's spell-check-level typo sat in it.
+      const r = await this.handleNeighborhoodSearchClass(session, text, neighborhoodHit?.variant);
+      if (r) return r;
+    }
+    // CLASS M — the price extension («поскапо» / «поскапо ти реков»).
+    const more = parseMoreExpensiveClass(text);
+    if (more) {
+      const r = await this.handleMoreExpensiveClass(session, text, more.form, more.variant);
+      if (r) return r;
+    }
+    return undefined;
+  }
+
+  /** CLASS K — «во која населба имате куќи на продажба»: an inventory answer
+   *  grouped by neighborhood, each with its count and price range. Never a
+   *  single pair and never a location ask. */
+  private async handleWhichNeighborhoodClass(
+    session: ChatSession,
+    text: string,
+  ): Promise<{ reply: string; entities?: ServedEntity[] } | undefined> {
+    const s = session.slots;
+    const ex = extractSlots(foldKnownTypos(text));
+    if (ex.service) { s.service = ex.service; s.serviceInferred = undefined; }
+    if (ex.plac) { s.plac = true; s.house = undefined; s.business = undefined; }
+    else if (ex.business) { s.business = true; s.house = undefined; s.plac = undefined; }
+    else if (ex.house !== undefined) { s.house = ex.house; s.flat = undefined; s.plac = undefined; s.business = undefined; }
+    if (ex.garsonjera) s.garsonjera = true;
+    if (ex.residential) s.residential = true;
+    if (!s.service && /(?:продажб|prodazb|sale|for\s+sale)/iu.test(text)) s.service = 'buy';
+    if (!s.service && /(?:изнајм|кириј|iznajm|kirij|rent)/iu.test(text)) s.service = 'rent';
+    const pool = await this.deps.properties.candidates({
+      bedrooms: s.bedrooms, bedroomsMin: s.bedroomsMin, bedroomsMax: s.bedroomsMax,
+      sqm: s.sqm, business: s.business, house: this.poolHouse(s),
+      garsonjera: s.garsonjera, plac: s.plac, yard: s.yard, service: s.service,
+      budget: s.budget, minPrice: s.priceMin, rate: s.sqmRate, exclude: [],
+    });
+    const byArea = new Map<string, Property[]>();
+    for (const p of pool) {
+      if (!p.location) continue;
+      const area = displayAreaName(p.location);
+      const list = byArea.get(area) ?? [];
+      list.push(p);
+      byArea.set(area, list);
+    }
+    const noun = s.plac ? 'Плацеви' : s.house === true ? 'Куќи' : s.business ? 'Деловни простори'
+      : s.garsonjera ? 'Гарсоњери' : 'Станови';
+    const svc = s.service === 'rent' ? ' за изнајмување' : s.service === 'buy' ? ' на продажба' : '';
+    if (byArea.size === 0) {
+      const reply = noStockLine(s, true)
+        ?? `Моментално во системот немам ${noun}${svc}. Дали да ги забележам Вашите критериуми и да Ве известам штом се појави соодветна опција?`;
+      return { reply };
+    }
+    const fmt = (n: number): string => n.toLocaleString('mk-MK');
+    const entries = [...byArea.entries()]
+      .sort((a, b) => b[1].length - a[1].length
+        || (a[1][0]?.price ?? Infinity) - (b[1][0]?.price ?? Infinity)
+        || a[0].localeCompare(b[0]));
+    const lines = entries.slice(0, 8).map(([area, rows]) => {
+      const prices = rows.map(p => p.price).filter((x): x is number => typeof x === 'number');
+      const range = prices.length === 0 ? 'цена по договор'
+        : Math.min(...prices) === Math.max(...prices)
+          ? `${fmt(Math.min(...prices))} евра`
+          : `${fmt(Math.min(...prices))}–${fmt(Math.max(...prices))} евра`;
+      return `• ${area} — ${rows.length} ${rows.length === 1 ? 'опција' : 'опции'} (${range})`;
+    });
+    s.anywhere = true;
+    s.location = undefined;
+    s.areaExhausted = false;
+    s.ladderQueue = undefined;
+    s.ladderKey = undefined;
+    console.log(`[class-fix] which-neighborhood areas=${entries.length} rows=${pool.length}`);
+    return {
+      reply: `${noun}${svc} имам во следните населби:\n${lines.join('\n')}\n\nДали сакате да Ви покажам опции во некоја од овие населби?`,
+    };
+  }
+
+  /** CLASS L — «во Визбегово имате нешто?»: search the named neighborhoods with
+   *  the current criteria; when they hold nothing, say so and offer the areas
+   *  that DO hold matching stock. */
+  private async handleNeighborhoodSearchClass(
+    session: ChatSession,
+    text: string,
+    canonicalText?: string,
+  ): Promise<{ reply: string; entities?: ServedEntity[] } | undefined> {
+    const areas = await this.namedAreasOf(canonicalText ?? text);
+    if (areas.length === 0) return undefined;
+    const s = session.slots;
+    const ex = extractSlots(foldKnownTypos(text));
+    if (ex.service) { s.service = ex.service; s.serviceInferred = undefined; }
+    if (ex.plac) { s.plac = true; s.house = undefined; s.business = undefined; }
+    else if (ex.business) { s.business = true; s.house = undefined; s.plac = undefined; }
+    else if (ex.house !== undefined) { s.house = ex.house; s.flat = undefined; s.plac = undefined; s.business = undefined; }
+    // THE MESSAGE MAY BE A FOLLOW-UP WITHOUT ITS OWN TYPE («NESTO VO GJORCE
+    // IMA?» after «VO KOJA NASELBA SE NAJEFTINI STANOVITE»): inherit the
+    // category the client's own earlier messages named, so a flat question is
+    // never answered with a house/plot pair (and vice versa). A type in THIS
+    // message always wins.
+    if (ex.house === undefined && !ex.plac && !ex.business && !ex.garsonjera) {
+      const priorUser = (session.history ?? []).filter(h => h.role === 'user').map(h => h.text).join(' ');
+      const histEx = priorUser ? extractSlots(foldKnownTypos(priorUser)) : {};
+      if (histEx.plac) { s.plac = true; s.house = undefined; s.business = undefined; }
+      else if (histEx.business) { s.business = true; s.house = undefined; s.plac = undefined; }
+      else if (histEx.house !== undefined) {
+        s.house = histEx.house;
+        s.flat = histEx.house === false ? true : undefined;
+        s.plac = undefined;
+        s.business = undefined;
+      } else if (histEx.garsonjera) { s.garsonjera = true; s.house = false; s.flat = true; }
+    }
+    const base = {
+      bedrooms: s.bedrooms, bedroomsMin: s.bedroomsMin, bedroomsMax: s.bedroomsMax,
+      sqm: s.sqm, business: s.business, house: this.poolHouse(s),
+      garsonjera: s.garsonjera, plac: s.plac, yard: s.yard, service: s.service,
+      budget: s.budget, minPrice: s.priceMin, rate: s.sqmRate,
+      exclude: [...(s.presentedIds ?? [])],
+    };
+    const found: Property[] = [];
+    const seen = new Set<number>();
+    for (const area of areas) {
+      const rows = await this.deps.properties.candidates({ ...base, location: area })
+        .catch(() => [] as Property[]);
+      for (const p of rows) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
+        found.push(p);
+      }
+    }
+    const areaLabel = areas.map(displayAreaName).join(' или ');
+    const typeNoun = s.plac ? 'плац' : s.house === true ? 'куќа' : s.business ? 'деловен простор'
+      : s.garsonjera ? 'гарсоњерија' : 'стан';
+    // THE CATEGORY INVARIANT ON BOTH SIDES (the 12:2x Gjorche capture): a
+    // flat question must list flats, a house question houses — the candidates
+    // call above already filters, and this guards any rows a pool variant lets
+    // through (e.g. a mixed pair when the inherited category came from history).
+    const matches = this.categoryInvariant(s, found);
+    if (matches.length > 0) {
+      const batch = matches.slice(0, 2);
+      await this.landmarks.enrich(batch).catch(() => undefined);
+      s.location = areas.join(', ');
+      s.anywhere = false;
+      s.areaExhausted = false;
+      s.ladderQueue = undefined;
+      s.ladderKey = undefined;
+      s.currentBatch = batch.map(p => p.id);
+      s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...batch.map(p => p.id)])];
+      s.lastServedEntities = batch.map(p => ({ type: 'property' as const, propertyId: p.id }));
+      console.log(`[class-fix] neighborhood-search areas=${areas.join('/')} found=${batch.map(p => p.eb).join(',')}`);
+      return {
+        reply: `Да, во ${areaLabel} имам:\n\n${batch.map(p => buildPropertyCard(p)).join('\n\n')}`,
+        entities: batch.map(p => ({ type: 'property' as const, propertyId: p.id })),
+      };
+    }
+    const elsewhere = this.categoryInvariant(s,
+      (await this.deps.properties.candidates({ ...base, location: undefined })
+        .catch(() => [] as Property[]))
+        .filter(p => !!p.location && !areas.some(a => locMatches(a, p.location as string))));
+    const altAreas: string[] = [];
+    for (const p of elsewhere) {
+      const name = displayAreaName(p.location as string);
+      if (!altAreas.includes(name)) altAreas.push(name);
+      if (altAreas.length >= 3) break;
+    }
+    s.anywhere = true;
+    s.location = undefined;
+    s.areaExhausted = false;
+    s.ladderQueue = undefined;
+    s.ladderKey = undefined;
+    const offer = altAreas.length > 0
+      ? ` Имам ${typeNoun} во ${altAreas.join(', ')}. Дали да Ви покажам опции таму или во друга населба?`
+      : ' Дали да барам во друга населба?';
+    console.log(`[class-fix] neighborhood-search areas=${areas.join('/')} found=0 alt=${altAreas.join(',')}`);
+    return {
+      reply: `Во моментов во ${areaLabel} немам ${typeNoun} со тие критериуми.${offer}`,
+    };
+  }
+
+  /** CLASS M — the price extension: lift the old cap (it becomes the floor),
+   *  record the extension, apply the named neighborhoods and serve the rows
+   *  above the old cap — never re-asking the cap the client rejected. */
+  private async handleMoreExpensiveClass(
+    session: ChatSession,
+    text: string,
+    form: string,
+    canonicalText?: string,
+  ): Promise<{ reply: string; entities?: ServedEntity[] } | undefined> {
+    const s = session.slots;
+    // A phrase that carries its OWN new budget and has no prior cap to extend
+    // is a normal budget answer ("a nesto poskapo do 1000 evra" in a fresh
+    // business funnel), never a price extension — let the regular lane apply
+    // the cap and keep the funnel in discovery.
+    const messageBudget = extractSlots(foldKnownTypos(text)).budget;
+    if (!s.budget && !s.priceMin && messageBudget) return undefined;
+    // The class hit's canonical variant carries the clean place names; the row
+    // itself may have the generated typo («визбегоо»), so the named areas are
+    // read from the canonical phrase first.
+    const namedAreas = await this.namedAreasOf(canonicalText ?? text);
+    const oldBudget = s.budget;
+    if (oldBudget) {
+      const numericOld = Number(String(oldBudget).replace(/[^\d]/g, ''));
+      if (Number.isFinite(numericOld) && numericOld > 0 && s.priceExtendedFrom !== String(oldBudget)) {
+        s.priceMin = String(oldBudget);
+        s.priceExtendedFrom = String(oldBudget);
+      }
+    }
+    s.budget = undefined;
+    s.budgetWaived = true;
+    s.priceExtended = true;
+    s.countBudget = undefined;
+    s.categoryBudgets = undefined;
+    s.sqmRate = undefined;
+    s.areaExhausted = false;
+    s.ladderQueue = undefined;
+    s.ladderKey = undefined;
+    if (namedAreas.length > 0) {
+      s.location = namedAreas.join(', ');
+      s.anywhere = false;
+    }
+    // A bare «поскапо» after a presentation with an anchor keeps the existing
+    // pricier-batch lane (the anchor's price is the floor there). The state is
+    // already recorded above, so no old cap can be re-asked.
+    if (form === 'more_expensive' && namedAreas.length === 0
+      && (session.state === 'presentation' || session.state === 'closing')
+      && (s.presentedIds?.length || s.propertyId !== undefined || s.interestedPropertyId !== undefined)) {
+      return undefined;
+    }
+    const searchAreas = namedAreas.length > 0 ? namedAreas
+      : (s.location ? s.location.split(',').map(x => x.trim()).filter(Boolean) : []);
+    const base = {
+      bedrooms: s.bedrooms, bedroomsMin: s.bedroomsMin, bedroomsMax: s.bedroomsMax,
+      sqm: s.sqm, business: s.business, house: this.poolHouse(s),
+      garsonjera: s.garsonjera, plac: s.plac, yard: s.yard, service: s.service,
+      minPrice: s.priceMin, exclude: [...(s.presentedIds ?? [])],
+    };
+    const floorNum = s.priceExtendedFrom ? Number(String(s.priceExtendedFrom).replace(/[^\d]/g, '')) : undefined;
+    const collect = async (): Promise<Property[]> => {
+      if (searchAreas.length === 0) {
+        return this.deps.properties.candidates({ ...base, location: undefined }).catch(() => [] as Property[]);
+      }
+      const out: Property[] = [];
+      const seen = new Set<number>();
+      for (const area of searchAreas) {
+        const rows = await this.deps.properties.candidates({ ...base, location: area }).catch(() => [] as Property[]);
+        for (const p of rows) {
+          if (seen.has(p.id)) continue;
+          seen.add(p.id);
+          out.push(p);
+        }
+      }
+      return out;
+    };
+    const rows = (await collect())
+      .filter(p => {
+        if (floorNum === undefined || !Number.isFinite(floorNum)) return true;
+        return p.price === undefined || p.price > floorNum;
+      })
+      .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    const areaLabel = searchAreas.map(displayAreaName).join(' или ');
+    const typeNoun = s.plac ? 'плац' : s.house === true ? 'куќа' : s.business ? 'деловен простор'
+      : s.garsonjera ? 'гарсоњерија' : 'стан';
+    if (rows.length === 0) {
+      console.log(`[class-fix] more-expensive form=${form} areas=${searchAreas.join('/')} found=0 floor=${floorNum ?? '-'}`);
+      return {
+        reply: `Во моментов немам поскапи опции${areaLabel ? ` во ${areaLabel}` : ''} со Вашите критериуми. Дали да барам во друга населба?`,
+      };
+    }
+    const batch = rows.slice(0, 2);
+    await this.landmarks.enrich(batch).catch(() => undefined);
+    s.currentBatch = batch.map(p => p.id);
+    s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...batch.map(p => p.id)])];
+    s.lastServedEntities = batch.map(p => ({ type: 'property' as const, propertyId: p.id }));
+    console.log(`[class-fix] more-expensive form=${form} areas=${searchAreas.join('/')} served=${batch.map(p => p.eb).join(',')} floor=${floorNum ?? '-'}`);
+    return {
+      reply: `Еве поскапи опции${areaLabel ? ` во ${areaLabel}` : ''}:\n\n${batch.map(p => buildPropertyCard(p)).join('\n\n')}`,
+      entities: batch.map(p => ({ type: 'property' as const, propertyId: p.id })),
+    };
+  }
+
   private async resolveNewClassTurn(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
     const s = session.slots;
+    // CLASSES H–N — the batch 2026-12-22 class turns run before every other
+    // V1 lane, so a house/named-area/price-extension phrase is never claimed by
+    // discovery or a location question.
+    const classFixTurn = await this.resolveClassFixTurn(session, text);
+    if (classFixTurn) return classFixTurn;
     // CLASSES E/F/G — the last-one full-list serve, the price-per-m² list for
     // ALL served flats, and the named-region filter (all options in the
     // region(s), not discovery and not a pair).
@@ -5139,11 +5496,16 @@ export class InboundHandler {
     // POKAZA»), and a mixed-script pattern matches neither spelling.
     if (/(?:сите|site)\s+(?:што|sto)\s+(?:ми|mi)\s+(?:ги|gi)/iu.test(text)) return onScreen.slice(0, 4);
     // A DEICTIC PLURAL («овие два», «тие две», «за овие», «да ги посетам»)
-    // points at the flats HE NAMED — while they are still on screen. A stale
-    // name for a card that no longer exists is dropped, never routed.
-    const remembered = (session.slots.visitEbs ?? []).filter(eb => onScreen.includes(eb));
-    if (remembered.length >= 2) return remembered.slice(0, 4);
+    // points at the flats HE NAMED — in HIS order. A named visit set is
+    // remembered by `rememberNamedVisitFlats` before any lane runs, and a fresh
+    // chat that names two ЕВs has presented no card at all: filtering the set
+    // by `onScreen` dropped the whole pair back to `askedEbs`, which a later
+    // mention had reordered. `visitWanted` marks the set as the live named
+    // visit; a released flat is still dropped, never routed.
     const released = new Set(session.slots.releasedEbs ?? []);
+    const remembered = (session.slots.visitEbs ?? []).filter(eb =>
+      !released.has(eb) && (onScreen.includes(eb) || session.slots.visitWanted === true));
+    if (remembered.length >= 2) return remembered.slice(0, 4);
     // THE FLATS THE CHAT HAS BEEN ABOUT (the [06:40] capture): «me interesira
     // stan so evidenten broj 52» → «a stanot so broj 51 ?» → «sakam da gi
     // posetam ovie dva stana» answered «Посетата е за станот со Евидентен број
@@ -6822,7 +7184,80 @@ export class InboundHandler {
     return undefined;
   }
 
-  private whereIsNoContext(session: ChatSession, userText: string): string {
+  /** WHAT AN EB THAT IS NOT ON THE LIVE PAGE IS (operator brief 2026-12-22):
+   *  a RENTAL still in the system with a future `available_from` date is
+   *  `taken`; every other EB absent from a healthy feed is `missing`. Returns
+   *  undefined while the feed is not healthy or the EB is live — callers keep
+   *  their own live/outage branches. */
+  private async unavailablePropertyInfo(eb: number): Promise<
+    { kind: 'missing' | 'taken'; service?: Property['service']; releaseDate?: string } | undefined
+  > {
+    if (!this.feedHealthy()) return undefined;
+    const live = await this.deps.properties.getByEb(eb).catch(() => undefined);
+    if (live) return undefined;
+    const taken = await (this.deps.properties.getTakenByEb?.(eb) ?? Promise.resolve(undefined)).catch(() => undefined);
+    if (taken && taken.service === 'rent') {
+      return { kind: 'taken', service: taken.service, releaseDate: taken.availableFrom };
+    }
+    return { kind: 'missing' };
+  }
+
+  /** The system release date in the operator's DD.MM.YYYY shape. The DB stores
+   *  `available_from` as YYYY-MM-DD; parse the parts directly (no timezone). */
+  private formatReleaseDate(iso: string | undefined): string | undefined {
+    if (!iso) return undefined;
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : undefined;
+  }
+
+  /** Record the missing/taken property on the session (arms the follow-up
+   *  resolver) and return the initial notice copy + bank key. */
+  private markUnavailableProperty(
+    session: ChatSession,
+    eb: number,
+    info: { kind: 'missing' | 'taken'; service?: Property['service']; releaseDate?: string },
+  ): { text: string; key: 'property.missing' | 'property.taken' } {
+    session.slots.unavailableProperty = {
+      eb,
+      kind: info.kind,
+      service: info.service,
+      releaseDate: info.releaseDate,
+      expiresAt: Date.now() + 30 * 60_000,
+      expiresTurn: (session.turnSeq ?? 0) + 12,
+    };
+    session.slots.lastGhostEb = eb;
+    if (info.kind === 'taken') {
+      const text = pickVariant('property.taken', { recent: assistantTexts(session), vars: { eb: String(eb) } })
+        ?? `Евидентен број ${eb} е зафатен моментално.`;
+      return { text, key: 'property.taken' };
+    }
+    const text = pickVariant('property.missing', { recent: assistantTexts(session), vars: { eb: String(eb) } })
+      ?? PROPERTY_NOT_FOUND_LINE(eb);
+    return { text, key: 'property.missing' };
+  }
+
+  /** Mark + return the notice for an EB absent from the live feed; undefined
+   *  when the EB is live or the feed is down (caller owns those branches). */
+  private async unavailableNotice(
+    session: ChatSession,
+    eb: number,
+  ): Promise<{ text: string; key: 'property.missing' | 'property.taken'; info: { kind: 'missing' | 'taken'; releaseDate?: string } } | undefined> {
+    const info = await this.unavailablePropertyInfo(eb);
+    if (!info) return undefined;
+    const marked = this.markUnavailableProperty(session, eb, info);
+    return { ...marked, info };
+  }
+
+  /** Clear the ghost anchors a missing/taken notice owns (the fee funnel must
+   *  not stay armed for a property that does not exist / is taken). */
+  private clearUnavailableAnchors(session: ChatSession, eb: number): void {
+    if (session.slots.propertyId === eb) session.slots.propertyId = undefined;
+    if (session.slots.interestedPropertyId === eb) session.slots.interestedPropertyId = undefined;
+    session.slots.ownerContactPending = false;
+    session.slots.lastGhostEb = eb;
+  }
+
+  private async whereIsNoContext(session: ChatSession, userText: string): Promise<string> {
     // 1) The client is asking about a SPECIFIC property. If the session ever
     //    saw an EB (named, interested, presented) and it is GONE from the
     //    feed → the honest not-found pivot with matches from that area.
@@ -6833,6 +7268,8 @@ export class InboundHandler {
       // the outage line is the honest answer (a real property may be hiding
       // behind the dead feed). Same gate as the FSM ghost guards.
       if (!this.feedHealthy()) return FEED_UNAVAILABLE_LINE;
+      const notice = await this.unavailableNotice(session, eb);
+      if (notice) return notice.text;
       return pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
         ?? PROPERTY_NOT_FOUND_LINE(eb);
     }
@@ -7589,6 +8026,15 @@ export class InboundHandler {
     // only one of the two requested categories names the drained category and
     // its own cap before the cards, exactly like a loadProps carve.
     const drainNote = this.categoryDrainNote(session, rows);
+    // The (landmark, category) drain note is a property of the CARVE, and a
+    // promised remainder is served from the saved queue without calling
+    // loadProps — so compute the same note here (two-landmark turn 2: the
+    // one-bedroom cell at Капитол ran dry on turn 1 and must be named once).
+    const queuedRows = (await Promise.all((session.slots.ladderQueue ?? []).map(id =>
+      this.deps.properties.getById(id).catch(() => undefined))))
+      .filter((r): r is Property => !!r);
+    const placeNote = placeCategoryDrainNote(session, rows, [...rows, ...queuedRows]);
+    if (placeNote) session.slots.placeCategoryNote = placeNote;
     this.noteCategoriesOnTable(session, rows);
     const introBase = pickVariant('batch.more', { recent: assistantTexts(session) })
       ?? 'Секако — еве ги следните опции што одговараат на вашето барање:';
@@ -7628,8 +8074,14 @@ export class InboundHandler {
     const hay = `${clean(text)}\n${clean(normalizeMc(text))}`;
     const negatedShow = /(?<![\p{L}])(?:ne|не|no|not|nemoj|немој)\s+(?:mi\s+|gi\s+|ги\s+)?(?:pokazhi|pokazi|покажи|prikazi|прикажи|sledni|следни|slednite|следните|sledsnite|следсните|dalje|даље|drugi|други|opcii|опции|next|show)(?![\p{L}])/iu.test(hay);
     const negatedViewing = /(?<![\p{L}])(?:ne|не|no|not|nemoj|немој)\s+(?:samo\s+|само\s+)?(?:poseta|посета|posetu|посету|razgled|разглед|zakaz|закаж|organizir|организир)(?![\p{L}])/iu.test(hay);
-    const show = !negatedShow && (/(?<![\p{L}])(?:pokazhi|pokazi|покажи|prikazi|прикажи|презентир\p{L}*|prezentir\p{L}*|sledni|следни|slednite|следните|sledsnite|следсните|dalje|даље|drugi|други|opcii|опции|next|show)(?![\p{L}])/iu.test(hay)
-      || detectRemainderOrder(text) || detectRemainderContinue(text));
+    // An explicit show verb/order ALWAYS wins, even beside «да» («DA, POKAZHI
+    // GI»). `detectShowRemaining` also matches a bare agreement word («да»),
+    // which is NOT an explicit target — the two-target clarification owns it;
+    // an affirmative is a show target only when it ALSO carries the show shape.
+    const explicitShow = /(?<![\p{L}])(?:pokazhi|pokazi|покажи|prikazi|прикажи|презентир\p{L}*|prezentir\p{L}*|sledni|следни|slednite|следните|sledsnite|следсните|dalje|даље|drugi|други|opcii|опции|next|show)(?![\p{L}])/iu.test(hay)
+      || detectRemainderOrder(text) || detectRemainderContinue(text);
+    const show = !negatedShow && (explicitShow
+      || (detectShowRemaining(text) && !detectAgreement(text)));
     const viewing = !negatedViewing && /(?<![\p{L}])(?:poseta|посета|posetu|посету|razgled|разглед|zakaz|закаж|organizir|организир)/iu.test(hay);
     return { show, viewing };
   }
@@ -7672,6 +8124,15 @@ export class InboundHandler {
     if (isFeeTraffic(text) || detectFeeNag(text)) return false;
     const form = normalizeMc(text).trim();
     const answerForm = classifyAnswerForm(text);
+    // A BATCH REJECTION IS NOT A NO TO THE VISIT QUESTION ON THE CARDS:
+    // «NE MI SE DOPAGA, DRUGI OPCII» / «NE MI SE DOPAGAAT» rejects the
+    // properties just shown. The rejection / exhausted-widen lane owns that
+    // turn (the 12:44/12:45 widen loop); only a bare/short negative or an
+    // explicit visit refusal declines the viewing question.
+    if (!this.pendingTargets(text).viewing && !this.pendingTargets(text).show
+        && /(?:не\s+ми\s+се\s+допа[ѓг]а|не\s+ми\s+одговара|ne\s+mi\s+se\s+dopaga|ne\s+mi\s+odgovara|други\s+опции|drugi\s+opcii|друга\s+населба|druga\s+naselba|друго\s+нешто|drugo\s+nesto)/iu.test(form)) {
+      return false;
+    }
     // A typed book_visit proposal owns refusals and corrections of its set
     // («НЕ» answers the proposal negative; «САМО 66» narrows it to one flat).
     // Let the legacy proposal resolver handle those before the short-answer
@@ -7874,9 +8335,13 @@ export class InboundHandler {
       session.pendingQuestions = undefined;
     } else if (askingQuestion
       && (session.state === 'discovery'
+        || session.slots.areaExhausted === true
         || session.slots.pendingPivot !== undefined
         || session.slots.pendingOffer?.kind === 'compare'
         || session.slots.pendingOffer?.kind === 'show')) {
+      // The EXHAUSTED-AREA WIDEN ASK («друга населба?») is a new question
+      // too: a stale pending viewing question from the drained batch must not
+      // consume the following «DOBRO» as a visit consent (it widens instead).
       // A NEW OFFER/QUESTION FROM THE SEARCH/PIVOT/COMPARE/NEAR-MISS LANE
       // SUPERSEDES THE OLD ONE: its «да» answers THIS question, never the
       // previous viewing/remainder pair. An informational reply from the
@@ -8219,6 +8684,44 @@ export class InboundHandler {
     return slots.residential ? 'both' : slots.house;
   }
 
+  /** THE CATEGORY INVARIANT (operator brief 2026-12-22, Class J): a house search
+   *  never serves an apartment, a плац search never serves a flat, and an
+   *  apartment-shaped funnel never serves a house or business row — whatever
+   *  ring/fallback tier built the pool. One predicate applied where the pool is
+   *  finalised, so no future fallback can smuggle the wrong category back in. */
+  private categoryInvariant(slots: ChatSession['slots'], rows: Property[]): Property[] {
+    return rows.filter(p => {
+      if (slots.plac) return p.plac === true;
+      if (slots.business === true) return p.business === true;
+      if (slots.house === true) return p.house === true;
+      if (slots.residential === true) return p.business !== true && p.plac !== true;
+      if (slots.house === false || slots.bedrooms !== undefined
+        || slots.bedroomsMin !== undefined || slots.garsonjera) {
+        return p.house !== true && p.business !== true && p.plac !== true;
+      }
+      return true;
+    });
+  }
+
+  /** The feed areas a message names (one or several, as typed). */
+  private async namedAreasOf(text: string): Promise<string[]> {
+    try {
+      const hit = await this.areaNamed(text);
+      if (!hit) return [];
+      const seen = new Set<string>();
+      const out: string[] = [];
+      for (const part of hit.split(',')) {
+        const name = part.trim();
+        if (!name) continue;
+        const key = areaKey(name);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(name);
+      }
+      return out;
+    } catch { return []; }
+  }
+
   /** «Ми ги кажавте …» — the notebook read back to a client who says he already
    *  told us (the [23:50] capture). It names the PLACES he gave (the landmarks
    *  ARE his geography), the area, and otherwise the criteria on file — never a
@@ -8231,9 +8734,11 @@ export class InboundHandler {
       ...(session.slots.poiAnchor ? [displayPlaceName(session.slots.poiAnchor)] : []),
     ].filter((n, i, all) => all.indexOf(n) === i);
     const area = session.slots.location ? displayAreaName(session.slots.location) : undefined;
+    const criteria = this.criteriaPhrase(session);
     const said = names.length > 0
-      ? `Ми ги кажавте ориентирите ${names.join(' и ')}${area ? ` — ${area}` : ''}.`
-      : area ? `Ми кажавте ${area}.`
+      ? `Ми ги кажавте ориентирите ${names.join(' и ')}${area ? ` — ${area}` : ''}${criteria ? ` (${criteria})` : ''}.`
+      : area ? `Ми кажавте ${area}${criteria ? ` — ${criteria}` : ''}.`
+      : criteria ? `Веќе ги имам Вашите критериуми: ${criteria}.`
       : (session.slots.service || session.slots.house !== undefined || session.slots.residential
         || session.slots.bedrooms !== undefined || session.slots.budget || session.slots.sqm)
         ? 'Веќе ги имам Вашите критериуми.'
@@ -9985,7 +10490,14 @@ export class InboundHandler {
     this.poolMemo = null;
     this.namedStreetsMemo.clear();
     return new Promise(resolve => {
-      const canonical = canonicalClassPhrase(text);
+      // THE OBSERVED CLIENT TYPO FOLD AT THE DOOR (operator brief 2026-12-22):
+      // «во → бо», «две → дбе», «каде → cate», «продава → продаца» are known
+      // slips that the class tables emit in every lane. Fold once here so every
+      // lane (time parsing, place parsing, discovery, matching) reads the same
+      // canonical words as the class parsers do. The fold is word-level only
+      // and preserves the rest of the message verbatim.
+      const folded = foldKnownTypos(text);
+      const canonical = canonicalClassPhrase(folded);
       this.enqueue(chatId, () => this.processMessage(channel, chatId, canonical, opts)).then(resolve);
     });
   }
@@ -11365,6 +11877,10 @@ export class InboundHandler {
       return;
     }
     let session = this.deps.sessions.get(chatId) ?? freshSession(channel, chatId);
+    // Viber sender id IS the phone: prefill before the strike/blocklist path so
+    // strike 3 stores the phone (a fresh session then stays blocked) and a
+    // returning blocked phone is caught before any lane.
+    this.prefillViberPhone(session, channel, chatId);
     // THE PROPOSAL'S AGE (the [19:19] capture): one increment per client turn
     // and the silence measured BEFORE this turn touches the clock. A proposal
     // older than 5 turns or 30 minutes of silence is not an answer anymore.
@@ -11418,6 +11934,51 @@ export class InboundHandler {
       viewingFeeAgreed: session.slots.viewingFeeAgreed,
       pendingActionProposal: session.pendingActionProposal,
     };
+    // UNAVAILABLE FOLLOW-UP (operator brief 2026-12-22): a missing/taken EB
+    // notice arms `unavailableProperty`. The next question about THAT EB
+    // («а што е со него?», «дали е продаден?», «го видов на оглас», «кога ќе
+    // биде слободен?», «од кој датум?») is answered from the record before any
+    // funnel lane. A message that names another EB drops the record and takes
+    // the normal path.
+    const unavail = session.slots.unavailableProperty;
+    if (unavail) {
+      const expired = Date.now() > unavail.expiresAt || (session.turnSeq ?? 0) > unavail.expiresTurn;
+      if (expired) {
+        session.slots.unavailableProperty = undefined;
+      } else {
+        const named = ebNumbersInText(text);
+        const aboutOther = named.length > 0 && !named.includes(unavail.eb);
+        const follow = aboutOther ? undefined : parseUnavailableFollowup(text);
+        if (follow) {
+          let reply: string;
+          let bankKey = 'property.missing.followup';
+          if (unavail.kind === 'taken') {
+            const date = this.formatReleaseDate(unavail.releaseDate);
+            if (date) {
+              bankKey = 'property.taken.release';
+              reply = pickVariant(bankKey, {
+                recent: assistantTexts(session),
+                vars: { eb: String(unavail.eb), date },
+              }) ?? `Евидентен број ${unavail.eb} ќе биде слободен од ${date}, кога повторно ќе се врати во нашата понуда.`;
+            } else {
+              bankKey = 'property.taken';
+              reply = pickVariant(bankKey, { recent: assistantTexts(session), vars: { eb: String(unavail.eb) } })
+                ?? `Евидентен број ${unavail.eb} е зафатен моментално.`;
+            }
+          } else {
+            reply = pickVariant(bankKey, { recent: assistantTexts(session) })
+              ?? 'Недвижноста е продадена или тргната од агенциската понуда по желба на сопственикот.';
+          }
+          routeLog(chatId, text, 'UNAVAILABLE_FOLLOWUP');
+          pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+          pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+          this.deps.sessions.set(session);
+          await this.sendRaw(session, reply, 'deterministic:unavailable');
+          return;
+        }
+        session.slots.unavailableProperty = undefined;
+      }
+    }
     // ARITHMETIC COMPOUND REQUEST: a sum joined to a second arithmetic part
     // («PRESMETAJ MI ZBIR NA CENATA I 2% OD CENATA», «SUMM AND 2%») answers
     // BOTH parts with labels. It must run before extractPropertyArithmetic,
@@ -12476,7 +13037,7 @@ export class InboundHandler {
           if (moreReqHere) answer = buildMoreInfoAnswer(target, moreReqHere);
         }
       } else {
-        answer = this.whereIsNoContext(session, text);
+        answer = await this.whereIsNoContext(session, text);
       }
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
       pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
@@ -12803,7 +13364,11 @@ export class InboundHandler {
           // The place's own district rides along: a distance with no geography
           // still leaves the client guessing WHICH part of town (the [17:26]
           // complaint). Both facts come from the map, not from the card.
-          const answer = await this.placeWhereAnswer(hit, session, false);
+          const whereText = await this.placeWhereAnswer(hit, session, false);
+          // ONE PIN: the reply names the place in its sentence and carries the
+          // coordinate pin, never a second cid place-card link.
+          const pin = landmarkLink(hit.name, hit.place_id ?? null, hit.lat, hit.lon, hit.place_url);
+          const answer = pin ? `${whereText}\n${pin}` : whereText;
           // Never re-home an ANCHORED search by answering a question about a
           // place: the client's criterion is the place, and the batch was
           // ranked from it. Only a non-anchored session takes the property's
@@ -12823,17 +13388,25 @@ export class InboundHandler {
           // fall through to the street/WHERE_IS lanes below
         } else {
           // A NAMED LANDMARK THE MAP DOES NOT KNOW gets an honest clarification:
-          // never a property near a different landmark, never a wrong map pin.
-          const lm = parseLandmarkNameClass(text);
-          const display = lm?.landmark ?? placeName;
-          const answer = `Не ми е познато „${displayPlaceName(display)}“ и немам податоци за неговата локација. Дали мислите на друг објект или место — кажете ми го името или населбата за да Ви помогнам?`;
-          console.log(`[landmark-name] '${display}' not in the feed, clarify`);
-          routeLog(chatId, text, 'WHERE_LANDMARK');
-          pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
-          pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
-          this.deps.sessions.set(session);
-          await this.sendRaw(session, answer, 'deterministic');
-          return;
+          // never a property near a different landmark, never a wrong map pin —
+          // UNLESS the chat has a property subject named by number (the 09:12
+          // capture: «kaj se naogja qwerty zxcv?» while EB 84 was discussed is
+          // a WHERE-IS about EB 84, not a landmark question; let the WHERE_IS
+          // lane below bind it through the mention/history fallback).
+          const historyNamesEb = (session.history ?? []).some(h =>
+            h.role === 'user' && extractNamedEbs(h.text).length > 0);
+          if (!historyNamesEb) {
+            const lm = parseLandmarkNameClass(text);
+            const display = lm?.landmark ?? placeName;
+            const answer = `Не ми е познато „${displayPlaceName(display)}“ и немам податоци за неговата локација. Дали мислите на друг објект или место — кажете ми го името или населбата за да Ви помогнам?`;
+            console.log(`[landmark-name] '${display}' not in the feed, clarify`);
+            routeLog(chatId, text, 'WHERE_LANDMARK');
+            pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+            pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+            this.deps.sessions.set(session);
+            await this.sendRaw(session, answer, 'deterministic');
+            return;
+          }
         }
       }
       // Map miss / no anchor: fall through. isWhereLandmarkQuestion text also
@@ -17607,7 +18180,18 @@ export class InboundHandler {
     // The lane only reads the notebook back when the message added nothing the
     // funnel can use — a digit is a criterion, so it belongs to the funnel.
     const funnelState = session.state === 'idle' || session.state === 'discovery';
-    const carriedCriterion = /\d/u.test(text);
+    // A bare digit («pa ti kazav 2») is an answer, not a nag. A digit that
+    // CARRIES ITS NOUN («2 спални ти кажав», «2 bedrooms i told you» — the
+    // numeral forms of Class I) is still the nag's own criterion, so the lane
+    // must read it back rather than let it fall through.
+    // BACK TO THE DIGIT LAW (the 22:5x nag regression): ANY digit is a funnel
+    // criterion and keeps the turn for the funnel — the previous exception for
+    // «2 спални ти кажав» swallowed «PA TI KAZAV 2 SOBI» (a client repeating
+    // his answer) into the nag lane. Only the Class I «дбе/две … ти кажав»
+    // form (the slip the class parser recognises as dbe_told_you) stays the
+    // nag's own read-back, because its words are the nag itself.
+    const carriedCriterion = /\d/u.test(text)
+      && parseDbeToldYouClass(text)?.form !== 'dbe_told_you';
     if (funnelState && !carriedCriterion && !propertyOnTable(session) && detectToldYouNag(text)) {
       // THE NAG'S OWN WORDS ARE AN ANSWER (the [11:52] capture): «КУПУВАЊЕ ТИ
       // КАЖАВ ПРЕЕСКА» names the market in the same breath as the complaint. The
@@ -17616,11 +18200,41 @@ export class InboundHandler {
       // question he had just answered inside his own nag. A declaration in the
       // message is applied BEFORE the notebook is read, so the ask that follows
       // is the next missing criterion, never the one he repeated.
-      const nagService = detectService(text);
+      // THE NAG'S OWN CRITERIA ARE ANSWERS (operator brief 2026-12-22, Class I:
+      // «ДБЕ СПАЛНИ ТИ КАЖАВ»): the slip folds to «две спални» and the repeated
+      // criterion is applied BEFORE the notebook is read back, so the ask that
+      // follows never re-asks the bedrooms the client just repeated.
+      const nagText = foldKnownTypos(text);
+      const nagEx = extractSlots(nagText);
+      const nagService = detectService(nagText);
       if (nagService) {
         session.slots.service = nagService;
         session.slots.serviceInferred = undefined;
       }
+      if (nagEx.house !== undefined) session.slots.house = nagEx.house;
+      if (nagEx.plac) session.slots.plac = true;
+      if (nagEx.business) session.slots.business = true;
+      if (nagEx.residential) session.slots.residential = true;
+      if (nagEx.garsonjera) session.slots.garsonjera = true;
+      if (nagEx.bedrooms !== undefined) {
+        session.slots.bedrooms = nagEx.bedrooms;
+        session.slots.bedroomsMin = undefined;
+        session.slots.bedroomsMax = undefined;
+        session.slots.bedroomsAlt = undefined;
+      } else if (nagEx.bedroomsMin !== undefined && nagEx.bedroomsMax !== undefined) {
+        session.slots.bedroomsMin = nagEx.bedroomsMin;
+        session.slots.bedroomsMax = nagEx.bedroomsMax;
+        session.slots.bedrooms = undefined;
+      }
+      if (nagEx.sqm !== undefined) session.slots.sqm = nagEx.sqm;
+      if (nagEx.budget) session.slots.budget = nagEx.budget;
+      if (nagEx.priceMin) session.slots.priceMin = nagEx.priceMin;
+      if (nagEx.sqmRate !== undefined) session.slots.sqmRate = nagEx.sqmRate;
+      if (nagEx.anywhere) session.slots.anywhere = true;
+      try {
+        const nagArea = await this.areaNamed(nagText);
+        if (nagArea) session.slots.location = nagArea;
+      } catch { /* feed hiccup: the notebook keeps its area */ }
       const recall = this.toldYouRecallLine(session);
       if (recall) {
         routeLog(chatId, text, 'TOLD_YOU_RECALL');
@@ -17928,9 +18542,11 @@ export class InboundHandler {
       } // end !hit — mention-bound property above skips the legacy resolution
       let answer: string;
       if (!hit && missingEb !== undefined) {
+        const notice = this.feedHealthy() ? await this.unavailableNotice(session, missingEb) : undefined;
         answer = !this.feedHealthy()
           ? FEED_UNAVAILABLE_LINE
-          : (pickVariant('property.notfound', {
+          : (notice?.text
+            ?? pickVariant('property.notfound', {
               recent: assistantTexts(session),
               vars: { eb: String(missingEb) },
             }) ?? PROPERTY_NOT_FOUND_LINE(missingEb));
@@ -18038,7 +18654,7 @@ export class InboundHandler {
         // NO ANCHOR: named-but-missing EB → honest not-found pivot; nothing
         // under discussion → ask for the Евидентен број. NEVER the repeated
         // visit pitch (the 20:51 stuck loop).
-        answer = this.whereIsNoContext(session, text);
+        answer = await this.whereIsNoContext(session, text);
       }
       pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
       pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
@@ -19417,9 +20033,11 @@ export class InboundHandler {
           // question — one question per turn.
           for (const eb of missing) {
             noteTurnFact(this.turn.audit, `availability:${eb}`, 'gone');
-            const notFound = pickVariant('property.notfound', {
-              recent: assistantTexts(session), vars: { eb: `Евидентен број ${eb}` },
-            }) ?? `Евидентен број ${eb} повеќе не се наоѓа во нашата понуда.`;
+            const notice = await this.unavailableNotice(session, eb);
+            const notFound = notice?.text
+              ?? pickVariant('property.notfound', {
+                recent: assistantTexts(session), vars: { eb: `Евидентен број ${eb}` },
+              }) ?? `Евидентен број ${eb} повеќе не се наоѓа во нашата понуда.`;
             lines.push(notFound.split(/(?<=\.)\s/u)[0]!.trim());
           }
           // The fee is PER PROPERTY, and a plural ask is exactly where a client
@@ -20168,8 +20786,11 @@ export class InboundHandler {
             await this.sendRaw(session, FEED_UNAVAILABLE_LINE, 'deterministic:fast');
             return;
           }
-          const nf = pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
+          const notice = await this.unavailableNotice(session, eb);
+          const nf = notice?.text
+            ?? pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
             ?? PROPERTY_NOT_FOUND_LINE(eb);
+          const nfKey = notice?.key ?? 'property.notfound';
         session.slots.propertyId = undefined;
         session.slots.interestedPropertyId = undefined;
         session.slots.lastGhostEb = eb;
@@ -20177,7 +20798,7 @@ export class InboundHandler {
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: nf }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
-          if (this.deps.enrichment && shouldLogForEnrichment(this.deps.brainMode?.(), false, 'deterministic')) { try { this.deps.enrichment.insert({ chatId: session.chatId, state: session.state, eventType: 'GHOST_NOTFOUND_FAST', userMsg: text, replyText: nf, replySource: 'deterministic', bankKey: 'property.notfound' }); } catch { /* ignore */ } }
+          if (this.deps.enrichment && shouldLogForEnrichment(this.deps.brainMode?.(), false, 'deterministic')) { try { this.deps.enrichment.insert({ chatId: session.chatId, state: session.state, eventType: 'GHOST_NOTFOUND_FAST', userMsg: text, replyText: nf, replySource: 'deterministic', bankKey: nfKey }); } catch { /* ignore */ } }
           await this.sendRaw(session, nf, 'deterministic:fast');
           return;
         }
@@ -22711,6 +23332,27 @@ export class InboundHandler {
     }
 
     // 4) Property context (responder only needs it for LLM-driven states)
+    // NOTEBOOK SNAPSHOT: loadProps' presentation branch records its batch as
+    // "presented" (and rewrites the ladder/notes) as a side-effect. A turn that
+    // ends by ASKING a missing criterion sent no card — the incomplete-criteria
+    // branch below restores this snapshot so the unshown batch is not counted
+    // as shown (the plac-pivot 500 м² capture: EB 74 was recorded by the area
+    // question turn and then excluded on the real answer).
+    const notebookBeforeLoad = {
+      presentedIds: [...(session.slots.presentedIds ?? [])],
+      currentBatch: session.slots.currentBatch ? [...session.slots.currentBatch] : undefined,
+      propertyHistory: session.slots.propertyHistory ? [...session.slots.propertyHistory] : undefined,
+      ladderKey: session.slots.ladderKey,
+      ladderQueue: session.slots.ladderQueue ? [...session.slots.ladderQueue] : undefined,
+      batchRemainder: session.slots.batchRemainder,
+      categoryDrainNote: session.slots.categoryDrainNote,
+      placeCategoryNote: session.slots.placeCategoryNote,
+      alternativesExhausted: session.slots.alternativesExhausted,
+      categoriesServed: session.slots.categoriesServed ? [...session.slots.categoriesServed] : undefined,
+      categoriesServedGeo: session.slots.categoriesServedGeo,
+      categoriesServedKinds: session.slots.categoriesServedKinds ? [...session.slots.categoriesServedKinds] : undefined,
+      categoriesEverKinds: session.slots.categoriesEverKinds ? [...session.slots.categoriesEverKinds] : undefined,
+    };
     let props = await this.loadProps(session, areaRequested, seeOffers, typedAnswer && blankBatchBefore);
     // THE MIRROR'S SECOND LOOK: the ring decision is made by the FEED, not by the
     // text, and loadProps has just filled in slots.poiTooFarAsk — re-predict now
@@ -22907,6 +23549,20 @@ export class InboundHandler {
       // BEFORE the new plac/yard criteria are applied, so the re-search ran
       // with the OLD specs and the pivot died in another exhausted ask.
       && !detectPlac(text) && !detectYardNeed(text)) {
+      // A BARE «ДА/МОЖЕ» THAT ACCEPTS THE NO-MATCH OFFER IS NOT A NEW
+      // GEOGRAPHY (operator brief 2026-12-22, client watch): the widen below
+      // releases the location for the city search, but the criteria the client
+      // is agreeing to keep (and the lead watch must record) still name the
+      // original area. Snapshot it before the clear; an explicit widen command
+      // ("друга населба", "по целиот град") clears it as before.
+      if (session.slots.location
+        && detectAgreement(text)
+        && !detectExplicitWiden(text)
+        && !detectOtherAreaWiden(text)
+        && !detectSameAreaWiden(text)) {
+        session.slots.leadCriteriaAreas = session.slots.location
+          .split(',').map(x => x.trim()).filter(Boolean);
+      }
       session.slots.areaExhausted = false;
       session.slots.location = undefined;
       props = await this.loadProps(session, false, false);
@@ -23040,6 +23696,58 @@ export class InboundHandler {
       // slots the re-search is about to use (same seam as the turn-boundary
       // install).
       try { this.deps.properties.setTypeLock(this.categoryLock(session)); } catch { /* test double without the lock */ }
+      // A CATEGORY PIVOT RELEASES THE AREA LOCK (the 22:53 sweep contract): a
+      // drain in one category says nothing about the NEW category in that
+      // area; the fresh plac/yard/house/business search runs from the rest of
+      // the city. Clear the old pool so the reload below is the new search,
+      // and drop the old area so it cannot re-lock the search or the notebook.
+      const categoryPivot = !!(es.plac || es.yard) || es.house !== undefined || !!es.business;
+      if (categoryPivot) {
+        // UNDO THE MAIN LOAD'S NOTEBOOK WRITE FIRST: the presentation branch
+        // of loadProps recorded its pre-pivot batch (the old-area/old-category
+        // rows) as presented; the category pivot replaces that search, so the
+        // new category's rows must not be excluded as "already shown" by a
+        // batch the turn never sent.
+        {
+          const sl = session.slots;
+          sl.presentedIds = notebookBeforeLoad.presentedIds;
+          sl.currentBatch = notebookBeforeLoad.currentBatch;
+          sl.propertyHistory = notebookBeforeLoad.propertyHistory;
+          sl.ladderKey = notebookBeforeLoad.ladderKey;
+          sl.ladderQueue = notebookBeforeLoad.ladderQueue;
+          sl.batchRemainder = notebookBeforeLoad.batchRemainder;
+          sl.categoryDrainNote = notebookBeforeLoad.categoryDrainNote;
+          sl.placeCategoryNote = notebookBeforeLoad.placeCategoryNote;
+          sl.alternativesExhausted = notebookBeforeLoad.alternativesExhausted;
+          sl.categoriesServed = notebookBeforeLoad.categoriesServed;
+          sl.categoriesServedGeo = notebookBeforeLoad.categoriesServedGeo;
+          sl.categoriesServedKinds = notebookBeforeLoad.categoriesServedKinds;
+          sl.categoriesEverKinds = notebookBeforeLoad.categoriesEverKinds;
+        }
+        // Does the new category still owe a non-location question (e.g. a plot
+        // without its м²)? Probe slotsComplete with a placeholder location and
+        // restore immediately — when everything except location is satisfied
+        // the released search serves now (exhaustedRelease), when a criterion is
+        // still missing the discovery ask owns the turn (the plac-pivot 500 м²
+        // capture) and the notebook snapshot keeps the unshown batch eligible.
+        const locBeforeProbe = session.slots.location;
+        session.slots.location = 'Центар';
+        const nonLocationComplete = this.slotsComplete(session);
+        session.slots.location = locBeforeProbe;
+        session.slots.location = undefined;
+        session.slots.anywhere = false;
+        session.slots.ladderQueue = [];
+        props = [];
+        if (nonLocationComplete) {
+          exhaustedRelease = true;
+        } else {
+          // The new category still owes a criterion (e.g. a plot's м²). The
+          // released area must not come back as the next question — the client
+          // just left that drained area — so mark the search open city-wide
+          // while the remaining criterion is asked.
+          session.slots.anywhere = true;
+        }
+      }
       // Already-served guard (the [23:57–59] house capture): when the loadProps
       // above already produced results (the typed-search tier widens IN-PLACE
       // and returns a non-empty pool), re-running loadProps would exclude the
@@ -23864,9 +24572,11 @@ ${contactReminder}`;
           // (the next message would hit the closing catch-alls).
           session.state = before;
         } else {
-          reply = pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
+          const notice = await this.unavailableNotice(session, eb);
+          reply = notice?.text
+            ?? pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
             ?? PROPERTY_NOT_FOUND_LINE(eb);
-          bankKey = 'property.notfound';
+          bankKey = notice?.key ?? 'property.notfound';
           session.slots.propertyId = undefined;
           session.slots.interestedPropertyId = undefined;
           session.slots.lastGhostEb = eb;
@@ -23927,9 +24637,11 @@ ${contactReminder}`;
           // (the next message would hit the closing catch-alls).
           session.state = before;
         } else {
-          reply = pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
+          const notice = await this.unavailableNotice(session, eb);
+          reply = notice?.text
+            ?? pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(eb) } })
             ?? PROPERTY_NOT_FOUND_LINE(eb);
-          bankKey = 'property.notfound';
+          bankKey = notice?.key ?? 'property.notfound';
           session.slots.propertyId = undefined;
           session.slots.interestedPropertyId = undefined;
           session.slots.lastGhostEb = eb;
@@ -24154,6 +24866,12 @@ ${contactReminder}`;
           // the state gate must agree with the branch gate, or the visit wish
           // still falls to the search leg (the [05:13] replay).
           || (before === 'closing' && !feeAlreadyHandled(session))
+          // A NAMED EB FROM IDLE/INTENT IS A VISIT REQUEST (operator brief
+          // 2026-12-22): the fresh-session capture («65 МИ СЕ ДОПАДНА И 66 /
+          // САКАМ ДА ГИ ВИДАМ») landed here with typed EBs and no earlier lane
+          // owned it, so the responder quoted the fee for the ghost. Scoped to
+          // typed EBs: an unanchored wish keeps the criteria funnel.
+          || ((before === 'idle' || before === 'intent') && extractNamedEbs(text).length > 0)
           || (before === 'property_locate'
             && (session.slots.propertyId !== undefined
               || session.slots.interestedPropertyId !== undefined
@@ -24195,15 +24913,39 @@ ${contactReminder}`;
       // број…?») — asking a client to describe the flat he is looking at on the
       // screen. «Last shown» is the last PRESENTED (the note binder's rule):
       // the served rows are the subject when the queue has drained.
-      const boundEb = mb?.prop?.eb ?? ev.propertyId
-        ?? session.slots.propertyId ?? session.slots.interestedPropertyId
-        ?? session.slots.presentedIds?.[session.slots.presentedIds.length - 1];
-      const visitTarget = mb?.prop
-        ?? props.find(p => p.eb === boundEb)
-        ?? (boundEb !== undefined
-          ? await this.deps.properties.getByEb(boundEb).catch(() => undefined)
-          : undefined)
-        ?? props[0];
+      // TYPED EBs DECIDE THE TARGET SET (operator brief 2026-12-22): a message
+      // can name several EBs, some live and some not («65 МИ СЕ ДОПАДНА И 66 /
+      // САКАМ ДА ГИ ВИДАМ»). Every typed EB is classified against the LIVE
+      // feed: a missing/taken one is reported (never charged a visit fee), and
+      // the live ones continue to the normal fee/visit protocol. The ghost EB
+      // must never be charged, and the live EB must never be dropped.
+      const typedEbs = extractNamedEbs(text);
+      const typedLive: Property[] = [];
+      const typedUnavailable: Array<{ eb: number; notice: { text: string; key: 'property.missing' | 'property.taken' } }> = [];
+      for (const typedEb of typedEbs) {
+        const live = mb?.prop?.eb === typedEb
+          ? mb.prop
+          : await this.deps.properties.getByEb(typedEb).catch(() => undefined);
+        if (live) { typedLive.push(live); continue; }
+        const notice = await this.unavailableNotice(session, typedEb);
+        if (notice) typedUnavailable.push({ eb: typedEb, notice });
+      }
+      const unavailableLines = typedUnavailable.map(u => u.notice.text);
+      const unavailableKey = typedUnavailable[typedUnavailable.length - 1]?.notice.key;
+      const typedDecides = typedEbs.length > 0;
+      const boundEb = typedDecides
+        ? (typedLive[0]?.eb ?? typedUnavailable[0]?.eb)
+        : (mb?.prop?.eb ?? ev.propertyId
+          ?? session.slots.propertyId ?? session.slots.interestedPropertyId
+          ?? session.slots.presentedIds?.[session.slots.presentedIds.length - 1]);
+      const visitTarget = typedDecides
+        ? typedLive[0]
+        : (mb?.prop
+          ?? props.find(p => p.eb === boundEb)
+          ?? (boundEb !== undefined
+            ? await this.deps.properties.getByEb(boundEb).catch(() => undefined)
+            : undefined)
+          ?? props[0]);
       if (visitTarget) session.slots.interestedPropertyId = visitTarget.eb;
       // THE HOUR HE NAMED IS HIS PROPOSAL (see the trigger above): stored once,
       // so the owner ping asks about THAT day and clock instead of inventing a
@@ -24232,7 +24974,40 @@ ${contactReminder}`;
       // not on the loaded page (the ghost guard owns whether it exists): the
       // fee lane keeps that turn, exactly as it always has.
       const visitEb = visitTarget?.eb ?? boundEb;
-      if (visitEb === undefined && props.length === 0 && isFeeTraffic(text)) {
+      if (typedDecides && typedLive.length === 0) {
+        // ALL TYPED EBs ARE UNAVAILABLE: report the missing/taken notices and
+        // never open the fee funnel or leave an anchor armed for a ghost.
+        if (!this.feedHealthy()) {
+          reply = FEED_UNAVAILABLE_LINE;
+          bankKey = undefined;
+        } else {
+          for (const u of typedUnavailable) this.clearUnavailableAnchors(session, u.eb);
+          reply = unavailableLines.join('\n');
+          bankKey = unavailableKey;
+        }
+        next = before;
+        session.state = before;
+      } else if (!typedDecides && boundEb !== undefined && !visitTarget) {
+        // A GHOST ANCHOR (slot/named EB the feed cannot confirm) gets the same
+        // missing/taken notice instead of a fee for a property that is gone.
+        if (!this.feedHealthy()) {
+          reply = FEED_UNAVAILABLE_LINE;
+          bankKey = undefined;
+        } else {
+          const notice = await this.unavailableNotice(session, boundEb);
+          if (notice) {
+            this.clearUnavailableAnchors(session, boundEb);
+            reply = notice.text;
+            bankKey = notice.key;
+          } else {
+            reply = pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(boundEb) } })
+              ?? PROPERTY_NOT_FOUND_LINE(boundEb);
+            bankKey = 'property.notfound';
+          }
+        }
+        next = before;
+        session.state = before;
+      } else if (visitEb === undefined && props.length === 0 && isFeeTraffic(text)) {
         // …AND NO FEE ANSWER WITHOUT A FLAT EITHER (the 2026-11-30 lane sweep):
         // «NE PLATAM ZA POSETA» matching the visit grammar reached this branch
         // and was answered with the Евидентен-број ask, so a money objection in
@@ -24265,6 +25040,25 @@ ${contactReminder}`;
           ?? buildFeeAsk(service);
         reply = fee;
         bankKey = service === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy';
+        if (typedDecides && typedLive.length > 0) {
+          const liveEbs = typedLive.map(p => p.eb);
+          session.slots.propertyId = liveEbs[0];
+          session.slots.interestedPropertyId = liveEbs[0];
+          // MULTI-EB NAMED VISIT: keep the full live set for the plural/subject
+          // post-processing, but only when at least two live EBs were named.
+          if (liveEbs.length >= 2) {
+            session.slots.visitWanted = true;
+            session.slots.visitEbs = liveEbs.slice(0, 4);
+          } else {
+            session.slots.visitWanted = undefined;
+            session.slots.visitEbs = undefined;
+          }
+        }
+        // The unavailable notice rides ABOVE the fee disclosure for the live
+        // EB (the reply reports 65 missing, then discloses the visit fee for 66).
+        if (unavailableLines.length > 0) {
+          reply = `${unavailableLines.join('\n')}\n\n${reply}`;
+        }
       }
 
     } else if ((next === 'closing' || session.state === 'closing' || before === 'closing'
@@ -25280,15 +26074,17 @@ ${contactReminder}`;
           reply = FEED_UNAVAILABLE_LINE;
           session.state = before;
         } else {
-          reply = (session.slots.propertyId != null
-            ? (pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(session.slots.propertyId) } })
-              ?? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId))
+          const missedEb = session.slots.propertyId; // capture BEFORE clearing
+          const missNotice = missedEb != null ? await this.unavailableNotice(session, missedEb) : undefined;
+          reply = (missedEb != null
+            ? (missNotice?.text
+              ?? pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(missedEb) } })
+              ?? PROPERTY_NOT_FOUND_LINE(missedEb))
             : NO_MATCH_LINE(session.slots.location));
-          if (session.slots.propertyId != null) bankKey = 'property.notfound';
+          if (missedEb != null) bankKey = missNotice?.key ?? 'property.notfound';
           // GHOST CLEANUP (P4 follow-up): the EB-miss lane must not leave the
           // poisoned anchor armed — a later availability/praise turn would
           // re-anchor the funnel on the ghost (the EB-999 sequence).
-          const missedEb = session.slots.propertyId; // capture BEFORE clearing
           session.slots.propertyId = undefined;
           session.slots.interestedPropertyId = undefined;
           if (missedEb != null) session.slots.lastGhostEb = missedEb;
@@ -25356,9 +26152,11 @@ ${contactReminder}`;
           session.state = before;
         } else {
           const ghostEb = anchorEb ?? 0; // 0 only on an unreachable path (branch guard requires some eb)
-          reply = pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(ghostEb) } })
+          const notice = await this.unavailableNotice(session, ghostEb);
+          reply = notice?.text
+            ?? pickVariant('property.notfound', { recent: assistantTexts(session), vars: { eb: String(ghostEb) } })
             ?? PROPERTY_NOT_FOUND_LINE(ghostEb);
-          bankKey = 'property.notfound';
+          bankKey = notice?.key ?? 'property.notfound';
           // Poisoned-anchor cleanup (same precedent as the suggest-alternatives
           // pivot): a ghost anchor must never re-arm the funnel on a later turn.
           // The FSM already moved the session to closing on the availability
@@ -25483,7 +26281,26 @@ ${contactReminder}`;
         && !exhaustedRelease
         && !this.slotsComplete(session)
         && session.slots.propertyId == null && session.slots.interestedPropertyId == null
-        && (ev.type === 'DETAILS_PROVIDED' || ev.type === 'SEARCH_REQUESTED' || seeOffers)) {
+        // EXPLICIT BROWSE vs UNANSWERED CRITERIA: an explicit catalogue ask
+        // («STO IMATE VO PONUDA», with or without numeric criteria) with no
+        // geography is a browse and presents even without criteria (the
+        // see-offers regression guard), and the same ask WITH a place plus a
+        // numeric criterion (budget/rooms/m²/waiver) is a real narrowed search
+        // (the ≤300 in-budget see-offers contract). A bare show-more COMMAND
+        // («ДАЈ ДА ВИДАМ ШТО ИМАШ», «ПРЕЗЕНТИРАЈ МИ») is NOT a browse while
+        // the funnel still owes its criteria (the [10:14] discovery contract),
+        // and a place-scoped catalogue ask with NO numeric criterion (the
+        // [02:48] дukjan case and the anchored [02:38] case) still asks first.
+        && (ev.type === 'DETAILS_PROVIDED'
+          || ((ev.type === 'SEARCH_REQUESTED' || seeOffers)
+            && !(seeOffers
+              && /(?:што|шо|sto|shto)\s+(?:имаш|имате|има|imas|imate)\s+(?:во\s+|vo\s+|на\s+|na\s+)?(?:понуда|ponuda|лагер|lager|залиха|zaliha)/iu.test(text)
+              && (!locationCriterionKnown(session.slots)
+                || !!(session.slots.budget || session.slots.sqm || session.slots.sqmRate
+                  || session.slots.bedrooms || session.slots.bedroomsMin !== undefined
+                  || session.slots.bedroomsMax !== undefined || session.slots.categoryBudgets?.length
+                  || session.slots.budgetWaived || session.slots.sizeWaived || session.slots.anywhere
+                  || session.slots.garsonjera || session.slots.plac || session.slots.yard)))))) {
       // A PAIR IS EARNED, NOT GUESSED (the operator's 2026-11-13 brief, item 3:
       // «SHE MUST FIRST ASK THE M2 AND PRICE BEFORE SERVING A PAIR»).
       //
@@ -25509,6 +26326,24 @@ ${contactReminder}`;
       // which owes no QUESTION (every remaining criterion waived) still gets a
       // real serve — the same fall-through the type-only lane uses, never an
       // empty reply.
+      // NO CARD WAS SENT: undo loadProps' notebook write from this turn so
+      // the unshown batch stays eligible for the real answer next turn.
+      {
+        const sl = session.slots;
+        sl.presentedIds = notebookBeforeLoad.presentedIds;
+        sl.currentBatch = notebookBeforeLoad.currentBatch;
+        sl.propertyHistory = notebookBeforeLoad.propertyHistory;
+        sl.ladderKey = notebookBeforeLoad.ladderKey;
+        sl.ladderQueue = notebookBeforeLoad.ladderQueue;
+        sl.batchRemainder = notebookBeforeLoad.batchRemainder;
+        sl.categoryDrainNote = notebookBeforeLoad.categoryDrainNote;
+        sl.placeCategoryNote = notebookBeforeLoad.placeCategoryNote;
+        sl.alternativesExhausted = notebookBeforeLoad.alternativesExhausted;
+        sl.categoriesServed = notebookBeforeLoad.categoriesServed;
+        sl.categoriesServedGeo = notebookBeforeLoad.categoriesServedGeo;
+        sl.categoriesServedKinds = notebookBeforeLoad.categoriesServedKinds;
+        sl.categoriesEverKinds = notebookBeforeLoad.categoriesEverKinds;
+      }
       reply = this.criteriaAsk(session) ?? await this.discoveryServe(session);
       bankKey = 'discovery.ask';
     } else if (next === 'discovery' && this.slotsComplete(session)
@@ -25646,7 +26481,8 @@ ${contactReminder}`;
               ?? (!this.deps.properties.healthy
                 ? FEED_UNAVAILABLE_LINE
                 : (session.slots.propertyId != null
-                  ? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId)
+                  ? ((await this.unavailableNotice(session, session.slots.propertyId))?.text
+                    ?? PROPERTY_NOT_FOUND_LINE(session.slots.propertyId))
                   : noStock ?? (shownHere
                     ? exhaustedLine(session.slots.location, assistantTexts(session), this.searchPlaceLabel(session))
                       ?? NO_MORE_ALTERNATIVES_LINE(session.slots.location)
@@ -26189,7 +27025,7 @@ ${contactReminder}`;
     const tripEbs = multiWish ? this.multiVisitEbs(session, text, feedEbs) : [];
     if (multiWish) session.slots.visitWanted = true;
     if (reply && (bankKey === 'fee.ask.rent' || bankKey === 'fee.ask.buy')
-        && !session.slots.viewingFeeAgreed && !/Евидентен број/u.test(reply)) {
+        && !session.slots.viewingFeeAgreed && !/(?:^|\n)Посетата е за /u.test(reply)) {
       if (multiWish && tripEbs.length >= 2) {
         // THE SERVED DISCLOSURE IS KEPT, NOT REPLACED (the owner's 2026-11-12
         // directive, the [04:10] capture): the one-flat fee.ask copy is the
@@ -28035,6 +28871,24 @@ ${contactReminder}`;
     });
     this.events.insert('customer_reengage', session.chatId, null, { customerId: id });
     console.log(`[EVENT] CUSTOMER_QUEUED ${JSON.stringify({ id, chatId: session.chatId, reason })}`);
+    // THE CLIENT WATCH (operator brief 2026-12-22): a client who accepted the
+    // «забележам критериуми и да Ве известам…» offer and gave name + phone is
+    // recorded here — the criteria watch for the matching pass + pending
+    // customer_leads sync to the web app (/clients). Only when the turn that
+    // queued him was the lead offer (queueAfterContact) or the graceful close
+    // where the criteria offer was made; a fee-refusal queue without capture
+    // carries no name/phone and is skipped. Never network here.
+    const capturedName = (session.slots.name ?? '').trim();
+    const capturedPhone = (session.slots.phone ?? '').trim();
+    if (session.slots.queueAfterContact && capturedName && capturedPhone) {
+      try {
+        const watch = this.leadWatches.record(leadInputFromSlots(
+          session.chatId, capturedName, capturedPhone, session.slots));
+        console.log(`[EVENT] LEAD_WATCH_RECORDED ${JSON.stringify({ id: watch.id, chatId: session.chatId, phone: watch.phone })}`);
+      } catch (err) {
+        console.log(`[EVENT] LEAD_WATCH_FAILED ${JSON.stringify({ chatId: session.chatId, error: (err as Error).message })}`);
+      }
+    }
   }
 
   private promoteCustomer(session: ChatSession): void {
@@ -29563,10 +30417,13 @@ ${contactReminder}`;
     const slots = session.slots;
     // WHICH TYPE the message names — the client's own word outranks the
     // notebook, because he may ask about a type this search never held.
-    const asksHouse = /(?:куќ|kukj)/iu.test(text);
-    const asksPlac = /(?:плац|plac)/iu.test(text);
-    const asksBusiness = /(?:локал|lokal|деловен|deloven)/iu.test(text);
-    const asksStudio = /(?:гарсоњер|garsonjer)/iu.test(text)
+    // English type words too (Class J rows «house for sale in vlae»): the
+    // stock lane must read the client's own word in every class language,
+    // never collapse an English house ask to the flat kind.
+    const asksHouse = /(?:куќ|kukj|\bhouse\b)/iu.test(text);
+    const asksPlac = /(?:плац|plac|\bplot\b|\bland\b)/iu.test(text);
+    const asksBusiness = /(?:локал|lokal|деловен|deloven|\bbusiness\b|\boffice\b)/iu.test(text);
+    const asksStudio = /(?:гарсоњер|garsonjer|\bstudio\b)/iu.test(text)
       || (slots.garsonjera === true && !asksHouse && !asksPlac && !asksBusiness);
     const kind: 'flat' | 'house' | 'plac' | 'business' | 'studio' = asksPlac ? 'plac'
       : asksBusiness ? 'business'
@@ -30144,7 +31001,9 @@ ${contactReminder}`;
     // must agree on what answers the location and the market question — a
     // city-level «Скопје» and a market pinned off a served row answer neither.
     const loc = locationCriterionKnown(s.slots);
-    if (s.slots.business) {
+    // A LAND PLOT asks its SIZE (м²) like a business space (operator brief
+    // 2026-12-22, Class H): price alone is not a complete plot criterion.
+    if (s.slots.business || s.slots.plac) {
       // Dual-service funnel (the [12:33] capture): the service and budget
       // criteria are satisfied by the PAIRED budgets — slots.service/'
       // slots.budget are deliberately retired in that mode.
@@ -30767,8 +31626,16 @@ ${contactReminder}`;
         // куќа/плац funnel's city-wide fallback must not bring деловен rows
         // back into the pool (junk can never be served), while an explicit
         // деловен tier (business === true) keeps its own family.
-        const wideLocated = wide.filter(p => !!p.location
-          && (session.slots.business === true ? p.business === true : p.business !== true));
+        const residentialSlot = (session.slots as { residential?: boolean }).residential === true;
+        const wideLocated = wide.filter(p => {
+          if (!p.location) return false;
+          if (session.slots.business === true) return p.business === true;
+          if (p.business === true) return false;
+          if (session.slots.plac) return p.plac === true;
+          if (session.slots.house === true) return p.house === true;
+          if (residentialSlot) return p.plac !== true;
+          return true;
+        });
         if (wideLocated.length > 0) {
           session.slots.areaExhausted = true;
           pool.push(...wideLocated);
@@ -31058,6 +31925,14 @@ ${contactReminder}`;
             session.slots.poiAnchorTooFar = true;
           }
         }
+      }
+      // THE CATEGORY INVARIANT ON THE FINAL POOL (Class J): every ring/fallback
+      // tier above must keep the search's category. A house funnel never serves
+      // an apartment because it stood closer to the place; a плац funnel never
+      // serves a flat; an apartment-shaped search never serves a house/business.
+      {
+        const kept = this.categoryInvariant(session.slots, pool);
+        if (kept.length !== pool.length) pool.splice(0, pool.length, ...kept);
       }
       // candidates() already locks to the selected area(s) and never spills —
       // an exhausted area returns [] here, which routes to the "different area?"

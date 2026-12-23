@@ -99,7 +99,10 @@ function makeHandler(id: string, rows: Property[] = ROWS) {
 async function reachRateOffer(say: (m: string) => Promise<string>): Promise<string> {
   await say('SAKAM DA KUPAM DVOSOBEN STAN DO 80000 EVRA');
   await say('CENTAR');
-  await say('DA'); // the second pair of the batch (61 + 54)
+  // APPROVED INCIDENT A CONTRACT: the presentation asks viewing + remainder,
+  // so the explicit show request reaches the next pair (61 + 54); a bare «ДА»
+  // now clarifies between the two pending questions.
+  await say('POKAZHI GI');
   return say('KOLKU BI MU DOSLA CENATA PO KVADRAT?');
 }
 

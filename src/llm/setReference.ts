@@ -97,7 +97,25 @@ function sizeOf(phrase: string): SetMarkerSize {
   return 'any';
 }
 
+/** A DIGIT numeral is a set marker only as its own number: not the digit of a
+ *  percent («2%», «2 %»), a decimal/thousands figure («2.740», «2,5», «12»)
+ *  or a square-metre unit («м2», «m2»). tokensOf() drops «%» and «.», so
+ *  «KOLKU E 2% OD CENATA ?» tokenized to «2» and armed a size-2 set marker on
+ *  a price-arithmetic question. Word numerals («два», «three») are unaffected,
+ *  and the fused combo «овие3» keeps matching because «3» is not unit-attached. */
+function hasStandaloneDigit(text: string, digit: string): boolean {
+  const esc = digit.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  const re = new RegExp(
+    `(?<![\\d.,])${esc}(?![\\d%².,])(?!\\s*%)(?<!м${esc})(?<!m${esc})`,
+    'u',
+  );
+  return re.test(text);
+}
+
 function matchEntry(text: string, e: Entry): boolean {
+  for (const wt of tokensOf(e.phrase)) {
+    if (/^\d+$/u.test(wt) && !hasStandaloneDigit(text, wt)) return false;
+  }
   if (e.size === 'numeral') {
     // A numeral phrase matches when its numeral token matches and any other
     // tokens of the phrase match too.

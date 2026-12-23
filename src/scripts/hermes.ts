@@ -39,8 +39,11 @@ import { loadConfig } from '../config';
 import { Db } from '../store/db';
 import { PriceChangeStore } from '../store/priceChanges';
 import { AddressChangeStore } from '../store/addressChanges';
+import { LeadWatchStore } from '../store/leadWatches';
+import { customerLeadPayload } from '../leads/leadWatch';
 import {
-  pullWork, reportPriceResult, reportAddressResult, PriceChangeWork, AddressChangeWork,
+  pullWork, reportPriceResult, reportAddressResult, reportLeadResult,
+  PriceChangeWork, AddressChangeWork, CustomerLeadWork,
 } from '../hermes/client';
 
 interface SyncResult {
@@ -130,8 +133,10 @@ async function main(): Promise<void> {
   let db: Db | null = null;
   let priceStore: PriceChangeStore | null = null;
   let addressStore: AddressChangeStore | null = null;
+  let leadStore: LeadWatchStore | null = null;
   let pendingPrices: PriceChangeWork[] = [];
   let pendingAddresses: AddressChangeWork[] = [];
+  let pendingLeads: CustomerLeadWork[] = [];
 
   if (remote) {
     log(`REMOTE mode → ${cfg.linaApiUrl}`);
@@ -139,36 +144,46 @@ async function main(): Promise<void> {
       const work = await pullWork(cfg.linaApiUrl, cfg.hermesToken);
       pendingPrices = work.price_changes ?? [];
       pendingAddresses = work.address_changes ?? [];
+      pendingLeads = work.customer_leads ?? [];
     }
   } else {
     log('LOCAL mode (reads Lina DB directly)');
     db = new Db(cfg.dbPath);
     priceStore = new PriceChangeStore(db);
     addressStore = new AddressChangeStore(db);
+    leadStore = new LeadWatchStore(db);
     pendingPrices = priceStore.listPending()
       .map(r => ({ id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice }));
     pendingAddresses = addressStore.listPending()
       .map(r => ({ id: r.id, eb: r.eb, old_address: r.oldAddress, new_address: r.newAddress }));
+    pendingLeads = leadStore.listPendingSync()
+      .map(r => ({ id: r.id, ...customerLeadPayload(r) } as CustomerLeadWork));
   }
 
-  if (pendingPrices.length === 0 && pendingAddresses.length === 0) {
-    log('no pending price or address changes — nothing to sync.');
+  if (pendingPrices.length === 0 && pendingAddresses.length === 0 && pendingLeads.length === 0) {
+    log('no pending price, address or lead changes — nothing to sync.');
     db?.close();
     return;
   }
 
-  log(`pending: ${pendingPrices.length} price, ${pendingAddresses.length} address`);
+  log(`pending: ${pendingPrices.length} price, ${pendingAddresses.length} address, ${pendingLeads.length} lead`);
 
   const writeCfg = { url: cfg.hermesWriteUrl, token: cfg.hermesToken, authHeader: cfg.hermesAuthHeader };
   const addrCfg = { url: cfg.hermesAddressWriteUrl, token: cfg.hermesToken, authHeader: cfg.hermesAuthHeader };
+  const leadCfg = { url: cfg.hermesLeadWriteUrl, token: cfg.hermesToken, authHeader: cfg.hermesAuthHeader };
   const priceReady = !!(writeCfg.url && writeCfg.token);
   const addrReady = !!(addrCfg.url && addrCfg.token);
+  const leadReady = !!(leadCfg.url && leadCfg.token);
   if (!priceReady && pendingPrices.length > 0) {
     log('HERMES_WRITE_URL / HERMES_TOKEN not set — REPORT MODE (prices not sent, not resolved).');
   }
   if (!addrReady && pendingAddresses.length > 0) {
     log('HERMES_ADDRESS_WRITE_URL (or HERMES_WRITE_URL to derive it) / HERMES_TOKEN not set — ' +
       'REPORT MODE (addresses not sent, not resolved).');
+  }
+  if (!leadReady && pendingLeads.length > 0) {
+    log('HERMES_LEAD_WRITE_URL (or HERMES_WRITE_URL to derive it) / HERMES_TOKEN not set — ' +
+      'REPORT MODE (leads not sent, not resolved).');
   }
   if (dryRun) log('--dry-run: reporting what WOULD be sent, nothing sent, nothing resolved.');
 
@@ -250,6 +265,38 @@ async function main(): Promise<void> {
       }
       out.failed++;
       log(`  ❌ address NOT applied (last HTTP ${lastStatus || 'network error'}) — stays pending. ` +
+        explainFailure(lastStatus));
+    }
+  }
+
+  // ── CLIENT LEADS (captured name + phone + criteria → web app /clients) ────
+  for (const row of pendingLeads) {
+    log(`LEAD #${row.id}: ${row.client_name} (${row.client_phone}) — ${row.property_type ?? 'Стан'}`);
+    if (!leadReady || dryRun) {
+      out.skipped++;
+      continue;
+    }
+    const { id, ...payload } = row;
+    const { applied, lastStatus } = await pushWithRetry(leadCfg, payload as Record<string, unknown>);
+    if (applied) {
+      if (remote) {
+        await reportLeadResult(cfg.linaApiUrl, cfg.hermesToken, id, true)
+          .catch(e => log(`  ⚠ lead result report failed: ${(e as Error).message}`));
+        log('  ✅ lead inserted (HTTP 2xx) — reported synced to Lina.');
+      } else {
+        leadStore?.markSynced(id);
+        log(`  ✅ lead inserted (HTTP 2xx) — lead_watches #${id} synced.`);
+      }
+      out.resolved++;
+    } else {
+      if (remote) {
+        await reportLeadResult(cfg.linaApiUrl, cfg.hermesToken, id, false)
+          .catch(e => log(`  ⚠ lead result report failed: ${(e as Error).message}`));
+      } else {
+        leadStore?.markSyncFailed(id);
+      }
+      out.failed++;
+      log(`  ❌ lead NOT inserted (last HTTP ${lastStatus || 'network error'}) — stays pending. ` +
         explainFailure(lastStatus));
     }
   }

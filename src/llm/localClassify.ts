@@ -49,6 +49,8 @@ export function clearLocalModelCache(): void { cache.clear(); }
 export interface LocalDecision {
   event: string;
   confidence: number;
+  /** Top classes by probability, for the /curate alternatives column. */
+  alternatives: Array<{ label: string; score: number }>;
 }
 
 /** The prediction the tier WOULD serve, before mode gating — shadow mode needs
@@ -68,7 +70,11 @@ export function localDecision(
   // The commitment ban applies to EVERY learned tier, the local model
   // included: a false consent is never a routing convenience.
   if (!SAFE_EVENTS.has(pred.event)) return undefined;
-  return { event: pred.event, confidence: pred.confidence };
+  const alternatives = Object.entries(pred.probs)
+    .map(([label, score]) => ({ label, score }))
+    .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
+    .slice(0, 3);
+  return { event: pred.event, confidence: pred.confidence, alternatives };
 }
 
 /** A servable verdict, or undefined (abstain upward). */
@@ -89,6 +95,8 @@ export function localVerdict(
     tier: 'local',
     latencyMs: 0,
     attempts: 0,
+    confidence: decision.confidence,
+    alternatives: decision.alternatives,
   };
 }
 

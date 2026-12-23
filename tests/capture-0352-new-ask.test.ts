@@ -115,7 +115,10 @@ test('[03:52] a NEW business ask owes м² + price before any pair — never the
     `a wish is not a recall — the seen-property question is never asked: ${first}`);
   // The funnel's own questions, type-aware for a деловен простор: м² and price.
   assert.match(first, /квадрат|м²|површина/iu, `the business size question: ${first}`);
-  assert.match(first, /цена|кирија|износ/iu, `the price question: ${first}`);
+  // Copy assertions are contract-level (AGENTS §2/§5): the price question
+  // rotates among bank variants, and «Колку евра месечно би биле подготвени
+  // да плаќате…» asks the price without the word «цена»/«кирија»/«износ».
+  assert.match(first, /цена|кирија|износ|плаќа|евра месечно|буџет/iu, `the price question: ${first}`);
   assert.ok(!/спални/iu.test(first), `a business space has no bedrooms: ${first}`);
   assert.equal(s.state, 'discovery', 'the chat is still in discovery, not presentation');
 

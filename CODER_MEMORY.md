@@ -301,6 +301,13 @@ When the change is inside an accepted diagnosis:
 
 If the diagnosis in section 2 names the design gap and the fix in section 5 is the design change that closes the class, the architecture question is already answered by the diagnosis. The question and the diagnosis are the same thing. Do not produce both.
 
+6.6 THE TEST GATES
+A fix is gated by the FAST TIER (`npm test`, same as `npm run test:fast`). A phase, a deploy, or any change that touches the fee/commerce ladder, the visit protocol, the class tables, the map/geo path or the TUI is gated by the FULL GATE (`npm run gate`): typecheck, then fast, slow and eval tiers in order, one log at `logs/gate-local.log`.
+
+- Do not call a phase or a deploy verified from the fast tier alone. The fast tier proves the per-change contract; the slow tier carries the seed audit and the heavy class tables/sweeps, the eval tier carries the turn eval and the offline exam, and the separate pre-deploy gate (`npm run gate:predeploy`) carries the real frame/PTY checks and the real-PTY tests.
+- A tier is data in `tests/tiers.json`. Every test file belongs to exactly one tier; a file may not silently fall out of the gate. `npm run test:c` runs every test file regardless of tier.
+- If a tier run is too long for the current machine, say the measured wall time and what was not run. Never present a skipped or timed-out tier as a pass.
+
 7. WHAT "DONE" MEANS
 A task is done when all of the following exist in your report:
 

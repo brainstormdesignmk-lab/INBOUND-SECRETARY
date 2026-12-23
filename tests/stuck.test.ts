@@ -721,7 +721,14 @@ test('no alternatives anywhere: the fee question stays — filter rationale for 
 });
 
 test('"DOGOVORI MI ZA OVOJ SO BROJ 89" is visit interest — fee disclosed first, never the property-query re-ask', async () => {
-  const { handler, sessions, sent } = makeHandler();
+  // EB 89 must be LIVE in this fixture: the 2026-12-22 operator policy serves
+  // the missing notice (no fee) for an EB that is not on the live page, so a
+  // visit-command test needs a real listing to reach the fee disclosure.
+  const visitRows: Property[] = [
+    ...ROWS,
+    { eb: 89, id: 89, location: 'Аеродром', price: 60000, service: 'buy' },
+  ];
+  const { handler, sessions, sent } = makeHandlerWithRows(visitRows);
   const chatId = 'dogovori';
   const send = async (m: string) => { await handler.handle('test', chatId, m); return sessions.get(chatId)!; };
 
@@ -737,7 +744,7 @@ test('"DOGOVORI MI ZA OVOJ SO BROJ 89" is visit interest — fee disclosed first
   assert.ok(!sent[1].includes('Дали овој имот Ви одговара'), sent[1]); // never the closing question again
 
   // the same message with the Latin imperative must also route to closing
-  const { handler: h2, sessions: s2, sent: sent2 } = makeHandler();
+  const { handler: h2, sessions: s2, sent: sent2 } = makeHandlerWithRows(visitRows);
   const chatId2 = 'dogovori2';
   const send2 = async (m: string) => { await h2.handle('test', chatId2, m); return s2.get(chatId2)!; };
   let t = await send2('SAKAM DA KUPAM MALO STANCE VO AERODROM, DO 120.000 EVRA');
@@ -1935,10 +1942,10 @@ test('unknown EB escape: "predlozi mi" / "drugi lokaciii" / "да" pivot to real
   // repeated the not-found line on every "predlozi mi" / "drugi lokaciii").
   let s = await send('sifra 250');
   assert.equal(s.state, 'property_query');
-  // The pivot is bank-backed (property.notfound variants rotate) — the EB may
-  // appear as "250" alone, not always as the full "Евидентен број 250" phrase.
+  // The policy is the 2026-12-22 operator missing copy (three exact variants,
+  // EB filled at serve) — it replaces the old property.notfound variants here.
   assert.ok(/(^|\s)250(\s|$|[.,!?])/.test(sent[0])
-    && /не се наоѓа|не можам да го најдам|го нема|не се појавува|Не го гледам/i.test(sent[0]), sent[0]);
+    && /не постои во нашата база на податоци|не е активна понуда на агенцијата|го нема во системот на агенцијата/i.test(sent[0]), sent[0]);
 
   // "predlozi mi" -> presentation with REAL offers (EB 48, rent in Карпош III)
   s = await send('predlozi mi');
@@ -3594,7 +3601,9 @@ test('exhausted-pivot: kukuca+dvor releases the lock and leads with yard houses'
 test('exhausted-pivot: "a plac za gradenje" switches to land rows, house slot cleared', async () => {
   const rows: Property[] = [
     { eb: 80, id: 80, location: 'Кисела Вода', price: 46000, service: 'buy' },
-    { eb: 74, id: 74, location: 'Маџари', price: 45000, service: 'buy', plac: true },
+    // The plot row carries its area now: Class H makes м² a required plot
+    // criterion, so the pivot's follow-up answer must match a complete row.
+    { eb: 74, id: 74, location: 'Маџари', price: 45000, service: 'buy', plac: true, sqm: 500, size: '500 м²' },
   ];
   const { handler, sessions, sent } = makeHandlerWithRows(rows);
   const chatId = 'sweep-plac';
@@ -3607,11 +3616,18 @@ test('exhausted-pivot: "a plac za gradenje" switches to land rows, house slot cl
   let s = await send('NE MI SE DOPAGA');
   assert.ok(EXHAUSTED_ASK.test(sent.at(-1)!), sent.at(-1)!);
 
-  // The land pivot: presents the plac row, clears the house/stan framing.
+  // The land pivot: records the category, clears the house/stan framing and
+  // asks the plot's AREA first (operator brief 2026-12-22, Class H: a plot's
+  // size is a required criterion, beside the price — the old expectation
+  // presented the land row on price/location alone). Once the area is given,
+  // the plac row presents.
   s = await send('a plac za gradenje da nemate slucajno');
   assert.equal(s.slots.plac, true, 'the land category must be captured');
   assert.equal(s.slots.house, undefined, 'a plac is not a house');
   assert.equal(s.slots.areaExhausted, false, 'the pivot must release the area lock');
+  assert.match(sent.at(-1)!, /површина|м²/iu, `the plot pivot asks the plot area: ${sent.at(-1)!}`);
+  assert.ok(!EXHAUSTED_ASK.test(sent.at(-1)!), `must not loop the exhausted ask: ${sent.at(-1)!}`);
+  s = await send('500 м²');
   assert.ok(/Евидентен број 74/.test(sent.at(-1)!), `the plac row must present: ${sent.at(-1)!}`);
   // The card must name the CATEGORY: a land plot announced as "Станот… е
   // стан" is the wrong-category reading the [09:29] business capture fixed.

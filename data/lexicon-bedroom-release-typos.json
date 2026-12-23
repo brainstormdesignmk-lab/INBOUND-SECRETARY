@@ -57,6 +57,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам да купам стан бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "барам стан за купување во Центар",
           "rules": [
             "canonical"
@@ -113,7 +121,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "барам стан за купуање во Центар",
+          "variant": "барам стан за купуање бо Центар",
           "rules": [
             "misspelling"
           ],
@@ -179,6 +187,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "сакам да купам куќа бо Центар",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "барам куќа за купување во Центар",
           "rules": [
             "canonical"
@@ -235,7 +251,7 @@
           "language": "Macedonian"
         },
         {
-          "variant": "барам куќа за купуање во Центар",
+          "variant": "барам куќа за купуање бо Центар",
           "rules": [
             "misspelling"
           ],
@@ -899,6 +915,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam da kupam stan bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "baram stan za kupuvanje vo Centar",
           "rules": [
             "canonical"
@@ -936,6 +960,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "baram stan za kupuvanje bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],
@@ -981,6 +1013,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "sakam da kupam kukja bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
           "variant": "baram kukja za kupuvanje vo Centar",
           "rules": [
             "canonical"
@@ -1018,6 +1058,14 @@
             "latin_to_cyrillic"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "baram kukja za kupuvanje bo Centar",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],

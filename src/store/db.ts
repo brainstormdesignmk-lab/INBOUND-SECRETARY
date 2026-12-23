@@ -92,6 +92,32 @@ export class Db {
         created_at       INTEGER NOT NULL,
         last_contacted_at INTEGER
       );
+      -- operator brief 2026-12-22 (client capture + watch): a client who chose
+      -- "забележам критериуми и да Ве известам" gives name + phone; the row
+      -- holds the criteria for the matching pass and the pending web-app sync
+      -- (customer_leads in /clients, pushed by Hermes). notified_ebs = JSON
+      -- array of EBs already messaged for this watch.
+      CREATE TABLE IF NOT EXISTS lead_watches (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        chat_id         TEXT NOT NULL,
+        name            TEXT NOT NULL DEFAULT '',
+        phone           TEXT NOT NULL DEFAULT '',
+        service         TEXT NOT NULL DEFAULT '',
+        property_type   TEXT NOT NULL DEFAULT '',
+        room_type       TEXT NOT NULL DEFAULT '',
+        neighborhoods   TEXT NOT NULL DEFAULT '[]',
+        min_price       INTEGER,
+        max_price       INTEGER,
+        min_area        INTEGER,
+        criteria        TEXT NOT NULL DEFAULT '{}',
+        notified_ebs    TEXT NOT NULL DEFAULT '[]',
+        sync_status     TEXT NOT NULL DEFAULT 'pending',
+        remote_lead_id  TEXT,
+        created_at      INTEGER NOT NULL,
+        updated_at      INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_lead_watches_chat ON lead_watches(chat_id);
+      CREATE INDEX IF NOT EXISTS idx_lead_watches_sync ON lead_watches(sync_status, created_at);
       -- v2: event bus (owner checks, agent assignment, confirmations) —
       --      Lina writes requests; Hermes/sim/ops console answer them
       CREATE TABLE IF NOT EXISTS events (
@@ -323,6 +349,77 @@ export class Db {
         resolved     INTEGER NOT NULL DEFAULT 0,
         created_at   INTEGER NOT NULL
       );
+      -- STEP 1 OF THE SELF-ENRICHING SYSTEM — ROUTING RECORDS AND CURATION.
+      -- One interaction per client turn; one decision per router per
+      -- interaction. verification_status starts candidate. Outcomes remain
+      -- candidate signals; only /curate (operator confirmation/correction) can
+      -- set verified or rejected. A correction adds a new verified row and
+      -- links the rejected original through corrected_by_decision_id.
+      CREATE TABLE IF NOT EXISTS routing_interactions (
+        id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+        chat_id                TEXT NOT NULL,
+        turn_id                INTEGER NOT NULL DEFAULT 0,
+        text                   TEXT NOT NULL,
+        normalized_text        TEXT NOT NULL,
+        fsm_state              TEXT NOT NULL,
+        slot_signature         TEXT NOT NULL,
+        served_case_id         INTEGER,
+        served_case_version    INTEGER,
+        served_answer          TEXT,
+        final_serving_decision_id INTEGER,
+        final_serving_source   TEXT,
+        outcome                TEXT,
+        outcome_at             INTEGER,
+        created_at             INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_routing_interactions_created ON routing_interactions(created_at);
+      CREATE INDEX IF NOT EXISTS idx_routing_interactions_norm ON routing_interactions(normalized_text);
+      CREATE INDEX IF NOT EXISTS idx_routing_interactions_chat ON routing_interactions(chat_id, created_at);
+      CREATE TABLE IF NOT EXISTS router_decisions (
+        id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+        interaction_id         INTEGER NOT NULL,
+        router                 TEXT NOT NULL,
+        decision               TEXT NOT NULL,
+        case_id                INTEGER,
+        confidence             REAL,
+        alternatives           TEXT,
+        ambiguity_reason       TEXT,
+        verification_status    TEXT NOT NULL DEFAULT 'candidate',
+        verified_label         TEXT,
+        verified_by            TEXT,
+        verified_at            INTEGER,
+        rejection_reason       TEXT,
+        corrected_by_decision_id INTEGER,
+        model_version          TEXT,
+        downstream_validation  TEXT,
+        reached_customer       INTEGER,
+        customer_facing_error  INTEGER,
+        deferred_at            INTEGER,
+        curation_note          TEXT,
+        created_at             INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_router_decisions_interaction ON router_decisions(interaction_id);
+      CREATE INDEX IF NOT EXISTS idx_router_decisions_status ON router_decisions(verification_status);
+      CREATE TABLE IF NOT EXISTS curation_events (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        decision_id  INTEGER NOT NULL,
+        action       TEXT NOT NULL,
+        label        TEXT,
+        reason       TEXT,
+        operator     TEXT NOT NULL DEFAULT 'operator',
+        created_at   INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_curation_events_decision ON curation_events(decision_id);
+      CREATE TABLE IF NOT EXISTS curation_rules (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        label         TEXT NOT NULL,
+        match_norm    TEXT NOT NULL,
+        match_state   TEXT,
+        created_by    TEXT NOT NULL DEFAULT 'operator',
+        applied_count INTEGER NOT NULL DEFAULT 0,
+        created_at    INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_curation_rules_norm ON curation_rules(match_norm);
     `);
     // P0 meters: per-key last-serve timestamp — safe no-op on fresh DBs.
     const bmCols = this.db.prepare(`PRAGMA table_info(bank_metrics)`).all() as Array<{ name: string }>;

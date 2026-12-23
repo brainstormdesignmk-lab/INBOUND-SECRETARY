@@ -1,0 +1,151 @@
+{
+  "class": "which-neighborhood",
+  "structural_forms": [
+    "which_neighborhood_has",
+    "which_areas_have_type"
+  ],
+  "variants": {
+    "cyrillic": {
+      "which_neighborhood_has": [
+        "во која населба имате добри куќи на продажба",
+        "во која населба имате куќи на продажба",
+        "во која населба има куќи на продажба",
+        "во која населба имате куќи",
+        "каде имате куќи на продажба",
+        "каде има куќи на продажба"
+      ],
+      "which_areas_have_type": [
+        "во кои населби имате куќи на продажба",
+        "во кои населби има куќи на продажба",
+        "во кои населби имате куќи",
+        "во кои населби има куќи"
+      ]
+    },
+    "latin": {
+      "which_neighborhood_has": [
+        "vo koja naselba imate dobri kukji na prodazba",
+        "vo koja naselba imate kukji na prodazba",
+        "vo koja naselba ima kukji na prodazba",
+        "vo koja naselba imate kukji",
+        "kade imate kukji na prodazba"
+      ],
+      "which_areas_have_type": [
+        "vo koi naselbi imate kukji na prodazba",
+        "vo koi naselbi ima kukji na prodazba",
+        "vo koi naselbi imate kukji"
+      ]
+    },
+    "english": {
+      "which_neighborhood_has": [
+        "which neighborhood has houses for sale",
+        "in which neighborhood do you have houses for sale",
+        "where do you have houses for sale",
+        "which neighborhood has houses"
+      ],
+      "which_areas_have_type": [
+        "which neighborhoods have houses for sale",
+        "in which neighborhoods do you have houses for sale",
+        "where do you have houses"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "во која населба имате куќи на продажба",
+    "каде има куќи на продажба"
+  ],
+  "inflections": [
+    "-а/-и/-ите"
+  ],
+  "sources": {
+    "detectors_lines": 14742,
+    "agents_md_lines": 4231,
+    "tests_files": 461,
+    "drift_lines": 190644,
+    "chat_rows": 677,
+    "bank_rows": 223,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

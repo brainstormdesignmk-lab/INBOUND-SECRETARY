@@ -9,6 +9,14 @@
 # one secrets file; mode 600, never in the repo), which is why this script is
 # the gate the CI workflow calls instead of re-listing the commands there.
 #
+# The gate is the FULL phase gate: typecheck, then the three test tiers in
+# order — fast, slow, eval. Every tier is one sharded execution model
+# (`scripts/test-run.mjs`, one TAP file per test file), so the gate cannot
+# interleave failures; a failed tier stops the gate with its exit status. The
+# slow tier carries the bank seed audit; the real TUI frame/PTY checks and the
+# PTY tests are the separate PRE-DEPLOY gate (`npm run gate:predeploy`), run on
+# the deployment host where a real terminal is not competing with the batch pool.
+#
 # Usage: npm run gate   (or: bash scripts/release-gate.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -33,10 +41,26 @@ if [ ! -d node_modules ]; then
   exit 2
 fi
 
-step() { printf '\n=== %s ===\n' "$1"; }
-step "typecheck"; npm run typecheck
-step "full suite"; npm test
-step "TUI frame"; npx tsx scripts/tui-frame-check.ts
-step "TUI pty"; npx tsx scripts/tui-pty-check.ts
-step "bank audit"; npm run bank:audit-seeds
-step "GATE PASSED"
+mkdir -p logs
+GATE_LOG="${GATE_LOG:-logs/gate-local.log}"
+: > "$GATE_LOG"
+
+# Run one step, stream it to the console AND the single gate log, and write the
+# legacy `NAME_EXIT=N` marker. The marker is written even when the step fails,
+# so the log always explains the gate's final status.
+run_step() {
+  local name="$1" marker="$2"; shift 2
+  printf '\n== %s ==\n' "$name" | tee -a "$GATE_LOG"
+  set +e
+  "$@" 2>&1 | tee -a "$GATE_LOG"
+  local code=${PIPESTATUS[0]}
+  set -e
+  echo "${marker}=${code}" | tee -a "$GATE_LOG"
+  return "$code"
+}
+
+run_step "typecheck" "TYPECHECK_EXIT" npm run typecheck
+run_step "fast tier" "FAST_EXIT" npm test
+run_step "slow tier" "SLOW_EXIT" npm run test:slow
+run_step "eval tier" "EVAL_EXIT" npm run test:eval
+printf '\nGATE_DONE\n' | tee -a "$GATE_LOG"

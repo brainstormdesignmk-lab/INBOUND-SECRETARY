@@ -64,35 +64,49 @@ The owner has said this twice and it is not negotiable:
 ## 1. Verification before declaring anything done
 
 THE GATE IS SPLIT BY MOMENT, NOT BY COVERAGE. Every file and every assertion
-still runs before a deploy; the per-change run is the SHARDED runner over the
-same files, so a fix is not paid for with an hour of `tsx` boot per file.
+still runs before a deploy; the per-change run is the FAST TIER of the SHARDED
+runner (`tests/tiers.json`), so a fix is gated by the fast tier and a phase is
+gated by the full gate. There is no second test implementation: all three tiers
+run through `scripts/test-run.mjs` (one process per file, esbuild bundle, one
+TAP file per file, map REQUIRED).
 
 ```bash
 npm run typecheck                       # tsc --noEmit
-npm run test:changed                    # DEFAULT per-change run: diff-reaching tests + smoke
-npm run test:fast                       # broad run: every file but the measured slow list
-npx tsx scripts/tui-frame-check.ts      # headless layout/painter invariants
-npm run bank:audit-seeds                # contracts + offensive false positives
-npm run exam:offline -- --strict        # the free-mode measurement (Phase 7)
+npm test                                # FAST tier (same as test:fast): the per-change gate
+npm run test:changed                    # DEFAULT narrow loop: diff-reaching tests + smoke
+npm run test:slow                       # SLOW tier: class tables, sweeps, seed audit
+npm run test:eval                       # EVAL tier: V1 turn eval + offline exam
+npx tsx scripts/tui-frame-check.ts      # headless layout/painter invariants (predeploy tier)
+npx tsx scripts/tui-pty-check.ts        # the REAL TUI under a REAL pty (predeploy tier)
+npm run bank:audit-seeds                # contracts + offensive false positives (also in slow tier)
+npm run exam:offline -- --strict        # the free-mode measurement (also in eval tier)
 ```
 
 Before a deploy, or whenever the owner asks for the authoritative run:
 
 ```bash
-npm test                                # the original tsx path, every file, ~78 min (2026-12-13)
-npx tsx scripts/tui-pty-check.ts        # the REAL TUI under a REAL pty
-npm run gate                            # chains typecheck + npm test + frame + pty + seeds
+npm run gate                            # typecheck + fast + slow + eval; writes logs/gate-local.log
+npm run gate:predeploy                  # real TUI frame/PTY checks + PTY tests; writes logs/predeploy-gate-local.log
 ```
 
-`npm test` STAYS the independent safety net: it is deliberately NOT routed
-through the runner, and `npm run gate` calls it by name. The runner is the same
-execution model (one process per file, same esbuild `require.main` define), just
-with one TAP file per file so parallel output cannot shred a failure. Measured
-2026-12-13 on this 4-core box, WITH `LINA_REQUIRE_MAP=1`: `npm test` ran 3,108
-tests in 78 min; the sharded runner ran the same 3,108 tests in 54 min (416
-files, 57 s bundle, 8 slots busy 7.7x). `npm test` pays one `tsx` boot +
-transpile per file; the runner bundles once and runs plain node. Do NOT quote
-the 839 s / 14 min figure: that was 276 files with the geo lanes not enforced.
+`npm test` IS the fast tier now (not the old serial `tsx --test` path).
+`scripts/release-gate.sh` runs typecheck, then fast, slow and eval in that
+order under one exit status, streaming every step into `logs/gate-local.log`
+with the legacy `*_EXIT=N` markers. The runner is the same execution model for
+every tier (one process per file, same esbuild `require.main` define), just
+with one TAP file per file so parallel output cannot shred a failure. Do NOT
+quote the old 839 s / 14 min figure: that was 276 files with the geo lanes not
+enforced.
+
+`tests/tiers.json` is the DATA that defines the tiers. Each test file belongs
+to exactly one tier: slow, eval and predeploy name their files, and fast
+includes `tests/**/*.test.ts` minus those files. A file in a tier that names
+`checks` or `commands` (the TUI frame check and real-PTY check in `predeploy`,
+`bank:audit-seeds` in `slow`, the offline exam in `eval`) runs after its test
+files only when they all passed. The predeploy tier is separate because a real
+terminal under the loaded batch pool times out without a code defect. Never
+make a tier green by dropping a file: run `npm run test:c` or `npm run gate`
+for the whole suite.
 
 ### The fast loop (do NOT spend 5 minutes per fix)
 
@@ -101,8 +115,9 @@ npm run test:smoke                                     # ~30 s  grammar/lexicon/
 npm run test:t -- tests/<the files you touched>.test.ts # seconds, exactly those files
 npm run test:changed                                    # only the tests the diff reaches (+ smoke)
 npm run test:integration                               # handler + sqlite + geo + net
-npm run test:c                                         # ALL files, sharded, includes the slow list
-npm run test:fast                                      # all but scripts/test-slow.json
+npm run test:c                                         # ALL files, sharded, ignores tier split
+npm test                                                # fast tier only (tests/tiers.json)
+npm run test:fast                                       # same as npm test
 ```
 
 All levels run through `scripts/test-run.mjs`: esbuild bundles the selected
@@ -115,7 +130,11 @@ runner also kills any file that goes SILENT for `TEST_FILE_TIMEOUT` (default
 wedge the gate. Before that first result a single long sweep test gets 900 s:
 the TAP header is not progress (street-band-anchor-sweep prints it at once and
 then works for 150-510 s), and a file that produced zero passing subtests is
-FAILED, so a crash cannot read as green.
+FAILED, so a crash cannot read as green. A tier may set its own
+`fileCeilingSeconds` in `tests/tiers.json` (slow uses 5400 s for the 641-row
+answer-forms table and the landmark table under 8-way contention); the idle
+watchdog still kills a real hang, and `TEST_FILE_CEILING` overrides the tier
+value.
 `TEST_CONCURRENCY=n` sets files in flight (default `cores*2`; measured at 7.6x
 of the 8 slots, so raising it further buys little).
 
@@ -129,22 +148,24 @@ the smoke set is the floor, never a single guessed file.
 `npm run test:profile` runs the full suite and writes `.bench/test-profile.json`
 (per-file wall time) — use it to pick the next target instead of guessing.
 
-THE SLOW LIST IS DATA, NOT PROSE: `scripts/test-slow.json` names the measured
-pre-deploy-only files that `test:fast` drops. The gate and `test:c` always run
-them; adding a file there is a measurement, never a convenience. The 2026-12-13
-profile (>250 s per file) put 11 files there; the PTY funnel alone boots the real
-TUI for 218 s under the loaded pool and MUST run before a deploy, together with
-the full `npm test`.
+THE TIERS ARE DATA, NOT PROSE: `tests/tiers.json` names the slow and eval
+files (fast is the remainder) and the non-test checks each tier runs. The gate
+and `test:c` always run every tier's files; adding a file to a tier is a
+measurement from `npm run test:profile`, never a convenience. `scripts/test-slow.json`
+is the legacy pre-tier list kept for `--skip-slow`; the new gate reads
+`tests/tiers.json`. The PTY funnel alone boots the real TUI for minutes under
+the loaded pool and MUST run before a deploy, together with the full gate.
 
 Every one of these must pass. `npm run bank:audit-seeds` also runs the P5
 offensive sweep over all seeds and learned variants.
 
 BATCH THE FIXES, ONE GATE (owner's standing rule, 2026-12-09): when a batch of
 related defects is on the table, implement ALL of them first, then run the gate
-ONCE over the whole batch. Do not run a 65-minute suite after each individual
-fix — a green run on half the batch proves nothing about the other half, and a
-second full run wastes an hour. Targeted tests while iterating are fine; the
-AUTHORITATIVE run is one, at the end, on every fix that ships together.
+ONCE over the whole batch. Do not run the full gate after each individual fix —
+a green run on half the batch proves nothing about the other half, and a second
+full run wastes an hour. Targeted tests while iterating are fine; a fix ships on
+the fast tier, and the AUTHORITATIVE phase run is one full `npm run gate` at the
+end, on every fix that ships together.
 
 MAP-DEPENDENT TESTS MUST NOT SKIP IN CI. `tests/support/map.ts`
 (`skipWithoutMap`) turns a missing `skopje-pois.db` into a FAILURE whenever `CI`
@@ -155,8 +176,13 @@ set `SKOPJE_POIS_DB`.
 
 THE DEPLOY GATE IS ONE COMMAND: `npm run gate` (`scripts/release-gate.sh`)
 refuses to start without a real map (process env, else `~/.lina/lina.env`),
-exports `LINA_REQUIRE_MAP=1`, then runs typecheck, `npm test`, both TUI checks
-and `bank:audit-seeds` under one exit status. `.github/workflows/deploy-gate.yml`
+exports `LINA_REQUIRE_MAP=1`, then runs typecheck, the fast tier, the slow tier
+(which carries `bank:audit-seeds`) and the eval tier under one exit status,
+streaming to `logs/gate-local.log`. The real TUI frame/PTY checks and PTY tests
+are the separate pre-deploy gate (`npm run gate:predeploy`, script
+`scripts/predeploy-gate.sh`), run on the deploy host where the loaded batch pool
+cannot time out a real terminal.
+`.github/workflows/deploy-gate.yml`
 runs that same script on the appliance's SELF-HOSTED runner — a GitHub-hosted
 runner cannot build this checkout (`src/geo` is an untracked symlink into the
 maps repo and the DB is not in git), so the workflow re-links the geo checkout

@@ -8,6 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canonicalFold } from '../src/llm/variants';
+import { foldKnownTypos } from '../src/llm/normalize';
 import { buildPropertyCard } from '../src/llm/prompts';
 import { loadTypoFile, tableRows, detectScriptOf } from './class-table-harness';
 import { SIX_ROWS } from './six-fixture';
@@ -53,7 +54,9 @@ test('class 2: the mixed-anchor class table never prints the uncertainty marker 
       continue;
     }
     if (row.form === 'secondary_reference') {
-      const vn = v.replace(/\s+/gu, '').toLowerCase();
+      // The sanctioned «во → бо» slip («бо близина на») is the same secondary
+      // wording; fold known typos before the surface check.
+      const vn = foldKnownTypos(v).replace(/\s+/gu, '').toLowerCase();
       assert.ok(vn.includes('воблизинана') || vn.includes('voblizinana') || /near|неар/iu.test(v), `${v} → secondary reference wording`);
       const card = cardFor('Прашка 24а');
       assert.ok(cf(card).includes(cf('во близина на')), `${v} → card states near reference: ${card}`);

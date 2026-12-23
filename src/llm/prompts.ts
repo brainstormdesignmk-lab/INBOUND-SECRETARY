@@ -1154,8 +1154,11 @@ export const NO_MATCH_LINE = (location?: string): string =>
     ? `За жал, моментално немам слободни недвижности во ${location} што одговараат на Вашите критериуми. Дали сте отворени за други локации?`
     : 'За жал, моментално немам слободни недвижности што одговараат на Вашите критериуми. Дали би сакале да разгледаме други опции?';
 
+// Missing-property policy wording (operator brief 2026-12-22): the fallback is
+// the first of the three exact missing variants. The rotating pool lives in
+// FIXED_SEEDS['property.missing'] (src/data/responseBank.ts).
 export const PROPERTY_NOT_FOUND_LINE = (eb: number): string =>
-  `За жал, не можам да ја најдам недвижноста со Евидентен број ${eb} во нашата моментална понуда. Дали би сакале да Ви предложам слични недвижности од други локации?`;
+  `Евидентен број ${eb} не постои во нашата база на податоци.`;
 
 export const FEED_UNAVAILABLE_LINE =
   'Моментално имам техничка потешкотија со проверката на понудата. Ве молам, обидете се повторно за неколку минути.';
@@ -1474,9 +1477,17 @@ function buildDiscoveryAskDetailed(slots: SlotData, recent: string[] = []): Disc
       : askQuestion('discovery.ask.location.any',
         'Во кој дел од градот ја барате недвижноста?', recent));
   }
-  if (serviceKnown && !typeHeld && locationKnown && business && !slots.sqm) {
+  // THE SIZE QUESTION FOR A LAND PLOT (operator brief 2026-12-22, Class H):
+  // «ПЛАЦ САКАМ ДА КУПАМ ВО ЦЕНТАР» asked only «До која цена го барате
+  // плацот?», then served/no-matched on the price alone — the plot's AREA
+  // (м²) is the size criterion, exactly like a business space. Asked beside the
+  // price (numbered), never silently skipped; slotsComplete() requires it too.
+  if (serviceKnown && !typeHeld && locationKnown && (business || plac) && !slots.sqm) {
     criteria.push('sqm');
-    missing.push(askQuestion('discovery.ask.sqm.business', 'Која површина (во м²) ја барате?', recent));
+    missing.push(askQuestion(
+      plac ? 'discovery.ask.sqm.plac' : 'discovery.ask.sqm.business',
+      plac ? 'Која површина (во м²) го барате плацот?' : 'Која површина (во м²) ја барате?',
+      recent));
   }
   // "garsonjera" IS the size answer — a studio has no separate спална, so the
   // bedrooms question never fires for the explicit studio category (19:34 bug:

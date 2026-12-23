@@ -14,7 +14,7 @@
  * the common spelling slips resolve to the SAME area.
  */
 import { canonicalFold, ambiguousFold, diacriticFold } from './variants';
-import { normalizeMc } from './normalize';
+import { normalizeMc, foldKnownTypos } from './normalize';
 
 const AREA_PREPS = new Set(['во', 'на', 'ин']); // canonicalFold also folds vo→во, na→на, in→ин
 const LANDMARK_PREPS = new Set([
@@ -77,11 +77,15 @@ function compactOf(tokens: string[]): string {
  * different question). The returned string is the candidate verbatim.
  */
 export function matchAreaCriterion(text: string, candidates: readonly string[]): string | undefined {
-  const toks = tokensOf(text);
+  // THE OBSERVED TYPO FOLD (Class H/M, operator brief 2026-12-22): «бо Маџар
+  // Маало» / «bo Madzhar Maalo» is «во Маџар Маало», the same area criterion.
+  // Fold the known slips BEFORE tokenising so the preposition slot sees «во».
+  const folded = foldKnownTypos(String(text ?? ''));
+  const toks = tokensOf(folded);
   if (toks.length === 0) return undefined;
   // A near phrase makes its complement a landmark: «во близина на Центар»
   // never names the area Центар. Guarded here so no lane can forget it.
-  if (/(?:^|\s)(?:во\s+близина\s+на|vo\s+blizina\s+na)(?=\s|$)/iu.test(canonicalFold(text).toLowerCase())) {
+  if (/(?:^|\s)(?:во\s+близина\s+на|vo\s+blizina\s+na)(?=\s|$)/iu.test(canonicalFold(folded).toLowerCase())) {
     return undefined;
   }
   const compact = compactOf(toks);
@@ -110,7 +114,7 @@ export function matchAreaCriterion(text: string, candidates: readonly string[]):
     // clause and accept a candidate that starts right after the fused prep.
     const cc = areaCompactFold(c);
     if (cc.length >= 4 && !toks.some(t => AREA_PREPS.has(t))) {
-      const clauseCompacts = [text, ...text.split(/[.!?;\n]+/u)];
+      const clauseCompacts = [folded, ...folded.split(/[.!?;\n]+/u)];
       for (const clause of clauseCompacts) {
         const compactArea = areaCompactFold(clause);
         for (const prep of AREA_PREPS) {
