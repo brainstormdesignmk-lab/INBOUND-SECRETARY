@@ -14,6 +14,8 @@ import { ClassifyTurnStore, ClassifyTurnRow, ClassifyTier } from '../store/class
 import { classifyOutcome, isTeachable, OUTCOME_WINDOW_MS } from '../llm/routeOutcome';
 import { COMMITMENT_EVENTS } from '../store/routes';
 import { routeNorm } from '../llm/normalize';
+import { buildRouteSig } from '../llm/routeSig';
+import { freshSession } from '../fsm/session';
 
 export interface LinkStats {
   scanned: number;
@@ -43,6 +45,8 @@ export interface CorpusRow {
   tier: ClassifyTier;
   outcome: string;
   createdAt: number;
+  /** Set when the row came from the V1 validated class_examples export. */
+  source?: 'enriched_exchange';
 }
 
 interface CorrectionRow { msg: string; created_at: number }
@@ -198,6 +202,85 @@ export function buildCorpus(
   opts: { sinceMs?: number; limit?: number } & CorpusRules = {},
 ): CorpusRow[] {
   return selectCorpus(store, opts).rows;
+}
+
+/** V1 class-level corpus export. It uses the EXISTING CorpusRow shape and the
+ *  single `route_to_class:<class>` label namespace of the class-table training
+ *  set (no second incompatible namespace). Only validated examples of active
+ *  classes are exported; candidate paraphrases, rejected candidates and
+ *  degraded classifier fallbacks are never labels here. */
+export function selectClassCorpus(db: Db): CorpusRow[] {
+  let rows: Array<Record<string, unknown>> = [];
+  try {
+    rows = db.db.prepare(`
+      SELECT ce.* FROM class_examples ce
+      WHERE ce.validated = 1
+        AND EXISTS (
+          SELECT 1 FROM conversation_classes cc
+          WHERE cc.class = ce.class AND cc.subclass = ce.subclass AND cc.status = 'active'
+        )
+      ORDER BY ce.id ASC
+    `).all() as Array<Record<string, unknown>>;
+  } catch { return []; }
+  return rows.map(r => ({
+    norm: routeNorm(String(r.text ?? '')),
+    state: String(r.state ?? ''),
+    sig: String(r.sig ?? ''),
+    sigKey: String(r.sig_key ?? ''),
+    event: String(r.expected_label ?? ''),
+    label: String(r.expected_label ?? ''),
+    tier: 'local' as ClassifyTier,
+    outcome: 'clean',
+    createdAt: Number(r.created_at ?? 0),
+    source: 'enriched_exchange' as const,
+  })).filter(r => !!r.norm && !!r.label && !!r.sig);
+}
+
+/** All class replay/confusion test rows for candidate-model evaluation. */
+export function selectClassReplayTests(db: Db): Array<{
+  name: string; input: string; norm: string; state: string; sig: string;
+  expectedLabel: string; sourceClass: string; kind: string;
+}> {
+  let rows: Array<Record<string, unknown>> = [];
+  try {
+    rows = db.db.prepare('SELECT * FROM class_replay_tests ORDER BY id ASC').all() as Array<Record<string, unknown>>;
+  } catch { return []; }
+  return rows.map(r => {
+    const ctx = (() => {
+      try {
+        const v = JSON.parse(String(r.context ?? '{}')) as { sig?: unknown };
+        return v && typeof v === 'object' ? v : {};
+      } catch { return {} as { sig?: unknown }; }
+    })();
+    const input = String(r.input_text ?? '');
+    let sig = ctx.sig && typeof ctx.sig === 'object' ? JSON.stringify(ctx.sig) : '';
+    // Legacy context-negative rows created before the context snapshot carried
+    // a RouteSig still have state + slots + history; rebuild the same neutral
+    // signature so the replay/confusion gate covers them instead of silently
+    // dropping them from the suite.
+    const legacyCtx = ctx as { state?: unknown; slots?: unknown; history?: unknown };
+    if (!sig && typeof legacyCtx.state === 'string' && legacyCtx.slots && typeof legacyCtx.slots === 'object') {
+      try {
+        const s = freshSession('replay', 'legacy');
+        s.state = legacyCtx.state as typeof s.state;
+        s.slots = legacyCtx.slots as typeof s.slots;
+        s.history = Array.isArray(legacyCtx.history)
+          ? legacyCtx.history.map((h: any) => ({ role: h?.role === 'assistant' ? 'assistant' as const : 'user' as const, text: String(h?.text ?? '') })) as typeof s.history
+          : [];
+        sig = JSON.stringify(buildRouteSig(s, input));
+      } catch { /* keep empty; row filtered below */ }
+    }
+    return {
+      name: String(r.name ?? ''),
+      input,
+      norm: routeNorm(input),
+      state: String(r.state ?? ''),
+      sig,
+      expectedLabel: String(r.expected_label ?? ''),
+      sourceClass: String(r.class ?? ''),
+      kind: String(r.kind ?? ''),
+    };
+  }).filter(r => !!r.norm && !!r.expectedLabel && !!r.sig);
 }
 
 export interface CorpusStats {

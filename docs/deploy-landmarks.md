@@ -22,6 +22,10 @@ functions and the manual runs on the machine that owns the map.
 
 ## Step 5: Deploy to Supabase
 
+The live website `https://www.metropolis-realestate.de5.net/` calls Supabase
+project `qkgioqotxjxffiaufgwd` (`METROPOLIS TEST 1` in the Supabase dashboard).
+Always deploy to this project. Other Supabase projects are discarded.
+
 Run on a machine with the Supabase CLI linked to the project:
 
 ```bash
@@ -32,15 +36,15 @@ npm run verify:feed                                 # read-only proof the feed s
 ```
 
 This will:
-0. **Refuse to run** if the linked project is not the live one (a deploy into the
-   empty FREEBUFF project used to "succeed" and change nothing Lina can see)
+0. **Refuse to run** if the linked project is not the live one (a deploy into a
+   discarded project used to "succeed" and change nothing the live site sees)
 1. Run the `20260820_add_landmarks_and_audit.sql` migration
    (adds `landmarks` + `landmarks_resolved_at` columns, audit tables)
 2. Deploy `update-property-landmarks` edge function
 3. Deploy `update-property-price` edge function
 4. Deploy `public-properties` — the feed Lina actually reads
 5. Set the `HERMES_API_KEY` secret
-6. Verify the live payload (version + lat/lon + landmarks)
+6. Verify the live payload (version + lat/lon + landmarks + clean price + yard field + taken list)
 
 After deploy, note the function URLs. They follow this pattern:
 ```

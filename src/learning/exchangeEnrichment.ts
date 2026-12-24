@@ -1,0 +1,1082 @@
+/**
+ * V1 — ONE unified class-level enrichment operation.
+ *
+ * LEARN_EXCHANGE(chat_id, inbound_message_id, answer_message_id) is the single
+ * write path used by both the Bank TUI's LEARN THIS EXCHANGE action and the
+ * automatic live hook. It reads the existing V1 ledger, independently resolves
+ * and validates the conversational class, then links the approved answer and
+ * labelled classifier material to the existing stores:
+ *
+ *   conversation_classes / class_examples / class_replay_tests / exchange_learnings
+ *   (the minimal class-registry extension in src/store/db.ts)
+ *   + bank_variants (canonical class answer variant)
+ *   + bank_examples (original inbound question for retrieval)
+ *   + enrichment_queue review fields (same queue, no duplicate queue).
+ *
+ * A degraded classifier fallback (e.g. STAY from a timeout) is recorded as
+ * provenance/context and is NEVER used as the training label. The approved
+ * answer is validated independently against the existing bank/hygiene guards.
+ */
+import { Db } from '../store/db';
+import { BankStore } from '../store/bank';
+import { EnrichmentStore } from '../store/enrichment';
+import { freshSession } from '../fsm/session';
+import type { ChatSession } from '../fsm/session';
+import { buildRouteSig, sigKey as encodeSigKey, type RouteSig } from '../llm/routeSig';
+import { routeNorm } from '../llm/normalize';
+import { validateDynamicAnswer } from '../llm/dynamicFallback';
+import { violationsFor } from '../llm/bankConstraints';
+import { translitToLatin, toCyrillic } from '../geo/offlineMap';
+import {
+  CONVERSATION_CLASSES, type ConversationClassDef, type ExchangeContext,
+  resolveExchangeClass, classLabel, classKey, isFeeContext,
+  contextFromSession, type ExchangeClassResolution,
+} from './exchangeClasses';
+import {
+  getChatLogRow, loadLinkedExchangeRecords, exchangeTraceByEnrichmentId,
+  type ChatLogLinkRow, type LinkedExchangeRecords,
+} from './exchangeTrace';
+
+export type LearnMode = 'operator' | 'auto';
+
+export interface LearnExchangeOptions {
+  mode?: LearnMode;
+  enrichmentQueueId?: number;
+}
+
+export interface LearnExchangeResult {
+  ok: boolean;
+  status: string;
+  idempotent: boolean;
+  learningId?: number;
+  class?: string;
+  subclass?: string;
+  answerKey?: string;
+  reason?: string;
+  validationViolations?: string[];
+  counts?: Record<string, number>;
+  sourceRecordIds?: Record<string, number | null>;
+  steps?: string[];
+}
+
+interface HistoryRow {
+  id: number;
+  at: number;
+  stateBefore: string;
+  stateAfter: string;
+  userText: string;
+  replyText: string;
+  source: string | null;
+}
+
+interface SlotSnapshot {
+  service?: string;
+  propertyId?: number;
+  feeDisclosed?: boolean;
+  feeRejections?: number;
+  viewingFeeAgreed?: boolean;
+}
+
+interface FullContext {
+  chat: ChatLogLinkRow;
+  answer: ChatLogLinkRow;
+  historyRows: HistoryRow[];
+  history: Array<{ role: 'user' | 'assistant'; text: string }>;
+  previousAssistant?: string;
+  slots: SlotSnapshot;
+  exchangeContext: ExchangeContext;
+  sig?: RouteSig;
+  sigJson: string;
+  sigKey: string;
+  linked: LinkedExchangeRecords;
+}
+
+const SANCTIONED_FEE_MASK: RegExp[] = [
+  /(?<!\d)(?:500|300)\s*(?:денари|ден\.?|denari|den)(?!\p{L})/giu,
+  /(?<!\d)(?:10|5)\s*(?:евра|евро|evra|eur)(?!\p{L})/giu,
+];
+
+/** Sanctioned visit-fee figures are allowed by the class contracts; mask them
+ *  before the generic prose-hygiene screen so it only rejects unsanctioned
+ *  amounts/facts (the amount contract itself runs on the original text). */
+export function maskSanctionedFees(text: string): string {
+  let out = text;
+  for (const re of SANCTIONED_FEE_MASK) out = out.replace(re, 'сума');
+  return out;
+}
+
+const FABRICATED_CONSENT_RE = /(?:веќе\s+се\s+согласивте|вие\s+се\s+согласувате|да,\s*се\s+согласувате|ве\s+очекувам|закажано\s+е|договорено\s+е|ќе\s+платите|ke\s+platite|веќе\s+плативте)/iu;
+
+function safeAll<T = Record<string, unknown>>(db: Db, sql: string, ...args: unknown[]): T[] {
+  try { return db.db.prepare(sql).all(...args) as T[]; } catch { return []; }
+}
+
+function safeGet<T = Record<string, unknown>>(db: Db, sql: string, ...args: unknown[]): T | undefined {
+  try { return db.db.prepare(sql).get(...args) as T | undefined; } catch { return undefined; }
+}
+
+function parseJsonObject(raw: unknown): Record<string, unknown> {
+  if (typeof raw !== 'string' || !raw.trim()) return {};
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
+  } catch { return {}; }
+}
+
+function parseJsonArray(raw: unknown): unknown[] {
+  if (typeof raw !== 'string' || !raw.trim()) return [];
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return Array.isArray(v) ? v : [];
+  } catch { return []; }
+}
+
+function llmSource(source: string | null | undefined): boolean {
+  return !!source && /^(?:groq|gemini|llm|hybrid|openai|anthropic)/iu.test(source.trim());
+}
+
+/** Was this chat_log row's answer generated by an LLM (the TUI action's
+ *  availability condition)? */
+export function isLlmGeneratedExchange(chat: ChatLogLinkRow): boolean {
+  return llmSource(chat.source);
+}
+
+function loadSlots(db: Db, chatId: string): SlotSnapshot {
+  const row = safeGet<{ data?: string }>(db, 'SELECT data FROM sessions WHERE chat_id = ?', chatId);
+  if (!row?.data) return {};
+  try {
+    const data = JSON.parse(row.data) as { slots?: Record<string, unknown> };
+    const s = data.slots ?? {};
+    return {
+      service: typeof s.service === 'string' ? s.service : undefined,
+      propertyId: typeof s.propertyId === 'number' ? s.propertyId
+        : typeof s.interestedPropertyId === 'number' ? s.interestedPropertyId : undefined,
+      feeDisclosed: s.feeDisclosed === true,
+      feeRejections: typeof s.feeRejections === 'number' ? s.feeRejections : undefined,
+      viewingFeeAgreed: s.viewingFeeAgreed === true,
+    };
+  } catch { return {}; }
+}
+
+function buildFullContext(db: Db, chat: ChatLogLinkRow, answer: ChatLogLinkRow): FullContext {
+  const rawHistory = safeAll<Record<string, unknown>>(db, `
+    SELECT id, at, state_before, state_after, user_text, reply_text, source
+    FROM chat_log
+    WHERE chat_id = ? AND (at < ? OR (at = ? AND id < ?))
+    ORDER BY at DESC, id DESC LIMIT 8
+  `, chat.chatId, chat.at, chat.at, chat.id).reverse();
+  const historyRows: HistoryRow[] = rawHistory.map(r => ({
+    id: Number(r.id),
+    at: Number(r.at ?? 0),
+    stateBefore: String(r.state_before ?? ''),
+    stateAfter: String(r.state_after ?? ''),
+    userText: String(r.user_text ?? ''),
+    replyText: String(r.reply_text ?? ''),
+    source: r.source == null ? null : String(r.source),
+  }));
+  const history: Array<{ role: 'user' | 'assistant'; text: string }> = [];
+  for (const h of historyRows) {
+    if (h.userText) history.push({ role: 'user', text: h.userText });
+    if (h.replyText) history.push({ role: 'assistant', text: h.replyText });
+  }
+  const previousAssistant = [...history].reverse().find(m => m.role === 'assistant')?.text;
+  const slots = loadSlots(db, chat.chatId);
+  const linked = loadLinkedExchangeRecords(db, chat);
+  const state = chat.stateBefore || chat.stateAfter || linked.classifyTurn?.state || 'unknown';
+  const classify = linked.classifyTurn;
+  let sig: RouteSig | undefined;
+  let sigJson = '';
+  let sigKey = '';
+  if (classify?.sig) {
+    try {
+      const parsed = JSON.parse(classify.sig) as RouteSig;
+      if (parsed && typeof parsed === 'object') {
+        sig = parsed;
+        sigJson = classify.sig;
+        sigKey = classify.sigKey || encodeSigKey(parsed);
+      }
+    } catch { /* fall through to live build */ }
+  }
+  if (!sig) {
+    const s = freshSession('exchange', chat.chatId);
+    s.state = state as ChatSession['state'];
+    s.history = history.map(m => ({ ...m })) as ChatSession['history'];
+    sig = buildRouteSig(s, chat.userText);
+    sigJson = JSON.stringify(sig);
+    sigKey = encodeSigKey(sig);
+  }
+  const feeContext = isFeeContext({
+    state,
+    stateBefore: state,
+    stateAfter: chat.stateAfter,
+    history,
+    previousAssistant,
+    sig,
+    feeDisclosed: slots.feeDisclosed,
+    feeRejections: slots.feeRejections,
+  });
+  const exchangeContext: ExchangeContext = {
+    state,
+    stateBefore: chat.stateBefore,
+    stateAfter: chat.stateAfter,
+    history,
+    previousAssistant,
+    sig,
+    feeDisclosed: slots.feeDisclosed,
+    feeRejections: slots.feeRejections,
+    slots: { ...slots, feeContext },
+  };
+  return {
+    chat, answer, historyRows, history, previousAssistant, slots, exchangeContext,
+    sig, sigJson, sigKey, linked,
+  };
+}
+
+function eventLabelFor(text: string, ctx: ExchangeContext): { sig: RouteSig; sigJson: string; sigKey: string } {
+  const s = freshSession('exchange', 'offline');
+  s.state = (ctx.state ?? 'idle') as ChatSession['state'];
+  s.history = (ctx.history ?? []).map(m => ({
+    role: m.role === 'assistant' ? 'assistant' as const : 'user' as const,
+    text: m.text,
+  })) as ChatSession['history'];
+  const sig = buildRouteSig(s, text);
+  return { sig, sigJson: JSON.stringify(sig), sigKey: encodeSigKey(sig) };
+}
+
+function parseReplyAmounts(text: string): string[] {
+  const out: string[] = [];
+  const re = /(\d[\d.,\s]*)\s*(денари|ден|евра|евро|denari|den\.?|evra|evr|eur)(?![\p{L}])/giu;
+  for (const m of text.matchAll(re)) {
+    const digits = (m[1] ?? '').replace(/[.,\s]/g, '');
+    if (!digits) continue;
+    const unit = /денари|ден|den/i.test(m[2] ?? '') ? 'den' : 'eur';
+    out.push(`${Number(digits)}:${unit}`);
+  }
+  return out;
+}
+
+/** Independent answer validation. Never calls an LLM and never uses the
+ *  answer's own generation as proof. Shared by operator press and live auto. */
+export function validateClassAnswer(
+  reply: string,
+  userText: string,
+  def: ConversationClassDef,
+  ctx: ExchangeContext,
+): string[] {
+  const violations: string[] = [];
+  const answerKey = def.answerKey;
+  if (!answerKey) violations.push(`class ${def.key} has no answer key`);
+  if (!reply.trim()) violations.push('empty answer');
+  if (!/[\p{L}]/u.test(reply)) violations.push('answer has no prose');
+  if (answerKey) {
+    for (const v of violationsFor(reply, answerKey)) violations.push(`contract: ${v}`);
+  }
+  const masked = maskSanctionedFees(reply);
+  for (const v of validateDynamicAnswer(masked, userText, { allowedPlaces: [] })) {
+    violations.push(`independent guard: ${v}`);
+  }
+  if (FABRICATED_CONSENT_RE.test(reply)) {
+    violations.push('policy: answer fabricates customer consent or a commitment');
+  }
+  const contract = def.answerContract;
+  if (contract?.requiredAny?.length && !contract.requiredAny.some(re => re.test(reply))) {
+    violations.push(`answer contract: ${contract.note}`);
+  }
+  for (const re of contract?.forbid ?? []) {
+    if (re.test(reply)) violations.push('policy: answer contract veto fired');
+  }
+  // Unsupported entity references: an EB number in the answer must be present
+  // in the conversation context (user text, history, or the bound slot).
+  const contextText = [
+    userText,
+    ...(ctx.history ?? []).map(m => m.text),
+    ctx.previousAssistant ?? '',
+    ctx.slots?.propertyId != null ? String(ctx.slots.propertyId) : '',
+  ].join('\n');
+  const ebs = [...reply.matchAll(/(?:Евидентен\s+број|ЕБ|EB)\s*(\d{1,5})/giu)].map(m => Number(m[1]));
+  for (const eb of new Set(ebs)) {
+    if (!new RegExp(`(?<!\\d)${eb}(?!\\d)`).test(contextText)) {
+      violations.push(`unsupported entity: answer names Евидентен број ${eb} not present in context`);
+    }
+  }
+  const state = ctx.stateBefore ?? ctx.state;
+  if (def.expectedStates.length > 0 && state && !def.expectedStates.includes(state)) {
+    violations.push(`state: class ${def.key} is not expected in state ${state}`);
+  }
+  if (ctx.stateBefore && ctx.stateAfter && ctx.stateBefore !== ctx.stateAfter) {
+    violations.push(`invalid state change: ${ctx.stateBefore}→${ctx.stateAfter}`);
+  }
+  return [...new Set(violations)];
+}
+
+function paraphraseCandidates(text: string, def: ConversationClassDef): string[] {
+  const out: string[] = [];
+  const add = (s: string): void => {
+    const v = s.trim().replace(/\s+/g, ' ');
+    if (!v || routeNorm(v) === routeNorm(text)) return;
+    if (out.some(x => routeNorm(x) === routeNorm(v))) return;
+    out.push(v);
+  };
+  const cyr = /[\u0400-\u04FF]/u.test(text);
+  if (cyr) add(translitToLatin(text));
+  else add(toCyrillic(text));
+  if (def.class === 'fee-resistance') {
+    if (/(?:молим\s+те|molim\s+te)/iu.test(text)) {
+      add(text.replace(/(?:молим\s+те|molim\s+te)/giu, cyr ? 'ве молам' : 've molam'));
+    }
+    add(cyr ? 'НЕ, НЕ САКАМ ДА ПЛАЌАМ ЗА ПОСЕТА' : 'NE, NE SAKAM DA PLAKJAM ZA POSETA');
+  } else if (def.class === 'agency-concept-approval') {
+    add(cyr ? 'КОНЦЕПТОВ ЗА РАБОТА ВИ Е ИНТЕРЕСЕН' : 'KONCEPTOV ZA RABOTA VI E INTERESEN');
+    add(cyr ? 'ВАШИОТ ПРИСТАП ЗА РАБОТА Е ИНТЕРЕСЕН' : 'VASIOT PRISTAP ZA RABOTA E INTERESEN');
+  }
+  return out.slice(0, 3);
+}
+
+function sourceIdsOf(ctx: FullContext): Record<string, number | null> {
+  const l = ctx.linked;
+  return {
+    chatLogId: ctx.chat.id || null,
+    answerMessageId: ctx.answer.id || null,
+    enrichmentQueueId: l.enrichmentQueue?.id ?? null,
+    routingInteractionId: l.routingInteraction?.id ?? null,
+    routerDecisionId: l.routerDecision?.id ?? null,
+    classifyTurnId: l.classifyTurn?.id ?? null,
+  };
+}
+
+function contextSnapshot(ctx: FullContext, feeContext: boolean): Record<string, unknown> {
+  const classify = ctx.linked.classifyTurn;
+  const decision = ctx.linked.routerDecision;
+  return {
+    state: ctx.exchangeContext.state,
+    stateBefore: ctx.chat.stateBefore,
+    stateAfter: ctx.chat.stateAfter,
+    previousAssistant: ctx.previousAssistant ?? null,
+    history: ctx.history.slice(-8),
+    feeContext,
+    sig: ctx.sig ?? null,
+    sigKey: ctx.sigKey,
+    slots: ctx.slots,
+    sourceRecordIds: sourceIdsOf(ctx),
+    historicalClassifier: classify
+      ? {
+          classifyTurnId: classify.id,
+          event: classify.event,
+          tier: classify.tier,
+          provider: classify.provider,
+          latencyMs: classify.latencyMs,
+          degraded: classify.degraded === 1,
+          usedAsLabel: false,
+          note: classify.degraded === 1
+            ? 'degraded classifier fallback; provenance/context only, never a training label'
+            : 'historical classifier decision recorded for provenance; class label comes from independent resolution',
+        }
+      : null,
+    historicalRouterDecision: decision
+      ? {
+          decisionId: decision.id,
+          router: decision.router,
+          decision: decision.decision,
+          modelVersion: decision.modelVersion,
+          verificationStatus: decision.verificationStatus,
+        }
+      : null,
+  };
+}
+
+export class ExchangeEnrichmentService {
+  private bank: BankStore;
+
+  constructor(
+    private deps: { db: Db; bank?: BankStore; enrichment?: EnrichmentStore; log?: (line: string) => void },
+  ) {
+    this.bank = deps.bank ?? new BankStore(deps.db);
+  }
+
+  /** Log sink: the bot/worker prints to stdout; the full-screen Bank TUI passes
+   *  a file logger so operational lines never corrupt the painted terminal. */
+  private logLine(line: string): void {
+    try {
+      if (this.deps.log) this.deps.log(line);
+      else console.log(line);
+    } catch { /* logging is advisory */ }
+  }
+
+  private get enrichment(): EnrichmentStore {
+    return this.deps.enrichment ?? new EnrichmentStore(this.deps.db);
+  }
+
+  private logStep(steps: string[], chatId: string, inboundId: number, step: string): void {
+    steps.push(step);
+    this.logLine(`[exchange-learn] chat=${chatId} inbound=${inboundId} ${step}`);
+  }
+
+  /** TUI entry point: resolve the enrichment_queue row to its chat_log turn
+   *  and call the one central operation. */
+  learnByEnrichmentId(enrichmentId: number, opts: LearnExchangeOptions = {}): LearnExchangeResult {
+    const eq = this.enrichment.byId(enrichmentId);
+    if (!eq) return { ok: false, status: 'rejected', idempotent: false, reason: `enrichment_queue #${enrichmentId} not found` };
+    if (!llmSource(eq.replySource)) {
+      return {
+        ok: false, status: 'rejected', idempotent: false,
+        reason: `enrichment_queue #${enrichmentId} is not an LLM-generated answer (reply_source=${eq.replySource})`,
+      };
+    }
+    const trace = exchangeTraceByEnrichmentId(this.deps.db, enrichmentId);
+    if (!trace || !trace.chatLogId) {
+      return {
+        ok: false, status: 'rejected', idempotent: false,
+        reason: `enrichment_queue #${enrichmentId} has no linked chat_log row; cannot capture a full exchange`,
+      };
+    }
+    return this.learnExchange(eq.chatId, trace.chatLogId, trace.chatLogId, { ...opts, enrichmentQueueId: enrichmentId });
+  }
+
+  /** Worker entry point: process a pending enrichment_queue row (only when it
+   *  is linked to a chat_log turn). */
+  learnQueuedEnrichment(enrichmentId: number): LearnExchangeResult {
+    const eq = this.enrichment.byId(enrichmentId);
+    if (!eq) return { ok: false, status: 'rejected', idempotent: false, reason: `enrichment_queue #${enrichmentId} not found` };
+    if (!llmSource(eq.replySource)) {
+      return { ok: true, status: 'skipped', idempotent: false, reason: `not an LLM-generated exchange (reply_source=${eq.replySource})` };
+    }
+    return this.learnByEnrichmentId(enrichmentId, { mode: 'auto', enrichmentQueueId: enrichmentId });
+  }
+
+  /** LEARN_EXCHANGE(chat_id, inbound_message_id, answer_message_id). Idempotent. */
+  learnExchange(
+    chatId: string,
+    inboundMessageId: number,
+    answerMessageId?: number,
+    opts: LearnExchangeOptions = {},
+  ): LearnExchangeResult {
+    const mode: LearnMode = opts.mode ?? 'operator';
+    const db = this.deps.db;
+    const chat = getChatLogRow(db, inboundMessageId);
+    if (!chat || chat.chatId !== chatId) {
+      return {
+        ok: false, status: 'rejected', idempotent: false,
+        reason: `chat_log #${inboundMessageId} not found for chat ${chatId}`,
+      };
+    }
+
+    // Idempotency: one exchange row per (chat_id, inbound_message_id). A second
+    // press returns the existing result and creates no duplicate assets.
+    const existing = safeGet<Record<string, unknown>>(db, `
+      SELECT * FROM exchange_learnings WHERE chat_id = ? AND inbound_message_id = ?
+    `, chatId, inboundMessageId);
+    if (existing) {
+      const counts = parseJsonObject(existing.counts) as Record<string, number>;
+      const sourceRecordIds = parseJsonObject(existing.source_record_ids) as Record<string, number | null>;
+      return {
+        ok: existing.status === 'active' || existing.status === 'stored' || existing.status === 'candidate' || existing.status === 'quarantined',
+        status: String(existing.status ?? 'pending'),
+        idempotent: true,
+        learningId: Number(existing.id),
+        class: existing.class == null ? undefined : String(existing.class),
+        subclass: existing.subclass == null ? undefined : String(existing.subclass),
+        answerKey: existing.answer_key == null ? undefined : String(existing.answer_key),
+        reason: existing.reason == null ? undefined : String(existing.reason),
+        counts,
+        sourceRecordIds,
+        steps: parseJsonArray(existing.steps).map(String),
+      };
+    }
+
+    const answer = answerMessageId && answerMessageId !== inboundMessageId
+      ? (getChatLogRow(db, answerMessageId) ?? chat)
+      : chat;
+    const ctx = buildFullContext(db, chat, answer);
+    if (opts.enrichmentQueueId != null && ctx.linked.enrichmentQueue == null) {
+      ctx.linked.enrichmentQueue = null;
+    }
+    const sourceRecordIds = sourceIdsOf(ctx);
+    const steps: string[] = [];
+    const modeLabel = mode === 'auto' ? 'auto' : 'operator';
+    this.logStep(steps, chatId, inboundMessageId,
+      `captured: mode=${modeLabel} chat_log=${chat.id} answer_chat_log=${answer.id} `
+      + `routing_interaction=${sourceRecordIds.routingInteractionId ?? 'none'} `
+      + `router_decision=${sourceRecordIds.routerDecisionId ?? 'none'} `
+      + `classify_turn=${sourceRecordIds.classifyTurnId ?? 'none'} `
+      + `enrichment_queue=${sourceRecordIds.enrichmentQueueId ?? 'none'} `
+      + `state=${chat.stateBefore}→${chat.stateAfter} answer_source=${chat.source ?? ctx.linked.enrichmentQueue?.replySource ?? 'unknown'}`);
+
+    const feeContext = isFeeContext(ctx.exchangeContext);
+    const resolution: ExchangeClassResolution = resolveExchangeClass(chat.userText, ctx.exchangeContext);
+    const provenanceBase = {
+      source: 'exchange_enrichment',
+      mode,
+      sourceRecordIds,
+      capturedAt: Date.now(),
+      historicalClassifier: ctx.linked.classifyTurn
+        ? {
+            id: ctx.linked.classifyTurn.id,
+            event: ctx.linked.classifyTurn.event,
+            tier: ctx.linked.classifyTurn.tier,
+            degraded: ctx.linked.classifyTurn.degraded === 1,
+            usedAsLabel: false,
+          }
+        : null,
+    };
+
+    if (resolution.status !== 'resolved') {
+      // Ambiguous: preserve the exchange as a candidate and report all
+      // candidates; NEVER force one of the existing classes. Unresolved: no
+      // valid class exists, so create a non-active class CANDIDATE (the
+      // smallest extension the V1 spec allows) and keep the exchange linked
+      // to it; nothing is activated or exported for training.
+      const ambiguous = resolution.status === 'ambiguous';
+      const status = 'candidate';
+      let reason = resolution.reason;
+      let candidateClass: string | null = null;
+      let candidateSubclass: string | null = null;
+      if (!ambiguous) {
+        let h = 2166136261;
+        for (const ch of routeNorm(chat.userText)) { h ^= ch.codePointAt(0) ?? 0; h = Math.imul(h, 16777619) >>> 0; }
+        candidateClass = 'unclassified';
+        candidateSubclass = `candidate-${h.toString(36)}`;
+        try {
+          db.db.prepare(`
+            INSERT OR IGNORE INTO conversation_classes
+              (class, subclass, description, canonical_answer_key, canonical_answer, status,
+               llm_free_eligible, activation_reason, source_chat_id, source_chat_log_id,
+               provenance, created_at, updated_at)
+            VALUES (?, ?, ?, NULL, ?, 'candidate', 0, ?, ?, ?, ?, ?, ?)
+          `).run(
+            candidateClass, candidateSubclass,
+            `Class candidate from exchange: "${chat.userText.slice(0, 120)}" (no existing class resolved)`,
+            answer.replyText.trim(), reason, chatId, chat.id,
+            JSON.stringify({ kind: 'class_candidate', mode, sourceRecordIds, resolution, candidates: resolution.candidates }),
+            Date.now(), Date.now(),
+          );
+        } catch { /* candidate class is advisory; keep the exchange candidate */ }
+        reason = `class candidate created: ${candidateClass}/${candidateSubclass} — ${resolution.reason}`;
+        this.logStep(steps, chatId, inboundMessageId,
+          `class candidate created: ${candidateClass}/${candidateSubclass} (no valid class resolved; not active, not trained)`);
+      } else {
+        this.logStep(steps, chatId, inboundMessageId,
+          `class candidate created (ambiguous): ${resolution.candidates.map(c => c.key).join(', ')}`);
+      }
+      const learningId = this.recordLearning({
+        chatId, inboundId: inboundMessageId, answerId: answer.id,
+        enrichmentQueueId: ctx.linked.enrichmentQueue?.id ?? opts.enrichmentQueueId ?? null,
+        class: candidateClass, subclass: candidateSubclass, status, reason, answerKey: null,
+        sourceRecordIds, counts: { stored: 0, active: 0 }, steps,
+        provenance: {
+          kind: 'exchange_learning', mode, chatId, inboundMessageId, answerMessageId: answer.id,
+          sourceRecordIds, status, resolution: { status: resolution.status, candidates: resolution.candidates },
+        },
+      });
+      this.updateQueue(ctx.linked.enrichmentQueue, status, reason, null);
+      this.logStep(steps, chatId, inboundMessageId,
+        `enrichment preserved as candidate: ${reason}`);
+      this.persistSteps(learningId, steps);
+      return {
+        ok: true, status, idempotent: false, learningId,
+        class: candidateClass ?? undefined, subclass: candidateSubclass ?? undefined,
+        reason, counts: { stored: 0, active: 0 }, sourceRecordIds, steps,
+      };
+    }
+
+    const def = CONVERSATION_CLASSES[resolution.key!]!;
+    const answerKey = def.answerKey!;
+    this.logStep(steps, chatId, inboundMessageId,
+      `class resolved: class=${def.class} subclass=${def.subclass} rule="${resolution.matchedRule ?? resolution.reason}" confidence=${resolution.confidence}`);
+
+    const replyText = answer.replyText.trim();
+    const validationViolations = validateClassAnswer(replyText, chat.userText, def, {
+      ...ctx.exchangeContext,
+      state: chat.stateBefore || ctx.exchangeContext.state,
+      stateBefore: chat.stateBefore,
+      stateAfter: chat.stateAfter,
+    });
+
+    // Planned paraphrase candidates (never auto-trusted).
+    const paraphrases = paraphraseCandidates(chat.userText, def);
+    const paraphraseRows = paraphrases.map(text => {
+      const localCtx: ExchangeContext = {
+        ...ctx.exchangeContext,
+        state: ctx.exchangeContext.state,
+        history: ctx.exchangeContext.history,
+      };
+      const labelHint = eventLabelFor(text, localCtx);
+      return { text, labelHint };
+    });
+
+    // Curated confusion negatives + replay expectations are validated against
+    // the deterministic resolver BEFORE activation. A failure is a regression
+    // and keeps the exchange rejected (no active knowledge).
+    const confusionPlan: Array<{
+      neighbourKey: string; neighbourDef: ConversationClassDef; text: string;
+      resolution: ExchangeClassResolution; sigJson: string; sigKey: string;
+    }> = [];
+    for (const neighbourKey of def.neighbours) {
+      const neighbourDef = CONVERSATION_CLASSES[neighbourKey];
+      if (!neighbourDef) { validationViolations.push(`class definition missing for neighbour ${neighbourKey}`); continue; }
+      const samples = def.confusionExamples[neighbourKey] ?? [];
+      for (const sample of samples) {
+        const localCtx: ExchangeContext = {
+          ...ctx.exchangeContext,
+          state: chat.stateBefore || ctx.exchangeContext.state,
+        };
+        const res = resolveExchangeClass(sample, localCtx);
+        if (res.status !== 'resolved' || res.key !== neighbourKey) {
+          validationViolations.push(
+            `confusion regression: "${sample}" resolved ${res.status}${res.key ? ` ${res.key}` : ''}, expected ${neighbourKey}`,
+          );
+        }
+        const hint = eventLabelFor(sample, localCtx);
+        confusionPlan.push({ neighbourKey, neighbourDef, text: sample, resolution: res, sigJson: hint.sigJson, sigKey: hint.sigKey });
+      }
+    }
+
+    // Context contrast: a fee-resistance phrase outside a fee context must not
+    // resolve to the fee-resistance class. This is persisted as a replay test.
+    let contextNegative: { context: ExchangeContext; resolution: ExchangeClassResolution; sigJson: string; sigKey: string } | null = null;
+    if (def.requiresFeeContext) {
+      const negativeContext: ExchangeContext = {
+        state: 'presentation', stateBefore: 'presentation', stateAfter: 'presentation',
+        history: [], previousAssistant: '', feeDisclosed: false, feeRejections: 0, sig: null,
+        slots: { service: 'buy', feeContext: false },
+      };
+      const res = resolveExchangeClass(chat.userText, negativeContext);
+      if (res.status === 'resolved' && res.key === def.key) {
+        validationViolations.push(`context regression: "${chat.userText}" still resolves ${def.key} without fee context`);
+      }
+      const hint = eventLabelFor(chat.userText, negativeContext);
+      contextNegative = { context: negativeContext, resolution: res, sigJson: hint.sigJson, sigKey: hint.sigKey };
+    }
+
+    if (validationViolations.length > 0) {
+      const reason = validationViolations.join('; ');
+      this.logStep(steps, chatId, inboundMessageId, `enrichment rejected: validation failed — ${reason}`);
+      const learningId = this.recordLearning({
+        chatId, inboundId: inboundMessageId, answerId: answer.id,
+        enrichmentQueueId: ctx.linked.enrichmentQueue?.id ?? opts.enrichmentQueueId ?? null,
+        class: def.class, subclass: def.subclass, status: 'rejected', reason, answerKey: null,
+        sourceRecordIds, counts: { stored: 0, active: 0 }, steps,
+        provenance: { ...provenanceBase, class: def.class, subclass: def.subclass, resolution },
+      });
+      this.updateQueue(ctx.linked.enrichmentQueue, 'rejected', reason, null);
+      this.logStep(steps, chatId, inboundMessageId, `enrichment rejected/quarantined: ${reason}`);
+      this.persistSteps(learningId, steps);
+      return {
+        ok: false, status: 'rejected', idempotent: false, learningId,
+        class: def.class, subclass: def.subclass, reason,
+        validationViolations, counts: { stored: 0, active: 0 }, sourceRecordIds, steps,
+      };
+    }
+
+    // Independent validation passed — write all destinations in one transaction.
+    const now = Date.now();
+    const provenance = {
+      ...provenanceBase,
+      class: def.class, subclass: def.subclass, answerKey,
+      resolution: { rule: resolution.matchedRule ?? resolution.reason, confidence: resolution.confidence },
+      feeContext,
+    };
+    const counts: Record<string, number> = {
+      stored: 1, active: 0,
+      variantsAdded: 0, examplesInserted: 0, paraphrases: 0,
+      confusions: 0, contextNegatives: 0, replayTests: 0,
+    };
+    const contextJson = JSON.stringify(contextSnapshot(ctx, feeContext));
+
+    let learningId = 0;
+    db.db.transaction(() => {
+      // 1) Class-level canonical answer (active after validation).
+      db.db.prepare(`
+        INSERT INTO conversation_classes
+          (class, subclass, description, canonical_answer_key, canonical_answer, status,
+           llm_free_eligible, activation_reason, source_chat_id, source_chat_log_id,
+           provenance, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'active', 1, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(class, subclass) DO UPDATE SET
+          description = excluded.description,
+          canonical_answer_key = excluded.canonical_answer_key,
+          canonical_answer = excluded.canonical_answer,
+          status = 'active',
+          llm_free_eligible = 1,
+          activation_reason = excluded.activation_reason,
+          source_chat_id = excluded.source_chat_id,
+          source_chat_log_id = excluded.source_chat_log_id,
+          provenance = excluded.provenance,
+          updated_at = excluded.updated_at
+      `).run(
+        def.class, def.subclass, def.description, answerKey, replyText,
+        `${modeLabel} validation passed: ${def.answerContract?.note ?? def.description}`,
+        chatId, chat.id, JSON.stringify(provenance), now, now,
+      );
+      this.logStep(steps, chatId, inboundMessageId,
+        `class ${def.class}/${def.subclass} activated for LLM-free serving (answer_key=${answerKey})`);
+
+      // 2) Reusable answer variant (existing BankStore; active because the
+      //    class answer passed independent validation / operator approval).
+      const variantSource = `exchange-learn:${chatId}:${chat.id}`;
+      const addedVariant = this.bank.addVariant(answerKey, replyText, variantSource);
+      if (addedVariant) counts.variantsAdded = 1;
+      try {
+        db.db.prepare('UPDATE bank_variants SET note = ? WHERE key = ? AND text = ?')
+          .run(JSON.stringify({ provenance: 'exchange_enrichment', ...sourceRecordIds }), answerKey, replyText);
+      } catch { /* note is advisory */ }
+      this.logStep(steps, chatId, inboundMessageId,
+        `answer stored: canonical class answer in bank_variants key=${answerKey} (${addedVariant ? 'added' : 'already present'})`);
+
+      // 3) Existing retrieval example under the class answer key.
+      const addedBankExample = this.bank.addExample(answerKey, chat.userText);
+      this.logStep(steps, chatId, inboundMessageId,
+        `customer-input example stored in bank_examples key=${answerKey} (${addedBankExample ? 'added' : 'already present'})`);
+
+      // 4) Original inbound message as a labelled classifier example.
+      const originalProvenance = JSON.stringify({
+        ...provenanceBase, class: def.class, subclass: def.subclass,
+        kind: 'original', expectedLabel: classLabel(def.class),
+        labelSource: 'independent_class_resolution', historicalClassifierUsedAsLabel: false,
+      });
+      const originalInserted = db.db.prepare(`
+        INSERT OR IGNORE INTO class_examples
+          (class, subclass, text, normalized_text, expected_class, expected_label, kind, state,
+           sig, sig_key, context, validated, label_confidence, source_chat_id, source_chat_log_id,
+           provenance, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'original', ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+      `).run(
+        def.class, def.subclass, chat.userText, routeNorm(chat.userText), def.class,
+        classLabel(def.class), chat.stateBefore || ctx.exchangeContext.state || '',
+        ctx.sigJson, ctx.sigKey, contextJson,
+        modeLabel === 'operator' ? 'operator_validated' : 'auto_validated',
+        chatId, chat.id, originalProvenance, now,
+      ).changes > 0;
+      if (originalInserted) counts.examplesInserted = (counts.examplesInserted ?? 0) + 1;
+      this.logStep(steps, chatId, inboundMessageId,
+        `classifier example stored: original text labelled ${classLabel(def.class)} (${originalInserted ? 'added' : 'already present'})`);
+
+      // 5) Candidate paraphrases — stored but NOT trusted / NOT validated.
+      for (const p of paraphraseRows) {
+        const prov = JSON.stringify({
+          ...provenanceBase, class: def.class, subclass: def.subclass,
+          kind: 'paraphrase', candidate: true, validated: false,
+          labelSource: 'generated_candidate_not_trusted',
+        });
+        const ins = db.db.prepare(`
+          INSERT OR IGNORE INTO class_examples
+            (class, subclass, text, normalized_text, expected_class, expected_label, kind, state,
+             sig, sig_key, context, validated, label_confidence, source_chat_id, source_chat_log_id,
+             provenance, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, 'paraphrase', ?, ?, ?, ?, 0, 'candidate', ?, ?, ?, ?)
+        `).run(
+          def.class, def.subclass, p.text, routeNorm(p.text), def.class, classLabel(def.class),
+          chat.stateBefore || ctx.exchangeContext.state || '', p.labelHint.sigJson, p.labelHint.sigKey,
+          contextJson, chatId, chat.id, prov, now,
+        ).changes;
+        if (ins > 0) counts.paraphrases = (counts.paraphrases ?? 0) + 1;
+      }
+      this.logStep(steps, chatId, inboundMessageId,
+        `variants generated: ${paraphrases.length} candidate paraphrase(s), ${counts.variantsAdded} answer variant added (candidates are not auto-trusted)`);
+
+      // 6) Confusion negatives from neighbouring classes.
+      for (const c of confusionPlan) {
+        const cCtxSnapshot = {
+          ...contextSnapshot(ctx, feeContext),
+          confusionOf: def.key,
+          neighbourClass: c.neighbourDef.key,
+          expectedLabel: classLabel(c.neighbourDef.class),
+          resolution: c.resolution.status === 'resolved'
+            ? { class: c.resolution.class, subclass: c.resolution.subclass, reason: c.resolution.reason }
+            : { status: c.resolution.status, reason: c.resolution.reason },
+        };
+        const prov = JSON.stringify({
+          ...provenanceBase, class: def.class, subclass: def.subclass,
+          kind: 'confusion', neighbourClass: c.neighbourDef.key,
+          expectedClass: c.neighbourDef.class, labelSource: 'curated_confusion',
+        });
+        const ins = db.db.prepare(`
+          INSERT OR IGNORE INTO class_examples
+            (class, subclass, text, normalized_text, expected_class, expected_label, kind, state,
+             sig, sig_key, context, validated, label_confidence, source_chat_id, source_chat_log_id,
+             provenance, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, 'confusion', ?, ?, ?, ?, 1, 'curated_confusion', ?, ?, ?, ?)
+        `).run(
+          def.class, def.subclass, c.text, routeNorm(c.text), c.neighbourDef.class,
+          classLabel(c.neighbourDef.class), chat.stateBefore || ctx.exchangeContext.state || '',
+          c.sigJson, c.sigKey, JSON.stringify(cCtxSnapshot), chatId, chat.id, prov, now,
+        ).changes;
+        if (ins > 0) {
+          counts.confusions = (counts.confusions ?? 0) + 1;
+          counts.examplesInserted = (counts.examplesInserted ?? 0) + 1;
+        }
+      }
+      this.logStep(steps, chatId, inboundMessageId,
+        `confusion negatives stored: ${counts.confusions} against ${def.neighbours.length} neighbouring classes`);
+
+      // 7) Context contrast example (fee-context-dependent classes).
+      if (contextNegative) {
+        let negSig: unknown = null;
+        try { negSig = JSON.parse(contextNegative.sigJson); } catch { negSig = null; }
+        const negCtx = {
+          ...contextSnapshot(ctx, false),
+          state: 'presentation', stateBefore: 'presentation', stateAfter: 'presentation',
+          feeContext: false, history: [], previousAssistant: null,
+          sig: negSig, sigKey: contextNegative.sigKey,
+          contrast: 'same customer text outside the fee/visit context — must abstain',
+        };
+        const prov = JSON.stringify({
+          ...provenanceBase, class: def.class, subclass: def.subclass,
+          kind: 'context_negative', expectedLabel: 'abstain_unresolved',
+          labelSource: 'context_contrast',
+        });
+        const ins = db.db.prepare(`
+          INSERT OR IGNORE INTO class_examples
+            (class, subclass, text, normalized_text, expected_class, expected_label, kind, state,
+             sig, sig_key, context, validated, label_confidence, source_chat_id, source_chat_log_id,
+             provenance, created_at)
+          VALUES (?, ?, ?, ?, ?, 'abstain_unresolved', 'context_negative', 'presentation', ?, ?, ?, 1, 'context_contrast', ?, ?, ?, ?)
+        `).run(
+          def.class, def.subclass, chat.userText, routeNorm(chat.userText), 'UNRESOLVED',
+          contextNegative.sigJson, contextNegative.sigKey, JSON.stringify(negCtx),
+          chatId, chat.id, prov, now,
+        ).changes;
+        if (ins > 0) {
+          counts.contextNegatives = (counts.contextNegatives ?? 0) + 1;
+          counts.examplesInserted = (counts.examplesInserted ?? 0) + 1;
+        }
+      }
+
+      // 8) Replay/regression tests using the original context and contrasting contexts.
+      const insertReplay = db.db.prepare(`
+        INSERT OR IGNORE INTO class_replay_tests
+          (class, subclass, name, kind, input_text, state, context, expected_class,
+           expected_subclass, expected_label, source_chat_id, source_chat_log_id, provenance, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      const replayProv = JSON.stringify({
+        ...provenanceBase, class: def.class, subclass: def.subclass,
+      });
+      const addReplay = (
+        name: string, kind: string, input: string, state: string, context: unknown,
+        expectedClass: string | null, expectedSubclass: string | null, expectedLabel: string,
+      ): void => {
+        const ins = insertReplay.run(
+          def.class, def.subclass, name, kind, input, state, JSON.stringify(context),
+          expectedClass, expectedSubclass, expectedLabel, chatId, chat.id, replayProv, now,
+        ).changes;
+        if (ins > 0) counts.replayTests = (counts.replayTests ?? 0) + 1;
+      };
+      addReplay(
+        'original-context', 'original', chat.userText, chat.stateBefore || ctx.exchangeContext.state || '',
+        contextSnapshot(ctx, feeContext), def.class, def.subclass, classLabel(def.class),
+      );
+      for (const c of confusionPlan) {
+        const slug = routeNorm(c.text).replace(/\s+/g, '-').slice(0, 48);
+        addReplay(
+          `confusion:${c.neighbourDef.class}:${slug}`, 'confusion', c.text,
+          chat.stateBefore || ctx.exchangeContext.state || '',
+          {
+            ...contextSnapshot(ctx, feeContext),
+            confusionOf: def.key,
+            neighbourClass: c.neighbourDef.key,
+          },
+          c.neighbourDef.class, c.neighbourDef.subclass, classLabel(c.neighbourDef.class),
+        );
+      }
+      if (contextNegative) {
+        addReplay(
+          'contrasting-no-fee-context', 'context_negative', chat.userText, 'presentation',
+          { ...contextNegative.context, sig: contextNegative.sigJson }, null, null, 'abstain_unresolved',
+        );
+      }
+      this.logStep(steps, chatId, inboundMessageId,
+        `tests created: ${counts.replayTests} replay/regression test(s) and ${counts.examplesInserted} labelled example row(s)`);
+
+      // 9) Link source records and mark the existing queue row processed.
+      counts.active = 1;
+      counts.stored = 1;
+      counts.validatedExamples = (counts.examplesInserted ?? 0) - (counts.contextNegatives ?? 0);
+      learningId = this.recordLearning({
+        chatId, inboundId: inboundMessageId, answerId: answer.id,
+        enrichmentQueueId: ctx.linked.enrichmentQueue?.id ?? opts.enrichmentQueueId ?? null,
+        class: def.class, subclass: def.subclass, status: 'active',
+        reason: `${mode === 'operator' ? 'operator-selected exchange' : 'automatic live exchange'}; independent validation passed; active for LLM-free serving`,
+        answerKey, sourceRecordIds, counts, steps, provenance,
+      });
+      this.updateQueue(ctx.linked.enrichmentQueue, 'learned', `class:${def.key}`, answerKey);
+    })();
+
+    this.logStep(steps, chatId, inboundMessageId,
+      `enrichment active: learning_id=${learningId} class=${def.class}/${def.subclass} counts=${JSON.stringify(counts)}`);
+    this.persistSteps(learningId, steps);
+    return {
+      ok: true, status: 'active', idempotent: false, learningId,
+      class: def.class, subclass: def.subclass, answerKey, counts, sourceRecordIds, steps,
+    };
+  }
+
+  private recordLearning(input: {
+    chatId: string; inboundId: number; answerId: number; enrichmentQueueId: number | null;
+    class: string | null; subclass: string | null; status: string; reason: string | null;
+    answerKey: string | null; sourceRecordIds: Record<string, number | null>;
+    counts: Record<string, number>; steps: string[]; provenance: Record<string, unknown>;
+  }): number {
+    const now = Date.now();
+    const res = this.deps.db.db.prepare(`
+      INSERT INTO exchange_learnings
+        (chat_id, inbound_message_id, answer_message_id, enrichment_queue_id, class, subclass,
+         status, reason, answer_key, source_record_ids, counts, steps, provenance, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      input.chatId, input.inboundId, input.answerId, input.enrichmentQueueId,
+      input.class, input.subclass, input.status, input.reason, input.answerKey,
+      JSON.stringify(input.sourceRecordIds), JSON.stringify(input.counts),
+      JSON.stringify(input.steps), JSON.stringify(input.provenance), now, now,
+    );
+    return Number(res.lastInsertRowid);
+  }
+
+  private persistSteps(learningId: number, steps: string[]): void {
+    if (!learningId) return;
+    try {
+      this.deps.db.db.prepare('UPDATE exchange_learnings SET steps = ?, updated_at = ? WHERE id = ?')
+        .run(JSON.stringify(steps), Date.now(), learningId);
+    } catch { /* advisory */ }
+  }
+
+  private updateQueue(
+    queue: { id: number } | null,
+    status: string,
+    reason: string | null,
+    answerKey: string | null,
+  ): void {
+    if (!queue) return;
+    const en = this.enrichment;
+    try {
+      if (answerKey) {
+        en.setBankKey(queue.id, answerKey);
+        en.setReviewKey(queue.id, answerKey);
+      }
+      en.setReviewStatus(queue.id, status === 'learned' ? 'learned' : status, reason);
+      en.markEnriched([queue.id]);
+    } catch (e) {
+      this.logLine(`[exchange-learn] enrichment queue update failed: ${(e as Error).message}`);
+    }
+  }
+
+  /** LLM-free serving resolution: message + context -> deterministic/local
+   *  class resolution -> stored active class answer -> existing policy/state
+   *  guards -> response. Returns undefined when unsupported/ambiguous/inactive;
+   *  the caller then keeps the existing fallback/escalation behaviour. */
+  serveClassAnswer(
+    session: ChatSession,
+    text: string,
+  ): { class: string; subclass: string; answerKey: string; answer: string; source: 'class_answer' } | undefined {
+    const ctx = contextFromSession(session);
+    const res = resolveExchangeClass(text, ctx);
+    if (res.status !== 'resolved' || !res.key) return undefined;
+    const def = CONVERSATION_CLASSES[res.key];
+    if (!def || !def.llmFreeEligible || !def.answerKey) return undefined;
+    const state = session.state;
+    if (!def.expectedStates.includes(state)) return undefined;
+    if (def.requiresFeeContext && !isFeeContext(ctx)) return undefined;
+    if (def.class === 'fee-resistance' && session.slots.viewingFeeAgreed) return undefined;
+    const classRow = safeGet<Record<string, unknown>>(
+      this.deps.db,
+      'SELECT * FROM conversation_classes WHERE class = ? AND subclass = ?',
+      def.class, def.subclass,
+    );
+    if (!classRow || classRow.status !== 'active' || Number(classRow.llm_free_eligible ?? 0) !== 1) return undefined;
+    const answerKey = String(classRow.canonical_answer_key ?? def.answerKey);
+    const active = this.bank.variants(answerKey);
+    if (active.length === 0) return undefined;
+    const recent = (session.history ?? []).filter(m => m.role === 'assistant').slice(-4).map(m => m.text);
+    const answer = active.find(v => !recent.includes(v)) ?? active[0]!;
+    // Re-run the independent guards at serve time. A stored row that no longer
+    // passes (or would conflict with policy/state) stays inactive and falls
+    // through to existing behaviour.
+    const violations = validateClassAnswer(answer, text, def, {
+      ...ctx,
+      state: session.state,
+      stateBefore: session.state,
+      stateAfter: session.state,
+    });
+    if (violations.length > 0) {
+      console.warn(`[class-serve] refused class=${def.key} key=${answerKey}: ${violations.join('; ')}`);
+      return undefined;
+    }
+    return {
+      class: def.class,
+      subclass: def.subclass,
+      answerKey,
+      answer,
+      source: 'class_answer',
+    };
+  }
+
+  /** Roll back one learned class activation: retire its active class variants
+   *  and deactivate the class. Current route/LLM behaviour remains untouched. */
+  rollbackLearning(learningId: number): { ok: boolean; reason?: string; class?: string; subclass?: string } {
+    const learning = safeGet<Record<string, unknown>>(
+      this.deps.db, 'SELECT * FROM exchange_learnings WHERE id = ?', learningId,
+    );
+    if (!learning) return { ok: false, reason: `exchange_learnings #${learningId} not found` };
+    const cls = learning.class == null ? null : String(learning.class);
+    const sub = learning.subclass == null ? null : String(learning.subclass);
+    const answerKey = learning.answer_key == null ? null : String(learning.answer_key);
+    const now = Date.now();
+    this.deps.db.db.transaction(() => {
+      if (cls) {
+        this.deps.db.db.prepare(`
+          UPDATE conversation_classes
+          SET status = 'rolled_back', llm_free_eligible = 0,
+              activation_reason = 'rolled_back_by_operator', updated_at = ?
+          WHERE class = ? AND subclass = ?
+        `).run(now, cls, sub ?? '');
+      }
+      if (answerKey) {
+        for (const v of this.bank.variantsWithLifecycle(answerKey)) {
+          if (v.lifecycle === 'active') this.bank.retireVariant(v.id, 'rolled_back_by_operator');
+        }
+      }
+      this.deps.db.db.prepare(`
+        UPDATE exchange_learnings SET status = 'rolled_back', reason = ?, updated_at = ? WHERE id = ?
+      `).run('rolled back by operator; class inactive for LLM-free serving', now, learningId);
+      if (learning.enrichment_queue_id != null) {
+        try {
+          this.enrichment.setReviewStatus(Number(learning.enrichment_queue_id), 'rolled_back', 'rolled_back_by_operator');
+        } catch { /* advisory */ }
+      }
+    })();
+    this.logLine(`[exchange-learn] rolled back learning_id=${learningId} class=${cls ?? 'none'}/${sub ?? 'none'} answer_key=${answerKey ?? 'none'}`);
+    return { ok: true, class: cls ?? undefined, subclass: sub ?? undefined };
+  }
+
+  /** Replay the stored regression tests for one class (or all active classes). */
+  replayClassTests(filter?: { class?: string; subclass?: string }): { passed: number; failed: Array<{ name: string; reason: string }> } {
+    const rows = filter?.class
+      ? safeAll<Record<string, unknown>>(
+          this.deps.db,
+          'SELECT * FROM class_replay_tests WHERE class = ? AND subclass = ? ORDER BY id',
+          filter.class, filter.subclass ?? '',
+        )
+      : safeAll<Record<string, unknown>>(this.deps.db, 'SELECT * FROM class_replay_tests ORDER BY id');
+    let passed = 0;
+    const failed: Array<{ name: string; reason: string }> = [];
+    for (const r of rows) {
+      const ctx = parseJsonObject(r.context) as ExchangeContext;
+      const res = resolveExchangeClass(String(r.input_text ?? ''), ctx);
+      const expectedClass = r.expected_class == null ? null : String(r.expected_class);
+      const expectedLabel = String(r.expected_label ?? '');
+      const ok = expectedLabel === 'abstain_unresolved'
+        ? res.status !== 'resolved'
+        : res.status === 'resolved' && res.class === expectedClass;
+      if (ok) passed++;
+      else failed.push({
+        name: String(r.name),
+        reason: `expected ${expectedLabel}, got ${res.status}${res.key ? ` ${res.key}` : ''}`,
+      });
+    }
+    return { passed, failed };
+  }
+}
+
+/** Helper for the live hook: export a class learning record for worker/status. */
+export function isLlmAnswerSource(source: string | undefined | null): boolean {
+  return llmSource(source);
+}

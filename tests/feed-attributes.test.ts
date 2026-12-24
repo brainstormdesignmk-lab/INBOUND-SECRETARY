@@ -4,7 +4,10 @@
 // These tests pin the feed keys to the feature phrases the replies use.
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { absentFeaturePhrases, featurePhrases, mapRow, PropertyService } from '../src/data/properties';
+import { findProjectRoot } from './helpers/project-root';
 
 const feedRow = (extra: Record<string, unknown>) => ({
   evidenten_broj: '95',
@@ -87,5 +90,22 @@ test('feed v12: `taken` rows parse with service and system release date', async 
     assert.equal(await svc.getTakenByEb(999), undefined, 'unknown EB stays missing');
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+// The owner's clean price is the only price Lina may ask an owner about; the
+// feed emits it as `cista_cena_eur` and 0/null stays unknown (fall back to the
+// published price). Pinned here so a feed source regression cannot drop it.
+test('feed v13: cista_cena_eur maps to owner clean price and 0/null stays unknown', () => {
+  assert.equal(mapRow(feedRow({ cista_cena_eur: 180000 }))!.cleanPrice, 180000);
+  assert.equal(mapRow(feedRow({ cista_cena_eur: null }))!.cleanPrice, undefined);
+  assert.equal(mapRow(feedRow({ cista_cena_eur: 0 }))!.cleanPrice, undefined);
+});
+
+test('feed v13 source keeps clean price, yard fields and taken list', () => {
+  const root = findProjectRoot(__dirname);
+  const src = readFileSync(join(root, 'supabase/functions/public-properties/index.ts'), 'utf8');
+  for (const needle of ['clean_price', 'cista_cena_eur', 'yard_area', 'dvor_m2', 'taken']) {
+    assert.ok(src.includes(needle), `public-properties source must keep ${needle}`);
   }
 });

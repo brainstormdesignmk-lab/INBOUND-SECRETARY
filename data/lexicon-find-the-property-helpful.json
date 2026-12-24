@@ -1,0 +1,227 @@
+{
+  "class": "find-the-property-helpful",
+  "structural_forms": [
+    "named_property_area",
+    "forgot_number",
+    "sale_status_this",
+    "seen_property_area",
+    "type_area_ref",
+    "one_in_area"
+  ],
+  "variants": {
+    "cyrillic": {
+      "named_property_area": [
+        "имавте еден трособен стан во маџар маало",
+        "имавте еден трисобен стан во маџар маало",
+        "имавте еден двособен стан во маџар маало",
+        "имавте трособен стан во маџар маало"
+      ],
+      "forgot_number": [
+        "евидентниот број не го запишав",
+        "не го запишав евидентниот број",
+        "евидентниот број не ми е запишан",
+        "не ми е запишан евидентниот број"
+      ],
+      "sale_status_this": [
+        "за продажба беше овој",
+        "за продажба беше",
+        "беше за продажба",
+        "овој беше за продажба"
+      ],
+      "seen_property_area": [
+        "станот што го видов во маџар маало",
+        "трисобниот стан што го видов во маџар маало",
+        "станот во маџар маало што го видов",
+        "го видов станот во маџар маало"
+      ],
+      "type_area_ref": [
+        "станот во маџар маало",
+        "трисобниот стан во маџар маало",
+        "трособниот стан во маџар маало",
+        "двособниот стан во маџар маало",
+        "еден трособен стан во маџар маало",
+        "трособен стан во маџар маало"
+      ],
+      "one_in_area": [
+        "тој во маџар маало",
+        "оној во маџар маало",
+        "едниот во маџар маало"
+      ]
+    },
+    "latin": {
+      "named_property_area": [
+        "imavte eden trosoben stan vo Madzhar Maalo",
+        "imavte eden trisoben stan vo Madzhar Maalo",
+        "imavte eden dvosoben stan vo Madzhar Maalo",
+        "imavte trosoben stan vo Madzhar Maalo"
+      ],
+      "forgot_number": [
+        "evidentskiot broj ne go zapisav",
+        "ne go zapisav evidentskiot broj",
+        "evidentskiot broj ne mi e zapisan",
+        "ne mi e zapisan evidentskiot broj"
+      ],
+      "sale_status_this": [
+        "za prodazba bese ovoj",
+        "za prodazba bese",
+        "bese za prodazba",
+        "ovoj bese za prodazba"
+      ],
+      "seen_property_area": [
+        "stanot sto go vidov vo Madzhar Maalo",
+        "trosobniot stan sto go vidov vo Madzhar Maalo",
+        "stanot vo Madzhar Maalo sto go vidov",
+        "go vidov stanot vo Madzhar Maalo"
+      ],
+      "type_area_ref": [
+        "stanot vo Madzhar Maalo",
+        "trosobniot stan vo Madzhar Maalo",
+        "trisobniot stan vo Madzhar Maalo",
+        "dvosobniot stan vo Madzhar Maalo",
+        "eden trosoben stan vo Madzhar Maalo",
+        "trosoben stan vo Madzhar Maalo"
+      ],
+      "one_in_area": [
+        "toj vo Madzhar Maalo",
+        "onoj vo Madzhar Maalo",
+        "edniot vo Madzhar Maalo"
+      ]
+    },
+    "english": {
+      "named_property_area": [
+        "you had a three-bedroom flat in Madzhar Maalo",
+        "you had a three-bedroom apartment in Madzhar Maalo",
+        "you had a two-bedroom flat in Madzhar Maalo",
+        "you had a three-bedroom flat in Madjar Maalo"
+      ],
+      "forgot_number": [
+        "i did not write down the reference number",
+        "i did not write the reference number down",
+        "the reference number i did not write down",
+        "i forgot the reference number"
+      ],
+      "sale_status_this": [
+        "it was for sale",
+        "this one was for sale",
+        "it was for sale, this one",
+        "that one was for sale"
+      ],
+      "seen_property_area": [
+        "the flat i saw in Madzhar Maalo",
+        "the flat that i saw in Madzhar Maalo",
+        "the three-bedroom flat i saw in Madzhar Maalo",
+        "the flat in Madzhar Maalo that i saw"
+      ],
+      "type_area_ref": [
+        "the flat in Madzhar Maalo",
+        "the three-bedroom flat in Madzhar Maalo",
+        "the two-bedroom flat in Madzhar Maalo",
+        "a three-bedroom flat in Madzhar Maalo"
+      ],
+      "one_in_area": [
+        "the one in Madzhar Maalo",
+        "that one in Madzhar Maalo"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "имавте еден трособен стан во маџар маало",
+    "you had a three-bedroom flat in Madzhar Maalo"
+  ],
+  "inflections": [
+    "-от/-ата/-иот",
+    "стан/станот/станoви"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190913,
+    "chat_rows": 719,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

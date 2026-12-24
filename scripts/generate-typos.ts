@@ -69,7 +69,15 @@ function misspell(v: string): string {
     .replace(/(?<![\p{L}])две(?![\p{L}])/giu, m => (m[0] === 'Д' ? 'Дбе' : 'дбе'))
     .replace(/(?<![\p{L}])dve(?![\p{L}])/giu, m => (m[0] === 'D' ? 'Dbe' : 'dbe'))
     .replace(/(?<![\p{L}])во(?![\p{L}])/giu, m => (m[0] === 'В' ? 'Бо' : 'бо'))
-    .replace(/(?<![\p{L}])vo(?![\p{L}])/giu, m => (m[0] === 'V' ? 'Bo' : 'bo'));
+    .replace(/(?<![\p{L}])vo(?![\p{L}])/giu, m => (m[0] === 'V' ? 'Bo' : 'bo'))
+    // Rule 5 (operator brief 2026-12-23, Class O): the observed «што» → «шро»
+    // slip (and Latin standard «shto» → «shro») — whole token, case kept.
+    .replace(/(?<![\p{L}])што(?![\p{L}])/giu, m => (
+      m === m.toUpperCase() && m === m.toLowerCase() ? m
+        : m[0] === 'Ш' || m[0] === 'ш' ? (m === 'што' ? 'шро' : m === 'ШТО' ? 'ШРО' : 'Шро')
+          : m.replace(/т/u, 'р')
+    ))
+    .replace(/(?<![\p{L}])shto(?![\p{L}])/giu, m => (/^SHT/.test(m) ? 'SHRO' : /^Sht/.test(m) ? 'Shro' : 'shro'));
 }
 
 function numeralVariant(v: string, phase: 'digit' | 'definite'): string | undefined {
@@ -97,7 +105,7 @@ function colloquialVariant(v: string): string | undefined {
   return undefined;
 }
 
-function generate(variant: string, bucket: Bucket): TypoEntry[] {
+function generate(variant: string, bucket: Bucket, combos = false): TypoEntry[] {
   const isEnglish = bucket === 'english';
   const lang: Language = isEnglish ? 'English' : 'Macedonian';
   const out: TypoEntry[] = [];
@@ -163,6 +171,31 @@ function generate(variant: string, bucket: Bucket): TypoEntry[] {
   // Colloquial forms ("становиве" → "станови").
   add(colloquialVariant(variant), ['colloquial']);
 
+  // COMBINATION TYPOS (the two 2026-12-23 classes): the observed field row is
+  // not canonical, upper, punctuation or misspelling alone — it is upper +
+  // misspelling + punctuation together («ШРО Е СО НЕГО . ПРОДАДЕН ИЛИ ?»).
+  // Opt-in per class so the older generated tables stay unchanged.
+  if (combos && miss !== variant) {
+    if (miss !== miss.toUpperCase()) add(miss.toUpperCase(), ['case', 'misspelling']);
+    if (/\s/u.test(miss)) add(miss.replace(/\s+/gu, ''), ['spacing', 'misspelling']);
+    if (!/[?!.,]$/u.test(miss)) add(miss + '?', ['punctuation', 'misspelling']);
+    if (!isEnglish) {
+      if (scriptOf(miss) === 'Cyrillic') {
+        add(toLatinStandard(miss), ['translit_standard', 'misspelling'], 'Latin', 'Macedonian');
+        if (AMBIGUOUS_CHARS.test(miss)) {
+          add(toLatinAmbiguous(miss), ['translit_ambiguous', 'misspelling'], 'Latin', 'Macedonian');
+        }
+      } else {
+        add(toCyrillicLatin(miss), ['latin_to_cyrillic', 'misspelling'], 'Cyrillic', 'Macedonian');
+      }
+    }
+    if (DIACRITIC_CHARS.test(miss)) {
+      let dm = miss;
+      for (const [k, v] of Object.entries(DIACRITIC_OMISSION)) dm = dm.split(k).join(v);
+      if (dm !== miss) add(dm, ['diacritic_omission', 'misspelling']);
+    }
+  }
+
   return out;
 }
 
@@ -192,7 +225,7 @@ for (const [cls, def] of Object.entries(CLASS_DEFS)) {
     for (const form of def.structural_forms) {
       const list = lex.variants[bucket]?.[form] ?? [];
       const entries: TypoEntry[] = [];
-      for (const v of list) entries.push(...generate(v, bucket));
+      for (const v of list) entries.push(...generate(v, bucket, def.combination_typos === true));
       // Dedupe merged across source variants, keeping the first rule label.
       const dedup: TypoEntry[] = [];
       const seen = new Set<string>();

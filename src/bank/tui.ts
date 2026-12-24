@@ -43,6 +43,11 @@ import { promisify } from 'util';
 import { Db } from '../store/db';
 import { countSourceApprovals, examplesFromImportNote, sourceIdFromImportNote, fetchAtomSnapshot, FleetSource, buildFleetSources, parseAtomSources, saveDatedDatabaseSnapshot, saveDatedMasterSnapshot, stageMissingBankRows, markImportDecision, syncSharedBank, exportLinaDatabase, importSourceEnrichmentLog } from './fleet';
 import { ClassifierPanel, ClassifierRowView, ClassifierSummary } from './classifier';
+import { ExchangeEnrichmentService } from '../learning/exchangeEnrichment';
+import {
+  exchangeTraceByEnrichmentId, formatTraceCompact, formatTraceDetail,
+  type ExchangeTrace,
+} from '../learning/exchangeTrace';
 
 const LABEL: Record<ReviewCategory, string> = {
   enrichment: 'ENRICHMENT',
@@ -133,6 +138,8 @@ export class BankReviewTui {
    * keystroke).
    */
   private keyOverrides = new Map<string, string>();
+  /** Enrichment rows whose detailed routing trace is expanded (T). */
+  private traceExpanded = new Set<string>();
   /** The poll that keeps the screen on the database's CURRENT state — see
    *  syncNow(). Cleared by quit(). */
   private syncTimer: NodeJS.Timeout | null = null;
@@ -485,6 +492,17 @@ export class BankReviewTui {
     // time, visible before an E/A/K decision touches the row.
     const chips = this.review.evidenceChips(it);
     if (chips.length > 0) lines.push(`{cyan-fg}${safe('ЕВИДЕНЦ: ' + chips.join(' · '))}{/cyan-fg}`);
+    // V1 routing / answer / enrichment trace: compact in the conversation
+    // detail, full on T. Never conflates the router with the answer provider.
+    // Compact no-evidence rows stay 3 short lines (see formatTraceCompact) so
+    // the actionable retarget/refusal notice, QUESTION and TEXT still fit in the
+    // 24-row detail pane.
+    const trace = this.traceFor(it);
+    if (trace) {
+      const expanded = this.traceExpanded.has(this.oid(it));
+      const traceText = expanded ? formatTraceDetail(trace) : formatTraceCompact(trace);
+      lines.push('', ...wrap(traceText, width).map(safe));
+    }
     const key = it.key ?? this.review.suggestKey(it);
     const retargeted = !!this.keyOverrides.get(this.oid(it))
       && this.keyOverrides.get(this.oid(it)) !== it.key;
@@ -570,7 +588,7 @@ export class BankReviewTui {
       ? 'EDIT: typing goes into the reply · F2/Ctrl-S=запиши · Esc=откажи'
       : this.mode === 'key'
         ? 'KEY: Enter=запиши · Esc=откажи'
-        : `${pos}/${this.items.length} · E/F9=${this.cat === 'active' ? 'замени' : 'уреди'} · K=клуч · A=${this.cat === 'staged' ? 'одобри' : this.cat === 'active' ? '—' : 'пушти во банка'} · X=${this.cat === 'active' ? 'retire' : 'одбиј'}`;
+        : `${pos}/${this.items.length} · L=LEARN THIS EXCHANGE · T=траса · E/F9=${this.cat === 'active' ? 'замени' : 'уреди'} · K=клуч · A=${this.cat === 'staged' ? 'одобри' : this.cat === 'active' ? '—' : 'пушти во банка'} · X=${this.cat === 'active' ? 'retire' : 'одбиј'}`;
     this.status.setContent(`{gray-fg}${tally}{/gray-fg}\n${safe(this.message)}\n{gray-fg}${hint}{/gray-fg}`);
   }
 
@@ -657,6 +675,8 @@ export class BankReviewTui {
     else if (name === 'a') this.approveOrPush();
     else if (name === 'x') this.rejectWithConfirm();
     else if (name === 'k') this.startKey();
+    else if (name === 'l' || ch === 'l' || ch === 'L') this.learnSelectedExchange();
+    else if (name === 't' || ch === 't' || ch === 'T') this.toggleTrace();
     else if (name === 'r') {
       // MANUAL refresh bypasses the 30 s cross-DB question cache too: if the
       // operator presses R, they mean "read everything again now", not "redraw
@@ -664,6 +684,84 @@ export class BankReviewTui {
       clearProvenanceCache();
       this.message = 'освежено';
       this.reload();
+    }
+  }
+
+  private traceFor(it: ReviewItem): ExchangeTrace | null {
+    if (it.category !== 'enrichment' || !this.masterDb) return null;
+    try { return exchangeTraceByEnrichmentId(this.masterDb, it.id); } catch { return null; }
+  }
+
+  private toggleTrace(): void {
+    const it = this.current();
+    if (!it || it.category !== 'enrichment') {
+      this.message = 'T е достапно за ENRICHMENT ред (траса на рутирање/одговор).';
+      this.renderStatus();
+      this.screen.render();
+      return;
+    }
+    const id = this.oid(it);
+    if (this.traceExpanded.has(id)) this.traceExpanded.delete(id);
+    else this.traceExpanded.add(id);
+    this.message = this.traceExpanded.has(id) ? `детална траса #${it.id}` : `компактна траса #${it.id}`;
+    this.renderAll();
+  }
+
+  /** LEARN THIS EXCHANGE — the single TUI action. All writes are done by the
+   *  central ExchangeEnrichmentService; this screen never writes destinations
+   *  itself. Available on LLM-generated answers in the ENRICHMENT log. */
+  private learnSelectedExchange(): void {
+    const it = this.current();
+    if (!it) return;
+    if (it.category !== 'enrichment') {
+      this.message = 'LEARN THIS EXCHANGE: L е достапно за LLM-генериран ENRICHMENT ред.';
+      this.renderStatus();
+      this.screen.render();
+      return;
+    }
+    let replySource = '';
+    try {
+      const row = this.masterDb?.db.prepare('SELECT reply_source FROM enrichment_queue WHERE id = ?').get(it.id) as
+        { reply_source?: string } | undefined;
+      replySource = String(row?.reply_source ?? '');
+    } catch { /* treat as not LLM */ }
+    if (!/^(?:groq|gemini|llm|hybrid|openai|anthropic)/i.test(replySource)) {
+      this.message = `LEARN THIS EXCHANGE: #${it.id} не е LLM-генериран одговор (reply_source=${replySource || 'непознат'}).`;
+      this.renderStatus();
+      this.screen.render();
+      return;
+    }
+    try {
+      const logDir = path.join(this.projectRoot, 'logs');
+      const logFile = path.join(logDir, 'exchange-enrichment.log');
+      const svc = new ExchangeEnrichmentService({
+        db: this.masterDb!,
+        log: line => {
+          try {
+            fs.mkdirSync(logDir, { recursive: true });
+            fs.appendFileSync(logFile, `${new Date().toISOString()} ${line}\n`);
+          } catch { /* logging is advisory and must never break the action */ }
+        },
+      });
+      const res = svc.learnByEnrichmentId(it.id, { mode: 'operator' });
+      const suffix = res.idempotent ? ' · already learned' : '';
+      if (res.status === 'active') {
+        this.message = `LEARN THIS EXCHANGE #${it.id}: active · ${res.class}/${res.subclass} · LLM-free${suffix}`;
+      } else if (res.status === 'candidate' || res.status === 'quarantined') {
+        this.message = `LEARN THIS EXCHANGE #${it.id}: ${res.status}${suffix} · ${res.reason ?? ''}`;
+      } else if (res.status === 'rejected') {
+        this.message = `LEARN THIS EXCHANGE #${it.id}: rejected${suffix} · ${res.reason ?? ''}`;
+      } else if (res.ok && res.status === 'stored') {
+        this.message = `LEARN THIS EXCHANGE #${it.id}: stored (not active)${suffix}`;
+      } else {
+        this.message = `LEARN THIS EXCHANGE #${it.id}: ${res.status}${suffix} · ${res.reason ?? 'no change'}`;
+      }
+      clearProvenanceCache();
+      this.reload();
+    } catch (e) {
+      this.message = `LEARN THIS EXCHANGE: #${it.id} failed — ${clean((e as Error).message)}`;
+      this.renderStatus();
+      this.screen.render();
     }
   }
 

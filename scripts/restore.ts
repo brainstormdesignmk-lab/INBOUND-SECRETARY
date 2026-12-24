@@ -1,5 +1,6 @@
 #!/usr/bin/env npx tsx
-// restore.ts — Push local backup back to Supabase.
+// restore.ts — Push local backup back to the live Supabase project
+// (qkgioqotxjxffiaufgwd).
 // On-demand. Use when Supabase was down and you need to restore data.
 //
 // Usage:
@@ -12,7 +13,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { execSync } from 'child_process';
 
-const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'euuaycmxfqiruspwjxhd';
+const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'qkgioqotxjxffiaufgwd';
 const BACKUP_DIR = process.argv[2];
 const TABLE_FILTER = process.argv[3]; // optional: restore only one table
 const REST_URL = `https://${PROJECT_REF}.supabase.co/rest/v1`;

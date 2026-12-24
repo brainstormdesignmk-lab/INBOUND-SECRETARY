@@ -19,6 +19,10 @@ export interface ClassDef {
   };
   colloquial: string[];
   inflections: string[];
+  /** Combine the observed misspelling with the case/punctuation/spacing/script/
+   *  diacritic rules so a field row («ШРО Е СО НЕГО . ПРОДАДЕН ИЛИ ?») is itself
+   *  a generated class-table row. Kept opt-in: the older tables are frozen. */
+  combination_typos?: boolean;
 }
 
 export const SET_MARKER_CLASS: ClassDef = {
@@ -1617,6 +1621,57 @@ const PRICE_PER_M2_LIST_CLASS: ClassDef = {
   inflections: ['становиве', 'становите', 'stanovive', 'stanovite'],
 };
 
+const OFFERED_FOLLOW_UP_CLASS: ClassDef = {
+  class: 'offered-follow-up',
+  file: 'data/lexicon-offered-follow-up.json',
+  structural_forms: [
+    'accept_bare', 'named_rate', 'named_comparison', 'named_list',
+    'named_details', 'named_last_one', 'named_saw_one',
+    'named_this_one', 'named_that_one', 'named_both',
+  ],
+  lexical: {
+    cyrillic: {
+      accept_bare: ['сакам', 'да', 'може', 'во ред'],
+      named_rate: ['цена за м2', 'цени по м2', 'цена по квадрат'],
+      named_comparison: ['компарација', 'споредба'],
+      named_list: ['листа', 'листата', 'цени'],
+      named_details: ['детали', 'деталите'],
+      named_last_one: ['последниот', 'последниот стан'],
+      named_saw_one: ['тој што го видов'],
+      named_this_one: ['овој', 'оваа', 'ова'],
+      named_that_one: ['тој', 'таа', 'тоа'],
+      named_both: ['двата', 'двете'],
+    },
+    latin: {
+      accept_bare: ['sakam', 'da', 'moze', 'vo red'],
+      named_rate: ['cena za m2', 'ceni po m2', 'cena po kvadrat'],
+      named_comparison: ['komparacija', 'sporedba'],
+      named_list: ['lista', 'listata'],
+      named_details: ['detali', 'detalite'],
+      named_last_one: ['posledniot', 'posledniot stan'],
+      named_saw_one: ['toj sto go vidov'],
+      named_this_one: ['ovoj', 'ovaa', 'ova'],
+      named_that_one: ['toj', 'taa', 'toa'],
+      named_both: ['dvata', 'dvete'],
+    },
+    english: {
+      accept_bare: ['yes', 'ok', 'please', 'sure', 'go ahead'],
+      named_rate: ['price per m2', 'price per square metre', 'price per m²'],
+      named_comparison: ['comparison', 'compare them'],
+      named_list: ['list', 'the list'],
+      named_details: ['details', 'the details'],
+      named_last_one: ['the last one', 'the last flat'],
+      named_saw_one: ['the one i saw'],
+      named_this_one: ['this one'],
+      named_that_one: ['that one'],
+      named_both: ['both'],
+    },
+  },
+  colloquial: ['сакам', 'цена за м2', 'sakam', 'price per m2'],
+  inflections: ['-от/-та/-то/-те', '-от/-иот/-ата'],
+  combination_typos: true,
+};
+
 const REGION_FILTER_CLASS: ClassDef = {
   class: 'region-filter',
   file: 'data/lexicon-region-filter.json',
@@ -1725,6 +1780,153 @@ const UNAVAILABLE_FOLLOWUP_CLASS: ClassDef = {
   },
   colloquial: ['а што е со него', 'дали е продаден', 'кога ќе биде слободен', 'is it sold', 'when will it be free'],
   inflections: ['-ен/-ена/-ено', '-ат/-ата', '-от/-та'],
+};
+
+/** CLASS O — SOLD OR WITHDRAWN: after the missing/taken notice (or when the
+ *  chat/session/history/feed names the property), the client asks whether the
+ *  property is sold/withdrawn/taken/available or when it is free again. The
+ *  grammar folds the known «што»→«шро» typo through foldKnownTypos; the class
+ *  table is generated from these forms and all typo dimensions. */
+const SOLD_OR_WITHDRAWN_CLASS: ClassDef = {
+  class: 'sold-or-withdrawn',
+  file: 'data/lexicon-sold-or-withdrawn.json',
+  structural_forms: ['status_question', 'release_date_question'],
+  lexical: {
+    cyrillic: {
+      status_question: [
+        'што е со него', 'што е со неа', 'што се случи со него', 'што се случи со неа',
+        'што е со него . продаден или ?',
+        'продаден или', 'продаден или тргнат', 'продаден или тргнат по барање на сопственикот',
+        'дали е продаден', 'дали е продадена', 'дали е изнајмен', 'дали е изнајмена',
+        'дали е издаден', 'дали е издадена', 'дали е тргнат', 'дали е тргната',
+        'дали е повлечен', 'дали е повлечена', 'дали е активен', 'дали е активна',
+        'дали е достапен', 'дали е достапна', 'дали е резервиран', 'дали е резервирана',
+        'уште е достапен', 'дали уште е достапен', 'дали сè уште е достапен',
+        'зошто го нема', 'зошто ја нема', 'зошто го нема на оглас',
+        'го видов на оглас', 'ја видов на оглас', 'видов на оглас',
+        'го видов на сајт', 'ја видов на сајтот', 'го видов на страната',
+        'каков е статусот', 'дали е слободен', 'дали е слободна',
+      ],
+      release_date_question: [
+        'кога ќе биде слободен', 'кога ќе биде слободна',
+        'кога ќе се ослободи', 'кога се ослободува', 'кога ќе се празни',
+        'кога ќе биде достапен', 'кога ќе биде достапна',
+        'од кој датум би бил слободен', 'од кој датум ќе биде слободен',
+        'од кој датум е слободен', 'од кога е слободен', 'од кога ќе биде слободен',
+        'кога повторно ќе биде достапен', 'кога излегува од оглас',
+      ],
+    },
+    latin: {
+      status_question: [
+        'sto e so nego', 'sto e so nea', 'sto se sluci so nego', 'sto se sluci so nea',
+        'sto e so nego . prodaden ili ?', 'shto e so nego . prodaden ili ?',
+        'prodaden ili', 'prodaden ili trgnat', 'prodaden ili trgnat po baranie na sopstvenikot',
+        'dali e prodaden', 'dali e prodadena', 'dali e iznajmen', 'dali e iznajmena',
+        'dali e izdaden', 'dali e izdadena', 'dali e trgnat', 'dali e trgnata',
+        'dali e povlecen', 'dali e povlecena', 'dali e aktiven', 'dali e aktivna',
+        'dali e dostapen', 'dali e dostapna', 'dali e rezerviran', 'dali e rezervirana',
+        'uste e dostapen', 'dali uste e dostapen', 'dali se uste e dostapen',
+        'zosto go nema', 'zosto ja nema', 'zosto go nema na oglas',
+        'go vidov na oglas', 'ja vidov na oglas', 'vidov na oglas',
+        'go vidov na sajt', 'ja vidov na sajtot', 'go vidov na stranata',
+        'kakov e statusot', 'dali e sloboden', 'dali e slobodna',
+      ],
+      release_date_question: [
+        'koga kje bide sloboden', 'koga kje bide slobodna',
+        'koga kje se oslobodi', 'koga se oslobodova', 'koga kje se prazni',
+        'koga kje bide dostapen', 'koga kje bide dostapna',
+        'od koj datum bi bil sloboden', 'od koj datum kje bide sloboden',
+        'od koj datum e sloboden', 'od koga e sloboden', 'od koga kje bide sloboden',
+        'koga povtorno kje bide dostapen', 'koga izleguva od oglas',
+      ],
+    },
+    english: {
+      status_question: [
+        'what about it', 'what about the flat', 'what happened to it',
+        'sold or', 'sold or withdrawn', "sold or withdrawn at owner's request",
+        'is it sold', 'was it sold', 'is it rented', 'has it been rented',
+        'is it withdrawn', 'is it taken', 'is it gone', 'is it still available',
+        'is it available', 'is it active', 'is it reserved', 'why is it gone',
+        'i saw it on the listing', 'i saw it on the website', 'i saw it in the ad',
+        'i saw it on your site',
+      ],
+      release_date_question: [
+        'when will it be free', 'when will it be available again', 'when is it released',
+        'when does it become available', 'from which date will it be available',
+        'from what date will it be free', 'what date will it be free',
+        'is it free', 'when is it free again',
+      ],
+    },
+  },
+  colloquial: ['што е со него', 'продаден или', 'кога ќе биде слободен', 'is it sold', 'sold or'],
+  inflections: ['-ен/-ена/-ено', '-ат/-ата', '-от/-та'],
+  combination_typos: true,
+};
+
+/** CLASS P — NAMED ENTITY INCLUDED: a property named by bare EB, marker,
+ *  definite/ordinal, pair, deictic-seen, correction-reminder or pronoun+EB is
+ *  resolved into the full set the handler acts on in every state (including
+ *  closing). The grammar is the structural reference table; the resolver
+ *  reads arbitrary EB numbers through the same fold. */
+const NAMED_ENTITY_CLASS: ClassDef = {
+  class: 'named-entity',
+  file: 'data/lexicon-named-entity.json',
+  structural_forms: [
+    'bare_eb', 'eb_marker', 'definite_eb', 'pair_eb', 'deictic_seen',
+    'correction_reminder', 'pronoun_plus_eb',
+  ],
+  lexical: {
+    cyrillic: {
+      bare_eb: ['91'],
+      eb_marker: [
+        'евидентен број 91', 'евидентен бр. 91', 'ев 91', 'еб 91', 'број 91',
+      ],
+      definite_eb: ['91-от', '91-та', '91-тиот', 'тој 91', 'таа 91'],
+      pair_eb: ['91 и 66', '65 и 91', '66 и 91', '91, 66'],
+      deictic_seen: [
+        'тој што го видов', 'онаа што ја видов', 'таа што ја видов', 'станов што го видов',
+      ],
+      correction_reminder: [
+        '91 не е земен во предвид', '91 не е земена предвид', 'не си го зела 91 предвид',
+      ],
+      pronoun_plus_eb: [
+        'па види да за него и за 91', 'за него и за 91', 'него и 91', 'за неа и за 91',
+      ],
+    },
+    latin: {
+      bare_eb: ['91'],
+      eb_marker: [
+        'evidenten broj 91', 'evidenten br 91', 'ev 91', 'eb 91', 'eb broj 91',
+        'broj 91', 'sifra 91',
+      ],
+      definite_eb: ['91-ot', '91-ta', 'toj 91', 'taa 91'],
+      pair_eb: ['91 i 66', '65 i 91', '66 i 91', '91, 66'],
+      deictic_seen: [
+        'toj sto go vidov', 'onaa sto ja vidov', 'taa sto ja vidov', 'stanot sto go vidov',
+      ],
+      correction_reminder: [
+        '91 ne e zemen vo predvid', '91 ne e zemena predvid', 'ne si go zela 91 predvid',
+      ],
+      pronoun_plus_eb: [
+        'pa vidi da za nego i za 91', 'za nego i za 91', 'nego i 91', 'za nea i za 91',
+      ],
+    },
+    english: {
+      bare_eb: ['91'],
+      eb_marker: ['EB 91', 'eb 91', 'number 91', 'listing 91', 'unit 91', 'property 91'],
+      definite_eb: ['the 91', 'the one 91', 'that 91', 'flat 91'],
+      pair_eb: ['91 and 66', '65 and 91', '66 and 91', '91 & 66'],
+      deictic_seen: ['the one I saw', 'the one i saw', 'the flat I saw', 'that one I saw'],
+      correction_reminder: [
+        '91 not taken in consideration', '91 is not taken in consideration',
+        "91 wasn't taken into consideration", 'you did not take 91 into consideration',
+      ],
+      pronoun_plus_eb: ['for it and 91', 'it and 91'],
+    },
+  },
+  colloquial: ['91', 'EB 91', 'the one I saw', 'за него и за 91', 'за него и за 91'],
+  inflections: ['-от/-та/-тиот', '-ot/-ta'],
+  combination_typos: true,
 };
 
 /** CLASS H — the land-plot request on the discovery path (operator brief
@@ -1986,6 +2188,175 @@ const MORE_EXPENSIVE_CLASS: ClassDef = {
   inflections: ['-о/-и'],
 };
 
+/** CLASS P — FIND THE PROPERTY HELPFUL (the 10:20–10:45 capture): a client
+ *  refers to a specific property already seen (region + type/rooms + sale
+ *  status + forgotten reference number). The reply enters the helpful
+ *  protocol: searches the feed and serves the row, never buy/rent or budget
+ *  discovery. */
+const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
+  class: 'find-the-property-helpful',
+  file: 'data/lexicon-find-the-property-helpful.json',
+  structural_forms: [
+    'named_property_area', 'forgot_number', 'sale_status_this',
+    'seen_property_area', 'type_area_ref', 'one_in_area',
+  ],
+  lexical: {
+    cyrillic: {
+      named_property_area: [
+        'имавте еден трособен стан во маџар маало',
+        'имавте еден трисобен стан во маџар маало',
+        'имавте еден двособен стан во маџар маало',
+        'имавте трособен стан во маџар маало',
+      ],
+      forgot_number: [
+        'евидентниот број не го запишав',
+        'не го запишав евидентниот број',
+        'евидентниот број не ми е запишан',
+        'не ми е запишан евидентниот број',
+      ],
+      sale_status_this: [
+        'за продажба беше овој',
+        'за продажба беше',
+        'беше за продажба',
+        'овој беше за продажба',
+      ],
+      seen_property_area: [
+        'станот што го видов во маџар маало',
+        'трисобниот стан што го видов во маџар маало',
+        'станот во маџар маало што го видов',
+        'го видов станот во маџар маало',
+      ],
+      type_area_ref: [
+        'станот во маџар маало',
+        'трисобниот стан во маџар маало',
+        'трособниот стан во маџар маало',
+        'двособниот стан во маџар маало',
+        'еден трособен стан во маџар маало',
+        'трособен стан во маџар маало',
+      ],
+      one_in_area: [
+        'тој во маџар маало',
+        'оној во маџар маало',
+        'едниот во маџар маало',
+      ],
+    },
+    latin: {
+      named_property_area: [
+        'imavte eden trosoben stan vo Madzhar Maalo',
+        'imavte eden trisoben stan vo Madzhar Maalo',
+        'imavte eden dvosoben stan vo Madzhar Maalo',
+        'imavte trosoben stan vo Madzhar Maalo',
+      ],
+      forgot_number: [
+        'evidentskiot broj ne go zapisav',
+        'ne go zapisav evidentskiot broj',
+        'evidentskiot broj ne mi e zapisan',
+        'ne mi e zapisan evidentskiot broj',
+      ],
+      sale_status_this: [
+        'za prodazba bese ovoj',
+        'za prodazba bese',
+        'bese za prodazba',
+        'ovoj bese za prodazba',
+      ],
+      seen_property_area: [
+        'stanot sto go vidov vo Madzhar Maalo',
+        'trosobniot stan sto go vidov vo Madzhar Maalo',
+        'stanot vo Madzhar Maalo sto go vidov',
+        'go vidov stanot vo Madzhar Maalo',
+      ],
+      type_area_ref: [
+        'stanot vo Madzhar Maalo',
+        'trosobniot stan vo Madzhar Maalo',
+        'trisobniot stan vo Madzhar Maalo',
+        'dvosobniot stan vo Madzhar Maalo',
+        'eden trosoben stan vo Madzhar Maalo',
+        'trosoben stan vo Madzhar Maalo',
+      ],
+      one_in_area: [
+        'toj vo Madzhar Maalo',
+        'onoj vo Madzhar Maalo',
+        'edniot vo Madzhar Maalo',
+      ],
+    },
+    english: {
+      named_property_area: [
+        'you had a three-bedroom flat in Madzhar Maalo',
+        'you had a three-bedroom apartment in Madzhar Maalo',
+        'you had a two-bedroom flat in Madzhar Maalo',
+        'you had a three-bedroom flat in Madjar Maalo',
+      ],
+      forgot_number: [
+        'i did not write down the reference number',
+        'i did not write the reference number down',
+        'the reference number i did not write down',
+        'i forgot the reference number',
+      ],
+      sale_status_this: [
+        'it was for sale',
+        'this one was for sale',
+        'it was for sale, this one',
+        'that one was for sale',
+      ],
+      seen_property_area: [
+        'the flat i saw in Madzhar Maalo',
+        'the flat that i saw in Madzhar Maalo',
+        'the three-bedroom flat i saw in Madzhar Maalo',
+        'the flat in Madzhar Maalo that i saw',
+      ],
+      type_area_ref: [
+        'the flat in Madzhar Maalo',
+        'the three-bedroom flat in Madzhar Maalo',
+        'the two-bedroom flat in Madzhar Maalo',
+        'a three-bedroom flat in Madzhar Maalo',
+      ],
+      one_in_area: [
+        'the one in Madzhar Maalo',
+        'that one in Madzhar Maalo',
+      ],
+    },
+  },
+  colloquial: ['имавте еден трособен стан во маџар маало', 'you had a three-bedroom flat in Madzhar Maalo'],
+  inflections: ['-от/-ата/-иот', 'стан/станот/станoви'],
+};
+
+/** CLASS Q — PRICES NOT SET BY THE AGENCY (the 10:45 capture): «СКАПИ СЕ
+ *  ЦЕНИВЕ» and its families are evaluations of the owner-set prices, not the
+ *  exhausted-options reply. The reply states that the agency does not form
+ *  property prices; owners do. */
+const PRICES_NOT_SET_BY_AGENCY_CLASS: ClassDef = {
+  class: 'prices-not-set-by-agency',
+  file: 'data/lexicon-prices-not-set-by-agency.json',
+  structural_forms: [
+    'plural_prices_expensive', 'singular_price_expensive', 'bare_expensive',
+    'english_prices_expensive', 'english_bare_expensive',
+  ],
+  lexical: {
+    cyrillic: {
+      plural_prices_expensive: ['скапи се цениве'],
+      singular_price_expensive: ['цената е скапа'],
+      bare_expensive: ['скапо е', 'скапи'],
+    },
+    latin: {
+      plural_prices_expensive: ['skapi se cenive'],
+      singular_price_expensive: ['cenata e skapa'],
+      bare_expensive: ['skapo e', 'skapi'],
+    },
+    english: {
+      english_prices_expensive: [
+        'the prices are expensive',
+        'the price is high',
+        'the price is expensive',
+        'the prices are high',
+        'the price is too high',
+      ],
+      english_bare_expensive: ['too expensive', 'expensive'],
+    },
+  },
+  colloquial: ['скапи се цениве', 'the prices are expensive'],
+  inflections: ['-и/-а/-ата'],
+};
+
 /** CLASS N — the terminal echo (the reflected frame captured after
  *  inactivity). Echoes are the layout's own gutters or the chat-log header;
  *  the input layer ignores them silently and re-sends the client message, never
@@ -2074,12 +2445,17 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'price-per-m2-list': PRICE_PER_M2_LIST_CLASS,
   'region-filter': REGION_FILTER_CLASS,
   'unavailable-followup': UNAVAILABLE_FOLLOWUP_CLASS,
+  'sold-or-withdrawn': SOLD_OR_WITHDRAWN_CLASS,
+  'named-entity': NAMED_ENTITY_CLASS,
+  'offered-follow-up': OFFERED_FOLLOW_UP_CLASS,
   'platz-area': PLATZ_AREA_CLASS,
   'dbe-told-you': DBE_TOLD_YOU_CLASS,
   'place-ring-house': PLACE_RING_HOUSE_CLASS,
   'which-neighborhood': WHICH_NEIGHBORHOOD_CLASS,
   'neighborhood-search': NEIGHBORHOOD_SEARCH_CLASS,
   'more-expensive': MORE_EXPENSIVE_CLASS,
+  'find-the-property-helpful': FIND_THE_PROPERTY_HELPFUL_CLASS,
+  'prices-not-set-by-agency': PRICES_NOT_SET_BY_AGENCY_CLASS,
   'terminal-echo': TERMINAL_ECHO_CLASS,
 };
 

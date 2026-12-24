@@ -11,10 +11,10 @@
 # function that silently degrades every "каде е X?" answer.
 #
 # It also catches the OTHER silent failure: a deploy into the wrong Supabase
-# project. This checkout was `supabase link`ed to METROPOLIS 2 FREEBUFF (empty,
-# 0 properties) while Lina reads QKGIO — publishing there is invisible. Comparing
-# the served `version` against the source's own DEPLOY_VERSION makes that
-# detectable: you get the OLD version back, or 0 rows.
+# project. The live website https://www.metropolis-realestate.de5.net/ and Lina
+# read QKGIO (qkgioqotxjxffiaufgwd) — publishing anywhere else is invisible.
+# Comparing the served `version` against the source's own DEPLOY_VERSION makes
+# that detectable: you get the OLD version back, or 0 rows.
 #
 # Usage:
 #   npm run verify:feed
@@ -67,6 +67,8 @@ const props = Array.isArray(body.properties) ? body.properties : [];
 
 const withGeo = props.filter(p => typeof p.lat === 'number' && typeof p.lon === 'number');
 const withLandmarks = props.filter(p => p.landmarks != null);
+const withCleanPrice = props.filter(p => Object.prototype.hasOwnProperty.call(p, 'cista_cena_eur'));
+const withYardFields = props.filter(p => Object.prototype.hasOwnProperty.call(p, 'dvor') && Object.prototype.hasOwnProperty.call(p, 'dvor_m2'));
 const bySource = {};
 for (const p of props) {
   const k = p.geo_source == null ? '(null)' : String(p.geo_source);
@@ -77,11 +79,19 @@ console.log(`  served version   : ${body.version ?? '— (missing)'}`);
 console.log(`  properties       : ${props.length}`);
 console.log(`  with lat/lon     : ${withGeo.length}`);
 console.log(`  with landmarks   : ${withLandmarks.length}`);
+console.log(`  with clean price : ${withCleanPrice.length}`);
+console.log(`  with dvor_m2     : ${withYardFields.length}`);
 console.log(`  geo_source       : ${JSON.stringify(bySource)}`);
 console.log(`  taken (future)   : ${Array.isArray(body.taken) ? body.taken.length : '— (missing)'}`);
 
 if (!Array.isArray(body.taken)) {
-  bad.push('payload carries no `taken` list — future-release rentals are indistinguishable from missing EBs (deploy public-properties v12)');
+  bad.push('payload carries no `taken` list — future-release rentals are indistinguishable from missing EBs (deploy public-properties v12+)');
+}
+if (props.length > 0 && withCleanPrice.length !== props.length) {
+  bad.push('not every property carries `cista_cena_eur` — the owner clean-price question loses its source (deploy public-properties v13)');
+}
+if (props.length > 0 && withYardFields.length !== props.length) {
+  bad.push('not every property carries `dvor`/`dvor_m2` — yard size answers regress (deploy public-properties v13)');
 }
 if (!body.version) bad.push('payload carries no `version` field');
 else if (expected && body.version !== expected) {
@@ -99,5 +109,5 @@ if (bad.length) {
   for (const b of bad) console.log(`  ✗ ${b}`);
   process.exit(1);
 }
-console.log('  ✓ every property carries the geo columns and the landmarks Lina reads');
+console.log('  ✓ every property carries the geo columns, landmarks, clean-price and yard fields Lina reads');
 NODE

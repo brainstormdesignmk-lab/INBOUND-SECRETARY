@@ -41,6 +41,7 @@ import { LlmClient } from '../src/llm/types';
 import { LandmarkService } from '../src/geo/landmarks';
 import { OfflineMapStore } from '../src/geo/offlineMap';
 import { detectDefer } from '../src/llm/deterministic';
+import { seedVariants } from '../src/data/responseBank';
 
 class FailingLlm implements LlmClient {
   async complete(): Promise<string> { throw new Error('429 quota exhausted'); }
@@ -99,6 +100,19 @@ async function reachPairOnTable(
 const DEFER_COPY = /(?:контактирам|побарам|известам|запишам|забележам|евидентирам)/iu;
 const SPEC_QUESTION = /колку (?:квадрати|спални)|До која (?:сума|цена)|дефинирано максимална цена|по која цена/iu;
 const CARD = /Станот под Евидентен број|Евидентен број \d+/iu;
+
+// OPERATOR DECISION 2026-12-24: this exact defer wording must never serve
+// again. It lived in the followup.defer seed pool; the replacement of a seed
+// line must stay pinned because the seed pool is the boot fallback.
+const REJECTED_DEFER = 'целосно ја разбирам вашата ситуација. ќе зачувам белешка за вашите барања и ќе ве контактирам веднаш штом ќе има можност за посета на недвижноста.';
+
+test('the rejected defer wording is not in the followup.defer seed pool', () => {
+  const pool = seedVariants('followup.defer').map(s => s.toLowerCase().replace(/\s+/g, ' ').trim());
+  assert.ok(pool.length > 0, 'the followup.defer seed pool must stay populated');
+  assert.ok(!pool.includes(REJECTED_DEFER), 'the rejected wording must not return to the seed pool');
+  assert.ok(!pool.some(v => v.includes('зачувам белешка за вашите барања')),
+    'no close variant of the rejected wording may serve from the seed pool');
+});
 
 test('the live goodbye burst defers — no locate ask, no re-served pair', async () => {
   const { handler, sessions, sent, chat } = makeHandler();

@@ -1,0 +1,254 @@
+{
+  "class": "offered-follow-up",
+  "structural_forms": [
+    "accept_bare",
+    "named_rate",
+    "named_comparison",
+    "named_list",
+    "named_details",
+    "named_last_one",
+    "named_saw_one",
+    "named_this_one",
+    "named_that_one",
+    "named_both"
+  ],
+  "variants": {
+    "cyrillic": {
+      "accept_bare": [
+        "сакам",
+        "да",
+        "може",
+        "во ред"
+      ],
+      "named_rate": [
+        "цена за м2",
+        "цени по м2",
+        "цена по квадрат"
+      ],
+      "named_comparison": [
+        "компарација",
+        "споредба"
+      ],
+      "named_list": [
+        "листа",
+        "листата",
+        "цени"
+      ],
+      "named_details": [
+        "детали",
+        "деталите"
+      ],
+      "named_last_one": [
+        "последниот",
+        "последниот стан"
+      ],
+      "named_saw_one": [
+        "тој што го видов"
+      ],
+      "named_this_one": [
+        "овој",
+        "оваа",
+        "ова"
+      ],
+      "named_that_one": [
+        "тој",
+        "таа",
+        "тоа"
+      ],
+      "named_both": [
+        "двата",
+        "двете"
+      ]
+    },
+    "latin": {
+      "accept_bare": [
+        "sakam",
+        "da",
+        "moze",
+        "vo red"
+      ],
+      "named_rate": [
+        "cena za m2",
+        "ceni po m2",
+        "cena po kvadrat"
+      ],
+      "named_comparison": [
+        "komparacija",
+        "sporedba"
+      ],
+      "named_list": [
+        "lista",
+        "listata"
+      ],
+      "named_details": [
+        "detali",
+        "detalite"
+      ],
+      "named_last_one": [
+        "posledniot",
+        "posledniot stan"
+      ],
+      "named_saw_one": [
+        "toj sto go vidov"
+      ],
+      "named_this_one": [
+        "ovoj",
+        "ovaa",
+        "ova"
+      ],
+      "named_that_one": [
+        "toj",
+        "taa",
+        "toa"
+      ],
+      "named_both": [
+        "dvata",
+        "dvete"
+      ]
+    },
+    "english": {
+      "accept_bare": [
+        "yes",
+        "ok",
+        "please",
+        "sure",
+        "go ahead"
+      ],
+      "named_rate": [
+        "price per m2",
+        "price per square metre",
+        "price per m²"
+      ],
+      "named_comparison": [
+        "comparison",
+        "compare them"
+      ],
+      "named_list": [
+        "list",
+        "the list"
+      ],
+      "named_details": [
+        "details",
+        "the details"
+      ],
+      "named_last_one": [
+        "the last one",
+        "the last flat"
+      ],
+      "named_saw_one": [
+        "the one i saw"
+      ],
+      "named_this_one": [
+        "this one"
+      ],
+      "named_that_one": [
+        "that one"
+      ],
+      "named_both": [
+        "both"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "сакам",
+    "цена за м2",
+    "sakam",
+    "price per m2"
+  ],
+  "inflections": [
+    "-от/-та/-то/-те",
+    "-от/-иот/-ата"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190912,
+    "chat_rows": 707,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

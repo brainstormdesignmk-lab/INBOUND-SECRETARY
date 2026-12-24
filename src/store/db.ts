@@ -510,6 +510,94 @@ export class Db {
         );
       `);
     }
+    this.migrateExchangeLearning();
+  }
+
+  /** Minimal V1 conversational-class registry extension. It links the existing
+   *  answer bank (bank_variants / bank_examples), the enrichment queue and the
+   *  classifier/curation ledgers to one class-level asset unit. No second queue
+   *  or routing database: records are keyed to the existing interaction ids. */
+  private migrateExchangeLearning(): void {
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS conversation_classes (
+        id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+        class                TEXT NOT NULL,
+        subclass             TEXT NOT NULL DEFAULT '',
+        description          TEXT NOT NULL DEFAULT '',
+        canonical_answer_key TEXT,
+        canonical_answer     TEXT,
+        status               TEXT NOT NULL DEFAULT 'candidate',
+        llm_free_eligible    INTEGER NOT NULL DEFAULT 0,
+        activation_reason    TEXT,
+        source_chat_id       TEXT,
+        source_chat_log_id   INTEGER,
+        provenance           TEXT NOT NULL DEFAULT '{}',
+        created_at           INTEGER NOT NULL,
+        updated_at           INTEGER NOT NULL,
+        UNIQUE(class, subclass)
+      );
+      CREATE TABLE IF NOT EXISTS class_examples (
+        id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+        class                TEXT NOT NULL,
+        subclass             TEXT NOT NULL DEFAULT '',
+        text                 TEXT NOT NULL,
+        normalized_text      TEXT NOT NULL,
+        expected_class       TEXT NOT NULL,
+        expected_label       TEXT NOT NULL,
+        kind                 TEXT NOT NULL,
+        state                TEXT NOT NULL DEFAULT '',
+        sig                  TEXT NOT NULL DEFAULT '',
+        sig_key              TEXT NOT NULL DEFAULT '',
+        context              TEXT NOT NULL DEFAULT '{}',
+        validated            INTEGER NOT NULL DEFAULT 0,
+        label_confidence     TEXT NOT NULL DEFAULT 'candidate',
+        source_chat_id       TEXT,
+        source_chat_log_id   INTEGER,
+        provenance           TEXT NOT NULL DEFAULT '{}',
+        batch_exported_at    INTEGER,
+        created_at           INTEGER NOT NULL,
+        UNIQUE(class, kind, expected_label, normalized_text, state, sig_key)
+      );
+      CREATE INDEX IF NOT EXISTS idx_class_examples_class ON class_examples(class, kind);
+      CREATE TABLE IF NOT EXISTS class_replay_tests (
+        id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+        class                TEXT NOT NULL,
+        subclass             TEXT NOT NULL DEFAULT '',
+        name                 TEXT NOT NULL,
+        kind                 TEXT NOT NULL,
+        input_text           TEXT NOT NULL,
+        state                TEXT NOT NULL DEFAULT '',
+        context              TEXT NOT NULL DEFAULT '{}',
+        expected_class       TEXT,
+        expected_subclass    TEXT,
+        expected_label       TEXT NOT NULL,
+        source_chat_id       TEXT,
+        source_chat_log_id   INTEGER,
+        provenance           TEXT NOT NULL DEFAULT '{}',
+        created_at           INTEGER NOT NULL,
+        UNIQUE(class, name, input_text, state)
+      );
+      CREATE TABLE IF NOT EXISTS exchange_learnings (
+        id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+        chat_id              TEXT NOT NULL,
+        inbound_message_id   INTEGER NOT NULL,
+        answer_message_id    INTEGER,
+        enrichment_queue_id  INTEGER,
+        class                TEXT,
+        subclass             TEXT,
+        status               TEXT NOT NULL DEFAULT 'pending',
+        reason               TEXT,
+        answer_key           TEXT,
+        source_record_ids    TEXT NOT NULL DEFAULT '{}',
+        counts               TEXT NOT NULL DEFAULT '{}',
+        steps                TEXT NOT NULL DEFAULT '[]',
+        provenance           TEXT NOT NULL DEFAULT '{}',
+        created_at           INTEGER NOT NULL,
+        updated_at           INTEGER NOT NULL,
+        UNIQUE(chat_id, inbound_message_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_exchange_learnings_class ON exchange_learnings(class, status);
+    `);
   }
 
   close(): void {

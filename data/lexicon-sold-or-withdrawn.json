@@ -1,0 +1,269 @@
+{
+  "class": "sold-or-withdrawn",
+  "structural_forms": [
+    "status_question",
+    "release_date_question"
+  ],
+  "variants": {
+    "cyrillic": {
+      "status_question": [
+        "што е со него",
+        "што е со неа",
+        "што се случи со него",
+        "што се случи со неа",
+        "што е со него . продаден или ?",
+        "продаден или",
+        "продаден или тргнат",
+        "продаден или тргнат по барање на сопственикот",
+        "дали е продаден",
+        "дали е продадена",
+        "дали е изнајмен",
+        "дали е изнајмена",
+        "дали е издаден",
+        "дали е издадена",
+        "дали е тргнат",
+        "дали е тргната",
+        "дали е повлечен",
+        "дали е повлечена",
+        "дали е активен",
+        "дали е активна",
+        "дали е достапен",
+        "дали е достапна",
+        "дали е резервиран",
+        "дали е резервирана",
+        "уште е достапен",
+        "дали уште е достапен",
+        "дали сè уште е достапен",
+        "зошто го нема",
+        "зошто ја нема",
+        "зошто го нема на оглас",
+        "го видов на оглас",
+        "ја видов на оглас",
+        "видов на оглас",
+        "го видов на сајт",
+        "ја видов на сајтот",
+        "го видов на страната",
+        "каков е статусот",
+        "дали е слободен",
+        "дали е слободна"
+      ],
+      "release_date_question": [
+        "кога ќе биде слободен",
+        "кога ќе биде слободна",
+        "кога ќе се ослободи",
+        "кога се ослободува",
+        "кога ќе се празни",
+        "кога ќе биде достапен",
+        "кога ќе биде достапна",
+        "од кој датум би бил слободен",
+        "од кој датум ќе биде слободен",
+        "од кој датум е слободен",
+        "од кога е слободен",
+        "од кога ќе биде слободен",
+        "кога повторно ќе биде достапен",
+        "кога излегува од оглас"
+      ]
+    },
+    "latin": {
+      "status_question": [
+        "sto e so nego",
+        "sto e so nea",
+        "sto se sluci so nego",
+        "sto se sluci so nea",
+        "sto e so nego . prodaden ili ?",
+        "shto e so nego . prodaden ili ?",
+        "prodaden ili",
+        "prodaden ili trgnat",
+        "prodaden ili trgnat po baranie na sopstvenikot",
+        "dali e prodaden",
+        "dali e prodadena",
+        "dali e iznajmen",
+        "dali e iznajmena",
+        "dali e izdaden",
+        "dali e izdadena",
+        "dali e trgnat",
+        "dali e trgnata",
+        "dali e povlecen",
+        "dali e povlecena",
+        "dali e aktiven",
+        "dali e aktivna",
+        "dali e dostapen",
+        "dali e dostapna",
+        "dali e rezerviran",
+        "dali e rezervirana",
+        "uste e dostapen",
+        "dali uste e dostapen",
+        "dali se uste e dostapen",
+        "zosto go nema",
+        "zosto ja nema",
+        "zosto go nema na oglas",
+        "go vidov na oglas",
+        "ja vidov na oglas",
+        "vidov na oglas",
+        "go vidov na sajt",
+        "ja vidov na sajtot",
+        "go vidov na stranata",
+        "kakov e statusot",
+        "dali e sloboden",
+        "dali e slobodna"
+      ],
+      "release_date_question": [
+        "koga kje bide sloboden",
+        "koga kje bide slobodna",
+        "koga kje se oslobodi",
+        "koga se oslobodova",
+        "koga kje se prazni",
+        "koga kje bide dostapen",
+        "koga kje bide dostapna",
+        "od koj datum bi bil sloboden",
+        "od koj datum kje bide sloboden",
+        "od koj datum e sloboden",
+        "od koga e sloboden",
+        "od koga kje bide sloboden",
+        "koga povtorno kje bide dostapen",
+        "koga izleguva od oglas"
+      ]
+    },
+    "english": {
+      "status_question": [
+        "what about it",
+        "what about the flat",
+        "what happened to it",
+        "sold or",
+        "sold or withdrawn",
+        "sold or withdrawn at owner's request",
+        "is it sold",
+        "was it sold",
+        "is it rented",
+        "has it been rented",
+        "is it withdrawn",
+        "is it taken",
+        "is it gone",
+        "is it still available",
+        "is it available",
+        "is it active",
+        "is it reserved",
+        "why is it gone",
+        "i saw it on the listing",
+        "i saw it on the website",
+        "i saw it in the ad",
+        "i saw it on your site"
+      ],
+      "release_date_question": [
+        "when will it be free",
+        "when will it be available again",
+        "when is it released",
+        "when does it become available",
+        "from which date will it be available",
+        "from what date will it be free",
+        "what date will it be free",
+        "is it free",
+        "when is it free again"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "што е со него",
+    "продаден или",
+    "кога ќе биде слободен",
+    "is it sold",
+    "sold or"
+  ],
+  "inflections": [
+    "-ен/-ена/-ено",
+    "-ат/-ата",
+    "-от/-та"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190730,
+    "chat_rows": 683,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

@@ -1,0 +1,155 @@
+{
+  "class": "prices-not-set-by-agency",
+  "structural_forms": [
+    "plural_prices_expensive",
+    "singular_price_expensive",
+    "bare_expensive",
+    "english_prices_expensive",
+    "english_bare_expensive"
+  ],
+  "variants": {
+    "cyrillic": {
+      "plural_prices_expensive": [
+        "скапи се цениве"
+      ],
+      "singular_price_expensive": [
+        "цената е скапа"
+      ],
+      "bare_expensive": [
+        "скапо е",
+        "скапи"
+      ],
+      "english_prices_expensive": [],
+      "english_bare_expensive": []
+    },
+    "latin": {
+      "plural_prices_expensive": [
+        "skapi se cenive"
+      ],
+      "singular_price_expensive": [
+        "cenata e skapa"
+      ],
+      "bare_expensive": [
+        "skapo e",
+        "skapi"
+      ],
+      "english_prices_expensive": [],
+      "english_bare_expensive": []
+    },
+    "english": {
+      "plural_prices_expensive": [],
+      "singular_price_expensive": [],
+      "bare_expensive": [],
+      "english_prices_expensive": [
+        "the prices are expensive",
+        "the price is high",
+        "the price is expensive",
+        "the prices are high",
+        "the price is too high"
+      ],
+      "english_bare_expensive": [
+        "too expensive",
+        "expensive"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "скапи се цениве",
+    "the prices are expensive"
+  ],
+  "inflections": [
+    "-и/-а/-ата"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190913,
+    "chat_rows": 719,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

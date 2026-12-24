@@ -1,5 +1,6 @@
 #!/usr/bin/env npx tsx
-// backup.ts — Full backup of Supabase FREEBUFF project to local storage.
+// backup.ts — Full backup of the live Supabase project (qkgioqotxjxffiaufgwd)
+// to local storage.
 // On-demand (not cron). Run manually when you want a snapshot.
 //
 // Usage:
@@ -12,7 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import Database from 'better-sqlite3';
 
-const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'euuaycmxfqiruspwjxhd';
+const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'qkgioqotxjxffiaufgwd';
 const BACKUP_DIR = process.argv[2] || process.env.BACKUP_DIR || '/home/metropolis2/Documents/NEKRETNINI_BACKUP/backup';
 const REST_URL = `https://${PROJECT_REF}.supabase.co/rest/v1`;
 const STORAGE_URL = `https://${PROJECT_REF}.supabase.co/storage/v1/object/public/property-images`;

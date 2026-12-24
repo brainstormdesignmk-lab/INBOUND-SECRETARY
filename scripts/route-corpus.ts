@@ -12,25 +12,30 @@
 import { writeFileSync } from 'fs';
 import { Db } from '../src/store/db';
 import { ClassifyTurnStore } from '../src/store/classifyTurns';
-import { selectCorpus, corpusStats } from '../src/scripts/routeCorpus';
+import { selectCorpus, corpusStats, selectClassCorpus } from '../src/scripts/routeCorpus';
 
 const args = process.argv.slice(2);
 const emitIdx = args.indexOf('--emit');
 const sinceIdx = args.indexOf('--since');
+const dbIdx = args.indexOf('--db');
+const dbPath = dbIdx !== -1 ? args[dbIdx + 1]! : (process.env.DB_PATH || 'data/lina.db');
 const withNegatives = args.includes('--with-negatives');
+const withClassExamples = args.includes('--include-class-examples');
 const sinceMs = sinceIdx !== -1 ? Date.parse(args[sinceIdx + 1]!) : 0;
 if (sinceIdx !== -1 && !Number.isFinite(sinceMs)) {
   console.error('[route:corpus] --since needs a parseable date');
   process.exit(2);
 }
 
-const db = new Db(process.env.DB_PATH || 'data/lina.db');
+const db = new Db(dbPath);
 const store = new ClassifyTurnStore(db);
 const includeDet = args.includes('--include-det');
-const { rows, dropped } = selectCorpus(store, { sinceMs, includeNegatives: withNegatives, includeDet });
+const { rows: turnRows, dropped } = selectCorpus(store, { sinceMs, includeNegatives: withNegatives, includeDet });
+const classRows = withClassExamples ? selectClassCorpus(db) : [];
+const rows = [...turnRows, ...classRows].sort((a, b) => a.createdAt - b.createdAt);
 const stats = corpusStats(rows);
 
-console.log(`[route:corpus] teachable rows=${stats.total}`);
+console.log(`[route:corpus] teachable rows=${stats.total}${withClassExamples ? ` (turns=${turnRows.length}, class_examples=${classRows.length})` : ''}`);
 console.log(`[route:corpus] identities=${stats.distinctIdentities} repeated=${stats.repeatedIdentities}`);
 // WHAT WAS LINKED BUT MAY NOT TEACH — printed, never silent: a corpus that
 // quietly drops 57 of 72 rows is why the row count looked like a mystery.

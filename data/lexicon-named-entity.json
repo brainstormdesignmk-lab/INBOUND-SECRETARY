@@ -1,0 +1,243 @@
+{
+  "class": "named-entity",
+  "structural_forms": [
+    "bare_eb",
+    "eb_marker",
+    "definite_eb",
+    "pair_eb",
+    "deictic_seen",
+    "correction_reminder",
+    "pronoun_plus_eb"
+  ],
+  "variants": {
+    "cyrillic": {
+      "bare_eb": [
+        "91"
+      ],
+      "eb_marker": [
+        "евидентен број 91",
+        "евидентен бр. 91",
+        "ев 91",
+        "еб 91",
+        "број 91"
+      ],
+      "definite_eb": [
+        "91-от",
+        "91-та",
+        "91-тиот",
+        "тој 91",
+        "таа 91"
+      ],
+      "pair_eb": [
+        "91 и 66",
+        "65 и 91",
+        "66 и 91",
+        "91, 66"
+      ],
+      "deictic_seen": [
+        "тој што го видов",
+        "онаа што ја видов",
+        "таа што ја видов",
+        "станов што го видов"
+      ],
+      "correction_reminder": [
+        "91 не е земен во предвид",
+        "91 не е земена предвид",
+        "не си го зела 91 предвид"
+      ],
+      "pronoun_plus_eb": [
+        "па види да за него и за 91",
+        "за него и за 91",
+        "него и 91",
+        "за неа и за 91"
+      ]
+    },
+    "latin": {
+      "bare_eb": [
+        "91"
+      ],
+      "eb_marker": [
+        "evidenten broj 91",
+        "evidenten br 91",
+        "ev 91",
+        "eb 91",
+        "eb broj 91",
+        "broj 91",
+        "sifra 91"
+      ],
+      "definite_eb": [
+        "91-ot",
+        "91-ta",
+        "toj 91",
+        "taa 91"
+      ],
+      "pair_eb": [
+        "91 i 66",
+        "65 i 91",
+        "66 i 91",
+        "91, 66"
+      ],
+      "deictic_seen": [
+        "toj sto go vidov",
+        "onaa sto ja vidov",
+        "taa sto ja vidov",
+        "stanot sto go vidov"
+      ],
+      "correction_reminder": [
+        "91 ne e zemen vo predvid",
+        "91 ne e zemena predvid",
+        "ne si go zela 91 predvid"
+      ],
+      "pronoun_plus_eb": [
+        "pa vidi da za nego i za 91",
+        "za nego i za 91",
+        "nego i 91",
+        "za nea i za 91"
+      ]
+    },
+    "english": {
+      "bare_eb": [
+        "91"
+      ],
+      "eb_marker": [
+        "EB 91",
+        "eb 91",
+        "number 91",
+        "listing 91",
+        "unit 91",
+        "property 91"
+      ],
+      "definite_eb": [
+        "the 91",
+        "the one 91",
+        "that 91",
+        "flat 91"
+      ],
+      "pair_eb": [
+        "91 and 66",
+        "65 and 91",
+        "66 and 91",
+        "91 & 66"
+      ],
+      "deictic_seen": [
+        "the one I saw",
+        "the one i saw",
+        "the flat I saw",
+        "that one I saw"
+      ],
+      "correction_reminder": [
+        "91 not taken in consideration",
+        "91 is not taken in consideration",
+        "91 wasn't taken into consideration",
+        "you did not take 91 into consideration"
+      ],
+      "pronoun_plus_eb": [
+        "for it and 91",
+        "it and 91"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "91",
+    "EB 91",
+    "the one I saw",
+    "за него и за 91",
+    "за него и за 91"
+  ],
+  "inflections": [
+    "-от/-та/-тиот",
+    "-ot/-ta"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190730,
+    "chat_rows": 683,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

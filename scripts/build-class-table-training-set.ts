@@ -25,7 +25,7 @@ import { normalizeMc } from '../src/llm/normalize';
 
 const ROOT = path.resolve(__dirname, '..');
 
-type Source = 'class_table' | 'verified_routing_example' | 'verified_case_alias' | 'operator_correction';
+type Source = 'class_table' | 'verified_routing_example' | 'verified_case_alias' | 'operator_correction' | 'enriched_exchange';
 
 interface Example {
   text: string;
@@ -53,6 +53,12 @@ interface Example {
   case_id?: number;
   alias_source?: string | null;
   note?: string | null;
+  // V1 enriched class examples: class/subclass, context features and provenance.
+  subclass?: string;
+  label_confidence?: string;
+  context?: Record<string, unknown>;
+  source_record_ids?: Record<string, number | null>;
+  exchange_provenance?: Record<string, unknown>;
 }
 
 function scriptOf(text: string): 'Cyrillic' | 'Latin' | 'unknown' {
@@ -139,6 +145,7 @@ function classSemanticGroup(cls: string, form: string): string {
   if (cls === 'site-listing') return 'site-listing:site-listing-referent';
   if (cls === 'the-last-one') return 'the-last-one:last-one-and-full-list';
   if (cls === 'price-per-m2-list') return 'price-per-m2-list:all-served-rates';
+  if (cls === 'offered-follow-up') return 'offered-follow-up:offered-follow-up'; 
   if (cls === 'region-filter') return 'region-filter:region-as-filter';
   // Batch 2026-12-22 (Classes H–N): one semantic group per class question.
   if (cls === 'platz-area') return 'platz-area:plot-criteria';
@@ -148,6 +155,8 @@ function classSemanticGroup(cls: string, form: string): string {
   if (cls === 'neighborhood-search') return 'neighborhood-search:named-area-stock';
   if (cls === 'more-expensive') return 'more-expensive:price-extension';
   if (cls === 'terminal-echo') return 'terminal-echo:screen-echo-recovery';
+  if (cls === 'find-the-property-helpful') return 'find-the-property-helpful:specific-property-recall';
+  if (cls === 'prices-not-set-by-agency') return 'prices-not-set-by-agency:owner-set-price';
   return `${cls}:${form}`;
 }
 
@@ -158,6 +167,7 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'region-filter') return 'discovery';
   if (cls === 'platz-area' || cls === 'dbe-told-you' || cls === 'place-ring-house') return 'discovery';
   if (cls === 'which-neighborhood' || cls === 'neighborhood-search' || cls === 'more-expensive') return 'presentation';
+  if (cls === 'find-the-property-helpful' || cls === 'prices-not-set-by-agency') return 'presentation';
   return 'unknown';
 }
 
@@ -474,6 +484,105 @@ function readOperatorCorrections(dbPath: string): { rows: Example[]; note: strin
   return { rows, note: `operator corrections: file=${fileRows}, /curate DB=${dbRows}, unique=${rows.length}.` };
 }
 
+/** V1 enriched class examples (validated only) live under the same
+ *  `route_to_class:<class>` namespace as the generated class tables. Candidate
+ *  paraphrases and non-active (candidate/rejected/rolled-back) classes are
+ *  never exported; the historical degraded classifier label is never used. */
+function readEnrichedExchange(dbPath: string): { rows: Example[]; ids: number[]; note: string } {
+  if (!dbPath || !fs.existsSync(dbPath)) return { rows: [], ids: [], note: 'no DB; enriched examples=0.' };
+  let db: Database.Database | null = null;
+  try {
+    db = new Database(dbPath, { readonly: true, fileMustExist: true });
+    const tables = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as Array<{ name: string }>).map(r => r.name));
+    if (!tables.has('class_examples') || !tables.has('conversation_classes')) {
+      return { rows: [], ids: [], note: 'class registry tables absent; enriched examples=0.' };
+    }
+    const raw = db.prepare(`
+      SELECT ce.* FROM class_examples ce
+      WHERE ce.validated = 1
+        AND EXISTS (
+          SELECT 1 FROM conversation_classes cc
+          WHERE cc.class = ce.class AND cc.subclass = ce.subclass AND cc.status = 'active'
+        )
+      ORDER BY CASE ce.kind
+                 WHEN 'original' THEN 0 WHEN 'paraphrase' THEN 1
+                 WHEN 'context_negative' THEN 2 ELSE 3 END,
+               ce.id ASC
+    `).all() as Array<Record<string, any>>;
+    const rows: Example[] = [];
+    const ids: number[] = [];
+    for (const r of raw) {
+      const text = String(r.text ?? '').trim();
+      const label = String(r.expected_label ?? '').trim();
+      if (!text || !label) continue;
+      const expectedClass = String(r.expected_class ?? '').trim();
+      const cls = expectedClass === 'UNRESOLVED' ? 'abstain_unresolved' : expectedClass;
+      let provenanceObj: Record<string, unknown> = {};
+      try { provenanceObj = JSON.parse(String(r.provenance ?? '{}')) as Record<string, unknown>; } catch { /* keep empty */ }
+      let ctxObj: Record<string, unknown> = {};
+      try { ctxObj = JSON.parse(String(r.context ?? '{}')) as Record<string, unknown>; } catch { /* keep empty */ }
+      const idsObj = provenanceObj.sourceRecordIds && typeof provenanceObj.sourceRecordIds === 'object'
+        ? provenanceObj.sourceRecordIds as Record<string, number | null> : undefined;
+      rows.push({
+        text,
+        normalized_text: String(r.normalized_text ?? normalizeMc(text).toLowerCase()),
+        state: String(r.state ?? ''),
+        slot_signature: String(r.sig ?? ''),
+        verified_label: label,
+        source: 'enriched_exchange',
+        class: cls,
+        structural_form: `exchange:${String(r.kind ?? 'example')}`,
+        script: scriptOf(text),
+        language: languageOf(text),
+        typo: false,
+        rules: [
+          'enriched_exchange',
+          `kind:${String(r.kind ?? 'example')}`,
+          `confidence:${String(r.label_confidence ?? 'validated')}`,
+          `source_class:${String(r.class ?? '')}/${String(r.subclass ?? '')}`,
+        ],
+        semantic_group: `enriched:${String(r.class ?? '')}:${String(r.kind ?? '')}:${normalizeMc(text).toLowerCase()}`,
+        split: 'train',
+        provenance: `${dbPath}#class_examples:${String(r.id)}`,
+        subclass: String(r.subclass ?? ''),
+        label_confidence: String(r.label_confidence ?? 'validated'),
+        context: ctxObj,
+        source_record_ids: idsObj,
+        exchange_provenance: provenanceObj,
+      });
+      ids.push(Number(r.id));
+    }
+    return {
+      rows, ids,
+      note: `validated enriched examples=${rows.length} (candidate paraphrases excluded; non-active/rolled-back classes excluded).`,
+    };
+  } catch (e) {
+    return { rows: [], ids: [], note: `enriched examples unreadable: ${(e as Error).message}` };
+  } finally {
+    db?.close();
+  }
+}
+
+function markEnrichedExported(dbPath: string, ids: number[]): number {
+  if (!ids.length || !dbPath || !fs.existsSync(dbPath)) return 0;
+  let db: Database.Database | null = null;
+  try {
+    db = new Database(dbPath);
+    const now = Date.now();
+    const stmt = db.prepare('UPDATE class_examples SET batch_exported_at = ? WHERE id = ? AND batch_exported_at IS NULL');
+    const tx = db.transaction((list: number[]) => {
+      let n = 0;
+      for (const id of list) n += stmt.run(now, id).changes;
+      return n;
+    });
+    return tx(ids);
+  } catch {
+    return 0;
+  } finally {
+    db?.close();
+  }
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const dbArgIdx = args.indexOf('--db');
@@ -485,11 +594,12 @@ function main(): void {
   const verified = readVerifiedRouting(dbPath);
   const aliases = readVerifiedCaseAliases(dbPath);
   const corrections = readOperatorCorrections(dbPath);
+  const enriched = readEnrichedExchange(dbPath);
 
-  // Deduplicate by source + label + text across the four sources.
+  // Deduplicate by source + label + text across the five sources.
   const rows: Example[] = [];
   const seen = new Set<string>();
-  for (const group of [classTables.rows, verified.rows, aliases.rows, corrections.rows]) {
+  for (const group of [classTables.rows, verified.rows, aliases.rows, corrections.rows, enriched.rows]) {
     for (const r of group) {
       const key = `${r.source}\u0000${r.verified_label}\u0000${r.text}`;
       if (seen.has(key)) continue;
@@ -502,6 +612,7 @@ function main(): void {
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'class-table-training-set.jsonl');
   fs.writeFileSync(outPath, rows.map(r => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''));
+  const enrichedMarked = markEnrichedExported(dbPath, enriched.ids);
 
   const total = rows.length;
   const perSource = counts(rows, 'source');
@@ -514,6 +625,8 @@ function main(): void {
     'the-last-one', 'price-per-m2-list', 'region-filter',
     'platz-area', 'dbe-told-you', 'place-ring-house', 'which-neighborhood',
     'neighborhood-search', 'more-expensive', 'terminal-echo',
+    'sold-or-withdrawn', 'named-entity', 'offered-follow-up',
+    'find-the-property-helpful', 'prices-not-set-by-agency',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);
   // Every class with no eval row is train-only by construction (one semantic
@@ -548,11 +661,14 @@ function main(): void {
     '- `verified_routing_example` — `router_decisions` with `verification_status = \'verified\'` joined to `routing_interactions`.',
     '- `verified_case_alias` — verified case base aliases (`cases.status = \'verified\'`, alias `alias_source`).',
     '- `operator_correction` — `/curate` events and `training/operator-corrections.jsonl`.',
+    '- `enriched_exchange` — validated class-level examples from `LEARN_EXCHANGE` (same `route_to_class:<class>` namespace; candidates/non-active excluded).',
     '',
     `Class tables: ${classTables.note}.`,
     `Routing DB: ${verified.note}`,
     `Case base: ${aliases.note}`,
     `Operator corrections: ${corrections.note}`,
+    `Enriched exchange: ${enriched.note}`,
+    `Enriched rows marked for next classifier batch: ${enrichedMarked}.`,
     `Candidate backlog (not in training): ${verified.candidate}. Rejected decisions (audit/negatives, not in training): ${verified.rejected}.`,
     `New classes present: ${newClasses ? 'yes' : 'no'} (${NEW_CLASS_NAMES.join(', ')}).`,
     '',

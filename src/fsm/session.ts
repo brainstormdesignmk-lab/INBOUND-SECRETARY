@@ -47,7 +47,7 @@ export interface ServedEntity {
  *  action handler. Additive: no existing slot changes meaning. */
 export interface PendingActionProposal {
   action: 'book_visit' | 'contact_owner' | 'fee_agreement' | 'visit_time'
-    | 'present_set' | 'compare_properties' | 'details';
+    | 'present_set' | 'compare_properties' | 'details' | 'price_per_m2_list';
   /** The question the client is answering, verbatim. */
   question: string;
   chatId: string;
@@ -69,9 +69,10 @@ export interface PendingActionProposal {
    *  «ПОКАЖИ ГИ» answers the offer — the rows are the referent, not the state
    *  the funnel happens to be in. */
   promisedSet?: number[];
-  /** The action the offer promised. `show_promised_set` is served by the
-   *  resolution step itself, before any lane and its state gate. */
-  promisedAction?: 'show_promised_set';
+  /** The action the offer promised. `show_promised_set` / `price_per_m2_list`
+   *  are served by the resolution step itself, before any lane and its state
+   *  gate. */
+  promisedAction?: 'show_promised_set' | 'price_per_m2_list';
   source: 'comparison' | 'served_set' | 'served_entities' | 'reply_fallback' | 'proposal' | 'promised_set';
   answered?: 'yes' | 'no';
 }
@@ -91,7 +92,7 @@ export interface PendingQuestion {
   question: string;
   propertyIds: number[];
   promisedSet?: number[];
-  promisedAction?: 'show_promised_set';
+  promisedAction?: 'show_promised_set' | 'price_per_m2_list';
   recommended?: number;
   alternatives?: number[];
   source?: PendingActionProposal['source'];

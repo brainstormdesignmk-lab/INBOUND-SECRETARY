@@ -78,10 +78,12 @@ export class ChatLogStore {
   }
 
   /** Append one finished turn. Never throws into the turn (a transcript write
-   *  must never break a reply) — the caller is the turn's own close hook. */
-  append(row: ChatLogRow): void {
+   *  must never break a reply) — the caller is the turn's own close hook.
+   *  Returns the new chat_log id so the live enrichment hook can link the
+   *  exchange to its source row without guessing. */
+  append(row: ChatLogRow): number | undefined {
     try {
-      this.db.db.prepare(`INSERT INTO chat_log
+      const info = this.db.db.prepare(`INSERT INTO chat_log
         (chat_id, at, ms, state_before, state_after, source, bank_key, lanes, user_text, reply_text)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         row.chatId, row.at, row.ms ?? null, row.stateBefore, row.stateAfter,
@@ -92,8 +94,10 @@ export class ChatLogStore {
         const cutoff = Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
         this.db.db.prepare('DELETE FROM chat_log WHERE at < ?').run(cutoff);
       }
+      return Number(info.lastInsertRowid);
     } catch (e) {
       console.error('[chat-log] append failed:', (e as Error).message);
+      return undefined;
     }
   }
 

@@ -23,9 +23,10 @@
 # Env overrides:
 #   SUPABASE_PROJECT_REF=<ref>   change which project is expected (deliberate)
 #
-# WHY STEP 0: this checkout was once `supabase link`ed to METROPOLIS 2 FREEBUFF
-# (empty — 0 properties) while Lina reads QKGIO. A deploy there exits 0, prints
-# success, and publishes into the void. Never let that look green again.
+# WHY STEP 0: the live website https://www.metropolis-realestate.de5.net/ and
+# Lina read QKGIO (qkgioqotxjxffiaufgwd). A deploy linked to any other project
+# exits 0, prints success, and publishes into the void. Never let that look
+# green again.
 #
 # WHY STEP 4: public-properties was NOT in this script at all — which is exactly
 # how it drifted into a version that emitted no landmarks and left Lina
@@ -74,9 +75,9 @@ fi
 if [ "$LINKED_REF" != "$LIVE_REF" ]; then
   echo "REFUSING TO DEPLOY — wrong Supabase project."
   echo "  this checkout is linked to : $LINKED_REF"
-  echo "  Lina reads                 : $LIVE_REF"
+  echo "  live site/Lina reads       : $LIVE_REF"
   echo ""
-  echo "  A deploy into '$LINKED_REF' would succeed and change nothing Lina sees."
+  echo "  A deploy into '$LINKED_REF' would succeed and change nothing the live site sees."
   echo "  Fix the link first:"
   echo "    supabase link --project-ref $LIVE_REF"
   echo "  If '$LINKED_REF' really is the intended target, say so explicitly:"
@@ -88,28 +89,63 @@ echo "  ✓ linked to the LIVE project ($LINKED_REF)"
 echo "=== deploy-supabase: $(date -Iseconds) ==="
 echo ""
 
-# --- Step 1: Run migration ---
-echo "[1/5] Running landmarks migration..."
+# --- Step 1: Run migrations ---
+echo "[1/5] Running migrations..."
 if supabase db push --linked 2>&1; then
-  echo "  ✓ Migration applied."
+  echo "  ✓ Migrations applied."
 else
-  echo "  ⚠ Migration may have already been applied (continuing)."
+  # The CLI refuses to push when the remote migration history predates this
+  # checkout's local directory. The local migrations are idempotent
+  # (IF NOT EXISTS), so apply them through the Management API and fail closed
+  # if that is not possible — a deploy must never skip its schema change.
+  echo "  ⚠ supabase db push did not complete — applying local migrations via Management API..."
+  MGMT_TOKEN="${SUPABASE_ACCESS_TOKEN:-$(cat "$HOME/.supabase/access-token" 2>/dev/null || true)}"
+  if [ -z "$MGMT_TOKEN" ]; then
+    echo "ERROR: no Supabase access token for migration fallback."
+    echo "  Set SUPABASE_ACCESS_TOKEN or ~/.supabase/access-token and retry."
+    exit 1
+  fi
+  for f in supabase/migrations/*.sql; do
+    echo "  → $f"
+    SUPABASE_ACCESS_TOKEN="$MGMT_TOKEN" python3 - "$f" "$LIVE_REF" <<'PY' || exit 1
+import json, os, sys, urllib.error, urllib.request
+path, ref = sys.argv[1], sys.argv[2]
+token = os.environ["SUPABASE_ACCESS_TOKEN"]
+sql = open(path, encoding="utf-8").read()
+req = urllib.request.Request(
+    f"https://api.supabase.com/v1/projects/{ref}/database/query",
+    data=json.dumps({"query": sql}).encode(),
+    headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=60) as r:
+        r.read()
+except urllib.error.HTTPError as e:
+    print(f"  ✗ migration failed: HTTP {e.code} {e.read().decode()[:400]}")
+    sys.exit(1)
+except Exception as e:
+    print(f"  ✗ migration failed: {e}")
+    sys.exit(1)
+PY
+  done
+  echo "  ✓ Migrations applied via Management API."
 fi
 echo ""
 
 # --- Step 2: Deploy edge functions ---
 echo "[2/5] Deploying update-property-landmarks..."
-supabase functions deploy update-property-landmarks --no-verify-jwt 2>&1
+supabase functions deploy update-property-landmarks --no-verify-jwt --use-api 2>&1
 echo "  ✓ update-property-landmarks deployed."
 echo ""
 
 echo "[3/5] Deploying update-property-price..."
-supabase functions deploy update-property-price --no-verify-jwt 2>&1
+supabase functions deploy update-property-price --no-verify-jwt --use-api 2>&1
 echo "  ✓ update-property-price deployed."
 echo ""
 
 echo "[3b/5] Deploying save-customer-lead (client leads → /clients)..."
-supabase functions deploy save-customer-lead --no-verify-jwt 2>&1
+supabase functions deploy save-customer-lead --no-verify-jwt --use-api 2>&1
 echo "  ✓ save-customer-lead deployed."
 echo ""
 
@@ -118,7 +154,7 @@ echo ""
 # out of band, and nobody could tell that the deployed copy had stopped emitting
 # landmarks. The version stamp in the response is asserted below.
 echo "[4/5] Deploying public-properties (the feed Lina reads)..."
-supabase functions deploy public-properties --no-verify-jwt 2>&1
+supabase functions deploy public-properties --no-verify-jwt --use-api 2>&1
 echo "  ✓ public-properties deployed."
 echo ""
 

@@ -101,6 +101,23 @@ const CONTACT_REFUSAL_CONTRACT: KeyConstraint = {
  * Per-key contracts. Keys not listed here get BASELINE (see constraintsFor).
  */
 export const BANK_CONSTRAINTS: Record<string, KeyConstraint> = {
+  // V1 class-level answer keys: one canonical answer per conversational class.
+  // They reuse the fee-sanctioned amount list (the closing answer may restate
+  // 500 денари / 10 евра or 300 / 5) and the standard funnel-question shape;
+  // any other amount, promise, or forbidden word is refused by the same
+  // violationsFor() contract the seed bank uses.
+  'class.fee-resistance.viewing-fee-condition': {
+    mustEndWithQuestion: true,
+    maxLength: 600,
+    allowedAmounts: FEE_ALLOWED_AMOUNTS,
+    note: 'viewing-fee resistance in the closing conversation: acknowledge resistance, explain the applicable visit arrangement without inventing terms, offer another option or staying in contact; end with a question; sanctioned fee figures only; never claim fee consent or a commitment',
+  },
+  'class.agency-concept-approval.positive-concept': {
+    mustEndWithQuestion: true,
+    maxLength: 600,
+    allowedAmounts: FEE_ALLOWED_AMOUNTS,
+    note: 'positive evaluation of the agency business concept: acknowledge the approval, restate the applicable buyer/visit terms using sanctioned figures only, end with a question asking whether the client accepts the condition; never invent terms or claim consent',
+  },
   'learn.agent-accompanies-viewing': {
     mustInclude: [/придруж\p{L}*/iu],
     mustEndWithQuestion: true,

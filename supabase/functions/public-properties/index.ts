@@ -1,7 +1,7 @@
-// Version: 2026-12-22-v12 - Taken-until-date rentals (`taken` list for Lina)
+// Version: 2026-12-23-v13 - Owner clean price (cista_cena_eur) + yard area + taken rentals
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-const DEPLOY_VERSION = "v12-20261222-taken-availability";
+const DEPLOY_VERSION = "v13-20261223-cista-cena-eur-and-yard";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://qkgioqotxjxffiaufgwd.supabase.co";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZ2lvcW90eGp4ZmZpYXVmZ3dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMTU0NjUsImV4cCI6MjA3MDY5MTQ2NX0.WVno6c6_rvFqFwj1fN8UWHYmlit0C-6J_h57P8d5eOI";
 const LOCAL_BACKUP_URL = Deno.env.get("LOCAL_BACKUP_URL") ?? "";
@@ -71,7 +71,7 @@ serve(async (req) => {
       // answered "во населбата Центар" while the row already carried 4 landmarks.
       // They MUST be selected here and emitted below, or the whole enrichment is
       // invisible to the assistant.
-      `/rest/v1/properties?select=id,property_number,title,property_type,room_type,neighborhood,address,price,area,net_area,terrace_area,basement_area,floor,is_last_floor,service_type,front_image_id,created_at,garage,elevator,heating,yard,terrace,basement,cooling,orientation,year_built,renovation_year,total_floors,comments,description,parking,furnished,tax,available_from,lat,lon,geo_source,geocoded_at,landmarks,landmarks_resolved_at,landmark_policy_version&is_published=eq.true&or=(available_from.is.null,available_from.lte.${today})&order=created_at.desc`
+      `/rest/v1/properties?select=id,property_number,title,property_type,room_type,neighborhood,address,price,clean_price,area,net_area,terrace_area,basement_area,floor,is_last_floor,service_type,front_image_id,created_at,garage,elevator,heating,yard,yard_area,terrace,basement,cooling,orientation,year_built,renovation_year,total_floors,comments,description,parking,furnished,tax,available_from,lat,lon,geo_source,geocoded_at,landmarks,landmarks_resolved_at,landmark_policy_version&is_published=eq.true&or=(available_from.is.null,available_from.lte.${today})&order=created_at.desc`
     );
     
     // If JSON format requested, return formatted data for AI systems like Lina
@@ -106,6 +106,11 @@ serve(async (req) => {
         naselba: p.neighborhood,
         adresa: p.address,
         cena_eur: p.price,
+        // THE OWNER'S OWN FIGURE — the clean price (cista cena), the only price
+        // Lina may ask an owner about (inbound_final: src/pricing/cleanPrice.ts).
+        // Null for rows entered before the card kept it; Lina then falls back
+        // to the published figure. NEVER served to a client.
+        cista_cena_eur: typeof p.clean_price === "number" && p.clean_price > 0 ? p.clean_price : null,
         povrsina_m2: p.area,
         neto_m2: p.net_area ?? "Не е наведено",
         terasa_m2: p.terrace_area ?? "Не е наведено",
@@ -124,7 +129,13 @@ serve(async (req) => {
         garaza: p.garage === true ? "Да" : p.garage === false ? "Не" : "Не е наведено",
         lift: p.elevator === true ? "Да" : p.elevator === false ? "Не" : "Не е наведено",
         greenje: p.heating ?? "Не е наведено",
-        dvor: p.yard === true ? "Да" : p.yard === false ? "Не" : (typeof p.yard === "string" ? p.yard : "Не е наведено"),
+        // Двор is a NUMBER now: >0 = the yard and its size, 0 = no yard (the
+        // card's default). A legacy `yard = true` still reads as Да so old
+        // rows are not lost, and NULL+0 stays "unknown" for pre-migration rows.
+        dvor: (typeof p.yard_area === "number" && p.yard_area > 0) || p.yard === true
+          ? "Да"
+          : p.yard === null || p.yard === undefined ? "Не е наведено" : "Не",
+        dvor_m2: typeof p.yard_area === "number" && p.yard_area > 0 ? p.yard_area : 0,
         terasa: p.terrace === true ? "Да" : p.terrace === false ? "Не" : "Не е наведено",
         podrum: p.basement === true ? "Да" : p.basement === false ? "Не" : "Не е наведено",
         klima: p.cooling === true ? "Да" : p.cooling === false ? "Не" : "Не е наведено",

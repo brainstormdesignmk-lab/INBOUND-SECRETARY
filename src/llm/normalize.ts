@@ -95,6 +95,14 @@ const NORM_CACHE_MAX = 512;
  * then seen by EVERY regex, Cyrillic and Latin alike.
  */
 export function foldKnownTypos(text: string): string {
+  // Case-preserving map for a same-length whole-token fold.
+  const mapCase = (m: string, target: string): string =>
+    [...target].map((ch, i) => {
+      const src = m[i] ?? '';
+      return src && src === src.toUpperCase() && src !== src.toLowerCase()
+        ? ch.toUpperCase()
+        : ch;
+    }).join('');
   return String(text ?? '')
     .replace(/(?<![\p{L}])продац(?=[а-џ])/giu, 'продав')
     .replace(/(?<![\p{L}])prodac(?=[a-z])/giu, 'prodav')
@@ -108,7 +116,15 @@ export function foldKnownTypos(text: string): string {
     // НЕШТО?»): the preposition «во/vo» typed with «б/б». Standalone tokens
     // only — «боја» and other words are untouched.
     .replace(/(?<![\p{L}])бо(?![\p{L}])/giu, m => (m[0] === 'Б' ? (m[1] === 'О' ? 'ВО' : 'Во') : 'во'))
-    .replace(/(?<![\p{L}])bo(?![\p{L}])/giu, m => (m[0] === 'B' ? (m[1] === 'O' ? 'VO' : 'Vo') : 'vo'));
+    .replace(/(?<![\p{L}])bo(?![\p{L}])/giu, m => (m[0] === 'B' ? (m[1] === 'O' ? 'VO' : 'Vo') : 'vo'))
+    // THE «ШРО» SLIP (operator brief 2026-12-23, [20:27]: «ШРО Е СО НЕГО .
+    // ПРОДАДЕН ИЛИ ?»): «што» typed with «р» for «т». Whole-token only and
+    // case-preserving; the Latin standard/ambiguous transliterations land on
+    // the same canonical «што» (shto, shro, sto, sro).
+    .replace(/(?<![\p{L}])шро(?![\p{L}])/giu, m => mapCase(m, 'што'))
+    .replace(/(?<![\p{L}])сро(?![\p{L}])/giu, m => mapCase(m, 'што'))
+    .replace(/(?<![\p{L}])shro(?![\p{L}])/giu, m => mapCase(m, 'shto'))
+    .replace(/(?<![\p{L}])sro(?![\p{L}])/giu, m => mapCase(m, 'sto'));
 }
 
 export function normalizeMc(text: string): string {

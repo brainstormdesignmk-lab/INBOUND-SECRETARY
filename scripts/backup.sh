@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# backup.sh — Full backup of Supabase FREEBUFF project to local storage.
+# backup.sh — Full backup of the live Supabase project (qkgioqotxjxffiaufgwd)
+# to local storage.
 # On-demand (not cron). Run manually when you want a snapshot.
 #
 # Usage:
@@ -7,7 +8,7 @@
 #   ./scripts/backup.sh /path/to/backup     # custom backup dir
 #
 # Requires:
-#   - SUPABASE_URL (or FREEBUFF env var) — project REST API base
+#   - SUPABASE_URL — project REST API base (defaults to the live qkgio project)
 #   - SUPABASE_ANON_KEY — anon key for public storage access
 #   - Management API access token (from ~/.supabase/access-token)
 #   - curl, jq, sqlite3
@@ -15,7 +16,7 @@
 set -euo pipefail
 
 # --- Config ---
-PROJECT_REF="${SUPABASE_PROJECT_REF:-euuaycmxfqiruspwjxhd}"
+PROJECT_REF="${SUPABASE_PROJECT_REF:-qkgioqotxjxffiaufgwd}"
 BACKUP_DIR="${1:-/home/metropolis2/Documents/NEKRETNINI/backup}"
 REST_URL="https://${PROJECT_REF}.supabase.co/rest/v1"
 STORAGE_URL="https://${PROJECT_REF}.supabase.co/storage/v1/object/public/property-images"

@@ -11,7 +11,7 @@
  * availability/information reader.
  */
 import { CLASS_DEFS, numeralSize, type ClassDef } from './variantGrammar';
-import { canonicalFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
+import { canonicalFold, compactFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
 import { normalizeMc, foldKnownTypos } from './normalize';
 import { stripNegatedCategoryWords } from './lexicon/property';
 import {
@@ -38,6 +38,13 @@ function scriptOf(text: string): 'Cyrillic' | 'Latin' {
  *  written with words must match the digit row of the class table and back. */
 function classTokenMatches(typed: string, expected: string): boolean {
   if (tokenMatches(typed, expected)) return true;
+  // Transliteration-neutral џ: the ambiguous Latin «dz» and the Cyrillic
+  // дз/дж sequences land on the same sound (areaCriterion.ts uses the same
+  // fold), so a generated translit_ambiguous row («мадзар») reaches «маџар».
+  const zh = (s: string): string => s.replace(/дз|дж/gu, 'џ');
+  if (zh(typed) !== typed || zh(expected) !== expected) {
+    if (tokenMatches(zh(typed), zh(expected))) return true;
+  }
   const a = numeralSize(typed);
   const b = numeralSize(expected);
   return a !== undefined && b !== undefined && a === b;
@@ -643,6 +650,113 @@ export function parseSiteListingClass(text: string): FindTheHouseResolution | un
   return buildFindResolution(foldKnownTypos(text), hits, true);
 }
 
+// ── CLASS find-the-property-helpful (10:20–10:45 capture) ────────────────────
+export interface FindPropertyHelpfulResolution {
+  form: string;
+  variant: string;
+  area?: string;
+  type?: PropertyTypeKey;
+  bedrooms?: number;
+  service?: 'rent' | 'buy';
+  eb?: number;
+  forgotNumber: boolean;
+  matched: string[];
+}
+
+/** The place named after «во/vo/in» in the canonical class phrase. The phrase
+ *  is already script/typo-canonical, so a misspelled client sentence lands on
+ *  the clean place name; the resolver then matches the feed's own ad words. */
+function helpfulAreaOf(variant: string): string | undefined {
+  const clean = variant.replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const m = /(?:^|\s)(?:во|vo|in)\s+([\p{L}][\p{L}\s'-]{2,42})/iu.exec(clean);
+  if (!m) return undefined;
+  let phrase = m[1]!;
+  phrase = phrase.replace(
+    /\s+(?:што|sto|shto|го|go|ја|ja|беше|bese|е|e|is|was|for|за|za|на|na|со|so|и|i|или|ili|дали|dali|this|that|one|flat|apartment|стан|stan|куќа|kukja|house|продажба|prodazba|sale|изнајмување|iznajmuvanje|rent)\b.*$/iu,
+    '',
+  ).trim();
+  return phrase.length >= 3 ? phrase : undefined;
+}
+
+function helpfulBedroomsOf(text: string): number | undefined {
+  const hay = `${text.toLowerCase()} ${normalizeMc(text).toLowerCase()}`;
+  if (/трособ|трисоб|trosob|trisob|three[\s-]*bedroom|3[\s-]*bedroom/u.test(hay)) return 3;
+  if (/двособ|dvosob|two[\s-]*bedroom|2[\s-]*bedroom/u.test(hay)) return 2;
+  if (/еднособ|ednosob|one[\s-]*bedroom|1[\s-]*bedroom/u.test(hay)) return 1;
+  return undefined;
+}
+
+function helpfulEbOf(text: string): number | undefined {
+  const m = /(?:евидентен\s+број|evidenten\s+broj|reference\s+number|\beb\b|е\.?б\.?)\s*[:#]?\s*(\d{1,5})/iu.exec(text);
+  if (!m) return undefined;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+/** Class H: a specific-property reference (named area/type/rooms, forgotten
+ *  reference number, sale-status follow-up, or the one-in-area deictic). The
+ *  grammar is the class definition; this reader only extracts the criteria the
+ *  resolver needs from the matched canonical variant and the client sentence. */
+export function parseFindThePropertyHelpfulClass(text: string): FindPropertyHelpfulResolution | undefined {
+  const folded = foldKnownTypos(text);
+  const hits = matchAllClassForms(folded, 'find-the-property-helpful');
+  if (hits.length === 0) return undefined;
+  const best = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  const variants = hits.map(h => h.variant).join(' ');
+  const area = helpfulAreaOf(best.variant) ?? hits.map(h => helpfulAreaOf(h.variant)).find(Boolean);
+  const type = typeFromVariant(best.variant) ?? hits.map(h => typeFromVariant(h.variant)).find(Boolean);
+  const bedrooms = helpfulBedroomsOf(best.variant) ?? hits.map(h => helpfulBedroomsOf(h.variant)).find(v => v !== undefined);
+  const both = `${folded} ${normalizeMc(folded)} ${variants}`;
+  const service = /(?:изнајм|iznajm|\brent\b|под\s+кирија|pod\s+kirija|наем|najam)/iu.test(both) ? 'rent'
+    : /(?:купув|kupuv|\bbuy\b|sale|продаж|prodaz)/iu.test(both) ? 'buy' : undefined;
+  const forgotNumber = hits.some(h => h.form === 'forgot_number')
+    || /(?:евидентн\p{L}*\s+број|evident\p{L}*\s+broj|reference\s+number|бројчето|brojceto)[^.!?\n]{0,40}(?:не|ne|not|forgot|заборав)/iu.test(both)
+    || /(?:не|ne|forgot|заборав|did\s+not)[^.!?\n]{0,40}(?:евидентн\p{L}*\s+број|evident\p{L}*\s+broj|reference\s+number|бројчето|brojceto)/iu.test(both);
+  const eb = helpfulEbOf(folded);
+  return {
+    form: best.form,
+    variant: best.variant,
+    ...(area ? { area } : {}),
+    ...(type ? { type } : {}),
+    ...(bedrooms !== undefined ? { bedrooms } : {}),
+    ...(service ? { service } : {}),
+    ...(eb !== undefined ? { eb } : {}),
+    forgotNumber,
+    matched: [...new Set(hits.map(h => h.variant))],
+  };
+}
+
+// ── CLASS prices-not-set-by-agency (10:45 capture) ───────────────────────────
+export interface PricesNotSetByAgencyResolution {
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+/** Class I: a negative evaluation of the property prices. Bare forms («скапи»,
+ *  «скапо е», «expensive», «too expensive») only match when the WHOLE message
+ *  is the bare evaluation — «ne se soglasuvam, skapo e» and a fee arithmetic
+ *  sentence keep their own lanes. */
+export function parsePricesNotSetByAgencyClass(text: string): PricesNotSetByAgencyResolution | undefined {
+  const folded = foldKnownTypos(text);
+  const hits = matchAllClassForms(folded, 'prices-not-set-by-agency');
+  if (hits.length === 0) return undefined;
+  const whole = compactFold(folded);
+  const accepted = hits.filter(h =>
+    h.form === 'bare_expensive' || h.form === 'english_bare_expensive'
+      ? compactFold(h.variant) === whole
+      : true);
+  if (accepted.length === 0) return undefined;
+  const best = [...accepted].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  return {
+    form: best.form,
+    variant: best.variant,
+    matched: [...new Set(accepted.map(h => h.variant))],
+  };
+}
+
 export interface DiscoveryVsHelpfulResolution {
   kind: 'specific' | 'general';
   form: string;
@@ -761,6 +875,102 @@ export function parsePricePerM2ListClass(text: string): PricePerM2ListResolution
   return { form: best.form, variant: best.variant, matched: hits.map(h => h.variant) };
 }
 
+// ── OFFERED FOLLOW-UP: THE OFFER THE PREVIOUS REPLY MADE ────────────────────
+export interface OfferedFollowUpResolution {
+  kind: 'accept' | 'named';
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+function offeredSpanMatches(span: string, variant: string): boolean {
+  if (matchVariantPhrase(span, variant)) return true;
+  const want = tokensOf(variant);
+  const have = tokensOf(span);
+  if (want.length === have.length && want.every((w, i) => classTokenMatches(have[i]!, w))) return true;
+  // Fused spacing folds across word boundaries (canonicalFold's vowel-в drop
+  // fires on «го»+«видов» -> «гоидов» but not on the spaced variant). Compare
+  // the fused canonical keys with both sides stripped before folding.
+  const haveCompact = have.join('');
+  const wantCompact = compactFold(variant.replace(/\s+/gu, ''));
+  if (haveCompact.length < 4 || wantCompact.length < 4) return false;
+  if (haveCompact === wantCompact) return true;
+  return Math.abs(haveCompact.length - wantCompact.length) <= 1
+    && editDistanceAtMost1(haveCompact, wantCompact);
+}
+
+/** Whole-message coverage: a bare acceptance or a named follow-up is the
+ *  message, not a word inside an unrelated request («тој», «да»). Fused
+ *  spacing (one token) and numeral/digit equivalence are read through the same
+ *  class fold as the generated table. */
+function offeredFollowUpCovers(text: string, variants: string[]): boolean {
+  const tokens = tokensOf(text);
+  if (tokens.length === 0) return false;
+  const memo = new Map<number, boolean>();
+  const can = (start: number): boolean => {
+    if (start >= tokens.length) return true;
+    const cached = memo.get(start);
+    if (cached !== undefined) return cached;
+    let ok = false;
+    for (const variant of variants) {
+      const want = tokensOf(variant);
+      const spans = new Set<number>([1]);
+      if (want.length > 0) spans.add(want.length);
+      for (const len of spans) {
+        if (start + len > tokens.length) continue;
+        const span = tokens.slice(start, start + len).join(' ');
+        if (offeredSpanMatches(span, variant) && can(start + len)) { ok = true; break; }
+      }
+      if (ok) break;
+    }
+    memo.set(start, ok);
+    return ok;
+  };
+  return can(0);
+}
+
+export function parseOfferedFollowUpClass(text: string): OfferedFollowUpResolution | undefined {
+  const raw = String(text ?? '');
+  if (!raw.trim()) return undefined;
+  const folded = foldClassTypos(raw);
+  const hits = matchAllClassForms(folded, 'offered-follow-up');
+  if (hits.length === 0) {
+    // A fused spacing row collapses the whole phrase into one token; read it
+    // against the no-space canonical key of each variant so a fused ×
+    // misspelling row (e.g. «тојшроговидов») reaches the same class.
+    const haveCompact = tokensOf(folded).join('');
+    const def = CLASS_DEFS['offered-follow-up'];
+    if (!def || haveCompact.length < 4) return undefined;
+    for (const bucket of BUCKETS) {
+      for (const form of def.structural_forms) {
+        for (const variant of def.lexical[bucket][form] ?? []) {
+          const wantCompact = compactFold(variant.replace(/\s+/gu, ''));
+          if (wantCompact.length < 4) continue;
+          if (haveCompact === wantCompact
+            || (Math.abs(haveCompact.length - wantCompact.length) <= 1
+              && editDistanceAtMost1(haveCompact, wantCompact))) {
+            hits.push({
+              form, variant, bucket,
+              script: scriptOf(variant),
+              language: bucket === 'english' ? 'English' : 'Macedonian',
+            });
+          }
+        }
+      }
+    }
+  }
+  if (hits.length === 0) return undefined;
+  if (!offeredFollowUpCovers(folded, hits.map(h => h.variant))) return undefined;
+  const best = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  return {
+    kind: best.form === 'accept_bare' ? 'accept' : 'named',
+    form: best.form,
+    variant: best.variant,
+    matched: hits.map(h => h.variant),
+  };
+}
+
 // ── CLASS G: REGION AS FILTER ────────────────────────────────────────────────
 export interface RegionFilterResolution {
   names: string[];
@@ -868,11 +1078,142 @@ export function parseRegionFilterClass(text: string): RegionFilterResolution | u
   return { names, form: 'generic_around', variant: tail, matched: [] };
 }
 
+/** Deep typo fold for the class tables: foldKnownTypos() is whole-token, but
+ *  the generated spacing rows fuse «шро» inside a single token
+ *  («шроесонего», «тојшроговидов»). The shared fold stays word-level; the
+ *  class reader lifts the same canonical letters inside fused tokens so a
+ *  fused × misspelling row reaches its canonical variant. */
+function foldClassTypos(text: string): string {
+  return foldKnownTypos(text)
+    .replace(/шро/giu, m => (m === 'ШРО' ? 'ШТО' : m === 'Шро' ? 'Што' : 'што'))
+    .replace(/сро/giu, m => (m === 'СРО' ? 'СТО' : m === 'Сро' ? 'Сто' : 'сто'))
+    .replace(/shro/giu, 'shto')
+    .replace(/sro/giu, 'sto');
+}
+
+/** CLASS O — sold or withdrawn status question (operator brief 2026-12-23):
+ *  the generated class and the earlier unavailable-follow-up class share one
+ *  reader, so both tables stay accepted. */
+export function parseSoldOrWithdrawn(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(text);
+  return matchClassVariant(folded, 'sold-or-withdrawn')
+    ?? matchClassVariant(folded, 'unavailable-followup');
+}
+
 /** Missing/taken property follow-up class resolver (operator brief
  *  2026-12-22). The grammar lives in variantGrammar.ts; the generated
  *  lexicon/typo table covers every script, language and typo shape. */
 export function parseUnavailableFollowup(text: string): ClassVariantHit | undefined {
-  return matchClassVariant(text, 'unavailable-followup');
+  return parseSoldOrWithdrawn(text);
+}
+
+/** CLASS P — named entity included (operator brief 2026-12-23). A property
+ *  named by bare EB, marker, definite/ordinal, pair, deictic-seen,
+ *  correction-reminder or pronoun+EB resolves into a structured set the
+ *  handler acts on. The generated class table is matched through the one
+ *  fold; the anchored structural reader below covers arbitrary EB numbers. */
+export interface NamedEntityClassResolution {
+  form: 'bare_eb' | 'eb_marker' | 'definite_eb' | 'pair_eb' | 'deictic_seen' | 'correction_reminder' | 'pronoun_plus_eb';
+  variant?: string;
+  ebs: number[];
+  needsReferent: boolean;
+  deictic: boolean;
+  matched: string[];
+}
+
+function namedNumbers(text: string): number[] {
+  return [...new Set([...text.matchAll(/\d{1,5}/gu)].map(m => Number(m[0]))
+    .filter(n => Number.isInteger(n) && n >= 10 && n <= 9999))];
+}
+
+/** Whole-message coverage: a named-entity row is the message itself (optionally
+ *  with the captured «па види да» lead-in), never a substring of a larger
+ *  sentence (so «заинтересиран сум за евидентен број 66» and «ZAKAZI ZA NEGO I
+ *  ZA 78» keep their own lanes). */
+function namedCoverage(text: string, variant: string): boolean {
+  const have = compactFold(text);
+  const want = compactFold(variant);
+  if (!have || !want) return false;
+  if (have === want) return true;
+  if (have.endsWith(want)) {
+    const prefix = have.slice(0, have.length - want.length);
+    if (prefix === 'павидида' || prefix === 'павиди') return true;
+  }
+  return Math.abs(have.length - want.length) <= 1 && editDistanceAtMost1(have, want);
+}
+
+function dynamicNamedEntity(text: string): NamedEntityClassResolution | undefined {
+  const folded = foldClassTypos(text);
+  const raw = folded.toLowerCase().replace(/\s+/gu, ' ').trim();
+  const nm = normalizeMc(folded).toLowerCase().replace(/\s+/gu, ' ').trim();
+  const sources = [raw, nm];
+  const strip = (s: string): string => s.replace(/[?!.]+$/u, '').trim();
+  for (const source of sources) {
+    const s = strip(source);
+    if (!s) continue;
+    let m: RegExpExecArray | null;
+    if ((m = /^(\d{1,5})$/u.exec(s)) && Number(m[1]) >= 10) {
+      return { form: 'bare_eb', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^(?:евидентен(?:\s+(?:број|бр\.?))?|ев\.?|еб\.?|број|бр\.?|шифра|сифра|evidenten(?:\s+(?:broj|br\.?))?|ev\.?|eb\.?|broj|br\.?|sifra|number|listing|unit|property)\s+(\d{1,5})$/u.exec(s))
+      || (m = /^(?:евидентен(?:\s+(?:број|бр\.?))?|ев\.?|еб\.?|број|бр\.?|шифра|сифра)\s*(\d{1,5})$/u.exec(s))) {
+      if (Number(m[1]) >= 10) return { form: 'eb_marker', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^(\d{1,5})\s*[-–]?\s*(?:от|ot|та|ta|тиот|tiot)$/u.exec(s))
+      && Number(m[1]) >= 10) {
+      return { form: 'definite_eb', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^(?:тој|toj|таа|taa|оној|onoj|the|that|flat)\s+(?:one\s+)?(\d{1,5})$/u.exec(s))
+      && Number(m[1]) >= 10) {
+      return { form: 'definite_eb', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^(?:за\s+|za\s+)?(\d{1,5})\s*(?:,|\/|и|i|and|&)\s*(?:за\s+|za\s+)?(\d{1,5})$/u.exec(s))) {
+      const ebs = [Number(m[1]), Number(m[2])].filter(n => n >= 10);
+      if (ebs.length === 2) return { form: 'pair_eb', ebs, needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^(?:па\s+види\s+да\s+|pa\s+vidi\s+da\s+)?(?:за\s+|za\s+|for\s+)?(?:него|неа|nego|nea|it|him|her)\s*(?:и|i|and|&)\s*(?:за\s+|za\s+|for\s+)?(\d{1,5})$/u.exec(s))
+      && Number(m[1]) >= 10) {
+      return { form: 'pronoun_plus_eb', ebs: [Number(m[1])], needsReferent: true, deictic: false, matched: [] };
+    }
+    if ((m = /^(\d{1,5})\s+(?:не\s+е\s+земен[а]?\s+(?:во\s+)?предвид|is\s+not\s+taken\s+in(?:to)?\s+consideration|wasn'?t\s+taken\s+into\s+consideration|not\s+taken\s+in(?:to)?\s+consideration)$/u.exec(s))
+      && Number(m[1]) >= 10) {
+      return { form: 'correction_reminder', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^не\s+си\s+го\s+зел[а]?\s+(\d{1,5})\s+предвид$/u.exec(s))
+      && Number(m[1]) >= 10) {
+      return { form: 'correction_reminder', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if ((m = /^you\s+did\s+not\s+take\s+(\d{1,5})\s+into\s+consideration$/u.exec(s))
+      && Number(m[1]) >= 10) {
+      return { form: 'correction_reminder', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
+    }
+    if (/^(?:(?:тој|toj|таа|taa|онаа|onaa|станов|stanov|оној|onoj)\s+(?:што|sto|shto|шро|shro|sro)\s+(?:го|ja|go|ја)\s+(?:видов|vidov)|(?:the|that)\s+(?:one|flat)\s+i\s+saw)$/u.test(s)) {
+      return { form: 'deictic_seen', ebs: [], needsReferent: false, deictic: true, matched: [] };
+    }
+  }
+  return undefined;
+}
+
+export function parseNamedEntityClass(text: string): NamedEntityClassResolution | undefined {
+  const folded = foldClassTypos(text);
+  const hits = matchAllClassForms(folded, 'named-entity')
+    .filter(h => namedCoverage(folded, h.variant));
+  if (hits.length > 0) {
+    const best = [...hits].sort((a, b) =>
+      tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+    const form = best.form as NamedEntityClassResolution['form'];
+    let ebs = form === 'deictic_seen' ? [] : namedNumbers(folded);
+    if (ebs.length === 0 && form !== 'deictic_seen') ebs = namedNumbers(best.variant);
+    return {
+      form,
+      variant: best.variant,
+      ebs,
+      needsReferent: form === 'pronoun_plus_eb',
+      deictic: form === 'deictic_seen',
+      matched: hits.map(h => h.variant),
+    };
+  }
+  return dynamicNamedEntity(text);
 }
 
 /** Batch 2026-12-22 (Classes H–N): one class-grammar reader per class. Every

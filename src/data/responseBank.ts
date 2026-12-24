@@ -119,6 +119,19 @@ export const PROPERTY_TAKEN_RELEASE_SEEDS: string[] = [
   'Евидентен број {eb} ќе биде слободен од {date}, кога повторно ќе се врати во нашата понуда.',
 ];
 
+/** CLASS prices-not-set-by-agency (the 10:45 capture): a negative evaluation
+ *  of the owner-set prices gets the one copy that states the agency does not
+ *  form property prices. Hand-written policy seeds; no digits, no question,
+ *  no criteria ask and no "look elsewhere" drift. */
+export const PRICES_NOT_SET_BY_AGENCY_KEY = 'class.prices-not-set-by-agency';
+export const PRICES_NOT_SET_BY_AGENCY_FALLBACK =
+  'Агенцијата не ги формира цените на недвижностите — цените ги одредуваат сопствениците.';
+export const PRICES_NOT_SET_BY_AGENCY_SEEDS: string[] = [
+  'Агенцијата не ги формира цените на недвижностите — цените ги одредуваат сопствениците. Ние сме тука како посредник меѓу Вас и нив.',
+  'Агенцијата не ги формира цените на недвижностите. Секој сопственик самостојно ја одредува цената на својата недвижност, а нашата улога е посредничка.',
+  'Агенцијата не ги формира цените на недвижностите — конечната цена е одлука на сопственикот, а ние Ве поврзуваме со него.',
+];
+
 /** PUBLIC for tests/review: the hand-written policy seeds (the generated
  *  bank RESPONSE_BANK is the decorative layer; these are the guarded ones). */
 export const FIXED_SEEDS: Record<string, string[]> = {
@@ -148,6 +161,9 @@ export const FIXED_SEEDS: Record<string, string[]> = {
   // the agency's offers as a group. Operator-approved verbatim wordings only;
   // frozen in FROZEN_BANK_KEYS (no generated or learned variants).
   'remark.property.opinion': PROPERTY_OPINION_SEEDS,
+  // PRICES NOT SET BY THE AGENCY — Class I (the 10:45 capture): frozen policy
+  // copy served for every «скапи се цениве» family variant.
+  [PRICES_NOT_SET_BY_AGENCY_KEY]: PRICES_NOT_SET_BY_AGENCY_SEEDS,
   // MISSING / TAKEN PROPERTY (operator brief 2026-12-22): frozen exact wording
   // and the two follow-up answers (sold/withdrawn sentence + release date).
   'property.missing': PROPERTY_MISSING_SEEDS,
