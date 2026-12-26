@@ -31,6 +31,20 @@
       "why": "The [22:03] rhetorical challenge — the field session answered it with the landmark rotation (a map pin for a place the client never asked about)."
     },
     {
+      "id": "23:18-ne-vi-e-dobro",
+      "source": "field",
+      "text": "NE , OVA NE VI E DOBRO UOPSTE",
+      "expect": "nag",
+      "why": "The [23:18] field burst right after the buyer 0%/500-den disclosure: the positive agreement word DOBRO sits inside the negation, so the consent scanner read the refusal as a yes and asked for name and phone."
+    },
+    {
+      "id": "22:05-razgleduvanje",
+      "source": "field",
+      "text": "AMAN BE , SEGA PARI I ZA RAZGLEDUVANJE",
+      "expect": "nag",
+      "why": "The [22:05] field burst after the 300/600 denar disclosure for houses EB 50/62: razgleduvanje was outside the viewing-noun family, so the fast consent lane read the protest as agreement and collected contact details."
+    },
+    {
       "id": "22:0x-neznam",
       "source": "field",
       "text": "NEZNAM",
@@ -150,6 +164,13 @@
       "why": "Neutral why-question (leading why) — fee.why owns it, no rung burned."
     },
     {
+      "id": "other-zosto-razgleduvanje",
+      "source": "coverage",
+      "text": "ZOSTO BARATE PARI ZA RAZGLEDUVANJE ?",
+      "expect": "not-nag",
+      "why": "The leading why-word is the explanation lane even when the viewing noun is razgleduvanje; no rung may burn on the question."
+    },
+    {
       "id": "other-payment-method",
       "source": "coverage",
       "text": "NE MOZAM DA PLATAM SO KARTICKA",
@@ -162,6 +183,20 @@
       "text": "KE PLATAM 300 ZA POSETA",
       "expect": "not-nag",
       "why": "Positive consent is never resistance."
+    },
+    {
+      "id": "other-ne-e-dobro-cyr",
+      "source": "coverage",
+      "text": "НЕ Е ДОБРО ЗА ПОСЕТА",
+      "expect": "nag",
+      "why": "Cyrillic sibling of the [23:18] negated evaluation with a visit object."
+    },
+    {
+      "id": "other-stanot-ne-e-dobar",
+      "source": "coverage",
+      "text": "STANOT NE E DOBAR",
+      "expect": "not-nag",
+      "why": "A named property keeps its own lane: the negated evaluation is about the flat, not the fee."
     }
   ]
 }

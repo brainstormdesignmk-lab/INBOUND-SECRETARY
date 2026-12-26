@@ -98,7 +98,11 @@ function makeHandler() {
 
 const file = loadTypoFile('answer-forms');
 const rows = tableRows(file).filter(r => r.form === 'contact_owner_ask');
-const FALLBACK_CLOSING = /Мило ми е што Ве интересира недвижноста/iu;
+// The old owner-contact protocol replied with an owner-contact ack/waiting
+// line; the new contract discloses the visit fee FIRST and then runs the
+// standard fee -> contact -> time -> owner-confirm flow.
+const FALLBACK_CLOSING = /Мило ми е што Ве интересира недвижноста|е контактиран и чекам/iu;
+const FEE_RE = /(?:500\s*денари|10\s*евра)/iu;
 
 test('contact-owner ask class table: every row resolves the pending contact_owner([95])', async () => {
   assert.ok(rows.length >= 40, `the class table must carry the full variant/typo grid (got ${rows.length})`);
@@ -114,15 +118,20 @@ test('contact-owner ask class table: every row resolves the pending contact_owne
         assert.equal(row.language, row.bucket === 'english' ? 'English' : 'Macedonian', `language column for ${label}`);
         const { reply, s } = await h.run(row.variant);
         assert.ok(!FALLBACK_CLOSING.test(reply),
-          `never the generic fallback: ${label} → ${reply.slice(0, 180)}`);
-        assert.equal(s.pendingActionProposal?.answered, 'yes',
-          `the pending proposal is answered: ${label}`);
+          `never the old owner-contact waiting copy: ${label} → ${reply.slice(0, 180)}`);
+        assert.ok(!s.pendingActionProposal || s.pendingActionProposal.answered === 'yes'
+          || s.pendingActionProposal.action === 'fee_agreement',
+          `the pending contact_owner proposal is resolved/superseded: ${label} → ${JSON.stringify(s.pendingActionProposal)}`);
         assert.match(reply, /Евидентен број 95(?!\d)/u,
-          `the contact-owner reply names EB 95: ${label} → ${reply.slice(0, 180)}`);
-        assert.match(reply, /сопственик/iu,
-          `the contact-owner reply names the owner: ${label} → ${reply.slice(0, 180)}`);
+          `the fee-first reply names EB 95: ${label} → ${reply.slice(0, 180)}`);
+        assert.match(reply, FEE_RE,
+          `the fee-first reply discloses the visit fee: ${label} → ${reply.slice(0, 180)}`);
+        assert.equal(s.slots.feeDisclosed, true,
+          `the fee disclosure is recorded: ${label}`);
         assert.equal(s.slots.ownerContactPending, false,
-          `the owner-contact gate is closed after the ask: ${label}`);
+          `the owner-contact gate waits for the fee agreement: ${label}`);
+        assert.ok((s.slots.visitEbs ?? []).includes(95),
+          `the visit request is armed for EB 95: ${label}`);
       } catch (e) {
         failures.push(`${label}: ${(e as Error).message.split('\n')[0]}`);
       }
@@ -133,13 +142,18 @@ test('contact-owner ask class table: every row resolves the pending contact_owne
   assert.equal(failures.length, 0, `${failures.length} rows failed:\n${failures.slice(0, 12).join('\n')}`);
 });
 
-test('17:46 replay row: «ПРАШАЈ ЗА НЕГО» resolves contact_owner([95]), never fallback', async () => {
+test('17:46 replay row: «ПРАШАЈ ЗА НЕГО» resolves contact_owner([95]) and discloses the visit fee first', async () => {
   const h = makeHandler();
   const { reply, s } = await h.run('ПРАШАЈ ЗА НЕГО');
-  assert.ok(!FALLBACK_CLOSING.test(reply), `never the fallback line: ${reply}`);
-  assert.equal(s.pendingActionProposal?.answered, 'yes');
-  assert.match(reply, /сопственик[^\n]*Евидентен број 95|Евидентен број 95[^\n]*сопственик/iu,
-    `the pending contact_owner resolves for EB 95: ${reply}`);
+  assert.ok(!FALLBACK_CLOSING.test(reply), `never the old owner-contact line: ${reply}`);
+  assert.ok(!s.pendingActionProposal || s.pendingActionProposal.answered === 'yes'
+    || s.pendingActionProposal.action === 'fee_agreement',
+    `the pending contact_owner proposal is resolved/superseded: ${JSON.stringify(s.pendingActionProposal)}`);
+  assert.match(reply, /Евидентен број 95(?!\d)/u, `the reply names EB 95: ${reply}`);
+  assert.match(reply, FEE_RE, `the visit fee is disclosed first: ${reply}`);
+  assert.equal(s.slots.feeDisclosed, true, 'the fee disclosure is recorded');
+  assert.equal(s.slots.ownerContactPending, false, 'the owner contact waits for the fee agreement');
+  assert.ok((s.slots.visitEbs ?? []).includes(95), 'the visit is armed for EB 95');
 });
 
 test('17:45→17:46 replay: the availability reply records typed contact_owner([95]) and «ПРАШАЈ ЗА НЕГО» resolves it', async () => {
@@ -179,8 +193,14 @@ test('17:45→17:46 replay: the availability reply records typed contact_owner([
   sent.length = 0;
   await handler.handle('test', chatId, 'ПРАШАЈ ЗА НЕГО');
   const reply = sent.join('\n');
-  assert.ok(!FALLBACK_CLOSING.test(reply), `never the fallback line: ${reply}`);
-  assert.equal(sessions.get(chatId)!.pendingActionProposal?.answered, 'yes');
-  assert.match(reply, /сопственик/iu, `the contact-owner action is served: ${reply}`);
+  assert.ok(!FALLBACK_CLOSING.test(reply), `never the old owner-contact line: ${reply}`);
+  const resolvedProposal = sessions.get(chatId)!.pendingActionProposal;
+  assert.ok(!resolvedProposal || resolvedProposal.answered === 'yes'
+    || resolvedProposal.action === 'fee_agreement',
+    `the pending contact_owner proposal is resolved/superseded: ${JSON.stringify(resolvedProposal)}`);
+  assert.match(reply, FEE_RE, `the contact request gets the visit fee first: ${reply}`);
   assert.match(reply, /Евидентен број 95(?!\d)/u, `for EB 95: ${reply}`);
+  const afterContact = sessions.get(chatId)!;
+  assert.equal(afterContact.slots.feeDisclosed, true, 'the fee disclosure is recorded');
+  assert.equal(afterContact.slots.ownerContactPending, false, 'the owner contact waits for the fee agreement');
 });

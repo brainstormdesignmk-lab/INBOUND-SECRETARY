@@ -1,0 +1,326 @@
+{
+  "class": "interrupted-serve",
+  "structural_forms": [
+    "property_ref_rooms_area",
+    "property_ref_area_rooms",
+    "property_ref_area",
+    "property_ref_seen",
+    "property_ref_rooms",
+    "property_ref_eb",
+    "property_ref_feature",
+    "new_criterion_area",
+    "new_criterion_cheaper",
+    "new_criterion_feature",
+    "new_question_price",
+    "new_question_availability",
+    "new_question_per_m2",
+    "resume_continue",
+    "resume_next_two",
+    "resume_rest",
+    "resume_back_to_list",
+    "resume_others"
+  ],
+  "variants": {
+    "cyrillic": {
+      "property_ref_rooms_area": [
+        "имавте еден стан со две спални во маџар маало"
+      ],
+      "property_ref_area_rooms": [
+        "имавте еден стан во маџар маало со две спални"
+      ],
+      "property_ref_area": [
+        "станот во маџар маало"
+      ],
+      "property_ref_seen": [
+        "станот што го видов во маџар маало"
+      ],
+      "property_ref_rooms": [
+        "станот со две спални во маџар маало",
+        "две спални во маџар маало"
+      ],
+      "property_ref_eb": [
+        "евидентен број 91"
+      ],
+      "property_ref_feature": [
+        "оној со паркинг",
+        "станот со паркинг"
+      ],
+      "new_criterion_area": [
+        "во аеродром"
+      ],
+      "new_criterion_cheaper": [
+        "поевтино"
+      ],
+      "new_criterion_feature": [
+        "со паркинг"
+      ],
+      "new_question_price": [
+        "колку чини станот во маџар маало",
+        "колку чини евидентен број 91"
+      ],
+      "new_question_availability": [
+        "дали е достапен",
+        "дали е станот во маџар маало достапен",
+        "дали е достапен евидентен број 91"
+      ],
+      "new_question_per_m2": [
+        "цена по квадрат",
+        "колку е цената по м²",
+        "цена за м²"
+      ],
+      "resume_continue": [
+        "продолжи"
+      ],
+      "resume_next_two": [
+        "следните две"
+      ],
+      "resume_rest": [
+        "останатите"
+      ],
+      "resume_back_to_list": [
+        "врати се на листата",
+        "назад кон листата"
+      ],
+      "resume_others": [
+        "другите"
+      ]
+    },
+    "latin": {
+      "property_ref_rooms_area": [
+        "imavte eden stan so dve spalni vo Madzhar Maalo",
+        "imavte eden stan so dve spalni vo Madjar Maalo"
+      ],
+      "property_ref_area_rooms": [
+        "imavte eden stan vo Madzhar Maalo so dve spalni",
+        "imavte eden stan vo Madjar Maalo so dve spalni"
+      ],
+      "property_ref_area": [
+        "stanot vo Madzhar Maalo"
+      ],
+      "property_ref_seen": [
+        "stanot sto go vidov vo Madzhar Maalo"
+      ],
+      "property_ref_rooms": [
+        "stanot so dve spalni vo Madzhar Maalo",
+        "dve spalni vo Madzhar Maalo"
+      ],
+      "property_ref_eb": [
+        "EB 91",
+        "evidenten broj 91"
+      ],
+      "property_ref_feature": [
+        "onoj so parking",
+        "stanot so parking"
+      ],
+      "new_criterion_area": [
+        "vo Aerodrom"
+      ],
+      "new_criterion_cheaper": [
+        "poevtino"
+      ],
+      "new_criterion_feature": [
+        "so parking"
+      ],
+      "new_question_price": [
+        "kolku cini stanot vo Madzhar Maalo",
+        "kolku cini EB 91"
+      ],
+      "new_question_availability": [
+        "dali e dostapen",
+        "dali e stanot vo Madzhar Maalo dostapen",
+        "dali e dostapen EB 91"
+      ],
+      "new_question_per_m2": [
+        "cena po kvadrat",
+        "kolku e cenata po m2",
+        "cena za m2"
+      ],
+      "resume_continue": [
+        "prodolzi"
+      ],
+      "resume_next_two": [
+        "slednite dve"
+      ],
+      "resume_rest": [
+        "ostanatite"
+      ],
+      "resume_back_to_list": [
+        "vrati se na listata",
+        "nazad kon listata"
+      ],
+      "resume_others": [
+        "drugite"
+      ]
+    },
+    "english": {
+      "property_ref_rooms_area": [
+        "you had a two-bedroom flat in Madzhar Maalo"
+      ],
+      "property_ref_area_rooms": [
+        "you had a flat in Madzhar Maalo with two bedrooms"
+      ],
+      "property_ref_area": [
+        "the flat in Madzhar Maalo"
+      ],
+      "property_ref_seen": [
+        "the one I saw in Madzhar Maalo"
+      ],
+      "property_ref_rooms": [
+        "the two-bedroom in Madzhar Maalo",
+        "the two-bedroom flat in Madzhar Maalo"
+      ],
+      "property_ref_eb": [
+        "EB 91"
+      ],
+      "property_ref_feature": [
+        "the one with the parking",
+        "the one with parking"
+      ],
+      "new_criterion_area": [
+        "in Aerodrom"
+      ],
+      "new_criterion_cheaper": [
+        "cheaper"
+      ],
+      "new_criterion_feature": [
+        "with parking"
+      ],
+      "new_question_price": [
+        "how much is the flat in Madzhar Maalo",
+        "how much is EB 91"
+      ],
+      "new_question_availability": [
+        "is it available",
+        "is the flat in Madzhar Maalo available",
+        "is EB 91 available",
+        "is it still available"
+      ],
+      "new_question_per_m2": [
+        "the price per m²",
+        "price per m2",
+        "what is the price per square meter"
+      ],
+      "resume_continue": [
+        "continue",
+        "go on"
+      ],
+      "resume_next_two": [
+        "the next two",
+        "next two"
+      ],
+      "resume_rest": [
+        "the rest"
+      ],
+      "resume_back_to_list": [
+        "go back to the list",
+        "back to the list"
+      ],
+      "resume_others": [
+        "the others"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "имавте еден стан со две спални во маџар маало",
+    "IMAVTE EDEN STAN SO DVE SPALNI VO MADJAR MAALO",
+    "continue",
+    "продолжи"
+  ],
+  "inflections": [
+    "-от/-та/-то",
+    "стан/станот/станови",
+    "-ен/-на"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190917,
+    "chat_rows": 728,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

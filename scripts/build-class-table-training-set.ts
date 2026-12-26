@@ -157,6 +157,25 @@ function classSemanticGroup(cls: string, form: string): string {
   if (cls === 'terminal-echo') return 'terminal-echo:screen-echo-recovery';
   if (cls === 'find-the-property-helpful') return 'find-the-property-helpful:specific-property-recall';
   if (cls === 'prices-not-set-by-agency') return 'prices-not-set-by-agency:owner-set-price';
+  if (cls === 'interrupted-serve') return 'interrupted-serve:interrupted-serve';
+  // Batch 2026-12-25 (Class specific-property-info).
+  if (cls === 'specific-property-info') return 'specific-property-info:named-property-info';
+  if (cls === 'fee-resistance') return 'fee-resistance:viewing-fee-objection';
+  // Batch 2026-12-26 (Class availability-followup): the client follows the
+  // availability ack with a verify/status/contact request; the standard
+  // fee-first visit protocol owns every form, so they share one semantic group.
+  if (cls === 'availability-followup') return 'availability-followup:availability-consent';
+  // Batch 2026-12-26 (Class single-property-visit-ask): group by the reference
+  // shape (named EB / deictic / explicit pair), so script and typo variants of
+  // the same reference stay in one split.
+  if (cls === 'single-property-visit-ask') {
+    if (form === 'explicit_pair_visit') return 'single-property-visit-ask:explicit-pair';
+    if (form === 'the_one_i_saw_visit') return 'single-property-visit-ask:the-one-i-saw';
+    if (form === 'it_visit' || form === 'this_one_visit' || form === 'he_visit') {
+      return 'single-property-visit-ask:deictic';
+    }
+    return 'single-property-visit-ask:named-eb';
+  }
   return `${cls}:${form}`;
 }
 
@@ -167,7 +186,12 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'region-filter') return 'discovery';
   if (cls === 'platz-area' || cls === 'dbe-told-you' || cls === 'place-ring-house') return 'discovery';
   if (cls === 'which-neighborhood' || cls === 'neighborhood-search' || cls === 'more-expensive') return 'presentation';
-  if (cls === 'find-the-property-helpful' || cls === 'prices-not-set-by-agency') return 'presentation';
+  if (cls === 'find-the-property-helpful' || cls === 'prices-not-set-by-agency' || cls === 'interrupted-serve') return 'presentation';
+  if (cls === 'specific-property-info') return 'presentation';
+  if (cls === 'fee-resistance') return 'closing';
+  if (cls === 'availability-followup') return 'closing';
+  if (cls === 'single-property-visit-ask') return 'presentation';
+  if (cls === 'bare-numbers') return form === 'visit_time_bare' ? 'visit_scheduling' : 'discovery';
   return 'unknown';
 }
 
@@ -627,6 +651,9 @@ function main(): void {
     'neighborhood-search', 'more-expensive', 'terminal-echo',
     'sold-or-withdrawn', 'named-entity', 'offered-follow-up',
     'find-the-property-helpful', 'prices-not-set-by-agency',
+    'interrupted-serve', 'specific-property-info', 'fee-resistance',
+    'availability-followup',
+    'single-property-visit-ask',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);
   // Every class with no eval row is train-only by construction (one semantic

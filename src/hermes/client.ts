@@ -6,7 +6,15 @@ import '../compat/node16';
 import { OwnerVerdict } from '../backoffice/ownerAgent';
 
 export interface LandmarkCandidate { id?: number; address?: string; location?: string; }
-export interface PriceChangeWork { id: number; eb: number; old_price: number | null; new_price: number; }
+export interface PriceChangeWork {
+  id: number;
+  eb: number;
+  old_price: number | null;
+  new_price: number;
+  clean_old?: number | null;
+  clean_new?: number | null;
+  agency_percent?: number | null;
+}
 export interface AddressChangeWork { id: number; eb: number; old_address: string | null; new_address: string; }
 /** A captured client lead (name + phone + criteria) waiting for the web-app
  *  customer_leads insert (operator brief 2026-12-22). Fields match the app's

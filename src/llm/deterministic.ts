@@ -6,10 +6,10 @@ import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
 // live on this module's surface; the canonical implementation is visits/time.
 export { hasClockHint };
-import { OwnerVerdict } from '../backoffice/ownerAgent';
+import { OwnerVerdict, OwnerAnswerType } from '../backoffice/ownerAgent';
 import { normalizeMc, fuzzyHasToken, foldKnownTypos } from './normalize';
-import { compactFold } from './variants';
-import { isBedroomReleaseForm, canonicalClassPhrase } from './variantGrammar';
+import { compactFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1, ambiguousFold, diacriticFold } from './variants';
+import { isBedroomReleaseForm, canonicalClassPhrase, SINGLE_PROPERTY_VISIT_ASK_CLASS } from './variantGrammar';
 import { assentSource, detectPolarity, isBareYes } from './assent';
 // THE SHARED LEXICON (AGENTS.md §4r): a word family has ONE definition. Every
 // category/service/past/place reader below reads these modules instead of
@@ -56,7 +56,8 @@ import { AVAILABILITY_LEXICON, toRegexAlt, expandAdjective, adjectiveFormsV2, no
 import { buildAvailabilitySlots, buildVisitSlots, buildSeenSlots, buildSizeWaivedSlots, buildPricePrioritySlots, buildWidenSlots, buildWhySlots,
   buildFeeWhySlots, buildFeePracticeSlots, buildFeeTotalCostSlots, buildFeeRulesSlots,
   buildByeSlots, buildSoftRefusalSlots, buildExitCheckSlots, EXIT_OFFER_VETO_L,
-  buildAnywhereSlots, buildAnywhereBareSlots, buildFeePracticeDislikeSlots, buildFeeValueComplaintSlots,
+  buildAnywhereSlots, buildAnywhereBareSlots, buildFeePracticeDislikeSlots, buildFeePracticeDisbeliefSlots,
+  buildFeeValueComplaintSlots, buildNegatedEvaluationSlots,
   buildSqmRateMarkerSlot, ANYWHERE_TYPO_TOKENS, buildPairReferentSlots } from './grammar';
 
 /** Dual-chance regex test: the raw text first, then the normalized
@@ -1441,7 +1442,7 @@ const AVAILABILITY_RE3 = new RegExp(
   + '|на\\s+располагање', 'iu');
 
 const AVAILABILITY_ASK_RE =
-  /(дали[^.!?\n]{0,40}(?:достапен|достапна|достапно|остапен|остапна|слободен|слободна|слободно|слободна|слободно|продаден|продадена|издаден|издадена|на продажба|на prodazba|постои|го имате уште|ја имате уште)|достапен\s+ли\s+е|достапна\s+ли\s+е|слободен\s+ли\s+е|слободна\s+ли\s+е|продаден\s+ли\s+е|издаден\s+ли\s+е|сеуште\s+(?:ли\s+)?(?:е\s+)?(?:достапен|достапна|слободен|на продажба)|(?:е|е\s+ли)\s+(?:слободен|слободна|слободно|достапен|достапна|достапно)|(?:го|ја)\s+имате\s+(?:ли\s+)?(?:уште|сеуште)|(?:уште|сеуште)\s+(?:ли\s+)?(?:го|ја)\s+имате|(?:go|ja)\s+imate\s+(?:li\s+)?(?:uste|seuste)|(?:uste|seuste)\s+(?:li\s+)?(?:go|ja)\s+imate|daa?[il][il][^.!?\n]{0,40}(?:dostapen|dostapna|dostapno|ostapen|ostapna|sloboden|slobodna|slobodno|prodaden|prodadena|izdaden|izdadena|na prodazba|postoi|go imate uste|ja imate uste|za prodavanje|za prodazba|na prodazba|se prodava|prodavate|prodava li)|dostapen\s+li\s+e|dostapna\s+li\s+e|sloboden\s+li\s+e|slobodna\s+li\s+e|prodaden\s+li\s+e|izdaden\s+li\s+e|seuste\s+(?:li\s+)?(?:e\s+)?(?:dostapen|dostapna|sloboden|na prodazba)|(?:e|e\s+li)\s+(?:sloboden|slobodna|slobodno|dostapen|dostapna|dostapno))|(?:се|se|дали[^.!?\n]{0,30}|dale[^.!?\n]{0,30})\s*(?:уште\s+|uste\s+)?(?:издава|изнајмува|продава|izdava|iznajmuva|prodava)(?:\s+ли|\s+li|\s+уште|\s+uste)?(?:\s+(?:се|se))?|(?:издава|изнајмува|продава|izdava|iznajmuva|prodava)\s+(?:ли|li)(?:\s+(?:се|se))?|остапен\s+ли\s+е|остапна\s+ли\s+е|ostapen\s+li\s+e|ostapna\s+li\s+e|на\s+продажба\s+ли\s+е|се\s+продава\s+ли|продава\s+ли\s+е|на\s+prodazba\s+li\s+e|se\s+prodava\s+li|prodava\s+li\s+e|za\s+prodazba\s+li\s+e/iu;
+  /(дали[^.!?\n]{0,40}(?:достапен|достапна|достапно|остапен|остапна|слободен|слободна|слободно|слободна|слободно|продаден|продадена|издаден|издадена|на продажба|на prodazba|постои|го имате уште|ја имате уште)|достапен\s+ли\s+е|достапна\s+ли\s+е|слободен\s+ли\s+е|слободна\s+ли\s+е|продаден\s+ли\s+е|издаден\s+ли\s+е|сеуште\s+(?:ли\s+)?(?:е\s+)?(?:достапен|достапна|слободен|на продажба)|(?:е|е\s+ли)\s+(?:слободен|слободна|слободно|достапен|достапна|достапно)|(?:го|ја)\s+имате\s+(?:ли\s+)?(?:уште|сеуште)|(?:уште|сеуште)\s+(?:ли\s+)?(?:го|ја)\s+имате|(?:go|ja)\s+imate\s+(?:li\s+)?(?:uste|seuste)|(?:uste|seuste)\s+(?:li\s+)?(?:go|ja)\s+imate|daa?[il][il][^.!?\n]{0,40}(?:dostapen|dostapna|dostapno|ostapen|ostapna|sloboden|slobodna|slobodno|prodaden|prodadena|izdaden|izdadena|na prodazba|postoi|go imate uste|ja imate uste|za prodavanje|za prodazba|na prodazba|se prodava|prodavate|prodava li)|dostapen\s+li\s+e|dostapna\s+li\s+e|sloboden\s+li\s+e|slobodna\s+li\s+e|prodaden\s+li\s+e|izdaden\s+li\s+e|seuste\s+(?:li\s+)?(?:e\s+)?(?:dostapen|dostapna|sloboden|na prodazba)|(?:e|e\s+li)\s+(?:sloboden|slobodna|slobodno|dostapen|dostapna|dostapno))|(?:се|se|дали[^.!?\n]{0,30}|dale[^.!?\n]{0,30})\s*(?:уште\s+|uste\s+)?(?:издава|изнајмува|продава|izdava|iznajmuva|prodava)(?:\s+ли|\s+li|\s+уште|\s+uste)?(?:\s+(?:се|se))?|(?:издава|изнајмува|продава|izdava|iznajmuva|prodava)\s+(?:ли|li)(?:\s+(?:се|se))?|остапен\s+ли\s+е|остапна\s+ли\s+е|ostapen\s+li\s+e|ostapna\s+li\s+e|на\s+продажба\s+ли\s+е|се\s+продава\s+ли|продава\s+ли\s+е|на\s+prodazba\s+li\s+e|se\s+prodava\s+li|prodava\s+li\s+e|za\s+prodazba\s+li\s+e|достапно\s+ли\s+е|слободно\s+ли\s+е|продадено\s+ли\s+е|издадено\s+ли\s+е|dostapno\s+li\s+e|slobodno\s+li\s+e|prodadeno\s+li\s+e|izdadeno\s+li\s+e|(?:дали|dali)[^.!?\n]{0,40}(?:за\s+продажба|za\s+prodazba)/iu;
 
 // Morphology-generated availability forms — catches inflected variants
 // the main regex doesn't enumerate (достапниот, продадена, продавање, ...).
@@ -1617,7 +1618,7 @@ function detectAvailabilityAskImpl(text: string): boolean {
   // availability word in one message IS the ask, however long the list is.
   if (ebNumbersInText(text).length >= 1
     && /(?<![\p{L}])(?:дали|dali)(?![\p{L}])/iu.test(text)
-    && /(?:на\s*продажба|na\s*prodazba|достапн|dostapn|слободн|slobodn|продаден|prodaden|издаден|izdaden)/iu.test(text)) return true;
+    && /(?:на\s*продажба|na\s*prodazba|за\s*продажба|za\s*prodazba|достапн|dostapn|слободн|slobodn|продаден|prodaden|издаден|izdaden)/iu.test(text)) return true;
   if (matchesBoth(AVAILABILITY_ASK_RE, text)) return true;
   // Sweep availability 24:09 companion classes (taken/gone/standing/raspolaganje)
   if (matchesBoth(AVAILABILITY_RE2, text)) return true;
@@ -1820,6 +1821,8 @@ function detectFeeWhyImpl(text: string): boolean {
   // filter rationale (the feeWhyFast arm outranked the feeRules arm).
   return FEE_WHY_RE.test(flat) || matchesBoth(FEE_FOR_WHAT_RE, flat) || matchesBoth(FEE_AMOUNT_RE, flat) || bareFeeWhy(flat)
     || matchesBoth(_feeWhySlotsRe, flat) || matchesBoth(_feePracticeSlotsRe, flat)
+    || FEE_WHY_VIEWING_NOUN_RE.test(flat)
+    || EN_FEE_WHY_FIRST_RE.test(flat)
     || extFires('fee-why', flat);
 }
 
@@ -1854,13 +1857,27 @@ const _feeWhyYouRe = new RegExp(
 const VIEWING_NOUN_SRC =
   '(?:посет\\p{L}*|poset\\p{L}*'
   + '|показ\\p{L}*|покаж\\p{L}*|pokazh?\\p{L}*'
-  + '|гледањ\\p{L}*|gledanj\\p{L}*'
+  // Diacritic omission (ње→не) and transliteration both stay in the noun slot.
+  + '|гледа[њн]\\p{L}*|gledanj\\p{L}*|gledan\\p{L}*'
   + '|визит\\p{L}*|vizit\\p{L}*'
   + '|влезниц\\p{L}*|vleznits?\\p{L}*|vleznic\\p{L}*'
   + '|влез|vlez'
-  + '|отварањ\\p{L}*|otvaranj\\p{L}*'
-  + '|отворањ\\p{L}*|otvoranj\\p{L}*|otvor\\p{L}*)';
+  + '|отвара[њн]\\p{L}*|otvaranj\\p{L}*|otvaran\\p{L}*'
+  + '|отвора[њн]\\p{L}*|otvoranj\\p{L}*|otvoran\\p{L}*|otvor\\p{L}*'
+  // THE VERBAL-NOUN FAMILY THE [22:05] CAPTURE NAMED: «PARI ZA RAZGLEDUVANJE»
+  // was not a viewing noun, so the fee detectors stood down and the concession
+  // lane collected the contact. Proper «разгледување», the diacritic-omitted
+  // «разгледуване» (њ→н), and the generated vowel-drop «разгледуање» (в→∅
+  // between two vowels) are all covered; the imperfective BROWSING verb
+  // «разгледував» deliberately stays outside the noun slot.
+  + '|разгледу(?:в)?а[њн]\\p{L}*|razgledu(?:v)?an\\p{L}*)';
 const VIEWING_NOUN_RE = new RegExp('(?<![\\p{L}\\p{N}])' + VIEWING_NOUN_SRC, 'iu');
+// A LEADING WHY + THE WHOLE VIEWING-NOUN FAMILY is the EXPLANATION lane
+// (AGENTS §2 position rule): «зошто барате пари за разгледување?» must not
+// be read as an accusation merely because the why-sentence names a viewing
+// noun outside FEE_WHY_RE's old short list.
+const FEE_WHY_VIEWING_NOUN_RE = new RegExp(
+  '(?:зошто|зашто|зосто|засто|зоштo|zosto|zashto)[^.!?\\n]{0,40}' + VIEWING_NOUN_SRC, 'iu');
 
 // The CHARGE ACCUSATION about the visit — "PARI ZA POSETA BARATE", "parite
 // gi barate za poseta", "zemate pari za poseta" (statement shape). Not a
@@ -1869,7 +1886,7 @@ const VIEWING_NOUN_RE = new RegExp('(?<![\\p{L}\\p{N}])' + VIEWING_NOUN_SRC, 'iu
 // through EVERY lane, the classifier read it as fresh INTERESTED and the
 // fee.ask was disclosed a second time instead of a single persuasion.
 const FEE_CHARGE_PUSH_RE = new RegExp(
-  _mB + '(?:барате|barate|бараат|земате|zemate|земат|zemat|наплаќате|наплаќа|naplakjate|naplakate|naplakja|наплатувате|наплатув|naplatuvate|плаќате|плаќа|plakjate|plakja|платите|platite|давате|davate)'
+  _mB   + '(?:барате|barate|бараат|земате|zemate|земат|zemat|наплаќате|наплаќа|наплакате|наплака|naplakjate|naplakate|naplakja|наплатувате|наплатув|naplatuvate|плаќате|плаќа|плакате|плака|plakjate|plakja|платите|platite|давате|davate)'
   + '[^.!?\\n]{0,30}' + _mB + '(?:пар[аие]|par[aei]|надомест|nadomest|такс[ауи]|taks[au])'
   // Money noun + "за" + the WHOLE viewing-noun family (the [22:03] capture:
   // "PARI ZA OTVARANJE STAN" — a charge claim about OPENING a flat, the same
@@ -3101,7 +3118,14 @@ export function detectArrangementRecall(text: string): boolean {
 function detectVisitTimingQuestionImpl(text: string): boolean {
   const flat = text.trim().replace(/\n+/g, ' ');
   if (!flat) return false;
-  if (detectVisitTime(flat) !== undefined) return false; // concrete time = scheduling answer
+  const singlePropertyAsk = detectSinglePropertyVisitAsk(flat);
+  const visitTime = detectVisitTime(flat);
+  // A concrete time/date is a scheduling answer — BUT the time reader also
+  // false-positives on the property reference itself: «…da se posetat 66»
+  // matches English «at 66», and «66 и 82» matches digit-minutes. Those parse
+  // to NO date/time; only a real parsed term vetoes the timing-question lane.
+  if (visitTime !== undefined
+    && !(singlePropertyAsk && parseVisitDateTime(visitTime, new Date()) === undefined)) return false;
   // Cyrillic \b sweep: the \\b around закаж/договор/ден/ли never bound —
   // JS \\b is ASCII-only. \p{L} lookarounds replace the dead arms.
   if (/(?<![\p{L}\p{N}])(?:закаж|zakazh?|zakaz)\p{L}*|(?<![\p{L}\p{N}])(?:договор[еи]|dogovor[ei])\s*(?:ми|me)(?![\p{L}\p{N}])/iu.test(flat)) return false; // imperative command
@@ -3113,6 +3137,11 @@ function detectVisitTimingQuestionImpl(text: string): boolean {
   // generated paragraph instead of the protocol. AGENTS §4r: the family is the
   // QUESTION, not one of its spellings — strip the fillers and read what is
   // left. Guards above already sent concrete times and fee traffic away.
+  // CLASS single-property-visit-ask: a when-question that names ONE property
+  // (EB, «the 66», «66-от», «it», «this one», «he», «the one I saw») or an
+  // explicit pair is still a timing question; the timing lane resolves its
+  // subject through the class resolver instead of the served pair.
+  if (singlePropertyAsk) return true;
   const bareWhen = /^(?:[аa]\s+)?(?:па\s+)?(?:кога|koga)(?:\s+(?:би|па|тоа|ке|ќе|е|bi|toa)){0,2}(?:\s+(?:може|можело|можеше|биде|moze|mozelo|mozese|bide))?\s*[?!.…]*$/iu;
   if (bareWhen.test(flat) || bareWhen.test(normalizeMc(flat))) return true;
   const timingQ = '(?:кога|koga)';
@@ -3140,6 +3169,154 @@ function detectVisitTimingQuestionImpl(text: string): boolean {
     '(?<![\\p{L}\\p{N}])' + visitRef + '[^.!?,\\n]{0,40}' + timingQ,
     'iu',
   ).test(flat);
+}
+
+// ── CLASS single-property-visit-ask ─────────────────────────────────────────
+// One shared reader for a visit-timing question that POINTS AT A PROPERTY.
+// The [10:17] capture: the feed served the pair [82, 66], the client asked
+// «KOGA MOZE DA SE POSETI 66?», and the timing lane passed an EMPTY string to
+// multiVisitEbs (pluralWishHere was false), so the visit fell back to the
+// served pair and the reply announced «становите со Евидентни броеви 82 и 66».
+// The reader returns the REFERENCE the client made — explicit EB / explicit
+// pair / deictic — and the handler resolves it against the feed and session
+// context. The lexicon lives in SINGLE_PROPERTY_VISIT_ASK_CLASS so the class
+// table, the typo table and this grammar cannot drift.
+
+export interface SinglePropertyVisitAsk {
+  kind: 'single' | 'pair' | 'deictic';
+  eb?: number;
+  ebs?: number[];
+  deictic?: 'saw' | 'this' | 'he' | 'it';
+  form: string;
+}
+
+function singleVisitNumbers(prepared: string): number[] {
+  const eb = ebNumbersInText(prepared);
+  if (eb.length > 0) return [...new Set(eb)];
+  // Fused spacing puts a letter before the digits («посети66»), where the EB
+  // reader's letter-boundary lookbehind refuses the run; read the standalone
+  // digits after removing clocks and thousands groups.
+  const stripped = prepared
+    .replace(/\b\d{1,2}[:.]\d{2}\b/gu, ' ')
+    .replace(/\b\d{1,3}[.,]\d{3}\b/gu, ' ');
+  return [...new Set([...stripped.matchAll(/(?<!\d)(\d{2,3})(?!\d)/gu)].map(m => Number(m[1])))];
+}
+
+function singleVisitFrame(prepared: string): boolean {
+  const rawLower = prepared.toLowerCase().replace(/\s+/g, ' ');
+  const normLower = normalizeMc(prepared).toLowerCase().replace(/\s+/g, ' ');
+  const english = /\bwhen\b/u.test(rawLower)
+    && /\b(?:visit(?:ed)?|seen|view(?:ed)?|shown|show)\b/u.test(rawLower);
+  const macedonian = /(?:^|[^\p{L}])(?:кога)(?![\p{L}])/u.test(normLower)
+    && /(?:да\s+(?:се\s+|го\s+|ја\s+)?(?:посет|вид|поглед|глед)|(?:може|мозе|ќе|ке|би)\p{L}*[^.!?]{0,30}(?:посет|вид|поглед|глед))/u.test(normLower);
+  return english || macedonian;
+}
+
+function singleVisitDeictic(prepared: string): { deictic: 'saw' | 'this' | 'he' | 'it'; form: string } | undefined {
+  const rawLower = prepared.toLowerCase();
+  const toks = tokensOf(prepared);
+  const hasTok = (...words: string[]): boolean => words.some(w => {
+    const k = tokensOf(w)[0];
+    return k !== undefined && toks.some(t => tokenMatches(t, k));
+  });
+  // Witness first: «тој што го видов» contains «тој» (he) and «тоа» (it).
+  if (/\bi\s+saw\b/u.test(rawLower) || hasTok('видов', 'saw')) {
+    return { deictic: 'saw', form: 'the_one_i_saw_visit' };
+  }
+  if (/\bthis\s+(?:one|flat|property)\b/u.test(rawLower) || hasTok('овој', 'оваа', 'ова')) {
+    return { deictic: 'this', form: 'this_one_visit' };
+  }
+  if (/\b(?:he|him)\b/u.test(rawLower) || /\bthat\s+one\b/u.test(rawLower)
+    || hasTok('тој', 'него', 'станот')) {
+    return { deictic: 'he', form: 'he_visit' };
+  }
+  if (/\bit\b/u.test(rawLower) || hasTok('тоа', 'него')) {
+    return { deictic: 'it', form: 'it_visit' };
+  }
+  return undefined;
+}
+
+function parseSinglePropertyVisitAsk(prepared: string): SinglePropertyVisitAsk | undefined {
+  if (!singleVisitFrame(prepared)) return undefined;
+  const nums = singleVisitNumbers(prepared);
+  if (nums.length >= 2) {
+    return { kind: 'pair', ebs: nums.slice(0, 4), form: 'explicit_pair_visit' };
+  }
+  if (nums.length === 1) {
+    return { kind: 'single', eb: nums[0]!, ebs: [nums[0]!], form: 'eb_visit_time' };
+  }
+  const dec = singleVisitDeictic(prepared);
+  if (!dec) return undefined;
+  return { kind: 'deictic', deictic: dec.deictic, form: dec.form };
+}
+
+let SINGLE_VISIT_LEXICAL: Array<{ form: string; variant: string }> | undefined;
+function singleVisitLexical(): Array<{ form: string; variant: string }> {
+  if (SINGLE_VISIT_LEXICAL) return SINGLE_VISIT_LEXICAL;
+  const out: Array<{ form: string; variant: string }> = [];
+  const lex = SINGLE_PROPERTY_VISIT_ASK_CLASS.lexical;
+  // Witness/this before the pronoun arms, pair before single-EB variants: a
+  // shorter phrase in the same lexical family must not shadow the longer form.
+  const order = [
+    'the_one_i_saw_visit', 'this_one_visit', 'explicit_pair_visit',
+    'the_eb_visit', 'the_one_eb_visit', 'eb_visit_time', 'eb_visit_seen',
+    'it_visit', 'he_visit',
+  ];
+  for (const form of order) {
+    for (const bucket of ['cyrillic', 'latin', 'english'] as const) {
+      for (const variant of lex[bucket][form] ?? []) {
+        const v = foldKnownTypos(variant);
+        if (v) out.push({ form, variant: v });
+      }
+    }
+  }
+  SINGLE_VISIT_LEXICAL = out;
+  return out;
+}
+
+function singleVisitCompactNoV(text: string): string {
+  return ambiguousFold(diacriticFold(normalizeMc(text.toLowerCase()))).replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+function singleVisitFromLexical(prepared: string, foldedRaw: string): SinglePropertyVisitAsk | undefined {
+  const haveCompact = singleVisitCompactNoV(prepared);
+  const rawCompact = singleVisitCompactNoV(foldedRaw);
+  for (const entry of singleVisitLexical()) {
+    const wantCompact = singleVisitCompactNoV(entry.variant);
+    const compactHit = (h: string): boolean => h.length > 0 && wantCompact.length > 0
+      && (h === wantCompact
+        || (Math.abs(h.length - wantCompact.length) <= 1 && editDistanceAtMost1(h, wantCompact)));
+    if (!matchVariantPhrase(prepared, entry.variant)
+      && !matchVariantPhrase(foldedRaw, entry.variant)
+      && !compactHit(haveCompact) && !compactHit(rawCompact)) continue;
+    const form = entry.form;
+    const typedNums = singleVisitNumbers(foldedRaw);
+    const variantNums = [...new Set([...entry.variant.matchAll(/\d{1,3}/gu)].map(m => Number(m[0])))];
+    const nums = typedNums.length > 0 ? typedNums : variantNums;
+    if (form === 'the_one_i_saw_visit') return { kind: 'deictic', deictic: 'saw', form };
+    if (form === 'this_one_visit') return { kind: 'deictic', deictic: 'this', form };
+    if (form === 'he_visit') return { kind: 'deictic', deictic: 'he', form };
+    if (form === 'it_visit') return { kind: 'deictic', deictic: 'it', form };
+    if (form === 'explicit_pair_visit' || nums.length >= 2) {
+      if (nums.length >= 2) return { kind: 'pair', ebs: nums.slice(0, 4), form };
+      continue;
+    }
+    if (nums.length === 1) return { kind: 'single', eb: nums[0]!, ebs: [nums[0]!], form };
+  }
+  return undefined;
+}
+
+export function detectSinglePropertyVisitAsk(text: string): SinglePropertyVisitAsk | undefined {
+  const raw = String(text ?? '').trim();
+  if (!raw) return undefined;
+  const foldedRaw = foldKnownTypos(raw);
+  const prepared = foldKnownTypos(canonicalClassPhrase(foldedRaw));
+  const direct = parseSinglePropertyVisitAsk(prepared);
+  if (direct) return direct;
+  // The generated fused+misspelling rows («когаможедасепосетиоој») are not an
+  // exact compact key; the shared class matcher handles the one-slip fused
+  // shape against the lexicon variants.
+  return singleVisitFromLexical(prepared, foldedRaw);
 }
 
 // Bare fee pushback — statement-shaped, NO question word: "NAPLAKJATE ZA
@@ -6164,6 +6341,19 @@ const NEGATED_RED_RE = new RegExp(
   '(?:^|[^\\p{L}])(?:не|ne|no|ниту|nitu)(?![\\p{L}])[^.!?\\n]{0,16}?(?:vo\\s+red|во\\s+ред)',
   'iu');
 
+// The NEGATED POSITIVE EVALUATION class (grammar.ts): the consent words and
+// positive judgements a client negates to reject the terms — «NE VI E DOBRO»,
+// «НЕ Е ВО РЕД», «НЕ Е ОК», «не е фер», «not good», «not ok». This is the same
+// consent-flip family as NEGATED_AGREE_RE, but for the copula/adjective shape:
+// «добро/DOBRO» is a bare AGREE_WORD, so the token scan read the sentence as
+// a yes even though the negation governs it.
+const NEG_EVAL_RE = buildNegatedEvaluationSlots();
+// A negated evaluation that NAMES a property or the property price is about
+// that object, not the fee model: «станот не е добар», «цената не е добра».
+// Such a turn is still never a YES (detectAgreement vetoes it), but it must
+// not be classified as a fee refusal / burn a fee rung.
+const NEG_EVAL_OBJECT_NOUN_RE = /(?<![\p{L}\p{N}])(?:стан\p{L}*|stan\p{L}*|куќ\p{L}*|кук\p{L}*|kuk\p{L}*|апартман\p{L}*|apartman\p{L}*|недвижн\p{L}*|nedvizhn?\p{L}*|некретнин\p{L}*|nekretnin\p{L}*|плац\p{L}*|plac\p{L}*|дуќан\p{L}*|dukjan\p{L}*|локациј\p{L}*|lokacij\p{L}*|квадрат\p{L}*|kvadrat\p{L}*|цена\p{L}*|cena\p{L}*|цени\p{L}*|ceni\p{L}*)(?![\p{L}\p{N}])/iu;
+
 /** True when a consent token is FLIPPED by a negation ("ne sum soglasen").
  *  Never consent — the fee-refusal protocol owns these. */
 export function detectNegatedAgreement(text: string): boolean {
@@ -6171,7 +6361,11 @@ export function detectNegatedAgreement(text: string): boolean {
   // "ne, ne e vo red" / "не е во ред" — the agree-PHRASE arm of detectAgreement
   // substring-matches 'vo red' straight through the negation and read the
   // DECLINED owner-contact confirm as consent (the [19:56] follow-up).
-  return matchesBoth(NEGATED_RED_RE, text);
+  if (matchesBoth(NEGATED_RED_RE, text)) return true;
+  // "NE , OVA NE VI E DOBRO UOPSTE" ([23:18]): the positive judgement/consent
+  // word is governed by the negation, so the turn is NOT agreement. A named
+  // property/price keeps its own lane (detectAgreement still vetoes the yes).
+  return matchesBoth(NEG_EVAL_RE, text) && !matchesBoth(NEG_EVAL_OBJECT_NOUN_RE, text);
 }
 
 export function detectAgreement(text: string): boolean {
@@ -6188,6 +6382,9 @@ export function detectAgreement(text: string): boolean {
   // OPPOSITE of agreement — same flip logic as the hold above, for the
   // agree-words themselves (the [22:2x] LLM-down fee-refusal gap).
   if (detectNegatedAgreement(text)) return false;
+  // A property/price negated evaluation («станот не е добар») is not a YES
+  // either, even though it is not fee resistance and must not climb a rung.
+  if (matchesBoth(NEG_EVAL_RE, text)) return false;
   // A NEGATED FUTURE pay/accept statement ("нема да платам", "nema da platam")
   // is the refusal the ladder counts — its "да" must never read as the yes
   // token (see NEGATED_FUTURE_PAY_RE).
@@ -7518,7 +7715,8 @@ const OWNER_DECISION_FRAME_RE =
 // "cenata e 60000") — anchored on цена/cena/price, or a bare amount only when
 // it carries a currency ("60000 evra"). A bare clock ("утре во 11", "18:00")
 // never counts as a price: no anchor, no currency.
-const OWNER_PRICE_ANCHOR_RE = /(?:цена(?:та)?|cenata|cena|price)\s*(?:е|изнесува|се промени(?:ла)?\s+на|е променета\s+на|e|iznesuva)?\s*(\d[\d\s.,]*)\s*(?:илјади|хилјади|iljadi)?\s*(?:евра|евро|evra|evro|eur|€)?/i;
+const OWNER_PRICE_ANCHOR_RE =
+  /(?:цена(?:та)?|cenata|cena|price)\s*(?:(?:е|изнесува|e|iznesuva)\s*)?(?:(?:се\s+промени(?:ла)?|се\s+смени(?:ла)?|е\s+променета|променета|is\s+changed|has\s+changed|changed|se\s+promeni(?:la)?|se\s+smeni(?:la)?|e\s+promeneta|promeneta)\s*)?(?:на\s+|to\s+|na\s+)?(\d[\d\s.,]*)\s*(?:илјади|хилјади|iljadi)?\s*(?:евра|евро|evra|evro|eur|€)?/i;
 const OWNER_PRICE_CURRENCY_RE = /(\d[\d\s.,]*)\s*(?:илјади|хилјади|iljadi)?\s*(?:евра|евро|evra|evro|eur|€)/i;
 
 /** The new price the owner dictates (EUR), or undefined. "60 илјади" → 60000. */
@@ -9647,8 +9845,13 @@ export function isKadeTocno(text: string): boolean {
 // and «KOJ E PODOBAR STAN OD OVIE DVA ?» (a recommendation ask) were answered
 // with the off-topic redirect. «кој си/сте» is self-intro on its own; «кој е»
 // only with the pronoun. Every other «кој е …» belongs to a property lane.
+// THE «КАКО Е» ARM IS GONE (the 2026-12-26 case 2 capture): «PROVERI STO E
+// KAKO E» after the availability ack was answered with the off-topic redirect
+// because the bare copula matched as a self-intro question. «како е» is a
+// business follow-up (how does the flat / the check stand), never small talk;
+// a pure greeting is still owned by GREETING_ONLY_RE in detectOfftopic.
 const OFFTOPIC_RE =
-  /(?:кој\s+(?:си|сте)\s*(?:ти|вие)?|кој\s+е\s+(?:ти|вие)(?![\p{L}\p{N}])|што\s+(?:си|сте|правиш|правите|бараш|бараете)|како\s+(?:си|сте|е|викаш|викате)|(?:who\s+are\s+you|what\s+(?:are\s+you|do\s+you|is\s+your)|how\s+are\s+you|whats\s+up|hey|sup|hello\b|hi\b|привет|здраво\s+до)|колку\s+(?:години|пати|pline)\s+(?:си|сте|имаш|имате)|(?:tell\s+me\s+about\s+yourself|што\s+мислиш\s+за)|(?:дени|ноќи|denes|utre|vecher|sonce|dazhd|sneg|vreme)[^.!?]*\?)/iu;
+  /(?:кој\s+(?:си|сте)\s*(?:ти|вие)?|кој\s+е\s+(?:ти|вие)(?![\p{L}\p{N}])|што\s+(?:си|сте|правиш|правите|бараш|бараете)|како\s+(?:си|сте|викаш|викате)|(?:who\s+are\s+you|what\s+(?:are\s+you|do\s+you|is\s+your)|how\s+are\s+you|whats\s+up|hey|sup|hello\b|hi\b|привет|здраво\s+до)|колку\s+(?:години|пати|pline)\s+(?:си|сте|имаш|имате)|(?:tell\s+me\s+about\s+yourself|што\s+мислиш\s+за)|(?:какво|каква|како|што)\s+(?:е|ќе\s+биде|изгледа)\s+(?:времето|време|надвор)(?![\p{L}])|(?:kakvo|kakva|kako|sto|shto)\s+(?:e|kje\s+bide|izgleda)\s+(?:vremeto|vreme|nadvor)(?![\p{L}])|(?:how'?s|how\s+is|what(?:'s|\s+is))\s+(?:the\s+)?weather|(?:is\s+it|will\s+it\s+be)\s+(?:raining|sunny|snowing)|(?:денес|утре|денаска|вечерва)\s+(?:е|ќе\s+биде)\s+(?:убаво|лошо|топло|ладно|сончево|облачно)\s+(?:време|надвор)|(?:denes|utre|denaska|vecherva)\s+(?:e|kje\s+bide)\s+(?:ubavo|losho|toplo|ladno|sonchevo|oblachno)\s+(?:vreme|nadvor))/iu;
 
 /** True when the message is off-topic / small talk / self-intro question. */
 export function detectOfftopic(text: string): boolean {
@@ -9962,6 +10165,12 @@ export function counterOfferFeeSized(text: string): boolean {
 /** True when the client wants to negotiate the price. */
 export const detectNegotiate = memoByText(detectNegotiateImpl);
 function detectNegotiateImpl(text: string): boolean {
+  // A VISIT-TIMING QUESTION IS NOT A COUNTER-OFFER: «koga mozhe da se pogledne
+  // 66» (the standard transliteration) matched the negotiate grammar (modal +
+  // number) and the simple-detector dispatch served the fixed-price owner pitch
+  // before the visit-timing lane. A when-question that names a property or
+  // deictic is never a price bid.
+  if (detectVisitTimingQuestion(text)) return false;
   // A CHEAPER SEARCH IS NOT A NEGOTIATION (the lane sweep): «daj mi poevtino
   // stan do 70000 vo karpos», «sakam stan so popust do 80000» name new rows —
   // the cheaper/re-search lane owns them, and the fixed-price answer is wrong.
@@ -10046,7 +10255,7 @@ const NAG_VISIT_RE = new RegExp(VIEWING_NOUN_SRC, 'iu');
 // and the funnel jumped straight to contact collection. The verbs are safe as
 // a fee referent: the nag arms still need an object / charge frame, so
 // «ГЛЕДАВ ЕДЕН СТАН…» (a recall answer) never fires.
-const NAG_VIEW_VERB_RE = /(?:вида|виде|види|vid|гледа|gleda|погледн|pogledn)\p{L}*/iu;
+const NAG_VIEW_VERB_RE = /(?:вида|виде|види|vid|гледа|gleda|погледн|pogledn|разгледа|razgleda)\p{L}*/iu;
 // Money NOUNS only — a bare amount ("60.000 евра") is a property price, never
 // a fee object; "baram stan do 60000 evra" must not read as fee resistance.
 // «наплата» is the charge NOUN itself (the [14:24] capture): without it a
@@ -10069,7 +10278,7 @@ const NAG_NEGATION_RE = /(?:^|[^\p{L}])(?:не|нема|немам|неможа�
 // the pay verb arrives as «плацкам» and the whole family (negated payment, fee
 // traffic, the refusals) stared at a non-word. The alias lives HERE, on the one
 // lexeme, so no place name is ever folded into nonsense.
-const NAG_PAY_STEM_RE = /(?:плат|плаќ|плацк|прифаќ|прифат|дад|дава|подмир|покрив)\p{L}*/iu;
+const NAG_PAY_STEM_RE = /(?:плат|плаќ|плак|плацк|прифаќ|прифак|прифат|дад|дава|подмир|покрив)\p{L}*/iu;
 // A UNIVERSAL / ONLY-YOU CLAIM carries its OWN fee referent (§2: «NIKOJ NE
 // NAPLATUVA…» is a NAG, not a why-question). It needs no visit noun: the charge
 // verb IS the object, exactly like the [12:27] personal claim. This class is
@@ -10077,7 +10286,7 @@ const NAG_PAY_STEM_RE = /(?:плат|плаќ|плацк|прифаќ|прифа
 // FLATS («сите станови се мали»), so it is absent here and only the
 // comparison-with-the-market shapes ride.
 const UNIVERSAL_CLAIM_RE = /(?<![\p{L}\p{N}])(?:никој|ниту еден|другите|сите\s+(?:други|останати)|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де)(?![\p{L}\p{N}])/iu;
-const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплат|бара|дава|плаќ)\p{L}*/iu;
+const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплак|наплат|бара|дава|плаќ|плак)\p{L}*/iu;
 // THE ABSENCE SHAPE (the 2026-12-01 backlog sweep): «500 DEN ZA POSETA NEMA
 // NIKADE» — "you will not find this charge anywhere" — is the same universal
 // claim as «НИКОЈ НЕ НАПЛАТИЛ»/«СИТЕ ДРУГИ», written as the non-existence of the
@@ -10129,6 +10338,17 @@ const NAG_DOUBT_RE = /(?:не знам|незнам|не ми е јасно|не
 // (buildFeePracticeDislikeSlots), both scripts, both orders:
 //   не ми се допаѓа + принцип/работа/пристап/политика/услов/начин/пракса
 const NAG_PRACTICE_DISLIKE_RE = buildFeePracticeDislikeSlots();
+// PRACTICE DISBELIEF — "PA OVA E NEVIDENO DO SEGA" ([22:49]), "невидено до сега",
+// "не сум видел вакво нешто", "this is unheard of". A judgement of the fee
+// MODEL, never the neutral surprise question (OVA E NESTO NOVO ?) or the
+// first-time-hearing statement (prv pat slusam): the never-seen predicate is
+// the discriminator. Property/price nouns keep their own lane.
+const NAG_PRACTICE_DISBELIEF_RE = buildFeePracticeDisbeliefSlots();
+// NEGATED POSITIVE EVALUATION as fee resistance («NE , OVA NE VI E DOBRO UOPSTE»
+// [23:18]): a property or price noun keeps that object's lane; a bare
+// evaluation is fee resistance only in the fee context (like hesitation).
+const NAG_NEG_EVAL_RE = NEG_EVAL_RE;
+const NAG_PROPERTY_PRICE_NOUN_RE = NEG_EVAL_OBJECT_NOUN_RE;
 // DEMAND TO CHANGE THE RULES — "PA PROMENETE GI PRAVILATA ZOSTO OVA STVARNO
 // NE E NORMALNO" (the [10:25] transcript). The client is not asking WHAT the
 // rules are (that is fee.rule.hold, no rung) — he demands they be CHANGED
@@ -10401,6 +10621,87 @@ export interface FeeNagOptions {
   feeContext?: boolean;
 }
 
+// ── ENGLISH FEE-RESISTANCE FAMILY ────────────────────────────────────────────
+// The class table carries the English column too (RUNBOOK-CLASS-FIX §0: both
+// languages). The Macedonian grammar runs on the normalized Cyrillic string;
+// these raw-English arms own the same resistance shapes in English so the
+// English rows are not dead table entries.
+const EN_FEE_VIEW_RE = /(?<![a-z])(?:viewing|viewings|visit|visits|view|views)(?![a-z])/iu;
+const EN_FEE_MONEY_RE = /(?<![a-z])(?:money|cash|fee|fees|charge|charges|charging|payment|pay|paying|price|cost)(?![a-z])/iu;
+const EN_FEE_WHY_FIRST_RE = /(?<![a-z])why(?![a-z])[^.!?\n]{0,40}(?<![a-z])(?:charge|charges|charging|pay|paying|payment|fee|fees|money|cash|viewing|viewings|visit|visits|view|views|cost|price)(?![a-z])/iu;
+const EN_FEE_POLICY_DISLIKE_RE = /(?<![a-z])(?:i\s+)?(?:do\s+not|don't|dont)\s+(?:like|agree\s+with)\s+(?:this|your|such|the)\s+(?:policy|practice|principle|approach|rule|way)(?![a-z])/iu;
+// English negated evaluation («this is not good», «not ok», «not fair»).
+// English-only on purpose: the Latin-Macedonian rows ride the Cyrillic grammar
+// path, where the property/price object guard can tell a flat from the fee.
+const EN_FEE_NEG_EVAL_RE = /(?<![a-z])(?:not|never|isn't|isnt|aren't|arent|wasn't|wasnt)\s+(?:good|fine|fair|normal|acceptable|agree|accept|ok|okay)(?![a-z])/iu;
+// English practice disbelief ("this has never been seen before", "this is
+// unheard of", "i have never seen such a thing"): the same never-seen family
+// as the Macedonian grammar. A property/price noun keeps its own lane.
+const EN_FEE_DISBELIEF_RE = /(?<![a-z])(?:(?:this|that|it)\s+(?:is|'s)\s+(?:never\s+seen(?:\s+before)?|unheard\s+of|unseen)|(?:this|that|it)\s+has\s+never\s+been\s+seen(?:\s+before)?|(?:i|we)\s+(?:have\s+)?never\s+(?:seen|heard)\s+(?:of\s+)?(?:anything\s+like\s+this|such\s+a\s+thing|this|that)(?:\s+before)?|never\s+(?:seen|heard)\s+(?:of\s+)?(?:anything\s+like\s+this|such\s+a\s+thing|this|that)(?:\s+before)?|unheard\s+of)(?![a-z])/iu;
+const EN_FEE_DISBELIEF_PROPERTY_RE = /(?<![a-z])(?:flat|flats|apartment|apartments|property|properties|house|houses|price|prices|rent|street|area|location)(?![a-z])/iu;
+const EN_FEE_HESITATION_RE = /(?<![a-z])(?:i\s+)?(?:do\s+not\s+know|don't\s+know|dont\s+know|am\s+not\s+sure|i'm\s+not\s+sure|am\s+thinking|need\s+to\s+think)(?![a-z])/iu;
+const EN_FEE_NON_FEE_ASK_RE = /^\s*(?:how\s+much|what(?:\s+is|'s|s)?|is\s+there|are\s+there|do\s+you\s+have|does\s+it\s+cost|is\s+the\s+(?:viewing|visit)\s+fee\b)/iu;
+
+function detectEnglishFeeNag(flat: string, feeContext: boolean): boolean {
+  if (!/[A-Za-z]/.test(flat)) return false;
+  const low = flat.toLowerCase().replace(/\n/g, ' ').trim();
+  if (!low) return false;
+  // A RENT STATEMENT IS PROPERTY TRAFFIC, NOT THE VIEWING FEE.
+  if (/(?<![a-z])rent(?![a-z])/iu.test(low) && !EN_FEE_VIEW_RE.test(low)) return false;
+  // A POLICY DISLIKE IS A NAG EVEN WITHOUT A VIEWING NOUN (fee context).
+  if (EN_FEE_POLICY_DISLIKE_RE.test(low)) return true;
+  const hasView = EN_FEE_VIEW_RE.test(low);
+  const hasFeeWord = EN_FEE_MONEY_RE.test(low);
+  // A NEVER-SEEN / UNHEARD-OF DISBELIEF is the same resistance in English.
+  if (EN_FEE_DISBELIEF_RE.test(low) && !EN_FEE_DISBELIEF_PROPERTY_RE.test(low)
+    && (feeContext || hasView || hasFeeWord)) return true;
+  // A NEGATED POSITIVE EVALUATION IS A NAG in the fee context or beside a
+  // fee/viewing word (the English rows of the negated-evaluation class).
+  if (EN_FEE_NEG_EVAL_RE.test(low) && (feeContext || hasView || hasFeeWord)) return true;
+  // Bare hesitation inside the fee funnel (never a where/when/scheduling ask).
+  if (feeContext && !hasView && !hasFeeWord && EN_FEE_HESITATION_RE.test(low)
+    && !/(?<![a-z])(?:where|when|what\s+time|tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?![a-z])/iu.test(low)) return true;
+  if (!hasView) {
+    // A bare English charge question («do you charge?», «are you charging?»)
+    // is on the owner's nag list; the how-much question keeps its own lane.
+    if (hasFeeWord && /(?<![a-z])(?:do\s+you|you|are\s+you)\s+(?:charge|charging)(?![a-z])/iu.test(low)
+      && !/(?<![a-z])how\s+much(?![a-z])/iu.test(low)) return true;
+    return false;
+  }
+  // Leading WHY is the explanation lane (AGENTS §2 position rule), while a
+  // trailing why on an accusation stays resistance.
+  const whyAt = low.search(/(?<![a-z])why(?![a-z])/iu);
+  if (whyAt >= 0 && EN_FEE_WHY_FIRST_RE.test(low)) {
+    const accAt = low.search(/(?<![a-z])(?:money|cash|fee|fees|charge|charges|charging|pay|paying|payment|cost|price|viewing|visits?|views?)(?![a-z])/iu);
+    if (whyAt < accAt || accAt < 0) return false;
+  }
+  // Positive consent to pay the viewing fee is never resistance.
+  const negated = /(?<![a-z])(?:not|never|won't|wont|don't|dont|do\s+not|does\s+not|doesn't|did\s+not|didn't|refuse|no\s+way)(?![a-z])/iu.test(low);
+  const agrees = /(?<![a-z])(?:i\s+)?(?:agree|accept|ok|okay|fine|sure|yes)(?![a-z])/iu.test(low);
+  if (agrees && !negated) return false;
+  // Neutral amount/existence questions keep the disclosure/explanation lanes.
+  if (EN_FEE_NON_FEE_ASK_RE.test(low) && !negated
+    && !/(?<![a-z])(?:too|expensive|high|much|ridiculous|absurd|rip\s*off)(?![a-z])/iu.test(low)
+    && !/(?<![a-z])(?:do\s+you\s+charge|you\s+charge|only\s+you|nobody|no\s+one)(?![a-z])/iu.test(low)) return false;
+  // 1) Refusal / negated pay about the viewing.
+  if (/(?<![a-z])(?:will\s+not|won't|wont|never|refuse\s+to|do\s+not\s+want\s+to|don't\s+want\s+to|dont\s+want\s+to)(?![a-z])[^.!?\n]{0,30}(?<![a-z])(?:pay|paying|accept|agree)(?![a-z])/iu.test(low)) return true;
+  if (/(?<![a-z])(?:i\s+)?(?:do\s+not|don't|dont)\s+(?:pay|accept)(?![a-z])[^.!?\n]{0,24}(?<![a-z])(?:viewing|viewings|visit|visits|fee|fees)(?![a-z])/iu.test(low)) return true;
+  // Existence refusal / rhetorical source challenge.
+  if (/(?<![a-z])(?:there\s+)?(?:should\s+)?(?:be\s+)?no\s+(?:viewing|visit)\s+(?:fee|charge)(?![a-z])/iu.test(low)) return true;
+  if (/(?<![a-z])should\s+not\s+(?:charge|pay)(?![a-z])[^.!?\n]{0,24}(?<![a-z])(?:viewing|viewings|visit|visits|fee|fees)(?![a-z])/iu.test(low)) return true;
+  if (/(?<![a-z])where(?![a-z])[^.!?\n]{0,30}(?<![a-z])(?:see|saw|read|find|found|hear|heard)(?![a-z])[^.!?\n]{0,24}(?<![a-z])(?:viewing|visit|view|fee|fees|money|cash|charge)(?![a-z])/iu.test(low)) return true;
+  // 2) Charge accusation / money-for-viewing shape (no charge verb needed).
+  if (/(?<![a-z])(?:money|cash|fee|fees)(?![a-z])[^.!?\n]{0,24}(?<![a-z])(?:for|to\s+(?:see|view|visit))(?![a-z])[^.!?\n]{0,18}(?<![a-z])(?:viewing|viewings|visit|visits|view|views|flat|flats|apartment|apartments|property|properties)(?![a-z])/iu.test(low)) return true;
+  if (/(?<![a-z])(?:you|u|they|agency|agencies|your\s+agency)(?![a-z])[^.!?\n]{0,20}(?<![a-z])(?:charge|charges|charging|take|takes|taking|ask|asks|asking|want|wants|demand|demands|collect|collects)(?![a-z])[^.!?\n]{0,24}(?:(?<![a-z])(?:money|cash|fee|fees)(?![a-z]))?[^.!?\n]{0,18}(?<![a-z])(?:viewing|viewings|visit|visits|view|views|flat|flats|apartment|apartments|property|properties)(?![a-z])/iu.test(low)) return true;
+  if (/(?<![a-z])(?:charge|charging|take|taking|ask|asking|demand|demanding|collect|collecting)(?![a-z])[^.!?\n]{0,20}(?<![a-z])(?:money|cash|fee|fees)(?![a-z])[^.!?\n]{0,24}(?<![a-z])(?:for|to)(?![a-z])[^.!?\n]{0,18}(?<![a-z])(?:viewing|viewings|visit|visits|view|views)(?![a-z])/iu.test(low)) return true;
+  // 3) Universal / only-you comparison.
+  if (/(?<![a-z])(?:nobody|no\s+one|other\s+agencies|other\s+agency|everyone\s+else|only\s+you|only\s+your)(?![a-z])[^.!?\n]{0,30}(?<![a-z])(?:charge|charges|charging|pay|pays|money|fee|fees|free|viewing|visit)(?![a-z])/iu.test(low)) return true;
+  // 4) Value complaint about the viewing/visit fee.
+  if (/(?<![a-z])(?:viewing|visit|view)\s*(?:fee|fees|cost|charge|price)?\s*(?:is|are)\s*(?:too|very|so)?\s*(?:expensive|high|much|ridiculous|absurd|a\s+rip\s*off)(?![a-z])/iu.test(low)) return true;
+  if (/(?<![a-z])(?:too\s+expensive|too\s+much|ridiculous|absurd|rip\s*off)(?![a-z])[^.!?\n]{0,24}(?<![a-z])(?:viewing|viewings|visit|visits|view|views|fee|fees)(?![a-z])/iu.test(low)) return true;
+  return false;
+}
+
 const FEE_NAG_CACHE = new Map<string, boolean>();
 export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
   const feeContext = opts.feeContext !== false;
@@ -10481,6 +10782,9 @@ function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   // The fixed-phrase accusation family stays the first gate (it owns the
   // "PARI ZA POSETA" shape with no charge verb at all).
   if (detectFeeChargePushback(flat)) return true;
+  // English rows use the raw English grammar (normalizeMc maps English letters
+  // letter-by-letter to nonsense for the Macedonian arms).
+  if (detectEnglishFeeNag(flat, feeContext)) return true;
   const hasVisit = NAG_VISIT_RE.test(cyr) || NAG_VIEW_VERB_RE.test(cyr);
   const hasFeeObject = NAG_FEE_OBJECT_RE.test(cyr);
   const negated = NAG_NEGATION_RE.test(cyr);
@@ -10578,6 +10882,27 @@ function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   //     turn was answered from the explanation pool WITHOUT advancing — the
   //     ladder stopped one rung short of the decision the owner expects.
   if (NAG_PRACTICE_DISLIKE_RE.test(cyr) || NAG_PRACTICE_DISLIKE_RE.test(flat)) return true;
+
+  // 4h) PRACTICE DISBELIEF — "PA OVA E NEVIDENO DO SEGA" ([22:49]). A
+  //     never-seen / unheard-of judgement of the fee model. Without a visit/
+  //     fee noun it needs the fee context (like hesitation and the negated
+  //     evaluation), and a named property/price keeps its own lane.
+  if (NAG_PRACTICE_DISBELIEF_RE.test(cyr) || NAG_PRACTICE_DISBELIEF_RE.test(flat)) {
+    const propertyOrPrice = NAG_PROPERTY_PRICE_NOUN_RE.test(cyr) || NAG_PROPERTY_PRICE_NOUN_RE.test(flat);
+    if (!propertyOrPrice && (feeContext || hasFeeObject || NAG_VISIT_RE.test(cyr))) return true;
+  }
+
+  // 4g) NEGATED POSITIVE EVALUATION — "NE , OVA NE VI E DOBRO UOPSTE" ([23:18]).
+  //     The copula clause negates a consent/judgement word («добро/DOBRO»), so
+  //     the agreement token scan read it as a YES and collected the contact.
+  //     With a visit/fee object it is resistance anywhere; without one it is
+  //     resistance in the fee context (the only open question is the fee),
+  //     and a named property or price keeps its own lane.
+  if (NAG_NEG_EVAL_RE.test(cyr) || NAG_NEG_EVAL_RE.test(flat)) {
+    const propertyOrPrice = NAG_PROPERTY_PRICE_NOUN_RE.test(cyr) || NAG_PROPERTY_PRICE_NOUN_RE.test(flat);
+    if (hasVisit) return true;
+    if ((hasFeeObject || feeContext) && !propertyOrPrice) return true;
+  }
 
   // 4d) FEE-FRAMING CHALLENGE — "KOJA SIMBOLICNA CENA . 500DEN SE PARI"
   //     (the [00:08] live burst). The client attacks the WORD "symbolic" and
@@ -10762,6 +11087,12 @@ function isFeeTrafficImpl(text: string): boolean {
   // (which stand down on fee traffic) read it as a place question, and the
   // mid-funnel objection lane never saw a referent.
   if (detectFeeUniversalClaim(flat)) return true;
+  // English fee-resistance rows are fee traffic too; bare English hesitation
+  // without a fee/view word is left out just like the Macedonian «NEZNAM».
+  if (EN_FEE_VIEW_RE.test(flat) || EN_FEE_MONEY_RE.test(flat) || EN_FEE_POLICY_DISLIKE_RE.test(flat)
+    || EN_FEE_DISBELIEF_RE.test(flat)) {
+    if (detectFeeNag(flat)) return true;
+  }
   // THE FEE-SCALING CLASS IS FEE TRAFFIC BY CONSTRUCTION (the 13:25 class):
   // a fee-arithmetic question must stand the place lanes down BEFORE any stale
   // landmark anchor is consulted (`detectWhereIs` / `isWhereLandmarkQuestion`
@@ -10771,6 +11102,21 @@ function isFeeTrafficImpl(text: string): boolean {
   const cyr = normalizeMc(flat);
   const money = NAG_FEE_OBJECT_RE.test(cyr);
   const visit = NAG_VISIT_RE.test(cyr);
+  // Practice disapproval carries the fee MODEL as its object (policy noun
+  // only): it is fee traffic even without a fee/visit noun, so the place and
+  // POI lanes must stand down before they read «работа» as a landmark.
+  if (NAG_PRACTICE_DISLIKE_RE.test(cyr) || NAG_PRACTICE_DISLIKE_RE.test(flat)) return true;
+  // A NEVER-SEEN / UNHEARD-OF DISBELIEF carries the fee model too: it must
+  // stand the place/property lanes down, while a property/price noun keeps
+  // that object's lane («оваа цена е невидена» is not fee traffic).
+  if ((NAG_PRACTICE_DISBELIEF_RE.test(cyr) || NAG_PRACTICE_DISBELIEF_RE.test(flat))
+    && !NAG_PROPERTY_PRICE_NOUN_RE.test(cyr) && !NAG_PROPERTY_PRICE_NOUN_RE.test(flat)) return true;
+  // A negated positive evaluation beside a fee/visit object is fee traffic too
+  // («не е добро за посета»); a bare evaluation stays state-scoped and a named
+  // property/price stays in its own lane.
+  if ((NAG_NEG_EVAL_RE.test(cyr) || NAG_NEG_EVAL_RE.test(flat))
+    && (money || visit)
+    && !NAG_PROPERTY_PRICE_NOUN_RE.test(cyr) && !NAG_PROPERTY_PRICE_NOUN_RE.test(flat)) return true;
   // (isFeeFrame below is the PRICE lanes' structural test — deliberately
   // separate: "покажи/показ" is a viewing noun to THIS predicate but the
   // show-me verb to the price lanes.)
@@ -10800,7 +11146,7 @@ function isFeeTrafficImpl(text: string): boolean {
 // The serve verb „покажи/показ“ is deliberately NOT a fee noun here — it is
 // also the show-me verb that opens half the price asks ([17:44] class).
 const FEE_VISIT_NOUN_RE =
-  /(?<![\p{L}\p{N}])(?:посет\p{L}*|poset\p{L}*|разглед\p{L}*|razgled\p{L}*|гледањ\p{L}*|gledanj\p{L}*|визит\p{L}*|vizit\p{L}*|влезниц\p{L}*|vleznic\p{L}*|влез(?![а-ш])|vlez(?![a-z]))/iu;
+  /(?<![\p{L}\p{N}])(?:посет\p{L}*|poset\p{L}*|разглед\p{L}*|razgled\p{L}*|гледа[њн]\p{L}*|gledanj\p{L}*|gledan\p{L}*|визит\p{L}*|vizit\p{L}*|влезниц\p{L}*|vleznic\p{L}*|влез(?![а-ш])|vlez(?![a-z]))/iu;
 const FEE_CHARGE_NOUN_RE =
   /(?<![\p{L}\p{N}])(?:провизи\p{L}*|provizi\p{L}*|комиси\p{L}*|komisi\p{L}*|надомест\p{L}*|nadomest\p{L}*|такс\p{L}*|taks\p{L}*|пари\p{L}*|pari\p{L}*)/iu;
 

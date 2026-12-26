@@ -1,0 +1,201 @@
+{
+  "class": "specific-property-info",
+  "structural_forms": [
+    "info_ask_type_area",
+    "type_area_ref",
+    "flat_area_ref",
+    "info_about_flat_area",
+    "what_about_type_area"
+  ],
+  "variants": {
+    "cyrillic": {
+      "info_ask_type_area": [
+        "дај ми инфо за двособниот во ѓорче",
+        "дај ми инфо за двособниот во ѓорче петров",
+        "дај ми инфо за станот во ѓорче",
+        "дај ми информации за двособниот во ѓорче",
+        "инфо за двособниот во ѓорче",
+        "информирај ме за двособниот во ѓорче"
+      ],
+      "type_area_ref": [
+        "двособниот во ѓорче",
+        "двособниот во ѓорче петров",
+        "двособниот стан во ѓорче",
+        "двособниот стан во ѓорче петров"
+      ],
+      "flat_area_ref": [
+        "станот во ѓорче",
+        "станот во ѓорче петров"
+      ],
+      "info_about_flat_area": [
+        "инфото за станот во ѓорче",
+        "информациите за станот во ѓорче"
+      ],
+      "what_about_type_area": [
+        "што е со двособниот во ѓорче",
+        "што со двособниот во ѓорче"
+      ]
+    },
+    "latin": {
+      "info_ask_type_area": [
+        "daj mi info za dvosobniot vo Gjorche",
+        "daj mi info za dvosobniot vo Gjorche Petrov",
+        "daj mi info za dvosobniot vo Gjorce",
+        "daj mi info za dvosobniot vo Gjorce Petrov",
+        "daj mi info za stanot vo Gjorche",
+        "daj mi informacii za dvosobniot vo Gjorche",
+        "info za dvosobniot vo Gjorche"
+      ],
+      "type_area_ref": [
+        "dvosobniot vo Gjorche",
+        "dvosobniot vo Gjorche Petrov",
+        "dvosobniot vo Gjorce",
+        "dvosobniot vo Gjorce Petrov",
+        "dvosobniot stan vo Gjorche",
+        "dvosobniot stan vo Gjorche Petrov"
+      ],
+      "flat_area_ref": [
+        "stanot vo Gjorche",
+        "stanot vo Gjorche Petrov",
+        "stanot vo Gjorce"
+      ],
+      "info_about_flat_area": [
+        "infoto za stanot vo Gjorche",
+        "informaciite za stanot vo Gjorche"
+      ],
+      "what_about_type_area": [
+        "sto e so dvosobniot vo Gjorche",
+        "sto so dvosobniot vo Gjorche"
+      ]
+    },
+    "english": {
+      "info_ask_type_area": [
+        "give me info about the two-bedroom flat in Gjorche",
+        "give me info about the two-bedroom flat in Gjorche Petrov",
+        "give me information about the two-bedroom flat in Gjorche",
+        "info about the two-bedroom flat in Gjorche",
+        "show me info about the two-bedroom flat in Gjorche"
+      ],
+      "type_area_ref": [
+        "the two-bedroom flat in Gjorche",
+        "the two-bedroom flat in Gjorche Petrov",
+        "the flat with two bedrooms in Gjorche"
+      ],
+      "flat_area_ref": [
+        "the flat in Gjorche",
+        "the flat in Gjorche Petrov",
+        "the apartment in Gjorche"
+      ],
+      "info_about_flat_area": [
+        "the info about the flat in Gjorche",
+        "the information about the flat in Gjorche",
+        "info about the flat in Gjorche Petrov"
+      ],
+      "what_about_type_area": [
+        "what about the two-bedroom flat in Gjorche",
+        "what about the two-bedroom flat in Gjorche Petrov",
+        "what about the flat in Gjorche"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "двособниот во ѓорче",
+    "the two-bedroom flat in Gjorche"
+  ],
+  "inflections": [
+    "-от/-иот/-ата",
+    "двособен/двособниот"
+  ],
+  "sources": {
+    "detectors_lines": 14779,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190919,
+    "chat_rows": 737,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

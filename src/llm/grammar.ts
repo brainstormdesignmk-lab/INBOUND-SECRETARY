@@ -1567,7 +1567,8 @@ export function buildPairReferentSlots(): RegExp {
 // ASSERTION ("тоа се вашите правила") is the fee.rules explanation — neither
 // is resistance, so the noun slot is what separates them.
 const PRACTICE_DISLIKE_VERB = [
-  'не ми се допаѓа', 'не ми се допадна', 'не ми се свиѓа', 'не ми се свидна',
+  'не ми се допаѓа', 'не ми се допага', 'не ми се допадна',
+  'не ми се свиѓа', 'не ми се свига', 'не ми се свидна',
   'не ми одговара', 'не ми е ок', 'не ми чини', 'не ми се бендисува',
 ];
 const PRACTICE_DISLIKE_VERB_L = [
@@ -1606,7 +1607,7 @@ const FEE_VALUE_TOKEN = [
   'скапо', 'скупо', 'купо', 'скапичко', 'skapo', 'scapo', 'skupo', 'kupo', 'skapicko',
 ];
 const FEE_VALUE_STEM = [
-  'глупост', 'безобраз', 'превисок', // carried here from the original list
+  'глупост', 'безобраз', 'превисок', 'преисок', // carried here from the original list
   'бесмисл', 'апсурд', 'нелогич', 'срамот', 'изнуд', 'рекет',
 ];
 const FEE_VALUE_STEM_L = [
@@ -1639,4 +1640,110 @@ export function buildFeePracticeDislikeSlots(): RegExp {
   return new RegExp(
     `${V}[^.!?\\n]{0,60}${N}|${N}[^.!?\\n]{0,60}${V}`,
     'iu');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  PRACTICE DISBELIEF — "this was never seen before" / "unheard of"
+// ══════════════════════════════════════════════════════════════════════════════
+// The [22:49] capture: after the first persuasion rung, the client answered
+// «PA OVA E NEVIDENO DO SEGA» — a judgement of the PRACTICE ("unprecedented"),
+// not the neutral "is this new?" question (OVA E NESTO NOVO ?) and not the
+// first-time-hearing statement (OVA PRV PAT SLUSAM, which stays fee.why/rules).
+// Grammar: a deictic + negated perception participle (невидено / нечуено /
+// не гледано / не слушано), a negated auxiliary + perception verb + deictic
+// object (не сум видел вакво нешто / не сме виделе вакво нешто), or the
+// impersonal «вакво нешто не се гледа». The caller supplies the fee context and
+// vetoes property/price nouns, so «не сум го видел станот» keeps its own lane.
+const DISBELIEF_NEG = '(?:не|ne|ниту|nitu)';
+// Vowel-drop misspelling («невидено» → «неидено») and the ambiguous c-for-ch
+// transliteration («нечуено» → «нецуено») are part of the class (the generator
+// emits both), so the stems carry `в?иден[оаие]` and `цу` beside the canonical
+// forms. `в?иден[оаие]` is suffix-guarded so «неидентификуван» cannot match.
+const DISBELIEF_PERCEPTION = '(?:вид\\p{L}*|в?иден[оаие]\\p{L}*|viden?\\p{L}*|гледан?\\p{L}*|gledan?\\p{L}*|слуш\\p{L}*|slus\\p{L}*|slush\\p{L}*|чу\\p{L}*|цу\\p{L}*|chu\\p{L}*|сретн\\p{L}*|sretn\\p{L}*)';
+const DISBELIEF_DEICTIC = '(?:оваа?|тоа|вакво|такво|овакво|ova|toa|vakvo|takvo|ovakvo)';
+const DISBELIEF_ANCHOR = '(?:до\\s*сега|досега|никогаш|во\\s+животот|do\\s*sega|dosega|nikogas|vo\\s*zivotot|before|ever)';
+
+/** True for the never-seen / unheard-of practice complaint (detectFeeNag's
+ *  practice-disbelief arm). The caller decides whether the complaint is about
+ *  the fee (fee context or visit/fee noun) and vetoes property/price nouns. */
+export function buildFeePracticeDisbeliefSlots(): RegExp {
+  const NEG = DISBELIEF_NEG;
+  const PERCEPTION = DISBELIEF_PERCEPTION;
+  const DEICTIC = DISBELIEF_DEICTIC;
+  const ANCHOR = DISBELIEF_ANCHOR;
+  const NEG_PERCEPTION = `${NEG}\\s*(?:(?:е|e)\\s*)?${PERCEPTION}`;
+  const AUX = '(?:сум|си|сме|сте|се|бев|бевме|беше|биле|sum|si|sme|ste|se|bev|bevme|beshe|bile)';
+  const VERB = '(?:вид\\p{L}*|в?иден[оаие]\\p{L}*|viden?\\p{L}*|гледа\\p{L}*|gleda\\p{L}*|слуш\\p{L}*|slus\\p{L}*|slush\\p{L}*|чу\\p{L}*|цу\\p{L}*|chu\\p{L}*|сретн\\p{L}*|sretn\\p{L}*)';
+  const OBJ = '(?:вакво|такво|овакво|слично|ова|тоа|vakvo|takvo|ovakvo|slicno|ova|toa)';
+  return new RegExp(
+    // A1) deictic + negated perception participle ("ова [е] невидено")
+    `${DEICTIC}[^.!?\\n]{0,18}${NEG_PERCEPTION}`
+    // A2) bare negated perception + temporal anchor ("невидено до сега")
+    + `|${NEG_PERCEPTION}\\s*${ANCHOR}`
+    // B) negated auxiliary + perception verb + deictic object
+    //    ("не сум видел вакво нешто", "не сме виделе вакво нешто")
+    + `|${NEG}\\s+${AUX}\\s+(?:(?:го|ја|ги|go|ja|gi)\\s+)?${VERB}[^.!?\\n]{0,24}${OBJ}`
+    // C) impersonal deictic + negated reflexive perception
+    //    ("вакво нешто не се гледа", including the diacritic-omitted «несто»)
+    + `|${DEICTIC}[^.!?\\n]{0,20}?${NEG}\\s+(?:се|se)\\s+${VERB}`,
+    'iu');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  NEGATED POSITIVE EVALUATION — the client rejects the terms by negating a
+//  positive judgement or consent word
+// ══════════════════════════════════════════════════════════════════════════════
+// [23:18] «NE , OVA NE VI E DOBRO UOPSTE»: the copula clause carries the agree
+// word «добро/DOBRO» inside a negation, so the consent token scan read it as a
+// YES and jumped to contact collection. Grammar: a negator + optional dative
+// clitic / copula + a positive evaluation word or phrase, both scripts and
+// English. The same class covers «не е во ред», «не е ок», «не е нормално»,
+// «не е фер», «не е прифатливо», «не е логично», «не чини», «not good»,
+// «not ok», «not fair», «not acceptable». The caller decides whether the
+// evaluation is about the fee (fee context / fee referent) or a property.
+const NEG_EVAL_NEG = [
+  'не', 'ne', 'ниту', 'nitu',
+  'not', 'never', "isn't", 'isnt', "aren't", 'arent', "wasn't", 'wasnt',
+];
+const NEG_EVAL_CLITIC = [
+  'ми', 'ти', 'му', 'ни', 'ви', 'ја', 'го',
+  'mi', 'ti', 'mu', 'ni', 'vi', 'ja', 'go',
+];
+const NEG_EVAL_COPULA = [
+  'е', 'e', 'сум', 'sum', 'сме', 'sme', 'се', 'se',
+  'is', 'are', 'was', 'were',
+];
+const NEG_EVAL_POS = [
+  // Macedonian — positive judgement / consent forms.
+  'добро', 'добар', 'добра', 'добри', 'доброто',
+  'ок', 'океј', 'оке', 'во ред',
+  'нормално', 'нормален', 'нормална', 'нормални',
+  'фер', 'прифатливо', 'прифатлив', 'прифатлива', 'прифатливи',
+  'прифатлио', 'прихватливо', 'прихватлив', 'прихватлива', 'прихватливи',
+  'логично', 'логицно', 'логичен', 'логична', 'логични',
+  'прикладно', 'прикладен', 'прикладна',
+  'така', 'тоа тоа', 'можно', 'супер',
+  'чини', 'цини', 'вреди', 'бива',
+  // Latin Macedonian (raw text; some also survive normalizeMc).
+  'dobro', 'dobar', 'dobra', 'dobri', 'dobroto',
+  'ok', 'okej', 'oke', 'okay', 'vo red',
+  'normalno', 'normalen', 'normalna', 'normalni',
+  'fer', 'prifatlivo', 'prifatliv', 'prifatliva', 'prifatlivi',
+  'prihvatlivo', 'prihvatliv', 'prihvatliva', 'prihvatlivi',
+  'logicno', 'logicen', 'logicna', 'logicni',
+  'prikladno', 'prikladen', 'prikladna',
+  'taka', 'toa toa', 'mozno', 'super',
+  'cini', 'vredi', 'biva',
+  // English.
+  'good', 'fine', 'fair', 'normal', 'acceptable', 'agree', 'accept',
+];
+
+/** True for "this is not good / not ok / not fair" — a negated positive
+ *  evaluation in either script or language. The caller supplies the object
+ *  context (fee model vs property/price). */
+export function buildNegatedEvaluationSlots(): RegExp {
+  const NEG = or(NEG_EVAL_NEG);
+  const MID = `(?:${WS}(?:${or([...NEG_EVAL_CLITIC, ...NEG_EVAL_COPULA])})){0,2}`;
+  const POS = or(NEG_EVAL_POS);
+  return new RegExp(`${NEG}${MID}${WS}${POS}`, 'iu');
 }

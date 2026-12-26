@@ -2087,7 +2087,9 @@ test('owner dictates a NEW price: stored for Hermes + relayed to the client befo
   assert.equal(s.state, 'owner_checking');
   assert.equal(ownerAsks.length, 1);
 
-  // the owner answers: available, BUT the price changed to 200.000 €
+  // the owner answers: available, BUT his CLEAN price is 200.000 €. The owner
+  // communicates the clean price; the client hears the computed AGENCY price
+  // (200.000 + 2% = 204.000; round-up to 500 already met).
   const ok = handler.ownerAnswer(chatId, 78, detectOwnerVerdict('да, ама цената е 200.000 евра', s.slots.visitTime ?? '')!);
   assert.ok(ok);
   await tick();
@@ -2104,9 +2106,10 @@ test('owner dictates a NEW price: stored for Hermes + relayed to the client befo
   assert.equal(pending.length, 1);
   assert.equal(pending[0].eb, 78);
   assert.equal(pending[0].oldPrice, 185000); // the feed price of EB 78
-  assert.equal(pending[0].newPrice, 200000);
-  // the relay reached him BEFORE any confirmation…
-  const relayIdx = sent.findIndex(m => m.includes('200.000 евра'));
+  assert.equal(pending[0].newPrice, 204000, 'clean 200.000 → agency 204.000');
+  // the relay reached him BEFORE any confirmation… (agency figure, never clean)
+  const relayIdx = sent.findIndex(m => m.includes('204.000 евра'));
+  assert.ok(!sent.some(m => m.includes('200.000 евра')), 'the clean figure never reaches the client');
   assert.ok(relayIdx !== -1, sent.join(' | '));
   assert.ok(!sent.some(m => m.includes('Договорена посета')), 'nothing is booked before the client answers');
   // …and HIS OWN yes runs the booking seam, with the relay still first.
@@ -3479,6 +3482,10 @@ test('the [21:16] transcript: budget correction re-presents popular-first, area 
   const rows: Property[] = [
     { eb: 41, id: 41, location: 'Ѓорче Петров', price: 250, service: 'rent', bedrooms: 2 },
     { eb: 63, id: 63, location: 'Центар', price: 200, service: 'rent', bedrooms: 2 },
+    // A row outside Центар whose ad text mentions it: the area pivot includes
+    // it via adText, but the batch label must still be the requested Центар
+    // (not the first row's own Водно location).
+    { eb: 91, id: 91, location: 'Водно', price: 500, service: 'rent', bedrooms: 2, details: 'Издава стан во Центар, на почеток на Водно' },
     { eb: 90, id: 90, location: 'Центар', price: 180, service: 'rent', bedrooms: 2 },
     { eb: 55, id: 55, location: 'Центар', price: 230, service: 'rent', bedrooms: 2 },
     { eb: 78, id: 78, location: 'Капиштец', price: 240, service: 'rent', bedrooms: 2 },
@@ -3510,7 +3517,8 @@ test('the [21:16] transcript: budget correction re-presents popular-first, area 
   s = await send('VO CENTAR IMA NESTO?');
   const r3 = sent[sent.length - 1];
   assert.ok(!r3.includes('всушност се наоѓа'), `no location-confirm answer: ${r3}`);
-  assert.ok(r3.includes('Центар'), `pivot acknowledged: ${r3}`);
+  assert.ok(r3.includes('Еве ги опциите во Центар:'), `pivot acknowledged with the requested area: ${r3}`);
+  assert.ok(!r3.includes('Еве ги опциите во Водно:'), `batch[0]'s own location must not label the area: ${r3}`);
   assert.ok(r3.includes('90'), `the remaining Центар property is shown: ${r3}`);
   assert.ok((s.slots.location ?? '').startsWith('Центар'), `area re-pinned: ${s.slots.location}`);
   assert.equal(s.state, 'presentation');

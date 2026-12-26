@@ -14,7 +14,10 @@
         "имавте еден трособен стан во маџар маало",
         "имавте еден трисобен стан во маџар маало",
         "имавте еден двособен стан во маџар маало",
-        "имавте трособен стан во маџар маало"
+        "имавте трособен стан во маџар маало",
+        "во маџар маало имавте еден трособен стан",
+        "во маџар маало имавте трособен стан",
+        "трособен стан во маџар маало имавте"
       ],
       "forgot_number": [
         "евидентниот број не го запишав",
@@ -32,7 +35,9 @@
         "станот што го видов во маџар маало",
         "трисобниот стан што го видов во маџар маало",
         "станот во маџар маало што го видов",
-        "го видов станот во маџар маало"
+        "го видов станот во маџар маало",
+        "во маџар маало го видов станот",
+        "станот во маџар маало го видов"
       ],
       "type_area_ref": [
         "станот во маџар маало",
@@ -53,7 +58,10 @@
         "imavte eden trosoben stan vo Madzhar Maalo",
         "imavte eden trisoben stan vo Madzhar Maalo",
         "imavte eden dvosoben stan vo Madzhar Maalo",
-        "imavte trosoben stan vo Madzhar Maalo"
+        "imavte trosoben stan vo Madzhar Maalo",
+        "vo Madzhar Maalo imavte eden trosoben stan",
+        "vo Madzhar Maalo imavte trosoben stan",
+        "trosoben stan vo Madzhar Maalo imavte"
       ],
       "forgot_number": [
         "evidentskiot broj ne go zapisav",
@@ -71,7 +79,9 @@
         "stanot sto go vidov vo Madzhar Maalo",
         "trosobniot stan sto go vidov vo Madzhar Maalo",
         "stanot vo Madzhar Maalo sto go vidov",
-        "go vidov stanot vo Madzhar Maalo"
+        "go vidov stanot vo Madzhar Maalo",
+        "vo Madzhar Maalo go vidov stanot",
+        "stanot vo Madzhar Maalo go vidov"
       ],
       "type_area_ref": [
         "stanot vo Madzhar Maalo",
@@ -92,7 +102,8 @@
         "you had a three-bedroom flat in Madzhar Maalo",
         "you had a three-bedroom apartment in Madzhar Maalo",
         "you had a two-bedroom flat in Madzhar Maalo",
-        "you had a three-bedroom flat in Madjar Maalo"
+        "you had a three-bedroom flat in Madjar Maalo",
+        "in Madzhar Maalo you had a three-bedroom flat"
       ],
       "forgot_number": [
         "i did not write down the reference number",
@@ -110,7 +121,8 @@
         "the flat i saw in Madzhar Maalo",
         "the flat that i saw in Madzhar Maalo",
         "the three-bedroom flat i saw in Madzhar Maalo",
-        "the flat in Madzhar Maalo that i saw"
+        "the flat in Madzhar Maalo that i saw",
+        "i saw the flat in Madzhar Maalo"
       ],
       "type_area_ref": [
         "the flat in Madzhar Maalo",
@@ -218,8 +230,8 @@
     "detectors_lines": 14779,
     "agents_md_lines": 4231,
     "tests_files": 464,
-    "drift_lines": 190913,
-    "chat_rows": 719,
+    "drift_lines": 190917,
+    "chat_rows": 728,
     "bank_rows": 229,
     "feed_names": 5873
   },

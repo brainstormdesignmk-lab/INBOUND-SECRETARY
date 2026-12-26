@@ -14,7 +14,10 @@
         "барам плац за купување во центар",
         "треба ми плац во центар",
         "ми треба плац за купување",
-        "купете ми плац во центар"
+        "купете ми плац во центар",
+        "ми треба плац во центар за купување",
+        "плац во центар барам да купувам",
+        "во центар сакам да купувам плац"
       ],
       "plac_price_given": [
         "до 500000",
@@ -30,7 +33,10 @@
         "sakam da kupam plac vo centar",
         "baram plac za kupuvanje vo centar",
         "treba mi plac vo centar",
-        "mi treba plac za kupuvanje"
+        "mi treba plac za kupuvanje",
+        "mi treba plac vo centar za kupuvanje",
+        "plac vo centar baram da kupuvam",
+        "vo centar sakam da kupuvam plac"
       ],
       "plac_price_given": [
         "do 500000",
@@ -46,7 +52,8 @@
         "looking for a plot in centar",
         "looking for a land plot for sale in centar",
         "i need a plot in centar",
-        "i need a plot for sale"
+        "i need a plot for sale",
+        "i need a plot in centar to buy"
       ],
       "plac_price_given": [
         "up to 500000",
@@ -145,12 +152,12 @@
     "-от/-та/-и"
   ],
   "sources": {
-    "detectors_lines": 14742,
+    "detectors_lines": 14779,
     "agents_md_lines": 4231,
-    "tests_files": 461,
-    "drift_lines": 190644,
-    "chat_rows": 677,
-    "bank_rows": 223,
+    "tests_files": 464,
+    "drift_lines": 190917,
+    "chat_rows": 728,
+    "bank_rows": 229,
     "feed_names": 5873
   },
   "observed": {}

@@ -4,6 +4,15 @@ import { EventStore } from '../store/events';
 // THE CONTRACT. Lina's LLM never decides availability — the OwnerAgent does.
 // Phase 1: local (deterministic from the owners table) or deferred (TUI /owner commands).
 // Phase 2: Hermes answers the same interface via the events bus.
+export type OwnerAnswerType =
+  | 'available'
+  | 'not_available'
+  | 'sold'
+  | 'price_changed'
+  | 'price_same'
+  | 'time_changed'
+  | 'no_answer';
+
 export interface OwnerVerdict {
   /** `available` = the owner answered the AVAILABILITY half only («DOSTAPNA E
    *  DA»): the flat is free, the term is still open. It must never finalize a
@@ -31,6 +40,16 @@ export interface OwnerVerdict {
    *  relays them to the client BEFORE the visit is locked, and (like a moved
    *  price) the booking stays the CLIENT's decision. */
   conditions?: string[];
+  /** CLASS owner-answer-workflow: the parsed owner-answer type. Present on
+   *  every answer that came through the shared grammar; absent on synthetic
+   *  verdicts (e.g. Hermes' legacy `{status:'available'}` shape). */
+  answerType?: OwnerAnswerType;
+  /** The structural form from the class grammar (available_still, sold, …). */
+  answerForm?: string;
+  /** The owner's raw answer, preserved on the owner-check answered record. */
+  answerText?: string;
+  /** A new time the owner named in a time_changed answer (normalised HH:MM). */
+  answerTime?: string;
 }
 
 export interface OwnerAgent {
@@ -166,6 +185,20 @@ export class DeferredOwnerAgent implements OwnerAgent {
       if (eb !== undefined && ev.eb !== null && ev.eb !== undefined && ev.eb !== eb) continue;
       this.events.resolve(ev.id);
     }
+  }
+
+  /** RE-PING THE OWNER WITHOUT RESOLVING THE PENDING CHECK: the follow-up
+   *  reminders re-deliver Lina's own ask on the bus (Hermes reads
+   *  `owner_check_requested.askText`) while the one pending promise keeps
+   *  waiting for the owner's answer. The previous request row is settled first
+   *  so the bus still lists ONE live request per chat + EB. */
+  remind(chatId: string, eb: number, askText: string): boolean {
+    const held = this.pending.has(pendingKey(chatId, eb)) || this.pendingEbs(chatId).includes(eb)
+      || this.events.listPending('owner_check_requested').some(e => e.chatId === chatId && e.eb === eb);
+    if (!held) return false;
+    this.settle(chatId, eb);
+    this.events.insert('owner_check_requested', chatId, eb, { proposedTime: '', askText, reminder: true });
+    return true;
   }
 
   /** The term this chat's pending check for `eb` was asked about, read from the

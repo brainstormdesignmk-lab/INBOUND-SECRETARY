@@ -238,6 +238,78 @@
             "spacing",
             "punctuation"
           ]
+        },
+        {
+          "variant": "4 часот",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "4 ЧАСОТ",
+          "rules": [
+            "case"
+          ]
+        },
+        {
+          "variant": "4 часот.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "4 часот ?",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "во 4",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "ВО 4",
+          "rules": [
+            "case"
+          ]
+        },
+        {
+          "variant": "во 4.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "во 4 ?",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "четири",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "ЧЕТИРИ",
+          "rules": [
+            "case"
+          ]
+        },
+        {
+          "variant": "четири.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "четири ?",
+          "rules": [
+            "punctuation"
+          ]
         }
       ],
       "bare_other": [
@@ -562,6 +634,42 @@
           "rules": [
             "case",
             "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "4",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "4.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "4 ?",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "16:00",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "16:00.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "16:00 ?",
+          "rules": [
             "punctuation"
           ]
         }
@@ -898,6 +1006,54 @@
           "rules": [
             "case",
             "spacing",
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "four",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "FOUR",
+          "rules": [
+            "case"
+          ]
+        },
+        {
+          "variant": "four.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "four ?",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "4 pm",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "variant": "4 PM",
+          "rules": [
+            "case"
+          ]
+        },
+        {
+          "variant": "4 pm.",
+          "rules": [
+            "punctuation"
+          ]
+        },
+        {
+          "variant": "4 pm ?",
+          "rules": [
             "punctuation"
           ]
         }

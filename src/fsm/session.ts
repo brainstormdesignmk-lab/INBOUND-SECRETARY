@@ -102,6 +102,37 @@ export interface PendingQuestion {
   answered?: 'yes' | 'no';
 }
 
+/** THE INTERRUPTED SERVE RECORD (the 15:29 capture): the client interrupted
+ *  the active serve (the promised next-two / remainder / offer) with a new
+ *  reference. The record is written at send time, paused by the interruption,
+ *  and read by the resume command: the paused proposal keeps its
+ *  promisedSet/promisedAction, the served/leftover/remaining sets survive, and
+ *  the resume command is recorded. Never lost while the client discusses the
+ *  new reference. */
+export interface InterruptedServeRecord {
+  state: 'active' | 'paused' | 'resumed';
+  kind: 'pair_serve' | 'list_serve' | 'comparison_serve' | 'offer_serve';
+  interruptedAt?: number;
+  interruptedBy?: string;
+  pendingProposal: {
+    action?: PendingActionProposal['action'];
+    question: string;
+    propertyIds: number[];
+    promisedSet: number[];
+    promisedAction?: PendingActionProposal['promisedAction'];
+    source: PendingActionProposal['source'];
+  };
+  promisedSet: number[];
+  promisedAction?: PendingActionProposal['promisedAction'];
+  servedSet: number[];
+  leftoverSet: number[];
+  remainingSet: number[];
+  nextTwo: number[];
+  resumeCommand?: string;
+  resumeCommands: string[];
+  updatedAt: number;
+}
+
 /** What a lane passes to `sendRaw` for the proposal it just asked. */
 export interface ActionProposalInput {
   action: PendingActionProposal['action'];
@@ -226,6 +257,10 @@ export interface SlotData {
    *  The promise is live only for the NEXT message: a reply sent on any later
    *  inbound clears it (sendRaw), so a stale yes cannot revive it. */
   moreOfferInbound?: number;
+  /** THE INTERRUPTED SERVE (the 15:29 capture): the promised next-two serve
+   *  recorded at send time, paused when the client interrupts with a new
+   *  reference, and resumed from the recorded next two/remaining sets. */
+  interruptedServe?: InterruptedServeRecord;
   /** The room categories this chat has actually SERVED a card of (the [03:45]
    *  contract): the difference between «Тоа е сè што имав» (he saw it and it ran
    *  out) and «Моментално во системот нема» (the category was never on the
@@ -460,6 +495,10 @@ export interface SlotData {
    *  table (see `serveResumeVisitAgreement`), and the mirror needs the same
    *  fact. Never read by a serving path. */
   mirrorResumeVisitAsk?: boolean;
+  /** MIRROR-ONLY MEMORY: her last reply was the exhausted-area ask (the one
+   *  that ends with «…или да погледнеме во друга населба?»). A bare agreement
+   *  is the widen answer ONLY while that question is the one on the table. */
+  mirrorLastAssistantExhausted?: boolean;
   /** THE RESUME BRIDGE ASKED «Дали организираме посета?» (the [14:20] capture)
    *  while flats were on the table. The question is a promise: the next turn's
    *  agreement is the visit for THOSE flats and discloses the fee first. Any
@@ -520,6 +559,11 @@ export interface SlotData {
    *  price (recomputed into the final price through Ana's formula) instead of
    *  a final price dictated over the phone. Cleared with the check. */
   ownerAskCleanPrice?: number;
+  /** THE CLEAN PRICE THE OWNER CONFIRMED IN THE STANDARD OWNER ASK, keyed by
+   *  EB. The later visit-order ask quotes this figure — the feed row may have
+   *  no clean price (or an older one) and must not quote a stale ad price the
+   *  owner has superseded. */
+  ownerCleanConfirmed?: Record<number, number>;
   /** A clean-price correction was relayed to the client in this exchange — a
    *  later complaint about the price gets the owners-may-reprice disclaimer. */
   priceChangePending?: boolean;
@@ -552,6 +596,14 @@ export interface SlotData {
    *  53 for a two-flat visit). A later naming overwrites it; the route's
    *  booking clears it; a flat that leaves the screen is filtered out. */
   visitEbs?: number[];
+  /** CLASS single-property-visit-ask: the visit subject resolved from the
+   *  client's own reference (named EB, explicit pair, or deictic). A later
+   *  short answer («OK», «закажи», «во ред») continues THIS set, never the
+   *  served pair it was picked from. */
+  resolvedVisitSet?: number[];
+  /** The turn on which resolvedVisitSet was recorded (keeps a stale set from
+   *  outliving the live visit context). */
+  resolvedVisitTurn?: number;
   /** THE HOURS A DEFERRED FLAT'S OWNER ACTUALLY GAVE (EB → hours), remembered
    *  ACROSS DAYS. The day he missed is gone, but what he said about his own
    *  availability is not: the next plan aims his first question at HIS hour
@@ -870,11 +922,6 @@ export interface SlotData {
    *  the visit stays HIS decision (the same gate a moved price uses). Cleared
    *  when the visit is booked (or the chat moves off that term). */
   ownerConditionsPending?: boolean;
-  /** THE PUBLISHED PRICE ASKED OF THE OWNER (the [02:03] field capture): rows
-   *  without a clean price get the CONFIRM-the-ad-figure half instead of no
-   *  price question at all — so a figure in his answer means "the ad is wrong"
-   *  unless it equals this one (then it is a confirmation, not a change). */
-  ownerAskPublishedPrice?: number;
   /** Generated (LLM) answers served in THIS session — the budget that stops a
    *  chatty client buying one Gemini call per message. Cleared with the rest of
    *  the slots on resetToIdle, so every new funnel gets a fresh allowance. */

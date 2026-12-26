@@ -45,7 +45,8 @@
         "го видов на страната",
         "каков е статусот",
         "дали е слободен",
-        "дали е слободна"
+        "дали е слободна",
+        "достапен ли е уште"
       ],
       "release_date_question": [
         "кога ќе биде слободен",
@@ -105,7 +106,8 @@
         "go vidov na stranata",
         "kakov e statusot",
         "dali e sloboden",
-        "dali e slobodna"
+        "dali e slobodna",
+        "dostapen li e uste"
       ],
       "release_date_question": [
         "koga kje bide sloboden",
@@ -132,6 +134,8 @@
         "sold or",
         "sold or withdrawn",
         "sold or withdrawn at owner's request",
+        "is it sold or withdrawn",
+        "still available",
         "is it sold",
         "was it sold",
         "is it rented",
@@ -260,8 +264,8 @@
     "detectors_lines": 14779,
     "agents_md_lines": 4231,
     "tests_files": 464,
-    "drift_lines": 190730,
-    "chat_rows": 683,
+    "drift_lines": 190917,
+    "chat_rows": 728,
     "bank_rows": 229,
     "feed_names": 5873
   },

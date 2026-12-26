@@ -18,12 +18,16 @@
 //
 // RENT is not marked up at all: the monthly rent IS the price the client sees,
 // and the rent commission (50 % under 1.000 €, one month at 1.000 €+) is the
-// separate fee ladder, never a price bump. A corrected clean rent therefore
-// becomes the new monthly rent unchanged.
+// separate fee ladder, never a price bump. The clean price field is SELL-only:
+// for rent the clean price is the agency rent price (`cena_eur`) itself, and a
+// clean price value in the feed must not override it. A corrected clean rent
+// therefore becomes the new monthly rent unchanged.
 //
-// Owner-only discipline: the clean price appears ONLY in owner copy. It must
-// never reach a client sentence — a client sees the final/agency price and the
-// provision ladder, nothing else.
+// Owner-only discipline: the owner is communicated with the CLEAN price (sell:
+// clean price field; rent: agency rent price because they are the same), and
+// the client is communicated with the AGENCY price field (`cena_eur`). The
+// clean price must never reach a client sentence — a client sees the
+// final/agency price and the provision ladder, nothing else.
 
 /** Ana's default agency percentage when the property carries none. */
 export const DEFAULT_AGENCY_PERCENT = 2;
@@ -60,6 +64,20 @@ export function computeFinalFromClean(
 
 const eur = (n: number): string => n.toLocaleString('mk-MK');
 
+/** THE OWNER-FACING CLEAN PRICE FOR A PROPERTY.
+ *
+ *  SELL: only the clean price field (`cleanPrice`) — never fall back to the
+ *  agency price, because the owner must not hear the client-facing figure.
+ *  RENT: the clean price IS the agency rent price (`price`); the clean field is
+ *  sell-only and ignored for rent. */
+export function ownerCleanPriceOf(
+  prop: { service?: 'buy' | 'rent'; price?: number; cleanPrice?: number } | undefined,
+): number | undefined {
+  if (!prop) return undefined;
+  if (prop.service === 'rent') return prop.price ?? prop.cleanPrice;
+  return prop.cleanPrice;
+}
+
 /** The owner-ask half that confirms the clean price. Appended to the FIRST
  *  availability ask only — a second/third turn already asked it. Empty when the
  *  property has no clean price on file (never a made-up figure). */
@@ -70,17 +88,15 @@ export function buildOwnerCleanPriceQuestion(cleanPrice?: number, service?: 'buy
     : `Дали останува договорената чиста цена за Вас од ${eur(cleanPrice)} евра?`;
 }
 
-/** THE PUBLISHED FIGURE IS THE ONLY OTHER PRICE WE HOLD (the [02:03] field
- *  capture). Most feed rows carry no clean price — the ad price is all there is,
- *  and the owner ask went out with NO price question at all, so the owner was
- *  never given the chance to correct it. This half asks him to confirm the
- *  figure the client is looking at; a different number in his answer is a price
- *  change like any other. Empty when the row has no price. */
-export function buildOwnerPublishedPriceQuestion(price?: number, service?: 'buy' | 'rent'): string {
-  if (price === undefined || !Number.isFinite(price) || price <= 0) return '';
+/** THE OWNER CLEAN-PRICE HALF, WITH AN OPEN QUESTION WHEN THE FIELD IS EMPTY.
+ *  The clean price field is new and may still be null; the owner is then asked
+ *  for his clean price directly instead of being shown the agency price. */
+export function buildOwnerCleanPriceAsk(cleanPrice?: number, service?: 'buy' | 'rent'): string {
+  const known = buildOwnerCleanPriceQuestion(cleanPrice, service);
+  if (known) return known;
   return service === 'rent'
-    ? `Дали месечната кирија од огласот, ${eur(price)} евра, е сè уште актуелна?`
-    : `Дали цената од огласот, ${eur(price)} евра, е сè уште актуелна?`;
+    ? 'Која е Вашата чиста месечна кирија за овој имот?'
+    : 'Која е Вашата чиста цена за овој имот?';
 }
 
 /** THE PRICE-CHANGE NOTICE — served to the client at arranging time, before the

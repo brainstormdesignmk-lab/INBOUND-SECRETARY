@@ -1,8 +1,8 @@
 # Class-table and verified-label local-router training set
 
-Generated: 2026-12-24
+Generated: 2026-12-26
 
-File: `training/class-table-training-set.jsonl` — **14459 examples**.
+File: `training/class-table-training-set.jsonl` — **17594 examples**.
 
 Sources:
 - `class_table` — generated class tables (structural form × lexicon variant × script × language × typo variant).
@@ -11,19 +11,19 @@ Sources:
 - `operator_correction` — `/curate` events and `training/operator-corrections.jsonl`.
 - `enriched_exchange` — validated class-level examples from `LEARN_EXCHANGE` (same `route_to_class:<class>` namespace; candidates/non-active excluded).
 
-Class tables: read 63 class-table typo files from data/.
-Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=85, rejected=0.
+Class tables: read 68 class-table typo files from data/.
+Routing DB: read verified labels from /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db: verified=2, candidate=157, rejected=0.
 Case base: DB /home/metropolis3/Documents/real-estate-atoms/secretaries/inbound_final/data/tui.db has no cases/case_aliases tables; verified case aliases=0.
 Operator corrections: operator corrections: file=6, /curate DB=2, unique=8.
 Enriched exchange: validated enriched examples=33 (candidate paraphrases excluded; non-active/rolled-back classes excluded).
 Enriched rows marked for next classifier batch: 0.
-Candidate backlog (not in training): 85. Rejected decisions (audit/negatives, not in training): 0.
-New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter, platz-area, dbe-told-you, place-ring-house, which-neighborhood, neighborhood-search, more-expensive, terminal-echo, sold-or-withdrawn, named-entity, offered-follow-up, find-the-property-helpful, prices-not-set-by-agency).
+Candidate backlog (not in training): 157. Rejected decisions (audit/negatives, not in training): 0.
+New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, site-listing, the-last-one, price-per-m2-list, region-filter, platz-area, dbe-told-you, place-ring-house, which-neighborhood, neighborhood-search, more-expensive, terminal-echo, sold-or-withdrawn, named-entity, offered-follow-up, find-the-property-helpful, prices-not-set-by-agency, interrupted-serve, specific-property-info, fee-resistance, availability-followup, single-property-visit-ask).
 
 ## Counts per source
 | key | examples |
 | --- | ---: |
-| class_table | 14431 |
+| class_table | 17566 |
 | enriched_exchange | 18 |
 | operator_correction | 8 |
 | verified_routing_example | 2 |
@@ -31,74 +31,79 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 ## Counts per split
 | key | examples |
 | --- | ---: |
-| train | 11340 |
-| eval | 3119 |
+| train | 14351 |
+| eval | 3243 |
 
 ## Counts per class
 | key | examples |
 | --- | ---: |
 | fee-scaling | 770 |
-| sold-or-withdrawn | 653 |
+| fee-resistance | 741 |
+| availability-followup | 718 |
+| sold-or-withdrawn | 671 |
 | partial-description | 647 |
 | answer-forms | 595 |
 | unavailable-followup | 545 |
+| interrupted-serve | 506 |
 | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | 476 |
+| find-the-property-helpful | 461 |
 | find-the-house | 453 |
-| find-the-property-helpful | 393 |
+| single-property-visit-ask | 435 |
 | set-markers | 382 |
 | landmarks | 381 |
 | comparison | 366 |
-| named-entity | 350 |
+| named-entity | 366 |
 | property-match | 328 |
+| offered-follow-up | 324 |
+| specific-property-info | 304 |
 | list-sort | 295 |
 | sort-filter | 294 |
 | fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
 | presentation-batch | 287 |
 | price-per-m2-list | 272 |
 | served-entity-deictic | 270 |
-| offered-follow-up | 268 |
 | rent-not-fee | 260 |
+| more-expensive | 255 |
 | two-anchor-place | 220 |
 | region-filter | 218 |
 | discovery-vs-helpful | 216 |
 | visit-lifecycle-recipients | 205 |
 | distance | 203 |
-| more-expensive | 199 |
 | bedroom-release | 198 |
 | set-reference-plus-place | 198 |
 | landmark-name | 188 |
+| which-neighborhood | 186 |
+| place-ring-house | 184 |
 | arithmetic-compound | 182 |
+| platz-area | 178 |
 | discovery-change | 176 |
 | site-listing | 170 |
 | landmark-protocol | 168 |
 | the-last-one | 167 |
 | transfer-tax | 165 |
+| dbe-told-you | 161 |
 | new-building-visit | 159 |
-| which-neighborhood | 150 |
 | place-stock | 149 |
 | today-visit | 147 |
-| place-ring-house | 146 |
-| platz-area | 142 |
+| neighborhood-search | 139 |
 | area-criterion | 136 |
-| dbe-told-you | 131 |
 | anchor-selection | 130 |
-| neighborhood-search | 127 |
 | mixed-anchor | 126 |
 | day-memory | 120 |
 | arithmetic | 115 |
 | typo-resolution | 112 |
 | poi-wish-currency | 111 |
 | list-append | 108 |
+| prices-not-set-by-agency | 106 |
+| bare-numbers | 104 |
 | rent-discovery-ask | 104 |
 | mall-nearby | 99 |
 | comparison-list | 93 |
 | gologanov | 87 |
-| bare-numbers | 85 |
 | slot-offer | 80 |
 | fee-acceptance | 77 |
 | route-lanes | 76 |
 | terminal-echo | 72 |
-| prices-not-set-by-agency | 58 |
 | visit-lifecycle | 52 |
 | route_to_event | 4 |
 | agency-concept-approval | 2 |
@@ -106,7 +111,6 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 | fee-explanation | 2 |
 | fee-hesitation | 2 |
 | fee-practice-disapproval | 2 |
-| fee-resistance | 2 |
 | property-interest | 2 |
 | abstain_unresolved | 1 |
 | commission-resistance | 1 |
@@ -114,80 +118,87 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 ## Counts per script
 | key | examples |
 | --- | ---: |
-| Latin | 8623 |
-| Cyrillic | 5836 |
+| Latin | 10506 |
+| Cyrillic | 7082 |
+| unknown | 6 |
 
 ## Counts per language
 | key | examples |
 | --- | ---: |
-| Macedonian | 11286 |
-| English | 3173 |
+| Macedonian | 13729 |
+| English | 3859 |
+| unknown | 6 |
 
 ## Counts per label
 | key | examples |
 | --- | ---: |
 | route_to_class:fee-scaling | 770 |
-| route_to_class:sold-or-withdrawn | 653 |
+| route_to_class:fee-resistance | 741 |
+| route_to_class:availability-followup | 718 |
+| route_to_class:sold-or-withdrawn | 671 |
 | route_to_class:partial-description | 647 |
 | route_to_class:answer-forms | 595 |
 | route_to_class:unavailable-followup | 545 |
+| route_to_class:interrupted-serve | 506 |
 | route_to_class:partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | 476 |
+| route_to_class:find-the-property-helpful | 461 |
 | route_to_class:find-the-house | 453 |
-| route_to_class:find-the-property-helpful | 393 |
+| route_to_class:single-property-visit-ask | 435 |
 | route_to_class:set-markers | 382 |
 | route_to_class:landmarks | 381 |
 | route_to_class:comparison | 366 |
-| route_to_class:named-entity | 350 |
+| route_to_class:named-entity | 366 |
 | route_to_class:property-match | 326 |
+| route_to_class:offered-follow-up | 324 |
+| route_to_class:specific-property-info | 304 |
 | route_to_class:list-sort | 294 |
 | route_to_class:sort-filter | 294 |
 | route_to_class:fee lane state-based false positive (a non-fee message in a fee state must not get the fee pitch) | 289 |
 | route_to_class:presentation-batch | 287 |
 | route_to_class:price-per-m2-list | 272 |
 | route_to_class:served-entity-deictic | 270 |
-| route_to_class:offered-follow-up | 268 |
 | route_to_class:rent-not-fee | 260 |
+| route_to_class:more-expensive | 255 |
 | route_to_class:two-anchor-place | 220 |
 | route_to_class:region-filter | 218 |
 | route_to_class:discovery-vs-helpful | 216 |
 | route_to_class:visit-lifecycle-recipients | 205 |
 | route_to_class:distance | 203 |
-| route_to_class:more-expensive | 199 |
 | route_to_class:bedroom-release | 198 |
 | route_to_class:set-reference-plus-place | 198 |
 | route_to_class:landmark-name | 188 |
+| route_to_class:which-neighborhood | 186 |
+| route_to_class:place-ring-house | 184 |
 | route_to_class:arithmetic-compound | 182 |
+| route_to_class:platz-area | 178 |
 | route_to_class:discovery-change | 176 |
 | route_to_class:site-listing | 170 |
 | route_to_class:landmark-protocol | 168 |
 | route_to_class:the-last-one | 167 |
 | route_to_class:transfer-tax | 165 |
+| route_to_class:dbe-told-you | 161 |
 | route_to_class:new-building-visit | 159 |
-| route_to_class:which-neighborhood | 150 |
 | route_to_class:place-stock | 148 |
-| route_to_class:place-ring-house | 146 |
 | route_to_class:today-visit | 146 |
-| route_to_class:platz-area | 142 |
+| route_to_class:neighborhood-search | 139 |
 | route_to_class:area-criterion | 136 |
-| route_to_class:dbe-told-you | 131 |
 | route_to_class:anchor-selection | 130 |
-| route_to_class:neighborhood-search | 127 |
 | route_to_class:mixed-anchor | 126 |
 | route_to_class:day-memory | 119 |
 | route_to_class:arithmetic | 115 |
 | route_to_class:typo-resolution | 112 |
 | route_to_class:poi-wish-currency | 111 |
 | route_to_class:list-append | 108 |
+| route_to_class:prices-not-set-by-agency | 106 |
+| route_to_class:bare-numbers | 104 |
 | route_to_class:rent-discovery-ask | 104 |
 | route_to_class:mall-nearby | 99 |
 | route_to_class:comparison-list | 93 |
 | route_to_class:gologanov | 87 |
-| route_to_class:bare-numbers | 85 |
 | route_to_class:slot-offer | 80 |
 | route_to_class:fee-acceptance | 77 |
 | route_to_class:route-lanes | 76 |
 | route_to_class:terminal-echo | 72 |
-| route_to_class:prices-not-set-by-agency | 58 |
 | route_to_class:visit-lifecycle | 52 |
 | route_to_event:STAY | 4 |
 | route_to_class:agency-concept-approval | 2 |
@@ -195,7 +206,6 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 | route_to_class:fee-explanation | 2 |
 | route_to_class:fee-hesitation | 2 |
 | route_to_class:fee-practice-disapproval | 2 |
-| route_to_class:fee-resistance | 2 |
 | route_to_class:property-interest | 2 |
 | abstain_unresolved | 1 |
 | route_to_case:day-memory:day_statement | 1 |
@@ -209,9 +219,9 @@ New classes present: yes (find-the-house, rent-not-fee, discovery-vs-helpful, si
 ## Split rule
 Deterministic semantic-group split: distinct `semantic_group` values are scoped per class/source, sorted by FNV-1a hash, and about 15% (at least one when a class has two or more groups) go to eval. All script, language and typo variants of the same question — and all aliases of the same case — share one semantic group and stay in one split. No random row split.
 
-Semantic groups: 268. Groups in both splits: 0.
+Semantic groups: 276. Groups in both splits: 0.
 
-Classes with no eval rows (only one semantic question group in this build): abstain_unresolved, commission-resistance, dbe-told-you, find-the-property-helpful, more-expensive, neighborhood-search, offered-follow-up, place-ring-house, platz-area, price-per-m2-list, prices-not-set-by-agency, region-filter, rent-not-fee, site-listing, terminal-echo, the-last-one, which-neighborhood. They stay train-only: splitting variants of the same question would leak that question across train/eval.
+Classes with no eval rows (only one semantic question group in this build): abstain_unresolved, availability-followup, commission-resistance, dbe-told-you, find-the-property-helpful, interrupted-serve, more-expensive, neighborhood-search, offered-follow-up, place-ring-house, platz-area, price-per-m2-list, prices-not-set-by-agency, region-filter, rent-not-fee, site-listing, specific-property-info, terminal-echo, the-last-one, which-neighborhood. They stay train-only: splitting variants of the same question would leak that question across train/eval.
 
 ## Train/eval split by semantic question group
 
@@ -244,8 +254,9 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | arithmetic-compound | arithmetic-compound:sum_and_percent | train | 73 |
 | arithmetic-compound | arithmetic-compound:sum_and_root | train | 22 |
 | arithmetic-compound | arithmetic-compound:sum_and_subtract | train | 33 |
-| bare-numbers | bare-numbers:bare_other | train | 45 |
-| bare-numbers | bare-numbers:visit_time_bare | eval | 40 |
+| availability-followup | availability-followup:availability-consent | train | 718 |
+| bare-numbers | bare-numbers:bare_other | train | 38 |
+| bare-numbers | bare-numbers:visit_time_bare | eval | 66 |
 | bedroom-release | bedroom-release:flat_bedrooms_ask | train | 34 |
 | bedroom-release | bedroom-release:house_bedrooms_ask | eval | 36 |
 | bedroom-release | bedroom-release:release_clear | train | 82 |
@@ -264,7 +275,7 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | day-memory | day-memory:day_statement | train | 33 |
 | day-memory | day-memory:owner_day_only | train | 18 |
 | day-memory | operator:day-memory:day_statement:денес | train | 1 |
-| dbe-told-you | dbe-told-you:two-bedrooms-told-you | train | 131 |
+| dbe-told-you | dbe-told-you:two-bedrooms-told-you | train | 161 |
 | discovery-change | discovery-change:offer_type_location | eval | 20 |
 | discovery-change | discovery-change:ponudi_type_location | train | 70 |
 | discovery-change | discovery-change:sakam_type_location | train | 70 |
@@ -299,6 +310,7 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | fee-practice-disapproval | enriched:agency-concept-approval:confusion:не ми се допаѓа вашиот пристап | eval | 1 |
 | fee-resistance | enriched:agency-concept-approval:confusion:не сакам да плаќам за посета | eval | 1 |
 | fee-resistance | enriched:fee-resistance:original:ма немој молим те | train | 1 |
+| fee-resistance | fee-resistance:viewing-fee-objection | train | 739 |
 | fee-scaling | fee-scaling:each_flat | train | 91 |
 | fee-scaling | fee-scaling:for_n_flats_how_much | train | 77 |
 | fee-scaling | fee-scaling:for_the_visit | eval | 54 |
@@ -312,11 +324,12 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | find-the-house | find-the-house:cheap-house-center | eval | 87 |
 | find-the-house | find-the-house:house-near-universal-hall | train | 196 |
 | find-the-house | find-the-house:site-listing-referent | train | 170 |
-| find-the-property-helpful | find-the-property-helpful:specific-property-recall | train | 393 |
+| find-the-property-helpful | find-the-property-helpful:specific-property-recall | train | 461 |
 | gologanov | gologanov:street_full | train | 11 |
 | gologanov | gologanov:street_pair | train | 30 |
 | gologanov | gologanov:street_short | eval | 17 |
 | gologanov | gologanov:street_single | train | 29 |
+| interrupted-serve | interrupted-serve:interrupted-serve | train | 506 |
 | landmark-name | landmark-name:kade_e | train | 58 |
 | landmark-name | landmark-name:kade_se_naogja | train | 53 |
 | landmark-name | landmark-name:kaj_e | eval | 57 |
@@ -349,19 +362,19 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | mixed-anchor | mixed-anchor:secondary_reference | train | 23 |
 | mixed-anchor | mixed-anchor:street_anchor | train | 25 |
 | mixed-anchor | mixed-anchor:uncertain_marker | eval | 24 |
-| more-expensive | more-expensive:price-extension | train | 199 |
+| more-expensive | more-expensive:price-extension | train | 255 |
 | named-entity | named-entity:bare_eb | train | 2 |
-| named-entity | named-entity:correction_reminder | eval | 48 |
+| named-entity | named-entity:correction_reminder | eval | 64 |
 | named-entity | named-entity:definite_eb | train | 49 |
 | named-entity | named-entity:deictic_seen | train | 86 |
 | named-entity | named-entity:eb_marker | train | 83 |
 | named-entity | named-entity:pair_eb | train | 42 |
 | named-entity | named-entity:pronoun_plus_eb | train | 40 |
-| neighborhood-search | neighborhood-search:named-area-stock | train | 127 |
+| neighborhood-search | neighborhood-search:named-area-stock | train | 139 |
 | new-building-visit | new-building-visit:area_stock_with_building_and_visit | train | 34 |
 | new-building-visit | new-building-visit:new_building_criterion | eval | 70 |
 | new-building-visit | new-building-visit:visit_conditions_ask | train | 55 |
-| offered-follow-up | offered-follow-up:offered-follow-up | train | 268 |
+| offered-follow-up | offered-follow-up:offered-follow-up | train | 324 |
 | partial-description | partial-description:building | train | 32 |
 | partial-description | partial-description:disclaimer | train | 103 |
 | partial-description | partial-description:floor | train | 46 |
@@ -394,11 +407,11 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_studio | train | 16 |
 | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_three_bedroom | train | 19 |
 | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it) | partial-description search (second instance: studio in the same area, basement, cheap, the agency had it):type_two_bedroom | train | 15 |
-| place-ring-house | place-ring-house:house-near-place | train | 146 |
+| place-ring-house | place-ring-house:house-near-place | train | 184 |
 | place-stock | operator:place-stock:availability:имаше една куќа кај католичка реонот . дали е слободна | train | 1 |
 | place-stock | place-stock:availability | eval | 70 |
 | place-stock | place-stock:info | train | 78 |
-| platz-area | platz-area:plot-criteria | train | 142 |
+| platz-area | platz-area:plot-criteria | train | 178 |
 | poi-wish-currency | poi-wish-currency:around_n_evra | train | 24 |
 | poi-wish-currency | poi-wish-currency:do_n_denari | train | 24 |
 | poi-wish-currency | poi-wish-currency:do_n_evra | eval | 23 |
@@ -408,7 +421,7 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | presentation-batch | presentation-batch:show_pair_answer | train | 131 |
 | presentation-batch | presentation-batch:unrelated_answer | eval | 64 |
 | price-per-m2-list | price-per-m2-list:all-served-rates | train | 272 |
-| prices-not-set-by-agency | prices-not-set-by-agency:owner-set-price | train | 58 |
+| prices-not-set-by-agency | prices-not-set-by-agency:owner-set-price | train | 106 |
 | property-interest | enriched:agency-concept-approval:confusion:интересен ми е станот | eval | 1 |
 | property-interest | enriched:agency-concept-approval:confusion:ми се допаѓа станот | train | 1 |
 | property-match | operator:property-match:info:информации за куќиве може | train | 1 |
@@ -441,13 +454,17 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | set-reference-plus-place | set-reference-plus-place:place_criterion | train | 92 |
 | set-reference-plus-place | set-reference-plus-place:set_marker | train | 33 |
 | set-reference-plus-place | set-reference-plus-place:set_place_reference | eval | 73 |
+| single-property-visit-ask | single-property-visit-ask:deictic | train | 137 |
+| single-property-visit-ask | single-property-visit-ask:explicit-pair | train | 54 |
+| single-property-visit-ask | single-property-visit-ask:named-eb | train | 180 |
+| single-property-visit-ask | single-property-visit-ask:the-one-i-saw | eval | 64 |
 | site-listing | site-listing:site-listing-referent | train | 170 |
 | slot-offer | slot-offer:client_mismatch | train | 9 |
 | slot-offer | slot-offer:client_yes | eval | 19 |
 | slot-offer | slot-offer:owner_all_day | train | 27 |
 | slot-offer | slot-offer:owner_window | train | 25 |
 | sold-or-withdrawn | sold-or-withdrawn:release_date_question | train | 180 |
-| sold-or-withdrawn | sold-or-withdrawn:status_question | eval | 473 |
+| sold-or-withdrawn | sold-or-withdrawn:status_question | eval | 491 |
 | sort-filter | sort-filter:filter_bedrooms | train | 42 |
 | sort-filter | sort-filter:filter_feature | train | 38 |
 | sort-filter | sort-filter:filter_price_max | train | 39 |
@@ -455,6 +472,7 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | sort-filter | sort-filter:sort_price_desc | train | 42 |
 | sort-filter | sort-filter:sort_sqm_asc | train | 41 |
 | sort-filter | sort-filter:sort_sqm_desc | eval | 44 |
+| specific-property-info | specific-property-info:named-property-info | train | 304 |
 | terminal-echo | terminal-echo:screen-echo-recovery | train | 72 |
 | the-last-one | the-last-one:last-one-and-full-list | train | 167 |
 | today-visit | operator:today-visit:today_at_time:денеска во 5 и пол | train | 1 |
@@ -484,4 +502,4 @@ Classes with no eval rows (only one semantic question group in this build): abst
 | visit-lifecycle-recipients | visit-lifecycle-recipients:turn1_message | train | 30 |
 | visit-lifecycle-recipients | visit-lifecycle-recipients:turn2_message | train | 27 |
 | visit-lifecycle-recipients | visit-lifecycle-recipients:turn3_message | train | 30 |
-| which-neighborhood | which-neighborhood:inventory-list | train | 150 |
+| which-neighborhood | which-neighborhood:inventory-list | train | 186 |

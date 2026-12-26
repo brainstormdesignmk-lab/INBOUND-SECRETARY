@@ -33,7 +33,7 @@ import { InboundHandler } from '../src/handlers/inbound';
 import { LlmClient } from '../src/llm/types';
 import { detectOwnerVerdict } from '../src/llm/deterministic';
 import {
-  computeFinalFromClean, roundUpTo500, buildOwnerCleanPriceQuestion,
+  computeFinalFromClean, roundUpTo500, buildOwnerCleanPriceQuestion, ownerCleanPriceOf,
   buildPriceChangeNotice, PRICE_CHANGE_DISCLAIMER, DEFAULT_AGENCY_PERCENT,
 } from '../src/pricing/cleanPrice';
 
@@ -173,13 +173,42 @@ test('the FIRST owner ask carries the clean-price question', async () => {
   assert.deepEqual(h.sent, []);
 });
 
-test('no clean price on file → no price question, the ask is unchanged', async () => {
+// The clean price field is new and a sell row may still carry null. The owner
+// is then asked for the CLEAN price directly — the agency price is never quoted
+// to the owner (owner communicates with the clean field, client with agency).
+test('no clean price field value → owner is asked for the clean price, never quoted the agency price', async () => {
   const bare = { ...SALE, eb: 43, id: 43, cleanPrice: undefined } as Property;
   const h = makeHandler([bare]);
   h.seed(43);
   await h.say('ПЕТОК ВО 18:00');
   const ask = h.asks.at(-1) ?? '';
-  assert.doesNotMatch(ask, /чиста цена/iu, ask);
+  assert.match(ask, /Која е Вашата чиста цена за овој имот\?/u, ask);
+  assert.doesNotMatch(ask, /81\.600/u, `the agency price must not be quoted to the owner: ${ask}`);
+});
+
+test('owner answer to the open clean-price ask is a CLEAN price → client hears computed agency price', async () => {
+  const bare = { ...SALE, eb: 43, id: 43, cleanPrice: undefined } as Property;
+  const h = makeHandler([bare]);
+  h.seed(43);
+  await h.propose('ПЕТОК ВО 18:00');
+  // Clean 85.000 → +2% (1.700) = 86.700 → round UP 87.000 agency price.
+  const v = detectOwnerVerdict('DA, MOZE VO 6, CISTA CENA 85.000 EVRA', 'ПЕТОК ВО 18:00');
+  assert.equal(v?.price, 85000, JSON.stringify(v));
+  const reply = await h.apply(v, 43);
+  const rows = h.priceChanges.listPending();
+  assert.equal(rows.length, 1, JSON.stringify(rows));
+  assert.equal(rows[0]!.newPrice, 87000, `agency price queued: ${JSON.stringify(rows[0])}`);
+  assert.equal(rows[0]!.source, 'owner-clean');
+  assert.match(reply, /81\.600/u, `client hears the agency old price: ${reply}`);
+  assert.match(reply, /87\.000/u, `client hears the agency new price: ${reply}`);
+  assert.doesNotMatch(reply, /85\.000/u, `clean price never reaches the client: ${reply}`);
+});
+
+test('ownerCleanPriceOf: SELL reads only clean field, RENT uses the agency rent price', () => {
+  assert.equal(ownerCleanPriceOf({ service: 'buy', price: 81600, cleanPrice: 80000 }), 80000);
+  assert.equal(ownerCleanPriceOf({ service: 'buy', price: 81600 }), undefined);
+  assert.equal(ownerCleanPriceOf({ service: 'rent', price: 300, cleanPrice: 280 }), 300);
+  assert.equal(ownerCleanPriceOf({ service: 'rent', price: 300 }), 300);
 });
 
 test('the SECOND owner turn does not repeat the price question', async () => {
@@ -242,14 +271,15 @@ test('a new clean price is recomputed into the FINAL price and queued for Hermes
   assert.match(booked, /Договорена посета/u, `the client's yes books the visit: ${booked}`);
 });
 
-// THE PUBLISHED-PRICE SIBLING (the [09:54] field capture). A row WITHOUT a
-// clean price is asked about the figure the client is looking at, and the owner
-// answered: «СЛОБОДНА Е ДА , АМА КИРИЈАТА Е 300 ЕВРА. ПРВА КИРИЈА + ЕДНА
-// ДЕПОЗИТ КИРИЈА БАРАМ». Lina relayed the change — and booked the visit in the
-// SAME turn («Договорена посета … Петок, 13.11.2026 во 18:00»), so the client
-// never had his own turn on the new money. The clean-price branch armed the
-// gate (`priceChangePending`); this one forgot to, and the gate is the only
-// thing between an owner's new figure and a locked appointment.
+// THE RENT SIBLING (the [09:54] field capture). A rent row has NO separate
+// clean price: the clean rent IS the agency rent price (300), even when the
+// sell-only clean field is null. The owner answered: «СЛОБОДНА Е ДА , АМА
+// КИРИЈАТА Е 300 ЕВРА. ПРВА КИРИЈА + ЕДНА ДЕПОЗИТ КИРИЈА БАРАМ». Lina relayed
+// the change — and booked the visit in the SAME turn («Договорена посета …»),
+// so the client never had his own turn on the new money. The clean-price
+// branch armed the gate (`priceChangePending`); this one forgot to, and the
+// gate is the only thing between an owner's new figure and a locked
+// appointment.
 const RENT_NO_CLEAN: Property = {
   eb: 50, id: 50, location: 'Центар', address: 'Партизанска 7', price: 250,
   bedrooms: 1, sqm: 40, size: '40 м²', service: 'rent',
@@ -260,8 +290,9 @@ test('[09:54] a changed PUBLISHED price is the client’s decision, never a book
   const h = makeHandler([RENT_NO_CLEAN]);
   h.seed(50);
   await h.propose('ПЕТОК ВО 18:00');
-  // The ask confirms the figure the client is looking at (there is no clean one).
-  assert.match(h.asks.at(-1) ?? '', /250/u, `the owner is asked about the published rent: ${h.asks.at(-1)}`);
+  // The ask quotes the clean monthly rent, which for rent equals the agency rent.
+  assert.match(h.asks.at(-1) ?? '', /чиста месечна кирија/iu, `clean rent question: ${h.asks.at(-1)}`);
+  assert.match(h.asks.at(-1) ?? '', /250/u, `the clean rent is the agency rent: ${h.asks.at(-1)}`);
 
   const v = detectOwnerVerdict('СЛОБОДНА Е ДА , АМА КИРИЈАТА Е 300 ЕВРА. ПРВА КИРИЈА + ЕДНА ДЕПОЗИТ КИРИЈА БАРАМ', 'ПЕТОК ВО 18:00');
   assert.equal(v?.status, 'ok', `the owner confirmed the flat is free: ${JSON.stringify(v)}`);
@@ -288,6 +319,80 @@ test('[09:54] a changed PUBLISHED price is the client’s decision, never a book
   assert.match(booked, /Договорена посета/u, `his yes books it: ${booked}`);
 });
 
+test('clean baseline falls back to the feed row when ownerAskCleanPrice is unset (fee-first flow)', async () => {
+  const h = makeHandler();
+  h.seed();
+  await h.propose('ПЕТОК ВО 18:00');
+  // The fee-first flow can reach the owner answer without the ask slot set
+  // (e.g. a check opened/re-armed on another turn). The feed clean field is
+  // still the baseline, so the queued row names cleanOld 80.000 (not NULL).
+  const s = h.sessions.get(h.chatId)!;
+  s.slots.ownerAskCleanPrice = undefined;
+  h.sessions.set(s);
+  const v = detectOwnerVerdict('DA, MOZE VO 6, CISTA CENA 82.000 EVRA', 'ПЕТОК ВО 18:00');
+  assert.equal(v?.price, 82000, JSON.stringify(v));
+  await h.apply(v);
+  const rows = h.priceChanges.listPending();
+  assert.equal(rows.length, 1, JSON.stringify(rows));
+  assert.equal(rows[0]!.cleanOld, 80000, `cleanOld comes from the feed clean field: ${JSON.stringify(rows[0])}`);
+  assert.equal(rows[0]!.cleanNew, 82000, JSON.stringify(rows[0]));
+  assert.equal(rows[0]!.agencyPercent, 2, JSON.stringify(rows[0]));
+});
+
+test('ownerCleanConfirmed records the confirmed clean figure on change, same price and plain ok', async () => {
+  // 1) changed clean figure → recorded as the owner's new number.
+  const h1 = makeHandler();
+  h1.seed();
+  await h1.propose('ПЕТОК ВО 18:00');
+  await h1.apply(detectOwnerVerdict('MOZE VO 6, A ZA CENATA 82.000 EVRA', 'ПЕТОК ВО 18:00'));
+  assert.equal(h1.sessions.get(h1.chatId)!.slots.ownerCleanConfirmed?.[42], 82000,
+    'the owner-confirmed clean price is stored for the next visit-order ask');
+
+  // 2) the owner repeats the baseline figure → no price row, but still confirmed.
+  const h2 = makeHandler();
+  h2.seed();
+  await h2.propose('ПЕТОК ВО 18:00');
+  const same = detectOwnerVerdict('DA, MOZE VO 6, CISTA CENA 80.000 EVRA', 'ПЕТОК ВО 18:00');
+  assert.equal(same?.price, 80000, JSON.stringify(same));
+  await h2.apply(same);
+  assert.equal(h2.priceChanges.listPending().length, 0, 'repeating the baseline clean price queues nothing');
+  assert.equal(h2.sessions.get(h2.chatId)!.slots.ownerCleanConfirmed?.[42], 80000,
+    'the baseline clean price is confirmed too');
+
+  // 3) a plain ok (no figure) confirms the baseline asked.
+  const h3 = makeHandler();
+  h3.seed();
+  await h3.propose('ПЕТОК ВО 18:00');
+  const plain = detectOwnerVerdict('DA, MOZE VO 6', 'ПЕТОК ВО 18:00');
+  assert.equal(plain?.status, 'ok', JSON.stringify(plain));
+  assert.equal(plain?.price, undefined, JSON.stringify(plain));
+  await h3.apply(plain);
+  assert.equal(h3.sessions.get(h3.chatId)!.slots.ownerCleanConfirmed?.[42], 80000,
+    'a plain ok confirms the clean figure on the table');
+});
+
+test('clean-only change with the SAME rounded agency price still queues for Hermes, without a client price notice', async () => {
+  // Consistent row: clean 80.000 → agency final 81.600 → rounded 82.000.
+  // Clean moves to 80.100 → 80.100 + 2 % = 81.702 → rounded 82.000 (unchanged).
+  const ROW = { ...SALE, price: 82000 } as Property;
+  const h = makeHandler([ROW]);
+  h.seed();
+  await h.propose('ПЕТОК ВО 18:00');
+  const v = detectOwnerVerdict('DA, MOZE VO 6, CISTA CENA 80.100 EVRA', 'ПЕТОК ВО 18:00');
+  assert.equal(v?.price, 80100, JSON.stringify(v));
+  const reply = await h.apply(v);
+  const rows = h.priceChanges.listPending();
+  assert.equal(rows.length, 1, `the clean correction is queued even when the agency final did not move: ${JSON.stringify(rows)}`);
+  assert.equal(rows[0]!.oldPrice, 82000);
+  assert.equal(rows[0]!.newPrice, 82000);
+  assert.equal(rows[0]!.cleanOld, 80000);
+  assert.equal(rows[0]!.cleanNew, 80100);
+  assert.equal(rows[0]!.agencyPercent, 2);
+  assert.doesNotMatch(reply, /Цената за Евидентен број 42 е променета/u, `the client hears no change when his agency price is unchanged: ${reply}`);
+  assert.equal(h.sessions.get(h.chatId)!.slots.priceChangePending ?? false, false, 'no client-decision gate is armed for an unchanged agency price');
+  assert.equal(h.sessions.get(h.chatId)!.slots.ownerCleanConfirmed?.[42], 80100, 'the new clean figure is confirmed');
+});
+
 test('a complaint about the moved price gets the owners-may-reprice line', async () => {
   const h = makeHandler();
   h.seed();
@@ -304,6 +409,17 @@ test('a plain price question is not a complaint and keeps its lane', async () =>
   await h.apply(detectOwnerVerdict('MOZE VO 6, A ZA CENATA 82.000 EVRA', 'ПЕТОК ВО 18:00'));
   const answer = await h.say('КОЛКУ Е ЦЕНАТА?');
   assert.notEqual(answer, PRICE_CHANGE_DISCLAIMER, `not the disclaimer: ${answer}`);
+});
+
+test('rent clean price uses the agency rent even when a clean field value is present', async () => {
+  const rentWithField = { ...RENT, eb: 78, id: 78, price: 300, cleanPrice: 280 } as Property;
+  const h = makeHandler([rentWithField]);
+  h.seed(78);
+  await h.say('ПЕТОК ВО 18:00');
+  const ask = h.asks.at(-1) ?? '';
+  assert.match(ask, /чиста месечна кирија/iu, ask);
+  assert.match(ask, /300/u, `the owner hears the agency rent as the clean rent: ${ask}`);
+  assert.doesNotMatch(ask, /280/u, `the sell-only clean field must not drive rent: ${ask}`);
 });
 
 test('a corrected clean rent becomes the rent itself (no markup on rent)', async () => {

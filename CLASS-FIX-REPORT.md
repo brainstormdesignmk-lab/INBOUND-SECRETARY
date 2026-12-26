@@ -1032,3 +1032,208 @@ passing 208, reported replay row 1)`.
 - `logs/v1-regression-rerun.log`: the targeted files that failed in the first full-suite attempt (`broz-kafe-cold-ask`, `capture-0352-new-ask`, `availability-confirm`, `capture-0443-stock-place-and-buy`, `capture-0924-v16k11`, `capture-0414-four-turns`, `capture-0846-street-list`, `area-criterion-class-table`) all pass; `capture-1113-six-defects` passes after broadening its price-question expectation to the rotated bank wording (`logs/v1-capture-1113-fixed.log`, comment in the test says why).
 - `logs/v1-tui-frame-check.log` and `logs/v1-tui-pty-check.log` pass on the final code; `npx tsc --noEmit` exits 0; `npm run bank:audit-seeds` passes (`0 contract violations · 0 offensive false positives`).
 - Limitation: the first full `npm test` log (`logs/v1-full-suite.log`) is a pre-fix attempt and is not a passing suite summary; the full suite was not re-completed after the fix in this session.
+
+---
+
+## 2026-12-26 — availability-followup class fix, old owner-contact protocol removal, clean-price parity + Hermes clean sync
+
+### Class fixed: availability-followup (the 2026-12-26 case 2 capture)
+
+- **Reported sequence:** after the availability ack for rent EB 76 (`DALI E DOSTAPEN 76 ?` → «Според податокот ... достапен ... Дали да го контактирам сопственикот ...?»), the client replied `PROVERI STO E KAKO E`. The reply was the OFFTOPIC redirect (the «како е» self-intro arm), not the visit fee.
+- **Design gap:** the system did not know that verifying availability / asking the status / telling Lina to contact the owner after the ack is a **visit request**; the old owner-contact classes contacted the owner before the visit fee, and one of the follow-up shapes was read as small talk.
+- **Class and table:** `availability-followup` — 8 structural forms (`verify_status`, `verify_availability`, `check_and_report`, `see_whats_up`, `contact_general`, `contact_price`, `contact_wait`, `contact_imperative`) × lexicon variants × Cyrillic/Latin × typo variants from `data/lexicon-availability-followup-typos.json`: **782 rows**.
+- **Fix type:** grammar + resolver + handler contract.
+  - `AVAILABILITY_FOLLOWUP_CLASS` in `src/llm/variantGrammar.ts`; `parseAvailabilityFollowupClass` in `src/llm/v1Classes.ts`; `resolveAvailabilityFollowupTurn` in `src/handlers/inbound.ts` runs before the proposal resolver. A matching follow-up resolves the pending `contact_owner` proposal (if any) and calls the standard `discloseVisitFee` (sets `feeDisclosed`, `ownerContactPending=false`, `visitWanted/visitEbs`, records a `fee_agreement` proposal, route `FEE_ASK`). If the fee is already disclosed or another unanswered proposal owns the turn (e.g. `book_visit`), it stands down to the existing lanes.
+  - The pending `contact_owner` proposal resolution no longer starts `startOwnerContactChecks`; every contact request goes through the generic proposal lane and fee-first disclosure (if the fee is already disclosed, the agreement/contact lanes answer).
+- **Removed old pre-fee owner-contact protocol:** classes `owner-contact-protocol`, `owner-contact-followup`, `owner-answer-workflow`; their lexicons/typo tables/tests; `ownerContactChecks`, `ownerCheckAnswers`, `ownerAnswerVisitOffer`, timers/reminders, `startOwnerContactChecks`/`applyOwnerContactVerdict`/`ownerQuestionReplyRaw` contact-flow branch, `detectOwnerContactVerdict`/`detectOwnerAnswerWorkflow`/`detectOwnerVisitDecline`/`OWNER_CONTACT_CLASS` router row/mirror, TUI `ownerPaneVerdict`/`contactFlowFor`, and the old prompt builders. Standard `ownerContactPending`, `ownerCleanConfirmed`, `detectOwnerVerdict` remain.
+- **Availability migration:** the three removed availability phrasings (`дали е сè уште за продажба`, `достапно ли е уште`, `dostapno li e uste`) and their inflection siblings now hit the standard availability detector (`detectAvailabilityAsk`/`AVAILABILITY_ASK_RE`); the unavailable-followup `availabilityOnly` check also recognizes neuter `достапно`/`dostapno`/`слободно`.
+- **OFFTOPIC sibling fix:** the `OFFTOPIC_RE` weather arm no longer matches any question containing «утре»/`utre` — `DALI MOZE UTRE POSETA?` and `КОЕ ВРЕМЕ ВИ ОДГОВАРА?` are business, while `КАКО Е ВРЕМЕТО ДЕНЕС?` still redirects.
+- **Passing class table:** `tests/class-tables/availability-followup-class-table.test.ts` — **5/5 subtests pass**, class table **782/782 rows** pass, case 2 two-turn replay passes, cases 3–7 pass, availability migration 11/11 pass, fee → contact → time → owner-confirm flow from case 8 passes. `tests/contact-owner-ask-class-table.test.ts` and `tests/contact-owner-proposal-class-table.test.ts` updated to the new fee-first contract and pass (5/5 subtests).
+- **Training set rebuilt:** `npx tsx scripts/build-class-table-training-set.ts` → `training/class-table-training-set.jsonl` (**17485 examples**, **718 `availability-followup`** rows, **0** old owner-contact class rows) and `training/class-table-training-set-report.md`.
+
+### Class fixed: clean-price parity in the standard/fee-first owner ask + Hermes clean_price sync
+
+- `applyOwnerVerdict` now uses `baselineClean = ownerAskCleanPrice ?? ownerCleanPriceOf(prop)` (SELL clean field only, RENT agency rent), records `ownerCleanConfirmed[eb]` on a changed figure, a repeated baseline figure, and a plain `ok`; queues `price_changes`/`price_changed` when the clean figure changed OR the agency final moved (even when the rounded agency final is the same, e.g. clean 80.000 → 80.100 stays 82.000) and arms the client notice/`priceChangePending` only when the agency final moved.
+- Hermes chain now carries the clean figures: `PriceChangeRow`/`listPending()` include `cleanOld/cleanNew/agencyPercent`; `/hermes/v1/work` includes `clean_old/clean_new/agency_percent`; the local/remote Hermes POST adds `clean_price` when `clean_new` exists; `supabase/functions/update-property-price/index.ts` accepts `clean_price` (aliases `cista_cena_eur`/`cleanPrice`), reads `price,clean_price`, patches each column independently, and treats a write as unchanged only when both supplied values match. `HERMES.md` updated.
+- Tests: `tests/clean-price-owner-ask.test.ts` **19/19** pass (3 new tests); `tests/hermesApi.test.ts` **15/15** pass (new `/work` clean-fields test).
+
+### Verification (this session)
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | exit 0 |
+| `npx tsx --test tests/class-tables/availability-followup-class-table.test.ts` | 5 pass / 0 fail (782 rows) |
+| `npx tsx --test tests/clean-price-owner-ask.test.ts` | 19 pass / 0 fail |
+| `npx tsx --test tests/hermesApi.test.ts` | 15 pass / 0 fail |
+| `npx tsx --test tests/contact-owner-ask-class-table.test.ts tests/contact-owner-proposal-class-table.test.ts` | 5 pass / 0 fail |
+| `npx tsx scripts/tui-frame-check.ts` | pass (no scroll, panes intact) |
+| `npx tsx scripts/tui-pty-check.ts` | pass (real pty funnel end to end) |
+| `npm run bank:audit-seeds` | pass (144 keys / 1130 variants, 0 contract violations, 0 offensive false positives) |
+| full `npm test` (`--tier fast`) | **242 files: 1606 pass / 1 fail (1606 tests pass, 1 failed file)** — `/tmp/npm-test-final2.log`. The only failure is `tests/exchange-tui-pty.test.ts` (load/timing: a rapid 58× Down burst stopped at row #1263 under the 8-way pool). It passed alone in 23.8 s (`ok 1`), and it is unrelated to these changes. The first full run's only product-related failure (`answer-forms-class-table.test.ts`, 54 `contact_owner_ask` rows hijacked during an unrelated `book_visit` proposal) was fixed by standing the follow-up lane down when another unanswered proposal owns the turn; it now passes (`ok 381.0s 2p/0f`). |
+
+### Limitation / not run by the coder
+
+- Supabase edge function deployment and live end-to-end check: **done**. Deployed `update-property-price` to the live project `qkgioqotxjxffiaufgwd` (version 4, active on 2026-12-26). Live probes confirmed clean-only payloads, aliases (`cista_cena_eur`, `cleanPrice`), and validation (`no property…` / `price or clean_price is required`). Then one owner clean-price chat was run through the real TUI (`src/tui/run.ts` under a pty, free brain, EB 63): the TUI queued `price_changes` `clean 33000 → 33500`, `price 36000 → 34500`; Hermes local mode POSTed it to the live function and resolved the row; the feed reported `cena_eur=34500`, `cista_cena_eur=33500`. EB 63 was restored through the same function to `36000/33000` and the feed confirmed the restore. Temp DB/script removed.
+- Full `npm test` was NOT green as a whole in this session: 1 of 242 files failed (`exchange-tui-pty.test.ts`) because its fixed 58× Down burst reached only row #1263 under concurrent suite load. Re-run alone it passes (`ok 1`, 23.8 s). No code or assertion in that bank-TUI test was changed; a full-suite re-run is recommended before deploy.
+
+## 2026-12-26 — live-status-owner-consent class fix (the 21:26–21:28 live TUI chat)
+
+### 1. Reported conversation replay
+
+- Live TUI DB rows in `data/tui.db`:
+  - `client-1@vb1nq` (broken): `ZDRAVO` → `KAZI MI DALI E AKTIVEN EVIDENTEN BROJ 69` → `KONTAKTIRAJ GO , PRASAJ KAKO STOJAT RABOTITE`.
+  - `client-2@vb1nq` (the expected shape): `DALI E DOSTAPEN 87` → «Според податокот ... достапен ... Дали да го контактирам сопственикот за да ги потврдиме моменталната достапност и цената?» → `DA MOZE` → visit fee 500.
+- Before the fix the first chat served only `Евидентен број 69 — <claim>` from `UNAVAILABLE_FOLLOWUP` (`deterministic:unavailable`), with no property pointer in `slots.propertyId`, no `ownerContactPending`, state stayed `idle`, and no `contact_owner` proposal. The next message `KONTAKTIRAJ GO , PRASAJ KAKO STOJAT RABOTITE` hit `PROXY_CONTACT` and returned the `owner.contact.refusal` privacy copy.
+- After the fix (real pty replay of the same flow on EB 78, offline fixture feed):
+  - `KAZI MI DALI E AKTIVEN EVIDENTEN BROJ 78` → «Според податокот од агенцијата, станот е достапен веднаш. Дали да го контактирам сопственикот за да ги потврдиме моменталната достапност и цената?» (`state: idle → closing`).
+  - `KONTAKTIRAJ GO , PRASAJ KAKO STOJAT RABOTITE` → visit fee first: «Посетата е за станот со Евидентен број 78 (Капиштец). ... 500 денари (10 евра) ... Дали се согласувате со овој услов...» — never the refusal. Log: `/tmp/tui-live-status.log`.
+
+### 2. Design gap (plain language)
+
+A status question about a live property was answered from the unavailable/sold lane as a bare availability claim instead of the established availability answer. Because that lane neither bound the property nor set `ownerContactPending` nor opened the `contact_owner` proposal, the session stayed `idle`; the client's go-ahead to contact the owner then fell into the proxy-contact refusal branch instead of the normal availability-consent → fee-first chain. A second gap: a bare gendered availability ask (`дали е достапна/слободна`) could resolve to the first feed row of that type (EB 74) instead of the bound flat (EB 69).
+
+### 3. Class and class table
+
+- Class: `live-status-owner-consent` — status questions about a live property (`SOLD_OR_WITHDRAWN_CLASS` status forms and `UNAVAILABLE_FOLLOWUP_CLASS` missing-status forms), contact go-aheads after the availability ack (`AVAILABILITY_FOLLOWUP_CLASS` `contact_*` forms), and the `PROXY_CONTACT` family.
+- New class table: `tests/class-tables/live-status-owner-consent-class-table.test.ts` — 4 subtests:
+  - live-status class table: **939 rows** (sold-or-withdrawn status + unavailable-followup missing-status) — every row must get claim + consent question, state `closing`, `ownerContactPending=true`, `propertyId=69`, `contact_owner` proposal `[69]`, no fee, no refusal.
+  - contact follow-up class table: **392 rows** (`availability-followup` contact forms after `дали е активен 69`) — fee disclosed, never refusal.
+  - reported replay `[21:26–21:28]` on EB 69 (3 turns).
+  - proxy-contact family: **8 phrases** outside closing, followed by `DA MOZE` → fee.
+
+### 4. Failing test before the fix
+
+`/tmp/live-status-before.log` — 4/4 subtests failed (`84.2s` before logging): `842/939 rows failed`, `392/392 rows failed`, `8/8 phrases failed`, replay failed.
+
+### 5. Fix type and invariants
+
+Grammar + record + resolver + handler contract (all in `src/handlers/inbound.ts`):
+
+- New helper `serveAvailabilityConsent(session, prop, text)` — binds `propertyId/interestedPropertyId/askedEb/askedEbs`, sets `state='closing'`, `ownerContactPending=true`, arms nearby landmarks, calls `availabilityReply` (feed claim + `AVAILABILITY_ASK_TAIL`), sets `audit.bankKey='availability.claim'`, and returns the reply with the typed `contact_owner` proposal.
+- `resolveAvailabilityFollowupTurn`: if the owner-contact consent question is NOT already pending (`ownerContactPending !== true` and no unanswered `contact_owner` proposal), serve the availability + consent ack (no fee); when it IS pending, resolve `contact_owner` and call `discloseVisitFee` (fee-first contract).
+- Sold-or-withdrawn lane: `standardAvailabilityOwns = !hadLiveRecord && availabilityOnly && (detectAvailabilityAsk(text) || detectAvailabilityPlural(text))`. When false, an available live target uses `serveAvailabilityConsent` (claim + consent + proposal) instead of the bare `Евидентен број X — <claim>` line; missing/taken targets keep their sold/taken answers, and a missing first ask (`DALI E DOSTAPEN 65?`) still falls to the standard lane for the missing notice. `sendRaw` passes the `statusProposal`.
+- `PROXY_CONTACT` outside closing: never serves `owner.contact.refusal`; resolves the target and serves availability + consent (or taken/sold status, or asks which EB), with the typed proposal.
+- `preResolveV1Property`: when the parse has no type/area/place/recall signal, a `boundEb` exists, and `pm.availability || pm.info`, restrict `rows` to the bound row — a question about EB 69 can no longer serve EB 74.
+- Sibling regression fixed (pre-existing slow-tier failure from row 446): in `resolveActionProposal`, a `book_visit` proposal answered by a visit command after the fee talk already happened (`viewingFeeAgreed` or `feeRejections >= 1`) no longer re-discloses the fee; the existing visit-command lane closes it to `contact_collection` (same `feeHandled` condition). `tests/stuck.test.ts` 21:05 test now passes; full stuck file 129/129.
+- Updated expectations (with comments in the tests): `tests/class-tables/sold-or-withdrawn-class-table.test.ts` `feedLive` now expects the availability word + consent question (no repeated EB) instead of the bare claim; `tests/contact-request.test.ts` proxy-contact e2e now expects availability + consent + proposal `[76]`, then `DA MOZE` → fee 500, instead of the refusal copy.
+
+### 6. Passing output and suite summary
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | exit 0 |
+| `npx tsx --test tests/class-tables/live-status-owner-consent-class-table.test.ts` | **4/4 subtests pass** (939 + 392 rows; `/tmp/live-status-after4.log`, 94.3s) |
+| `npx tsx --test tests/contact-request.test.ts tests/class-tables/sold-or-withdrawn-class-table.test.ts tests/class-tables/unavailable-property-class-table.test.ts tests/class-tables/property-match-class-table.test.ts tests/class-tables/place-stock-class-table.test.ts` | **20/20 pass** (`/tmp/live-status-related8.log`) |
+| availability-followup / composition matrix / contact-owner ask + proposal class tables | **22/22 pass** (`/tmp/live-status-related6.log`) |
+| capture-0924/1016/1835/2251, route-lanes class table, ghost-anchor, market-memory, owner-relay, owner-route-ask, property-focus, route-corpus | **81/81 pass** (`/tmp/live-status-related7.log`) |
+| `tests/stuck.test.ts` (slow tier) | **129/129 pass** (`/tmp/stuck-full.log`) |
+| real TUI pty replay of the repaired conversation | **PASS** (`/tmp/tui-live-status.log`; claim + consent → fee 500, no refusal) |
+| `npx tsx scripts/tui-frame-check.ts` | pass (no scroll, panes intact) |
+| `npx tsx scripts/tui-pty-check.ts` | pass (real pty funnel end to end) |
+| `npm run bank:audit-seeds` | pass (144 keys / 1130 variants, 0 contract violations, 0 offensive false positives) |
+
+### 7. Class fix report
+
+Class `live-status-owner-consent` fixed at the handler contract level with a 939-row + 392-row class table, the reported replay, and the proxy-contact family. The pre-existing `stuck.test.ts` 21:05 sibling regression from row 446 was also fixed and the full slow-tier `stuck.test.ts` file is green.
+
+### Limitations / not run this session
+
+- Full `npm test` (`--tier fast`) was NOT re-run after this change; the earlier run in this session had 1 load/timing failure (`tests/exchange-tui-pty.test.ts`, passes alone), and the slow tier is excluded from the fast tier (stuck.test.ts was verified directly).
+- Real TUI replay used the offline fixture EB 78 instead of the live EB 69 (same class path, shipped `src/tui/run.ts` under a real pty). The exact EB 69 replay is covered by the in-process class-table replay.
+- No commit or push (working tree left dirty per instruction).
+
+---
+
+## 2026-12-26 — fee-resistance / practice_disbelief class fix (the 22:49 visit-fee capture)
+
+### 1. Reported conversation replay
+
+- Turn 1: customer said `ZA POSETA PARI BARATE?`. The bot answered with the visit-fee persuasion rung 1 (`deterministic:fast`), naming the buy-market 500 денари (10 евра) fee and the 0% buyer commission.
+- Turn 2: customer said `PA OVA E NEVIDENO DO SEGA`. **Before the fix** the bot replied with the generic fallback: «Мило ми е што Ве интересира недвижноста. Пред да го повикам сопственикот, сакам да Ви ги појаснам условите за посетата.» — a fee-resistance nag was not caught, so the visit-fee ladder did not climb.
+- Expected: rung 2 `fee.rule.hold` (the agency-rule pool: no digit, no property or contact ask, ends with the agreement question), `feeRejections=2`, commission counter untouched.
+- **After the fix** (real TUI under a real pty, offline fixture EB 78):
+  - `ZA POSETA PARI BARATE?` → `[deterministic:fast]` rung 1 persuasion («… тие 500 денари (10 евра) претставуваат единствен трошок … Би биле ли отворени повторно да размислите?»).
+  - `PA OVA E NEVIDENO DO SEGA` → `[deterministic:fast]` rung 2 rule («Не станува збор за моја одлука — надоместот за посета е дел од официјалниот ценовник на Агенцијата и важи за сите клиенти подеднакво. Токму затоа не можам да го менувам за никого. Дали се согласувате со овој услов за да продолжиме?»).
+  - `/state` → `[slots] state=closing svc=buy`, `[slots] fee=2 prov=0 agreed=no`. Log: `/tmp/tui-fee-belief3.log` (RESULT: PASS).
+
+### 2. Design gap (plain language)
+
+The system could recognize fee objections that complained about price, policy or money, or that negated a positive evaluation, but it had no structural form for a client who rejects the practice as “never seen before / unheard of”, so the follow-up after the first persuasion rung fell into the generic fallback instead of climbing the visit-fee ladder. This is **Pattern 6** (same intent, different phrasing, same bug): the new case is added to the existing `fee-resistance` class table, not a new class or lane.
+
+### 3. Class and class table
+
+- Class name (plain language): **visit-fee practice disbelief** (`fee-resistance` structural form `practice_disbelief`).
+- Definition: in fee traffic / fee context, the client states that the agency's fee practice is unprecedented, unheard of or never seen before. It is resistance (one rung), not surprise, not first-time hearing, and not a comment about the property or its price.
+- Class table: `tests/class-tables/fee-resistance-class-table.test.ts` drives **831 generated rows** (706 previous fee-resistance rows + 125 new `practice_disbelief` rows: 56 Cyrillic, 45 Latin, 24 English). Structural families:
+
+| # | phrasing/form | expected resolution |
+|---|----------------|---------------------|
+| 1 | `PA OVA E NEVIDENO DO SEGA`, `ова е нечуено до сега`, `ова не е слушнато никогаш`, `this has never been seen before` | one fee rung (fee context / fee traffic); rung 2 after rung 1 |
+| 2 | `НЕВИДЕНО ДО СЕГА`, `невидено до сега`, `this is unheard of` | one fee rung in fee traffic |
+| 3 | `NE SUM VIDEL VAKVO NESTO DO SEGA`, `не сме виделе вакво нешто`, `never seen anything like this before` | one fee rung in fee traffic |
+| 4 | `VAKVO NESTO NE SE GLEDA`, `вакво нешто не се гледа` | one fee rung in fee traffic |
+| 5 | `па оа е неидено до сега`, `ova e necueno do sega`, `ne sum cul vakvo nesto dosega` | typo siblings (vowel-drop, ambiguous c/ч) still burn one fee rung |
+| 6 | `OVA E NESTO NOVO ?`, `NOVA PRAKSA NEKOJA` | neutral surprise: stays with `fee.why`/surprise, no rung |
+| 7 | `OVA PRV PAT SLUSAM` | first-time hearing: `fee.why`, no rung |
+| 8 | `NE SUM GO VIDEL STANOT`, `NE MI SE DOPAGJA STANOT`, `CENATA E NEVIDENA`, `i have never seen the flat`, `the price is unheard of` | property/price comment: vetoed, no rung |
+
+The reported conversation is **row 181** of the table (`cyrillic/practice_disbelief/"па ова е невидено до сега"`); the two-turn replay is subtest 5.
+
+### 4. Failing test before the fix
+
+File: `tests/class-tables/fee-resistance-class-table.test.ts` (written before any fix). Failure log: `/tmp/fee-belief-before.log`.
+
+```
+not ok 1 - fee-resistance class table: every row burns one visit-fee rung (rent, houses EB 50/62)
+  125 rows failed:
+  cyrillic/practice_disbelief/"па ова е невидено до сега": exactly one visit-fee rung burned
+  ...
+  expected: 0 actual: 125
+not ok 2 - fee-resistance class table: money-for-viewing, practice-disbelief and negated-evaluation families also burn one rung in the buy market
+  125 rows failed: ... expected: 0 actual: 125
+not ok 5 - fee-resistance replay [22:49]: «ZA POSETA PARI BARATE?» → persuasion, then «PA OVA E NEVIDENO DO SEGA» → the agency rule (rung 2), never fallback
+  the accusation + the never-seen complaint burn exactly two visit-fee rungs
+  expected: 2 actual: 1
+not ok 7 - fee-resistance detectors: practice disbelief («this was never seen before») is a fee nag; neutral surprise and property comments are not
+  error: 'practice disbelief is a fee nag: PA OVA E NEVIDENO DO SEGA'
+  expected: true actual: false
+```
+
+### 5. Fix type and invariants
+
+Fix type: **grammar + detector** (extends the existing fee-resistance grammar; no new lane, slot field, or top-level predicate).
+
+- `src/llm/grammar.ts`: new `buildFeePracticeDisbeliefSlots()` with four structural forms: (A1) deictic + negated perception participle (`ова е невидено`, `нечуено`, `не гледано`, `не слушано`); (A2) bare negated perception + temporal anchor (`до сега`, `досега`, `никогаш`, `во животот`, `before`, `ever`); (B) negated auxiliary + perception verb + deictic object (`не сум видел вакво нешто`, `не сме виделе вакво нешто`); (C) impersonal deictic + negated reflexive perception (`вакво нешто не се гледа`). Stems include inflections, vowel-drop typo variants (`невидено` → `неидено`) and ambiguous c/ч (`нечуено` → `нецуено`); `в?иден[оаие]` is suffix-guarded against `неидентификуван`.
+- `src/llm/deterministic.ts`: `NAG_PRACTICE_DISBELIEF_RE` arm 4h in `detectFeeNagImpl` (fee context or visit/fee noun required; property/price nouns vetoed), English `EN_FEE_DISBELIEF_RE` arm in `detectEnglishFeeNag` (property nouns vetoed), and fee-traffic arms in `isFeeTrafficImpl`.
+- Class data: `practice_disbelief` added to `FEE_RESISTANCE_CLASS` structural forms and lexical variants (`src/llm/variantGrammar.ts`), `data/lexicon-fee-resistance.json`, and regenerated `data/lexicon-fee-resistance-typos.json` (831 rows).
+- Training set rebuilt: `training/class-table-training-set.jsonl` now **17594 examples** (109 mention `practice_disbelief`), report updated.
+- Architecture assumption (section 6.5, inside the accepted Pattern 6 diagnosis): the never-seen complaint is fee resistance only in fee traffic/context, and property/price comments keep their own lanes. No lane order, slot meaning, or customer copy outside fee resistance changes.
+- Invariants preserved: the two fee ladders and commission isolation (no commission counter touched), the place stand-down on fee traffic, disclosure-turn clearing, and existing lane tags. No existing assertion was weakened.
+- Full-gate sibling repairs (found by the fresh `npm test`, all from the previous availability-reply change):
+  - `serveAvailabilityConsent` restores the bound-EB prefix when the client's own message names no EB, so implicit site-listing references still confirm EB 50 (`find-the-house` + `site-listing` 16 rows each).
+  - `soldOrWithdrawnStructure` accepts a property subject only as an EB-like number (10..9999), not an open-window hour or clock; `visit_scheduling` also lets a vague time window reach the scheduling lane (`visits.test.ts` [23:48]).
+  - `AVAILABILITY_FOLLOWUP` added to `ROUTING_ORDER` + `ROUTE_LANES` and logged on both consent branches (`route-coverage` 5/5).
+
+### 6. Passing output and suite summary
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | exit 0 |
+| `npx tsx --test tests/class-tables/fee-resistance-class-table.test.ts` | **7/7 subtests pass**, 831 rows all pass, 125 new rows (`/tmp/fee-belief-after2.log`, 110.9s) |
+| related fee suites (`fee-nag-ladder`, `fee-surprise-why`, `fee-serve-routing`, `capture-0116-fee-and-recall`, `deterministic`) | **189/189 pass** (`/tmp/fee-belief-related.log`) |
+| real TUI pty replay of the exact two turns | **PASS**, `fee=2 prov=0 agreed=no` (`/tmp/tui-fee-belief3.log`) |
+| gate repairs: `find-the-house` + `site-listing`, `route-coverage`, `visits` + `exchange-tui-pty`, `live-status` + `availability-followup` | **4/4**, **5/5**, **exit 0** (35 visits tests), **9/9** pass |
+| `npx tsx scripts/tui-frame-check.ts` | exit 0 (no scroll, panes intact) |
+| `npx tsx scripts/tui-pty-check.ts` | exit 0 (real pty funnel end to end) |
+| `npm run bank:audit-seeds` | exit 0 (144 keys / 1130 variants, 0 contract violations, 0 offensive false positives) |
+| fresh `npm test` | `[test] files 243, pass 1612, fail 1, failed files 1` — only failure is the known load flake `tests/exchange-tui-pty.test.ts`; rerun alone **1/1 pass** (`/tmp/fix-exchange-alone.log`) |
+
+### 7. Class fix report
+
+Class `fee-resistance / practice_disbelief` fixed with the grammar + detector; class table rows **831**, rows passing **831**; reported replay is **row 181** of the table (two-turn replay subtest 5); mechanism counter output: `[slots] state=closing svc=buy`, `[slots] fee=2 prov=0 agreed=no`.
+
+### Limitations / not run this session
+
+- The fresh full `npm test` had one load/timing failure in `tests/exchange-tui-pty.test.ts` (known parallel-load flake in this suite); it passes alone. The slow/eval tiers and deploy gate were not run.
+- The real TUI replay used the offline fixture EB 78 under the shipped `src/tui/run.ts` and a real pty; the exact two-turn path is also covered in-process by the class-table replay.
+- No commit or push (working tree left dirty per instruction).

@@ -1,0 +1,260 @@
+{
+  "class": "fee-resistance",
+  "structural_forms": [
+    "charge_money_viewing",
+    "charge_accusation",
+    "charge_question",
+    "trailing_why_accusation",
+    "refusal_viewing",
+    "universal_claim",
+    "value_complaint",
+    "practice_disapproval",
+    "practice_disbelief",
+    "negated_evaluation",
+    "hesitation",
+    "rhetorical_challenge",
+    "fee_existence_refusal"
+  ],
+  "variants": {
+    "cyrillic": {
+      "charge_money_viewing": [
+        "аман бе , сега пари и за разгледување",
+        "пари за разгледување",
+        "пари за гледање",
+        "пари за отворање стан"
+      ],
+      "charge_accusation": [
+        "пари за разгледување барате",
+        "земате пари за разгледување",
+        "наплаќате за разгледување"
+      ],
+      "charge_question": [
+        "наплатувате",
+        "наплаќате",
+        "дали наплаќате"
+      ],
+      "trailing_why_accusation": [
+        "пари за разгледување земате зошто",
+        "пари за разгледување барате зошто"
+      ],
+      "refusal_viewing": [
+        "не сакам да платам за разгледување",
+        "не платам за разгледување",
+        "не прифаќам надомест за разгледување"
+      ],
+      "universal_claim": [
+        "никој не наплатува за разгледување",
+        "само вие земате пари за разгледување",
+        "сите други не наплатуваат за разгледување"
+      ],
+      "value_complaint": [
+        "300 денари за разгледување е скапо",
+        "многу е скапо за разгледување",
+        "превисоко е за разгледување"
+      ],
+      "practice_disapproval": [
+        "не ми се допаѓа ваков принцип на работа",
+        "не ми се допаѓа вашиот пристап",
+        "не ми е ок оваа политика"
+      ],
+      "negated_evaluation": [
+        "ова не ви е добро уопште",
+        "ова не е добро",
+        "не е добро",
+        "не е во ред",
+        "ова не е ок",
+        "не е нормално",
+        "не е фер",
+        "не е прифатливо",
+        "не е логично",
+        "не е тоа тоа",
+        "не чини",
+        "не вреди"
+      ],
+      "hesitation": [
+        "не знам",
+        "се мислам",
+        "не сум сигурен"
+      ],
+      "rhetorical_challenge": [
+        "каде се видело пари за разгледување",
+        "од каде пари за разгледување",
+        "каде пишува дека се плаќа за разгледување"
+      ],
+      "fee_existence_refusal": [
+        "не треба такса за разгледување",
+        "нема пари за разгледување",
+        "нема наплата за разгледување"
+      ],
+      "practice_disbelief": [
+        "па ова е невидено до сега",
+        "ова е невидено до сега",
+        "ова е нечуено до сега",
+        "ова не е видено до сега",
+        "ова не е слушнато никогаш",
+        "не сум видел вакво нешто до сега",
+        "не сум чул вакво нешто досега",
+        "не сме виделе вакво нешто",
+        "вакво нешто не се гледа"
+      ]
+    },
+    "latin": {
+      "charge_money_viewing": [
+        "aman be , sega pari i za razgleduvanje",
+        "pari za razgleduvanje",
+        "pari za gledanje",
+        "pari za otvaranje stan"
+      ],
+      "charge_accusation": [
+        "pari za razgleduvanje barate",
+        "zemate pari za razgleduvanje",
+        "naplakjate za razgleduvanje"
+      ],
+      "charge_question": [
+        "naplatuvate",
+        "naplakjate",
+        "dali naplakjate"
+      ],
+      "trailing_why_accusation": [
+        "pari za razgleduvanje zemate zosto",
+        "pari za razgleduvanje barate zosto"
+      ],
+      "refusal_viewing": [
+        "ne sakam da platam za razgleduvanje",
+        "ne platam za razgleduvanje",
+        "ne prifakjam nadomest za razgleduvanje"
+      ],
+      "universal_claim": [
+        "nikoj ne naplatuva za razgleduvanje",
+        "samo vie zemate pari za razgleduvanje",
+        "site drugi ne naplatuvaat za razgleduvanje"
+      ],
+      "value_complaint": [
+        "300 denari za razgleduvanje e skapo",
+        "mnogu e skapo za razgleduvanje",
+        "previsoko e za razgleduvanje"
+      ],
+      "practice_disapproval": [
+        "ne mi se dopagja vakov princip na rabota",
+        "ne mi se dopagja vasiot pristap",
+        "ne mi e ok ovaa politika"
+      ],
+      "negated_evaluation": [
+        "ne , ova ne vi e dobro uopste",
+        "ova ne e dobro",
+        "ne e dobro",
+        "ne e vo red",
+        "ova ne e ok",
+        "ne e normalno",
+        "ne e fer",
+        "ne e prifatlivo",
+        "ne e logicno",
+        "ne e toa toa",
+        "ne cini",
+        "ne vredi"
+      ],
+      "hesitation": [
+        "ne znam",
+        "se mislam",
+        "ne sum siguren"
+      ],
+      "rhetorical_challenge": [
+        "kade se videlo pari za razgleduvanje",
+        "od kade pari za razgleduvanje",
+        "kade pisuva deka se plakja za razgleduvanje"
+      ],
+      "fee_existence_refusal": [
+        "ne treba taksa za razgleduvanje",
+        "nema pari za razgleduvanje",
+        "nema naplata za razgleduvanje"
+      ],
+      "practice_disbelief": [
+        "pa ova e nevideno do sega",
+        "ova e nevideno do sega",
+        "ova e nechueno do sega",
+        "ova ne e videno do sega",
+        "ova ne e slushato nikogas",
+        "ne sum videl vakvo neshto do sega",
+        "ne sum chul vakvo neshto dosega",
+        "ne sme videle vakvo neshto",
+        "vakvo neshto ne se gleda"
+      ]
+    },
+    "english": {
+      "charge_money_viewing": [
+        "money for viewing",
+        "money for the viewing",
+        "money for visit"
+      ],
+      "charge_accusation": [
+        "you charge money for viewing",
+        "you charge for the viewing",
+        "you ask money for viewing"
+      ],
+      "charge_question": [
+        "do you charge",
+        "do you charge a fee",
+        "are you charging"
+      ],
+      "trailing_why_accusation": [
+        "you charge money for viewing, why",
+        "money for viewing, why"
+      ],
+      "refusal_viewing": [
+        "i will not pay for the viewing",
+        "i refuse to pay for the viewing",
+        "i do not want to pay for the viewing"
+      ],
+      "universal_claim": [
+        "nobody charges for viewing",
+        "other agencies do not charge for viewing",
+        "only you charge for viewing"
+      ],
+      "value_complaint": [
+        "the viewing fee is too expensive",
+        "the viewing fee is too high",
+        "500 denars for viewing is too much"
+      ],
+      "practice_disapproval": [
+        "i do not like this policy",
+        "i do not like your approach",
+        "i don't like this practice"
+      ],
+      "negated_evaluation": [
+        "no, this is not good for you at all",
+        "this is not good",
+        "this is not ok",
+        "this is not okay",
+        "this is not fine",
+        "this is not acceptable",
+        "this is not fair",
+        "this is not normal",
+        "i do not accept this",
+        "i do not agree with this"
+      ],
+      "hesitation": [
+        "i do not know",
+        "i am not sure",
+        "i need to think"
+      ],
+      "rhetorical_challenge": [
+        "where did you see money for viewing",
+        "where did you see a viewing fee",
+        "where did you read about the viewing fee"
+      ],
+      "fee_existence_refusal": [
+        "there should be no viewing fee",
+        "you should not charge for viewing",
+        "no fee for viewing"
+      ],
+      "practice_disbelief": [
+        "this has never been seen before",
+        "this is unheard of",
+        "i have never seen such a thing",
+        "never seen anything like this before",
+        "i have never heard of this",
+        "this is unseen"
+      ]
+    }
+  }
+}

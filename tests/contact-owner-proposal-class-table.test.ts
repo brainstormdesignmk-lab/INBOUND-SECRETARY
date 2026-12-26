@@ -116,7 +116,10 @@ function seedContactProposal(s: ChatSession): void {
   };
 }
 
-const FEE_RE = /(?:500\s*денари|агенциск\p{L}*\s+провизиј|симболична сума|надомест\s+за\s+посета)/iu;
+// The contact_owner action now runs the standard fee-first visit protocol:
+// a contact request discloses the visit fee FIRST (never an owner contact
+// before the fee, the old pre-fee owner-contact protocol is gone).
+const FEE_RE = /(?:500\s*денари|10\s*евра)/iu;
 const CONTACT_RE = /(?:сопственик|контактир|contact\p{L}*|will contact|check with the owner)/iu;
 const bothRe = /both|двата|двете|dvata|dvete|обидвата|обидвата/iu;
 
@@ -131,6 +134,13 @@ function expectedAddition(variant: string): number[] {
     // compact check was missing it (product keeps 95 beside the added EB).
     || /(?:него|nego|him|theone|thatone)|(?:^|[^a-z])it(?:and|plus)\d/u.test(lower.replace(/\s+/gu, ''));
   return [...new Set(deictic ? [95, ...nums] : nums)].sort((a, b) => a - b);
+}
+
+/** The contact_owner proposal is resolved when the old proposal is answered,
+ *  cleared, or SUPERSEDED by the fee-first fee_agreement proposal. */
+function contactResolved(s: ChatSession): boolean {
+  const prop = s.pendingActionProposal;
+  return !prop || prop.answered === 'yes' || prop.action === 'fee_agreement';
 }
 
 const file = loadTypoFile('answer-forms');
@@ -149,11 +159,13 @@ test('contact-owner pending-proposal class table: every answer form resolves the
       const { reply, s } = await h.run(seedContactProposal, row.variant);
       const prop = s.pendingActionProposal;
       if (row.form === 'affirmative') {
-        assert.ok(!prop || prop.answered === 'yes', `affirmative resolves the proposal: ${label} → answered=${prop?.answered}`);
-        assert.ok(!FEE_RE.test(reply), `affirmative must not fall into the fee ladder: ${label} → ${reply.slice(0, 180)}`);
-        assert.match(reply, CONTACT_RE, `affirmative dispatches contact_owner: ${label} → ${reply.slice(0, 180)}`);
-        const ebs = ebsIn(reply);
-        assert.ok(ebs.every(n => n === 95), `affirmative contacts the owner for EB 95, never another flat: ${label} → ${JSON.stringify(ebs)}`);
+        assert.ok(contactResolved(s), `affirmative resolves the proposal: ${label} → ${JSON.stringify(prop)}`);
+        assert.match(reply, FEE_RE, `affirmative gets the visit-fee ask first: ${label} → ${reply.slice(0, 180)}`);
+        assert.match(reply, /Евидентен број 95(?!\d)/u, `affirmative names EB 95: ${label} → ${reply.slice(0, 180)}`);
+        assert.equal(s.slots.feeDisclosed, true, `the fee disclosure is recorded: ${label}`);
+        assert.equal(s.slots.ownerContactPending, false, `the owner contact waits for the fee agreement: ${label}`);
+        assert.ok((s.slots.visitEbs ?? []).includes(95), `the visit request is armed for EB 95: ${label}`);
+        assert.doesNotMatch(reply, /е контактиран и чекам/u, `never the old pre-fee owner contact: ${label}`);
       } else if (row.form === 'negative') {
         assert.ok(prop, `the proposal is on file: ${label}`);
         assert.equal(prop.answered, 'no', `negative answers the proposal: ${label}`);
@@ -163,16 +175,21 @@ test('contact-owner pending-proposal class table: every answer form resolves the
         const nums = numbersIn(row.variant);
         const want = nums[nums.length - 1];
         assert.ok(want !== undefined, `correction names an EB: ${label}`);
-        assert.ok(!prop || prop.answered === 'yes', `correction resolves the proposal: ${label}`);
-        assert.ok(!FEE_RE.test(reply), `correction must not fall into the fee ladder: ${label}`);
+        assert.ok(contactResolved(s), `correction resolves the proposal: ${label} → ${JSON.stringify(prop)}`);
+        assert.match(reply, FEE_RE, `correction gets the visit-fee ask first: ${label} → ${reply.slice(0, 180)}`);
         assert.ok(reply.includes(String(want)) || ebsIn(reply).includes(want),
-          `correction contacts the owner for the corrected EB ${want}: ${label} → ${reply.slice(0, 180)}`);
+          `correction names the corrected EB ${want}: ${label} → ${reply.slice(0, 180)}`);
+        assert.deepEqual(s.slots.visitEbs, [want], `correction arms the visit for EB ${want}: ${label}`);
+        assert.doesNotMatch(reply, /е контактиран и чекам/u, `never the old pre-fee owner contact: ${label}`);
       } else if (row.form === 'addition') {
         const allowed = new Set(expectedAddition(row.variant));
-        assert.ok(!prop || prop.answered === 'yes', `addition resolves the proposal: ${label}`);
-        assert.ok(!FEE_RE.test(reply), `addition must not fall into the fee ladder: ${label}`);
+        assert.ok(contactResolved(s), `addition resolves the proposal: ${label} → ${JSON.stringify(prop)}`);
+        assert.match(reply, FEE_RE, `addition gets the visit-fee ask first: ${label} → ${reply.slice(0, 180)}`);
         assert.ok(ebsIn(reply).every(n => allowed.has(n)),
-          `addition contacts the owner only for the resolved set ${[...allowed].join(',')}: ${label} → ${JSON.stringify(ebsIn(reply))}`);
+          `addition names only the resolved set ${[...allowed].join(',')}: ${label} → ${JSON.stringify(ebsIn(reply))}`);
+        assert.deepEqual([...(s.slots.visitEbs ?? [])].sort((a, b) => a - b), [...allowed],
+          `addition arms the visit for the resolved set ${[...allowed].join(',')}: ${label}`);
+        assert.doesNotMatch(reply, /е контактиран и чекам/u, `never the old pre-fee owner contact: ${label}`);
       } else {
         assert.ok(prop, `unrelated leaves the proposal pending: ${label}`);
         assert.ok(prop.answered !== 'no' && prop.answered !== 'yes', `unrelated answers nothing: ${label}`);
@@ -185,7 +202,7 @@ test('contact-owner pending-proposal class table: every answer form resolves the
   assert.equal(failures.length, 0, `${failures.length} rows failed:\n${failures.slice(0, 12).join('\n')}`);
 });
 
-test('09:13 replay: the owner-contact question is recorded, and «ДА МОЖЕ, ПРОВЕРИ…» dispatches contact_owner({95})', async () => {
+test('09:13 replay: the contact_owner question is recorded, and «ДА МОЖЕ, ПРОВЕРИ…» gets the fee-first visit ask', async () => {
   const h = makeHandler();
   const chatId = 'ct-owner-replay-0913';
   h.sessions.set(freshSession('test', chatId));
@@ -199,9 +216,12 @@ test('09:13 replay: the owner-contact question is recorded, and «ДА МОЖЕ,
   assert.deepEqual(s2.pendingActionProposal?.propertyIds, [95],
     `the proposal carries the resolved set [95]: ${JSON.stringify(s2.pendingActionProposal?.propertyIds)}`);
   const r3 = await h.say(chatId, 'ДА МОЖЕ, ПРОВЕРИ И КАЖИ МИ ШТО Е СО НЕГО');
-  assert.ok(!FEE_RE.test(r3), `turn 3 must not be the fee disclosure: ${r3.slice(0, 200)}`);
-  assert.match(r3, CONTACT_RE, `turn 3 dispatches the contact_owner action: ${r3.slice(0, 200)}`);
+  assert.match(r3, FEE_RE, `turn 3 discloses the visit fee first: ${r3.slice(0, 220)}`);
+  assert.doesNotMatch(r3, /е контактиран и чекам/u, `no owner contact before the fee: ${r3.slice(0, 220)}`);
   const s3 = h.sessions.get(chatId)!;
-  assert.ok(!s3.pendingActionProposal || s3.pendingActionProposal.answered === 'yes',
+  assert.ok(contactResolved(s3),
     `the proposal is resolved: ${JSON.stringify(s3.pendingActionProposal)}`);
+  assert.equal(s3.slots.feeDisclosed, true, 'the fee disclosure is recorded');
+  assert.equal(s3.slots.ownerContactPending, false, 'the owner contact waits for the fee agreement');
+  assert.ok((s3.slots.visitEbs ?? []).includes(95), 'the visit is armed for EB 95');
 });

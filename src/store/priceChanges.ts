@@ -5,6 +5,13 @@ export interface PriceChangeRow {
   eb: number;
   oldPrice: number | null;
   newPrice: number;
+  /** Owner's clean figures on this change (NULL for legacy rows). Hermes
+   *  writes cleanNew into the app's clean_price column; newPrice stays the
+   *  final/agency price. */
+  cleanOld: number | null;
+  cleanNew: number | null;
+  /** Agency percentage used for the SELL recompute (NULL for rent). */
+  agencyPercent: number | null;
   source: string;
   status: 'pending' | 'resolved';
   chatId: string;
@@ -38,7 +45,8 @@ export class PriceChangeStore {
   listPending(): PriceChangeRow[] {
     return this.db.db.prepare(
       `SELECT id, eb, old_price as oldPrice, new_price as newPrice, source,
-              status, chat_id as chatId, created_at as createdAt, resolved_at as resolvedAt
+              status, chat_id as chatId, created_at as createdAt, resolved_at as resolvedAt,
+              clean_old as cleanOld, clean_new as cleanNew, agency_percent as agencyPercent
        FROM price_changes WHERE status = 'pending' ORDER BY created_at`
     ).all() as PriceChangeRow[];
   }

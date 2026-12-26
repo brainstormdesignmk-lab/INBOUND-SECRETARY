@@ -667,15 +667,11 @@ export interface FindPropertyHelpfulResolution {
  *  is already script/typo-canonical, so a misspelled client sentence lands on
  *  the clean place name; the resolver then matches the feed's own ad words. */
 function helpfulAreaOf(variant: string): string | undefined {
-  const clean = variant.replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
-  const m = /(?:^|\s)(?:во|vo|in)\s+([\p{L}][\p{L}\s'-]{2,42})/iu.exec(clean);
-  if (!m) return undefined;
-  let phrase = m[1]!;
-  phrase = phrase.replace(
-    /\s+(?:што|sto|shto|го|go|ја|ja|беше|bese|е|e|is|was|for|за|za|на|na|со|so|и|i|или|ili|дали|dali|this|that|one|flat|apartment|стан|stan|куќа|kukja|house|продажба|prodazba|sale|изнајмување|iznajmuvanje|rent)\b.*$/iu,
-    '',
-  ).trim();
-  return phrase.length >= 3 ? phrase : undefined;
+  // One structural place-phrase reader for the canonical variant and the raw
+  // sentence: the old trailing-trim regex used \b after Cyrillic stop words,
+  // which never fires after Cyrillic letters and kept «имавте еден трособен»
+  // inside the area name.
+  return interruptedAreaMatch(foldClassTypos(variant))?.area;
 }
 
 function helpfulBedroomsOf(text: string): number | undefined {
@@ -697,16 +693,108 @@ function helpfulEbOf(text: string): number | undefined {
  *  reference number, sale-status follow-up, or the one-in-area deictic). The
  *  grammar is the class definition; this reader only extracts the criteria the
  *  resolver needs from the matched canonical variant and the client sentence. */
+/** Structural reader for helpful recall: a specific-property cue (past «имавте»,
+ *  seen «видов», forgotten reference number, sale/rent status with «беше»,
+ *  definite property in an area, or one-in-area deictic) reads the locative
+ *  area, type, rooms and service from the client sentence in ANY order. */
+function parseHelpfulStructure(text: string): FindPropertyHelpfulResolution | undefined {
+  const folded = foldKnownTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  const both = `${cyr} ${raw}`;
+  const has = (re: RegExp): boolean => re.test(cyr) || re.test(raw);
+  const area = helpfulRawArea(text);
+  const type = typeFromText(folded);
+  const bedrooms = helpfulBedroomsOf(folded);
+  const eb = helpfulEbOf(folded);
+  const refNoun = has(/(?:евидентниот|евидентен|евидентна|евидентно|евидентски|број|broj|eb|ев\.?|reference\s+number|reference)/u);
+  const forgotCue = has(/(?:не\s+го\s+запишав|не\s+ми\s+е\s+запишан|не\s+е\s+запишан|заборав|изгубив|did\s+not\s+write|didn't\s+write|forgot|not\s+written)/u);
+  const forgot = forgotCue && refNoun;
+  const seen = has(/(?<![\p{L}])(?:видов|видев|видовме|видено|виден|saw|seen)(?![\p{L}])/u);
+  const had = has(/(?<![\p{L}])(?:имавте|имав|имаше|имавме|you\s+had|there\s+was|there\s+were)(?![\p{L}])/u);
+  const definite = has(/(?:станот|куќата|апартманот|недвижноста|(?<![\p{L}])(?!(?:нај|naj))(?:[\p{L}]+(?:иот|ата|ото|ите|iot|ata|oto|ite))\s+(?:стан|куќа|апартман|недвижност|простор|flat|apartment|house|property)|the\s+flat|the\s+apartment|the\s+house|the\s+property)/u);
+  const demo = has(/(?<![\p{L}])(?:овој|оваа|ова|тој|таа|тоа|оној|онаа|this|that|the\s+one)(?![\p{L}])/u);
+  const demoBeforeArea = has(/(?<![\p{L}])(?:овој|оваа|ова|тој|таа|тоа|оној|онаа|this|that|the\s+one)\s+(?:во|на|in|at|vo|na)\s+/u);
+  const saleStatus = has(/(?:продажб|prodazb|for\s+sale|\bsale\b)/u);
+  const was = has(/(?:беше|bese|was)/u);
+  const statusThis = saleStatus && was;
+  const infoAsk = has(/(?:дај\s+ми\s+информаци|информации\s+за|daj\s+mi\s+informacii|informacii\s+za|детали\s+за|detali\s+za|details\s+about|tell\s+me\s+about|show\s+me|прикажи\s+ми)/u);
+  // Word-start boundaries only: a trailing \b never fires after Cyrillic
+  // letters (\w is ASCII), which let «ВО ВЛАЕ САКАМ КУЌА» read as a bare
+  // type+area reference and stole the place-ring house search / plot request.
+  const searchVerb = has(/(?<![\p{L}])(?:сака|бара|треб|куп|изнајм|кириј|гледа|kup|saka|bara|treb|iznajm|kirij|gleda|need|want|looking|search|buy|rent|available|достап|слобод|slobod|for\s+sale)/u);
+  // A ranking ask («најевтиниот стан во …», «the cheapest flat in …») is the
+  // PRICE_EXTREME lane, never a specific-property recall, even though its
+  // definite adjective looks like the class-H «трисобниот стан во …» shape.
+  if (has(/(?<![\p{L}])(?:нај(?:евтин|скап|ниск|висок|голем|мал)\p{L}*|naj(?:evtin|skap|nisk|visok|golem|mal)\p{L}*|cheapest|most\s+expensive|lowest\s+price|highest\s+price)(?![\p{L}])/u)) return undefined;
+  // A bare EB plus a WHERE-word is a deictic landmark question (named entity
+  // / where-is lane), never a helpful area reference.
+  if (eb === undefined && !forgot && /\d{1,5}/u.test(cyr) && has(/(?<![\p{L}])(?:каде|kade|where|наоѓа|naogja)(?![\p{L}])/u)) return undefined;
+  let form: FindPropertyHelpfulResolution['form'] | undefined;
+  if (forgot) form = 'forgot_number';
+  else if (statusThis && (demo || !area)) form = 'sale_status_this';
+  else if (seen && area) form = 'seen_property_area';
+  else if (area && had && !searchVerb) form = 'named_property_area';
+  else if (area && definite && !searchVerb) form = 'type_area_ref';
+  else if (area && !type && bedrooms === undefined && demo && demoBeforeArea && !infoAsk) form = 'one_in_area';
+  else if (area && (type || bedrooms !== undefined) && demo && demoBeforeArea && !infoAsk) form = 'type_area_ref';
+  if (!form) return undefined;
+  const service = /(?:изнајм|iznajm|\brent\b|под\s+кирија|pod\s+kirija|наем|najam)/iu.test(both) ? 'rent'
+    : /(?:купув|kupuv|\bbuy\b|sale|продаж|prodaz)/iu.test(both) ? 'buy' : undefined;
+  return {
+    form,
+    variant: folded.trim(),
+    ...(area ? { area } : {}),
+    ...(type ? { type } : {}),
+    ...(bedrooms !== undefined ? { bedrooms } : {}),
+    ...(service ? { service } : {}),
+    ...(eb !== undefined ? { eb } : {}),
+    forgotNumber: !!forgot,
+    matched: [],
+  };
+}
+
+/** Locative area in the client sentence (any order); canonical variants use
+ *  the same reader when no raw sentence was available. */
+function helpfulRawArea(text: string): string | undefined {
+  return interruptedAreaMatch(foldClassTypos(text))?.area;
+}
+
 export function parseFindThePropertyHelpfulClass(text: string): FindPropertyHelpfulResolution | undefined {
   const folded = foldKnownTypos(text);
   const hits = matchAllClassForms(folded, 'find-the-property-helpful');
-  if (hits.length === 0) return undefined;
+  if (hits.length === 0) {
+    const structural = parseHelpfulStructure(text);
+    if (!structural) return undefined;
+    // A sentence that another class grammar already owns (cheap house in an
+    // area, a rent amount, a per-m² list, a deictic info request, a specific
+    // find-the-house reference) keeps that lane; the structural helpful reader
+    // is for reordered helpful-recall sentences only.
+    // The new-building criterion (any spelling, spacing or typo: «воновазграда»,
+    // «vo nova zgrada», «нова зграда», «new building») is a separate lane.
+    const compact = compactFold(text);
+    const eng = text.toLowerCase().replace(/[^a-z]+/gu, '');
+    const newBuildingText = /(?:но(?:в)?а(?:та)?зград|но(?:в)?о?градба|но(?:в)?о?бjект|но(?:в)?о?бјект)/u.test(compact)
+      || /new(?:er)?(?:building|construction|build)/u.test(eng);
+    if (parseFindTheHouseClass(text)
+      || parseSiteListingClass(text)
+      || parseDiscoveryVsHelpfulClass(text)?.kind === 'specific'
+      || parseServedEntityDeicticClass(text)
+      || parseRentNotFeeClass(text)
+      || parsePricePerM2ListClass(text)
+      || newBuildingText) return undefined;
+    return structural;
+  }
   const best = [...hits].sort((a, b) =>
     tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
   const variants = hits.map(h => h.variant).join(' ');
-  const area = helpfulAreaOf(best.variant) ?? hits.map(h => helpfulAreaOf(h.variant)).find(Boolean);
-  const type = typeFromVariant(best.variant) ?? hits.map(h => typeFromVariant(h.variant)).find(Boolean);
-  const bedrooms = helpfulBedroomsOf(best.variant) ?? hits.map(h => helpfulBedroomsOf(h.variant)).find(v => v !== undefined);
+  const area = helpfulAreaOf(best.variant) ?? hits.map(h => helpfulAreaOf(h.variant)).find(Boolean)
+    ?? helpfulRawArea(text);
+  const type = typeFromVariant(best.variant) ?? hits.map(h => typeFromVariant(h.variant)).find(Boolean)
+    ?? typeFromText(folded);
+  const bedrooms = helpfulBedroomsOf(best.variant) ?? hits.map(h => helpfulBedroomsOf(h.variant)).find(v => v !== undefined)
+    ?? helpfulBedroomsOf(folded);
   const both = `${folded} ${normalizeMc(folded)} ${variants}`;
   const service = /(?:изнајм|iznajm|\brent\b|под\s+кирија|pod\s+kirija|наем|najam)/iu.test(both) ? 'rent'
     : /(?:купув|kupuv|\bbuy\b|sale|продаж|prodaz)/iu.test(both) ? 'buy' : undefined;
@@ -727,6 +815,83 @@ export function parseFindThePropertyHelpfulClass(text: string): FindPropertyHelp
   };
 }
 
+// ── CLASS specific-property-info (the [13:42] capture) ───────────────────────
+export interface SpecificPropertyInfoResolution {
+  form: string;
+  variant: string;
+  area?: string;
+  type?: PropertyTypeKey;
+  bedrooms?: number;
+  service?: 'rent' | 'buy';
+  eb?: number;
+  matched: string[];
+}
+
+/** Class S: the client asks for information about a named property by region
+ *  and type/bedrooms (often the definite adjective alone: «двособниот во
+ *  Ѓорче»). The region is read from the canonical variant (so a fused-spacing,
+ *  transliterated or misspelled row still carries Ѓорче), and the handler
+ *  resolves the feed row by region + type/bedrooms. */
+export function parseSpecificPropertyInfoClass(text: string): SpecificPropertyInfoResolution | undefined {
+  const folded = foldKnownTypos(text);
+  const hits = matchAllClassForms(folded, 'specific-property-info');
+  if (hits.length === 0) return undefined;
+  const ranked = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length);
+  const best = ranked[0]!;
+  const variants = [best.variant, ...ranked.map(h => h.variant)];
+  const area = variants.map(v => helpfulAreaOf(v)).find(Boolean) ?? helpfulRawArea(text);
+  const typeRaw = variants.map(v => typeFromVariant(v)).find(Boolean) ?? typeFromText(folded);
+  const bedrooms = variants.map(v => helpfulBedroomsOf(v)).find(v => v !== undefined)
+    ?? helpfulBedroomsOf(folded);
+  // «двособниот» / «the two-bedroom» names a flat by its room count even when
+  // the noun «стан/flat» is elided.
+  const type = typeRaw ?? (bedrooms !== undefined ? 'flat' : undefined);
+  const both = `${folded} ${normalizeMc(folded)} ${variants.join(' ')}`;
+  const service = /(?:изнајм|iznajm|\brent\b|под\s+кирија|pod\s+kirija|наем|najam)/iu.test(both) ? 'rent'
+    : /(?:купув|kupuv|\bbuy\b|sale|продаж|prodaz)/iu.test(both) ? 'buy' : undefined;
+  const eb = helpfulEbOf(folded) ?? variants.map(v => helpfulEbOf(v)).find(v => v !== undefined);
+  return {
+    form: best.form,
+    variant: best.variant,
+    ...(area ? { area } : {}),
+    ...(type ? { type } : {}),
+    ...(bedrooms !== undefined ? { bedrooms } : {}),
+    ...(service ? { service } : {}),
+    ...(eb !== undefined ? { eb } : {}),
+    matched: [...new Set(hits.map(h => h.variant))],
+  };
+}
+
+// ── CLASS availability-followup (the 2026-12-26 case 2 capture) ─────────────
+export interface AvailabilityFollowupResolution {
+  form: string;
+  variant: string;
+  matched: string[];
+}
+
+/** Class: a verify/status/contact follow-up after the availability ack. The
+ *  standard visit protocol owns the answer: the visit fee is disclosed first
+ *  (fee -> contact -> time -> owner confirm), never an owner contact before
+ *  the fee. */
+export function parseAvailabilityFollowupClass(text: string): AvailabilityFollowupResolution | undefined {
+  const folded = foldKnownTypos(text);
+  // A site-listing / previously-seen-house referent owns the turn even when
+  // its sentence carries a verify/contact tail: Classes A/D must bind EB 50,
+  // not let the generic follow-up steal the message.
+  if (parseFindTheHouseClass(folded) || parseSiteListingClass(folded)) return undefined;
+  const hits = matchAllClassForms(folded, 'availability-followup');
+  if (hits.length === 0) return undefined;
+  const ranked = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length);
+  const chosen = ranked[0]!;
+  return {
+    form: chosen.form,
+    variant: chosen.variant,
+    matched: [...new Set(hits.map(h => h.variant))],
+  };
+}
+
 // ── CLASS prices-not-set-by-agency (10:45 capture) ───────────────────────────
 export interface PricesNotSetByAgencyResolution {
   form: string;
@@ -738,9 +903,46 @@ export interface PricesNotSetByAgencyResolution {
  *  «скапо е», «expensive», «too expensive») only match when the WHOLE message
  *  is the bare evaluation — «ne se soglasuvam, skapo e» and a fee arithmetic
  *  sentence keep their own lanes. */
+/** Structural reader for a negative price evaluation: a price noun (цена /
+ *  цени / price(s)) plus an expensive/high predicate in ANY order, or a bare
+ *  evaluation that is the WHOLE message. The lexicon rows remain a fallback
+ *  for fused/misspelled forms. */
+function parsePricesNotSetStructure(text: string): PricesNotSetByAgencyResolution | undefined {
+  const folded = foldKnownTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  if (!raw && !cyr) return undefined;
+  const hasCyr = (re: RegExp): boolean => re.test(cyr);
+  const hasRaw = (re: RegExp): boolean => re.test(raw);
+  const priceNoun = hasCyr(/(?<![\p{L}\p{N}])(?:цен[а-я]+|ценов[а-я]*)(?![\p{L}\p{N}])/u)
+    || hasRaw(/(?<![a-z])(?:price|prices)(?![a-z])/u);
+  const expensive = hasCyr(/(?<![\p{L}\p{N}])(?:скап[а-я]+|прескап[а-я]*|висок[а-я]+)(?![\p{L}\p{N}])/u)
+    || hasRaw(/(?<![a-z])(?:expensive|overpriced|high|steep)(?![a-z])/u);
+  if (!expensive) return undefined;
+  const bareCyr = /^(?:(?:е|се|многу|премногу|пре)\s+)*(?:скапо|скапи|скапа)(?:\s+(?:е|се))?$/u.test(cyr)
+    || /^многу\s+скапи(?:\s+се)?$/u.test(cyr);
+  const bareEn = /^(?:it(?:'s|\s+is)?\s+)?(?:(?:too|very|so|really)\s+)?(?:expensive|overpriced)$/u.test(raw)
+    || /^the\s+price(?:s)?\s+(?:is|are)\s+(?:(?:too|very|so|really)\s+)?(?:high|expensive)$/u.test(raw);
+  if (!priceNoun && bareCyr) return { form: 'bare_expensive', variant: text.trim(), matched: [] };
+  if (!priceNoun && bareEn) return { form: 'english_bare_expensive', variant: text.trim(), matched: [] };
+  if (!priceNoun) return undefined;
+  const plural = hasCyr(/(?<![\p{L}\p{N}])(?:цени|цените|цениве|ценови)(?![\p{L}\p{N}])/u)
+    || hasRaw(/(?<![a-z])prices(?![a-z])/u);
+  return {
+    form: plural ? 'plural_prices_expensive' : 'singular_price_expensive',
+    variant: text.trim(),
+    matched: [],
+  };
+}
+
 export function parsePricesNotSetByAgencyClass(text: string): PricesNotSetByAgencyResolution | undefined {
   const folded = foldKnownTypos(text);
+  const structural = parsePricesNotSetStructure(text);
   const hits = matchAllClassForms(folded, 'prices-not-set-by-agency');
+  if (structural) {
+    return { ...structural, matched: [...new Set(hits.map(h => h.variant))] };
+  }
   if (hits.length === 0) return undefined;
   const whole = compactFold(folded);
   const accepted = hits.filter(h =>
@@ -755,6 +957,462 @@ export function parsePricesNotSetByAgencyClass(text: string): PricesNotSetByAgen
     variant: best.variant,
     matched: [...new Set(accepted.map(h => h.variant))],
   };
+}
+
+// ── CLASS interrupted-serve (15:29 capture) ─────────────────────────────────
+export interface InterruptedServeResolution {
+  kind: 'interruption' | 'resume';
+  refKind?: 'property_ref' | 'new_criterion' | 'new_question';
+  intent?: 'property' | 'area' | 'cheaper' | 'feature' | 'price' | 'availability' | 'per_m2' | 'resume';
+  resumeCommand?: 'continue' | 'next_two' | 'rest' | 'back_to_list' | 'others';
+  form: string;
+  variant: string;
+  matched: string[];
+  area?: string;
+  eb?: number;
+  rooms?: number;
+  parking: boolean;
+  targetSpecified: boolean;
+}
+
+/** Locative area phrase + its index in the sentence. The grammar is
+ *  compositional: the area can sit before OR after the rooms/feature clause
+ *  and anywhere in the sentence. Tokens after the place (со две спални, дали
+ *  е достапен, колку чини, with two bedrooms, you had …) end the phrase, so
+ *  one reader handles every class wording and script without an index of
+ *  phrases. */
+const INT_AREA_TRAILING_CYR = new Set([
+  'сите', 'секој', 'секоја', 'секое', 'секои', 'тие', 'овие', 'оние', 'некои', 'некоја', 'некое',
+  'место', 'регион', 'област', 'агенција', 'агенцијата', 'агенции', 'фирма', 'фирмата', 'компанија',
+  'компанијата', 'канцеларија', 'канцеларијата', 'нас', 'вас', 'мене', 'тебе', 'гладно',
+  'евтин', 'евтина', 'евтино', 'евтини', 'поскап', 'поскапа', 'поскапо', 'поскапи',
+  'скап', 'скапа', 'скапо', 'скапи', 'нов', 'нова', 'ново', 'нови', 'стар', 'стара', 'старо',
+  'стари', 'голем', 'голема', 'големо', 'големи', 'мал', 'мала', 'мало', 'мали', 'добар',
+  'добра', 'добро', 'добри', 'убав', 'убава', 'убаво', 'убави',
+  'и', 'или', 'со', 'без', 'што', 'го', 'ја', 'е', 'да', 'дали', 'колку', 'чини', 'цена',
+  'цени', 'цената', 'по', 'за', 'од', 'во', 'на', 'низ', 'под', 'над', 'пред', 'зад', 'меѓу',
+  'кај', 'до', 'близу', 'покрај', 'како', 'кој', 'која', 'кое', 'кои', 'ли', 'не', 'се',
+  'си', 'сме', 'сте', 'сум', 'би', 'бил', 'беше', 'бев', 'има', 'имав', 'имавте', 'имате',
+  'имаше', 'имам', 'барам', 'сакам', 'сакате', 'сакав', 'треба', 'може', 'можете', 'прашање',
+  'прашав', 'кажете', 'кажи', 'покажи', 'покажете', 'дај', 'дајте', 'гледај', 'види', 'видов',
+  'видев', 'видено', 'продажба', 'изнајмување', 'продава', 'изнајмува', 'достапен', 'достапна',
+  'достапно', 'слободен', 'слободна', 'слободно', 'стан', 'станот', 'станови', 'куќа',
+  'куќата', 'куќи', 'м2', 'м²', 'квадрат', 'квадратни', 'квадратен', 'метри', 'метар',
+  'спални', 'спална', 'соби', 'соба', 'две', 'два', 'три', 'четири', 'пет', 'шест',
+  'еден', 'една', 'едно', 'двете', 'двата', 'трите', 'четирите', 'петте', 'повеќе', 'уште',
+  'евидентниот', 'евидентен', 'евидентна', 'евидентно', 'евидентски', 'број', 'бројот',
+  'бројчето', 'запишав', 'запишан', 'запишано', 'заборавив', 'заборав', 'продажбата',
+  'сто', 'шро', 'сро', 'бил', 'била', 'биле', 'бев', 'бевме', 'беа', 'сме', 'сте',
+  'сајт', 'сајтот', 'сајтови', 'сајтовите', 'веб', 'вебот', 'страница', 'страницата',
+  'страната', 'интернет', 'интернетот', 'портал', 'порталот', 'оглас', 'огласот',
+  'огласи', 'огласите', 'понуда', 'понудата', 'понуди', 'понудите', 'мојот', 'мојата',
+  'моето', 'моите', 'нашиот', 'нашата', 'нашето', 'нашите', 'вашиот', 'вашата',
+  'вашето', 'вашите', 'фотографии', 'фотографија', 'слики', 'слика', 'фото', 'зграда',
+  'зградата', 'згради', 'градба', 'градбата', 'објект', 'објектот', 'кат', 'катот', 'спрат',
+  'спратот', 'приземје', 'поткровје', 'сите', 'секој', 'секоја', 'секое', 'тие', 'овие',
+  'оние', 'некои', 'место', 'регион', 'област', 'агенција', 'агенцијата', 'агенции', 'фирма',
+  'фирмата', 'компанија', 'компанијата', 'канцеларија', 'канцеларијата', 'нас', 'вас', 'мене',
+  'тебе', 'гладно',
+]);
+const INT_AREA_TRAILING_RAW = new Set([
+  'with', 'and', 'or', 'in', 'has', 'have', 'had', 'you', 'we', 'i', 'is', 'are', 'was',
+  'for', 'from', 'to', 'of', 'near', 'available', 'free', 'how', 'much', 'what', 'which',
+  'does', 'do', 'please', 'flat', 'apartment', 'property', 'house', 'bedrooms', 'bedroom',
+  'two', 'three', 'one', 'four', 'five', 'rent', 'sale', 'price', 'cost', 'show', 'tell',
+  'me', 'it', 'that', 'this', 'some', 'any', 'still', 'there', 'at', 'on', 'by', 'the', 'a',
+  'an', 'saw', 'seen', 'looking', 'need', 'want', 'can', 'could', 'would', 'should', 'your',
+  'us', 'my', 'our', 'that', 'these', 'those', 'all', 'every', 'some', 'area', 'areas',
+  'neighbourhood', 'neighbourhoods', 'neighborhood', 'neighborhoods', 'place', 'places',
+  'region', 'regions', 'agency', 'company', 'office', 'gladno', 'cheap', 'expensive', 'new', 'old', 'big', 'small', 'large', 'good',
+  'nice', 'renovated', 'site', 'sites', 'website', 'websites', 'web', 'page', 'pages', 'internet',
+  'portal', 'portals',   'ad', 'ads', 'advert', 'adverts', 'listing', 'listings', 'offer', 'offers', 'sajt', 'sajtot',
+  'photo', 'photos', 'picture', 'pictures', 'building', 'buildings', 'floor', 'that', 'these',
+  'those', 'all', 'every', 'some', 'area', 'areas', 'neighbourhood', 'neighbourhoods',
+  'neighborhood', 'neighborhoods', 'place', 'places', 'region', 'regions', 'agency', 'company',
+  'office', 'gladno',
+]);
+const INT_AREA_FIRST_CYR = new Set([
+  'продажба', 'изнајмување', 'листата', 'листа', 'крај', 'пример', 'телефон', 'адреса',
+  'мапа', 'слика', 'страна', 'таа', 'тој', 'ова', 'она', 'него', 'неа', 'која', 'кој',
+  'што', 'колку', 'цена', 'цени', 'цената', 'квадрат', 'квадратни', 'квадратен', 'м2', 'м²',
+  'метри', 'метар', 'близина', 'стан', 'станот', 'станови', 'станбена', 'куќа', 'куќи',
+  'плоштад', 'плоштадот', 'релн', 'реон', 'реонот', 'дел', 'област',
+  'сајт', 'сајтот', 'веб', 'вебот', 'страница', 'страницата', 'страната', 'интернет',
+  'интернетот', 'портал', 'порталот', 'оглас', 'огласот', 'огласи', 'огласите', 'понуда',
+  'понудата', 'понуди', 'понудите', 'мојот', 'мојата', 'моето', 'моите', 'нашиот', 'нашата',
+  'нашето', 'нашите', 'вашиот', 'вашата', 'вашето', 'вашите', 'фотографии', 'фотографија',
+  'слики', 'слика', 'фото', 'зграда', 'зградата', 'згради', 'градба', 'градбата', 'објект',
+  'објектот', 'кат', 'катот', 'спрат', 'спратот', 'приземје', 'поткровје',
+  'сите', 'секој', 'секоја', 'секое', 'тие', 'овие', 'оние', 'некои', 'место', 'регион',
+  'област', 'агенција', 'агенцијата', 'агенции', 'фирма', 'фирмата', 'компанија',
+  'компанијата', 'канцеларија', 'канцеларијата', 'нас', 'вас', 'мене', 'тебе', 'гладно',
+]);
+const INT_AREA_FIRST_RAW = new Set([
+  'sale', 'rent', 'rental', 'list', 'flats', 'flat', 'apartment', 'property', 'properties',
+  'house', 'bedrooms', 'bedroom', 'price', 'prices', 'area', 'square', 'meter', 'metre',
+  'm2', 'm²', 'budget', 'total', 'fact', 'general', 'question', 'detail', 'details',
+  'site', 'sites', 'website', 'websites', 'web', 'page', 'pages', 'internet', 'portal', 'portals',
+  'ad', 'ads', 'advert', 'adverts', 'listing', 'listings', 'offer', 'offers', 'sajt', 'sajtot',
+  'that', 'these', 'those', 'all', 'every', 'some', 'area', 'areas', 'neighbourhood', 'neighbourhoods',
+  'neighborhood', 'neighborhoods', 'place', 'places', 'region', 'regions', 'agency', 'company',
+  'office', 'gladno',
+  'photo', 'photos', 'picture', 'pictures', 'building', 'buildings', 'floor',
+]);
+
+function interruptedAreaStop(token: string, first: boolean): boolean {
+  const cyr = normalizeMc(token).toLowerCase();
+  const raw = token.toLowerCase();
+  // A property noun or a quality/building adjective is a criterion, never a
+  // place name, in any inflection («на становиве», «станови», «куќиве», …).
+  if (/^(?:стан|куќ|гарсоњер|апартман|недвижност|простор|локал|дуќан)/u.test(cyr)) return true;
+  // A sale/rent STATUS noun after «на/за» is not a place: «на продажба»,
+  // «на продаќба» (the common ќ-for-ж slip), «за изнајмување», «on sale».
+  if (/^(?:прода[жќк]|продав|изнајм|кириј|наем|закуп|prodaz|prodak|prodav|iznajm|kirij|najam|zakup)/u.test(cyr)) return true;
+  if (/^(?:sale|rent|lease|for\s+sale|for\s+rent)/u.test(raw)) return true;
+  // A proximity phrase («во близина», «во бликсина» — the x-for-з Viber
+  // typo) names no neighbourhood: it is a nearby-ask anchor, never an area.
+  if (/^(?:бли[зж]ин|бликс|бли[зж]у|околу)/u.test(cyr)) return true;
+  if (/^(?:flat|apartment|house|property|unit|listing|price|rate|cost|cheap|expensive|new|old|big|small|large|renovat|furnish)/u.test(raw)) return true;
+  if (first) return INT_AREA_FIRST_CYR.has(cyr) || INT_AREA_FIRST_RAW.has(raw);
+  return INT_AREA_TRAILING_CYR.has(cyr) || INT_AREA_TRAILING_RAW.has(raw);
+}
+
+function interruptedAreaMatch(text: string): { area: string; index: number } | undefined {
+  const clean = text.replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const re = /(?:^|\s)(?:во|vo|на|na|низ|niz|по|po|in|at)\s+([\p{L}][\p{L}\s'-]{1,60})/giu;
+  for (const m of clean.matchAll(re)) {
+    let tokens = m[1]!.split(/\s+/u);
+    while (tokens.length > 0 && /^(?:the|a|an)$/iu.test(tokens[0]!)) tokens.shift();
+    // A building-condition clause («во нова зграда», «in a new building») is
+    // a property criterion, not a place: starting with «ново» alone is kept
+    // because «Ново Лисиче» is a real area.
+    if (/^(?:нова|нов|ново|новата|новиот|стара|стар|старо|старата|стариот|new|old)\s+(?:зграда|градба|објект|building|construction)(?:\s|$)/u.test(tokens.join(' '))) continue;
+    const kept: string[] = [];
+    let invalid = false;
+    for (const tok of tokens) {
+      const first = kept.length === 0;
+      if (first ? interruptedAreaStop(tok, true) : interruptedAreaStop(tok, false)) {
+        if (first) invalid = true;
+        break;
+      }
+      kept.push(tok);
+      if (kept.length >= 4) break;
+    }
+    if (invalid || kept.length === 0) continue;
+    const phrase = kept.join(' ').replace(/[-']+$/u, '').trim();
+    if (phrase.length < 3) continue;
+    // Canonical Cyrillic key: «мадзар/маджар» reach «маџар» (classTokenMatches's
+    // transliteration-neutral џ fold, applied to the extracted AREA too).
+    const area = normalizeMc(phrase).toLowerCase().replace(/дз|дж/gu, 'џ').trim();
+    if (area.length < 3) continue;
+    return { area, index: m.index ?? 0 };
+  }
+  return undefined;
+}
+
+/** Area from a canonical variant (kept for the generated class-table rows);
+ *  the compositional text reader also strips trailing clause words. */
+function interruptedAreaOf(variant: string): string | undefined {
+  return interruptedAreaMatch(variant)?.area;
+}
+
+function interruptedEbOf(...sources: string[]): number | undefined {
+  for (const source of sources) {
+    if (!source) continue;
+    for (const hay of [source, normalizeMc(source)]) {
+      const m = /(?:^|[^\p{L}\p{N}])(?:евидентен\s*број|еидентен\s*број|evidenten\s*broj|eidenten\s*broj|reference\s*number|eb|ев|e\.?b\.?|е\.?б\.?)\s*[:#]?\s*(\d{1,5})(?!\d)/iu.exec(hay);
+      if (!m) continue;
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+  }
+  return undefined;
+}
+
+const INTERRUPTED_NUM: Record<string, number> = {
+  '1': 1, 'еден': 1, 'една': 1, 'едно': 1, 'one': 1,
+  '2': 2, 'два': 2, 'две': 2, 'two': 2,
+  '3': 3, 'три': 3, 'three': 3,
+  '4': 4, 'четири': 4, 'four': 4,
+  '5': 5, 'пет': 5, 'five': 5,
+  '6': 6, 'шест': 6, 'six': 6,
+};
+
+function interruptedRoomsIndex(text: string): number | undefined {
+  const raw = text.toLowerCase();
+  const re = /(?:со\s+|so\s+)?(?:една|еден|едно|два|две|три|четири|пет|шест|edna|eden|edno|dva|dve|tri|chetiri|pet|shest|[1-6])\s*(?:спалн|spaln)|(?:one|two|three|four|five|six|[1-6])[\s-]*bedrooms?|еднособ|двособ|трисоб|трособ|четирисоб|ednosob|dvosob|trisob|trosob|chetirisob/iu;
+  const m = re.exec(raw);
+  return m?.index;
+}
+
+/** Room count in the feed's room convention: «со две спални» / «two-bedroom»
+ *  is 2 bedrooms = 3 rooms; «двособен» is the legacy 2-room noun (class H). */
+function interruptedRoomsMatch(text: string): { rooms: number; index: number } | undefined {
+  const folded = foldKnownTypos(text);
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  const idx = interruptedRoomsIndex(folded) ?? 0;
+  const cyrRe = /(?<![\p{L}\p{N}])(?:со\s+)?(една|еден|едно|два|две|три|четири|пет|шест|[1-6])\s*спалн[а-я]*/gu;
+  for (const m of cyr.matchAll(cyrRe)) {
+    const n = INTERRUPTED_NUM[m[1]!];
+    if (n !== undefined) return { rooms: n + 1, index: idx };
+  }
+  const enRe = /(?<![a-z])(one|two|three|four|five|six|[1-6])[\s-]*bedrooms?(?![a-z])/u;
+  const en = enRe.exec(raw);
+  if (en) {
+    const n = INTERRUPTED_NUM[en[1]!];
+    if (n !== undefined) return { rooms: n + 1, index: idx };
+  }
+  const nounRe = /(?<![\p{L}\p{N}])(едно|дво|три|тро|четири|пето|шесто)соб[а-я]*/u;
+  const noun = nounRe.exec(cyr);
+  if (noun) {
+    const n: Record<string, number> = { 'едно': 1, 'дво': 2, 'три': 3, 'тро': 3, 'четири': 4, 'пето': 5, 'шесто': 6 };
+    const v = n[noun[1]!];
+    if (v !== undefined) return { rooms: v, index: idx };
+  }
+  return undefined;
+}
+
+function interruptedRoomsOf(text: string, variant: string): number | undefined {
+  return interruptedRoomsMatch(`${text} ${variant}`)?.rooms;
+}
+
+const INTERRUPTED_SERVE_FORM_KIND: Record<string, Pick<InterruptedServeResolution, 'kind' | 'refKind' | 'intent' | 'resumeCommand'>> = {
+  property_ref_rooms_area: { kind: 'interruption', refKind: 'property_ref', intent: 'property' },
+  property_ref_area_rooms: { kind: 'interruption', refKind: 'property_ref', intent: 'property' },
+  property_ref_area: { kind: 'interruption', refKind: 'property_ref', intent: 'property' },
+  property_ref_seen: { kind: 'interruption', refKind: 'property_ref', intent: 'property' },
+  property_ref_rooms: { kind: 'interruption', refKind: 'property_ref', intent: 'property' },
+  property_ref_eb: { kind: 'interruption', refKind: 'property_ref', intent: 'property' },
+  property_ref_feature: { kind: 'interruption', refKind: 'property_ref', intent: 'feature' },
+  new_criterion_area: { kind: 'interruption', refKind: 'new_criterion', intent: 'area' },
+  new_criterion_cheaper: { kind: 'interruption', refKind: 'new_criterion', intent: 'cheaper' },
+  new_criterion_feature: { kind: 'interruption', refKind: 'new_criterion', intent: 'feature' },
+  new_question_price: { kind: 'interruption', refKind: 'new_question', intent: 'price' },
+  new_question_availability: { kind: 'interruption', refKind: 'new_question', intent: 'availability' },
+  new_question_per_m2: { kind: 'interruption', refKind: 'new_question', intent: 'per_m2' },
+  resume_continue: { kind: 'resume', intent: 'resume', resumeCommand: 'continue' },
+  resume_next_two: { kind: 'resume', intent: 'resume', resumeCommand: 'next_two' },
+  resume_rest: { kind: 'resume', intent: 'resume', resumeCommand: 'rest' },
+  resume_back_to_list: { kind: 'resume', intent: 'resume', resumeCommand: 'back_to_list' },
+  resume_others: { kind: 'resume', intent: 'resume', resumeCommand: 'others' },
+};
+
+/** Class R: a new reference (specific property / new criterion / new question)
+ *  that interrupts an active serve, or a resume command that re-enters the
+ *  paused serve. The parser is a COMPOSITIONAL GRAMMAR: it reads the named
+ *  target (EB, locative area, bedrooms, parking), the question/criterion
+ *  clause and the resume command in ANY word order, then falls back to the
+ *  generated lexicon for fused/misspelled forms. The handler owns the
+ *  pause/record/helpful/resume contract. */
+function foldInterruptedServeText(text: string): string {
+  let t = foldKnownTypos(text);
+  // The generated combination rows (spacing + misspelling) fuse the whole
+  // phrase into one token, where the word-boundary typo fold cannot see the
+  // «дбе/бо/шро» slips. Fold those known slips inside the fused token too.
+  if (!/\s/u.test(t.trim())) {
+    t = t
+      .replace(/дбе/giu, 'две').replace(/dbe/giu, 'dve')
+      .replace(/шро/giu, 'што').replace(/shro/giu, 'shto')
+      .replace(/бо/giu, 'во').replace(/bo/giu, 'vo');
+  }
+  return t;
+}
+
+function interruptedPropertyCue(folded: string): boolean {
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  // Existential «има» is a SEARCH («во центар има нешто?»), not a reference
+  // to a previously discussed property. The past/had forms and definite
+  // property nouns stay the property-ref cue.
+  if (/(?<![\p{L}\p{N}])(?:имавте|имате|имаше|имав|имам|станот|становите|куќата|куќите|оној|онаа|оно|тој|таа|тоа|тие|оне|некој|некоја)(?![\p{L}\p{N}])/u.test(cyr)) return true;
+  return /(?<![a-z])(?:you\s+had|you\s+have|the\s+flat|the\s+apartment|the\s+property|the\s+house|the\s+one|that\s+one|that\s+flat|the\s+two[\s-]?bedroom)(?![a-z])/u.test(raw);
+}
+
+function interruptedSeenCue(folded: string): boolean {
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  if (/(?<![\p{L}\p{N}])(?:видов|видев|видовме|видено|виден)(?![\p{L}\p{N}])/u.test(cyr)) return true;
+  return /(?<![a-z])(?:saw|seen)(?![a-z])/u.test(raw);
+}
+
+function interruptedQuestionKind(folded: string): 'per_m2' | 'availability' | 'price' | undefined {
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  const perM2 = /(?:по\s*(?:квадрат|м2|м²|квадратни)|(?:цена|цени|цената)\s*(?:по|за)\s*(?:квадрат|м2|м²|квадратни))/u.test(cyr)
+    || /(?<![a-z])(?:price\s+per|per\s+(?:square\s+)?(?:meter|metre|sqm|m2|m²)|price\s+for\s+(?:a\s+)?(?:square\s+)?(?:meter|metre|m2|m²))(?![a-z])/u.test(raw);
+  if (perM2) return 'per_m2';
+  const availability = /(?:дали|ли)[^?.!]{0,45}(?:достап|слободн)|(?:достап|слободн)[а-я]*(?:[^?.!]{0,25}\s+ли\s+е)/u.test(cyr)
+    || /(?<![a-z])(?:is|are)\b[^?.!]{0,45}\b(?:available|free)(?![a-z])/u.test(raw);
+  if (availability) return 'availability';
+  const price = /(?:колку\s+(?:чини|е\s+пари|пари|кошта)|по\s+колку|која\s+е\s+цената|колку\s+изнесува(?:\s+цената)?|цената\s+колку)/u.test(cyr)
+    || /(?<![a-z])(?:kolku\s+cini|po\s+kolku|kolku\s+iznesuva|how\s+much|what(?:'s|\s+is)\s+the\s+price|what\s+does\s+[^?.!]{0,30}\bcost|price\s+of)(?![a-z])/u.test(raw);
+  if (price) return 'price';
+  return undefined;
+}
+
+function interruptedCheaperCue(folded: string): boolean {
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  if (/(?:поевтин|пофтин|пониск[а-я]*\s*(?:цена|цени))/u.test(cyr)) return true;
+  return /(?<![a-z])(?:cheaper|less\s+expensive|lower\s+price)(?![a-z])/u.test(raw);
+}
+
+function interruptedResumeOf(folded: string): { form: string; resumeCommand: NonNullable<InterruptedServeResolution['resumeCommand']> } | undefined {
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  if (/врати\s*се|назад\s+(?:кон|на)\s+листата/u.test(cyr)
+    || /(?<![a-z])(?:back\s+to\s+(?:the\s+)?list|go\s+back(?![a-z]))/u.test(raw)) {
+    return { form: 'resume_back_to_list', resumeCommand: 'back_to_list' };
+  }
+  if (/следн[а-я]*\s*(?:две|2)|(?:две|2)\s*следн[а-я]*/u.test(cyr)
+    || /(?<![a-z])(?:the\s+)?next\s+(?:two|2)(?![a-z])/u.test(raw)) {
+    return { form: 'resume_next_two', resumeCommand: 'next_two' };
+  }
+  if (/останат[а-я]*|преостанат[а-я]*/u.test(cyr)
+    || /(?<![a-z])the\s+rest(?![a-z])/u.test(raw)) {
+    return { form: 'resume_rest', resumeCommand: 'rest' };
+  }
+  if (/другите|други\s+станови/u.test(cyr)
+    || /(?<![a-z])(?:the\s+)?others(?![a-z])/u.test(raw)) {
+    return { form: 'resume_others', resumeCommand: 'others' };
+  }
+  if (/продол[жз][а-я]*|продлж[а-я]*/u.test(cyr)
+    || /(?<![a-z])(?:continue|go\s+on|carry\s+on|resume)(?![a-z])/u.test(raw)) {
+    return { form: 'resume_continue', resumeCommand: 'continue' };
+  }
+  return undefined;
+}
+
+interface InterruptedStructuralMatch {
+  form: string;
+  kind: 'interruption' | 'resume';
+  refKind?: InterruptedServeResolution['refKind'];
+  intent?: InterruptedServeResolution['intent'];
+  resumeCommand?: InterruptedServeResolution['resumeCommand'];
+  area?: string;
+  eb?: number;
+  rooms?: number;
+  parking: boolean;
+  targetSpecified: boolean;
+}
+
+function parseInterruptedServeStructure(text: string): InterruptedStructuralMatch | undefined {
+  const folded = foldInterruptedServeText(text);
+  const cyr = normalizeMc(folded).toLowerCase();
+  const raw = folded.toLowerCase();
+  const areaInfo = interruptedAreaMatch(folded);
+  const area = areaInfo?.area;
+  const eb = interruptedEbOf(folded);
+  const roomsInfo = interruptedRoomsMatch(folded);
+  const rooms = roomsInfo?.rooms;
+  const parking = /паркинг|parking|гараж|garage/iu.test(`${cyr} ${raw}`);
+  const cue = interruptedPropertyCue(folded);
+  const seen = interruptedSeenCue(folded);
+  const question = interruptedQuestionKind(folded);
+  const targetSpecified = eb !== undefined || area !== undefined || rooms !== undefined || parking;
+
+  const components = {
+    ...(area ? { area } : {}),
+    ...(eb !== undefined ? { eb } : {}),
+    ...(rooms !== undefined ? { rooms } : {}),
+    parking,
+    targetSpecified,
+  };
+  const build = (
+    form: string,
+    refKind: InterruptedServeResolution['refKind'],
+    intent: InterruptedServeResolution['intent'],
+  ): InterruptedStructuralMatch => ({
+    form, kind: 'interruption', ...(refKind ? { refKind } : {}), ...(intent ? { intent } : {}),
+    ...components,
+  });
+
+  if (question === 'per_m2') return build('new_question_per_m2', 'new_question', 'per_m2');
+  if (question === 'availability') return build('new_question_availability', 'new_question', 'availability');
+  if (question === 'price') return build('new_question_price', 'new_question', 'price');
+  if (interruptedCheaperCue(folded)) return build('new_criterion_cheaper', 'new_criterion', 'cheaper');
+  if (eb !== undefined) return build('property_ref_eb', 'property_ref', 'property');
+  if (seen && area) return build('property_ref_seen', 'property_ref', 'property');
+
+  const ref = cue || seen;
+  if (ref) {
+    if (parking) return build('property_ref_feature', 'property_ref', 'feature');
+    if (area && rooms !== undefined) {
+      const areaBeforeRooms = areaInfo !== undefined && roomsInfo !== undefined && areaInfo.index < roomsInfo.index;
+      return build(areaBeforeRooms ? 'property_ref_area_rooms' : 'property_ref_rooms_area', 'property_ref', 'property');
+    }
+    if (area) return build('property_ref_area', 'property_ref', 'property');
+    if (rooms !== undefined) return build('property_ref_rooms', 'property_ref', 'property');
+  }
+  if (area) return build('new_criterion_area', 'new_criterion', 'area');
+  if (parking) return build('new_criterion_feature', 'new_criterion', 'feature');
+
+  const resume = interruptedResumeOf(folded);
+  if (resume) {
+    return {
+      form: resume.form, kind: 'resume', intent: 'resume', resumeCommand: resume.resumeCommand,
+      parking: false, targetSpecified: false,
+    };
+  }
+  return undefined;
+}
+
+function parseInterruptedServeHit(text: string, folded: string): InterruptedServeResolution | undefined {
+  const hits = matchAllClassForms(folded, 'interrupted-serve');
+  if (hits.length === 0) return undefined;
+  const ranked = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length);
+  const best = ranked[0]!;
+  const meta = INTERRUPTED_SERVE_FORM_KIND[best.form];
+  if (!meta) return undefined;
+  const variants = [best.variant, ...ranked.map(h => h.variant)];
+  const area = variants.map(v => interruptedAreaOf(v)).find(Boolean);
+  const eb = interruptedEbOf(folded, best.variant, ...variants.slice(1, 4));
+  const rooms = meta.refKind === 'property_ref'
+    ? interruptedRoomsOf(text, best.variant)
+    : undefined;
+  const parking = meta.intent === 'feature';
+  return {
+    ...meta,
+    form: best.form,
+    variant: best.variant,
+    matched: [...new Set(hits.map(h => h.variant))],
+    ...(area ? { area } : {}),
+    ...(eb !== undefined ? { eb } : {}),
+    ...(rooms !== undefined ? { rooms } : {}),
+    parking,
+    targetSpecified: eb !== undefined || area !== undefined || rooms !== undefined || parking,
+  };
+}
+
+export function parseInterruptedServeClass(text: string): InterruptedServeResolution | undefined {
+  const folded = foldInterruptedServeText(text);
+  const structural = parseInterruptedServeStructure(text);
+  const hits = matchAllClassForms(folded, 'interrupted-serve');
+  const hitVariants = [...new Set(hits.map(h => h.variant))];
+  if (structural) {
+    // A fused-spacing or badly misspelled row can match the clause (a question
+    // marker) while hiding the area/EB/rooms inside one token. The canonical
+    // lexicon hit for the SAME form carries those target facts; merge only
+    // the missing ones so the compositional reading stays primary.
+    const hit = parseInterruptedServeHit(text, folded);
+    const enriched = { ...structural };
+    if (hit && hit.form === structural.form) {
+      if (enriched.area === undefined && hit.area !== undefined) enriched.area = hit.area;
+      if (enriched.eb === undefined && hit.eb !== undefined) enriched.eb = hit.eb;
+      if (enriched.rooms === undefined && hit.rooms !== undefined) enriched.rooms = hit.rooms;
+      if (!enriched.parking && hit.parking) enriched.parking = true;
+      enriched.targetSpecified = enriched.eb !== undefined || enriched.area !== undefined
+        || enriched.rooms !== undefined || enriched.parking;
+    }
+    return {
+      ...enriched,
+      variant: hits[0]?.variant ?? folded.trim(),
+      matched: hitVariants.length > 0 ? hitVariants : [folded.trim()],
+    };
+  }
+  return parseInterruptedServeHit(text, folded);
 }
 
 export interface DiscoveryVsHelpfulResolution {
@@ -929,11 +1587,105 @@ function offeredFollowUpCovers(text: string, variants: string[]): boolean {
   return can(0);
 }
 
+const OFFER_BASE_FILLER = /^(?:ми|mi|ги|gi|ви|vi|ве|ve|дај|daj|дајте|dajte|прикажи|prikazi|покажи|pokazi|кажи|kazi|show|tell|give|me|them|it|the|a|an|one|of|for|to|please|молам|molam|можам|mozam|само|samo|и|i|на|na|за|za|по|po|од|od|сите|site|all|per)$/iu;
+const OFFER_PRICE_MARK = /^(?:цен[а-я]*|price|prices|rate|rates)$/iu;
+const OFFER_UNIT_MARK = /^(?:квадрат[а-я]*|м2|м²|m2|м²|square|meter|metre|sqm)$/iu;
+const OFFER_ACCEPT_MARK = /^(?:сакам|sakam|сакате|sakate|да|da|може|moze|во|vo|red|yes|ok|please|sure|go|ahead)$/iu;
+const OFFER_SAW_TOKENS = /^(?:тој|тоа|таа|онаа|станов|што|го|ја|видов|видев|the|one|i|that|saw|of)$/iu;
+
+/** Structural reader for a follow-up to the recorded offer. It reads the
+ *  intent (rate / comparison / details / last / seen / this / that / both /
+ *  list / accept) and the command fillers in ANY order, provided every token
+ *  belongs to the intent family. Negative words return undefined so the
+ *  refusal lane keeps its contract. */
+function parseOfferedFollowUpStructure(text: string): OfferedFollowUpResolution | undefined {
+  const folded = foldClassTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  // Token tests read the camel-case-normalised pair (raw keeps English words
+  // intact; cyr maps Latin Macedonian into Cyrillic) WITHOUT canonicalFold's
+  // ambiguous consonant fold — «прикажи» must stay «прикажи», not «прикази».
+  const rawTokens = raw ? raw.split(/\s+/u) : [];
+  const cyrTokens = cyr ? cyr.split(/\s+/u) : [];
+  const tokenCount = Math.max(rawTokens.length, cyrTokens.length);
+  if (tokenCount === 0) return undefined;
+  const anyTok = (i: number, re: RegExp): boolean => re.test(rawTokens[i] ?? '') || re.test(cyrTokens[i] ?? '');
+  const someTok = (re: RegExp): boolean => {
+    for (let i = 0; i < tokenCount; i++) if (anyTok(i, re)) return true;
+    return false;
+  };
+  if (someTok(/^(?:не|no|not|don't|dont|nemoj|без|without)$/iu)) return undefined;
+  const has = (re: RegExp): boolean => re.test(cyr) || re.test(raw);
+  const hit = (form: OfferedFollowUpResolution['form'], kind: OfferedFollowUpResolution['kind']): OfferedFollowUpResolution =>
+    ({ kind, form, variant: folded.trim(), matched: [] });
+  const allAllowed = (allowed: RegExp): boolean => {
+    for (let i = 0; i < tokenCount; i++) {
+      if (anyTok(i, OFFER_BASE_FILLER) || anyTok(i, OFFER_ACCEPT_MARK) || anyTok(i, allowed)) continue;
+      return false;
+    }
+    return true;
+  };
+  const hasPrice = someTok(OFFER_PRICE_MARK);
+  const hasUnit = someTok(OFFER_UNIT_MARK);
+  if (hasPrice && (hasUnit || someTok(/^(?:rate|rates)$/iu))
+    && allAllowed(/^(?:цен[а-я]*|price|prices|rate|rates|квадрат[а-я]*|м2|м²|m2|m²|square|meter|metre|sqm)$/iu)) {
+    return hit('named_rate', 'named');
+  }
+  if (someTok(/^(?:компараци[а-я]*|споредб[а-я]*|compare|comparison|спореди)$/iu)
+    && allAllowed(/^(?:компараци[а-я]*|споредб[а-я]*|compare|comparison|спореди)$/iu)) {
+    return hit('named_comparison', 'named');
+  }
+  if (someTok(/^(?:детал[а-я]*|detail|details|инфо|info|more|повеќе)$/iu)
+    && allAllowed(/^(?:детал[а-я]*|detail|details|инфо|info|more|повеќе)$/iu)) {
+    return hit('named_details', 'named');
+  }
+  if (has(/(?:тој|тоа|таа|онаа|станов|the)\s+(?:(?:што|that)\s+)?(?:(?:го|ја|i)\s+)?(?:видов|видев|saw)/u)
+    && allAllowed(OFFER_SAW_TOKENS)) {
+    return hit('named_saw_one', 'named');
+  }
+  if (someTok(/^(?:последниот|последн[а-я]*|last)$/iu)
+    && allAllowed(/^(?:последниот|последн[а-я]*|last|стан|flat|one)$/iu)) {
+    return hit('named_last_one', 'named');
+  }
+  if (someTok(/^(?:двата|двете|both)$/iu)
+    && allAllowed(/^(?:двата|двете|both)$/iu)) {
+    return hit('named_both', 'named');
+  }
+  if (someTok(/^(?:овој|оваа|ова|this)$/iu)
+    && allAllowed(/^(?:овој|оваа|ова|this|one)$/iu)) {
+    return hit('named_this_one', 'named');
+  }
+  if (someTok(/^(?:тој|таа|тоа|that)$/iu)
+    && allAllowed(/^(?:тој|таа|тоа|that|one)$/iu)) {
+    return hit('named_that_one', 'named');
+  }
+  if ((someTok(/^(?:листа|листата|list)$/iu) || hasPrice)
+    && allAllowed(/^(?:листа[а-я]*|list|цен[а-я]*|price|prices)$/iu)) {
+    return hit('named_list', 'named');
+  }
+  if (someTok(OFFER_ACCEPT_MARK)
+    && allAllowed(/^(?:сакам|sakam|сакате|sakate|да|da|може|moze|во|vo|red|yes|ok|please|sure|go|ahead)$/iu)) {
+    return hit('accept_bare', 'accept');
+  }
+  return undefined;
+}
+
 export function parseOfferedFollowUpClass(text: string): OfferedFollowUpResolution | undefined {
   const raw = String(text ?? '');
   if (!raw.trim()) return undefined;
   const folded = foldClassTypos(raw);
   const hits = matchAllClassForms(folded, 'offered-follow-up');
+  const structural = parseOfferedFollowUpStructure(raw);
+  if (structural) {
+    const best = [...hits].sort((a, b) =>
+      tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0];
+    return {
+      ...structural,
+      variant: best?.variant ?? structural.variant,
+      matched: hits.length > 0 ? hits.map(h => h.variant) : structural.matched,
+    };
+  }
   if (hits.length === 0) {
     // A fused spacing row collapses the whole phrase into one token; read it
     // against the no-space canonical key of each variant so a fused ×
@@ -1094,9 +1846,55 @@ function foldClassTypos(text: string): string {
 /** CLASS O — sold or withdrawn status question (operator brief 2026-12-23):
  *  the generated class and the earlier unavailable-follow-up class share one
  *  reader, so both tables stay accepted. */
+/** Structural status/release reader: a sold/withdrawn/taken/available/status
+ *  predicate or a release-time question in ANY order, when the message names
+ *  an EB or refers to the property (него/неа/it/уште/статус/или/or). Exact
+ *  lexicon rows (including fused typos) remain the fallback. */
+function soldOrWithdrawnStructure(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  const has = (re: RegExp): boolean => re.test(cyr) || re.test(raw);
+  // A correction reminder («91 not taken in consideration», «91 не е земен во
+  // предвид») carries the word "taken" but is NOT a sold/taken status ask:
+  // the named-entity correction lane owns it and binds the corrected EB.
+  if (has(/(?:not\s+taken\s+in(?:to)?\s+consideration|wasn'?t\s+taken\s+into\s+consideration|did\s+not\s+take|didn'?t\s+take|не\s+е\s+земен[а]?|не\s+е\s+земено|не\s+си\s+го\s+зел[а]?|не\s+зема\s+во\s+предвид)/u)) return undefined;
+  const status = has(/(?:продаден|продадена|продадено|продадени|тргнат|тргната|повлечен|повлечена|изнајмен|изнајмена|издаден|издадена|резервиран|резервирана|активен|активна|зафатен|зафатена|достапен|достапна|достапно|слободен|слободна|слободно|sold|taken|withdrawn|rented|reserved|available|free|active|gone)/u);
+  const releaseCue = has(/(?:кога|when|од\s+кога|од\s+кој\s+датум|from\s+(?:which|what)\s+date|until\s+when)/u);
+  const releasePred = has(/(?:слободен|слободна|слободно|достапен|достапна|достапно|ослободи|ослободува|празни|излегува|враќа|available|free|released)/u);
+  const whatAbout = has(/(?:што\s+е\s+со|што\s+се\s+случи\s+со|what\s+about|what\s+happened)/u);
+  const question = has(/(?:дали|\bли\b|\?|кога|when|what\s+about|what\s+happened|(?:^|\s)(?:is|are|was|were|has|have|does|did|will|can)\b)/u);
+  // A number is a property subject only when it can be an EB (10..9999) and is
+  // not a clock or an open-window hour («SLOBODNA SUM OD 5 SAAT PA NATAKA» /
+  // «OD 19 PA NATAKA»): the time belongs to visit scheduling, not to status.
+  const ebSubject = [...cyr.matchAll(/(?:^|\D)(\d{1,5})(?!\d)/gu)].some(m => {
+    const n = Number(m[1]);
+    if (n < 10 || n > 9999) return false;
+    const idx = (m.index ?? 0) + m[0].length - m[1]!.length;
+    const after = cyr.slice(idx + m[1]!.length, idx + m[1]!.length + 14);
+    const before = cyr.slice(Math.max(0, idx - 6), idx);
+    if (/^\s*(?::|саат|саати|saat|sati|час|часот|min|мин)/u.test(after)) return false;
+    if (/(?:^|\s)(?:od|од)\s*$/u.test(before)
+      && /^\s*(?:pa|па|на)?\s*(?:nataka|natamu|понатака|натака|натаму)/u.test(after)) return false;
+    return true;
+  });
+  const subject = ebSubject
+    || has(/(?:него|неа|тој|таа|тоа|станот|куќата|недвижноста|уште|сеуште|статус|\bor\b|или|it|flat|property|still)/u);
+  if (!status && !releasePred) return undefined;
+  if (!status && !whatAbout) return undefined;
+  if (!question && !whatAbout && !subject) return undefined;
+  if (!subject && !whatAbout && !releaseCue) return undefined;
+  const script = scriptOf(text) === 'Cyrillic' ? 'Cyrillic' : 'Latin';
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : 'latin';
+  const form = releaseCue ? 'release_date_question' : 'status_question';
+  return { form, variant: folded.trim(), bucket, script, language: 'Macedonian' };
+}
+
 export function parseSoldOrWithdrawn(text: string): ClassVariantHit | undefined {
   const folded = foldClassTypos(text);
-  return matchClassVariant(folded, 'sold-or-withdrawn')
+  return soldOrWithdrawnStructure(text)
+    ?? matchClassVariant(folded, 'sold-or-withdrawn')
     ?? matchClassVariant(folded, 'unavailable-followup');
 }
 
@@ -1151,6 +1949,13 @@ function dynamicNamedEntity(text: string): NamedEntityClassResolution | undefine
   for (const source of sources) {
     const s = strip(source);
     if (!s) continue;
+    const correctionCue = /(?:не\s+е\s+земен[а]?|не\s+е\s+земено|не\s+си\s+го\s+зел[а]?|не\s+зема\s+во\s+предвид|not\s+taken\s+in(?:to)?\s+consideration|wasn'?t\s+taken\s+into\s+consideration|did\s+not\s+take|didn'?t\s+take)/u;
+    if (correctionCue.test(s)) {
+      const corrected = namedNumbers(s).filter(n => n >= 10);
+      if (corrected.length === 1) {
+        return { form: 'correction_reminder', ebs: corrected, needsReferent: false, deictic: false, matched: [] };
+      }
+    }
     let m: RegExpExecArray | null;
     if ((m = /^(\d{1,5})$/u.exec(s)) && Number(m[1]) >= 10) {
       return { form: 'bare_eb', ebs: [Number(m[1])], needsReferent: false, deictic: false, matched: [] };
@@ -1219,17 +2024,93 @@ export function parseNamedEntityClass(text: string): NamedEntityClassResolution 
 /** Batch 2026-12-22 (Classes H–N): one class-grammar reader per class. Every
  *  reader folds the observed typos first (дбе→две, бо→во, …), then matches the
  *  canonical lexical forms through the shared script/language fold. */
+/** Structural plot-request reader: a plot noun (плац/земјиште/парцел/plot/
+ *  land plot) plus any request/search verb in any order. The lexicon rows
+ *  stay as the fallback for the canonical price-only shapes. */
+function platzAreaStructure(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  const has = (re: RegExp): boolean => re.test(cyr) || re.test(raw);
+  const plot = has(/(?<![\p{L}])(?:плац\p{L}*|земјишт\p{L}*|парцел\p{L}*|plac\p{L}*|zemjist\p{L}*|plot\p{L}*|land\s+plot\p{L}*|parcel\p{L}*)/u);
+  if (!plot) return undefined;
+  const request = has(/(?<![\p{L}])(?:сака\p{L}*|бара\p{L}*|треб\p{L}*|куп\p{L}*|изнајм\p{L}*|кириј\p{L}*|saka\p{L}*|bara\p{L}*|treb\p{L}*|kup\p{L}*|iznajm\p{L}*|want|need|look(?:ing)?|search|buy|rent|for\s+sale)/u);
+  if (!request) return undefined;
+  // A negated request («не сакам плац») is not a plot request.
+  if (has(/(?<![\p{L}])(?:не|no|not|don't|dont)\s+(?:сака\p{L}*|бара\p{L}*|треб\p{L}*|куп\p{L}*|want|need|buy|rent|look)/u)) return undefined;
+  const script = scriptOf(text) === 'Cyrillic' ? 'Cyrillic' : 'Latin';
+  return {
+    form: 'plac_request',
+    variant: folded.trim(),
+    bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+    script,
+    language: 'Macedonian',
+  };
+}
+
 export function parsePlatzAreaClass(text: string): ClassVariantHit | undefined {
-  return matchClassVariant(foldKnownTypos(text), 'platz-area');
+  return platzAreaStructure(text) ?? matchClassVariant(foldKnownTypos(text), 'platz-area');
 }
 export function parseDbeToldYouClass(text: string): ClassVariantHit | undefined {
   return matchClassVariant(foldKnownTypos(text), 'dbe-told-you');
 }
-export function parsePlaceRingHouseClass(text: string): ClassVariantHit | undefined {
-  return matchClassVariant(foldKnownTypos(text), 'place-ring-house');
+/** Structural house-search reader: a house noun plus a place anchor (near /
+ *  close to / накај + place, or a locative area phrase) in any order. A past/
+ *  seen/forgot specific reference keeps the helpful lane. */
+function placeRingHouseStructure(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  const has = (re: RegExp): boolean => re.test(cyr) || re.test(raw);
+  const house = has(/(?<![\p{L}])(?:куќ\p{L}*|кук\p{L}*|kukj\p{L}*|kuka\p{L}*|house\p{L}*|home\p{L}*)/u);
+  if (!house) return undefined;
+  // A specific past/seen property reference is not a new house search.
+  if (has(/(?<![\p{L}])(?:имав\p{L}*|имаше|имавме|видов|видев|заборав\p{L}*|you\s+had|there\s+(?:was|were)|saw|seen|forgot)/u)) return undefined;
+  if (has(/(?<![\p{L}])(?:куќата|станот|куќава|the\s+house)/u)) return undefined;
+  const near = has(/(?<![\p{L}])(?:близ\p{L}*|bliz\p{L}*|накај|nakaj|кон\b|near|close\s+to)\s+(?:на\s+|na\s+)?[\p{L}]/u);
+  const area = interruptedAreaMatch(folded);
+  if (!near && !area) return undefined;
+  const script = scriptOf(text) === 'Cyrillic' ? 'Cyrillic' : 'Latin';
+  return {
+    form: near ? 'house_near_place' : 'house_area_search',
+    variant: folded.trim(),
+    bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+    script,
+    language: 'Macedonian',
+  };
 }
+
+export function parsePlaceRingHouseClass(text: string): ClassVariantHit | undefined {
+  return placeRingHouseStructure(text) ?? matchClassVariant(foldClassTypos(text), 'place-ring-house');
+}
+function whichNeighborhoodStructure(text: string): ClassVariantHit | undefined {
+  const folded = foldKnownTypos(text);
+  const clean = (s: string): string => s.toLowerCase().replace(/[?!.,;:]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const raw = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  const has = (re: RegExp): boolean => re.test(cyr) || re.test(raw);
+  const which = has(/(?:^|\s)(?:која|кои|кој|which)(?:\s|$)/u);
+  const where = has(/(?:^|\s)(?:каде|where)(?:\s|$)/u);
+  const hood = has(/(?:населб|neighbo(?:u)?rhood|areas?\b)/u);
+  const have = has(/(?:имате|има|имаат|имаш|have|has|is\s+there|do\s+you\s+have)/u);
+  const prop = has(/(?:куќ|стан|плац|деловн|house|houses|apartment|flat|plot|business|property|properties)/u);
+  if (!(which || where) || !have || !prop) return undefined;
+  if (which && !hood) return undefined;
+  const plural = has(/(?:населби|neighbo(?:u)?rhoods|areas\b)/u);
+  const script = scriptOf(text) === 'Cyrillic' ? 'Cyrillic' : 'Latin';
+  return {
+    form: plural ? 'which_areas_have_type' : 'which_neighborhood_has',
+    variant: folded.trim(),
+    bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+    script,
+    language: 'Macedonian',
+  };
+}
+
 export function parseWhichNeighborhoodClass(text: string): ClassVariantHit | undefined {
-  return matchClassVariant(foldKnownTypos(text), 'which-neighborhood');
+  return whichNeighborhoodStructure(text) ?? matchClassVariant(foldKnownTypos(text), 'which-neighborhood');
 }
 export function parseNeighborhoodSearchClass(text: string): ClassVariantHit | undefined {
   return matchClassVariant(foldKnownTypos(text), 'neighborhood-search');
@@ -1251,6 +2132,18 @@ export function parseMoreExpensiveClass(text: string): ClassVariantHit | undefin
   return hit;
 }
 export function parseTerminalEchoClass(text: string): ClassVariantHit | undefined {
-  return matchClassVariant(text, 'terminal-echo');
+  const t = String(text ?? '');
+  const hit = matchClassVariant(t, 'terminal-echo');
+  const gutters = (t.match(/[\u2500-\u257F\u2580-\u259F]/gu) ?? []).length;
+  const header = /(?:^|\n)\s*\[\d{1,2}:\d{2}\]\s*(?:[\p{L}]{3,20})/iu.test(t);
+  if (gutters < 2 && !header) return hit;
+  const script = scriptOf(t);
+  return {
+    form: gutters >= 2 ? 'screen_echo_gutter' : 'screen_echo_header',
+    variant: hit?.variant ?? t,
+    bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+    script,
+    language: 'Macedonian',
+  };
 }
 

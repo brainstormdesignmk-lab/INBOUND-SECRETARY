@@ -149,9 +149,15 @@ test('sold-or-withdrawn resolver reads the session, the history and the feed whe
       `history status counter: ${logs.filter(l => l.includes('sold-or-withdrawn')).join(' | ')}`);
 
     // Feed: the message itself names EB 66 (live) or EB 65 (missing).
+    // CONTRACT UPDATE (2026-12-26 live-status class): a status question about
+    // a LIVE property gets the standard availability ack (feed claim + the
+    // owner-contact consent question), the same answer shape as
+    // «DALI E DOSTAPEN 87» — the named EB is the client's own subject and is
+    // not repeated.
     const feedLive = await h.run(() => {}, 'дали е продаден 66 ?');
-    assert.match(feedLive.reply, /Евидентен број 66/u, `feed live status names 66: ${feedLive.reply}`);
     assert.match(feedLive.reply, /достапен|активен|слободен/iu, `feed live says available: ${feedLive.reply}`);
+    assert.match(feedLive.reply, /Дали да го контактирам сопственикот за да ги потврдиме моменталната достапност и цената\?/u,
+      `feed live asks the owner-contact consent question: ${feedLive.reply}`);
     const feedMissing = await h.run(() => {}, 'дали е продаден 65 ?');
     assert.match(feedMissing.reply, SOLD_OR_WITHDRAWN_RE, `feed missing status: ${feedMissing.reply}`);
     assert.ok(logs.some(l => l.includes('sold-or-withdrawn resolved: EB 65, status sold/withdrawn')),

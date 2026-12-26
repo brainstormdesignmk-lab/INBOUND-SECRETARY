@@ -65,7 +65,7 @@ import {
   detectRemainderContinue, extractArithmetic, extractPropertyArithmetic, parseSortFilter, detectAcquisitionWish,
   detectVisitConditionsAsk,
 } from '../llm/deterministic';
-import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass, parseUnavailableFollowup } from '../llm/v1Classes';
+import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass, parseUnavailableFollowup, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass } from '../llm/v1Classes';
 import { detectInfoFacets } from '../llm/infoAnswer';
 import { detectNamedEbReference, ebNumbersInText } from '../llm/ebNumber';
 import { detectGlossaryAsk } from '../llm/glossary';
@@ -360,6 +360,24 @@ export const ROUTING_ORDER: RouteRule[] = [
       const filter = parseSortFilter(t);
       return !!(sort || filter) && ((sl.currentBatch?.length ?? 0) > 0 || !!sort);
     } },
+  // AVAILABILITY FOLLOW-UP (the 2026-12-26 case 2 capture): a verify/status/
+  // contact go-ahead after the availability ack pays the visit fee first.
+  { intent: 'AVAILABILITY_FOLLOWUP', note: 'a verify/status/contact go-ahead after the availability ack — the visit fee is disclosed first, then the standard fee → contact → time → owner-confirm protocol',
+    fires: (t, _s, sl) => {
+      if (isFeeTraffic(t) || detectFeeNag(t) || detectVisitCancellation(t)) return false;
+      if (parseAvailabilityFollowupClass(t) === undefined) return false;
+      if (sl.feeDisclosed === true) return false;
+      const eb = sl.propertyId ?? sl.interestedPropertyId ?? sl.askedEb
+        ?? sl.presentedIds?.[(sl.presentedIds?.length ?? 0) - 1]
+        ?? sl.currentBatch?.[(sl.currentBatch?.length ?? 0) - 1];
+      return eb !== undefined;
+    } },
+  // THE [13:42] CLASS LANE runs before the sold/status lane and the general
+  // property resolver: a named flat by region+type (Class S) resolves its row.
+  // The old owner-contact-before-fee class is gone: availability/contact asks
+  // now go through the standard fee-first visit protocol (availability-followup).
+  { intent: 'SPECIFIC_PROPERTY_INFO_CLASS', note: 'named flat request by region + type/bedrooms (Class S) — resolves that feed row before the status/property lanes',
+    fires: t => !isFeeTraffic(t) && !detectVisitCancellation(t) && parseSpecificPropertyInfoClass(t) !== undefined },
   { intent: 'PROPERTY_MATCH_CLASS', note: 'V1 property-match / place-stock resolver (Classes 14/16; inbound.ts 10234) — bind the specific type+region/recall/availability/info row before the funnel reads the session',
     fires: (t, _s, sl) => v1PropertyMatchServes(t, sl) },
   { intent: 'OFFENSIVE', note: 'zero-output policy wins over everything',
@@ -1069,10 +1087,12 @@ export const ROUTING_ORDER: RouteRule[] = [
       return pickDescribed(t, sl.describedEbs!) !== undefined
         || ev?.pickByDetail !== undefined;
     } },
-  { intent: 'LOCATE_WIDEN', note: '«да» to the other-neighbourhoods question — the area lock is released and the same hunt continues (inbound.ts 9813). Requires the whole exhausted-hunt state (describedEbs + areaExhausted), never a plain agreement',
+  { intent: 'LOCATE_WIDEN', note: '«да» to the other-neighbourhoods question — the area lock is released and the same hunt continues (inbound.ts 9813). Requires the whole exhausted-hunt state (describedEbs + areaExhausted) AND a bare agreement only while her last reply was the exhausted ask (mirrorLastAssistantExhausted); an explicit widen command stands on its own',
     fires: (t, s, sl) => (sl.describedEbs?.length ?? 0) > 0
       && sl.areaExhausted === true
-      && (detectAgreement(t) || detectWidenIntent(t) || detectExplicitWiden(t)) },
+      && (detectExplicitWiden(t)
+        || (sl.mirrorLastAssistantExhausted !== false
+          && (detectAgreement(t) || detectWidenIntent(t)))) },
   // «ШТО УШТЕ ИМАТЕ ?» / «САКАМ ДА ВИДАМ УШТЕ» — the next UNSHOWN pair, never a
   // re-serve, never the booking protocol (inbound.ts 9524). The gate is ELEVEN
   // vetoes plus a criteria parse, and every one of them is text/slot state, so
@@ -1884,6 +1904,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   DISCOVERY_CHANGE: M('DISCOVERY_CHANGE', 'a new type + location criterion change (Class 20; inbound.ts early lane) — rewrites the slot signature and serves the matching rows, never the generic discovery fallback'),
   SORT_FILTER: M('SORT_FILTER', 're-order or narrow the batch on the table (Gap 8) — never a fresh search'),
   PROPERTY_MATCH_CLASS: M('PROPERTY_MATCH_CLASS', 'V1 property-match / place-stock resolver (Classes 14/16) — the specific type+region/recall/availability/info row is bound before the funnel reads the session'),
+  SPECIFIC_PROPERTY_INFO_CLASS: M('SPECIFIC_PROPERTY_INFO_CLASS', 'named flat request by region + type/bedrooms (Class S) — resolves that feed row before the status/property lanes'),
   OFFENSIVE: M('OFFENSIVE', 'zero-output policy beats everything (logged for drift)'),
   WORKDAYS_QUESTION: M('WORKDAYS_QUESTION', 'agency hours, never an owner term'),
   BUSINESS_BUDGET_ASK: M('BUSINESS_BUDGET_ASK', 'state-gated money/lane in intake states'),
@@ -1982,6 +2003,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   'FEE_SURPRISE:fast': M('FEE_SURPRISE', 'fee surprise reaction'),
   'GHOST:fast': M('GHOST', 'the flat the turn would serve is gone from the feed — the not-found pivot (inbound.ts 10664)'),
   UNAVAILABLE_FOLLOWUP: M('UNAVAILABLE_FOLLOWUP', 'the follow-up question about the missing/taken property recorded on the session — the sold/withdrawn sentence or the system release date (inbound.ts processTurn early lane, 2026-12-22)'),
+  AVAILABILITY_FOLLOWUP: M('AVAILABILITY_FOLLOWUP', 'a verify/status/contact go-ahead after the availability ack — fee-first visit protocol (inbound.ts processTurn early lane, 2026-12-26)'),
   GLOSSARY: M('GLOSSARY', 'a term-definition ask — answered from the vocabulary, never re-rendered as a property facet'),
   INFO_ASK: M('INFO_ASK', 'a fact ask about the flat on the table — the price facet is why the plain price ask rarely fires with a property on the table'),
   INFO_ASK_YEAR: M('INFO_ASK_YEAR', 'year of construction ask with nothing bound — the property-agnostic miss line; a bound flat keeps INFO_ASK (inbound.ts 8040–8049)'),

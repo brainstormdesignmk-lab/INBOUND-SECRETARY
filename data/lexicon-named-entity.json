@@ -43,7 +43,8 @@
       "correction_reminder": [
         "91 не е земен во предвид",
         "91 не е земена предвид",
-        "не си го зела 91 предвид"
+        "не си го зела 91 предвид",
+        "не е земен 91 во предвид"
       ],
       "pronoun_plus_eb": [
         "па види да за него и за 91",
@@ -86,7 +87,8 @@
       "correction_reminder": [
         "91 ne e zemen vo predvid",
         "91 ne e zemena predvid",
-        "ne si go zela 91 predvid"
+        "ne si go zela 91 predvid",
+        "ne e zemen 91 vo predvid"
       ],
       "pronoun_plus_eb": [
         "pa vidi da za nego i za 91",
@@ -234,8 +236,8 @@
     "detectors_lines": 14779,
     "agents_md_lines": 4231,
     "tests_files": 464,
-    "drift_lines": 190730,
-    "chat_rows": 683,
+    "drift_lines": 190917,
+    "chat_rows": 728,
     "bank_rows": 229,
     "feed_names": 5873
   },

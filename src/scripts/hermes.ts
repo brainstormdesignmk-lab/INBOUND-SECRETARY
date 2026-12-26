@@ -153,7 +153,10 @@ async function main(): Promise<void> {
     addressStore = new AddressChangeStore(db);
     leadStore = new LeadWatchStore(db);
     pendingPrices = priceStore.listPending()
-      .map(r => ({ id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice }));
+      .map(r => ({
+        id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice,
+        clean_old: r.cleanOld, clean_new: r.cleanNew, agency_percent: r.agencyPercent,
+      }));
     pendingAddresses = addressStore.listPending()
       .map(r => ({ id: r.id, eb: r.eb, old_address: r.oldAddress, new_address: r.newAddress }));
     pendingLeads = leadStore.listPendingSync()
@@ -193,16 +196,23 @@ async function main(): Promise<void> {
   for (const row of pendingPrices) {
     const published = await currentPublishedPrice(cfg.propertyDataUrl, row.eb);
     const oldLabel = published !== undefined ? String(published) : (row.old_price ?? '?');
-    log(`EB ${row.eb}: ${oldLabel} → ${row.new_price}`);
+    const cleanLabel = row.clean_new != null ? ` (clean ${row.clean_old ?? '?'} → ${row.clean_new})` : '';
+    log(`EB ${row.eb}: ${oldLabel} → ${row.new_price}${cleanLabel}`);
 
     if (!priceReady || dryRun) {
       out.skipped++;
       continue;
     }
 
-    const { applied, lastStatus } = await pushWithRetry(writeCfg, {
+    // The app keeps TWO columns: price (client-facing final) and clean_price
+    // (the owner's clean figure). Send clean_price whenever the row carries it;
+    // an older/agency-only row omits the field and the edge function leaves the
+    // app's clean column untouched.
+    const priceBody: Record<string, unknown> = {
       property_number: String(row.eb), price: row.new_price,
-    });
+    };
+    if (row.clean_new != null) priceBody.clean_price = row.clean_new;
+    const { applied, lastStatus } = await pushWithRetry(writeCfg, priceBody);
 
     if (applied) {
       if (remote) {

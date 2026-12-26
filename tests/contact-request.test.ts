@@ -21,7 +21,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { loadConfig } from '../src/config';
 import { Db } from '../src/store/db';
-import { SessionStore } from '../src/fsm/session';
+import { SessionStore, freshSession } from '../src/fsm/session';
 import { Classifier } from '../src/llm/classify';
 import { Responder } from '../src/llm/respond';
 import { PropertyService, Property } from '../src/data/properties';
@@ -127,7 +127,7 @@ test('e2e: "STAPI VO KONTAKT I INFORMIRAJ ME" in closing keeps the fee protocol,
   offlineMap.close();
 });
 
-test('e2e: proxy contact outside closing → owner-contact refusal, never documents/info', async () => {
+test('e2e: proxy contact outside closing → availability claim + owner-contact consent question, never refusal/documents/info', async () => {
   const cfg = loadConfig();
   const db = new Db(':memory:');
   const sessions = new SessionStore(db);
@@ -149,23 +149,44 @@ test('e2e: proxy contact outside closing → owner-contact refusal, never docume
   const chatId = 'contact-req-e2e-2';
   const send = async (m: string) => { await handler.handle('test', chatId, m); return sessions.get(chatId)!; };
 
-  // Card shown (presentation state — NOT closing, fee not pending)
-  await send('ZA EB 76');
-  const state = sessions.get(chatId)!.state;
-  if (state === 'closing') return; // environment-dependent; the closing e2e covers it
+  // A live property on the table (presentation state — NOT closing, fee not
+  // pending). Seeded directly so the assertion never depends on how the card
+  // lane happened to leave the state.
+  // CONTRACT UPDATE (2026-12-26 live-status class): a proxy-contact request is
+  // the client asking the AGENCY to contact the owner, not a direct phone ask.
+  // Outside closing it answers with the live property's availability claim +
+  // owner-contact consent question and records the contact_owner proposal;
+  // the privacy refusal is only for direct phone/contact asks. The follow-up
+  // «DA MOZE» then gets the visit fee (fee-first).
+  const s0 = freshSession('test', chatId);
+  s0.state = 'presentation';
+  s0.slots.service = 'buy';
+  s0.slots.propertyId = 76;
+  s0.slots.interestedPropertyId = 76;
+  s0.slots.askedEb = 76;
+  s0.slots.currentBatch = [76];
+  s0.slots.presentedIds = [76];
+  sessions.set(s0);
   await send('javete se na sopstvenikot');
   const reply = sent[sent.length - 1];
+  const after = sessions.get(chatId)!;
 
   assert.ok(!/документ|лична карта|пасош/i.test(reply), `must NOT be the documents lecture: ${reply}`);
-  // The correct family: privacy refusal + owner-contact-and-report-back offer.
-  // Must match EVERY variant in the owner.contact.refusal set — the serve picks
-  // randomly, so a pin covering 5 of 6 wordings is a flaky test. Family-wide:
-  // disclosure-refusal (споделува/дава/открива), privacy stem, arrange
-  // (посета|средба), contact-owner (контакт со сопственикот / контактирам).
-  assert.ok(
-    /не\s+се\s+(споделува|дава|открива)|приватност|организирам\s+(посета|средба)|закажеме\s+термин|контакт\s+со\s+сопственикот|контактирам\s+сопственикот|директен\s+контакт/i.test(reply),
-    `must be an owner-contact refusal: ${reply}`,
-  );
+  assert.ok(!/не\s+се\s+(споделува|дава|открива)|приватност|чуваат приватни|споделуваат само по организирана|заштита на сопствениците/i.test(reply),
+    `must NOT be the privacy refusal: ${reply}`);
+  assert.match(reply, /достапен|достапна|достапно/iu, `quotes the feed availability: ${reply}`);
+  assert.match(reply, /Дали да го контактирам сопственикот за да ги потврдиме моменталната достапност и цената\?/u,
+    `asks the owner-contact consent question: ${reply}`);
+  assert.equal(after.state, 'closing', 'the status answer moves the chat to closing');
+  assert.equal(after.slots.ownerContactPending, true, 'owner contact waits for consent');
+  assert.equal(after.pendingActionProposal?.action, 'contact_owner', 'the consent question is a typed proposal');
+  assert.ok((after.pendingActionProposal?.propertyIds ?? []).includes(76), 'the proposal names EB 76');
+  assert.notEqual(after.slots.feeDisclosed, true, 'no fee before consent');
+
+  await send('DA MOZE');
+  const feeReply = sent[sent.length - 1];
+  assert.match(feeReply, /500 денари|10 евра/iu, `the go-ahead gets the visit fee: ${feeReply}`);
+  assert.ok(!/не\s+се\s+(споделува|дава|открива)|приватност/i.test(feeReply), `never the refusal: ${feeReply}`);
 
   offlineMap.close();
 });

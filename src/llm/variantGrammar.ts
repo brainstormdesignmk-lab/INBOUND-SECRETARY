@@ -1632,10 +1632,10 @@ const OFFERED_FOLLOW_UP_CLASS: ClassDef = {
   lexical: {
     cyrillic: {
       accept_bare: ['сакам', 'да', 'може', 'во ред'],
-      named_rate: ['цена за м2', 'цени по м2', 'цена по квадрат'],
-      named_comparison: ['компарација', 'споредба'],
+      named_rate: ['цена за м2', 'цени по м2', 'цена по квадрат', 'цените по квадрат', 'дај ми ги цените по квадрат', 'сакам ги цените по м2'],
+      named_comparison: ['компарација', 'споредба', 'компарација сакам'],
       named_list: ['листа', 'листата', 'цени'],
-      named_details: ['детали', 'деталите'],
+      named_details: ['детали', 'деталите', 'прикажи детали'],
       named_last_one: ['последниот', 'последниот стан'],
       named_saw_one: ['тој што го видов'],
       named_this_one: ['овој', 'оваа', 'ова'],
@@ -1644,10 +1644,10 @@ const OFFERED_FOLLOW_UP_CLASS: ClassDef = {
     },
     latin: {
       accept_bare: ['sakam', 'da', 'moze', 'vo red'],
-      named_rate: ['cena za m2', 'ceni po m2', 'cena po kvadrat'],
-      named_comparison: ['komparacija', 'sporedba'],
+      named_rate: ['cena za m2', 'ceni po m2', 'cena po kvadrat', 'cenite po kvadrat', 'daj mi gi cenite po kvadrat', 'sakam gi cenite po m2'],
+      named_comparison: ['komparacija', 'sporedba', 'komparacija sakam'],
       named_list: ['lista', 'listata'],
-      named_details: ['detali', 'detalite'],
+      named_details: ['detali', 'detalite', 'prikazi detali'],
       named_last_one: ['posledniot', 'posledniot stan'],
       named_saw_one: ['toj sto go vidov'],
       named_this_one: ['ovoj', 'ovaa', 'ova'],
@@ -1656,10 +1656,10 @@ const OFFERED_FOLLOW_UP_CLASS: ClassDef = {
     },
     english: {
       accept_bare: ['yes', 'ok', 'please', 'sure', 'go ahead'],
-      named_rate: ['price per m2', 'price per square metre', 'price per m²'],
-      named_comparison: ['comparison', 'compare them'],
+      named_rate: ['price per m2', 'price per square metre', 'price per m²', 'give me the prices per square metre'],
+      named_comparison: ['comparison', 'compare them', 'comparison please'],
       named_list: ['list', 'the list'],
-      named_details: ['details', 'the details'],
+      named_details: ['details', 'the details', 'show details'],
       named_last_one: ['the last one', 'the last flat'],
       named_saw_one: ['the one i saw'],
       named_this_one: ['this one'],
@@ -1805,7 +1805,7 @@ const SOLD_OR_WITHDRAWN_CLASS: ClassDef = {
         'зошто го нема', 'зошто ја нема', 'зошто го нема на оглас',
         'го видов на оглас', 'ја видов на оглас', 'видов на оглас',
         'го видов на сајт', 'ја видов на сајтот', 'го видов на страната',
-        'каков е статусот', 'дали е слободен', 'дали е слободна',
+        'каков е статусот', 'дали е слободен', 'дали е слободна', 'достапен ли е уште',
       ],
       release_date_question: [
         'кога ќе биде слободен', 'кога ќе биде слободна',
@@ -1829,7 +1829,7 @@ const SOLD_OR_WITHDRAWN_CLASS: ClassDef = {
         'zosto go nema', 'zosto ja nema', 'zosto go nema na oglas',
         'go vidov na oglas', 'ja vidov na oglas', 'vidov na oglas',
         'go vidov na sajt', 'ja vidov na sajtot', 'go vidov na stranata',
-        'kakov e statusot', 'dali e sloboden', 'dali e slobodna',
+        'kakov e statusot', 'dali e sloboden', 'dali e slobodna', 'dostapen li e uste',
       ],
       release_date_question: [
         'koga kje bide sloboden', 'koga kje bide slobodna',
@@ -1843,7 +1843,7 @@ const SOLD_OR_WITHDRAWN_CLASS: ClassDef = {
     english: {
       status_question: [
         'what about it', 'what about the flat', 'what happened to it',
-        'sold or', 'sold or withdrawn', "sold or withdrawn at owner's request",
+        'sold or', 'sold or withdrawn', "sold or withdrawn at owner's request", 'is it sold or withdrawn', 'still available',
         'is it sold', 'was it sold', 'is it rented', 'has it been rented',
         'is it withdrawn', 'is it taken', 'is it gone', 'is it still available',
         'is it available', 'is it active', 'is it reserved', 'why is it gone',
@@ -1888,6 +1888,7 @@ const NAMED_ENTITY_CLASS: ClassDef = {
       ],
       correction_reminder: [
         '91 не е земен во предвид', '91 не е земена предвид', 'не си го зела 91 предвид',
+        'не е земен 91 во предвид',
       ],
       pronoun_plus_eb: [
         'па види да за него и за 91', 'за него и за 91', 'него и 91', 'за неа и за 91',
@@ -1906,6 +1907,7 @@ const NAMED_ENTITY_CLASS: ClassDef = {
       ],
       correction_reminder: [
         '91 ne e zemen vo predvid', '91 ne e zemena predvid', 'ne si go zela 91 predvid',
+        'ne e zemen 91 vo predvid',
       ],
       pronoun_plus_eb: [
         'pa vidi da za nego i za 91', 'za nego i za 91', 'nego i 91', 'za nea i za 91',
@@ -1945,6 +1947,8 @@ const PLATZ_AREA_CLASS: ClassDef = {
         'сакам да купам плац во центар', 'сакам да купам плац',
         'барам плац за купување во центар', 'треба ми плац во центар',
         'ми треба плац за купување', 'купете ми плац во центар',
+        'ми треба плац во центар за купување', 'плац во центар барам да купувам',
+        'во центар сакам да купувам плац',
       ],
       plac_price_given: ['до 500000', 'до 500.000 евра', 'буџет до 500000', 'до 300000 евра'],
     },
@@ -1953,6 +1957,8 @@ const PLATZ_AREA_CLASS: ClassDef = {
         'plac sakam da kupam vo centar', 'plac sakam da kupam',
         'sakam da kupam plac vo centar', 'baram plac za kupuvanje vo centar',
         'treba mi plac vo centar', 'mi treba plac za kupuvanje',
+        'mi treba plac vo centar za kupuvanje', 'plac vo centar baram da kupuvam',
+        'vo centar sakam da kupuvam plac',
       ],
       plac_price_given: ['do 500000', 'do 500.000 evra', 'budzet do 500000', 'do 300000 evra'],
     },
@@ -1960,7 +1966,7 @@ const PLATZ_AREA_CLASS: ClassDef = {
       plac_request: [
         'i want to buy a plot in centar', 'i want to buy a land plot',
         'looking for a plot in centar', 'looking for a land plot for sale in centar',
-        'i need a plot in centar', 'i need a plot for sale',
+        'i need a plot in centar', 'i need a plot for sale', 'i need a plot in centar to buy',
       ],
       plac_price_given: ['up to 500000', 'budget up to 500000', 'up to 500,000 euros'],
     },
@@ -1984,6 +1990,7 @@ const DBE_TOLD_YOU_CLASS: ClassDef = {
       dbe_told_you: [
         'дбе спални ти кажав', 'дбе спални ти реков', 'две спални ти кажав',
         'две спални веќе ти реков', 'две спални ти напишав',
+        'две спални веќе ти кажав', 'две спални соби ти реков',
       ],
     },
     latin: {
@@ -1991,6 +1998,7 @@ const DBE_TOLD_YOU_CLASS: ClassDef = {
       dbe_told_you: [
         'dbe spalni ti kazav', 'dbe spalni ti rekov', 'dve spalni ti kazav',
         'dve spalni vekje ti rekov', 'dve spalni ti napisav',
+        'dve spalni vekje ti kazav', 'dve spalni sobi ti rekov',
       ],
     },
     english: {
@@ -2014,26 +2022,28 @@ const PLACE_RING_HOUSE_CLASS: ClassDef = {
       house_near_place: [
         'сакам да купам куќа во близина на влае', 'куќа во близина на влае',
         'барам куќа во близина на влае', 'куќа близу влае', 'сакам куќа накај влае',
+        'во близина на влае сакам да купам куќа', 'близу влае барам куќа',
       ],
       house_area_search: [
         'куќа сакам да купам во влае', 'сакам да купам куќа во влае',
-        'куќа во влае', 'барам куќа во влае', 'куќа накај влае',
+        'куќа во влае', 'барам куќа во влае', 'куќа накај влае', 'во влае сакам куќа',
       ],
     },
     latin: {
       house_near_place: [
         'sakam da kupam kukja vo blizina na vlae', 'kukja vo blizina na vlae',
         'baram kukja vo blizina na vlae', 'kukja blizu vlae', 'sakam kukja nakaj vlae',
+        'vo blizina na vlae sakam da kupam kukja', 'blizu vlae baram kukja',
       ],
       house_area_search: [
         'kukja sakam da kupam vo vlae', 'sakam da kupam kukja vo vlae',
-        'kukja vo vlae', 'baram kukja vo vlae', 'kukja nakaj vlae',
+        'kukja vo vlae', 'baram kukja vo vlae', 'kukja nakaj vlae', 'vo vlae sakam kukja',
       ],
     },
     english: {
       house_near_place: [
         'i want to buy a house near vlae', 'house near vlae', 'house close to vlae',
-        'looking for a house near vlae',
+        'looking for a house near vlae', 'a house near vlae i want to buy',
       ],
       house_area_search: [
         'i want to buy a house in vlae', 'house for sale in vlae',
@@ -2060,11 +2070,13 @@ const WHICH_NEIGHBORHOOD_CLASS: ClassDef = {
         'во која населба има куќи на продажба',
         'во која населба имате куќи',
         'каде имате куќи на продажба', 'каде има куќи на продажба',
+        'куќи на продажба во која населба имате',
       ],
       which_areas_have_type: [
         'во кои населби имате куќи на продажба',
         'во кои населби има куќи на продажба',
         'во кои населби имате куќи', 'во кои населби има куќи',
+        'во кои населби има куќи за продажба',
       ],
     },
     latin: {
@@ -2073,20 +2085,22 @@ const WHICH_NEIGHBORHOOD_CLASS: ClassDef = {
         'vo koja naselba imate kukji na prodazba',
         'vo koja naselba ima kukji na prodazba',
         'vo koja naselba imate kukji', 'kade imate kukji na prodazba',
+        'kukji na prodazba vo koja naselba imate',
       ],
       which_areas_have_type: [
         'vo koi naselbi imate kukji na prodazba', 'vo koi naselbi ima kukji na prodazba',
-        'vo koi naselbi imate kukji',
+        'vo koi naselbi imate kukji', 'vo koi naselbi ima kukji za prodazba',
       ],
     },
     english: {
       which_neighborhood_has: [
         'which neighborhood has houses for sale', 'in which neighborhood do you have houses for sale',
         'where do you have houses for sale', 'which neighborhood has houses',
+        'houses for sale in which neighborhood do you have',
       ],
       which_areas_have_type: [
         'which neighborhoods have houses for sale', 'in which neighborhoods do you have houses for sale',
-        'where do you have houses',
+        'where do you have houses', 'houses for sale in which neighborhoods do you have',
       ],
     },
   },
@@ -2107,6 +2121,7 @@ const NEIGHBORHOOD_SEARCH_CLASS: ClassDef = {
         'во визбегово имате нешто', 'имате нешто во визбегово',
         'има ли нешто во визбегово', 'во визбегово има ли нешто',
         'нешто во визбегово имате', 'да не имате нешто во визбегово',
+        'во визбегово има нешто',
       ],
       something_in_place: ['нешто во визбегово', 'нешто за визбегово', 'нешто има во визбегово'],
     },
@@ -2115,6 +2130,7 @@ const NEIGHBORHOOD_SEARCH_CLASS: ClassDef = {
         'vo vizbegovo imate nesto', 'imate nesto vo vizbegovo',
         'ima li nesto vo vizbegovo', 'vo vizbegovo ima li nesto',
         'nesto vo vizbegovo imate', 'da ne imate nesto vo vizbegovo',
+        'vo vizbegovo ima nesto',
       ],
       something_in_place: ['nesto vo vizbegovo', 'nesto za vizbegovo', 'nesto ima vo vizbegovo'],
     },
@@ -2148,6 +2164,8 @@ const MORE_EXPENSIVE_CLASS: ClassDef = {
         'може и поскапо нешто во бутел или визбегово',
         'поскапо нешто во бутел', 'поскапо во визбегово',
         'поскапо нешто во бутел или влае',
+        'во визбегово нешто поскапо', 'во бутел нешто поскапо',
+        'нешто поскапо во бутел', 'поскапо во бутел или визбегово може',
       ],
       more_expensive_told_you: [
         'поскапо ти реков', 'поскапо ти кажав', 'веќе ти реков поскапо',
@@ -2163,6 +2181,8 @@ const MORE_EXPENSIVE_CLASS: ClassDef = {
         'moze i poskapo nesto vo butel ili vizbegovo',
         'poskapo nesto vo butel', 'poskapo vo vizbegovo',
         'poskapo nesto vo butel ili vlae',
+        'vo vizbegovo nesto poskapo', 'vo butel nesto poskapo',
+        'nesto poskapo vo butel', 'poskapo vo butel ili vizbegovo moze',
       ],
       more_expensive_told_you: [
         'poskapo ti rekov', 'poskapo ti kazav', 'vekje ti rekov poskapo',
@@ -2177,6 +2197,7 @@ const MORE_EXPENSIVE_CLASS: ClassDef = {
       more_expensive_with_places: [
         'something more expensive in butel or vizbegovo',
         'something pricier in butel or vizbegovo',
+        'something more expensive in butel', 'i want something more expensive in butel',
       ],
       more_expensive_told_you: [
         'i told you more expensive', 'more expensive i told you',
@@ -2207,6 +2228,9 @@ const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
         'имавте еден трисобен стан во маџар маало',
         'имавте еден двособен стан во маџар маало',
         'имавте трособен стан во маџар маало',
+        'во маџар маало имавте еден трособен стан',
+        'во маџар маало имавте трособен стан',
+        'трособен стан во маџар маало имавте',
       ],
       forgot_number: [
         'евидентниот број не го запишав',
@@ -2225,6 +2249,8 @@ const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
         'трисобниот стан што го видов во маџар маало',
         'станот во маџар маало што го видов',
         'го видов станот во маџар маало',
+        'во маџар маало го видов станот',
+        'станот во маџар маало го видов',
       ],
       type_area_ref: [
         'станот во маџар маало',
@@ -2246,6 +2272,9 @@ const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
         'imavte eden trisoben stan vo Madzhar Maalo',
         'imavte eden dvosoben stan vo Madzhar Maalo',
         'imavte trosoben stan vo Madzhar Maalo',
+        'vo Madzhar Maalo imavte eden trosoben stan',
+        'vo Madzhar Maalo imavte trosoben stan',
+        'trosoben stan vo Madzhar Maalo imavte',
       ],
       forgot_number: [
         'evidentskiot broj ne go zapisav',
@@ -2264,6 +2293,8 @@ const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
         'trosobniot stan sto go vidov vo Madzhar Maalo',
         'stanot vo Madzhar Maalo sto go vidov',
         'go vidov stanot vo Madzhar Maalo',
+        'vo Madzhar Maalo go vidov stanot',
+        'stanot vo Madzhar Maalo go vidov',
       ],
       type_area_ref: [
         'stanot vo Madzhar Maalo',
@@ -2285,6 +2316,7 @@ const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
         'you had a three-bedroom apartment in Madzhar Maalo',
         'you had a two-bedroom flat in Madzhar Maalo',
         'you had a three-bedroom flat in Madjar Maalo',
+        'in Madzhar Maalo you had a three-bedroom flat',
       ],
       forgot_number: [
         'i did not write down the reference number',
@@ -2303,6 +2335,7 @@ const FIND_THE_PROPERTY_HELPFUL_CLASS: ClassDef = {
         'the flat that i saw in Madzhar Maalo',
         'the three-bedroom flat i saw in Madzhar Maalo',
         'the flat in Madzhar Maalo that i saw',
+        'i saw the flat in Madzhar Maalo',
       ],
       type_area_ref: [
         'the flat in Madzhar Maalo',
@@ -2333,13 +2366,13 @@ const PRICES_NOT_SET_BY_AGENCY_CLASS: ClassDef = {
   ],
   lexical: {
     cyrillic: {
-      plural_prices_expensive: ['скапи се цениве'],
-      singular_price_expensive: ['цената е скапа'],
+      plural_prices_expensive: ['скапи се цениве', 'цените се скапи', 'цените се многу скапи', 'многу скапи цени'],
+      singular_price_expensive: ['цената е скапа', 'цената е многу скапа', 'скапа е цената'],
       bare_expensive: ['скапо е', 'скапи'],
     },
     latin: {
-      plural_prices_expensive: ['skapi se cenive'],
-      singular_price_expensive: ['cenata e skapa'],
+      plural_prices_expensive: ['skapi se cenive', 'cenite se skapi', 'cenite se mnogu skapi', 'mnogu skapi ceni'],
+      singular_price_expensive: ['cenata e skapa', 'cenata e mnogu skapa', 'skapa e cenata'],
       bare_expensive: ['skapo e', 'skapi'],
     },
     english: {
@@ -2348,6 +2381,8 @@ const PRICES_NOT_SET_BY_AGENCY_CLASS: ClassDef = {
         'the price is high',
         'the price is expensive',
         'the prices are high',
+        'the prices are too high',
+        'prices are high',
         'the price is too high',
       ],
       english_bare_expensive: ['too expensive', 'expensive'],
@@ -2355,6 +2390,105 @@ const PRICES_NOT_SET_BY_AGENCY_CLASS: ClassDef = {
   },
   colloquial: ['скапи се цениве', 'the prices are expensive'],
   inflections: ['-и/-а/-ата'],
+};
+
+/** CLASS R — THE INTERRUPTED SERVE (the 15:29 capture): the client interrupts
+ *  the current serve (the next-two pair / promised remainder / offer) with a
+ *  new reference — a specific property, a new criterion or a new question —
+ *  or resumes the paused serve later with a resume command. The grammar is the
+ *  structural form family; the resolver pauses the active serve, records the
+ *  served/leftover/remaining sets, answers the new reference first in helpful
+ *  mode and re-enters the recorded serve on a resume command. */
+const INTERRUPTED_SERVE_CLASS: ClassDef = {
+  class: 'interrupted-serve',
+  file: 'data/lexicon-interrupted-serve.json',
+  structural_forms: [
+    'property_ref_rooms_area', 'property_ref_area_rooms', 'property_ref_area', 'property_ref_seen',
+    'property_ref_rooms', 'property_ref_eb', 'property_ref_feature',
+    'new_criterion_area', 'new_criterion_cheaper', 'new_criterion_feature',
+    'new_question_price', 'new_question_availability', 'new_question_per_m2',
+    'resume_continue', 'resume_next_two', 'resume_rest',
+    'resume_back_to_list', 'resume_others',
+  ],
+  lexical: {
+    cyrillic: {
+      property_ref_rooms_area: [
+        'имавте еден стан со две спални во маџар маало',
+      ],
+      property_ref_area_rooms: [
+        'имавте еден стан во маџар маало со две спални',
+      ],
+      property_ref_area: ['станот во маџар маало'],
+      property_ref_seen: ['станот што го видов во маџар маало'],
+      property_ref_rooms: ['станот со две спални во маџар маало', 'две спални во маџар маало'],
+      property_ref_eb: ['евидентен број 91'],
+      property_ref_feature: ['оној со паркинг', 'станот со паркинг'],
+      new_criterion_area: ['во аеродром'],
+      new_criterion_cheaper: ['поевтино'],
+      new_criterion_feature: ['со паркинг'],
+      new_question_price: ['колку чини станот во маџар маало', 'колку чини евидентен број 91'],
+      new_question_availability: ['дали е достапен', 'дали е станот во маџар маало достапен', 'дали е достапен евидентен број 91'],
+      new_question_per_m2: ['цена по квадрат', 'колку е цената по м²', 'цена за м²'],
+      resume_continue: ['продолжи'],
+      resume_next_two: ['следните две'],
+      resume_rest: ['останатите'],
+      resume_back_to_list: ['врати се на листата', 'назад кон листата'],
+      resume_others: ['другите'],
+    },
+    latin: {
+      property_ref_rooms_area: [
+        'imavte eden stan so dve spalni vo Madzhar Maalo',
+        'imavte eden stan so dve spalni vo Madjar Maalo',
+      ],
+      property_ref_area_rooms: [
+        'imavte eden stan vo Madzhar Maalo so dve spalni',
+        'imavte eden stan vo Madjar Maalo so dve spalni',
+      ],
+      property_ref_area: ['stanot vo Madzhar Maalo'],
+      property_ref_seen: ['stanot sto go vidov vo Madzhar Maalo'],
+      property_ref_rooms: ['stanot so dve spalni vo Madzhar Maalo', 'dve spalni vo Madzhar Maalo'],
+      property_ref_eb: ['EB 91', 'evidenten broj 91'],
+      property_ref_feature: ['onoj so parking', 'stanot so parking'],
+      new_criterion_area: ['vo Aerodrom'],
+      new_criterion_cheaper: ['poevtino'],
+      new_criterion_feature: ['so parking'],
+      new_question_price: ['kolku cini stanot vo Madzhar Maalo', 'kolku cini EB 91'],
+      new_question_availability: ['dali e dostapen', 'dali e stanot vo Madzhar Maalo dostapen', 'dali e dostapen EB 91'],
+      new_question_per_m2: ['cena po kvadrat', 'kolku e cenata po m2', 'cena za m2'],
+      resume_continue: ['prodolzi'],
+      resume_next_two: ['slednite dve'],
+      resume_rest: ['ostanatite'],
+      resume_back_to_list: ['vrati se na listata', 'nazad kon listata'],
+      resume_others: ['drugite'],
+    },
+    english: {
+      property_ref_rooms_area: [
+        'you had a two-bedroom flat in Madzhar Maalo',
+      ],
+      property_ref_area_rooms: [
+        'you had a flat in Madzhar Maalo with two bedrooms',
+      ],
+      property_ref_area: ['the flat in Madzhar Maalo'],
+      property_ref_seen: ['the one I saw in Madzhar Maalo'],
+      property_ref_rooms: ['the two-bedroom in Madzhar Maalo', 'the two-bedroom flat in Madzhar Maalo'],
+      property_ref_eb: ['EB 91'],
+      property_ref_feature: ['the one with the parking', 'the one with parking'],
+      new_criterion_area: ['in Aerodrom'],
+      new_criterion_cheaper: ['cheaper'],
+      new_criterion_feature: ['with parking'],
+      new_question_price: ['how much is the flat in Madzhar Maalo', 'how much is EB 91'],
+      new_question_availability: ['is it available', 'is the flat in Madzhar Maalo available', 'is EB 91 available', 'is it still available'],
+      new_question_per_m2: ['the price per m²', 'price per m2', 'what is the price per square meter'],
+      resume_continue: ['continue', 'go on'],
+      resume_next_two: ['the next two', 'next two'],
+      resume_rest: ['the rest'],
+      resume_back_to_list: ['go back to the list', 'back to the list'],
+      resume_others: ['the others'],
+    },
+  },
+  colloquial: ['имавте еден стан со две спални во маџар маало', 'IMAVTE EDEN STAN SO DVE SPALNI VO MADJAR MAALO', 'continue', 'продолжи'],
+  inflections: ['-от/-та/-то', 'стан/станот/станови', '-ен/-на'],
+  combination_typos: true,
 };
 
 /** CLASS N — the terminal echo (the reflected frame captured after
@@ -2401,6 +2535,768 @@ const TERMINAL_ECHO_CLASS: ClassDef = {
   inflections: [],
 };
 
+/** CLASS S — SPECIFIC PROPERTY INFO (the [13:42] capture): the client asks
+ *  for information about a specific property named by type + area (often a
+ *  definite adjective without the noun: «двособниот во Ѓорче»). The class
+ *  resolves the feed row by region + type/bedrooms and serves THAT property,
+ *  never the previous described pair or a nearest alternative. */
+const SPECIFIC_PROPERTY_INFO_CLASS: ClassDef = {
+  class: 'specific-property-info',
+  file: 'data/lexicon-specific-property-info.json',
+  structural_forms: [
+    'info_ask_type_area', 'type_area_ref', 'flat_area_ref',
+    'info_about_flat_area', 'what_about_type_area',
+  ],
+  lexical: {
+    cyrillic: {
+      info_ask_type_area: [
+        'дај ми инфо за двособниот во ѓорче',
+        'дај ми инфо за двособниот во ѓорче петров',
+        'дај ми инфо за станот во ѓорче',
+        'дај ми информации за двособниот во ѓорче',
+        'инфо за двособниот во ѓорче',
+        'информирај ме за двособниот во ѓорче',
+      ],
+      type_area_ref: [
+        'двособниот во ѓорче',
+        'двособниот во ѓорче петров',
+        'двособниот стан во ѓорче',
+        'двособниот стан во ѓорче петров',
+      ],
+      flat_area_ref: [
+        'станот во ѓорче',
+        'станот во ѓорче петров',
+      ],
+      info_about_flat_area: [
+        'инфото за станот во ѓорче',
+        'информациите за станот во ѓорче',
+      ],
+      what_about_type_area: [
+        'што е со двособниот во ѓорче',
+        'што со двособниот во ѓорче',
+      ],
+    },
+    latin: {
+      info_ask_type_area: [
+        'daj mi info za dvosobniot vo Gjorche',
+        'daj mi info za dvosobniot vo Gjorche Petrov',
+        'daj mi info za dvosobniot vo Gjorce',
+        'daj mi info za dvosobniot vo Gjorce Petrov',
+        'daj mi info za stanot vo Gjorche',
+        'daj mi informacii za dvosobniot vo Gjorche',
+        'info za dvosobniot vo Gjorche',
+      ],
+      type_area_ref: [
+        'dvosobniot vo Gjorche',
+        'dvosobniot vo Gjorche Petrov',
+        'dvosobniot vo Gjorce',
+        'dvosobniot vo Gjorce Petrov',
+        'dvosobniot stan vo Gjorche',
+        'dvosobniot stan vo Gjorche Petrov',
+      ],
+      flat_area_ref: [
+        'stanot vo Gjorche',
+        'stanot vo Gjorche Petrov',
+        'stanot vo Gjorce',
+      ],
+      info_about_flat_area: [
+        'infoto za stanot vo Gjorche',
+        'informaciite za stanot vo Gjorche',
+      ],
+      what_about_type_area: [
+        'sto e so dvosobniot vo Gjorche',
+        'sto so dvosobniot vo Gjorche',
+      ],
+    },
+    english: {
+      info_ask_type_area: [
+        'give me info about the two-bedroom flat in Gjorche',
+        'give me info about the two-bedroom flat in Gjorche Petrov',
+        'give me information about the two-bedroom flat in Gjorche',
+        'info about the two-bedroom flat in Gjorche',
+        'show me info about the two-bedroom flat in Gjorche',
+      ],
+      type_area_ref: [
+        'the two-bedroom flat in Gjorche',
+        'the two-bedroom flat in Gjorche Petrov',
+        'the flat with two bedrooms in Gjorche',
+      ],
+      flat_area_ref: [
+        'the flat in Gjorche',
+        'the flat in Gjorche Petrov',
+        'the apartment in Gjorche',
+      ],
+      info_about_flat_area: [
+        'the info about the flat in Gjorche',
+        'the information about the flat in Gjorche',
+        'info about the flat in Gjorche Petrov',
+      ],
+      what_about_type_area: [
+        'what about the two-bedroom flat in Gjorche',
+        'what about the two-bedroom flat in Gjorche Petrov',
+        'what about the flat in Gjorche',
+      ],
+    },
+  },
+  colloquial: ['двособниот во ѓорче', 'the two-bedroom flat in Gjorche'],
+  inflections: ['-от/-иот/-ата', 'двособен/двособниот'],
+};
+
+/** CLASS fee-resistance: fee objections, refusals, charge accusations and
+ *  practice disapproval (the visit-fee rungs). The lexicon/typo table is
+ *  generated from this grammar. */
+export const FEE_RESISTANCE_CLASS: ClassDef = {
+  "class": "fee-resistance",
+  "file": "data/lexicon-fee-resistance.json",
+  "structural_forms": [
+    "charge_money_viewing",
+    "charge_accusation",
+    "charge_question",
+    "trailing_why_accusation",
+    "refusal_viewing",
+    "universal_claim",
+    "value_complaint",
+    "practice_disapproval",
+    "practice_disbelief",
+    "negated_evaluation",
+    "hesitation",
+    "rhetorical_challenge",
+    "fee_existence_refusal"
+  ],
+  "lexical": {
+    "cyrillic": {
+      "charge_money_viewing": [
+        "аман бе , сега пари и за разгледување",
+        "пари за разгледување",
+        "пари за гледање",
+        "пари за отворање стан"
+      ],
+      "charge_accusation": [
+        "пари за разгледување барате",
+        "земате пари за разгледување",
+        "наплаќате за разгледување"
+      ],
+      "charge_question": [
+        "наплатувате",
+        "наплаќате",
+        "дали наплаќате"
+      ],
+      "trailing_why_accusation": [
+        "пари за разгледување земате зошто",
+        "пари за разгледување барате зошто"
+      ],
+      "refusal_viewing": [
+        "не сакам да платам за разгледување",
+        "не платам за разгледување",
+        "не прифаќам надомест за разгледување"
+      ],
+      "universal_claim": [
+        "никој не наплатува за разгледување",
+        "само вие земате пари за разгледување",
+        "сите други не наплатуваат за разгледување"
+      ],
+      "value_complaint": [
+        "300 денари за разгледување е скапо",
+        "многу е скапо за разгледување",
+        "превисоко е за разгледување"
+      ],
+      "practice_disapproval": [
+        "не ми се допаѓа ваков принцип на работа",
+        "не ми се допаѓа вашиот пристап",
+        "не ми е ок оваа политика"
+      ],
+      "practice_disbelief": [
+        "па ова е невидено до сега",
+        "ова е невидено до сега",
+        "ова е нечуено до сега",
+        "ова не е видено до сега",
+        "ова не е слушнато никогаш",
+        "не сум видел вакво нешто до сега",
+        "не сум чул вакво нешто досега",
+        "не сме виделе вакво нешто",
+        "вакво нешто не се гледа"
+      ],
+      "negated_evaluation": [
+        "ова не ви е добро уопште",
+        "ова не е добро",
+        "не е добро",
+        "не е во ред",
+        "ова не е ок",
+        "не е нормално",
+        "не е фер",
+        "не е прифатливо",
+        "не е логично",
+        "не е тоа тоа",
+        "не чини",
+        "не вреди"
+      ],
+      "hesitation": [
+        "не знам",
+        "се мислам",
+        "не сум сигурен"
+      ],
+      "rhetorical_challenge": [
+        "каде се видело пари за разгледување",
+        "од каде пари за разгледување",
+        "каде пишува дека се плаќа за разгледување"
+      ],
+      "fee_existence_refusal": [
+        "не треба такса за разгледување",
+        "нема пари за разгледување",
+        "нема наплата за разгледување"
+      ]
+    },
+    "latin": {
+      "charge_money_viewing": [
+        "aman be , sega pari i za razgleduvanje",
+        "pari za razgleduvanje",
+        "pari za gledanje",
+        "pari za otvaranje stan"
+      ],
+      "charge_accusation": [
+        "pari za razgleduvanje barate",
+        "zemate pari za razgleduvanje",
+        "naplakjate za razgleduvanje"
+      ],
+      "charge_question": [
+        "naplatuvate",
+        "naplakjate",
+        "dali naplakjate"
+      ],
+      "trailing_why_accusation": [
+        "pari za razgleduvanje zemate zosto",
+        "pari za razgleduvanje barate zosto"
+      ],
+      "refusal_viewing": [
+        "ne sakam da platam za razgleduvanje",
+        "ne platam za razgleduvanje",
+        "ne prifakjam nadomest za razgleduvanje"
+      ],
+      "universal_claim": [
+        "nikoj ne naplatuva za razgleduvanje",
+        "samo vie zemate pari za razgleduvanje",
+        "site drugi ne naplatuvaat za razgleduvanje"
+      ],
+      "value_complaint": [
+        "300 denari za razgleduvanje e skapo",
+        "mnogu e skapo za razgleduvanje",
+        "previsoko e za razgleduvanje"
+      ],
+      "practice_disapproval": [
+        "ne mi se dopagja vakov princip na rabota",
+        "ne mi se dopagja vasiot pristap",
+        "ne mi e ok ovaa politika"
+      ],
+      "practice_disbelief": [
+        "pa ova e nevideno do sega",
+        "ova e nevideno do sega",
+        "ova e nechueno do sega",
+        "ova ne e videno do sega",
+        "ova ne e slushato nikogas",
+        "ne sum videl vakvo neshto do sega",
+        "ne sum chul vakvo neshto dosega",
+        "ne sme videle vakvo neshto",
+        "vakvo neshto ne se gleda"
+      ],
+      "negated_evaluation": [
+        "ne , ova ne vi e dobro uopste",
+        "ova ne e dobro",
+        "ne e dobro",
+        "ne e vo red",
+        "ova ne e ok",
+        "ne e normalno",
+        "ne e fer",
+        "ne e prifatlivo",
+        "ne e logicno",
+        "ne e toa toa",
+        "ne cini",
+        "ne vredi"
+      ],
+      "hesitation": [
+        "ne znam",
+        "se mislam",
+        "ne sum siguren"
+      ],
+      "rhetorical_challenge": [
+        "kade se videlo pari za razgleduvanje",
+        "od kade pari za razgleduvanje",
+        "kade pisuva deka se plakja za razgleduvanje"
+      ],
+      "fee_existence_refusal": [
+        "ne treba taksa za razgleduvanje",
+        "nema pari za razgleduvanje",
+        "nema naplata za razgleduvanje"
+      ]
+    },
+    "english": {
+      "charge_money_viewing": [
+        "money for viewing",
+        "money for the viewing",
+        "money for visit"
+      ],
+      "charge_accusation": [
+        "you charge money for viewing",
+        "you charge for the viewing",
+        "you ask money for viewing"
+      ],
+      "charge_question": [
+        "do you charge",
+        "do you charge a fee",
+        "are you charging"
+      ],
+      "trailing_why_accusation": [
+        "you charge money for viewing, why",
+        "money for viewing, why"
+      ],
+      "refusal_viewing": [
+        "i will not pay for the viewing",
+        "i refuse to pay for the viewing",
+        "i do not want to pay for the viewing"
+      ],
+      "universal_claim": [
+        "nobody charges for viewing",
+        "other agencies do not charge for viewing",
+        "only you charge for viewing"
+      ],
+      "value_complaint": [
+        "the viewing fee is too expensive",
+        "the viewing fee is too high",
+        "500 denars for viewing is too much"
+      ],
+      "practice_disapproval": [
+        "i do not like this policy",
+        "i do not like your approach",
+        "i don't like this practice"
+      ],
+      "practice_disbelief": [
+        "this has never been seen before",
+        "this is unheard of",
+        "i have never seen such a thing",
+        "never seen anything like this before",
+        "i have never heard of this",
+        "this is unseen"
+      ],
+      "negated_evaluation": [
+        "no, this is not good for you at all",
+        "this is not good",
+        "this is not ok",
+        "this is not okay",
+        "this is not fine",
+        "this is not acceptable",
+        "this is not fair",
+        "this is not normal",
+        "i do not accept this",
+        "i do not agree with this"
+      ],
+      "hesitation": [
+        "i do not know",
+        "i am not sure",
+        "i need to think"
+      ],
+      "rhetorical_challenge": [
+        "where did you see money for viewing",
+        "where did you see a viewing fee",
+        "where did you read about the viewing fee"
+      ],
+      "fee_existence_refusal": [
+        "there should be no viewing fee",
+        "you should not charge for viewing",
+        "no fee for viewing"
+      ]
+    }
+  },
+  "colloquial": [
+    "пари за разгледување",
+    "pari za razgleduvanje",
+    "money for viewing"
+  ],
+  "inflections": [
+    "-а/-ата/-и/-ите"
+  ]
+};
+
+/** CLASS availability-followup (the 2026-12-26 case 2 capture): the client
+ *  follows up the availability ack with a verify/status/contact request. The
+ *  standard visit protocol owns the answer: the visit fee is disclosed first,
+ *  then the normal fee -> contact -> time -> owner-confirm flow runs. */
+export const AVAILABILITY_FOLLOWUP_CLASS: ClassDef = {
+  class: 'availability-followup',
+  file: 'data/lexicon-availability-followup.json',
+  structural_forms: [
+    'verify_status',
+    'verify_availability',
+    'check_and_report',
+    'see_whats_up',
+    'contact_general',
+    'contact_price',
+    'contact_wait',
+    'contact_imperative',
+  ],
+  lexical: {
+    cyrillic: {
+      verify_status: [
+        'провери што е како е',
+        'провери како е',
+        'провери што се случува',
+        'провери што има ново',
+        'провери што е со тоа',
+      ],
+      verify_availability: [
+        'провери достапност па кажи ми',
+        'провери достапно ли е',
+        'провери дали е достапен',
+        'провери дали е достапна',
+        'провери уште ли е достапен',
+        'провери дали сè уште се продава',
+        'провери дали е уште на продажба',
+      ],
+      check_and_report: [
+        'провери молим те па кажи',
+        'провери молким те па кажи',
+        'провери го те молам па кажи ми',
+        'провери и кажи ми',
+        'провери па кажи ми',
+        'провери го и извести ме',
+        'провери и јави ми',
+      ],
+      see_whats_up: [
+        'па види како стојат стварите па кажи ми',
+        'види како стојат работите па кажи ми',
+        'види што е со него па кажи ми',
+        'види што е со неа па кажи ми',
+        'види што е со нејзе',
+        'да да , види што е со нејзе',
+        'да да види што е со неа',
+        'види што е како е',
+      ],
+      contact_general: [
+        'контактирај го, прашај како стојат работите',
+        'контактирај го сопственикот',
+        'контактирај го сопственикот и прашај како стојат работите',
+        'контактирај го и прашај како стојат работите',
+        'прашај го сопственикот како стојат работите',
+        'прашај како стојат работите',
+        'прашај го како стојат работите',
+        'прашај за него',
+        'прашај го за него',
+        'прашај за неа',
+        'прашај го за неа',
+      ],
+      contact_price: [
+        'контактирај го сопственикот, прашај за цената',
+        'прашај го сопственикот за цената',
+        'контактирај го и прашај за цената',
+        'прашај за цената кај сопственикот',
+        'прашај го сопственикот колку е цената',
+      ],
+      contact_wait: [
+        'контактирај го и извести ме',
+        'контактирај го сопственикот и извести ме',
+        'прашај го и кажи ми',
+        'прашај го сопственикот и кажи ми',
+        'контактирај го па кажи ми',
+        'контактирај го и јави ми',
+      ],
+      contact_imperative: [
+        'контактирај го обавезно',
+        'контактирај го веднаш',
+        'контактирај го сопственикот веднаш',
+        'контактирај го итно',
+        'веднаш контактирај го сопственикот',
+      ],
+    },
+    latin: {
+      verify_status: [
+        'proveri sto e kako e',
+        'proveri kako e',
+        'proveri sto se slucuva',
+        'proveri sto ima novo',
+        'proveri sto e so toa',
+      ],
+      verify_availability: [
+        'proveri dostapnost pa kazi mi',
+        'proveri dostapno li e',
+        'proveri dali e dostapen',
+        'proveri dali e dostapna',
+        'proveri uste li e dostapen',
+        'proveri dali se uste prodava',
+        'proveri dali e uste na prodazba',
+      ],
+      check_and_report: [
+        'proveri molim te pa kazi',
+        'proveri molkim te pa kazi',
+        'proveri go te molam pa kazi mi',
+        'proveri i kazi mi',
+        'proveri pa kazi mi',
+        'proveri go i izvesti me',
+        'proveri i javi mi',
+      ],
+      see_whats_up: [
+        'pa vidi kako stojat stvarite pa kazi mi',
+        'vidi kako stojat rabotite pa kazi mi',
+        'vidi sto e so nego pa kazi mi',
+        'vidi sto e so nea pa kazi mi',
+        'vidi sto e so nejze',
+        'da da, vidi sto e so nejze',
+        'da da vidi sto e so nea',
+        'vidi sto e kako e',
+      ],
+      contact_general: [
+        'kontaktiraj go, prasaj kako stojat rabotite',
+        'kontaktiraj go sopstvenikot',
+        'kontaktiraj go sopstvenikot i prasaj kako stojat rabotite',
+        'kontaktiraj go i prasaj kako stojat rabotite',
+        'prasaj go sopstvenikot kako stojat rabotite',
+        'prasaj kako stojat rabotite',
+        'prasaj go kako stojat rabotite',
+        'prasaj za nego',
+        'prasaj go za nego',
+        'prasaj za nea',
+        'prasaj go za nea',
+      ],
+      contact_price: [
+        'kontaktiraj go sopstvenikot, prasaj za cenata',
+        'prasaj go sopstvenikot za cenata',
+        'kontaktiraj go i prasaj za cenata',
+        'prasaj za cenata kaj sopstvenikot',
+        'prasaj go sopstvenikot kolku e cenata',
+      ],
+      contact_wait: [
+        'kontaktiraj go i izvesti me',
+        'kontaktiraj go sopstvenikot i izvesti me',
+        'prasaj go i kazi mi',
+        'prasaj go sopstvenikot i kazi mi',
+        'kontaktiraj go pa kazi mi',
+        'kontaktiraj go i javi mi',
+      ],
+      contact_imperative: [
+        'kontaktiraj go obavezno',
+        'kontaktiraj go vednas',
+        'kontaktiraj go sopstvenikot vednas',
+        'kontaktiraj go itno',
+        'vednas kontaktiraj go sopstvenikot',
+      ],
+    },
+    english: {
+      verify_status: [
+        'check what is going on',
+        'check how it is',
+        'check what is happening',
+        'check what is new',
+      ],
+      verify_availability: [
+        'check if it is still available',
+        'check availability and tell me',
+        'check if it is still for sale',
+        'check whether it is still available',
+      ],
+      check_and_report: [
+        'check please and tell me',
+        'check it and tell me',
+        'please check and tell me',
+        'check and let me know',
+      ],
+      see_whats_up: [
+        'see how things stand and tell me',
+        'see what is up with it and tell me',
+        'see what is going on with it',
+        'yes yes, see what is up with it',
+        'yes, check what is going on',
+      ],
+      contact_general: [
+        'contact the owner and ask how things stand',
+        'contact the owner',
+        'ask the owner how things stand',
+        'ask how things stand',
+        'ask him about it',
+        'ask about it',
+      ],
+      contact_price: [
+        'contact the owner and ask about the price',
+        'ask the owner about the price',
+        'ask about the price',
+        'contact him and ask for the price',
+      ],
+      contact_wait: [
+        'contact him and let me know',
+        'contact the owner and let me know',
+        'ask him and tell me',
+        'ask the owner and tell me',
+      ],
+      contact_imperative: [
+        'contact him immediately',
+        'contact him right away',
+        'contact the owner right away',
+        'contact him now',
+      ],
+    },
+  },
+  colloquial: ['провери што е како е', 'proveri sto e kako e', 'check what is up'],
+  inflections: ['-и/-ете', 'провери/проверете'],
+};
+
+export const SINGLE_PROPERTY_VISIT_ASK_CLASS: ClassDef = {
+  class: 'single-property-visit-ask',
+  file: 'data/lexicon-single-property-visit-ask.json',
+  structural_forms: [
+    'eb_visit_time', 'eb_visit_seen',
+    'the_eb_visit', 'the_one_eb_visit', 'the_one_i_saw_visit',
+    'it_visit', 'this_one_visit', 'he_visit',
+    'explicit_pair_visit',
+  ],
+  lexical: {
+    cyrillic: {
+      eb_visit_time: [
+        'кога може да се посети 66',
+        'кога ќе може да се посети 66',
+        'кога може да се посетат 66',
+        'кога може да се посети 82',
+      ],
+      eb_visit_seen: [
+        'кога може да се види 66',
+        'кога ќе може да се види 66',
+        'кога може да се погледне 66',
+      ],
+      the_eb_visit: [
+        'кога може да се посети 66-от',
+        'кога може да се види 66-от',
+        'кога може да се посети станот 66',
+      ],
+      the_one_eb_visit: [
+        'кога може да се посети едниот 66',
+        'кога може да се посети тој 66',
+        'кога може да се посети оној 66',
+      ],
+      the_one_i_saw_visit: [
+        'кога може да се посети тој што го видов',
+        'кога може да се посети тоа што го видов',
+        'кога може да се посети оној што го видов',
+      ],
+      it_visit: [
+        'кога може да се посети тоа',
+        'кога може да се посети него',
+        'кога може да се види тоа',
+      ],
+      this_one_visit: [
+        'кога може да се посети овој',
+        'кога може да се посети оваа',
+        'кога може да се посети ова',
+      ],
+      he_visit: [
+        'кога може да се посети тој',
+        'кога може да се посети него',
+        'кога може да се посети станот',
+      ],
+      explicit_pair_visit: [
+        'кога може да се посети 66 и 82',
+        'кога може да се посети 66 и 82-от',
+        'кога ќе може да се посетат 66 и 82',
+        'кога може да се видат 66 и 82',
+      ],
+    },
+    latin: {
+      eb_visit_time: [
+        'koga moze da se poseti 66',
+        'koga kje moze da se poseti 66',
+        'koga moze da se posetat 66',
+        'koga moze da se poseti 82',
+      ],
+      eb_visit_seen: [
+        'koga moze da se vidi 66',
+        'koga kje moze da se vidi 66',
+        'koga moze da se pogledne 66',
+      ],
+      the_eb_visit: [
+        'koga moze da se poseti 66-ot',
+        'koga moze da se vidi 66-ot',
+        'koga moze da se poseti stanot 66',
+      ],
+      the_one_eb_visit: [
+        'koga moze da se poseti edniot 66',
+        'koga moze da se poseti toj 66',
+        'koga moze da se poseti onoj 66',
+      ],
+      the_one_i_saw_visit: [
+        'koga moze da se poseti toj sto go vidov',
+        'koga moze da se poseti toa sto go vidov',
+        'koga moze da se poseti onoj sto go vidov',
+      ],
+      it_visit: [
+        'koga moze da se poseti toa',
+        'koga moze da se poseti nego',
+        'koga moze da se vidi toa',
+      ],
+      this_one_visit: [
+        'koga moze da se poseti ovoj',
+        'koga moze da se poseti ovaa',
+        'koga moze da se poseti ova',
+      ],
+      he_visit: [
+        'koga moze da se poseti toj',
+        'koga moze da se poseti nego',
+        'koga moze da se poseti stanot',
+      ],
+      explicit_pair_visit: [
+        'koga moze da se poseti 66 i 82',
+        'koga moze da se poseti 66 i 82-ot',
+        'koga kje moze da se posetat 66 i 82',
+        'koga moze da se vidat 66 i 82',
+      ],
+    },
+    english: {
+      eb_visit_time: [
+        'when can 66 be visited',
+        'when can 66 be shown',
+        'when could 66 be visited',
+      ],
+      eb_visit_seen: [
+        'when can 66 be seen',
+        'when can 66 be viewed',
+        'when could 66 be seen',
+      ],
+      the_eb_visit: [
+        'when can the 66 be visited',
+        'when can the 66 be seen',
+        'when can flat 66 be visited',
+      ],
+      the_one_eb_visit: [
+        'when can the one 66 be visited',
+        'when can the one at 66 be visited',
+      ],
+      the_one_i_saw_visit: [
+        'when can the one i saw be visited',
+        'when can the one i saw be seen',
+        'when can that one i saw be visited',
+      ],
+      it_visit: [
+        'when can it be visited',
+        'when can it be seen',
+        'when could it be visited',
+      ],
+      this_one_visit: [
+        'when can this one be visited',
+        'when can this flat be visited',
+        'when can this property be visited',
+      ],
+      he_visit: [
+        'when can he be visited',
+        'when can him be visited',
+        'when can that one be visited',
+      ],
+      explicit_pair_visit: [
+        'when can 66 and 82 be visited',
+        'when can 66 and 82 be seen',
+        'when can flats 66 and 82 be visited',
+      ],
+    },
+  },
+  colloquial: [
+    'кога може да се посети 66', 'koga moze da se poseti 66', 'when can 66 be visited',
+  ],
+  inflections: ['-от/-иот/-ата/-ите'],
+  combination_typos: true,
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'find-the-house': FIND_THE_HOUSE_CLASS,
   'rent-not-fee': RENT_NOT_FEE_CLASS,
@@ -2420,6 +3316,7 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'comparison': COMPARISON_CLASS,
   'distance': DISTANCE_CLASS,
   'fee-scaling': FEE_SCALING_CLASS,
+  'fee-resistance': FEE_RESISTANCE_CLASS,
   'gologanov': GOLOGANOV_CLASS,
   'mixed-anchor': MIXED_ANCHOR_CLASS,
   'anchor-selection': ANCHOR_SELECTION_CLASS,
@@ -2456,7 +3353,11 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'more-expensive': MORE_EXPENSIVE_CLASS,
   'find-the-property-helpful': FIND_THE_PROPERTY_HELPFUL_CLASS,
   'prices-not-set-by-agency': PRICES_NOT_SET_BY_AGENCY_CLASS,
+  'interrupted-serve': INTERRUPTED_SERVE_CLASS,
   'terminal-echo': TERMINAL_ECHO_CLASS,
+  'specific-property-info': SPECIFIC_PROPERTY_INFO_CLASS,
+  'single-property-visit-ask': SINGLE_PROPERTY_VISIT_ASK_CLASS,
+  'availability-followup': AVAILABILITY_FOLLOWUP_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.

@@ -1,0 +1,212 @@
+{
+  "class": "availability-followup",
+  "structural_forms": [
+    "verify_status",
+    "verify_availability",
+    "check_and_report",
+    "see_whats_up",
+    "contact_general",
+    "contact_price",
+    "contact_wait",
+    "contact_imperative"
+  ],
+  "variants": {
+    "cyrillic": {
+      "verify_status": [
+        "провери што е како е",
+        "провери како е",
+        "провери што се случува",
+        "провери што има ново",
+        "провери што е со тоа"
+      ],
+      "verify_availability": [
+        "провери достапност па кажи ми",
+        "провери достапно ли е",
+        "провери дали е достапен",
+        "провери дали е достапна",
+        "провери уште ли е достапен",
+        "провери дали сè уште се продава",
+        "провери дали е уште на продажба"
+      ],
+      "check_and_report": [
+        "провери молим те па кажи",
+        "провери молким те па кажи",
+        "провери го те молам па кажи ми",
+        "провери и кажи ми",
+        "провери па кажи ми",
+        "провери го и извести ме",
+        "провери и јави ми"
+      ],
+      "see_whats_up": [
+        "па види како стојат стварите па кажи ми",
+        "види како стојат работите па кажи ми",
+        "види што е со него па кажи ми",
+        "види што е со неа па кажи ми",
+        "види што е со нејзе",
+        "да да , види што е со нејзе",
+        "да да види што е со неа",
+        "види што е како е"
+      ],
+      "contact_general": [
+        "контактирај го, прашај како стојат работите",
+        "контактирај го сопственикот",
+        "контактирај го сопственикот и прашај како стојат работите",
+        "контактирај го и прашај како стојат работите",
+        "прашај го сопственикот како стојат работите",
+        "прашај како стојат работите",
+        "прашај го како стојат работите",
+        "прашај за него",
+        "прашај го за него",
+        "прашај за неа",
+        "прашај го за неа"
+      ],
+      "contact_price": [
+        "контактирај го сопственикот, прашај за цената",
+        "прашај го сопственикот за цената",
+        "контактирај го и прашај за цената",
+        "прашај за цената кај сопственикот",
+        "прашај го сопственикот колку е цената"
+      ],
+      "contact_wait": [
+        "контактирај го и извести ме",
+        "контактирај го сопственикот и извести ме",
+        "прашај го и кажи ми",
+        "прашај го сопственикот и кажи ми",
+        "контактирај го па кажи ми",
+        "контактирај го и јави ми"
+      ],
+      "contact_imperative": [
+        "контактирај го обавезно",
+        "контактирај го веднаш",
+        "контактирај го сопственикот веднаш",
+        "контактирај го итно",
+        "веднаш контактирај го сопственикот"
+      ]
+    },
+    "latin": {
+      "verify_status": [
+        "proveri sto e kako e",
+        "proveri kako e",
+        "proveri sto se slucuva",
+        "proveri sto ima novo",
+        "proveri sto e so toa"
+      ],
+      "verify_availability": [
+        "proveri dostapnost pa kazi mi",
+        "proveri dostapno li e",
+        "proveri dali e dostapen",
+        "proveri dali e dostapna",
+        "proveri uste li e dostapen",
+        "proveri dali se uste prodava",
+        "proveri dali e uste na prodazba"
+      ],
+      "check_and_report": [
+        "proveri molim te pa kazi",
+        "proveri molkim te pa kazi",
+        "proveri go te molam pa kazi mi",
+        "proveri i kazi mi",
+        "proveri pa kazi mi",
+        "proveri go i izvesti me",
+        "proveri i javi mi"
+      ],
+      "see_whats_up": [
+        "pa vidi kako stojat stvarite pa kazi mi",
+        "vidi kako stojat rabotite pa kazi mi",
+        "vidi sto e so nego pa kazi mi",
+        "vidi sto e so nea pa kazi mi",
+        "vidi sto e so nejze",
+        "da da, vidi sto e so nejze",
+        "da da vidi sto e so nea",
+        "vidi sto e kako e"
+      ],
+      "contact_general": [
+        "kontaktiraj go, prasaj kako stojat rabotite",
+        "kontaktiraj go sopstvenikot",
+        "kontaktiraj go sopstvenikot i prasaj kako stojat rabotite",
+        "kontaktiraj go i prasaj kako stojat rabotite",
+        "prasaj go sopstvenikot kako stojat rabotite",
+        "prasaj kako stojat rabotite",
+        "prasaj go kako stojat rabotite",
+        "prasaj za nego",
+        "prasaj go za nego",
+        "prasaj za nea",
+        "prasaj go za nea"
+      ],
+      "contact_price": [
+        "kontaktiraj go sopstvenikot, prasaj za cenata",
+        "prasaj go sopstvenikot za cenata",
+        "kontaktiraj go i prasaj za cenata",
+        "prasaj za cenata kaj sopstvenikot",
+        "prasaj go sopstvenikot kolku e cenata"
+      ],
+      "contact_wait": [
+        "kontaktiraj go i izvesti me",
+        "kontaktiraj go sopstvenikot i izvesti me",
+        "prasaj go i kazi mi",
+        "prasaj go sopstvenikot i kazi mi",
+        "kontaktiraj go pa kazi mi",
+        "kontaktiraj go i javi mi"
+      ],
+      "contact_imperative": [
+        "kontaktiraj go obavezno",
+        "kontaktiraj go vednas",
+        "kontaktiraj go sopstvenikot vednas",
+        "kontaktiraj go itno",
+        "vednas kontaktiraj go sopstvenikot"
+      ]
+    },
+    "english": {
+      "verify_status": [
+        "check what is going on",
+        "check how it is",
+        "check what is happening",
+        "check what is new"
+      ],
+      "verify_availability": [
+        "check if it is still available",
+        "check availability and tell me",
+        "check if it is still for sale",
+        "check whether it is still available"
+      ],
+      "check_and_report": [
+        "check please and tell me",
+        "check it and tell me",
+        "please check and tell me",
+        "check and let me know"
+      ],
+      "see_whats_up": [
+        "see how things stand and tell me",
+        "see what is up with it and tell me",
+        "see what is going on with it",
+        "yes yes, see what is up with it",
+        "yes, check what is going on"
+      ],
+      "contact_general": [
+        "contact the owner and ask how things stand",
+        "contact the owner",
+        "ask the owner how things stand",
+        "ask how things stand",
+        "ask him about it",
+        "ask about it"
+      ],
+      "contact_price": [
+        "contact the owner and ask about the price",
+        "ask the owner about the price",
+        "ask about the price",
+        "contact him and ask for the price"
+      ],
+      "contact_wait": [
+        "contact him and let me know",
+        "contact the owner and let me know",
+        "ask him and tell me",
+        "ask the owner and tell me"
+      ],
+      "contact_imperative": [
+        "contact him immediately",
+        "contact him right away",
+        "contact the owner right away",
+        "contact him now"
+      ]
+    }
+  }
+}

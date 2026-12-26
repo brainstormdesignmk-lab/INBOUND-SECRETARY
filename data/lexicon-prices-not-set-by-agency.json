@@ -10,10 +10,15 @@
   "variants": {
     "cyrillic": {
       "plural_prices_expensive": [
-        "скапи се цениве"
+        "скапи се цениве",
+        "цените се скапи",
+        "цените се многу скапи",
+        "многу скапи цени"
       ],
       "singular_price_expensive": [
-        "цената е скапа"
+        "цената е скапа",
+        "цената е многу скапа",
+        "скапа е цената"
       ],
       "bare_expensive": [
         "скапо е",
@@ -24,10 +29,15 @@
     },
     "latin": {
       "plural_prices_expensive": [
-        "skapi se cenive"
+        "skapi se cenive",
+        "cenite se skapi",
+        "cenite se mnogu skapi",
+        "mnogu skapi ceni"
       ],
       "singular_price_expensive": [
-        "cenata e skapa"
+        "cenata e skapa",
+        "cenata e mnogu skapa",
+        "skapa e cenata"
       ],
       "bare_expensive": [
         "skapo e",
@@ -45,6 +55,8 @@
         "the price is high",
         "the price is expensive",
         "the prices are high",
+        "the prices are too high",
+        "prices are high",
         "the price is too high"
       ],
       "english_bare_expensive": [
@@ -146,8 +158,8 @@
     "detectors_lines": 14779,
     "agents_md_lines": 4231,
     "tests_files": 464,
-    "drift_lines": 190913,
-    "chat_rows": 719,
+    "drift_lines": 190917,
+    "chat_rows": 728,
     "bank_rows": 229,
     "feed_names": 5873
   },

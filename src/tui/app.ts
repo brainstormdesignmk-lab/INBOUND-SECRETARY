@@ -112,6 +112,11 @@ export class TuiApp {
   private nameBuf = '';
   private mode: Mode = 'chat';
   private ownerMode = false; // true = the input writes as the OWNER (ping-pong)
+  /** A verdict was applied; the owner-mode decision waits for the handler's
+   *  apply to settle (a re-ask re-arms the check asynchronously, a relay
+   *  closes it asynchronously). Cleared by onOwnerAsk/onOwnerRelay or the
+   *  fallback timer — see settleOwnerMode. */
+  private ownerModeSettle: { chatId: string; timer: NodeJS.Timeout } | null = null;
   private menuIndex = 0;
   private menuBox: any = null;
   private chatFollow = true; // false once the user scrolls up — new messages no longer yank to bottom
@@ -332,6 +337,9 @@ export class TuiApp {
     // now and whether he accepts the time. His plain-text answer resolves the
     // check and Lina relays it to the client, looping until the visit is set.
     this.pipeline.onOwnerAsk = (chatId, _eb, question) => {
+      // Lina is asking the owner AGAIN: the check is still open, so a deferred
+      // owner-mode decision must keep the keyboard on the owner's channel.
+      if (this.ownerModeSettle?.chatId === chatId) this.clearOwnerModeSettle();
       this.appendOwnerMsg(chatId, { role: 'assistant', text: question, at: Date.now() });
       this.renderOwner();
       this.repaint();
@@ -342,6 +350,10 @@ export class TuiApp {
     // What the operator reads as relayed is now the exact text that went out.
     this.pipeline.onOwnerRelay = (chatId, text) => {
       this.appendOwnerMsg(chatId, { role: 'system', text: `пренесено на клиентот: ${text}`, at: Date.now() });
+      // The apply settled with a client relay: if no check remains open (a
+      // refusal, a confirmation, a booking) the keyboard returns to the client
+      // now; a route with other stops still pending keeps the owner mode.
+      if (this.ownerModeSettle?.chatId === chatId) this.settleOwnerMode(chatId);
     };
     // Messages TO the owner (the sale congratulation) land in the same panel —
     // the operator plays the owner here; production sends to his phone.
@@ -1350,18 +1362,59 @@ export class TuiApp {
     // existed, relayed to nobody — while the pane looked perfectly alive. A
     // check that is still open (a route's other stops, a counter without a term)
     // keeps the switch, because the owner does have more to say.
-    const keepOwner = ownerModeAfterVerdict(this.ownerMode, applied !== false, this.pipeline.pendingOwnerEbs(ot.chatId).length);
-    if (this.ownerMode && !keepOwner) {
+    // THE DECISION WAITS FOR THE APPLY TO SETTLE: the handler's answer is
+    // asynchronous — the apply can re-ask the owner and re-arm the check a
+    // moment later, a relay closes it a moment later. The
+    // immediate pending list was 0 in both cases, so the pane printed «нема
+    // повеќе отворени проверки — пишувате пак како КЛИЕНТ» while the owner
+    // pane held a fresh ask. Now: an open check
+    // keeps the mode, applied-with-no-check waits for onOwnerAsk (re-ask →
+    // keep) / onOwnerRelay (settle) or the fallback timer.
+    if (applied === false) {
+      // the answer did NOT land: stay on the owner's channel
+      this.clearOwnerModeSettle();
+    } else if (this.ownerMode) {
+      if (this.pipeline.pendingOwnerEbs(ot.chatId).length > 0) {
+        this.clearOwnerModeSettle();
+      } else {
+        this.deferOwnerModeSettle(ot.chatId);
+      }
+    }
+    this.renderStatus();
+    this.repaint();
+  }
+
+  /** Wait for the handler's async apply before handing the keyboard back. */
+  private deferOwnerModeSettle(chatId: string): void {
+    this.clearOwnerModeSettle();
+    const timer = setTimeout(() => {
+      this.ownerModeSettle = null;
+      this.settleOwnerMode(chatId);
+    }, 1500);
+    timer.unref?.();
+    this.ownerModeSettle = { chatId, timer };
+  }
+
+  private clearOwnerModeSettle(): void {
+    if (!this.ownerModeSettle) return;
+    clearTimeout(this.ownerModeSettle.timer);
+    this.ownerModeSettle = null;
+  }
+
+  private settleOwnerMode(chatId: string): void {
+    this.clearOwnerModeSettle();
+    if (!this.ownerMode) return;
+    if (!ownerModeAfterVerdict(this.ownerMode, true, this.pipeline.pendingOwnerEbs(chatId).length)) {
       this.ownerMode = false;
-      this.appendMsg(ot.chatId, {
+      this.appendMsg(chatId, {
         role: 'system',
         text: 'нема повеќе отворени проверки — пишувате пак како КЛИЕНТ ([F3] за сопственик)',
         at: Date.now(),
       });
       this.renderInput();
+      this.renderStatus();
+      this.repaint();
     }
-    this.renderStatus();
-    this.repaint();
   }
 
   private appendMsg(chatId: string, msg: Msg): void {

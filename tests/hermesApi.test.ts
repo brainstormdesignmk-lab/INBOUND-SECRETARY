@@ -162,6 +162,32 @@ test('hermes API: price-change result resolves (or keeps) the pending row', asyn
   }
 });
 
+test('hermes API /work: a pending price change carries the clean figures and agency percent', async () => {
+  const env = await startApi();
+  try {
+    env.handler.priceChanges.insert({
+      eb: 53, oldPrice: 55000, newPrice: 60000, chatId: 'c1', source: 'owner-clean',
+      cleanOld: 53900, cleanNew: 58800, agencyPercent: 2,
+    });
+    const work = await apiCall(env, '/hermes/v1/work', {}, env.token);
+    assert.equal(work.status, 200);
+    const row = (work.body.price_changes as any[]).find(r => r.eb === 53);
+    assert.ok(row, `the pending price row is listed: ${JSON.stringify(work.body.price_changes)}`);
+    assert.equal(row.new_price, 60000);
+    assert.equal(row.clean_old, 53900, JSON.stringify(row));
+    assert.equal(row.clean_new, 58800, JSON.stringify(row));
+    assert.equal(row.agency_percent, 2, JSON.stringify(row));
+    // A legacy row with no clean figures reports nulls (still safe for old clients).
+    env.handler.priceChanges.insert({ eb: 78, oldPrice: 185000, newPrice: 200000, chatId: 'c2' });
+    const work2 = await apiCall(env, '/hermes/v1/work', {}, env.token);
+    const legacy = (work2.body.price_changes as any[]).find(r => r.eb === 78);
+    assert.equal(legacy.clean_new, null, JSON.stringify(legacy));
+    assert.equal(legacy.clean_old, null, JSON.stringify(legacy));
+  } finally {
+    await env.close();
+  }
+});
+
 test('hermes API: owner answer via the events BUS resolves the pending check (cross-process path)', async () => {
   const env = await startApi();
   try {

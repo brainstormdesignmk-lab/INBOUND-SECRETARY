@@ -93,13 +93,20 @@ test('feed v12: `taken` rows parse with service and system release date', async 
   }
 });
 
-// The owner's clean price is the only price Lina may ask an owner about; the
-// feed emits it as `cista_cena_eur` and 0/null stays unknown (fall back to the
-// published price). Pinned here so a feed source regression cannot drop it.
-test('feed v13: cista_cena_eur maps to owner clean price and 0/null stays unknown', () => {
+// SELL reads the clean price field (`cista_cena_eur`); 0/null stays unknown
+// (owner asked for clean price, never quoted the agency price). RENT clean
+// price IS the agency rent price — the clean field is sell-only and ignored.
+// Pinned here so a feed source regression cannot drop it.
+test('feed v13: SELL cista_cena_eur maps to owner clean price and 0/null stays unknown', () => {
   assert.equal(mapRow(feedRow({ cista_cena_eur: 180000 }))!.cleanPrice, 180000);
   assert.equal(mapRow(feedRow({ cista_cena_eur: null }))!.cleanPrice, undefined);
   assert.equal(mapRow(feedRow({ cista_cena_eur: 0 }))!.cleanPrice, undefined);
+});
+
+test('feed v13: RENT clean price equals the agency rent price, ignoring cista_cena_eur', () => {
+  assert.equal(mapRow(feedRow({ servis: 'Издава', cena_eur: 300, cista_cena_eur: null }))!.cleanPrice, 300);
+  assert.equal(mapRow(feedRow({ servis: 'Издава', cena_eur: 300, cista_cena_eur: 280 }))!.cleanPrice, 300);
+  assert.equal(mapRow(feedRow({ servis: 'Продава', cena_eur: 36000, cista_cena_eur: 35000 }))!.cleanPrice, 35000);
 });
 
 test('feed v13 source keeps clean price, yard fields and taken list', () => {

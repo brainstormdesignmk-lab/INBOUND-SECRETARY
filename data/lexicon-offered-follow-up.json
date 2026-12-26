@@ -23,11 +23,15 @@
       "named_rate": [
         "цена за м2",
         "цени по м2",
-        "цена по квадрат"
+        "цена по квадрат",
+        "цените по квадрат",
+        "дај ми ги цените по квадрат",
+        "сакам ги цените по м2"
       ],
       "named_comparison": [
         "компарација",
-        "споредба"
+        "споредба",
+        "компарација сакам"
       ],
       "named_list": [
         "листа",
@@ -36,7 +40,8 @@
       ],
       "named_details": [
         "детали",
-        "деталите"
+        "деталите",
+        "прикажи детали"
       ],
       "named_last_one": [
         "последниот",
@@ -70,11 +75,15 @@
       "named_rate": [
         "cena za m2",
         "ceni po m2",
-        "cena po kvadrat"
+        "cena po kvadrat",
+        "cenite po kvadrat",
+        "daj mi gi cenite po kvadrat",
+        "sakam gi cenite po m2"
       ],
       "named_comparison": [
         "komparacija",
-        "sporedba"
+        "sporedba",
+        "komparacija sakam"
       ],
       "named_list": [
         "lista",
@@ -82,7 +91,8 @@
       ],
       "named_details": [
         "detali",
-        "detalite"
+        "detalite",
+        "prikazi detali"
       ],
       "named_last_one": [
         "posledniot",
@@ -117,11 +127,13 @@
       "named_rate": [
         "price per m2",
         "price per square metre",
-        "price per m²"
+        "price per m²",
+        "give me the prices per square metre"
       ],
       "named_comparison": [
         "comparison",
-        "compare them"
+        "compare them",
+        "comparison please"
       ],
       "named_list": [
         "list",
@@ -129,7 +141,8 @@
       ],
       "named_details": [
         "details",
-        "the details"
+        "the details",
+        "show details"
       ],
       "named_last_one": [
         "the last one",
@@ -245,8 +258,8 @@
     "detectors_lines": 14779,
     "agents_md_lines": 4231,
     "tests_files": 464,
-    "drift_lines": 190912,
-    "chat_rows": 707,
+    "drift_lines": 190917,
+    "chat_rows": 728,
     "bank_rows": 229,
     "feed_names": 5873
   },

@@ -1,0 +1,260 @@
+{
+  "class": "single-property-visit-ask",
+  "structural_forms": [
+    "eb_visit_time",
+    "eb_visit_seen",
+    "the_eb_visit",
+    "the_one_eb_visit",
+    "the_one_i_saw_visit",
+    "it_visit",
+    "this_one_visit",
+    "he_visit",
+    "explicit_pair_visit"
+  ],
+  "variants": {
+    "cyrillic": {
+      "eb_visit_time": [
+        "кога може да се посети 66",
+        "кога ќе може да се посети 66",
+        "кога може да се посетат 66",
+        "кога може да се посети 82"
+      ],
+      "eb_visit_seen": [
+        "кога може да се види 66",
+        "кога ќе може да се види 66",
+        "кога може да се погледне 66"
+      ],
+      "the_eb_visit": [
+        "кога може да се посети 66-от",
+        "кога може да се види 66-от",
+        "кога може да се посети станот 66"
+      ],
+      "the_one_eb_visit": [
+        "кога може да се посети едниот 66",
+        "кога може да се посети тој 66",
+        "кога може да се посети оној 66"
+      ],
+      "the_one_i_saw_visit": [
+        "кога може да се посети тој што го видов",
+        "кога може да се посети тоа што го видов",
+        "кога може да се посети оној што го видов"
+      ],
+      "it_visit": [
+        "кога може да се посети тоа",
+        "кога може да се посети него",
+        "кога може да се види тоа"
+      ],
+      "this_one_visit": [
+        "кога може да се посети овој",
+        "кога може да се посети оваа",
+        "кога може да се посети ова"
+      ],
+      "he_visit": [
+        "кога може да се посети тој",
+        "кога може да се посети него",
+        "кога може да се посети станот"
+      ],
+      "explicit_pair_visit": [
+        "кога може да се посети 66 и 82",
+        "кога може да се посети 66 и 82-от",
+        "кога ќе може да се посетат 66 и 82",
+        "кога може да се видат 66 и 82"
+      ]
+    },
+    "latin": {
+      "eb_visit_time": [
+        "koga moze da se poseti 66",
+        "koga kje moze da se poseti 66",
+        "koga moze da se posetat 66",
+        "koga moze da se poseti 82"
+      ],
+      "eb_visit_seen": [
+        "koga moze da se vidi 66",
+        "koga kje moze da se vidi 66",
+        "koga moze da se pogledne 66"
+      ],
+      "the_eb_visit": [
+        "koga moze da se poseti 66-ot",
+        "koga moze da se vidi 66-ot",
+        "koga moze da se poseti stanot 66"
+      ],
+      "the_one_eb_visit": [
+        "koga moze da se poseti edniot 66",
+        "koga moze da se poseti toj 66",
+        "koga moze da se poseti onoj 66"
+      ],
+      "the_one_i_saw_visit": [
+        "koga moze da se poseti toj sto go vidov",
+        "koga moze da se poseti toa sto go vidov",
+        "koga moze da se poseti onoj sto go vidov"
+      ],
+      "it_visit": [
+        "koga moze da se poseti toa",
+        "koga moze da se poseti nego",
+        "koga moze da se vidi toa"
+      ],
+      "this_one_visit": [
+        "koga moze da se poseti ovoj",
+        "koga moze da se poseti ovaa",
+        "koga moze da se poseti ova"
+      ],
+      "he_visit": [
+        "koga moze da se poseti toj",
+        "koga moze da se poseti nego",
+        "koga moze da se poseti stanot"
+      ],
+      "explicit_pair_visit": [
+        "koga moze da se poseti 66 i 82",
+        "koga moze da se poseti 66 i 82-ot",
+        "koga kje moze da se posetat 66 i 82",
+        "koga moze da se vidat 66 i 82"
+      ]
+    },
+    "english": {
+      "eb_visit_time": [
+        "when can 66 be visited",
+        "when can 66 be shown",
+        "when could 66 be visited"
+      ],
+      "eb_visit_seen": [
+        "when can 66 be seen",
+        "when can 66 be viewed",
+        "when could 66 be seen"
+      ],
+      "the_eb_visit": [
+        "when can the 66 be visited",
+        "when can the 66 be seen",
+        "when can flat 66 be visited"
+      ],
+      "the_one_eb_visit": [
+        "when can the one 66 be visited",
+        "when can the one at 66 be visited"
+      ],
+      "the_one_i_saw_visit": [
+        "when can the one i saw be visited",
+        "when can the one i saw be seen",
+        "when can that one i saw be visited"
+      ],
+      "it_visit": [
+        "when can it be visited",
+        "when can it be seen",
+        "when could it be visited"
+      ],
+      "this_one_visit": [
+        "when can this one be visited",
+        "when can this flat be visited",
+        "when can this property be visited"
+      ],
+      "he_visit": [
+        "when can he be visited",
+        "when can him be visited",
+        "when can that one be visited"
+      ],
+      "explicit_pair_visit": [
+        "when can 66 and 82 be visited",
+        "when can 66 and 82 be seen",
+        "when can flats 66 and 82 be visited"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "кога може да се посети 66",
+    "koga moze da se poseti 66",
+    "when can 66 be visited"
+  ],
+  "inflections": [
+    "-от/-иот/-ата/-ите"
+  ],
+  "sources": {
+    "detectors_lines": 15141,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190927,
+    "chat_rows": 794,
+    "bank_rows": 229,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

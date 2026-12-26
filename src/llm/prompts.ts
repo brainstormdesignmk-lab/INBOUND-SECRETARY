@@ -9,6 +9,7 @@ import { STREET_AT_M } from '../handlers/streetBand';
 import { cleanAnchorName, hasUncertainMarker, isHouseNumberPoint } from './anchorNames';
 import { distM } from '../geo/precision';
 import { parseVisitDateTime, formatVisitDate, formatDateOnly, weekdayName, hasClockHint, extractDayWord, namesADay } from '../visits/time';
+import { buildOwnerCleanPriceAsk } from '../pricing/cleanPrice';
 
 export const BUY_FEE_MKD = '500 MKD';
 export const RENT_FEE_MKD = '300 MKD';

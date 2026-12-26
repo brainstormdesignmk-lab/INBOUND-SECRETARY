@@ -25,7 +25,7 @@ import { MetaStore } from '../src/store/meta';
 import { ChannelRegistry } from '../src/channels/types';
 import { InboundHandler } from '../src/handlers/inbound';
 import { LlmClient } from '../src/llm/types';
-import { buildOwnerPublishedPriceQuestion } from '../src/pricing/cleanPrice';
+import { buildOwnerCleanPriceAsk } from '../src/pricing/cleanPrice';
 
 const cfg = loadConfig();
 
@@ -110,22 +110,29 @@ function makeHandler() {
   return { db, sessions, appointments, handler, chatId, say, seed, ownerAsks, sent };
 }
 
-test('[field] the owner ask carries the PUBLISHED price when there is no clean one', () => {
-  // The builder half: a row with only the ad price still gets a confirmation.
-  assert.equal(buildOwnerPublishedPriceQuestion(137000, 'buy'),
-    'Дали цената од огласот, 137.000 евра, е сè уште актуелна?');
-  assert.match(buildOwnerPublishedPriceQuestion(800, 'rent') ?? '', /кирија/u);
-  assert.equal(buildOwnerPublishedPriceQuestion(undefined), '', 'no price, no made-up question');
+// The owner is communicated with the CLEAN price (sell: clean field; rent:
+// agency rent price). When a sell row has no clean field value yet, the owner
+// is asked for the clean price directly — the agency price is never quoted to
+// the owner. (Replaces the old [02:03] published-price confirmation, which
+// showed the owner the client-facing agency figure.)
+test('[field] the owner ask asks for the CLEAN price, never the published agency figure', () => {
+  assert.equal(buildOwnerCleanPriceAsk(137000, 'buy'),
+    'Дали останува договорената чиста цена за Вас од 137.000 евра?');
+  assert.match(buildOwnerCleanPriceAsk(800, 'rent') ?? '', /чиста месечна кирија/u);
+  assert.equal(buildOwnerCleanPriceAsk(undefined, 'buy'),
+    'Која е Вашата чиста цена за овој имот?');
+  assert.equal(buildOwnerCleanPriceAsk(undefined, 'rent'),
+    'Која е Вашата чиста месечна кирија за овој имот?');
 });
 
-test('[field] the first owner ask asks about the money too', async () => {
+test('[field] the first owner ask asks about the clean money too, without quoting the agency price', async () => {
   const h = makeHandler();
   h.seed();
   await h.say('Кога можам да го видам станот? Петок во 17:00');
   const ask = h.ownerAsks.at(-1) ?? '';
   assert.notEqual(ask, '', 'the owner was asked something');
-  assert.match(ask, /137\.000/u, `the figure the client sees: ${ask}`);
-  assert.match(ask, /сè уште актуелна/iu, `as a confirmation, not a rewrite: ${ask}`);
+  assert.match(ask, /Која е Вашата чиста цена за овој имот\?/u, `open clean-price ask: ${ask}`);
+  assert.doesNotMatch(ask, /137\.000/u, `the agency price is not quoted to the owner: ${ask}`);
   assert.match(ask, /Дали се согласувате на овој термин/iu, `the term question stays: ${ask}`);
 });
 

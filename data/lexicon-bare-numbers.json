@@ -53,6 +53,36 @@
           "rules": [
             "canonical"
           ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "4 часот",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "во 4",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "cyrillic",
+          "variant": "четири",
+          "script": "Cyrillic",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
         }
       ],
       "bare_other": [
@@ -134,6 +164,26 @@
           "form": "visit_time_bare",
           "bucket": "latin",
           "variant": "6:00",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "latin",
+          "variant": "4",
+          "script": "Latin",
+          "language": "Macedonian",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "latin",
+          "variant": "16:00",
           "script": "Latin",
           "language": "Macedonian",
           "rules": [
@@ -230,6 +280,26 @@
           "form": "visit_time_bare",
           "bucket": "english",
           "variant": "6 pm",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "english",
+          "variant": "four",
+          "script": "Latin",
+          "language": "English",
+          "rules": [
+            "canonical"
+          ]
+        },
+        {
+          "form": "visit_time_bare",
+          "bucket": "english",
+          "variant": "4 pm",
           "script": "Latin",
           "language": "English",
           "rules": [

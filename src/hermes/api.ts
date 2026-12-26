@@ -103,7 +103,10 @@ export function registerHermesApi(app: Express, deps: HermesApiDeps): void {
     res.json({
       landmarks: landmarkCandidates,
       price_changes: pipeline.priceChanges.listPending()
-        .map(r => ({ id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice })),
+        .map(r => ({
+          id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice,
+          clean_old: r.cleanOld, clean_new: r.cleanNew, agency_percent: r.agencyPercent,
+        })),
       address_changes: pipeline.addressChanges.listPending()
         .map(r => ({ id: r.id, eb: r.eb, old_address: r.oldAddress, new_address: r.newAddress })),
       // Captured client leads waiting for the web-app /clients insert.
