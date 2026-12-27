@@ -1237,3 +1237,86 @@ Class `fee-resistance / practice_disbelief` fixed with the grammar + detector; c
 - The fresh full `npm test` had one load/timing failure in `tests/exchange-tui-pty.test.ts` (known parallel-load flake in this suite); it passes alone. The slow/eval tiers and deploy gate were not run.
 - The real TUI replay used the offline fixture EB 78 under the shipped `src/tui/run.ts` and a real pty; the exact two-turn path is also covered in-process by the class-table replay.
 - No commit or push (working tree left dirty per instruction).
+
+---
+
+## 2026-12-27 — five captured classes: fee-per-property-question, list-by-square-meters, visit-protocol-for-the-set, one-more-to-serve, the-next-two-when-there-is-one
+
+Operator capture rows in `data/tui.db` `chat_log` (2026-12-26–27): rows 840–857. The six classes reported were closed as five class tables (the visit table covers owner-contact-for-the-set too; one-more-to-serve and the-next-two-when-there-is-one split the two remainders).
+
+### 1. Reported conversations and replays
+
+- **[22:15] fee-per-property (row 840):** `DALI ZA SEKOJ STAN TREBA 500 DEN ZA POSETA ?` arrived at `feeRejections = 3`. Before: the nag guards treated the neutral arithmetic as fresh resistance and the handler climbed to rung 4, queued the chat and sent the graceful close. After: the reply is the per-property rule (`500 денари (10 евра) … за секое разгледување / по недвижност`, buyer commission `0%`), `feeRejections` stays 3, state stays `closing`.
+- **[10:37] one-remainder ambiguity (row 844):** after EB 42 and EB 59 were served and one flat EB 57 remained, `DA` was answered with a pair question («…следните две?»). After: the single clarification asks about «тој еден што остана», preserves both pending questions, serves no card. Negative `НЕ` on a one-remainder offer clears it with «еден што остана», never «следните станови».
+- **[10:39] list-by-square-meters (rows 845–847):** after the last flat was shown (`currentBatch=[57]`, `servedSet=[42,59,57]`), `DAJ MI LISTA NA M2` and `LISTA PO KVADRATURA KAKO KRITERIUM` got owner-price / no-match copy. After: both sort `[57, 59, 42]` (m² ascending) and state «од најмала до најголема квадратура»; `sqm_desc` rows state «од најголема до најмала квадратура».
+- **[10:41] visit protocol for the set (rows 848–851):** after the same last-flat state, `KOGA BI MOZELO DA SE POGLEDNAT?` got the singular owner ask for EB 57. After: timing resolves the full set `[42,59,57]` and names all three EBs with plural owners; `DA` → fee ask with the full set, plural owners, rent rate 300 and total 900; `DA` → contact ask keeps plural owners; contact info → `contact_collection`.
+- **[10:51] one-more-to-serve (row 856):** after EB 88 + EB 82 and the offer of one remaining EB 75, `ДАЈ ДА ГО ВИДАМ И ТРЕТИОТ` got the two-question clarification. After: one card EB 75, singular intro «Еве го и тој еден што остана:», `servedSet=[88,82,75]`, old remainder offer consumed.
+
+### 2. Design gaps (plain language)
+
+- The fee ladder did not recognize neutral per-property arithmetic at rung 3 as an answerable fee fact.
+- The list-sort parser did not own area-key sorting over the full served set, and its direction copy always used price wording.
+- The plural timing ask was answered from the last singular card; later agreement lost the count, full set and plural owners.
+- A class-specific request for the offered third flat fell through to the generic ambiguous pair clarification and left the remainder offer open.
+- Pending-clarification and refusal copy assumed a pair when only one property remained.
+
+### 3. Class tables and generated lexicons
+
+| class | class table | lexicon + typo files | table rows | training rows | forms |
+|---|---|---|---:|---:|---|
+| fee-per-property-question | tests/class-tables/fee-per-property-question-class-table.test.ts | data/lexicon-fee-per-property-question.json + -typos.json | 239 | 210 | buy_per_flat_question, rent_per_flat_question, per_property_question, per_visit_or_flat |
+| list-by-square-meters | tests/class-tables/list-by-square-meters-class-table.test.ts | data/lexicon-list-by-square-meters.json + -typos.json | 217 | 188 | list_by_sqm, sqm_criterion, sqm_desc |
+| visit-protocol-for-the-set | tests/class-tables/visit-protocol-for-the-set-class-table.test.ts | data/lexicon-visit-protocol-for-the-set.json + -typos.json | 90 | 84 | set_visit_time |
+| one-more-to-serve | tests/class-tables/one-more-to-serve-class-table.test.ts | data/lexicon-one-more-to-serve.json + -typos.json | 160 | 144 | third_one_show, one_more_show |
+| the-next-two-when-there-is-one | tests/class-tables/the-next-two-when-there-is-one-class-table.test.ts | data/lexicon-the-next-two-when-there-is-one.json + -typos.json | 173 | 143 | ambiguous_yes, ambiguous_no, ambiguous_want |
+
+Generated via `ONLY_CLASS=<name> npx tsx scripts/generate-typos.ts` for each of the five lexicons; class definitions live in `src/llm/variantGrammar.ts` and are registered in `CLASS_DEFS`.
+
+### 4. Failing tests before the fix
+
+Created all five class tables first. The first combined run (`/tmp/new-tests.log`, used as the capture failing output) failed 4/10 subtests: fee rows, next-two rows, visit rows and the owner-contact-for-the-set replay. List and one-more rows passed after their parser/handler work; the remaining families were then fixed and the negative next-two test added.
+
+### 5. Fix type and invariants
+
+Fix type: **grammar + resolver + record/handler contract + class lexicon + typo table + training set**.
+
+- **Grammar/resolver** (`src/llm/variantGrammar.ts`, `src/llm/v1Classes.ts`): five class definitions; `parseVisitProtocolForSetClass`, `parseOneMoreToServeClass`, `parseTheNextTwoWhenThereIsOneClass`; `resolveListSortClass` matches the new class (more specific than list-sort), carries `scope: 'served_set'`, area-aware canonical copy, and lets an explicit direction cue in the sentence override the generic criterion form (fixes English `sort by square metres from largest` in the pinned sort-filter table).
+- **Detector** (`src/llm/deterministic.ts`): `detectFeeScalingAskImpl` returns true for the fee-per-property class before complaint/nag guards; `detectFeeNagImpl` excludes that class; both read `foldKnownTypos`.
+- **Handler** (`src/handlers/inbound.ts`): fee branch answers the arithmetic at rung 3 (`atDecisionRung = feeRejections >= 3`) and never climbs/queues; sort uses the full `servedSet` for `scope: 'served_set'` and key-aware copy; visit-set hook resolves full set/plural owners and guard keeps explicit named single/pair questions in `single-property-visit-ask`; agreement after owner-confirm clears stale fee consent, adds count total and plural owners; one-more hook serves the offered remainder with `take: 1`, singular intro, servedSet union and consumes the offer; clarification/negative copy is count-aware; pending resolver treats the class as answer-like; interrupted-serve stands down on live pending questions plus this class.
+- **Expectation change:** `tests/class-tables/list-sort-class-table.test.ts` now asserts key-aware direction copy (area/rate/price) instead of the old price-only wording, with a comment explaining the change. `tests/class-tables/the-next-two-when-there-is-one-class-table.test.ts` added a negative one-remainder refusal subtest. No assertion was weakened and no pinned contract was edited for convenience.
+- **Invariants preserved:** fee/commission isolation, disclosure-turn clearing, place stand-down on fee traffic, no new lane, no `ROUTING_ORDER` change; the [16:11] plural pair and single-property-visit-ask pinned suites pass.
+
+### 6. Passing output and suite summary
+
+Targeted results (logs in the training capture session): five class tables all pass (2+2+2+2+3 = 11 subtests; 239+217+90+160+173 rows); pinned suite run `capture-1611-plural-pair`, `list-sort`, `pending-question`, `the-last-one`, `offered-follow-up`, `visit-protocol`, fee/serve/route/fee-resistance/acceptance/contact-owner and capture 0941/0952/1919/1922/2119/2135 all pass after the explicit single/pair guard; focused `single-property-visit-ask` 471/471 rows + replay pass (38/38 combined pinned run). `npm run typecheck` exit 0. `sort-filter`, `list-sort` and `list-by-square-meters` tables 6/6 pass after direction-cue fix.
+
+TUI evidence: `npx tsx scripts/tui-frame-check.ts` exit 0 (`✓ frame invariants hold (no scroll, panes intact, no stale rows, self-healing repaint)`); `npx tsx scripts/tui-pty-check.ts` exit 0 (`pty-check 100x40: ✓ the real terminal rendered the funnel`); `npm run bank:audit-seeds` exit 0 (`0 contract violations · 0 offensive false positives across 144 seed keys / 1130 seed variants`).
+
+Full suite: first fresh run before the lost-reply single-assignment restore: `[test] files 248, pass 1621, fail 3, failed files 3`. Failures: `tests/lost-reply-sweep.test.ts` (new overwrite candidate from the two-assignment rewrite in the owner-confirm agreement branch; restored to one assignment, isolated 3/3 pass); `tests/exchange-tui-pty.test.ts` (known parallel-load wait timeout; isolated 1/1 pass); `tests/routing-curation.test.ts` (`spawnSync npx ETIMEDOUT` under load; isolated 14/14 pass in 18.8s). Second fresh run: `[test] files 248, pass 1622, fail 2, failed files 2` — `tests/exchange-tui-pty.test.ts` again the known parallel-load timeout, and `tests/visit-two-flats.test.ts` (real regression: the next-two class matched «АЈДЕ» inside the longer EB-named visit command «AJDE DOGOVORI MI ZA 66 I ZA 91»; the class is now only answer-like when no EB numbers are named — `visit-two-flats` 4/4, next-two class table 3/3, visit-protocol class table 2/2 pass). Final full run on the corrected tree: `[test] files 248, pass 1623, fail 1, failed files 1`, wall 1789.2s (concurrency 8). The only failure is `tests/exchange-tui-pty.test.ts` (known parallel-load 10s wait timeout); isolated rerun 1/1 pass. Final five class tables run: 11/11 subtests pass (`/tmp/new-classes-final.log`). The full suite is reported as 247/248 files green with the one known load flake, not as a green full suite.
+
+### 7. Class fix report
+
+Five classes fixed with the grammar/resolver/handler contract; class-table rows 239 + 217 + 90 + 160 + 173 = **879 generated rows**, all passing; reported replays pass; mechanism counter output recorded in the training capture (`counter-output.txt`): fee stays at `feeRejections=3 state=closing`; list-by-sqm `currentBatch=[57,59,42]`; visit-set `visitEbs=[42,59,57]` and `contact_collection` with plural owners; one-more `currentBatch=[75]`, `servedSet=[88,82,75]`, `proposal=present_set`; next-two `pending=2` count-aware clarification and negative clears `pending=0 proposal=none`.
+
+Training set: `training/class-table-training-set.jsonl` rebuilt to **18,363 examples** (+769 unique new-class rows); report and semantic groups updated. Ledger rows 452–456 added; footer `Rows: 456. Class tables found: 59.`.
+
+### Real TUI pty verification of the five fixes (2026-12-27)
+
+Command: `npx tsx tmp/tui-five-classes-check.ts` (shipped `src/tui/run.ts` booted under a real pty via `PtySession`, 140×50 terminal, local HTTP property fixture, `/brain free`; turns typed as the operator; assertions read the emulated `РАЗГОВОР` pane and the live SQLite session notebook). Final result: **5/5 cases PASS** (`/tmp/live-tui-five.log`). The script and JSON evidence were copied into the training capture (`tui-five-classes-check.ts`, `live-tui-five-classes.json`, `tui-five-classes-pty.log`); an untracked copy also remains at `tmp/live-tui-five-classes-20261227-154353.json`.
+
+| Case | Typed turn(s) | Rendered TUI reply (contract) | Notebook after turn |
+| --- | --- | --- | --- |
+| fee-per-property-question | `DALI ZA SEKOJ STAN TREBA 500 DEN ZA POSETA ?` | 500 денари (10 евра) за секое разгледување / по недвижност, 0%, ends with one question, no graceful close | `state=closing`, `feeRejections=3`, not queued |
+| list-by-square-meters | `DAJ MI LISTA NA M2`; `LISTA PO KVADRATURA KAKO KRITERIUM` | both replies state «од најмала до најголема квадратура» with cards in order EB 57, 59, 42; no owner-price/no-match drift | `currentBatch=[57,59,42]` after each |
+| visit-protocol-for-the-set | `KOGA BI MOZELO DA SE POGLEDNAT?`; `DA`; `DA` | timing, fee ask and contact ask all keep the set EB 42, 59, 57 and plural «сопственици»; timing names all three EBs; fee ask has 300 and 900; contact ask requests name/phone | `state=contact_collection`, `resolvedVisitSet=[42,59,57]` |
+| one-more-to-serve | `ДАЈ ДА ГО ВИДАМ И ТРЕТИОТ` | renders only the EB 75 card with singular «Еве го и тој еден што остана», never «следните две» clarification | `currentBatch=[75]`, `servedSet=[75,82,88]`, proposal `present_set` (old remainder offer consumed) |
+| the-next-two-when-there-is-one | `DA`; then reseeded one-remainder-only session + `НЕ` | `DA` gives exactly one clarification question «…посета… или да Ви го покажам тој еден што остана?» (no pair wording, no card); `НЕ` gives «нема да го покажам тој еден што остана» | `pendingQuestions` stays 2 on `DA`; cleared to none on `НЕ`, no card served |
+
+First live run had 3/5 because two harness assertions were wrong (a Cyrillic regex used ASCII `\w` for «Евидентен», and the second list phrasing serves the identical text so the wait keyed on text change); the TUI replies themselves were already correct. A later harness race seeded the session before the opening turn's `closeTurn` wrote its `lastTurn`; the script now waits for that write before seeding. No product code changed for these verification fixes.
+
+### Limitations / not run this session
+
+- The five real-TUI checks seed the live SQLite session row with the exact capture state between the opening greeting and the captured turn (fee rung 3, served set [42,59,57] with currentBatch [57], offered third EB 75, one-remainder offer), then type the captured message(s) into the shipped TUI. The earlier discovery conversation was not replayed keystroke-by-keystroke through the TUI; the full class-table rows cover all 879 generated phrasings through the real `InboundHandler` pipeline.
+- The TUI fixture feed is a local stub derived from `tests/fixtures/pty-feed.json` (business EB 42/59/57, buy EB 88/82/75/74), not the production feed; `/brain free` is used so replies are deterministic and no network/LLM is involved.
+- The training capture prompt was reconstructed from the in-conversation request because the original paste was not retained verbatim in the agent context; the session ID uses the protocol fallback `session-2026-12-27-122307` since the operator did not supply one.
+- No commit or push (working tree left dirty per instruction).

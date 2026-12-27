@@ -1,0 +1,44 @@
+{
+  "class": "visit-protocol-for-the-set",
+  "structural_forms": [
+    "set_visit_time"
+  ],
+  "variants": {
+    "cyrillic": {
+      "set_visit_time": [
+        "кога би можело да се погледнат",
+        "кога би можело да се посетат",
+        "кога може да се погледнат",
+        "кога може да се видат",
+        "кога би можеле да се видат",
+        "кога може да се посетат сите"
+      ]
+    },
+    "latin": {
+      "set_visit_time": [
+        "koga bi mozelo da se poglednat",
+        "koga bi mozelo da se posetat",
+        "koga moze da se poglednat",
+        "koga moze da se vidat",
+        "koga bi mozele da se vidat",
+        "koga moze da se posetat site"
+      ]
+    },
+    "english": {
+      "set_visit_time": [
+        "when can they be viewed",
+        "when could they be visited",
+        "when can the flats be viewed",
+        "when can the properties be visited",
+        "when can they all be viewed",
+        "when could the flats be seen"
+      ]
+    }
+  },
+  "transliteration": "standard+ambiguous",
+  "diacritic_omission": "all",
+  "colloquial": [],
+  "inflections": [],
+  "sources": "operator captures 2026-12-26/27 + systemic variants",
+  "observed": []
+}

@@ -379,27 +379,63 @@ export interface ListSortResolution {
   form: string;
   variant: string;
   canonical: string;
+  /** The new list-by-square-meters class sorts the WHOLE served set, not only
+   *  the currentBatch tail left by a single-flat answer (the [10:39] capture). */
+  scope?: 'served_set';
 }
 
 export function resolveListSortClass(text: string): ListSortResolution | undefined {
-  const hit = matchClassVariant(text, 'list-sort');
+  // Fold the observed typos first: the generated class table carries rows with
+  // the known field folds (м2/m², бо→во, дбе→две), and both sort classes read
+  // the same folded text so a typo cannot fall to another lane.
+  const foldedText = foldKnownTypos(text);
+  const sortHit = matchClassVariant(foldedText, 'list-sort');
+  const sqmHit = matchClassVariant(foldedText, 'list-by-square-meters');
+  const score = (h: ClassVariantHit): number => tokensOf(h.variant).length * 100 + h.variant.length;
+  // The new class's desc phrase contains the old class's generic direction
+  // phrase («largest to smallest»). The more specific class wins; otherwise
+  // old list-sort behaviour (including its current-batch scope) is untouched.
+  const useSqm = !!sqmHit && (!sortHit || score(sqmHit) >= score(sortHit));
+  const hit = useSqm ? sqmHit : sortHit;
   if (!hit) return undefined;
+  if (useSqm) {
+    // A generic criterion phrase («sort by square meters») also matches the
+    // desc row «sort by square metres from largest»; an explicit direction in
+    // the sentence wins over the matched form's default (asc).
+    const compact = canonicalFold(foldedText).replace(/\s+/g, '');
+    const descCue = /(?:from\s+largest|largest\s+(?:area\s+)?first|largest\s+to\s+smallest|biggest\s+to\s+smallest|biggest\s+first|descending|опа[ѓг]ачки|opagjacki|од\s*најголем|od\s*najgolem|најголем\p{L}*\s+до\s+најмал)/iu.test(foldedText)
+      || /(?:fromlargest|largest(?:area)?first|largesttosmallest|biggesttosmallest|descending|opagjacki|odnajgolem|najgolem)/u.test(compact);
+    const ascCue = /(?:from\s+smallest|smallest\s+(?:area\s+)?first|smallest\s+to\s+largest|ascending|растечки|од\s*најмал|od\s*najmal|најмал\p{L}*\s+до\s+најголем)/iu.test(foldedText)
+      || /(?:fromsmallest|smallest(?:area)?first|smallesttolargest|ascending|rastecki|odnajmal)/u.test(compact);
+    const dir: ListSortResolution['dir'] = descCue && !ascCue
+      ? 'desc'
+      : ascCue && !descCue ? 'asc' : hit.form === 'sqm_desc' ? 'desc' : 'asc';
+    return {
+      key: 'sqm', dir, form: `sqm_${dir}`, variant: hit.variant,
+      canonical: dir === 'asc' ? 'од најмала до најголема квадратура' : 'од најголема до најмала квадратура',
+      scope: 'served_set',
+    };
+  }
   const [hitKeyPart, dirPart] = hit.form.split('_') as [string, string];
   const hitKey: ListSortResolution['key'] = hitKeyPart === 'sqm' ? 'sqm' : hitKeyPart === 'rate' ? 'rate' : 'price';
   // THE SORT KEY IN THE SENTENCE WINS OVER A BARE DIRECTION WORD: «sort by
   // square metres ascending» carries the generic English «ascending» (a
   // price_asc variant) and the square-metre key; the key decides sqm_asc.
-  const folded = canonicalFold(text);
-  const hasRate = /(?:price\s*per\s*square|per\s*square\s*met\p{L}*|цена\s*за\s*квадрат|по\s*цена\s*за\s*квадрат|нај(?:скап|ефтин)\s*квадрат|naj(?:skap|eftin)\s*kvadrat|cena\s*za\s*kvadrat|cenata?\s*po\s*kvadrat|rate\b)/iu.test(text)
+  const folded = canonicalFold(foldedText);
+  const hasRate = /(?:price\s*per\s*square|per\s*square\s*met\p{L}*|цена\s*за\s*квадрат|по\s*цена\s*за\s*квадрат|нај(?:скап|ефтин)\s*квадрат|naj(?:skap|eftin)\s*kvadrat|cena\s*za\s*kvadrat|cenata?\s*po\s*kvadrat|rate\b)/iu.test(foldedText)
     || /(?:pricepersquare|perquadrat|cenazakvadrat|поценазаквадрат|najsk?apkvadrat|najeftinkvadrat)/u.test(folded.replace(/\s+/g, ''));
-  const hasSqm = /(?:square\s*met\p{L}*|sqm|m2|m²|size|квадрат\p{L}*|квадратура)/iu.test(text)
+  const hasSqm = /(?:square\s*met\p{L}*|sqm|m2|m²|size|квадрат\p{L}*|квадратура)/iu.test(foldedText)
     || /(?:squaremet|kvadrat|sqm)/u.test(folded.replace(/\s+/g, ''));
   const key: ListSortResolution['key'] = hitKey !== 'price'
     ? hitKey : hasRate ? 'rate' : hasSqm ? 'sqm' : 'price';
   const dir: ListSortResolution['dir'] = dirPart === 'desc' ? 'desc' : 'asc';
+  const canonical = key === 'sqm'
+    ? (dir === 'asc' ? 'од најмала до најголема квадратура' : 'од најголема до најмала квадратура')
+    : key === 'rate'
+      ? (dir === 'asc' ? 'од најевтин до најскап квадрат' : 'од најскап до најевтин квадрат')
+      : (dir === 'asc' ? 'од најевтино до најскапо' : 'од најскапо до најевтино');
   return {
-    key, dir, form: `${key}_${dir}`, variant: hit.variant,
-    canonical: dir === 'asc' ? 'од најевтино до најскапо' : 'од најскапо до најевтино',
+    key, dir, form: `${key}_${dir}`, variant: hit.variant, canonical,
   };
 }
 
@@ -1484,6 +1520,18 @@ export interface TheLastOneResolution {
   form: string;
   variant: string;
   matched: string[];
+}
+
+export function parseVisitProtocolForSetClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'visit-protocol-for-the-set');
+}
+
+export function parseOneMoreToServeClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'one-more-to-serve');
+}
+
+export function parseTheNextTwoWhenThereIsOneClass(text: string): ClassVariantHit | undefined {
+  return matchClassVariant(foldKnownTypos(text), 'the-next-two-when-there-is-one');
 }
 
 export function parseTheLastOneClass(text: string): TheLastOneResolution | undefined {

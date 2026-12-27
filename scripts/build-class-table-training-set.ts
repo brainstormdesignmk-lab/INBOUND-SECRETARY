@@ -176,6 +176,18 @@ function classSemanticGroup(cls: string, form: string): string {
     }
     return 'single-property-visit-ask:named-eb';
   }
+  // Batch 2026-12-27 (five operator-captured visit/list classes): one semantic
+  // group per class question; the ambiguity class splits its yes/want asks
+  // from its refusal copy so a decline never trains the clarification phrase.
+  if (cls === 'fee-per-property-question') return 'fee-per-property-question:per-property-arithmetic';
+  if (cls === 'list-by-square-meters') return 'list-by-square-meters:sort-by-area';
+  if (cls === 'visit-protocol-for-the-set') return 'visit-protocol-for-the-set:plural-visit-time';
+  if (cls === 'one-more-to-serve') return 'one-more-to-serve:third-one';
+  if (cls === 'the-next-two-when-there-is-one') {
+    return form === 'ambiguous_no'
+      ? 'the-next-two-when-there-is-one:decline-one'
+      : 'the-next-two-when-there-is-one:clarify-one-remainder';
+  }
   return `${cls}:${form}`;
 }
 
@@ -191,6 +203,9 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'fee-resistance') return 'closing';
   if (cls === 'availability-followup') return 'closing';
   if (cls === 'single-property-visit-ask') return 'presentation';
+  if (cls === 'fee-per-property-question') return 'closing';
+  if (cls === 'list-by-square-meters' || cls === 'visit-protocol-for-the-set'
+    || cls === 'one-more-to-serve' || cls === 'the-next-two-when-there-is-one') return 'presentation';
   if (cls === 'bare-numbers') return form === 'visit_time_bare' ? 'visit_scheduling' : 'discovery';
   return 'unknown';
 }
@@ -654,6 +669,9 @@ function main(): void {
     'interrupted-serve', 'specific-property-info', 'fee-resistance',
     'availability-followup',
     'single-property-visit-ask',
+    'fee-per-property-question', 'list-by-square-meters',
+    'visit-protocol-for-the-set', 'one-more-to-serve',
+    'the-next-two-when-there-is-one',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);
   // Every class with no eval row is train-only by construction (one semantic

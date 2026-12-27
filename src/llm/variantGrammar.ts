@@ -3297,6 +3297,130 @@ export const SINGLE_PROPERTY_VISIT_ASK_CLASS: ClassDef = {
   combination_typos: true,
 };
 
+export const FEE_PER_PROPERTY_QUESTION_CLASS: ClassDef = {
+  class: 'fee-per-property-question',
+  file: 'data/lexicon-fee-per-property-question.json',
+  structural_forms: ['buy_per_flat_question', 'rent_per_flat_question', 'per_property_question', 'per_visit_or_flat'],
+  lexical: {
+    cyrillic: {
+      buy_per_flat_question: ['дали за секој стан треба 500 ден за посета', 'дали за секој стан треба да се платат 500 денари за посета', 'дали 500 денари се плаќаат за секој стан', 'за секој имот ли треба 500 денари за разгледување', 'дали 500 денари се за секој стан или за посета'],
+      rent_per_flat_question: ['дали за секој стан треба 300 ден за посета', 'дали за секој стан треба да се платат 300 денари за посета', 'дали 300 денари се плаќаат за секој стан', 'за секој имот ли треба 300 денари за разгледување'],
+      per_property_question: ['дали надоместот е за секој стан одделно', 'дали се плаќа надомест за секоја недвижност', 'гледањето се плаќа за секој стан одделно ли', 'дали надоместот е по недвижност'],
+      per_visit_or_flat: ['дали надоместот е за посета или за секој стан', 'дали се плаќа по стан или по посета', 'надоместот е за секој стан или за сите заедно'],
+    },
+    latin: {
+      buy_per_flat_question: ['dali za sekoj stan treba 500 den za poseta', 'dali za sekoj stan treba da se platat 500 denari za poseta', 'dali 500 denari se plakjaat za sekoj stan', 'za sekoj imot li treba 500 denari za razgleduvanje', 'dali 500 denari se za sekoj stan ili za poseta'],
+      rent_per_flat_question: ['dali za sekoj stan treba 300 den za poseta', 'dali za sekoj stan treba da se platat 300 denari za poseta', 'dali 300 denari se plakjaat za sekoj stan', 'za sekoj imot li treba 300 denari za razgleduvanje'],
+      per_property_question: ['dali nadomestot e za sekoj stan oddelno', 'dali se plakja nadomest za sekoja nedviznost', 'gledanjeto se plakja za sekoj stan oddelno li', 'dali nadomestot e po nedviznost'],
+      per_visit_or_flat: ['dali nadomestot e za poseta ili za sekoj stan', 'dali se plakja po stan ili po poseta', 'nadomestot e za sekoj stan ili za site zaedno'],
+    },
+    english: {
+      buy_per_flat_question: ['do i pay 500 denars for each flat for a viewing', 'is 500 denars per flat for a viewing', 'is the viewing fee 500 denars per property', 'do i pay 500 denars for every property i view'],
+      rent_per_flat_question: ['do i pay 300 denars for each flat for a viewing', 'is 300 denars per flat for a viewing', 'is the viewing fee 300 denars per property'],
+      per_property_question: ['is the viewing fee charged per property', 'is the fee for each flat separately', 'is the viewing fee per flat'],
+      per_visit_or_flat: ['is the viewing fee per flat or per visit', 'is the fee per property or for all together', 'do i pay per flat or per visit'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const LIST_BY_SQUARE_METERS_CLASS: ClassDef = {
+  class: 'list-by-square-meters',
+  file: 'data/lexicon-list-by-square-meters.json',
+  structural_forms: ['list_by_sqm', 'sqm_criterion', 'sqm_desc'],
+  lexical: {
+    cyrillic: {
+      list_by_sqm: ['дај ми листа на м2', 'дај ми листа по м2', 'направи ми листа по квадратура', 'направи ми список по квадратни метри', 'листа на квадратура', 'дај ми список по квадратура'],
+      sqm_criterion: ['листа по квадратура како критериум', 'список по квадратура како критериум', 'подреди ги становите по квадратура', 'прикажи ги по квадратура', 'подреди по квадратура'],
+      sqm_desc: ['листа по квадратура од најголема до најмала', 'листа по квадратура од најголем до најмал', 'дај ми листа на м2 од најголем до најмал', 'најголема квадратура прво'],
+    },
+    latin: {
+      list_by_sqm: ['daj mi lista na m2', 'daj mi lista po m2', 'napravi mi lista po kvadratura', 'napravi mi spisok po kvadratni metri', 'lista na kvadratura', 'daj mi spisok po kvadratura'],
+      sqm_criterion: ['lista po kvadratura kako kriterium', 'spisok po kvadratura kako kriterium', 'podredi gi stanovite po kvadratura', 'prikazi gi po kvadratura', 'podredi po kvadratura'],
+      sqm_desc: ['lista po kvadratura od najgolema do najmala', 'lista po kvadratura od najgolem do najmal', 'daj mi lista na m2 od najgolem do najmal', 'najgolema kvadratura prvo'],
+    },
+    english: {
+      list_by_sqm: ['give me a list by square meters', 'give me a list by square metres', 'make me a list by size', 'list by square meters', 'list by area'],
+      sqm_criterion: ['list by square meters as criterion', 'sort the flats by square meters', 'sort by square meters', 'order by area', 'show them by square meters'],
+      sqm_desc: ['list by square meters from largest to smallest', 'sort by square meters largest first', 'list from biggest to smallest square meters', 'largest area first'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const VISIT_PROTOCOL_FOR_THE_SET_CLASS: ClassDef = {
+  class: 'visit-protocol-for-the-set',
+  file: 'data/lexicon-visit-protocol-for-the-set.json',
+  structural_forms: ['set_visit_time'],
+  lexical: {
+    cyrillic: {
+      set_visit_time: ['кога би можело да се погледнат', 'кога би можело да се посетат', 'кога може да се погледнат', 'кога може да се видат', 'кога би можеле да се видат', 'кога може да се посетат сите'],
+    },
+    latin: {
+      set_visit_time: ['koga bi mozelo da se poglednat', 'koga bi mozelo da se posetat', 'koga moze da se poglednat', 'koga moze da se vidat', 'koga bi mozele da se vidat', 'koga moze da se posetat site'],
+    },
+    english: {
+      set_visit_time: ['when can they be viewed', 'when could they be visited', 'when can the flats be viewed', 'when can the properties be visited', 'when can they all be viewed', 'when could the flats be seen'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const ONE_MORE_TO_SERVE_CLASS: ClassDef = {
+  class: 'one-more-to-serve',
+  file: 'data/lexicon-one-more-to-serve.json',
+  structural_forms: ['third_one_show', 'one_more_show'],
+  lexical: {
+    cyrillic: {
+      third_one_show: ['дај да го видам и третиот', 'покажи ми го и третиот', 'дај ми го третиот', 'сакам да го видам и третиот', 'прикажи ми го третиот'],
+      one_more_show: ['покажи ми го уште едниот', 'дај ми го уште едниот', 'дај да го видам и останатиот', 'покажи го преостанатиот', 'сакам да го видам уште едниот', 'отвори го останатиот'],
+    },
+    latin: {
+      third_one_show: ['daj da go vidam i tretiot', 'pokazi mi go i tretiot', 'daj mi go tretiot', 'sakam da go vidam i tretiot', 'prikazi mi go tretiot'],
+      one_more_show: ['pokazi mi go uste edniot', 'daj mi go uste edniot', 'daj da go vidam i ostanatiot', 'pokazi go preostanatiot', 'sakam da go vidam uste edniot', 'otvori go ostanatiot'],
+    },
+    english: {
+      third_one_show: ['let me see the third one too', 'show me the third one', 'give me the third one too', 'i want to see the third one', 'show the third one'],
+      one_more_show: ['show me the one more', 'show me the remaining one', 'let me see the remaining one', 'show the last remaining one', 'give me the remaining one'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const THE_NEXT_TWO_WHEN_THERE_IS_ONE_CLASS: ClassDef = {
+  class: 'the-next-two-when-there-is-one',
+  file: 'data/lexicon-the-next-two-when-there-is-one.json',
+  structural_forms: ['ambiguous_yes', 'ambiguous_no', 'ambiguous_want'],
+  lexical: {
+    cyrillic: {
+      ambiguous_yes: ['да', 'може', 'ајде', 'ок', 'добро', 'во ред', 'секако', 'се согласувам'],
+      ambiguous_no: ['не', 'не фала', 'не сакам'],
+      ambiguous_want: ['сакам', 'сака', 'сакам да видам'],
+    },
+    latin: {
+      ambiguous_yes: ['da', 'moze', 'ajde', 'ok', 'dobro', 'vo red', 'sekako', 'se soglasuvam'],
+      ambiguous_no: ['ne', 'ne fala', 'ne sakam'],
+      ambiguous_want: ['sakam', 'saka', 'sakam da vidam'],
+    },
+    english: {
+      ambiguous_yes: ['yes', 'ok', 'okay', 'sure', 'fine', 'go ahead', 'sounds good'],
+      ambiguous_no: ['no', 'no thanks', 'not now'],
+      ambiguous_want: ['i want', 'i want to see', 'i want them'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'find-the-house': FIND_THE_HOUSE_CLASS,
   'rent-not-fee': RENT_NOT_FEE_CLASS,
@@ -3358,6 +3482,11 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'specific-property-info': SPECIFIC_PROPERTY_INFO_CLASS,
   'single-property-visit-ask': SINGLE_PROPERTY_VISIT_ASK_CLASS,
   'availability-followup': AVAILABILITY_FOLLOWUP_CLASS,
+  'fee-per-property-question': FEE_PER_PROPERTY_QUESTION_CLASS,
+  'list-by-square-meters': LIST_BY_SQUARE_METERS_CLASS,
+  'visit-protocol-for-the-set': VISIT_PROTOCOL_FOR_THE_SET_CLASS,
+  'one-more-to-serve': ONE_MORE_TO_SERVE_CLASS,
+  'the-next-two-when-there-is-one': THE_NEXT_TWO_WHEN_THERE_IS_ONE_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.

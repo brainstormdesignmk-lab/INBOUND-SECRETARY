@@ -46,7 +46,15 @@ test('list-sort class table: every direction sorts the rental set and states the
       const { reply, s } = await h.run(seed => { seedCards(seed, V1_RENT_BATCH); seed.slots.service = 'rent'; }, row.variant);
       assert.deepEqual(s.slots.currentBatch, expected, `sorted batch for ${label}: ${JSON.stringify(s.slots.currentBatch)}`);
       assert.deepEqual(ebsIn(reply), expected, `the reply serves the sorted cards for ${label}: ${reply.slice(0, 240)}`);
-      const dirCopy = row.form.endsWith('_desc') ? /од најскапо до најевтино/u : /од најнајевтино до најскапо|од најевтино до најскапо/u;
+      // The direction copy names the KEY it sorted by: an area sort says
+      // «квадратура», a rate sort says «цена за квадрат», a price sort says
+      // «скапо/ефтино» (the old expectation pinned the price copy for all keys).
+      const desc = row.form.endsWith('_desc');
+      const dirCopy = row.form.startsWith('sqm')
+        ? (desc ? /од најголема до најмала квадратура/u : /од најмала до најголема квадратура/u)
+        : row.form.startsWith('rate')
+          ? (desc ? /по цена за квадрат опаѓачки/u : /по цена за квадрат растечки/u)
+          : (desc ? /од најскапо до најевтино/u : /од најнајевтино до најскапо|од најевтино до најскапо/u);
       assert.match(reply, dirCopy, `direction is stated for ${label}: ${reply.slice(0, 160)}`);
       assert.ok(!ebsIn(reply).some(eb => [42, 58, 59].includes(eb)), `no business premises in a rental context for ${label}`);
     } catch (e) {

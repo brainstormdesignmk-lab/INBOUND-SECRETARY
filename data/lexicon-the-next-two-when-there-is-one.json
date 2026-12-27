@@ -1,0 +1,81 @@
+{
+  "class": "the-next-two-when-there-is-one",
+  "structural_forms": [
+    "ambiguous_yes",
+    "ambiguous_no",
+    "ambiguous_want"
+  ],
+  "variants": {
+    "cyrillic": {
+      "ambiguous_yes": [
+        "да",
+        "може",
+        "ајде",
+        "ок",
+        "добро",
+        "во ред",
+        "секако",
+        "се согласувам"
+      ],
+      "ambiguous_no": [
+        "не",
+        "не фала",
+        "не сакам"
+      ],
+      "ambiguous_want": [
+        "сакам",
+        "сака",
+        "сакам да видам"
+      ]
+    },
+    "latin": {
+      "ambiguous_yes": [
+        "da",
+        "moze",
+        "ajde",
+        "ok",
+        "dobro",
+        "vo red",
+        "sekako",
+        "se soglasuvam"
+      ],
+      "ambiguous_no": [
+        "ne",
+        "ne fala",
+        "ne sakam"
+      ],
+      "ambiguous_want": [
+        "sakam",
+        "saka",
+        "sakam da vidam"
+      ]
+    },
+    "english": {
+      "ambiguous_yes": [
+        "yes",
+        "ok",
+        "okay",
+        "sure",
+        "fine",
+        "go ahead",
+        "sounds good"
+      ],
+      "ambiguous_no": [
+        "no",
+        "no thanks",
+        "not now"
+      ],
+      "ambiguous_want": [
+        "i want",
+        "i want to see",
+        "i want them"
+      ]
+    }
+  },
+  "transliteration": "standard+ambiguous",
+  "diacritic_omission": "all",
+  "colloquial": [],
+  "inflections": [],
+  "sources": "operator captures 2026-12-26/27 + systemic variants",
+  "observed": []
+}

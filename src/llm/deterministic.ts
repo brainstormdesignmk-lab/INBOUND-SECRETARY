@@ -1,6 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention } from './v1Classes';
+import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant } from './v1Classes';
 import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
@@ -2261,6 +2261,11 @@ export const detectFeeScalingAsk = memoByText(detectFeeScalingAskImpl);
 function detectFeeScalingAskImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ').trim();
   if (!flat) return false;
+  // CLASS fee-per-property-question owns the neutral per-property arithmetic
+  // family before the complaint/nag guards: «дали се плаќа надомест за секоја
+  // недвижност» is a question about the maths, not resistance, and the legacy
+  // guards read «секој/сите» as a universal-charge complaint.
+  if (matchClassVariant(foldKnownTypos(flat), 'fee-per-property-question')) return true;
   if (detectFeeWhy(flat) || detectFeeComplaint(flat) || detectFeeSurprise(flat) || detectFeeRules(flat)) return false;
   if (detectFeeNag(flat)) return false;
   if (detectNegatedFeePay(flat) || detectNegatedAgreement(flat) || detectRejection(flat)) return false;
@@ -10717,6 +10722,10 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
 function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   const feeContext = opts.feeContext !== false;
   const flat = text.replace(/\n/g, ' ');
+  // CLASS fee-per-property-question is a neutral arithmetic question, not
+  // resistance: the universal arm read «секој/сите» as a charge complaint and
+  // burned another rung instead of answering the per-property rule.
+  if (matchClassVariant(foldKnownTypos(flat), 'fee-per-property-question')) return false;
   // THE RENT IS NEVER THE VIEWING FEE (Class B — the [23:05] capture):
   // «NEZNAM … BESE 300E KIRIJA» names the property's rent. The bare-hesitation
   // arm used to read «не знам» as fee resistance and burn rung 1, serving the

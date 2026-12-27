@@ -1,0 +1,92 @@
+{
+  "class": "fee-per-property-question",
+  "structural_forms": [
+    "buy_per_flat_question",
+    "rent_per_flat_question",
+    "per_property_question",
+    "per_visit_or_flat"
+  ],
+  "variants": {
+    "cyrillic": {
+      "buy_per_flat_question": [
+        "дали за секој стан треба 500 ден за посета",
+        "дали за секој стан треба да се платат 500 денари за посета",
+        "дали 500 денари се плаќаат за секој стан",
+        "за секој имот ли треба 500 денари за разгледување",
+        "дали 500 денари се за секој стан или за посета"
+      ],
+      "rent_per_flat_question": [
+        "дали за секој стан треба 300 ден за посета",
+        "дали за секој стан треба да се платат 300 денари за посета",
+        "дали 300 денари се плаќаат за секој стан",
+        "за секој имот ли треба 300 денари за разгледување"
+      ],
+      "per_property_question": [
+        "дали надоместот е за секој стан одделно",
+        "дали се плаќа надомест за секоја недвижност",
+        "гледањето се плаќа за секој стан одделно ли",
+        "дали надоместот е по недвижност"
+      ],
+      "per_visit_or_flat": [
+        "дали надоместот е за посета или за секој стан",
+        "дали се плаќа по стан или по посета",
+        "надоместот е за секој стан или за сите заедно"
+      ]
+    },
+    "latin": {
+      "buy_per_flat_question": [
+        "dali za sekoj stan treba 500 den za poseta",
+        "dali za sekoj stan treba da se platat 500 denari za poseta",
+        "dali 500 denari se plakjaat za sekoj stan",
+        "za sekoj imot li treba 500 denari za razgleduvanje",
+        "dali 500 denari se za sekoj stan ili za poseta"
+      ],
+      "rent_per_flat_question": [
+        "dali za sekoj stan treba 300 den za poseta",
+        "dali za sekoj stan treba da se platat 300 denari za poseta",
+        "dali 300 denari se plakjaat za sekoj stan",
+        "za sekoj imot li treba 300 denari za razgleduvanje"
+      ],
+      "per_property_question": [
+        "dali nadomestot e za sekoj stan oddelno",
+        "dali se plakja nadomest za sekoja nedviznost",
+        "gledanjeto se plakja za sekoj stan oddelno li",
+        "dali nadomestot e po nedviznost"
+      ],
+      "per_visit_or_flat": [
+        "dali nadomestot e za poseta ili za sekoj stan",
+        "dali se plakja po stan ili po poseta",
+        "nadomestot e za sekoj stan ili za site zaedno"
+      ]
+    },
+    "english": {
+      "buy_per_flat_question": [
+        "do i pay 500 denars for each flat for a viewing",
+        "is 500 denars per flat for a viewing",
+        "is the viewing fee 500 denars per property",
+        "do i pay 500 denars for every property i view"
+      ],
+      "rent_per_flat_question": [
+        "do i pay 300 denars for each flat for a viewing",
+        "is 300 denars per flat for a viewing",
+        "is the viewing fee 300 denars per property"
+      ],
+      "per_property_question": [
+        "is the viewing fee charged per property",
+        "is the fee for each flat separately",
+        "is the viewing fee per flat"
+      ],
+      "per_visit_or_flat": [
+        "is the viewing fee per flat or per visit",
+        "is the fee per property or for all together",
+        "do i pay per flat or per visit"
+      ]
+    }
+  },
+  "transliteration": "standard+ambiguous",
+  "diacritic_omission": "all",
+  "colloquial": [],
+  "inflections": [],
+  "sources": "operator captures 2026-12-26/27 + systemic variants",
+  "observed": []
+}

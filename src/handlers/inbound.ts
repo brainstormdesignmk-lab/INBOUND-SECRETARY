@@ -1,6 +1,6 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
-import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseOfferedFollowUpClass, parseRegionFilterClass, parseUnavailableFollowup, parseSoldOrWithdrawn, parseNamedEntityClass, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, parseFindThePropertyHelpfulClass, parsePricesNotSetByAgencyClass, parseInterruptedServeClass, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, type FindTheHouseResolution, type FindPropertyHelpfulResolution, type InterruptedServeResolution, type SpecificPropertyInfoResolution, type AvailabilityFollowupResolution } from '../llm/v1Classes';
+import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseOfferedFollowUpClass, parseRegionFilterClass, parseUnavailableFollowup, parseSoldOrWithdrawn, parseNamedEntityClass, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, parseFindThePropertyHelpfulClass, parsePricesNotSetByAgencyClass, parseInterruptedServeClass, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, parseVisitProtocolForSetClass, parseOneMoreToServeClass, parseTheNextTwoWhenThereIsOneClass, type FindTheHouseResolution, type FindPropertyHelpfulResolution, type InterruptedServeResolution, type SpecificPropertyInfoResolution, type AvailabilityFollowupResolution } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, extractPropertyArithmetic, extractArithmeticCompound, applyPropertyArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter, type PropertyArithmeticSpec, type ArithmeticResult } from '../llm/deterministic';
 import { namesVisitTerms } from '../llm/visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
@@ -5338,6 +5338,11 @@ export class InboundHandler {
     rawText: string,
   ): Promise<boolean> {
     if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return false;
+    // A short answer to live pending questions is NOT a new search reference:
+    // the pending resolver must own «во ред» (which the area reader mistook for
+    // the neighbourhood «ред») and the rest of the ambiguity class.
+    if ((session.pendingQuestions?.length ?? 0) > 0
+      && parseTheNextTwoWhenThereIsOneClass(text)) return false;
     const res = parseInterruptedServeClass(text);
     if (!res) return false;
     const s = session.slots;
@@ -6518,6 +6523,16 @@ export class InboundHandler {
 
   private multiVisitEbs(session: ChatSession, text: string, knownEbs?: Set<number>): number[] {
     const onScreen = this.onScreenEbs(session);
+    // CLASS visit-protocol-for-the-set (the [10:41] capture): a plural timing
+    // question owns the WHOLE served set, not the one-card currentBatch tail
+    // left by the last single-flat answer.
+    if (!detectSinglePropertyVisitAsk(text) && parseVisitProtocolForSetClass(text)) {
+      const set = this.servedSetFor(session);
+      if (set.length >= 2) {
+        session.slots.visitEbs = set.slice(0, 4);
+        return session.slots.visitEbs;
+      }
+    }
     // «ДВАТА»/«BOTH» IS THE SET THE LAST ANSWER SERVED (the [14:20] capture):
     // the panel showed EB 66 + EB 82 (a booking from 10.12) while the answer on
     // screen had served 66 + 74. The record wins over the stale slots; when the
@@ -9300,14 +9315,18 @@ export class InboundHandler {
       ? session.pendingQuestions : undefined;
   }
 
-  /** Serve the next pair from a promised remainder set (the [21:18] class). */
+  /** Serve the next pair from a promised remainder set (the [21:18] class).
+   *  A one-card remainder takes `take: 1` (the [10:51] third-one capture) and
+   *  uses a singular intro — never the pair's «следните опции» copy. */
   private async servePromisedSet(
     session: ChatSession,
     text: string,
     promised: number[],
+    opts?: { take?: number },
   ): Promise<boolean> {
-    const nextIds = promised.slice(0, 2);
-    const restIds = promised.slice(2);
+    const take = opts?.take ?? 2;
+    const nextIds = promised.slice(0, take);
+    const restIds = promised.slice(take);
     const rows = (await Promise.all(nextIds.map(id =>
       this.deps.properties.getById(id).catch(() => undefined))))
       .filter((r): r is Property => !!r);
@@ -9331,8 +9350,10 @@ export class InboundHandler {
     const placeNote = placeCategoryDrainNote(session, rows, [...rows, ...queuedRows]);
     if (placeNote) session.slots.placeCategoryNote = placeNote;
     this.noteCategoriesOnTable(session, rows);
-    const introBase = pickVariant('batch.more', { recent: assistantTexts(session) })
-      ?? 'Секако — еве ги следните опции што одговараат на вашето барање:';
+    const introBase = rows.length === 1
+      ? 'Еве го и тој еден што остана:'
+      : (pickVariant('batch.more', { recent: assistantTexts(session) })
+        ?? 'Секако — еве ги следните опции што одговараат на вашето барање:');
     const intro = drainNote ? `${drainNote}\n\n${introBase}` : introBase;
     if (restIds.length > 0) {
       const head = rows[0];
@@ -9349,6 +9370,89 @@ export class InboundHandler {
     }
     console.log(`[proposal] promised set resolved: ${rows.length} cards, ${restIds.length} remaining`);
     await this.serveBatch(session, rows, intro, 'PROMISED_SET', 'batch.more');
+    return true;
+  }
+
+  /** CLASS visit-protocol-for-the-set (the [10:41] capture): a plural timing
+   *  question resolves the WHOLE served set and its plural owners before stale
+   *  pending offers or the singleton timing lane can claim it. A one-flat
+   *  question keeps its existing single-property lane. */
+  private async resolveVisitProtocolForSetClassTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    // An explicit one-flat/pair question owns its named EBs and order (CLASS
+    // single-property-visit-ask); this class is the un-named plural set only.
+    if (detectSinglePropertyVisitAsk(text)) return false;
+    const hit = parseVisitProtocolForSetClass(text);
+    if (!hit) return false;
+    // The class variant IS a neutral plural timing question; the legacy
+    // fee-nag guard reads the universal «сите» as a charge complaint, so the
+    // class owns the turn before that guard (cancellation/agreed still stand
+    // down).
+    if (detectVisitCancellation(text) || session.slots.viewingFeeAgreed === true) return false;
+    const set = this.servedSetFor(session);
+    if (set.length < 2) return false;
+    // When the WHOLE set is already on the table, the existing plural timing
+    // lane owns the turn (the [16:11] day-shape route). This class owns the
+    // fragmented case: the last single-flat answer left currentBatch as one
+    // card while the served set is the whole list.
+    const table = session.slots.currentBatch ?? [];
+    const wholeSetOnTable = table.length >= set.length && set.every(id => table.includes(id));
+    if (wholeSetOnTable) return false;
+    session.slots.visitEbs = [...set];
+    session.slots.resolvedVisitSet = [...set];
+    session.slots.resolvedVisitTurn = session.turnSeq;
+    session.slots.visitWanted = true;
+    session.slots.propertyId = set[0]!;
+    session.slots.interestedPropertyId = set[0]!;
+    session.slots.askedEb = set[0]!;
+    session.pendingQuestions = undefined;
+    session.pendingActionProposal = undefined;
+    session.slots.moreOfferPending = undefined;
+    session.slots.moreOfferInbound = undefined;
+    const confirmAsk = pickVariant('visit.confirm.ask', { recent: assistantTexts(session) }) ?? VISIT_CONFIRM_ASK;
+    const reply = await this.contactAskFor(text, confirmAsk, session);
+    session.slots.ownerContactPending = true;
+    session.state = 'closing';
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    console.log(`[visit-set] plural timing resolved: set=[${set.join(', ')}] variant=${JSON.stringify(hit.variant)}`);
+    // A plural timing confirmation keeps the shared visit memory (visitEbs +
+    // visitWanted); the following «да» goes through the ordinary fee-agreement
+    // lane, exactly like the existing plural timing lane.
+    await this.sendRaw(session, reply, 'deterministic:visit-confirm');
+    return true;
+  }
+
+  /** CLASS one-more-to-serve (the [10:51] capture): the client asks for the
+   *  one offered remainder (the third flat); serve that one card before the
+   *  ambiguous two-target clarification or the last-one rest lane reads it. */
+  private async resolveOneMoreToServeTurn(
+    session: ChatSession,
+    _chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return false;
+    const hit = parseOneMoreToServeClass(text);
+    if (!hit) return false;
+    const before = [...new Set(session.slots.servedSet ?? [])];
+    const showTarget = (session.pendingQuestions ?? []).find(q => q.kind === 'show_remainder');
+    const showSet = showTarget ? [...new Set(showTarget.promisedSet ?? showTarget.propertyIds)] : [];
+    const remainder = [...new Set([...this.pendingRemainderIds(session), ...showSet])];
+    if (remainder.length === 0) return false;
+    const served = await this.servePromisedSet(session, text, remainder, { take: 1 });
+    if (!served) return false;
+    // The one-more answer extends the served list history: the next list/visit
+    // question about the list still sees all three flats, while currentBatch and
+    // lastServedEntities stay the one card this answer actually put on screen.
+    session.slots.servedSet = [...new Set([...before, ...(session.slots.currentBatch ?? [])])];
+    session.slots.moreOfferPending = undefined;
+    session.slots.moreOfferInbound = undefined;
+    this.deps.sessions.set(session);
+    console.log(`[one-more] served remainder: [${(session.slots.currentBatch ?? []).join(', ')}] variant=${JSON.stringify(hit.variant)}`);
     return true;
   }
 
@@ -9388,12 +9492,30 @@ export class InboundHandler {
     chatId: string,
     text: string,
   ): Promise<void> {
-    const reply = 'Да разбирам: сакате да закажеме посета за овие станови, или да ги покажам следните две?';
+    const showTarget = (session.pendingQuestions ?? []).find(q => q.kind === 'show_remainder');
+    const promised = showTarget?.promisedSet ?? showTarget?.propertyIds
+      ?? session.slots.moreOfferPending ?? session.slots.batchRemainder?.queue ?? [];
+    const oneRemaining = promised.length === 1
+      || (promised.length === 0 && session.slots.batchRemainder?.n === 1);
+    // COUNT-AWARE CLARIFICATION (the [10:37] capture): with one flat left the
+    // pair question promised a «следните две» that did not exist. Keep the pair
+    // wording when two or more remain; ask about the one when one remains.
+    const reply = oneRemaining
+      ? 'Да разбирам: сакате да закажеме посета за овие станови, или да Ви го покажам тој еден што остана?'
+      : 'Да разбирам: сакате да закажеме посета за овие станови, или да ги покажам следните две?';
+    // A clarification serves no cards, but it must PRESERVE what the pending
+    // questions refer to: sendRaw's entity record would otherwise clear the
+    // servedSet behind «овие станови» / the one remaining flat.
+    const keepServedSet = session.slots.servedSet ? [...session.slots.servedSet] : undefined;
+    const keepLastServed = session.slots.lastServedEntities ? [...session.slots.lastServedEntities] : undefined;
     pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
     pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
     console.log(`[pending] ambiguous answer — clarification asked, ${session.pendingQuestions?.length ?? 0} question(s) preserved`);
     await this.sendRaw(session, reply, 'deterministic:clarification');
+    session.slots.servedSet = keepServedSet;
+    session.slots.lastServedEntities = keepLastServed;
+    this.deps.sessions.set(session);
   }
 
   /** RESOLVE SHORT ANSWERS AGAINST THE RECORDED PENDING QUESTIONS.
@@ -9425,6 +9547,12 @@ export class InboundHandler {
     if (isFeeTraffic(text) || detectFeeNag(text)) return false;
     const form = normalizeMc(text).trim();
     const answerForm = classifyAnswerForm(text);
+    // The class table's short answers include «ајде»/«во ред»; an explicit
+    // visit command naming flat numbers («AJDE DOGOVORI MI ZA 66 I ZA 91») is
+    // not an ambiguous answer to the one-remainder question.
+    const ambiguousNextTwo = extractNamedEbs(text).length === 0
+      ? parseTheNextTwoWhenThereIsOneClass(text)
+      : undefined;
     // A BATCH REJECTION IS NOT A NO TO THE VISIT QUESTION ON THE CARDS:
     // «NE MI SE DOPAGA, DRUGI OPCII» / «NE MI SE DOPAGAAT» rejects the
     // properties just shown. The rejection / exhausted-widen lane owns that
@@ -9489,6 +9617,7 @@ export class InboundHandler {
     }
 
     const answerLike = answerForm !== 'unrelated' || bareSakam || this.isShortPendingAnswer(text)
+      || !!ambiguousNextTwo
       || detectAgreement(text) || detectNegatedAgreement(text) || detectRejection(text) || detectSoftRefusal(text)
       || detectShowRemaining(text) || detectRemainderOrder(text) || detectRemainderContinue(text)
       || detectPromiseAnswer(text);
@@ -9510,7 +9639,10 @@ export class InboundHandler {
         session.pendingActionProposal = undefined;
         session.slots.moreOfferPending = undefined;
         session.slots.moreOfferInbound = undefined;
-        const reply = 'Во ред, нема да ги покажам следните станови. Ако сакате, можам да продолжам со други опции или да организираме посета.';
+        const promisedCount = (q.promisedSet ?? q.propertyIds).length;
+        const reply = promisedCount === 1
+          ? 'Во ред, нема да го покажам тој еден што остана. Ако сакате, можам да продолжам со други опции или да организираме посета.'
+          : 'Во ред, нема да ги покажам следните станови. Ако сакате, можам да продолжам со други опции или да организираме посета.';
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
         this.deps.sessions.set(session);
@@ -9846,7 +9978,9 @@ export class InboundHandler {
       const reply = p.action === 'contact_owner'
         ? `Во ред, нема да го контактирам сопственикот за ${p.propertyIds.map(eb => `Евидентен број ${eb}`).join(' и ')}. Ако се предомислите, тука сум.`
         : p.promisedAction === 'show_promised_set'
-          ? 'Во ред, нема да ги покажам следните станови. Ако сакате, можам да продолжам со други опции или да организираме посета.'
+          ? ((p.promisedSet ?? p.propertyIds).length === 1
+            ? 'Во ред, нема да го покажам тој еден што остана. Ако сакате, можам да продолжам со други опции или да организираме посета.'
+            : 'Во ред, нема да ги покажам следните станови. Ако сакате, можам да продолжам со други опции или да организираме посета.')
           : p.promisedAction === 'price_per_m2_list'
             ? 'Во ред, нема да Ви ја дадам цената за м². Ако сакате, можам да продолжам со други опции или да организираме посета.'
             : 'Во ред, не ја закажувам посетата. Ако се предомислите или сакате друга недвижност, тука сум.';
@@ -13594,8 +13728,17 @@ export class InboundHandler {
     const sortFilter = parseSortFilter(text);
     const batchIds = session.slots.currentBatch ?? [];
     if ((listSort || sortFilter) && (batchIds.length > 0 || listSort)) {
-      let rows = batchIds.length > 0
-        ? (await Promise.all(batchIds.map(id => this.deps.properties.getById(id).catch(() => undefined))))
+      // CLASS list-by-square-meters: the sort covers the WHOLE served set, not
+      // only currentBatch (the [10:39] capture left currentBatch=[57] after the
+      // last-one answer while servedSet was [42, 59, 57]).
+      const sortIds = listSort?.scope === 'served_set'
+        ? (() => {
+          const served = this.servedSetFor(session);
+          return served.length > 0 ? served : batchIds;
+        })()
+        : batchIds;
+      let rows = sortIds.length > 0
+        ? (await Promise.all(sortIds.map(id => this.deps.properties.getById(id).catch(() => undefined))))
           .filter((p): p is NonNullable<typeof p> => Boolean(p))
         : [];
       // LIST-SORT CONTEXT (Class 15): no batch on the table yet (or the
@@ -13643,11 +13786,19 @@ export class InboundHandler {
         session.slots.servedSet = [...new Set([...(session.slots.servedSet ?? []), ...next.map(p => p.id)])];
         session.slots.presentedIds = [...new Set([...(session.slots.presentedIds ?? []), ...next.map(p => p.id)])];
         session.slots.lastServedEntities = next.map(p => ({ type: 'property' as const, propertyId: p.id }));
-        const dirCopy = listSort?.dir === 'desc'
-          ? 'Ги подредив опциите од најскапо до најевтино'
-          : listSort?.dir === 'asc'
-            ? 'Ги подредив опциите од најевтино до најскапо'
-            : 'Ги подредив опциите според Вашето барање';
+        const dirCopy = listSort
+          ? listSort.key === 'sqm'
+            ? (listSort.dir === 'desc'
+              ? 'Ги подредив опциите од најголема до најмала квадратура'
+              : 'Ги подредив опциите од најмала до најголема квадратура')
+            : listSort.key === 'rate'
+              ? (listSort.dir === 'desc'
+                ? 'Ги подредив опциите по цена за квадрат опаѓачки'
+                : 'Ги подредив опциите по цена за квадрат растечки')
+              : (listSort.dir === 'desc'
+                ? 'Ги подредив опциите од најскапо до најевтино'
+                : 'Ги подредив опциите од најнајевтино до најскапо')
+          : 'Ги подредив опциите според Вашето барање';
         const reply = `${dirCopy}:\n\n${next.map(p => buildPropertyCard(p)).join('\n\n')}`;
         routeLog(chatId, text, 'SORT_FILTER');
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
@@ -13657,6 +13808,10 @@ export class InboundHandler {
         return;
       }
     }
+    // CLASS one-more-to-serve (the [10:51] capture): «ДАЈ ДА ГО ВИДАМ И ТРЕТИОТ»
+    // serves the one offered remainder (the third flat) before the pending
+    // two-target clarification can read the bare agreement as ambiguous.
+    if (await this.resolveOneMoreToServeTurn(session, chatId, text)) return;
     // CLASS P — NAMED ENTITY INCLUDED (operator brief 2026-12-23): a bare EB,
     // marker, definite/ordinal, pair, deictic-seen, correction-reminder or
     // pronoun+EB is resolved into the FULL set before the V1 property-match /
@@ -14111,6 +14266,10 @@ export class InboundHandler {
     // THE PREVIOUS ANSWER IS THE FIRST REFERENT (the [12:25] capture): «that
     // one at 490 m» resolves against what the last answer NAMED, before any
     // search lane and before the visit-resume path.
+    // CLASS visit-protocol-for-the-set (the [10:41] capture): a plural timing
+    // question about the served list resolves the WHOLE set and its owners
+    // before stale pending offers or the singleton timing lane can claim it.
+    if (await this.resolveVisitProtocolForSetClassTurn(session, chatId, text)) return;
     // A REPLY TO THE LAST ACTION PROPOSAL IS AN ACTION (the [19:19] capture):
     // «за него и за 78», «двата», «само 66», «не» answer the question the
     // previous reply asked. Resolve it BEFORE any lane re-derives the subject
@@ -17953,8 +18112,9 @@ export class InboundHandler {
       // she cannot explain the terms forever. But a COUNT question
       // («…DVA STANA…», [10:03]) asks a total the ladder never gave, so it is
       // answered with the sum (500 each, 1.000 for two) and burns nothing.
+      const atDecisionRung = (session.slots.feeRejections ?? 0) >= 3;
       const totalAsk = feeCnt !== undefined && feeCnt > 1;
-      const rung = (arithmeticPushback || (alreadyClimbing && !totalAsk))
+      const rung = (arithmeticPushback || (alreadyClimbing && !totalAsk && !atDecisionRung))
         ? this.serveFeeNagLadder(session)
         : undefined;
       // A CLIMBING ladder answers with the rung ALONE — a maths prefix turns the
@@ -27788,6 +27948,11 @@ ${contactReminder}`;
       const feeDone = !!session.slots.feeDisclosed;
       session.slots.ownerContactPending = false;
       if (feeDone) session.slots.viewingFeeAgreed = true;
+      // THE FEE ASK IS NEVER CONSENT (the [10:41] class): the classifier can
+      // read «DA» after the owner-contact confirm as FEE_AGREED, but the fee has
+      // not been disclosed yet — serving it must clear that consent so the NEXT
+      // «DA» is the fee agreement, not a skipped disclosure.
+      else session.slots.viewingFeeAgreed = undefined;
       next = feeDone ? 'contact_collection' : 'closing';
       session.state = next;
       const needName = !session.slots.name;
@@ -27804,9 +27969,18 @@ ${contactReminder}`;
         ? (pickVariant(contactKey, { recent: assistantTexts(session) })
           ?? buildContactAsk(session.slots, assistantTexts(session)))
         : undefined;
+      const feeBase = contactCopy
+        ? undefined
+        : pickVariant(feeKey, { recent: assistantTexts(session) }) ?? buildFeeAsk(service);
+      // A plural visit protocol keeps its full set and plural owners in the
+      // fee disclosure that follows the owner-contact confirmation.
+      const trip = contactCopy ? [] : this.multiVisitEbs(session, text);
       reply = contactCopy
         ? await this.contactAskFor(text, contactCopy, session)
-        : (pickVariant(feeKey, { recent: assistantTexts(session) }) ?? buildFeeAsk(service));
+        : trip.length >= 2
+          ? `${await this.pluralVisitSubject(trip, session)}\n\n`
+            + pluralizeOwnerRefs(extendFeeAskForCount(feeBase!, service, trip.length))
+          : feeBase!;
     } else if (next === 'closing' && before === 'closing'
         && detectAgreement(text)
         && !session.slots.ownerContactPending

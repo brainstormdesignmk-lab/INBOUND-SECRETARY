@@ -1,0 +1,84 @@
+{
+  "class": "list-by-square-meters",
+  "structural_forms": [
+    "list_by_sqm",
+    "sqm_criterion",
+    "sqm_desc"
+  ],
+  "variants": {
+    "cyrillic": {
+      "list_by_sqm": [
+        "дај ми листа на м2",
+        "дај ми листа по м2",
+        "направи ми листа по квадратура",
+        "направи ми список по квадратни метри",
+        "листа на квадратура",
+        "дај ми список по квадратура"
+      ],
+      "sqm_criterion": [
+        "листа по квадратура како критериум",
+        "список по квадратура како критериум",
+        "подреди ги становите по квадратура",
+        "прикажи ги по квадратура",
+        "подреди по квадратура"
+      ],
+      "sqm_desc": [
+        "листа по квадратура од најголема до најмала",
+        "листа по квадратура од најголем до најмал",
+        "дај ми листа на м2 од најголем до најмал",
+        "најголема квадратура прво"
+      ]
+    },
+    "latin": {
+      "list_by_sqm": [
+        "daj mi lista na m2",
+        "daj mi lista po m2",
+        "napravi mi lista po kvadratura",
+        "napravi mi spisok po kvadratni metri",
+        "lista na kvadratura",
+        "daj mi spisok po kvadratura"
+      ],
+      "sqm_criterion": [
+        "lista po kvadratura kako kriterium",
+        "spisok po kvadratura kako kriterium",
+        "podredi gi stanovite po kvadratura",
+        "prikazi gi po kvadratura",
+        "podredi po kvadratura"
+      ],
+      "sqm_desc": [
+        "lista po kvadratura od najgolema do najmala",
+        "lista po kvadratura od najgolem do najmal",
+        "daj mi lista na m2 od najgolem do najmal",
+        "najgolema kvadratura prvo"
+      ]
+    },
+    "english": {
+      "list_by_sqm": [
+        "give me a list by square meters",
+        "give me a list by square metres",
+        "make me a list by size",
+        "list by square meters",
+        "list by area"
+      ],
+      "sqm_criterion": [
+        "list by square meters as criterion",
+        "sort the flats by square meters",
+        "sort by square meters",
+        "order by area",
+        "show them by square meters"
+      ],
+      "sqm_desc": [
+        "list by square meters from largest to smallest",
+        "sort by square meters largest first",
+        "list from biggest to smallest square meters",
+        "largest area first"
+      ]
+    }
+  },
+  "transliteration": "standard+ambiguous",
+  "diacritic_omission": "all",
+  "colloquial": [],
+  "inflections": [],
+  "sources": "operator captures 2026-12-26/27 + systemic variants",
+  "observed": []
+}

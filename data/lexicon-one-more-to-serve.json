@@ -1,0 +1,65 @@
+{
+  "class": "one-more-to-serve",
+  "structural_forms": [
+    "third_one_show",
+    "one_more_show"
+  ],
+  "variants": {
+    "cyrillic": {
+      "third_one_show": [
+        "дај да го видам и третиот",
+        "покажи ми го и третиот",
+        "дај ми го третиот",
+        "сакам да го видам и третиот",
+        "прикажи ми го третиот"
+      ],
+      "one_more_show": [
+        "покажи ми го уште едниот",
+        "дај ми го уште едниот",
+        "дај да го видам и останатиот",
+        "покажи го преостанатиот",
+        "сакам да го видам уште едниот",
+        "отвори го останатиот"
+      ]
+    },
+    "latin": {
+      "third_one_show": [
+        "daj da go vidam i tretiot",
+        "pokazi mi go i tretiot",
+        "daj mi go tretiot",
+        "sakam da go vidam i tretiot",
+        "prikazi mi go tretiot"
+      ],
+      "one_more_show": [
+        "pokazi mi go uste edniot",
+        "daj mi go uste edniot",
+        "daj da go vidam i ostanatiot",
+        "pokazi go preostanatiot",
+        "sakam da go vidam uste edniot",
+        "otvori go ostanatiot"
+      ]
+    },
+    "english": {
+      "third_one_show": [
+        "let me see the third one too",
+        "show me the third one",
+        "give me the third one too",
+        "i want to see the third one",
+        "show the third one"
+      ],
+      "one_more_show": [
+        "show me the one more",
+        "show me the remaining one",
+        "let me see the remaining one",
+        "show the last remaining one",
+        "give me the remaining one"
+      ]
+    }
+  },
+  "transliteration": "standard+ambiguous",
+  "diacritic_omission": "all",
+  "colloquial": [],
+  "inflections": [],
+  "sources": "operator captures 2026-12-26/27 + systemic variants",
+  "observed": []
+}
