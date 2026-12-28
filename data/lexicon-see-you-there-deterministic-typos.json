@@ -1,0 +1,2740 @@
+{
+  "class": "see-you-there-deterministic",
+  "rules": [
+    "canonical",
+    "translit_standard",
+    "translit_ambiguous",
+    "latin_to_cyrillic",
+    "diacritic_omission",
+    "case",
+    "spacing",
+    "punctuation",
+    "misspelling",
+    "numeral",
+    "colloquial"
+  ],
+  "variants": {
+    "cyrillic": {
+      "see_you_there": [
+        {
+          "variant": "се гледаме таму",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ ТАМУ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледаметаму",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму на посетата",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ ТАМУ НА ПОСЕТАТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму на посетата?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледаметамунапосетата",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu na posetata",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на посетата",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ НА ПОСЕТАТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на посетата?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледаменапосетата",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na posetata",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на разгледувањето",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ НА РАЗГЛЕДУВАЊЕТО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на разгледувањето?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледаменаразгледувањето",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na razgleduvanjeto",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na razgleduvaneto",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на разгледуването",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на разгледуањето",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме во станот",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ ВО СТАНОТ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме во станот?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледамевостанот",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame vo stanot",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме бо станот",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме таму",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ВИДИМЕ ТАМУ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме таму?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "севидиметаму",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime tamu",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме на посетата",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ВИДИМЕ НА ПОСЕТАТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме на посетата?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "севидименапосетата",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime na posetata",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму, ок",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ ТАМУ, ОК",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму, ок?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледаметаму,ок",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu, ok",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро, се гледаме таму",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОБРО, СЕ ГЛЕДАМЕ ТАМУ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро, се гледаме таму?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро,сегледаметаму",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro, se gledame tamu",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок, се гледаме таму",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ОК, СЕ ГЛЕДАМЕ ТАМУ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок, се гледаме таму?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок,сегледаметаму",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok, se gledame tamu",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ],
+      "see_you_generic": [
+        {
+          "variant": "се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СЕ ВИДИМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "севидиме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ОК, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "океј, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ОКЕЈ, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "океј, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "океј,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "okej, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "океj, се гледаме",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОБРО, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во ред, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ВО РЕД, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во ред, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "воред,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo red, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо ред, се гледаме",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "супер, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СУПЕР, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "супер, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "супер,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "super, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "поздрав, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПОЗДРАВ, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "поздрав, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "поздрав,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pozdrav, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "пријатно, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПРИЈАТНО, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "пријатно, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "пријатно,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prijatno, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "приjатно, се гледаме",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "АЈДЕ, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "аjде, се гледаме",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "АЈДЕ СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајдесегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "аjде се гледаме",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до гледање",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДО ГЛЕДАЊЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до гледање?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "догледање",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do gledanje",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do gledane",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до гледане",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до скоро",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДО СКОРО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до скоро?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "доскоро",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do skoro",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "чао, се гледаме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ЧАО, СЕ ГЛЕДАМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "чао, се гледаме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "чао,сегледаме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "chao, se gledame",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cao, se gledame",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        }
+      ]
+    },
+    "latin": {
+      "see_you_there": [
+        {
+          "variant": "se gledame tamu",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME TAMU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledametamu",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu na posetata",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME TAMU NA POSETATA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu na posetata?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledametamunaposetata",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму на посетата",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na posetata",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME NA POSETATA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na posetata?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledamenaposetata",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на посетата",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na razgleduvanjeto",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME NA RAZGLEDUVANJETO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame na razgleduvanjeto?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledamenarazgleduvanjeto",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме на разгледувањето",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame vo stanot",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME VO STANOT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame vo stanot?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledamevostanot",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме во станот",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame bo stanot",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime tamu",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE VIDIME TAMU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime tamu?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sevidimetamu",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме таму",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime na posetata",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE VIDIME NA POSETATA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime na posetata?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sevidimenaposetata",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме на посетата",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu, ok",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME TAMU, OK",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame tamu, ok?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledametamu,ok",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме таму, ок",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro, se gledame tamu",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOBRO, SE GLEDAME TAMU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro, se gledame tamu?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro,segledametamu",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро, се гледаме таму",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok, se gledame tamu",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "OK, SE GLEDAME TAMU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok, se gledame tamu?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok,segledametamu",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок, се гледаме таму",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ],
+      "see_you_generic": [
+        {
+          "variant": "se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SE VIDIME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "se vidime?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "sevidime",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "се видиме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "OK, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ok,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ок, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "okej, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "OKEJ, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "okej, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "okej,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "океј, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOBRO, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dobro,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "добро, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo red, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "VO RED, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo red, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vored,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во ред, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo red, se gledame",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "super, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SUPER, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "super, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "super,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "супер, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pozdrav, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "POZDRAV, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pozdrav, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pozdrav,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "поздрав, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prijatno, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PRIJATNO, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prijatno, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "prijatno,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "пријатно, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "AJDE, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "AJDE SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajde se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ajdesegledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ајде се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do gledanje",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DO GLEDANJE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do gledanje?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogledanje",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до гледање",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do skoro",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DO SKORO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "do skoro?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "doskoro",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "до скоро",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cao, se gledame",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "CAO, SE GLEDAME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cao, se gledame?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cao,segledame",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "цао, се гледаме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        }
+      ]
+    },
+    "english": {
+      "see_you_there": [
+        {
+          "variant": "see you there",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU THERE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you there?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouthere",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you there at the visit",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU THERE AT THE VISIT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you there at the visit?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouthereatthevisit",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the visit",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU AT THE VISIT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the visit?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouatthevisit",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the viewing",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU AT THE VIEWING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the viewing?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouattheviewing",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the flat",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU AT THE FLAT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the flat?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouattheflat",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the property",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU AT THE PROPERTY",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you at the property?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouattheproperty",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you there then",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU THERE THEN",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you there then?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyoutherethen",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ok, see you there",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "OK, SEE YOU THERE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ok, see you there?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ok,seeyouthere",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "great, see you there",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "GREAT, SEE YOU THERE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "great, see you there?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "great,seeyouthere",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ],
+      "see_you_generic": [
+        {
+          "variant": "see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you soon",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU SOON",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you soon?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyousoon",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you then",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU THEN",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you then?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouthen",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see ya",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see ya?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeya",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ok, see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "OK, SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ok, see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ok,seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "okay, see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "OKAY, SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "okay, see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "okay,seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "okay see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "OKAY SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "okay see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "okayseeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "good, see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "GOOD, SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "good, see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "good,seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "great, see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "GREAT, SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "great, see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "great,seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "bye, see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "BYE, SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "bye, see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "bye,seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "goodbye, see you",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "GOODBYE, SEE YOU",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "goodbye, see you?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "goodbye,seeyou",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you around",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "SEE YOU AROUND",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "see you around?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "seeyouaround",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        }
+      ]
+    }
+  }
+}

@@ -62,6 +62,23 @@ export function computeFinalFromClean(
   return { commission, finalPrice, sellingPrice: roundUpTo500(finalPrice), agencyPercent: pct };
 }
 
+/** CLASS owner-price-change: the operator's exact agency formula — clean +
+ *  Math.round(clean * pct / 100), with NO 500 € rounding. The feed's public
+ *  price field for this class is the exact sum (182,000 + 2% = 185,640), while
+ *  `computeFinalFromClean`/`roundUpTo500` stay untouched for the existing
+ *  import arithmetic pinned by the clean-price tests. */
+export function exactFinalFromClean(
+  cleanPrice: number,
+  agencyPercent: number = DEFAULT_AGENCY_PERCENT,
+): number | undefined {
+  const clean = Number(cleanPrice);
+  if (!Number.isFinite(clean) || clean <= 0) return undefined;
+  const pct = Number.isFinite(Number(agencyPercent)) && Number(agencyPercent) >= 0
+    ? Number(agencyPercent)
+    : DEFAULT_AGENCY_PERCENT;
+  return clean + Math.round(clean * (pct / 100));
+}
+
 const eur = (n: number): string => n.toLocaleString('mk-MK');
 
 /** THE OWNER-FACING CLEAN PRICE FOR A PROPERTY.

@@ -2034,6 +2034,13 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   // gap; rows carrying it in older day files predate the marker rule and are
   // attributed as history by the audit (`tagStatus`).
   'PRICE_EVAL_EXPENSIVE_UNWIRED': K('a NEGATIVE price evaluation the evidence boundary does not wire — logs and continues (no serve, no state change), so it has no serve of its own'),
+  // THE SIX-CLASS EARLY HOOKS (2026-12-28): the deterministic class resolvers
+  // run before the 149-lane chain and label their turns for the route audit.
+  // They are not ROUTING_ORDER mirror lanes (the chain is untouched), so the
+  // registry marks the labels as log-only hooks — never backlog, never drift.
+  FEE_NAG_DETERMINISTIC: K('the early deterministic fee-nag class hook (inbound.ts resolveFeeNagClassTurn) — answered before the chain, no ROUTING_ORDER mirror lane'),
+  FEE_NAG_NOT_CAUGHT: K('the early deterministic fee-nag complaint hook (inbound.ts resolveFeeNagClassTurn) — answered before the chain, no ROUTING_ORDER mirror lane'),
+  SEE_YOU_THERE_DETERMINISTIC: K('the early deterministic see-you-there hook (inbound.ts resolveSeeYouThereTurn) — answered before the chain, no ROUTING_ORDER mirror lane'),
   'PRICE_EXTREME': M('PRICE_EXTREME', 'extreme price search (“do 1000 evra kuca”, inbound.ts 6485) — mirrored above; this tag carries no suffix'),
   'PRICE_EXTREME_MORE': M('PRICE_EXTREME_MORE', '«УШТЕ?» after an extreme-price list (inbound.ts 6250) — the next rows of the same queue'),
   'PRICE_EXTREME_MORE_EMPTY': M('PRICE_EXTREME_MORE_EMPTY', '«УШТЕ?»/«DRUGI IMAS?» when the €/м² list under the rate is ALREADY complete (inbound.ts 7661) — «тие се сите» plus the offer to raise the ceiling, never a pivot to another quarter'),

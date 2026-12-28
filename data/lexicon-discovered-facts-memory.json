@@ -1,0 +1,285 @@
+{
+  "class": "discovered-facts-memory",
+  "structural_forms": [
+    "region_wish",
+    "region_only",
+    "type_wish",
+    "bedrooms_rent_bare",
+    "rent_only",
+    "bedrooms_only"
+  ],
+  "variants": {
+    "cyrillic": {
+      "region_wish": [
+        "сакам да изнајмам стан во ѓорче",
+        "сакам да изнајмам стан во горче",
+        "сакам да изнајмам стан во ѓорче петров",
+        "сакам да изнајмам стан во горче петров",
+        "сакам да изнајмам во ѓорче",
+        "барам стан за изнајмување во ѓорче",
+        "барам стан под кирија во ѓорче",
+        "изнајмувам стан во ѓорче",
+        "сакам стан во ѓорче",
+        "сакам да купам стан во ѓорче"
+      ],
+      "region_only": [
+        "ѓорче",
+        "во ѓорче",
+        "горче",
+        "во горче",
+        "ѓорче петров",
+        "во ѓорче петров",
+        "горче петров"
+      ],
+      "type_wish": [
+        "сакам да изнајмам стан",
+        "сакам да изнајмам",
+        "барам стан за изнајмување",
+        "барам стан под кирија",
+        "изнајмувам стан",
+        "сакам стан",
+        "сакам да купам стан",
+        "барам стан за купување"
+      ],
+      "bedrooms_rent_bare": [
+        "двособен 300",
+        "300 двособен",
+        "двособен 300 евра",
+        "двособен стан 300",
+        "две спални 300",
+        "300 две спални",
+        "трособен 300",
+        "еднособен 300",
+        "двособен 300 евра месечно",
+        "двособен за 300 евра"
+      ],
+      "rent_only": [
+        "300",
+        "300 евра",
+        "300 евра месечно",
+        "кирија 300 евра",
+        "300 евра кирија",
+        "300 европски евра",
+        "300 евра за кирија",
+        "300 евра рента",
+        "месечна кирија 300 евра"
+      ],
+      "bedrooms_only": [
+        "двособен",
+        "двособен стан",
+        "две спални",
+        "две спални соби",
+        "трособен",
+        "трособен стан",
+        "еднособен",
+        "еднособен стан",
+        "гарсоњера"
+      ]
+    },
+    "latin": {
+      "region_wish": [
+        "sakam da iznajmam stan vo gjorce",
+        "sakam da iznajmam stan vo gjorce petrov",
+        "sakam da iznajmam vo gjorce",
+        "baram stan za iznajmuvanje vo gjorce",
+        "baram stan pod kirija vo gjorce",
+        "iznajmuvam stan vo gjorce",
+        "sakam stan vo gjorce",
+        "sakam da kupam stan vo gjorce"
+      ],
+      "region_only": [
+        "gjorce",
+        "vo gjorce",
+        "gjorce petrov",
+        "vo gjorce petrov"
+      ],
+      "type_wish": [
+        "sakam da iznajmam stan",
+        "sakam da iznajmam",
+        "baram stan za iznajmuvanje",
+        "baram stan pod kirija",
+        "iznajmuvam stan",
+        "sakam stan",
+        "sakam da kupam stan",
+        "baram stan za kupuvanje"
+      ],
+      "bedrooms_rent_bare": [
+        "dvosoben 300",
+        "300 dvosoben",
+        "dvosoben 300 evra",
+        "dvosoben stan 300",
+        "dve spalni 300",
+        "300 dve spalni",
+        "trosoben 300",
+        "ednosoben 300",
+        "dvosoben 300 evra mesecno",
+        "dvosoben za 300 evra"
+      ],
+      "rent_only": [
+        "300",
+        "300 evra",
+        "300 evra mesecno",
+        "kirija 300 evra",
+        "300 evra kirija",
+        "300 eur",
+        "300 eur rent",
+        "300 euro",
+        "300 evra rent",
+        "300 evra za kirija",
+        "mesecna kirija 300 evra",
+        "300 evra renta"
+      ],
+      "bedrooms_only": [
+        "dvosoben",
+        "dvosoben stan",
+        "dve spalni",
+        "dve spalni sobi",
+        "trosoben",
+        "trosoben stan",
+        "ednosoben",
+        "ednosoben stan",
+        "garsonjera"
+      ]
+    },
+    "english": {
+      "region_wish": [
+        "i want to rent a flat in gjorce",
+        "i want to rent a flat in gjorce petrov",
+        "i want to rent in gjorce",
+        "looking for a flat to rent in gjorce",
+        "rent a flat in gjorce",
+        "i want to buy a flat in gjorce"
+      ],
+      "region_only": [
+        "gjorce",
+        "in gjorce",
+        "gjorce petrov"
+      ],
+      "type_wish": [
+        "i want to rent a flat",
+        "rent a flat",
+        "i want to rent",
+        "looking for a flat to rent"
+      ],
+      "bedrooms_rent_bare": [
+        "two-bedroom 300",
+        "two bedroom 300",
+        "300 two-bedroom",
+        "2 bedroom 300",
+        "2 bedrooms 300",
+        "two-bedroom 300 eur",
+        "two-bedroom 300 euros"
+      ],
+      "rent_only": [
+        "300 eur",
+        "300 eur rent",
+        "300 euros",
+        "300 euros rent",
+        "rent 300 eur",
+        "monthly rent 300 eur"
+      ],
+      "bedrooms_only": [
+        "two-bedroom",
+        "two bedroom",
+        "2 bedroom",
+        "2 bedrooms",
+        "three-bedroom",
+        "studio"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15234,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190976,
+    "chat_rows": 904,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

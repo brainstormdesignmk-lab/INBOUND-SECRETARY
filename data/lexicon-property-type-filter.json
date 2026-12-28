@@ -1,0 +1,207 @@
+{
+  "class": "property-type-filter",
+  "structural_forms": [
+    "house_rent_budget_in_funnel",
+    "house_search_budget",
+    "house_search_show",
+    "business_search_show"
+  ],
+  "variants": {
+    "cyrillic": {
+      "house_rent_budget_in_funnel": [
+        "500 евра кирија",
+        "500 евра месечно",
+        "до 500 евра кирија",
+        "кирија 500 евра",
+        "500 евра месечна кирија",
+        "500 евра за кирија"
+      ],
+      "house_search_budget": [
+        "куќа до 500 евра",
+        "куќа за изнајмување до 500 евра",
+        "сакам куќа до 500 евра",
+        "куќа под 500 евра месечно",
+        "бар куќа до 500 евра",
+        "покажи куќа до 500 евра"
+      ],
+      "house_search_show": [
+        "покажи ми ги куќите",
+        "кои куќи ги имате",
+        "сакам да видам куќи",
+        "дај ми ги куќите",
+        "прикажи ги куќите",
+        "кои куќи се достапни"
+      ],
+      "business_search_show": [
+        "покажи ми ги деловните простори",
+        "кои деловни простори ги имате",
+        "сакам да видам деловен простор",
+        "деловен простор за изнајмување",
+        "дај ми деловни простори",
+        "деловни простори до 500 евра"
+      ]
+    },
+    "latin": {
+      "house_rent_budget_in_funnel": [
+        "500e kirija",
+        "500 evra kirija",
+        "500 evra mesecno",
+        "do 500 evra kirija",
+        "kirija 500 evra",
+        "500 evra mesecna kirija"
+      ],
+      "house_search_budget": [
+        "kukja do 500 evra",
+        "kukja za iznajmuvanje do 500 evra",
+        "sakam kukja do 500 evra",
+        "kukja pod 500 evra mesecno",
+        "bar kukja do 500 evra",
+        "pokazi kukja do 500 evra"
+      ],
+      "house_search_show": [
+        "pokazi mi gi kukjite",
+        "koi kukji gi imate",
+        "sakam da vidam kukji",
+        "daj mi gi kukjite",
+        "prikazi gi kukjite",
+        "koi kukji se dostapni"
+      ],
+      "business_search_show": [
+        "pokazi mi gi delovnite prostori",
+        "koi delovni prostori gi imate",
+        "sakam da vidam deloven prostor",
+        "deloven prostor za iznajmuvanje",
+        "daj mi delovni prostori",
+        "delovni prostori do 500 evra"
+      ]
+    },
+    "english": {
+      "house_rent_budget_in_funnel": [
+        "500 EUR rent",
+        "500 euros rent",
+        "500 euros monthly rent",
+        "rent 500 euros",
+        "500 euros a month",
+        "up to 500 euros rent"
+      ],
+      "house_search_budget": [
+        "house up to 500 euros",
+        "house for rent up to 500 euros",
+        "I want a house up to 500 euros",
+        "house under 500 euros a month",
+        "show a house up to 500 euros",
+        "house rental up to 500 euros"
+      ],
+      "house_search_show": [
+        "show me the houses",
+        "which houses do you have",
+        "I want to see houses",
+        "give me the houses",
+        "show the houses",
+        "which houses are available"
+      ],
+      "business_search_show": [
+        "show me the business premises",
+        "which business premises do you have",
+        "I want to see business premises",
+        "business premises for rent",
+        "give me business premises",
+        "business premises up to 500 euros"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15134,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190970,
+    "chat_rows": 862,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

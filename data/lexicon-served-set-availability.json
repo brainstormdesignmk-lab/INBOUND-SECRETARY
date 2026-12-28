@@ -1,0 +1,267 @@
+{
+  "class": "served-set-availability",
+  "structural_forms": [
+    "demonstrative_availability",
+    "definite_availability",
+    "quantifier_availability",
+    "short_marker_availability",
+    "bare_plural_availability",
+    "state_question",
+    "english_availability"
+  ],
+  "variants": {
+    "cyrillic": {
+      "demonstrative_availability": [
+        "дали се овие станови слободни",
+        "дали се овие станови достапни",
+        "дали се овие станови уште слободни",
+        "дали се овие станови сеуште достапни",
+        "дали се овие станови на продажба",
+        "дали се овие станови уште на продажба",
+        "дали се овие куќи слободни",
+        "дали се овие недвижности слободни",
+        "дали овие станови се слободни",
+        "дали овие станови се уште достапни",
+        "овие станови дали се слободни",
+        "овие станови дали се достапни"
+      ],
+      "definite_availability": [
+        "дали се становиве слободни",
+        "дали се становиве достапни",
+        "дали се становите слободни",
+        "дали се становите уште достапни",
+        "дали се становиве на продажба",
+        "дали се становиве уште на продажба",
+        "дали се становите издадени",
+        "становиве дали се слободни",
+        "становите дали се достапни",
+        "становиве се уште слободни"
+      ],
+      "quantifier_availability": [
+        "дали се сите станови слободни",
+        "дали се сите станови достапни",
+        "дали се сите достапни",
+        "дали се сите овие станови слободни",
+        "дали се сите овие достапни",
+        "сите станови дали се слободни",
+        "дали се сите куќи слободни",
+        "дали се сите на продажба"
+      ],
+      "short_marker_availability": [
+        "дали се овие слободни",
+        "дали се овие достапни",
+        "дали се тие слободни",
+        "дали се тие достапни",
+        "дали се тие уште на продажба",
+        "овие слободни",
+        "тие слободни"
+      ],
+      "bare_plural_availability": [
+        "дали се слободни",
+        "дали се достапни",
+        "дали се уште слободни",
+        "дали се сеуште слободни",
+        "дали се уште достапни",
+        "дали се сеуште достапни",
+        "дали се слободни уште",
+        "дали се достапни уште"
+      ],
+      "state_question": [
+        "каква е состојбата на овие станови",
+        "која е состојбата на овие станови",
+        "каква е состојбата на становиве",
+        "каква е состојбата на сите станови",
+        "дали се сите овие станови во понуда",
+        "дали се овие станови во понуда"
+      ],
+      "english_availability": []
+    },
+    "latin": {
+      "demonstrative_availability": [
+        "dali se ovie stanovi slobodni",
+        "dali se ovie stanovi dostapni",
+        "dali se ovie stanovi uste slobodni",
+        "dali se ovie stanovi seuste dostapni",
+        "dali se ovie stanovi na prodazba",
+        "dali se ovie stanovi uste na prodazba",
+        "dali se ovie kuki slobodni",
+        "dali se ovie nedviznosti slobodni",
+        "dali ovie stanovi se slobodni",
+        "dali ovie stanovi se uste dostapni",
+        "ovie stanovi dali se slobodni",
+        "ovie stanovi dali se dostapni"
+      ],
+      "definite_availability": [
+        "dali se stanovive slobodni",
+        "dali se stanovive dostapni",
+        "dali se stanovite slobodni",
+        "dali se stanovite uste dostapni",
+        "dali se stanovive na prodazba",
+        "dali se stanovive uste na prodazba",
+        "dali se stanovite izdadeni",
+        "stanovive dali se slobodni",
+        "stanovite dali se dostapni",
+        "stanovive se uste slobodni"
+      ],
+      "quantifier_availability": [
+        "dali se site stanovi slobodni",
+        "dali se site stanovi dostapni",
+        "dali se site dostapni",
+        "dali se site ovie stanovi slobodni",
+        "dali se site ovie dostapni",
+        "site stanovi dali se slobodni",
+        "dali se site kuki slobodni",
+        "dali se site na prodazba"
+      ],
+      "short_marker_availability": [
+        "dali se ovie slobodni",
+        "dali se ovie dostapni",
+        "dali se tie slobodni",
+        "dali se tie dostapni",
+        "dali se tie uste na prodazba",
+        "ovie slobodni",
+        "tie slobodni"
+      ],
+      "bare_plural_availability": [
+        "dali se slobodni",
+        "dali se dostapni",
+        "dali se uste slobodni",
+        "dali se seuste slobodni",
+        "dali se uste dostapni",
+        "dali se seuste dostapni",
+        "dali se slobodni uste",
+        "dali se dostapni uste"
+      ],
+      "state_question": [
+        "kakva e sostojbata na ovie stanovi",
+        "koja e sostojbata na ovie stanovi",
+        "kakva e sostojbata na stanovive",
+        "kakva e sostojbata na site stanovi",
+        "dali se site ovie stanovi vo ponuda",
+        "dali se ovie stanovi vo ponuda"
+      ],
+      "english_availability": []
+    },
+    "english": {
+      "demonstrative_availability": [],
+      "definite_availability": [],
+      "quantifier_availability": [],
+      "short_marker_availability": [],
+      "bare_plural_availability": [],
+      "state_question": [
+        "what is the status of these flats",
+        "what is the status of the flats",
+        "what is the status of these properties",
+        "tell me the status of these flats"
+      ],
+      "english_availability": [
+        "are these flats available",
+        "are these flats still available",
+        "are these properties available",
+        "are these flats free",
+        "are these flats still on sale",
+        "are these flats for sale",
+        "are all these flats available",
+        "are all of them available",
+        "are the flats still available",
+        "are they available",
+        "are they still available",
+        "are they all free"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15234,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190976,
+    "chat_rows": 911,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

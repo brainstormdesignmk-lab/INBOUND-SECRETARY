@@ -1,0 +1,182 @@
+{
+  "class": "location-for-the-set",
+  "structural_forms": [
+    "where_exactly_plural",
+    "where_located_plural",
+    "where_short_plural",
+    "map_noun_plural"
+  ],
+  "variants": {
+    "cyrillic": {
+      "where_exactly_plural": [
+        "каде точно се наоѓаат?",
+        "каде точно се наоѓаат",
+        "каде точно се наогаат?",
+        "каде точно се наоѓаат двете?"
+      ],
+      "where_located_plural": [
+        "каде се наоѓаат?",
+        "каде се наоѓаат",
+        "каде се наогаат?",
+        "каде се наоѓаат становите?"
+      ],
+      "where_short_plural": [
+        "каде се?",
+        "каде?",
+        "каде се двата?",
+        "каде се двете?"
+      ],
+      "map_noun_plural": [
+        "локациите?",
+        "каде се локациите?",
+        "мапите?",
+        "пиновите?"
+      ]
+    },
+    "latin": {
+      "where_exactly_plural": [
+        "kade tocno se naogjaat?",
+        "kade tocno se naogjaat",
+        "kade tocno se naogaat?",
+        "kade tochno se naogjaat?"
+      ],
+      "where_located_plural": [
+        "kade se naogjaat?",
+        "kade se naogjaat",
+        "kade se naogaat?",
+        "kade se naogjaat stanovite?"
+      ],
+      "where_short_plural": [
+        "kade se?",
+        "kade?",
+        "kade se dvata?",
+        "kade se dvete?"
+      ],
+      "map_noun_plural": [
+        "lokaciite?",
+        "kade se lokaciite?",
+        "mapite?",
+        "pinovite?"
+      ]
+    },
+    "english": {
+      "where_exactly_plural": [
+        "where exactly are they located?",
+        "where exactly are they?",
+        "where exactly are the locations?"
+      ],
+      "where_located_plural": [
+        "where are they located?",
+        "where are they?",
+        "where are the locations?"
+      ],
+      "where_short_plural": [
+        "where?",
+        "where are the maps?",
+        "where are the pins?"
+      ],
+      "map_noun_plural": [
+        "the locations?",
+        "the maps?",
+        "the pins?",
+        "locations?",
+        "maps?",
+        "pins?"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190973,
+    "chat_rows": 871,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

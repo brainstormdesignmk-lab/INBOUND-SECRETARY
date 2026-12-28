@@ -56,7 +56,7 @@ const SQM_KOLKU_RE = new RegExp(`колку\\s*(?:квадрат${STEM}|м2|м²
 const SQM_WORD_RE = /(?:повр[шс]ин|големин)/iu;
 const ROOMS_KOLKU_RE = new RegExp(`колку\\s+(?:соби${STEM}|спалн${STEM})`, 'iu');
 // кат/катови/катот… but never "каталог"/"катастрофа": the suffix is explicit.
-const FLOOR_WORD_RE = new RegExp(`(?:сутерен|спрат${STEM}|приземј${STEM}|кат(?:от|а|ови|овите|че)?${TAIL})`, 'iu');
+const FLOOR_WORD_RE = new RegExp(`(?:сутерен|поткровј${STEM}|спрат${STEM}|приземј${STEM}|кат(?:от|а|ови|овите|че)?${TAIL})`, 'iu');
 // "последен кат", "најгорниот спрат" — a yes/no about the TOP floor.
 const LAST_FLOOR_RE = /(?:последен|последниот|најгорниот)\s*(?:кат|спрат)/iu;
 // The ELLIPTICAL follow-up: after "на кој кат е?" → "Се наоѓа на 3 кат." the
@@ -269,12 +269,20 @@ export function detectInfoFacets(text: string, ctx: InfoAskContext = {}): InfoFa
   // the bare-колку price branch below must yield to it — otherwise the answer
   // was the flat's price AND the parking line together.
   if (isQuestion && !SEARCH_CRITERION_RE.test(t)) {
-    const asked: string[] = [];
+    // ASKED ORDER, NOT PROBE ORDER: «KLIMA PARNO ?» names climate first, so
+    // `features` carries [клима, греење] and buildInfoAnswer answers climate
+    // first. Position is the earliest probe hit in the folded question.
+    const asked: Array<{ name: string; index: number }> = [];
     for (const [re, name] of FEATURE_PROBES) {
-      if (re.test(t) && !asked.includes(name)) asked.push(name);
+      const m = re.exec(t);
+      if (m && !asked.some(a => a.name === name)) asked.push({ name, index: m.index });
     }
-    if (hasParkingWord(t)) asked.push('паркинг');
-    if (asked.length) f.features = asked;
+    if (hasParkingWord(t)) {
+      const idx = t.search(/(?:паркинг|parking)/iu);
+      const parkingIdx = idx >= 0 ? idx : Number.MAX_SAFE_INTEGER;
+      if (!asked.some(a => a.name === 'паркинг')) asked.push({ name: 'паркинг', index: parkingIdx });
+    }
+    if (asked.length) f.features = asked.sort((a, b) => a.index - b.index).map(a => a.name);
   }
 
   // PRICE PER M² — "kolku mu e cena po m2 na 84 ?" asks the RATE. The old
@@ -366,6 +374,7 @@ function unitFloor(p: Property): number | undefined {
   }
   const d = p.details ? normalizeMc(p.details) : '';
   if (/сутерен/iu.test(d)) return -1;
+  if (/поткров/iu.test(d)) return -2;
   if (/приземј/iu.test(d)) return 0;
   const kat = d.match(/(?:на\s*)?(\d{1,2})\s*(?:ти)?\s*[-\s]?\s*(?:кат|спрат)/iu);
   return kat ? Number(kat[1]) : undefined;
@@ -381,6 +390,7 @@ function floorPhrase(p: Property): string | undefined {
   const n = unitFloor(p);
   if (n === undefined) return undefined;
   if (n === -1) return 'Се наоѓа во сутерен.';
+  if (n === -2) return 'Се наоѓа во поткровје.';
   if (n === 0) return 'Се наоѓа во приземје.';
   return `Се наоѓа на ${n} кат.`;
 }
@@ -410,6 +420,13 @@ function findFeaturePhrase(p: Property, canon: string): string | undefined {
     }
     default: return undefined;
   }
+}
+
+/** The stored status of one canonical feature, for the class log/counter. */
+export function infoFeatureStatus(p: Property, canon: string): 'present' | 'absent' | 'unknown' {
+  if (findFeaturePhrase(p, canon)) return 'present';
+  if (p.noFeatures?.includes(canon)) return 'absent';
+  return 'unknown';
 }
 
 /** Build the deterministic answer for the bound property, or undefined when
@@ -515,24 +532,24 @@ export function buildInfoAnswer(p: Property, facets: InfoFacets): string | undef
     answered = true;
   }
   if (facets.features?.length) {
-    const yes: string[] = [];
-    const absent: string[] = [];
+    // ANSWER IN ASKED ORDER (the 20:35–20:54 capture): «KLIMA PARNO ?» asks
+    // climate first and heating second, so the answer is «Нема клима. Има
+    // парно.» — not the probe-table order (heating first). Every asked feature
+    // gets its own sentence; the feed's explicit "Не" is a KNOWN answer ("Нема
+    // лифт"), never the owner-relay line.
+    const featureSentences: string[] = [];
     for (const canon of facets.features) {
       const phrase = findFeaturePhrase(p, canon);
-      if (phrase) yes.push(phrase);
-      // The feed's explicit "Не" is a KNOWN answer — "Нема лифт", never the
-      // owner-relay line (the [10:39] EB 85 lift ask).
-      else if (p.noFeatures?.includes(canon)) absent.push(canon);
+      if (phrase) {
+        featureSentences.push(`Има ${phrase}.`);
+      } else if (p.noFeatures?.includes(canon)) {
+        featureSentences.push(`Нема ${canon}.`);
+      }
     }
-    if (yes.length) {
-      sentences.push(`Има ${yes.join(' и ')}.`);
+    if (featureSentences.length > 0) {
+      sentences.push(...featureSentences);
       answered = true;
-    }
-    if (absent.length) {
-      sentences.push(`${absent.map(x => `Нема ${x}`).join(' и ')}.`);
-      answered = true;
-    }
-    if (!answered && sentences.length === 0
+    } else if (!answered && sentences.length === 0
       && !facets.price && !facets.pricePerSqm && !facets.sqm && !facets.rooms
       && !facets.floor && !facets.totalFloors && !facets.lastFloor
       && !facets.yearBuilt && !facets.renovation) {

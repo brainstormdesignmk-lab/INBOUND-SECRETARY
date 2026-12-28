@@ -37,6 +37,16 @@ function scriptOf(text: string): 'Cyrillic' | 'Latin' {
  *  generator's `numeral` rule turns «две»→«2», «two»→«2»): a class variant
  *  written with words must match the digit row of the class table and back. */
 function classTokenMatches(typed: string, expected: string): boolean {
+  // A NUMBER TOKEN IS NEVER A ONE-CHARACTER SLIP: «500e» does not match
+  // «300e» and «70» does not match «69». The fuzzy matcher treated a digit
+  // substitution as a typo, so every 3-digit rent statement matched the
+  // rent-not-fee «300e kirija» variant and was hijacked out of discovery.
+  if (/\d/u.test(typed) || /\d/u.test(expected)) {
+    if (typed === expected) return true;
+    const a = numeralSize(typed);
+    const b = numeralSize(expected);
+    return a !== undefined && b !== undefined && a === b;
+  }
   if (tokenMatches(typed, expected)) return true;
   // Transliteration-neutral џ: the ambiguous Latin «dz» and the Cyrillic
   // дз/дж sequences land on the same sound (areaCriterion.ts uses the same
@@ -390,12 +400,25 @@ export function resolveListSortClass(text: string): ListSortResolution | undefin
   // the same folded text so a typo cannot fall to another lane.
   const foldedText = foldKnownTypos(text);
   const sortHit = matchClassVariant(foldedText, 'list-sort');
-  const sqmHit = matchClassVariant(foldedText, 'list-by-square-meters');
-  const score = (h: ClassVariantHit): number => tokensOf(h.variant).length * 100 + h.variant.length;
+  let sqmHit = matchClassVariant(foldedText, 'list-by-square-meters');
+  // «квадратура» alone is a class variant, but a real information question
+  // («kolku e kvadratura na stanot?») merely CONTAINS the word. A one-token
+  // variant claims the turn only when the whole message is that token.
+  if (sqmHit && tokensOf(sqmHit.variant).length === 1
+    && !wholeMessageClassCoverage(foldedText, sqmHit.variant)) {
+    sqmHit = undefined;
+  }
+  // Rate/comparison traffic («цени по м2», «споредба на цени по м²») also
+  // carries a square-metre token but belongs to the price-per-m²/comparison
+  // lanes (which record comparisonList and serve rates, not an area sort).
+  // Never let the area-sort class claim a message with price/rate wording.
+  const rateTraffic = /(?:цени|цена|споредба|\bcena\b|\bprice\b|\brate\b|per\s+square|по\s+цена|најевтин|најскап|najevtin|najskap|percent|процент)/iu.test(foldedText);
   // The new class's desc phrase contains the old class's generic direction
-  // phrase («largest to smallest»). The more specific class wins; otherwise
-  // old list-sort behaviour (including its current-batch scope) is untouched.
-  const useSqm = !!sqmHit && (!sortHit || score(sqmHit) >= score(sortHit));
+  // phrase («largest to smallest» / «од најмал до најголем»). Whenever the
+  // list-by-square-meters class matches (and the turn is not rate traffic),
+  // it owns the turn and sorts the WHOLE served set; the old list-sort class
+  // keeps its current-batch behaviour for its own phrasings.
+  const useSqm = !!sqmHit && !rateTraffic;
   const hit = useSqm ? sqmHit : sortHit;
   if (!hit) return undefined;
   if (useSqm) {
@@ -403,10 +426,12 @@ export function resolveListSortClass(text: string): ListSortResolution | undefin
     // desc row «sort by square metres from largest»; an explicit direction in
     // the sentence wins over the matched form's default (asc).
     const compact = canonicalFold(foldedText).replace(/\s+/g, '');
-    const descCue = /(?:from\s+largest|largest\s+(?:area\s+)?first|largest\s+to\s+smallest|biggest\s+to\s+smallest|biggest\s+first|descending|опа[ѓг]ачки|opagjacki|од\s*најголем|od\s*najgolem|најголем\p{L}*\s+до\s+најмал)/iu.test(foldedText)
-      || /(?:fromlargest|largest(?:area)?first|largesttosmallest|biggesttosmallest|descending|opagjacki|odnajgolem|najgolem)/u.test(compact);
-    const ascCue = /(?:from\s+smallest|smallest\s+(?:area\s+)?first|smallest\s+to\s+largest|ascending|растечки|од\s*најмал|od\s*najmal|најмал\p{L}*\s+до\s+најголем)/iu.test(foldedText)
-      || /(?:fromsmallest|smallest(?:area)?first|smallesttolargest|ascending|rastecki|odnajmal)/u.test(compact);
+    // Direction cues include the field spellings of the old spell-check rows
+    // (opagjachki / opagacki / опаѓацки) and mixed-script «наjголем».
+    const descCue = /(?:from\s+largest|largest\s+(?:area\s+)?first|largest\s+to\s+smallest|biggest\s+to\s+smallest|biggest\s+first|descending|опа[ѓг]\p{L}*|opagj?\p{L}*|од\s*на[јj]голем|od\s*najgolem|на[јj]голем\p{L}*\s+до\s+на[јj]мал)/iu.test(foldedText)
+      || /(?:fromlargest|largest(?:area)?first|largesttosmallest|biggesttosmallest|descending|opagj?[a-z]*|odnajgolem|najgolem)/u.test(compact);
+    const ascCue = /(?:from\s+smallest|smallest\s+(?:area\s+)?first|smallest\s+to\s+largest|ascending|растечк\p{L}*|rasteck\p{L}*|од\s*на[јj]мал|od\s*najmal|на[јj]мал\p{L}*\s+до\s+на[јj]голем)/iu.test(foldedText)
+      || /(?:fromsmallest|smallest(?:area)?first|smallesttolargest|ascending|rasteck|odnajmal)/u.test(compact);
     const dir: ListSortResolution['dir'] = descCue && !ascCue
       ? 'desc'
       : ascCue && !descCue ? 'asc' : hit.form === 'sqm_desc' ? 'desc' : 'asc';
@@ -2179,6 +2204,211 @@ export function parseMoreExpensiveClass(text: string): ClassVariantHit | undefin
   }
   return hit;
 }
+// ── CLASS SALE/RENT MISMATCH CORRECTION ──────────────────────────────────────
+export interface SaleRentMismatchResolution {
+  form: string;
+  variant: string;
+  bucket: Bucket;
+  askedService: 'buy' | 'rent';
+  correction: boolean;
+  eb?: number;
+}
+
+export function parseSaleRentMismatchClass(text: string): SaleRentMismatchResolution | undefined {
+  const hit = matchClassVariant(text, 'sale-rent-mismatch-correction');
+  if (!hit) return undefined;
+  const askedService: 'buy' | 'rent' = hit.form.startsWith('sale_ask') ? 'buy'
+    : hit.form.startsWith('rent_ask') ? 'rent'
+      : hit.form === 'correction_to_rent' ? 'rent' : 'buy';
+  const ebMatch = hit.variant.match(/(?<!\d)(\d{2,4})(?!\d)/u);
+  const eb = ebMatch ? parseInt(ebMatch[1]!, 10) : undefined;
+  return {
+    form: hit.form, variant: hit.variant, bucket: hit.bucket,
+    askedService, correction: hit.form.startsWith('correction_'),
+    ...(eb !== undefined ? { eb } : {}),
+  };
+}
+
+// ── CLASS DISCOVERY ANSWER UNDERSTANDING ─────────────────────────────────────
+export interface DiscoveryAnswerResolution {
+  form: string;
+  variant: string;
+  bucket: Bucket;
+  service?: 'rent';
+  bedrooms?: number;
+  bedroomsPlus?: number;
+  budget?: string;
+}
+
+const DISCOVERY_NUMBER_WORDS: Record<string, number> = {
+  'една': 1, 'еден': 1, 'едно': 1, 'edna': 1, 'eden': 1, 'edno': 1, 'one': 1,
+  'две': 2, 'два': 2, 'dve': 2, 'dva': 2, 'two': 2,
+  'три': 3, 'tri': 3, 'three': 3,
+  'четири': 4, 'chetiri': 4, 'cetiri': 4, 'four': 4,
+  'пет': 5, 'pet': 5, 'five': 5,
+};
+
+function discoveryBedroomCount(canonical: string): number | undefined {
+  const toks = canonical.toLowerCase().split(/[^\p{L}\p{N}+]+/u).filter(Boolean);
+  for (const tok of toks) {
+    const clean = tok.replace(/\+/gu, '');
+    if (/^\d+$/u.test(clean)) {
+      const n = parseInt(clean, 10);
+      if (n >= 1 && n <= 8) return n;
+      continue;
+    }
+    const word = DISCOVERY_NUMBER_WORDS[clean];
+    if (word !== undefined) return word;
+  }
+  return undefined;
+}
+
+export function parseDiscoveryAnswerClass(text: string): DiscoveryAnswerResolution | undefined {
+  const folded = foldClassTypos(text);
+  const haveCompact = compactFold(folded);
+  // A DISCOVERY ANSWER IS THE WHOLE MESSAGE, NOT A PREFIX OF A LONGER ONE:
+  // bare «две» must not match «две соби» (the dbe class owns the direct room
+  // count) and «две спални» must not match «две спални ти кажав» (the told-you
+  // class owns the correction). Generated fused rows keep equal compact length.
+  const haveTokens = tokensOf(folded).length;
+  const hits = matchAllClassForms(folded, 'discovery-answer-understanding')
+    .filter(h => {
+      const wantCompact = compactFold(h.variant);
+      const wantTokens = tokensOf(h.variant).length;
+      // Full-message coverage: same token count (typo/numeral rows), or the
+      // same compact key (fused-spacing row). «2 соби» has 2 tokens against
+      // the bare variant «2» (1 token, different compact key) and is rejected.
+      if (haveTokens === wantTokens) return true;
+      return haveCompact === wantCompact;
+    });
+  if (hits.length === 0) return undefined;
+  // «2+ bedrooms» and «2 bedrooms» tokenize to the same two tokens because '+'
+  // is a separator in the shared fold. A plus marker in the raw text decides
+  // the open-minimum form; otherwise a longer plus variant ("dve ili povekje")
+  // still beats the bare exact variant ("dve"), and equal-length collisions
+  // prefer the non-plus form.
+  const plusSignal = /\+/u.test(text)
+    || /(?:^|\s)(?:or\s+more|more|plus|at\s+least|minimum|najmalku|najmalce|barem|povekje|poveke|повеќе|повече|најмалку|најмалце|барем|минимум)(?![\p{L}])/iu.test(text);
+  const ranked = [...hits].sort((a, b) => {
+    const aPlus = a.form.includes('plus') ? 1 : 0;
+    const bPlus = b.form.includes('plus') ? 1 : 0;
+    const aLen = tokensOf(a.variant).length;
+    const bLen = tokensOf(b.variant).length;
+    if (aLen !== bLen) return bLen - aLen;
+    if (plusSignal && aPlus !== bPlus) return bPlus - aPlus;
+    if (!plusSignal && aPlus !== bPlus) return aPlus - bPlus;
+    return b.variant.length - a.variant.length;
+  });
+  const hit = ranked[0]!;
+  const canonical = hit.variant;
+  const lower = canonical.toLowerCase();
+  const hasBedrooms = hit.form.startsWith('combined_') || hit.form.startsWith('bedrooms_');
+  const hasRent = hit.form.includes('rent');
+  const out: DiscoveryAnswerResolution = { form: hit.form, variant: canonical, bucket: hit.bucket };
+  if (hasRent && /(?:кириј|kirij|rent|изнајм|iznajm)/iu.test(canonical)) out.service = 'rent';
+  if (hasBedrooms) {
+    const n = discoveryBedroomCount(canonical);
+    if (n === undefined) return undefined;
+    // Bedroom nouns use the feed's ROOMS convention (two bedrooms = 3 rooms).
+    // «соби»/rooms without the bedroom word is already a room count.
+    const roomsNoun = /(?:\b(?:соби|sobi|room|rooms)\b)/iu.test(canonical)
+      && !/(?:спалн|spaln|bedroom)/iu.test(canonical);
+    const rooms = roomsNoun ? n : n + 1;
+    if (hit.form.includes('plus')) out.bedroomsPlus = rooms;
+    else out.bedrooms = rooms;
+  }
+  if (hasRent) {
+    const figures = [...canonical.matchAll(/\d[\d\s.,]*/gu)]
+      .map(m => Number(m[0].replace(/[\s,]/gu, '').replace(/\.(?=\d{3}(?:\D|$))/gu, '')))
+      .filter(n => Number.isFinite(n) && n >= 10 && n <= 100000);
+    if (figures.length > 0) out.budget = String(Math.max(...figures));
+  }
+  return out;
+}
+
+// ── CLASS PROPERTY TYPE FILTER ───────────────────────────────────────────────
+export interface PropertyTypeFilterResolution {
+  form: string;
+  variant: string;
+  bucket: Bucket;
+  type?: 'house' | 'business';
+  budget?: string;
+}
+
+export function parsePropertyTypeFilterClass(text: string): PropertyTypeFilterResolution | undefined {
+  const hit = matchClassVariant(foldClassTypos(text), 'property-type-filter');
+  if (!hit) return undefined;
+  const canonical = hit.variant;
+  const type = hit.form.startsWith('business_') ? 'business'
+    : hit.form.startsWith('house_search_') ? 'house' : undefined;
+  const m = canonical.match(/\d[\d\s.,]*/u);
+  let budget: string | undefined;
+  if (m) {
+    const n = Number(m[0].replace(/[\s,]/gu, '').replace(/\.(?=\d{3}(?:\D|$))/gu, ''));
+    if (Number.isFinite(n) && n >= 10 && n <= 100000) budget = String(Math.round(n));
+  }
+  return {
+    form: hit.form, variant: canonical, bucket: hit.bucket,
+    ...(type ? { type } : {}),
+    ...(budget ? { budget } : {}),
+  };
+}
+
+/** Whole-message class coverage: every token of the class row is present in
+ *  the message (typo/numeral rows keep the token count; fused-spacing rows keep
+ *  the compact key). A class phrase must never match inside a longer sentence. */
+function wholeMessageClassCoverage(text: string, variant: string): boolean {
+  if (tokensOf(text).length === tokensOf(variant).length) return true;
+  if (compactFold(text) === compactFold(variant)) return true;
+  // Fused-spacing rows with an intervocalic «в» (e.g. «немавеќе» vs
+  // «нема веќе»): canonicalFold drops the в only after the words are fused, so
+  // compare the separator-stripped forms on BOTH sides (the same v-drop applies).
+  const fused = (s: string): string => canonicalFold(String(s ?? '').replace(/[^\p{L}\p{N}]+/gu, ''));
+  return fused(text) === fused(variant);
+}
+
+// ── CLASS LOCATION FOR THE SET ───────────────────────────────────────────────
+export interface LocationForSetResolution extends ClassVariantHit {}
+
+export function parseLocationForSetClass(text: string): LocationForSetResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hits = matchAllClassForms(folded, 'location-for-the-set')
+    .filter(h => wholeMessageClassCoverage(folded, h.variant));
+  if (hits.length === 0) return undefined;
+  const best = [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length || b.variant.length - a.variant.length)[0]!;
+  return best;
+}
+
+// ── CLASS MULTIPLE QUESTIONS ALL ANSWERED ────────────────────────────────────
+export interface MultipleQuestionsResolution extends ClassVariantHit {
+  /** Canonical feature names in the order the client asked them. */
+  features: string[];
+}
+
+function featuresAskedInVariant(variant: string): string[] {
+  const raw = String(variant ?? '');
+  const found: Array<{ feature: string; index: number }> = [];
+  const climate = /(?:клим\p{L}*|klim\p{L}*|air\s*condition\p{L}*|cooling)/iu.exec(raw);
+  if (climate) found.push({ feature: 'клима', index: climate.index });
+  const heating = /(?:парно\p{L}*|parno\p{L}*|грее\p{L}*|greenj\p{L}*|grej\p{L}*|heat\p{L}*)/iu.exec(raw);
+  if (heating) found.push({ feature: 'греење', index: heating.index });
+  return found.sort((a, b) => a.index - b.index).map(x => x.feature);
+}
+
+export function parseMultipleQuestionsClass(text: string): MultipleQuestionsResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hits = matchAllClassForms(folded, 'multiple-questions-all-answered')
+    .filter(h => wholeMessageClassCoverage(folded, h.variant))
+    .map(h => ({ hit: h, features: featuresAskedInVariant(h.variant) }))
+    .filter(x => x.features.length > 0);
+  if (hits.length === 0) return undefined;
+  const best = [...hits].sort((a, b) =>
+    tokensOf(b.hit.variant).length - tokensOf(a.hit.variant).length
+    || b.hit.variant.length - a.hit.variant.length)[0]!;
+  return { ...best.hit, features: best.features };
+}
+
 export function parseTerminalEchoClass(text: string): ClassVariantHit | undefined {
   const t = String(text ?? '');
   const hit = matchClassVariant(t, 'terminal-echo');
@@ -2193,5 +2423,235 @@ export function parseTerminalEchoClass(text: string): ClassVariantHit | undefine
     script,
     language: 'Macedonian',
   };
+}
+
+// ── SIX CLASSES (fee-nag deterministic, fee-nag caught, owner price change,
+// owner availability, owner term confirmation, see-you-there) ───────────────
+// Every parser runs the shared typo fold + the class lexicon and, except the
+// owner price change (which is an owner sentence that carries the new figure
+// inside surrounding words), requires whole-message coverage so a random echo
+// of one lexicon token never claims a turn.
+
+function bestWholeClassHit(folded: string, cls: string): ClassVariantHit | undefined {
+  const hits = matchAllClassForms(folded, cls)
+    .filter(h => wholeMessageClassCoverage(folded, h.variant));
+  if (hits.length === 0) return undefined;
+  return [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length
+    || b.variant.length - a.variant.length)[0]!;
+}
+
+export interface FeeNagClassResolution extends ClassVariantHit {
+  cls: 'fee-nag-deterministic' | 'fee-nag-not-caught';
+}
+
+export function parseFeeNagClass(text: string): FeeNagClassResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  for (const cls of ['fee-nag-not-caught', 'fee-nag-deterministic'] as const) {
+    const hit = bestWholeClassHit(folded, cls);
+    if (hit) return { ...hit, cls };
+  }
+  return undefined;
+}
+
+/** The owner price sentence embeds an arbitrary new figure (182000 / 182,000 /
+ *  182.000), so this parser uses the substring match (the class's forms are
+ *  distinctive phrases, never single generic words) and extracts the figure. */
+export interface OwnerPriceChangeResolution extends ClassVariantHit {
+  amount?: number;
+}
+
+function extractOwnerPriceAmount(text: string): number | undefined {
+  const amounts: number[] = [];
+  for (const m of String(text ?? '').matchAll(/(?<!\d)(\d[\d\s.,]{2,})(?!\d)/gu)) {
+    let raw = m[1]!.trim().replace(/[.,\s]+$/u, '');
+    if (!raw) continue;
+    if (/^\d{1,3}(?:[.,]\d{3})+$/u.test(raw)) raw = raw.replace(/[.,]/gu, '');
+    else if (/^\d+[.,]\d{1,2}$/u.test(raw)) raw = raw.replace(',', '.');
+    else raw = raw.replace(/[.,\s]/gu, '');
+    const n = Math.round(Number(raw));
+    if (Number.isFinite(n) && n >= 1000 && n <= 50_000_000) amounts.push(n);
+  }
+  return amounts.length > 0 ? amounts[amounts.length - 1] : undefined;
+}
+
+export function parseOwnerPriceChangeClass(text: string): OwnerPriceChangeResolution | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = matchClassVariant(folded, 'owner-price-change');
+  if (!hit) return undefined;
+  const amount = extractOwnerPriceAmount(raw) ?? extractOwnerPriceAmount(folded);
+  return amount !== undefined ? { ...hit, amount } : { ...hit };
+}
+
+export interface OwnerAvailabilityResolution extends ClassVariantHit {
+  availability: 'available' | 'sold' | 'not_available';
+}
+
+export function parseOwnerAvailabilityClass(text: string): OwnerAvailabilityResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hit = bestWholeClassHit(folded, 'owner-availability-not-caught');
+  if (!hit) return undefined;
+  let availability: 'available' | 'sold' | 'not_available';
+  if (hit.form === 'still_available') availability = 'available';
+  else if (/(?:продад|prodad|(?<![\p{L}])sold(?![\p{L}]))/iu.test(hit.variant)) availability = 'sold';
+  else availability = 'not_available';
+  return { ...hit, availability };
+}
+
+export interface OwnerTermConfirmationResolution extends ClassVariantHit {
+  relativeBeforeNewYear: boolean;
+}
+
+export function parseOwnerTermConfirmationClass(text: string): OwnerTermConfirmationResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hit = bestWholeClassHit(folded, 'owner-term-confirmation');
+  if (!hit) return undefined;
+  return { ...hit, relativeBeforeNewYear: hit.form === 'relative_before_new_year' };
+}
+
+export function parseSeeYouThereClass(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  return bestWholeClassHit(folded, 'see-you-there-deterministic');
+}
+
+// ── FIVE CLASSES (13:24–13:43 capture): discovered-facts-memory,
+// served-set-property-query, provision-ask-answer, two-properties-visit ──────
+
+export interface DiscoveredFactsResolution extends ClassVariantHit {
+  location?: string;
+  bedrooms?: number;
+  rentBudget?: number;
+  service?: 'rent' | 'buy';
+  type?: string;
+  studio?: true;
+}
+
+const GJORCE_REGION_RE = /(?:gjor(?:c|ch|ce|che)|ѓор[чцќ]|гор[чцќ])/iu;
+
+function gjorceRegionIn(text: string): 'Ѓорче Петров' | undefined {
+  const probe = String(text ?? '').replace(/[đĐ]/gu, 'gj');
+  if (GJORCE_REGION_RE.test(probe) || GJORCE_REGION_RE.test(normalizeMc(probe))) {
+    return 'Ѓорче Петров';
+  }
+  return undefined;
+}
+
+function bedroomsIn(text: string): number | undefined {
+  const probe = `${text.toLowerCase()} ${normalizeMc(text).toLowerCase()}`;
+  if (/трособен|trosoben|three[\s-]*bedroom|3[\s-]*bedroom/u.test(probe)) return 3;
+  if (/двособен|dvosoben|two[\s-]*bedroom|2[\s-]*bedroom|2[\s-]*bedrooms/u.test(probe)) return 2;
+  if (/еднособен|ednosoben|one[\s-]*bedroom|1[\s-]*bedroom/u.test(probe)) return 1;
+  // Feed convention: two bedrooms = three rooms (living room + bedrooms).
+  if (/две\s+спални|dve\s+spalni|two\s+bedrooms/u.test(probe)) return 3;
+  if (/една\s+спална|edna\s+spalna/u.test(probe)) return 2;
+  return undefined;
+}
+
+function rentFigureIn(text: string): number | undefined {
+  const raw = String(text ?? '');
+  // Two-to-four digit figures only: a one-digit numeral («2» from a numeral
+  // word typo) is never a rent or an EB.
+  const m = /(?:^|\D)(\d{2,4})(?!\d)/u.exec(raw.replace(/[.,](?=\d{3}(?:\D|$))/gu, ''));
+  if (!m) return undefined;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n >= 100 && n <= 10000 ? n : undefined;
+}
+
+export function parseDiscoveredFactsClass(text: string): DiscoveredFactsResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hit = bestWholeClassHit(folded, 'discovered-facts-memory');
+  if (!hit) return undefined;
+  const probe = `${String(text ?? '')} ${hit.variant}`;
+  const foldedProbe = `${folded} ${hit.variant}`;
+  const location = gjorceRegionIn(foldedProbe) ?? gjorceRegionIn(String(text ?? ''))
+    ?? detectAreaClass(hit.variant) ?? detectAreaClass(String(text ?? ''));
+  const service: 'rent' | 'buy' | undefined =
+    /(?:изнајм|изнајмув|кириј|kirij|iznajm|rent)/iu.test(foldedProbe) ? 'rent'
+      : /(?:купув|купам|kupam|kupuv|kupuvanje|buy|prodazhba|продажб)/iu.test(foldedProbe) ? 'buy'
+        // A region/type wish in this class is the rent-discovery start unless
+        // the wording explicitly says buy («сакам стан во Ѓорче», «сакам стан»).
+        : (hit.form === 'region_wish' || hit.form === 'type_wish') ? 'rent'
+          : undefined;
+  const studio = /(?:гарсоњер|garsonjer|studio)/iu.test(foldedProbe) ? true : undefined;
+  const bedrooms = studio ? undefined : bedroomsIn(foldedProbe);
+  const rentBudget = ['bedrooms_rent_bare', 'rent_only'].includes(hit.form)
+    ? (rentFigureIn(hit.variant) ?? rentFigureIn(folded))
+    : undefined;
+  const type = /(?:стан|апартман|\bstan\b|\bflat\b|\bapartment\b)/iu.test(foldedProbe) ? 'стан' : undefined;
+  return {
+    ...hit,
+    ...(location ? { location } : {}),
+    ...(bedrooms !== undefined ? { bedrooms } : {}),
+    ...(rentBudget !== undefined ? { rentBudget } : {}),
+    ...(service ? { service } : {}),
+    ...(type ? { type } : {}),
+    ...(studio ? { studio: true as const } : {}),
+  };
+}
+
+export interface ServedSetQueryResolution extends ClassVariantHit {
+  features: string[];
+}
+
+function servedSetFeaturesIn(text: string): string[] {
+  const raw = String(text ?? '').toLowerCase();
+  const probe = `${raw} ${normalizeMc(String(text ?? '')).toLowerCase()}`;
+  const has = (re: RegExp): boolean => re.test(probe);
+  const features: string[] = [];
+  if (has(/лифт|lift/iu)) features.push('лифт');
+  if (has(/паркинг|parking/iu)) features.push('паркинг');
+  if (has(/гараж|garage|garaz/iu)) features.push('гаража');
+  if (has(/парно|греење|грејан|greenje|grejanje|heating|central heating/iu)) features.push('греење');
+  if (has(/терас|балкон|terrace|balcony/iu)) features.push('тераса');
+  if (has(/подрум|сутерен|basement/iu)) features.push('подрум');
+  if (has(/наместен|опремен|furnished/iu)) features.push('наместен');
+  if (has(/клима|air conditioning|climate/iu)) features.push('клима');
+  if (has(/реновиран|renovated/iu)) features.push('реновиран');
+  if (has(/двор|градина|yard|garden/iu)) features.push('двор');
+  return features;
+}
+
+export function parseServedSetPropertyQueryClass(text: string): ServedSetQueryResolution | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hit = bestWholeClassHit(folded, 'served-set-property-query');
+  if (!hit) return undefined;
+  const features = servedSetFeaturesIn(hit.variant);
+  const all = features.length > 0 ? features : servedSetFeaturesIn(String(text ?? ''));
+  if (all.length === 0) return undefined;
+  return { ...hit, features: all };
+}
+
+export function parseProvisionAskClass(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  const hits = matchAllClassForms(folded, 'provision-ask-answer')
+    .filter(h => (tokensOf(h.variant).length >= 2 ? true : wholeMessageClassCoverage(folded, h.variant)));
+  if (hits.length === 0) return undefined;
+  return [...hits].sort((a, b) =>
+    tokensOf(b.variant).length - tokensOf(a.variant).length
+    || b.variant.length - a.variant.length)[0]!;
+}
+
+export interface TwoPropertiesVisitResolution extends ClassVariantHit {
+  ebs: number[];
+}
+
+export function parseServedSetAvailabilityClass(text: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  return bestWholeClassHit(folded, 'served-set-availability');
+}
+
+export function parseTwoPropertiesVisitClass(text: string): TwoPropertiesVisitResolution | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = bestWholeClassHit(folded, 'two-properties-visit');
+  if (!hit) return undefined;
+  const source = `${raw} ${hit.variant}`;
+  const ebs: number[] = [];
+  for (const m of source.matchAll(/(?<!\d)(\d{2,4})(?!\d)/gu)) {
+    const n = Number(m[1]);
+    if (Number.isFinite(n) && !ebs.includes(n)) ebs.push(n);
+  }
+  return { ...hit, ebs: ebs.slice(0, 4) };
 }
 

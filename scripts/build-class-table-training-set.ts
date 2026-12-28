@@ -188,6 +188,64 @@ function classSemanticGroup(cls: string, form: string): string {
       ? 'the-next-two-when-there-is-one:decline-one'
       : 'the-next-two-when-there-is-one:clarify-one-remainder';
   }
+  // Batch 2026-12-27 (three newly captured classes).
+  if (cls === 'sale-rent-mismatch-correction') {
+    // Group by the PROPERTY'S actual market (what the correction states), not
+    // by the word in the ask: «rent_ask_on_buy_eb» is about a sale property.
+    const rentProperty = form === 'sale_ask_on_rent_eb'
+      || form === 'sale_ask_current_rent'
+      || form === 'correction_to_rent';
+    return rentProperty
+      ? 'sale-rent-mismatch-correction:rent-property'
+      : 'sale-rent-mismatch-correction:sale-property';
+  }
+  if (cls === 'discovery-answer-understanding') {
+    if (form.startsWith('combined_')) return 'discovery-answer-understanding:combined-bedrooms-rent';
+    if (form.startsWith('bedrooms_')) return 'discovery-answer-understanding:bedrooms-answer';
+    return 'discovery-answer-understanding:rent-answer';
+  }
+  if (cls === 'property-type-filter') {
+    return form.startsWith('business_')
+      ? 'property-type-filter:business-only'
+      : 'property-type-filter:house-only';
+  }
+  // Batch 2026-12-27 (the 20:35–20:54 capture): one semantic question per
+  // class, so all scripts/languages/typos of the same question stay together.
+  if (cls === 'location-for-the-set') return 'location-for-the-set:all-served-locations';
+  if (cls === 'landmark-priority') return 'landmark-priority:well-known-over-small-shop';
+  if (cls === 'multiple-questions-all-answered') return 'multiple-questions-all-answered:all-asked-attributes-in-order';
+  // Batch 2026-12-28 (six operator-captured classes): semantic question groups
+  // keep script/language/typo variants together; only genuinely different
+  // meanings inside one class are separate groups.
+  if (cls === 'fee-nag-deterministic') return 'fee-nag-deterministic:fee-nag';
+  if (cls === 'fee-nag-not-caught') return 'fee-nag-not-caught:fee-complaint';
+  if (cls === 'owner-price-change') {
+    return form === 'price_changed_generic'
+      ? 'owner-price-change:price-changed-generic'
+      : 'owner-price-change:new-price-stated';
+  }
+  if (cls === 'owner-availability-not-caught') {
+    return form === 'still_available'
+      ? 'owner-availability-not-caught:still-available'
+      : 'owner-availability-not-caught:not-available-or-sold';
+  }
+  if (cls === 'owner-term-confirmation') return 'owner-term-confirmation:owner-term-confirmed';
+  if (cls === 'see-you-there-deterministic') return 'see-you-there-deterministic:see-you-closing';
+  // Batch 2026-12-28 (13:24–13:43 capture, five classes): group by the semantic
+  // question asked, never by a structural wording.
+  if (cls === 'discovered-facts-memory') {
+    return form === 'region_wish' || form === 'region_only' || form === 'type_wish'
+      ? 'discovered-facts-memory:region-type-wish'
+      : 'discovered-facts-memory:bedrooms-rent-memory';
+  }
+  if (cls === 'served-set-property-query') return 'served-set-property-query:which-of-served';
+  if (cls === 'served-set-availability') return 'served-set-availability:all-served-availability';
+  if (cls === 'provision-ask-answer') return 'provision-ask-answer:commission-ask';
+  if (cls === 'two-properties-visit') {
+    return form === 'arrange_pair'
+      ? 'two-properties-visit:arrange-both'
+      : 'two-properties-visit:pair-reference';
+  }
   return `${cls}:${form}`;
 }
 
@@ -206,6 +264,19 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'fee-per-property-question') return 'closing';
   if (cls === 'list-by-square-meters' || cls === 'visit-protocol-for-the-set'
     || cls === 'one-more-to-serve' || cls === 'the-next-two-when-there-is-one') return 'presentation';
+  if (cls === 'sale-rent-mismatch-correction') return 'property_query';
+  if (cls === 'discovery-answer-understanding' || cls === 'property-type-filter') return 'discovery';
+  if (cls === 'location-for-the-set' || cls === 'landmark-priority'
+    || cls === 'multiple-questions-all-answered') return 'presentation';
+  // Batch 2026-12-28 (six operator-captured classes).
+  if (cls === 'fee-nag-deterministic' || cls === 'fee-nag-not-caught') return 'closing';
+  if (cls === 'owner-price-change' || cls === 'owner-availability-not-caught') return 'owner_checking';
+  if (cls === 'owner-term-confirmation') return 'time_confirm';
+  if (cls === 'see-you-there-deterministic') return 'pending';
+  if (cls === 'discovered-facts-memory') return 'discovery';
+  if (cls === 'served-set-property-query' || cls === 'two-properties-visit'
+    || cls === 'served-set-availability') return 'presentation';
+  if (cls === 'provision-ask-answer') return 'closing';
   if (cls === 'bare-numbers') return form === 'visit_time_bare' ? 'visit_scheduling' : 'discovery';
   return 'unknown';
 }
@@ -672,6 +743,13 @@ function main(): void {
     'fee-per-property-question', 'list-by-square-meters',
     'visit-protocol-for-the-set', 'one-more-to-serve',
     'the-next-two-when-there-is-one',
+    'sale-rent-mismatch-correction', 'discovery-answer-understanding',
+    'property-type-filter',
+    'location-for-the-set', 'landmark-priority', 'multiple-questions-all-answered',
+    'fee-nag-deterministic', 'fee-nag-not-caught', 'owner-price-change',
+    'owner-availability-not-caught', 'owner-term-confirmation', 'see-you-there-deterministic',
+    'discovered-facts-memory', 'served-set-property-query', 'served-set-availability',
+    'provision-ask-answer', 'two-properties-visit',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);
   // Every class with no eval row is train-only by construction (one semantic

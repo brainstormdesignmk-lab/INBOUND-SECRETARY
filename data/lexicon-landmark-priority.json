@@ -1,0 +1,150 @@
+{
+  "class": "landmark-priority",
+  "structural_forms": [
+    "small_shop_candidate",
+    "well_known_candidate"
+  ],
+  "variants": {
+    "cyrillic": {
+      "small_shop_candidate": [
+        "Дени Маркет",
+        "мал локален дуќан",
+        "малиот локален дуќан",
+        "непознат локален дуќан"
+      ],
+      "well_known_candidate": [
+        "Бисер Шопинг Центар",
+        "ТЦ Бисер",
+        "Бисер",
+        "познатиот ориентир",
+        "приоритетниот ориентир",
+        "добро познат ориентир"
+      ]
+    },
+    "latin": {
+      "small_shop_candidate": [
+        "Deni Market",
+        "mal lokalen dukan",
+        "mal lokalen dukjan",
+        "the small local shop"
+      ],
+      "well_known_candidate": [
+        "Biser Shopping Center",
+        "TC Biser",
+        "Biser",
+        "near the well-known landmark",
+        "the well-known landmark",
+        "the priority landmark"
+      ]
+    },
+    "english": {
+      "small_shop_candidate": [
+        "Deni Market",
+        "the small local shop",
+        "the local shop",
+        "small local shop"
+      ],
+      "well_known_candidate": [
+        "Biser Shopping Center",
+        "the well-known landmark",
+        "near the well-known landmark",
+        "the priority landmark",
+        "well-known landmark"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190973,
+    "chat_rows": 871,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

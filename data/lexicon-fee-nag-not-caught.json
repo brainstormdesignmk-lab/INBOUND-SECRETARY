@@ -1,0 +1,281 @@
+{
+  "class": "fee-nag-not-caught",
+  "structural_forms": [
+    "pay_millions_until_flat",
+    "pay_every_flat",
+    "fee_too_much",
+    "pay_to_view"
+  ],
+  "variants": {
+    "cyrillic": {
+      "pay_millions_until_flat": [
+        "па така треба да платам милиони додека да си најдам стан за мене",
+        "па така треба да платам милиони додека да најдам стан",
+        "така треба да платам милиони додека да си најдам стан за мене",
+        "треба да платам милиони додека да си најдам стан",
+        "треба да платам милиони",
+        "дали треба да платам милиони",
+        "дали да платам милиони",
+        "да платам милиони",
+        "платам милиони",
+        "плаќам милиони",
+        "треба ли да платам милиони",
+        "морам да платам милиони",
+        "милиони"
+      ],
+      "pay_every_flat": [
+        "плаќам за секој стан",
+        "платам за секој стан",
+        "за секој стан плаќам",
+        "за секој стан платам",
+        "плаќам секоја посета",
+        "платам секоја посета",
+        "секој пат плаќам",
+        "секој пат платам",
+        "секоја посета се плаќа",
+        "плаќам за секое гледање",
+        "за секој стан што ќе го видам плаќам",
+        "плаќам додека не најдам стан"
+      ],
+      "fee_too_much": [
+        "премногу пари",
+        "премногу е",
+        "толку многу пари",
+        "зошто толку многу",
+        "зошто толку многу пари",
+        "500 денари е премногу",
+        "500 денари се премногу",
+        "500 е премногу",
+        "300 денари е премногу",
+        "300 е премногу",
+        "тоа е премногу пари",
+        "превише е"
+      ],
+      "pay_to_view": [
+        "треба да плаќам за да видам стан",
+        "треба да платам за да видам стан",
+        "да плаќам за да видам стан",
+        "да платам за да видам стан",
+        "плаќам за да видам стан",
+        "платам за да видам стан",
+        "плаќам само за да погледнам",
+        "плаќам за разгледување",
+        "ова е грабеж",
+        "плаќање за разгледување",
+        "треба да се плати за да се види станот",
+        "зошто да плаќам за разгледување"
+      ]
+    },
+    "latin": {
+      "pay_millions_until_flat": [
+        "pa taka treb da platam milioni dodeka da si najdam stan za mene",
+        "pa taka treba da platam milioni dodeka da si najdam stan za mene",
+        "pa taka treba da platam milioni dodeka da najdam stan",
+        "taka treba da platam milioni dodeka da si najdam stan",
+        "treba da platam milioni dodeka da si najdam stan",
+        "treba da platam milioni",
+        "dali treba da platam milioni",
+        "dali da platam milioni",
+        "da platam milioni",
+        "platam milioni",
+        "plakjam milioni",
+        "treba li da platam milioni",
+        "moram da platam milioni",
+        "milioni"
+      ],
+      "pay_every_flat": [
+        "plakjam za sekoj stan",
+        "platam za sekoj stan",
+        "za sekoj stan plakjam",
+        "za sekoj stan platam",
+        "plakjam sekoja poseta",
+        "platam sekoja poseta",
+        "sekoj pat plakjam",
+        "sekoj pat platam",
+        "sekoja poseta se plakja",
+        "plakjam za sekoe gledanje",
+        "za sekoj stan sto ke go vidam plakjam",
+        "plakjam dodeka ne najdam stan"
+      ],
+      "fee_too_much": [
+        "premnogu pari",
+        "premnogu e",
+        "tolku mnogu pari",
+        "zosto tolku mnogu",
+        "zosto tolku mnogu pari",
+        "500 denari e premnogu",
+        "500 denari se premnogu",
+        "500 e premnogu",
+        "300 denari e premnogu",
+        "300 e premnogu",
+        "toa e premnogu pari",
+        "previshe e"
+      ],
+      "pay_to_view": [
+        "treba da plakjam za da vidam stan",
+        "treba da platam za da vidam stan",
+        "da plakjam za da vidam stan",
+        "da platam za da vidam stan",
+        "plakjam za da vidam stan",
+        "platam za da vidam stan",
+        "plakjam samo za da poglednam",
+        "plakjam za razgleduvanje",
+        "ova e grabezh",
+        "plakjanje za razgleduvanje",
+        "treba da se plati za da se vidi stanot",
+        "zosto da plakjam za razgleduvanje"
+      ]
+    },
+    "english": {
+      "pay_millions_until_flat": [
+        "should i pay millions until i find a flat",
+        "should i pay millions until i find a flat for myself",
+        "so i should pay millions until i find a flat",
+        "so i have to pay millions until i find a flat",
+        "i pay millions until i find a flat",
+        "pay millions until i find a flat",
+        "should i pay millions",
+        "pay millions",
+        "so i have to pay millions",
+        "do i have to pay millions",
+        "i have to pay millions",
+        "millions"
+      ],
+      "pay_every_flat": [
+        "i pay for every flat",
+        "i pay for every flat i see",
+        "i pay every time",
+        "i pay each time",
+        "pay for every flat",
+        "pay every time",
+        "pay each time",
+        "every flat costs me 500",
+        "every viewing costs 500",
+        "i pay every time i see a flat",
+        "i pay until i find a flat"
+      ],
+      "fee_too_much": [
+        "the fee is too much",
+        "the fee is too much money",
+        "too much money",
+        "why so much",
+        "why so much money",
+        "that is too much money",
+        "500 is too much",
+        "500 denars is too much",
+        "300 is too much",
+        "300 denars is too much",
+        "this is too expensive",
+        "this is too much"
+      ],
+      "pay_to_view": [
+        "i have to pay to see a flat",
+        "do i have to pay to see a flat",
+        "i pay to see a flat",
+        "i pay to view a flat",
+        "pay to see a flat",
+        "pay to view a flat",
+        "pay just to look",
+        "i pay just to look",
+        "i don't want to pay to see a flat",
+        "this is a rip off",
+        "why should i pay to view a flat",
+        "you are charging too much"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190974,
+    "chat_rows": 884,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

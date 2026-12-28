@@ -1,0 +1,190 @@
+{
+  "class": "see-you-there-deterministic",
+  "structural_forms": [
+    "see_you_there",
+    "see_you_generic"
+  ],
+  "variants": {
+    "cyrillic": {
+      "see_you_there": [
+        "се гледаме таму",
+        "се гледаме таму на посетата",
+        "се гледаме на посетата",
+        "се гледаме на разгледувањето",
+        "се гледаме во станот",
+        "се видиме таму",
+        "се видиме на посетата",
+        "се гледаме таму, ок",
+        "добро, се гледаме таму",
+        "ок, се гледаме таму"
+      ],
+      "see_you_generic": [
+        "се гледаме",
+        "се видиме",
+        "ок, се гледаме",
+        "океј, се гледаме",
+        "добро, се гледаме",
+        "во ред, се гледаме",
+        "супер, се гледаме",
+        "поздрав, се гледаме",
+        "пријатно, се гледаме",
+        "ајде, се гледаме",
+        "ајде се гледаме",
+        "до гледање",
+        "до скоро",
+        "чао, се гледаме"
+      ]
+    },
+    "latin": {
+      "see_you_there": [
+        "se gledame tamu",
+        "se gledame tamu na posetata",
+        "se gledame na posetata",
+        "se gledame na razgleduvanjeto",
+        "se gledame vo stanot",
+        "se vidime tamu",
+        "se vidime na posetata",
+        "se gledame tamu, ok",
+        "dobro, se gledame tamu",
+        "ok, se gledame tamu"
+      ],
+      "see_you_generic": [
+        "se gledame",
+        "se vidime",
+        "ok, se gledame",
+        "okej, se gledame",
+        "dobro, se gledame",
+        "vo red, se gledame",
+        "super, se gledame",
+        "pozdrav, se gledame",
+        "prijatno, se gledame",
+        "ajde, se gledame",
+        "ajde se gledame",
+        "do gledanje",
+        "do skoro",
+        "cao, se gledame"
+      ]
+    },
+    "english": {
+      "see_you_there": [
+        "see you there",
+        "see you there at the visit",
+        "see you at the visit",
+        "see you at the viewing",
+        "see you at the flat",
+        "see you at the property",
+        "see you there then",
+        "ok, see you there",
+        "great, see you there"
+      ],
+      "see_you_generic": [
+        "see you",
+        "see you soon",
+        "see you then",
+        "see ya",
+        "ok, see you",
+        "okay, see you",
+        "okay see you",
+        "good, see you",
+        "great, see you",
+        "bye, see you",
+        "goodbye, see you",
+        "see you around"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190974,
+    "chat_rows": 884,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

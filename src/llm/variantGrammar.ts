@@ -3329,22 +3329,422 @@ export const FEE_PER_PROPERTY_QUESTION_CLASS: ClassDef = {
 export const LIST_BY_SQUARE_METERS_CLASS: ClassDef = {
   class: 'list-by-square-meters',
   file: 'data/lexicon-list-by-square-meters.json',
-  structural_forms: ['list_by_sqm', 'sqm_criterion', 'sqm_desc'],
+  structural_forms: ['list_by_sqm', 'sqm_criterion', 'sqm_asc', 'sqm_desc'],
   lexical: {
     cyrillic: {
-      list_by_sqm: ['дај ми листа на м2', 'дај ми листа по м2', 'направи ми листа по квадратура', 'направи ми список по квадратни метри', 'листа на квадратура', 'дај ми список по квадратура'],
-      sqm_criterion: ['листа по квадратура како критериум', 'список по квадратура како критериум', 'подреди ги становите по квадратура', 'прикажи ги по квадратура', 'подреди по квадратура'],
-      sqm_desc: ['листа по квадратура од најголема до најмала', 'листа по квадратура од најголем до најмал', 'дај ми листа на м2 од најголем до најмал', 'најголема квадратура прво'],
+      list_by_sqm: [
+        'дај ми листа на м2', 'дај ми листа по м2', 'дај ми листа на м²', 'дај ми листа по м²',
+        'направи ми листа по квадратура', 'направи листа по квадратура', 'направи листа на м2',
+        'направи ми листа на м2', 'направи ми список по квадратни метри', 'направи список по квадратни метри',
+        'листа на квадратура', 'листа по квадратура', 'дај ми список по квадратура',
+        'дај ми листа по квадратура', 'дај ми список по м2', 'прикажи листа по квадратура',
+      ],
+      sqm_criterion: [
+        'листа по квадратура како критериум', 'список по квадратура како критериум',
+        'квадратура како критериум', 'подреди ги становите по квадратура',
+        'прикажи ги по квадратура', 'подреди по квадратура', 'подреди по м2',
+        'прикажи по квадратура', 'прикажи по м2',
+      ],
+      sqm_asc: [
+        'направи листа по квадратура од најмала до најголема',
+        'направи листа по квадратура од најмал до најголем',
+        'направи ми листа по квадратура од најмала до најголема',
+        'направи ми листа по квадратура од најмал до најголем',
+        'дај ми листа по квадратура од најмала до најголема',
+        'дај ми листа по квадратура од најмал до најголем',
+        'дај ми листа на м2 од најмала до најголема',
+        'дај ми листа на м2 од најмал до најголем',
+        'листа по квадратура од најмала до најголема',
+        'листа по квадратура од најмал до најголем',
+        'листа по квадратура од најмала до најголема квадратура',
+        'список по квадратура од најмала до најголема',
+        'по квадратура од најмала до најголема',
+        'по квадратура од најмал до најголем',
+        'од најмала до најголема квадратура',
+        'најмала квадратура прво', 'растечки по квадратура',
+      ],
+      sqm_desc: [
+        'направи листа по квадратура од најголема до најмала',
+        'направи листа по квадратура од најголем до најмал',
+        'направи ми листа по квадратура од најголема до најмала',
+        'направи ми листа по квадратура од најголем до најмал',
+        'дај ми листа по квадратура од најголема до најмала',
+        'дај ми листа по квадратура од најголем до најмал',
+        'дај ми листа на м2 од најголема до најмала',
+        'дај ми листа на м2 од најголем до најмал',
+        'листа по квадратура од најголема до најмала',
+        'листа по квадратура од најголем до најмал',
+        'листа по квадратура од најголема до најмала квадратура',
+        'список по квадратура од најголема до најмала',
+        'по квадратура од најголема до најмала',
+        'по квадратура од најголем до најмал',
+        'од најголема до најмала квадратура',
+        'најголема квадратура прво', 'опаѓачки по квадратура',
+      ],
     },
     latin: {
-      list_by_sqm: ['daj mi lista na m2', 'daj mi lista po m2', 'napravi mi lista po kvadratura', 'napravi mi spisok po kvadratni metri', 'lista na kvadratura', 'daj mi spisok po kvadratura'],
-      sqm_criterion: ['lista po kvadratura kako kriterium', 'spisok po kvadratura kako kriterium', 'podredi gi stanovite po kvadratura', 'prikazi gi po kvadratura', 'podredi po kvadratura'],
-      sqm_desc: ['lista po kvadratura od najgolema do najmala', 'lista po kvadratura od najgolem do najmal', 'daj mi lista na m2 od najgolem do najmal', 'najgolema kvadratura prvo'],
+      list_by_sqm: [
+        'daj mi lista na m2', 'daj mi lista po m2', 'daj mi lista na m²', 'daj mi lista po m²',
+        'napravi mi lista po kvadratura', 'napravi lista po kvadratura', 'napravi lista na m2',
+        'napravi mi lista na m2', 'napravi mi spisok po kvadratni metri', 'napravi spisok po kvadratni metri',
+        'lista na kvadratura', 'lista po kvadratura', 'daj mi spisok po kvadratura',
+        'daj mi lista po kvadratura', 'daj mi spisok po m2', 'prikazi lista po kvadratura',
+      ],
+      sqm_criterion: [
+        'lista po kvadratura kako kriterium', 'spisok po kvadratura kako kriterium',
+        'kvadratura kako kriterium', 'podredi gi stanovite po kvadratura',
+        'prikazi gi po kvadratura', 'podredi po kvadratura', 'podredi po m2',
+        'prikazi po kvadratura', 'prikazi po m2',
+      ],
+      sqm_asc: [
+        'napravi lista po kvadratura od najmala do najgolema',
+        'napravi lista po kvadratura od najmal do najgolem',
+        'napravi mi lista po kvadratura od najmala do najgolema',
+        'napravi mi lista po kvadratura od najmal do najgolem',
+        'daj mi lista po kvadratura od najmala do najgolema',
+        'daj mi lista po kvadratura od najmal do najgolem',
+        'daj mi lista na m2 od najmala do najgolema',
+        'daj mi lista na m2 od najmal do najgolem',
+        'lista po kvadratura od najmala do najgolema',
+        'lista po kvadratura od najmal do najgolem',
+        'lista po kvadratura od najmala do najgolema kvadratura',
+        'spisok po kvadratura od najmala do najgolema',
+        'po kvadratura od najmala do najgolema',
+        'po kvadratura od najmal do najgolem',
+        'od najmala do najgolema kvadratura',
+        'najmala kvadratura prvo', 'rastecki po kvadratura',
+      ],
+      sqm_desc: [
+        'napravi lista po kvadratura od najgolema do najmala',
+        'napravi lista po kvadratura od najgolem do najmal',
+        'napravi mi lista po kvadratura od najgolema do najmala',
+        'napravi mi lista po kvadratura od najgolem do najmal',
+        'daj mi lista po kvadratura od najgolema do najmala',
+        'daj mi lista po kvadratura od najgolem do najmal',
+        'daj mi lista na m2 od najgolema do najmala',
+        'daj mi lista na m2 od najgolem do najmal',
+        'lista po kvadratura od najgolema do najmala',
+        'lista po kvadratura od najgolem do najmal',
+        'lista po kvadratura od najgolema do najmala kvadratura',
+        'spisok po kvadratura od najgolema do najmala',
+        'po kvadratura od najgolema do najmala',
+        'po kvadratura od najgolem do najmal',
+        'od najgolema do najmala kvadratura',
+        'najgolema kvadratura prvo', 'opagjacki po kvadratura',
+      ],
     },
     english: {
-      list_by_sqm: ['give me a list by square meters', 'give me a list by square metres', 'make me a list by size', 'list by square meters', 'list by area'],
-      sqm_criterion: ['list by square meters as criterion', 'sort the flats by square meters', 'sort by square meters', 'order by area', 'show them by square meters'],
-      sqm_desc: ['list by square meters from largest to smallest', 'sort by square meters largest first', 'list from biggest to smallest square meters', 'largest area first'],
+      list_by_sqm: [
+        'give me a list by square meters', 'give me a list by square metres',
+        'give me a list of m2', 'give me a list of m²', 'make me a list by size',
+        'list by square meters', 'list by square metres', 'list by area',
+        'list by m2', 'list by m²', 'make a list by square meters',
+      ],
+      sqm_criterion: [
+        'list by square meters as criterion', 'sort the flats by square meters',
+        'sort by square meters', 'sort by square metres', 'sort by m2', 'sort by m²',
+        'sort by area', 'order by area', 'order by square meters',
+        'show them by square meters', 'sort by size',
+      ],
+      sqm_asc: [
+        'list by square meters from smallest to largest',
+        'list by square meters, smallest to largest',
+        'list by square meters smallest to largest',
+        'make a list by square meters, from smallest to largest',
+        'sort by square meters smallest first',
+        'sort by square meters smallest to largest',
+        'sort by square meters ascending',
+        'smallest to largest square meters',
+        'smallest area first', 'ascending by area',
+      ],
+      sqm_desc: [
+        'list by square meters from largest to smallest',
+        'list by square meters, largest to smallest',
+        'list by square meters largest to smallest',
+        'make a list by square meters, from largest to smallest',
+        'sort by square meters largest first',
+        'sort by square meters largest to smallest',
+        'sort by square meters descending',
+        'largest to smallest square meters',
+        'list from biggest to smallest square meters', 'largest area first',
+        'descending by area',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const DISCOVERED_FACTS_MEMORY_CLASS: ClassDef = {
+  class: 'discovered-facts-memory',
+  file: 'data/lexicon-discovered-facts-memory.json',
+  structural_forms: ['region_wish', 'region_only', 'type_wish', 'bedrooms_rent_bare', 'rent_only', 'bedrooms_only'],
+  lexical: {
+    cyrillic: {
+      region_wish: [
+        'сакам да изнајмам стан во ѓорче', 'сакам да изнајмам стан во горче',
+        'сакам да изнајмам стан во ѓорче петров', 'сакам да изнајмам стан во горче петров',
+        'сакам да изнајмам во ѓорче', 'барам стан за изнајмување во ѓорче',
+        'барам стан под кирија во ѓорче', 'изнајмувам стан во ѓорче',
+        'сакам стан во ѓорче', 'сакам да купам стан во ѓорче',
+      ],
+      region_only: ['ѓорче', 'во ѓорче', 'горче', 'во горче', 'ѓорче петров', 'во ѓорче петров', 'горче петров'],
+      type_wish: [
+        'сакам да изнајмам стан', 'сакам да изнајмам', 'барам стан за изнајмување',
+        'барам стан под кирија', 'изнајмувам стан', 'сакам стан',
+        'сакам да купам стан', 'барам стан за купување',
+      ],
+      bedrooms_rent_bare: [
+        'двособен 300', '300 двособен', 'двособен 300 евра', 'двособен стан 300',
+        'две спални 300', '300 две спални', 'трособен 300', 'еднособен 300',
+        'двособен 300 евра месечно', 'двособен за 300 евра',
+      ],
+      rent_only: [
+        '300', '300 евра', '300 евра месечно', 'кирија 300 евра', '300 евра кирија',
+        '300 европски евра', '300 евра за кирија', '300 евра рента', 'месечна кирија 300 евра',
+      ],
+      bedrooms_only: [
+        'двособен', 'двособен стан', 'две спални', 'две спални соби',
+        'трособен', 'трособен стан', 'еднособен', 'еднособен стан', 'гарсоњера',
+      ],
+    },
+    latin: {
+      region_wish: [
+        'sakam da iznajmam stan vo gjorce', 'sakam da iznajmam stan vo gjorce petrov',
+        'sakam da iznajmam vo gjorce', 'baram stan za iznajmuvanje vo gjorce',
+        'baram stan pod kirija vo gjorce', 'iznajmuvam stan vo gjorce',
+        'sakam stan vo gjorce', 'sakam da kupam stan vo gjorce',
+      ],
+      region_only: ['gjorce', 'vo gjorce', 'gjorce petrov', 'vo gjorce petrov'],
+      type_wish: [
+        'sakam da iznajmam stan', 'sakam da iznajmam', 'baram stan za iznajmuvanje',
+        'baram stan pod kirija', 'iznajmuvam stan', 'sakam stan',
+        'sakam da kupam stan', 'baram stan za kupuvanje',
+      ],
+      bedrooms_rent_bare: [
+        'dvosoben 300', '300 dvosoben', 'dvosoben 300 evra', 'dvosoben stan 300',
+        'dve spalni 300', '300 dve spalni', 'trosoben 300', 'ednosoben 300',
+        'dvosoben 300 evra mesecno', 'dvosoben za 300 evra',
+      ],
+      rent_only: [
+        '300', '300 evra', '300 evra mesecno', 'kirija 300 evra', '300 evra kirija',
+        '300 eur', '300 eur rent', '300 euro', '300 evra rent', '300 evra za kirija',
+        'mesecna kirija 300 evra', '300 evra renta',
+      ],
+      bedrooms_only: [
+        'dvosoben', 'dvosoben stan', 'dve spalni', 'dve spalni sobi',
+        'trosoben', 'trosoben stan', 'ednosoben', 'ednosoben stan', 'garsonjera',
+      ],
+    },
+    english: {
+      region_wish: [
+        'i want to rent a flat in gjorce', 'i want to rent a flat in gjorce petrov',
+        'i want to rent in gjorce', 'looking for a flat to rent in gjorce',
+        'rent a flat in gjorce', 'i want to buy a flat in gjorce',
+      ],
+      region_only: ['gjorce', 'in gjorce', 'gjorce petrov'],
+      type_wish: ['i want to rent a flat', 'rent a flat', 'i want to rent', 'looking for a flat to rent'],
+      bedrooms_rent_bare: [
+        'two-bedroom 300', 'two bedroom 300', '300 two-bedroom', '2 bedroom 300',
+        '2 bedrooms 300', 'two-bedroom 300 eur', 'two-bedroom 300 euros',
+      ],
+      rent_only: ['300 eur', '300 eur rent', '300 euros', '300 euros rent', 'rent 300 eur', 'monthly rent 300 eur'],
+      bedrooms_only: ['two-bedroom', 'two bedroom', '2 bedroom', '2 bedrooms', 'three-bedroom', 'studio'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const SERVED_SET_PROPERTY_QUERY_CLASS: ClassDef = {
+  class: 'served-set-property-query',
+  file: 'data/lexicon-served-set-property-query.json',
+  structural_forms: ['which_served_criteria'],
+  lexical: {
+    cyrillic: {
+      which_served_criteria: [
+        'кој од становиве има лифт', 'кој од становите има лифт',
+        'кое од становиве има лифт', 'кој од овие станови има лифт',
+        'кој од становиве има паркинг', 'кој од становите има паркинг',
+        'кој од становиве има гаража', 'кој од становите има гаража',
+        'кој од становиве има парно', 'кој од становите има парно',
+        'кој од становиве има греење', 'кој од становите има греење',
+        'кој од становиве има тераса', 'кој од становите има тераса',
+        'кој од становиве има подрум', 'кој од становите има подрум',
+        'кој од становиве е наместен', 'кој од становите е наместен',
+        'кој од становиве има лифт паркинг или гаража и парно',
+        'кој од становите има лифт паркинг или гаража и парно',
+        'кој од становиве има лифт паркинг и парно',
+        'кој од становиве има паркинг и лифт',
+        'кое од становиве има паркинг или гаража',
+        'кој од становиве има клима', 'кој од становиве е реновиран',
+      ],
+    },
+    latin: {
+      which_served_criteria: [
+        'koj od stanovive ima lift', 'koj od stanovite ima lift',
+        'koe od stanovive ima lift', 'koj od ovie stanovi ima lift',
+        'koj od stanovive ima parking', 'koj od stanovite ima parking',
+        'koj od stanovive ima garaza', 'koj od stanovite ima garaza',
+        'koj od stanovive ima parno', 'koj od stanovite ima parno',
+        'koj od stanovive ima greenje', 'koj od stanovite ima greenje',
+        'koj od stanovive ima terasa', 'koj od stanovite ima terasa',
+        'koj od stanovive ima podrum', 'koj od stanovite ima podrum',
+        'koj od stanovive e namesten', 'koj od stanovite e namesten',
+        'koj od stanovive ima lift parking ili garaza i parno',
+        'koj od stanovite ima lift parking ili garaza i parno',
+        'koj od stanovive ima lift parking i parno',
+        'koj od stanovive ima parking i lift',
+        'koe od stanovive ima parking ili garaza',
+        'koj od stanovive ima klima', 'koj od stanovive e renoviran',
+      ],
+    },
+    english: {
+      which_served_criteria: [
+        'which of the flats has a lift', 'which of the flats has lift',
+        'which of them has a lift', 'which one of these has a lift',
+        'which of these has a lift', 'which of the served properties has a lift',
+        'which of the flats has a lift, parking or garage, and central heating',
+        'which of the flats has parking', 'which of them has a parking',
+        'which one of these has a garage', 'which of these has a garage',
+        'which of them has parking or garage',
+        'which of the flats has central heating',
+        'which of the served properties has central heating',
+        'which of these has a terrace', 'which of them has a basement',
+        'which of the flats is furnished', 'which of these has air conditioning',
+        'which of them is renovated',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const PROVISION_ASK_ANSWER_CLASS: ClassDef = {
+  class: 'provision-ask-answer',
+  file: 'data/lexicon-provision-ask-answer.json',
+  structural_forms: ['ask_how_much_take', 'ask_how_much_is', 'ask_rate_percentage', 'ask_agency_commission', 'ask_bare_commission'],
+  lexical: {
+    cyrillic: {
+      ask_how_much_take: [
+        'кажи ми прво колку земате провизија', 'кажи ми колку земате провизија',
+        'колку земате провизија', 'колку земате вие провизија', 'колку наплаќате провизија',
+        'колку провизија земате', 'колку е вашата провизија',
+      ],
+      ask_how_much_is: [
+        'колку ви е провизија', 'колку ви е провизијата', 'колку е провизијата',
+        'колку е вашата провизија', 'колку изнесува провизијата', 'која е провизијата',
+      ],
+      ask_rate_percentage: [
+        'колку проценти е провизијата', 'кој е процентот на провизија',
+        'колкав е процентот на провизија', 'процент на провизија',
+        'стапка на провизија', 'колку е процентот на агенциската провизија',
+      ],
+      ask_agency_commission: [
+        'колку зема агенцијата', 'колку зема агенцијата провизија', 'колку е агенциската провизија',
+        'како ја наплаќате провизијата', 'дали наплаќате провизија', 'агенциска провизија',
+      ],
+      ask_bare_commission: ['провизија', 'провизијата', 'провизија?', 'провизијата?', 'комисија', 'комисијата'],
+    },
+    latin: {
+      ask_how_much_take: [
+        'kazi mi prvo kolku zemate provizija', 'kazi mi kolku zemate provizija',
+        'kolku zemate provizija', 'kolku zemate vie provizija', 'kolku naplakjate provizija',
+        'kolku naplakate provizija', 'kolku provizija zemate', 'kolku e vasata provizija',
+      ],
+      ask_how_much_is: [
+        'kolku vi e provizija', 'kolku vi e provizijata', 'kolku e provizijata',
+        'kolku e vasata provizija', 'kolku iznesuva provizijata', 'koja e provizijata',
+      ],
+      ask_rate_percentage: [
+        'kolku procenti e provizijata', 'koj e procentot na provizija',
+        'kolkav e procentot na provizija', 'procent na provizija',
+        'stapka na provizija', 'kolku e procentot na agenciiskata provizija',
+      ],
+      ask_agency_commission: [
+        'kolku zema agencijata', 'kolku zema agencijata provizija', 'kolku e agenciiskata provizija',
+        'kako ja naplakjate provizijata', 'dali naplakjate provizija', 'agenciiska provizija',
+      ],
+      ask_bare_commission: ['provizija', 'provizijata', 'provizija?', 'provizijata?', 'komisija', 'komisijata'],
+    },
+    english: {
+      ask_how_much_take: [
+        'tell me first how much commission do you take', 'tell me how much commission do you take',
+        'how much commission do you take', 'how much commission you take',
+        'how much commission do you charge', 'how much commission does the agency take',
+        'how much commission', 'how much commission?', 'how much provision do you take',
+      ],
+      ask_how_much_is: [
+        'how much is your commission', 'how much is the commission', 'what is the commission',
+        'how much is your provision', 'what is your commission',
+      ],
+      ask_rate_percentage: [
+        'what is the commission rate', 'the commission rate', 'what is the commission percentage',
+        'the commission percentage', 'commission percentage', 'commission rate',
+        'what percentage is the commission', 'what is the agency commission percentage',
+      ],
+      ask_agency_commission: [
+        'how much does the agency take', 'what is the agency commission', 'do you charge commission',
+        'do you take commission', 'agency commission', 'how do you charge commission',
+      ],
+      ask_bare_commission: ['commission', 'the commission', 'provision', 'the provision', 'commission?', 'the commission?'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const TWO_PROPERTIES_VISIT_CLASS: ClassDef = {
+  class: 'two-properties-visit',
+  file: 'data/lexicon-two-properties-visit.json',
+  structural_forms: ['ask_for_pair', 'pair_numbers', 'arrange_pair', 'both_marker'],
+  lexical: {
+    cyrillic: {
+      ask_for_pair: [
+        'тогаш прашај за овој 82 и за 84', 'прашај за овој 82 и за 84',
+        'прашај за 82 и 84', 'прашај за овие 82 и 84', 'прашај за овие два 82 и 84',
+        'прашај за 82 и за 84', 'кажи ми за 82 и 84',
+      ],
+      pair_numbers: ['82 и 84', '82 и 84 ?', '82, 84', '82/84'],
+      arrange_pair: [
+        'договори ги', 'договори ги двете', 'договори ги двата', 'договори ги двете заедно',
+        'закажи ги', 'закажи ги двете', 'закажи посета за двете', 'закажи посета за двата',
+        'организирај ги', 'организирај посета за двете', 'договори посета за двете',
+      ],
+      both_marker: ['двете', 'двата', 'двете заедно', 'двата заедно', 'обата', 'обете'],
+    },
+    latin: {
+      ask_for_pair: [
+        'togash prashaj za ovoj 82 i za 84', 'prashaj za ovoj 82 i za 84',
+        'prasaj za ovoj 82 i za 84', 'prashaj za 82 i 84', 'prasaj za 82 i 84',
+        'prashaj za ovie 82 i 84', 'prashaj za ovie dva 82 i 84', 'prashaj za 82 i za 84',
+        'kazi mi za 82 i 84',
+      ],
+      pair_numbers: ['82 i 84', '82 i 84 ?', '82, 84', '82/84'],
+      arrange_pair: [
+        'dogovori gi', 'dogovori gi dvete', 'dogovori gi dvata', 'dogovori gi dvete zaedno',
+        'zakazi gi', 'zakazi gi dvete', 'zakazi poseta za dvete', 'zakazi poseta za dvata',
+        'organiziraj gi', 'organiziraj poseta za dvete', 'dogovori poseta za dvete',
+      ],
+      both_marker: ['dvete', 'dvata', 'dvete zaedno', 'dvata zaedno', 'obata', 'obete'],
+    },
+    english: {
+      ask_for_pair: [
+        'ask for 82 and 84', 'ask for this 82 and for 84', 'ask about 82 and 84',
+        'ask for this 82 and 84', 'ask for both 82 and 84', 'tell me about 82 and 84',
+      ],
+      pair_numbers: ['82 and 84', '82 & 84', '82, 84', '82/84'],
+      arrange_pair: [
+        'arrange them', 'arrange both', 'arrange the visit for both',
+        'arrange the visits for both', 'arrange the visit for the two',
+        'arrange the visits for the two', 'book both', 'book both visits',
+        'book the visit for both', 'organize them', 'schedule them',
+      ],
+      both_marker: ['both', 'both of them', 'the two', 'these two', 'the pair', 'both together'],
     },
   },
   colloquial: [],
@@ -3421,6 +3821,1156 @@ export const THE_NEXT_TWO_WHEN_THERE_IS_ONE_CLASS: ClassDef = {
   combination_typos: false,
 };
 
+const SALE_RENT_MISMATCH_CORRECTION_CLASS: ClassDef = {
+  class: 'sale-rent-mismatch-correction',
+  file: 'data/lexicon-sale-rent-mismatch-correction.json',
+  structural_forms: [
+    'sale_ask_on_rent_eb', 'rent_ask_on_buy_eb',
+    'sale_ask_current_rent', 'rent_ask_current_buy',
+    'correction_to_rent', 'correction_to_buy',
+  ],
+  lexical: {
+    cyrillic: {
+      sale_ask_on_rent_eb: [
+        'дали е уште на продажба ев бр 70 ?',
+        'дали е уште на продажба еб 70',
+        'дали се уште се продава станот 70',
+        'може ли да се купи станот 70',
+        'сакам да го купам 70',
+        'дали 70 е за продажба',
+      ],
+      rent_ask_on_buy_eb: [
+        'сакам да изнајмам 69',
+        'дали е за изнајмување 69 ?',
+        'може ли да се изнајми 69',
+        'дали се издава 69',
+        'сакам да го изнајмам станот 69',
+        'дали 69 е под кирија ?',
+      ],
+      sale_ask_current_rent: [
+        'дали е уште на продажба ?',
+        'дали уште се продава ?',
+        'дали е за продажба ?',
+        'може ли да се купи ?',
+        'дали е ова за продажба ?',
+        'уште ли е на продажба ?',
+      ],
+      rent_ask_current_buy: [
+        'дали е за изнајмување ?',
+        'дали уште се издава ?',
+        'може ли да се изнајми ?',
+        'сакам да го изнајмам ?',
+        'дали е ова за кирија ?',
+        'дали е под кирија ?',
+      ],
+      correction_to_rent: [
+        'ова е за изнајмување не продажба',
+        'ова се издава не се продава',
+        'не е за продажба туку за изнајмување',
+        'ова е под кирија',
+        'станот е за изнајмување',
+        'оваа е за изнајмување',
+      ],
+      correction_to_buy: [
+        'ова е за продажба не изнајмување',
+        'ова се продава не се издава',
+        'не е за изнајмување туку за продажба',
+        'станот е за продажба',
+        'оваа е за продажба',
+        'ова е за купување',
+      ],
+    },
+    latin: {
+      sale_ask_on_rent_eb: [
+        'dali e uste na prodazba ev br 70 ?',
+        'dali e uste na prodazba eb 70',
+        'dali se uste prodava stanot 70',
+        'moze li da se kupi stanot 70',
+        'sakam da go kupam 70',
+        'dali 70 e za prodazba',
+      ],
+      rent_ask_on_buy_eb: [
+        'sakam da iznajmam 69',
+        'dali e za iznajmuvanje 69 ?',
+        'moze li da se iznajmi 69',
+        'dali se izdava 69',
+        'sakam da go iznajmam stanot 69',
+        'dali 69 e pod kirija ?',
+      ],
+      sale_ask_current_rent: [
+        'dali e uste na prodazba ?',
+        'dali uste se prodava ?',
+        'dali e za prodazba ?',
+        'moze li da se kupi ?',
+        'dali e ova za prodazba ?',
+        'uste li e na prodazba ?',
+      ],
+      rent_ask_current_buy: [
+        'dali e za iznajmuvanje ?',
+        'dali uste se izdava ?',
+        'moze li da se iznajmi ?',
+        'sakam da go iznajmam ?',
+        'dali e ova za kirija ?',
+        'dali e pod kirija ?',
+      ],
+      correction_to_rent: [
+        'ova e za iznajmuvanje ne prodazba',
+        'ova se izdava ne se prodava',
+        'ne e za prodazba tuku za iznajmuvanje',
+        'ova e pod kirija',
+        'stanot e za iznajmuvanje',
+        'ovaa e za iznajmuvanje',
+      ],
+      correction_to_buy: [
+        'ova e za prodazba ne iznajmuvanje',
+        'ova se prodava ne se izdava',
+        'ne e za iznajmuvanje tuku za prodazba',
+        'stanot e za prodazba',
+        'ovaa e za prodazba',
+        'ova e za kupuvanje',
+      ],
+    },
+    english: {
+      sale_ask_on_rent_eb: [
+        'is EB 70 still for sale ?',
+        'is number 70 still for sale',
+        'can I buy number 70',
+        'is property 70 for sale',
+        'I want to buy 70',
+        'is flat 70 still on sale',
+      ],
+      rent_ask_on_buy_eb: [
+        'I want to rent 69',
+        'is 69 for rent',
+        'can I rent number 69',
+        'is property 69 for rent',
+        'I want to rent EB 69',
+        'is flat 69 for rent',
+      ],
+      sale_ask_current_rent: [
+        'is it still for sale ?',
+        'is it still for sale',
+        'is this for sale ?',
+        'can I buy it ?',
+        'is the flat still for sale ?',
+        'is it for sale',
+      ],
+      rent_ask_current_buy: [
+        'is it for rent ?',
+        'is it still for rent ?',
+        'can I rent it ?',
+        'I want to rent it',
+        'is this for rent',
+        'is it available for rent',
+      ],
+      correction_to_rent: [
+        'this is for rent not sale',
+        'this is rented not sold',
+        'it is for rent not for sale',
+        'this is a rental not a sale',
+        'this flat is for rent',
+        'it is under rent',
+      ],
+      correction_to_buy: [
+        'this is for sale not rent',
+        'this is sold not rented',
+        'it is for sale not for rent',
+        'this is a sale not a rental',
+        'this flat is for sale',
+        'it is for sale',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+const DISCOVERY_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
+  class: 'discovery-answer-understanding',
+  file: 'data/lexicon-discovery-answer-understanding.json',
+  structural_forms: [
+    'combined_bedrooms_plus_rent', 'combined_bedrooms_exact_rent',
+    'bedrooms_plus_only', 'bedrooms_exact_only', 'rent_only',
+  ],
+  lexical: {
+    cyrillic: {
+      combined_bedrooms_plus_rent: [
+        'две или повеќе , 500 евра кирија',
+        'две или повеќе 500 евра кирија',
+        'две или повеќе 500 евра месечно',
+        'две или повеќе спални , 500 евра кирија',
+        '2 или повеќе , 500 евра кирија',
+        'најмалку две спални , 500 евра кирија',
+      ],
+      combined_bedrooms_exact_rent: [
+        'две спални , 500 евра кирија',
+        'две спални 500 евра месечно',
+        'две спални и 500 евра кирија',
+        '2 спални , 500 евра кирија',
+        'две спални , 500 евра месечно',
+        'две спални 500 евра кирија',
+      ],
+      bedrooms_plus_only: [
+        'две или повеќе',
+        'две или повеќе спални',
+        'две или повеќе спални соби',
+        '2 или повеќе',
+        '2 или повеќе спални',
+        'најмалку две спални',
+      ],
+      bedrooms_exact_only: [
+        'две спални',
+        'две спални соби',
+        '2 спални',
+        'два спални',
+        'две',
+        '2',
+      ],
+      rent_only: [
+        '500 евра кирија',
+        '500 евра месечно',
+        '500 евра месечна кирија',
+        'кирија 500 евра',
+        '500 евра за кирија',
+        'до 500 евра кирија',
+      ],
+    },
+    latin: {
+      combined_bedrooms_plus_rent: [
+        'dve ili povekje , 500 evra kirija',
+        'dve ili povekje 500 evra kirija',
+        'dve ili povekje\n500e kirija',
+        'dve ili povekje spalni , 500 evra kirija',
+        '2 ili povekje , 500 evra kirija',
+        'najmalku dve spalni , 500 evra kirija',
+      ],
+      combined_bedrooms_exact_rent: [
+        'dve spalni , 500 evra kirija',
+        'dve spalni 500 evra mesecno',
+        'dve spalni i 500 evra kirija',
+        '2 spalni , 500 evra kirija',
+        'dve spalni , 500 evra mesecno',
+        'dve spalni 500 evra kirija',
+      ],
+      bedrooms_plus_only: [
+        'dve ili povekje',
+        'dve ili povekje spalni',
+        'dve ili povekje spalni sobi',
+        '2 ili povekje',
+        '2 ili povekje spalni',
+        'najmalku dve spalni',
+      ],
+      bedrooms_exact_only: [
+        'dve spalni',
+        'dve spalni sobi',
+        '2 spalni',
+        'dve',
+        '2',
+        'dva spalni',
+      ],
+      rent_only: [
+        '500e kirija',
+        '500 evra kirija',
+        '500 evra mesecno',
+        'kirija 500 evra',
+        '500 evra za kirija',
+        'do 500 evra kirija',
+      ],
+    },
+    english: {
+      combined_bedrooms_plus_rent: [
+        'two or more bedrooms, 500 euros rent',
+        'two or more bedrooms 500 EUR rent',
+        '2+ bedrooms, 500 euros monthly rent',
+        'at least two bedrooms, 500 euros rent',
+        'two or more bedrooms and 500 euros rent',
+        '2 or more bedrooms, 500 EUR a month',
+      ],
+      combined_bedrooms_exact_rent: [
+        'two bedrooms, 500 euros rent',
+        'two bedrooms 500 EUR rent',
+        '2 bedrooms, 500 euros rent',
+        'two bedrooms and 500 euros monthly rent',
+        'two bedrooms, 500 EUR monthly rent',
+        '2 bedrooms 500 euros a month',
+      ],
+      bedrooms_plus_only: [
+        'two or more bedrooms',
+        '2+ bedrooms',
+        'at least two bedrooms',
+        '2 or more bedrooms',
+        'two or more bedrooms please',
+        'minimum two bedrooms',
+      ],
+      bedrooms_exact_only: [
+        'two bedrooms',
+        '2 bedrooms',
+        'two bedrooms please',
+        '2 bedrooms please',
+        'two',
+        '2',
+      ],
+      rent_only: [
+        '500 EUR rent',
+        '500 euros rent',
+        '500 euros monthly rent',
+        'rent 500 euros',
+        '500 euros a month',
+        'up to 500 euros rent',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+const PROPERTY_TYPE_FILTER_CLASS: ClassDef = {
+  class: 'property-type-filter',
+  file: 'data/lexicon-property-type-filter.json',
+  structural_forms: [
+    'house_rent_budget_in_funnel', 'house_search_budget', 'house_search_show', 'business_search_show',
+  ],
+  lexical: {
+    cyrillic: {
+      house_rent_budget_in_funnel: [
+        '500 евра кирија',
+        '500 евра месечно',
+        'до 500 евра кирија',
+        'кирија 500 евра',
+        '500 евра месечна кирија',
+        '500 евра за кирија',
+      ],
+      house_search_budget: [
+        'куќа до 500 евра',
+        'куќа за изнајмување до 500 евра',
+        'сакам куќа до 500 евра',
+        'куќа под 500 евра месечно',
+        'бар куќа до 500 евра',
+        'покажи куќа до 500 евра',
+      ],
+      house_search_show: [
+        'покажи ми ги куќите',
+        'кои куќи ги имате',
+        'сакам да видам куќи',
+        'дај ми ги куќите',
+        'прикажи ги куќите',
+        'кои куќи се достапни',
+      ],
+      business_search_show: [
+        'покажи ми ги деловните простори',
+        'кои деловни простори ги имате',
+        'сакам да видам деловен простор',
+        'деловен простор за изнајмување',
+        'дај ми деловни простори',
+        'деловни простори до 500 евра',
+      ],
+    },
+    latin: {
+      house_rent_budget_in_funnel: [
+        '500e kirija',
+        '500 evra kirija',
+        '500 evra mesecno',
+        'do 500 evra kirija',
+        'kirija 500 evra',
+        '500 evra mesecna kirija',
+      ],
+      house_search_budget: [
+        'kukja do 500 evra',
+        'kukja za iznajmuvanje do 500 evra',
+        'sakam kukja do 500 evra',
+        'kukja pod 500 evra mesecno',
+        'bar kukja do 500 evra',
+        'pokazi kukja do 500 evra',
+      ],
+      house_search_show: [
+        'pokazi mi gi kukjite',
+        'koi kukji gi imate',
+        'sakam da vidam kukji',
+        'daj mi gi kukjite',
+        'prikazi gi kukjite',
+        'koi kukji se dostapni',
+      ],
+      business_search_show: [
+        'pokazi mi gi delovnite prostori',
+        'koi delovni prostori gi imate',
+        'sakam da vidam deloven prostor',
+        'deloven prostor za iznajmuvanje',
+        'daj mi delovni prostori',
+        'delovni prostori do 500 evra',
+      ],
+    },
+    english: {
+      house_rent_budget_in_funnel: [
+        '500 EUR rent',
+        '500 euros rent',
+        '500 euros monthly rent',
+        'rent 500 euros',
+        '500 euros a month',
+        'up to 500 euros rent',
+      ],
+      house_search_budget: [
+        'house up to 500 euros',
+        'house for rent up to 500 euros',
+        'I want a house up to 500 euros',
+        'house under 500 euros a month',
+        'show a house up to 500 euros',
+        'house rental up to 500 euros',
+      ],
+      house_search_show: [
+        'show me the houses',
+        'which houses do you have',
+        'I want to see houses',
+        'give me the houses',
+        'show the houses',
+        'which houses are available',
+      ],
+      business_search_show: [
+        'show me the business premises',
+        'which business premises do you have',
+        'I want to see business premises',
+        'business premises for rent',
+        'give me business premises',
+        'business premises up to 500 euros',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+const LOCATION_FOR_THE_SET_CLASS: ClassDef = {
+  class: 'location-for-the-set',
+  file: 'data/lexicon-location-for-the-set.json',
+  structural_forms: [
+    'where_exactly_plural', 'where_located_plural', 'where_short_plural', 'map_noun_plural',
+  ],
+  lexical: {
+    cyrillic: {
+      where_exactly_plural: [
+        'каде точно се наоѓаат?', 'каде точно се наоѓаат',
+        'каде точно се наогаат?', 'каде точно се наоѓаат двете?',
+      ],
+      where_located_plural: [
+        'каде се наоѓаат?', 'каде се наоѓаат',
+        'каде се наогаат?', 'каде се наоѓаат становите?',
+      ],
+      where_short_plural: ['каде се?', 'каде?', 'каде се двата?', 'каде се двете?'],
+      map_noun_plural: ['локациите?', 'каде се локациите?', 'мапите?', 'пиновите?'],
+    },
+    latin: {
+      where_exactly_plural: [
+        'kade tocno se naogjaat?', 'kade tocno se naogjaat',
+        'kade tocno se naogaat?', 'kade tochno se naogjaat?',
+      ],
+      where_located_plural: [
+        'kade se naogjaat?', 'kade se naogjaat',
+        'kade se naogaat?', 'kade se naogjaat stanovite?',
+      ],
+      where_short_plural: ['kade se?', 'kade?', 'kade se dvata?', 'kade se dvete?'],
+      map_noun_plural: ['lokaciite?', 'kade se lokaciite?', 'mapite?', 'pinovite?'],
+    },
+    english: {
+      where_exactly_plural: [
+        'where exactly are they located?', 'where exactly are they?',
+        'where exactly are the locations?',
+      ],
+      where_located_plural: [
+        'where are they located?', 'where are they?', 'where are the locations?',
+      ],
+      where_short_plural: ['where?', 'where are the maps?', 'where are the pins?'],
+      map_noun_plural: ['the locations?', 'the maps?', 'the pins?', 'locations?', 'maps?', 'pins?'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+const LANDMARK_PRIORITY_CLASS: ClassDef = {
+  class: 'landmark-priority',
+  file: 'data/lexicon-landmark-priority.json',
+  structural_forms: ['small_shop_candidate', 'well_known_candidate'],
+  lexical: {
+    cyrillic: {
+      small_shop_candidate: [
+        'Дени Маркет', 'мал локален дуќан', 'малиот локален дуќан', 'непознат локален дуќан',
+      ],
+      well_known_candidate: [
+        'Бисер Шопинг Центар', 'ТЦ Бисер', 'Бисер',
+        'познатиот ориентир', 'приоритетниот ориентир', 'добро познат ориентир',
+      ],
+    },
+    latin: {
+      small_shop_candidate: [
+        'Deni Market', 'mal lokalen dukan', 'mal lokalen dukjan', 'the small local shop',
+      ],
+      well_known_candidate: [
+        'Biser Shopping Center', 'TC Biser', 'Biser',
+        'near the well-known landmark', 'the well-known landmark', 'the priority landmark',
+      ],
+    },
+    english: {
+      small_shop_candidate: [
+        'Deni Market', 'the small local shop', 'the local shop', 'small local shop',
+      ],
+      well_known_candidate: [
+        'Biser Shopping Center', 'the well-known landmark', 'near the well-known landmark',
+        'the priority landmark', 'well-known landmark',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+const MULTIPLE_QUESTIONS_ALL_ANSWERED_CLASS: ClassDef = {
+  class: 'multiple-questions-all-answered',
+  file: 'data/lexicon-multiple-questions-all-answered.json',
+  structural_forms: [
+    'feature_pair_bare', 'feature_pair_conjunction', 'feature_pair_comma',
+    'feature_pair_definite', 'feature_pair_swapped', 'heating_followup',
+  ],
+  lexical: {
+    cyrillic: {
+      feature_pair_bare: ['клима парно?', 'клима парно'],
+      feature_pair_conjunction: ['клима и парно?', 'има ли клима и парно?', 'дали има клима и парно?'],
+      feature_pair_comma: ['клима, парно?'],
+      feature_pair_definite: ['климата и парното?', 'дали има климата и парното?'],
+      feature_pair_swapped: ['парно клима?', 'парно и клима?'],
+      heating_followup: ['а парно?', 'парно?', 'а греењето?', 'греењето?'],
+    },
+    latin: {
+      feature_pair_bare: ['klima parno?', 'klima parno'],
+      feature_pair_conjunction: ['klima i parno?', 'ima li klima i parno?', 'dali ima klima i parno?'],
+      feature_pair_comma: ['klima, parno?'],
+      feature_pair_definite: ['klimata i parnoto?', 'dali ima klimata i parnoto?'],
+      feature_pair_swapped: ['parno klima?', 'parno i klima?'],
+      heating_followup: ['a parno?', 'parno?', 'a greenjeto?', 'greenjeto?'],
+    },
+    english: {
+      feature_pair_bare: [
+        'air conditioning? heating?', 'air conditioning heating',
+        'air conditioning? heating', 'air conditioning heating?',
+      ],
+      feature_pair_conjunction: [
+        'is there air conditioning and heating?', 'air conditioning and heating?',
+        'does it have air conditioning and heating?',
+      ],
+      feature_pair_comma: ['air conditioning, heating?'],
+      feature_pair_definite: ['the air conditioning and the heating?', 'air conditioning and the heating?'],
+      feature_pair_swapped: ['heating? air conditioning?', 'heating and air conditioning?'],
+      heating_followup: ['and the heating?', 'and heating?', 'the heating?', 'and the heating'],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+// ── SIX OPERATOR-CAPTURED CLASSES (2026-12-28) ─────────────────────────────
+// Batch: fee-nag-deterministic, fee-nag-not-caught, owner-price-change,
+// owner-availability-not-caught, owner-term-confirmation,
+// see-you-there-deterministic. The lexicon is expanded with every phrasing of
+// the same meaning (both scripts + English); the class table is generated from
+// these shapes and the typo generator.
+
+export const FEE_NAG_DETERMINISTIC_CLASS: ClassDef = {
+  class: 'fee-nag-deterministic',
+  file: 'data/lexicon-fee-nag-deterministic.json',
+  structural_forms: [
+    'fee_challenge_source', 'fee_question', 'fee_objection_high', 'fee_refusal',
+  ],
+  lexical: {
+    cyrillic: {
+      fee_challenge_source: [
+        'од каде ова сега', 'од каде ова', 'од каде сега', 'од каде е ова',
+        'од каде е ова сега', 'од каде дојде ова', 'од каде 500 денари',
+        'од каде 500', 'од каде е надоместокот', 'од каде таксата',
+        'од каде оваа такса', 'од каде оваа цена', 'од каде ова сега',
+      ],
+      fee_question: [
+        'што е овој надоместок', 'што е оваа такса', 'што е тоа 500 денари',
+        'што е ова сега', 'каков е овој надоместок', 'за што е овој надоместок',
+        'за што е оваа такса', 'зошто надоместок', 'зошто има надоместок',
+        'зошто има такса', 'зошто оваа такса', 'што е ова', 'што е тоа',
+      ],
+      fee_objection_high: [
+        'надоместокот е висок', 'надоместокот е превисок', 'висок надоместок',
+        'висока такса', 'таксата е висока', 'цената за посета е висока',
+        'скапо е за посета', 'превисок е надоместокот', 'висок е надоместокот',
+        'надоместокот е висок?',
+      ],
+      fee_refusal: [
+        'не плаќам', 'не платам', 'не сакам да платам', 'не сакам да плаќам',
+        'нема да платам', 'нема да плаќам', 'не плаќам за посета',
+        'не сакам да платам за посета', 'не плаќам надомест', 'не давам пари',
+        'без надомест', 'без такса', 'без пари', 'одбивам да платам',
+        'нема шанси да платам',
+      ],
+    },
+    latin: {
+      fee_challenge_source: [
+        'od kade ova sega', 'od kade ova', 'od kade sega', 'od kade e ova',
+        'od kade e ova sega', 'od kade dojde ova', 'od kade 500 denari',
+        'od kade 500', 'od kade e nadomestokot', 'od kade taksata',
+        'od kade ovaa taksa', 'od kade ovaa cena',
+      ],
+      fee_question: [
+        'sto e ovoj nadomestok', 'sto e ovaa taksa', 'sto e toa 500 denari',
+        'sto e ova sega', 'kakov e ovoj nadomestok', 'za sto e ovoj nadomestok',
+        'za sto e ovaa taksa', 'zosto nadomestok', 'zosto ima nadomestok',
+        'zosto ima taksa', 'zosto ovaa taksa', 'sto e ova', 'sto e toa',
+      ],
+      fee_objection_high: [
+        'nadomestokot e visok', 'nadomestokot e previsok', 'visok nadomestok',
+        'visoka taksa', 'taksata e visoka', 'cenata za poseta e visoka',
+        'skapo e za poseta', 'previsok e nadomestokot', 'visok e nadomestokot',
+      ],
+      fee_refusal: [
+        'ne plakjam', 'ne platam', 'ne sakam da platam', 'ne sakam da plakjam',
+        'nema da platam', 'nema da plakjam', 'ne plakjam za poseta',
+        'ne sakam da platam za poseta', 'ne plakjam nadomestok', 'ne davam pari',
+        'bez nadomestok', 'bez taksa', 'bez pari', 'odbivam da platam',
+        'nema sansi da platam',
+      ],
+    },
+    english: {
+      fee_challenge_source: [
+        'where is this from now', 'where is this from', 'where does this come from',
+        'where does this come from now', 'where did this come from',
+        'where is the fee from', 'where does the fee come from',
+        'from where is this', 'where is this charge from', 'where is this 500 from',
+      ],
+      fee_question: [
+        'what is this fee', 'what is this fee for', 'what is the fee',
+        'what is this charge', 'what is this 500 denars', 'what are the 500 denars for',
+        'why the fee', 'why this fee', 'why is there a fee', 'why are you charging',
+        'the fee', 'the 500 denars',
+      ],
+      fee_objection_high: [
+        'the fee is too high', 'the fee is high', 'that fee is too high',
+        'this fee is too high', 'the charge is too high', 'too high',
+        'the viewing fee is too high', '500 denars is too high', '500 is too high',
+      ],
+      fee_refusal: [
+        "i don't pay the fee", 'i do not pay the fee', "i won't pay the fee",
+        'i will not pay the fee', "i don't pay", "i won't pay",
+        "i don't want to pay", 'i refuse to pay', 'i am not paying', 'not paying',
+        'no fee', 'without fee', 'without the fee', "i don't pay for a visit",
+        "i won't pay for a viewing",
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const FEE_NAG_NOT_CAUGHT_CLASS: ClassDef = {
+  class: 'fee-nag-not-caught',
+  file: 'data/lexicon-fee-nag-not-caught.json',
+  structural_forms: [
+    'pay_millions_until_flat', 'pay_every_flat', 'fee_too_much', 'pay_to_view',
+  ],
+  lexical: {
+    cyrillic: {
+      pay_millions_until_flat: [
+        'па така треба да платам милиони додека да си најдам стан за мене',
+        'па така треба да платам милиони додека да најдам стан',
+        'така треба да платам милиони додека да си најдам стан за мене',
+        'треба да платам милиони додека да си најдам стан',
+        'треба да платам милиони', 'дали треба да платам милиони',
+        'дали да платам милиони', 'да платам милиони', 'платам милиони',
+        'плаќам милиони', 'треба ли да платам милиони', 'морам да платам милиони',
+        'милиони',
+      ],
+      pay_every_flat: [
+        'плаќам за секој стан', 'платам за секој стан', 'за секој стан плаќам',
+        'за секој стан платам', 'плаќам секоја посета', 'платам секоја посета',
+        'секој пат плаќам', 'секој пат платам', 'секоја посета се плаќа',
+        'плаќам за секое гледање', 'за секој стан што ќе го видам плаќам',
+        'плаќам додека не најдам стан',
+      ],
+      fee_too_much: [
+        'премногу пари', 'премногу е', 'толку многу пари', 'зошто толку многу',
+        'зошто толку многу пари', '500 денари е премногу', '500 денари се премногу',
+        '500 е премногу', '300 денари е премногу', '300 е премногу',
+        'тоа е премногу пари', 'превише е',
+      ],
+      pay_to_view: [
+        'треба да плаќам за да видам стан', 'треба да платам за да видам стан',
+        'да плаќам за да видам стан', 'да платам за да видам стан',
+        'плаќам за да видам стан', 'платам за да видам стан',
+        'плаќам само за да погледнам', 'плаќам за разгледување', 'ова е грабеж',
+        'плаќање за разгледување', 'треба да се плати за да се види станот',
+        'зошто да плаќам за разгледување',
+      ],
+    },
+    latin: {
+      pay_millions_until_flat: [
+        'pa taka treb da platam milioni dodeka da si najdam stan za mene',
+        'pa taka treba da platam milioni dodeka da si najdam stan za mene',
+        'pa taka treba da platam milioni dodeka da najdam stan',
+        'taka treba da platam milioni dodeka da si najdam stan',
+        'treba da platam milioni dodeka da si najdam stan',
+        'treba da platam milioni', 'dali treba da platam milioni',
+        'dali da platam milioni', 'da platam milioni', 'platam milioni',
+        'plakjam milioni', 'treba li da platam milioni', 'moram da platam milioni',
+        'milioni',
+      ],
+      pay_every_flat: [
+        'plakjam za sekoj stan', 'platam za sekoj stan', 'za sekoj stan plakjam',
+        'za sekoj stan platam', 'plakjam sekoja poseta', 'platam sekoja poseta',
+        'sekoj pat plakjam', 'sekoj pat platam', 'sekoja poseta se plakja',
+        'plakjam za sekoe gledanje', 'za sekoj stan sto ke go vidam plakjam',
+        'plakjam dodeka ne najdam stan',
+      ],
+      fee_too_much: [
+        'premnogu pari', 'premnogu e', 'tolku mnogu pari', 'zosto tolku mnogu',
+        'zosto tolku mnogu pari', '500 denari e premnogu', '500 denari se premnogu',
+        '500 e premnogu', '300 denari e premnogu', '300 e premnogu',
+        'toa e premnogu pari', 'previshe e',
+      ],
+      pay_to_view: [
+        'treba da plakjam za da vidam stan', 'treba da platam za da vidam stan',
+        'da plakjam za da vidam stan', 'da platam za da vidam stan',
+        'plakjam za da vidam stan', 'platam za da vidam stan',
+        'plakjam samo za da poglednam', 'plakjam za razgleduvanje', 'ova e grabezh',
+        'plakjanje za razgleduvanje', 'treba da se plati za da se vidi stanot',
+        'zosto da plakjam za razgleduvanje',
+      ],
+    },
+    english: {
+      pay_millions_until_flat: [
+        'should i pay millions until i find a flat',
+        'should i pay millions until i find a flat for myself',
+        'so i should pay millions until i find a flat',
+        'so i have to pay millions until i find a flat',
+        'i pay millions until i find a flat', 'pay millions until i find a flat',
+        'should i pay millions', 'pay millions', 'so i have to pay millions',
+        'do i have to pay millions', 'i have to pay millions', 'millions',
+      ],
+      pay_every_flat: [
+        'i pay for every flat', 'i pay for every flat i see', 'i pay every time',
+        'i pay each time', 'pay for every flat', 'pay every time', 'pay each time',
+        'every flat costs me 500', 'every viewing costs 500',
+        'i pay every time i see a flat', 'i pay until i find a flat',
+      ],
+      fee_too_much: [
+        'the fee is too much', 'the fee is too much money', 'too much money',
+        'why so much', 'why so much money', 'that is too much money',
+        '500 is too much', '500 denars is too much', '300 is too much',
+        '300 denars is too much', 'this is too expensive', 'this is too much',
+      ],
+      pay_to_view: [
+        'i have to pay to see a flat', 'do i have to pay to see a flat',
+        'i pay to see a flat', 'i pay to view a flat', 'pay to see a flat',
+        'pay to view a flat', 'pay just to look', 'i pay just to look',
+        "i don't want to pay to see a flat", 'this is a rip off',
+        'why should i pay to view a flat', 'you are charging too much',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
+  class: 'owner-price-change',
+  file: 'data/lexicon-owner-price-change.json',
+  structural_forms: ['old_price_new_price', 'new_price_stated', 'price_changed_generic'],
+  lexical: {
+    cyrillic: {
+      old_price_new_price: [
+        'тоа е стара цена. станот се продава сега за 182000',
+        'тоа е стара цена станот се продава сега за 182000',
+        'тоа е старата цена. станот се продава сега за 182000',
+        'тоа е стара цена. се продава сега за 182000',
+        'тоа е стара цена, станот се продава за 182000',
+        'тоа е стара цена. станот сега се продава за 182000',
+        'стара цена. станот се продава сега за 182000',
+      ],
+      new_price_stated: [
+        'новата цена е 182000', 'нова цена е 182000', 'цената е сега 182000',
+        'цената сега е 182000', 'цената сега изнесува 182000', 'сега цената е 182000',
+        'станот се продава сега за 182000', 'станот сега се продава за 182000',
+        'станот сега е 182000', 'корекција на цената на 182000',
+        'новата цена изнесува 182000', 'новата цена е 182.000',
+      ],
+      price_changed_generic: [
+        'цената се смени', 'цената се промени', 'цената е променета',
+        'новата цена е', 'има корекција на цената', 'корекција на цената',
+        'нова цена', 'сопственикот ја смени цената', 'сопственикот ја промени цената',
+        'цената се менува', 'станот има нова цена',
+      ],
+    },
+    latin: {
+      old_price_new_price: [
+        'toa e stara cena. stanot se prodava sega za 182000',
+        'toa e stara cena stanot se prodava sega za 182000',
+        'toa e starata cena. stanot se prodava sega za 182000',
+        'toa e stara cena. se prodava sega za 182000',
+        'toa e stara cena, stanot se prodava za 182000',
+        'toa e stara cena. stanot sega se prodava za 182000',
+        'stara cena. stanot se prodava sega za 182000',
+      ],
+      new_price_stated: [
+        'novata cena e 182000', 'nova cena e 182000', 'cenata sega e 182000',
+        'cenata e sega 182000', 'cenata sega iznesuva 182000', 'sega cenata e 182000',
+        'stanot se prodava sega za 182000', 'stanot sega se prodava za 182000',
+        'stanot sega e 182000', 'korekcija na cenata na 182000',
+        'novata cena iznesuva 182000', 'novata cena e 182.000',
+      ],
+      price_changed_generic: [
+        'cenata se smeni', 'cenata se promeni', 'cenata e promeneta',
+        'novata cena e', 'ima korekcija na cenata', 'korekcija na cenata',
+        'nova cena', 'sopstvenikot ja smeni cenata', 'sopstvenikot ja promeni cenata',
+        'cenata se menuva', 'stanot ima nova cena',
+      ],
+    },
+    english: {
+      old_price_new_price: [
+        'that is the old price. the flat is now sold for 182000',
+        'that is the old price the flat is now sold for 182000',
+        'that is the old price. the flat is now selling for 182000',
+        'that is the old price. the flat is now on sale for 182000',
+        'the old price is no longer valid. the flat is now sold for 182000',
+        'that is the old price. the apartment is now sold for 182000',
+        'old price. the flat is now sold for 182000',
+      ],
+      new_price_stated: [
+        'the new price is 182000', 'new price is 182000', 'new price 182000',
+        'the price is now 182000', 'the price is now 182,000',
+        'the new price is 182,000', 'the price is now 182.000',
+        'the flat is now sold for 182000', 'the flat is now selling for 182000',
+        'the flat now costs 182000', 'price correction to 182000',
+        'the price changed to 182000', 'now the price is 182000',
+      ],
+      price_changed_generic: [
+        'the price changed', 'the price has changed', 'price changed',
+        'price correction', 'price adjustment', 'the owner changed the price',
+        'the owner corrected the price', 'new price', 'the flat has a new price',
+        'the price is different now', 'the price was updated',
+        'the new price is', 'the price is now',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const OWNER_AVAILABILITY_NOT_CAUGHT_CLASS: ClassDef = {
+  class: 'owner-availability-not-caught',
+  file: 'data/lexicon-owner-availability-not-caught.json',
+  structural_forms: ['still_available', 'not_available_or_sold'],
+  lexical: {
+    cyrillic: {
+      still_available: [
+        'уште не сум го продал', 'уште не сум ја продал', 'уште не е продадено',
+        'уште не е продаден', 'уште не е продадена', 'уште го имам',
+        'уште ја имам', 'сè уште го имам', 'се уште го имам',
+        'сè уште е достапно', 'се уште е достапно', 'сè уште е достапен',
+        'се уште е достапен', 'достапно', 'достапна', 'достапен', 'слободно',
+        'слободна', 'слободен', 'уште е достапно', 'уште е достапен',
+        'уште е слободно', 'сè уште е слободно', 'го имам уште', 'ја имам уште',
+        'сè уште е на продажба', 'уште се продава', 'се уште се продава',
+        'не е продадено', 'не е продаден', 'не е продадена',
+      ],
+      not_available_or_sold: [
+        'продадено', 'продаден', 'продадена', 'продадено е', 'продаден е',
+        'продадена е', 'станот е продаден', 'веќе е продаден', 'веќе е продадена',
+        'веќе е продадено', 'не е достапно', 'не е достапен', 'не е достапна',
+        'веќе не е достапно', 'веќе не е достапен', 'веќе не е достапна',
+        'нема веќе', 'повеќе не е достапно', 'повеќе не е достапен',
+        'повеќе не е достапна', 'не се продава', 'не е на продажба',
+        'издадено', 'издаден', 'издадена', 'под опција', 'резервирано',
+        'резервиран', 'резервирана',
+      ],
+    },
+    latin: {
+      still_available: [
+        'uste ne sum go prodal', 'uste ne sum ja prodal', 'uste ne e prodadeno',
+        'uste ne e prodaden', 'uste ne e prodadena', 'uste go imam',
+        'uste ja imam', 'se uste go imam', 'se uste e dostapno',
+        'se uste e dostapen', 'dostapno', 'dostapna', 'dostapen', 'slobodno',
+        'slobodna', 'sloboden', 'uste e dostapno', 'uste e dostapen',
+        'uste e slobodno', 'se uste e slobodno', 'go imam uste', 'ja imam uste',
+        'se uste e na prodazba', 'uste se prodava', 'se uste se prodava',
+        'ne e prodadeno', 'ne e prodaden', 'ne e prodadena',
+      ],
+      not_available_or_sold: [
+        'prodadeno', 'prodaden', 'prodadena', 'prodadeno e', 'prodaden e',
+        'prodadena e', 'stanot e prodaden', 'veke e prodaden', 'veke e prodadena',
+        'veke e prodadeno', 'ne e dostapno', 'ne e dostapen', 'ne e dostapna',
+        'veke ne e dostapno', 'veke ne e dostapen', 'veke ne e dostapna',
+        'nema veke', 'poveke ne e dostapno', 'poveke ne e dostapen',
+        'poveke ne e dostapna', 'ne se prodava', 'ne e na prodazba',
+        'izdadeno', 'izdaden', 'izdadena', 'pod opcija', 'rezervirano',
+        'rezerviran', 'rezervirana',
+      ],
+    },
+    english: {
+      still_available: [
+        'i have not sold it yet', 'i have not sold it', 'not sold yet', 'not sold',
+        'i still have it', 'still have it', 'still available', 'it is still available',
+        'it is still for sale', 'still for sale', 'still on the market',
+        'i still own it', 'we still have it', 'the flat is still available',
+        'available', 'it is available', 'yes it is available',
+      ],
+      not_available_or_sold: [
+        'sold', 'it is sold', 'already sold', 'the flat is sold',
+        'the flat has been sold', 'the flat is already sold', 'we sold it',
+        'i sold it', 'the property is sold', 'not available',
+        'not available anymore', 'no longer available', 'it is not available',
+        'the flat is not available', 'unavailable', 'rented', 'it is rented',
+        'reserved', 'under option', 'withdrawn',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
+  class: 'owner-term-confirmation',
+  file: 'data/lexicon-owner-term-confirmation.json',
+  structural_forms: ['relative_before_new_year', 'accept_owner_term'],
+  lexical: {
+    cyrillic: {
+      relative_before_new_year: [
+        'пред нова година', 'пред новата година', 'до нова година',
+        'пред нова година е', 'пред нова година ми одговара',
+        'пред нова година ми е ок', 'пред нова година може',
+        'пред нова година, закажи', 'пред нова година закажи',
+      ],
+      accept_owner_term: [
+        'ми одговара, закажи', 'ми одговара закажи', 'ми одговара',
+        'тој термин ми одговара', 'терминот ми одговара', 'да, закажи',
+        'да закажи', 'закажи', 'закажи го', 'закажи ја посетата',
+        'закажи посета', 'да, закажи ја посетата', 'договори',
+        'договори ја посетата', 'да, договори', 'да, потврди', 'потврди',
+        'потврди ја посетата', 'во ред, закажи', 'добро, закажи', 'ок, закажи',
+        'океј, закажи', 'прифаќам', 'се согласувам', 'супер, закажи',
+        'важи, закажи', 'ми одговара, потврди',
+      ],
+    },
+    latin: {
+      relative_before_new_year: [
+        'pred nova godina', 'pred novata godina', 'do nova godina',
+        'pred nova godina e', 'pred nova godina mi odgovara',
+        'pred nova godina mi e ok', 'pred nova godina moze',
+        'pred nova godina, zakazi', 'pred nova godina zakazi',
+      ],
+      accept_owner_term: [
+        'mi odgovara, zakazi', 'mi odgovara zakazi', 'mi odgovara',
+        'toj termin mi odgovara', 'terminot mi odgovara', 'da, zakazi',
+        'da zakazi', 'zakazi', 'zakazi go', 'zakazi ja posetata',
+        'zakazi poseta', 'da, zakazi ja posetata', 'dogovori',
+        'dogovori ja posetata', 'da, dogovori', 'da, potvrdi', 'potvrdi',
+        'potvrdi ja posetata', 'vo red, zakazi', 'dobro, zakazi', 'ok, zakazi',
+        'okej, zakazi', 'prifakjam', 'se soglasuvam', 'super, zakazi',
+        'vazi, zakazi', 'mi odgovara, potvrdi',
+      ],
+    },
+    english: {
+      relative_before_new_year: [
+        'before new year', 'before the new year', 'before new years',
+        'before new year is fine', 'before new year works for me',
+        'before new year works', 'before new year, book it',
+        'before new year book it',
+      ],
+      accept_owner_term: [
+        'it suits me, book it', 'it suits me book it', 'it suits me',
+        'that time suits me', 'that time works for me', 'that term suits me',
+        'that term works for me', 'yes, book it', 'yes book it', 'book it',
+        'book it please', 'ok, book it', 'okay, book it', 'okay book it',
+        'yes, book the visit', 'book the visit', 'please book it', 'confirm it',
+        'yes, confirm it', 'yes, confirm the visit', 'confirm the visit',
+        'go ahead and book it', 'sounds good, book it', 'works for me, book it',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const SEE_YOU_THERE_DETERMINISTIC_CLASS: ClassDef = {
+  class: 'see-you-there-deterministic',
+  file: 'data/lexicon-see-you-there-deterministic.json',
+  structural_forms: ['see_you_there', 'see_you_generic'],
+  lexical: {
+    cyrillic: {
+      see_you_there: [
+        'се гледаме таму', 'се гледаме таму на посетата',
+        'се гледаме на посетата', 'се гледаме на разгледувањето',
+        'се гледаме во станот', 'се видиме таму', 'се видиме на посетата',
+        'се гледаме таму, ок', 'добро, се гледаме таму', 'ок, се гледаме таму',
+      ],
+      see_you_generic: [
+        'се гледаме', 'се видиме', 'ок, се гледаме', 'океј, се гледаме',
+        'добро, се гледаме', 'во ред, се гледаме', 'супер, се гледаме',
+        'поздрав, се гледаме', 'пријатно, се гледаме', 'ајде, се гледаме',
+        'ајде се гледаме', 'до гледање', 'до скоро', 'чао, се гледаме',
+      ],
+    },
+    latin: {
+      see_you_there: [
+        'se gledame tamu', 'se gledame tamu na posetata',
+        'se gledame na posetata', 'se gledame na razgleduvanjeto',
+        'se gledame vo stanot', 'se vidime tamu', 'se vidime na posetata',
+        'se gledame tamu, ok', 'dobro, se gledame tamu', 'ok, se gledame tamu',
+      ],
+      see_you_generic: [
+        'se gledame', 'se vidime', 'ok, se gledame', 'okej, se gledame',
+        'dobro, se gledame', 'vo red, se gledame', 'super, se gledame',
+        'pozdrav, se gledame', 'prijatno, se gledame', 'ajde, se gledame',
+        'ajde se gledame', 'do gledanje', 'do skoro', 'cao, se gledame',
+      ],
+    },
+    english: {
+      see_you_there: [
+        'see you there', 'see you there at the visit', 'see you at the visit',
+        'see you at the viewing', 'see you at the flat', 'see you at the property',
+        'see you there then', 'ok, see you there', 'great, see you there',
+      ],
+      see_you_generic: [
+        'see you', 'see you soon', 'see you then', 'see ya', 'ok, see you',
+        'okay, see you', 'okay see you', 'good, see you', 'great, see you',
+        'bye, see you', 'goodbye, see you', 'see you around',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+export const SERVED_SET_AVAILABILITY_CLASS: ClassDef = {
+  class: 'served-set-availability',
+  file: 'data/lexicon-served-set-availability.json',
+  structural_forms: [
+    'demonstrative_availability', 'definite_availability', 'quantifier_availability',
+    'short_marker_availability', 'bare_plural_availability', 'state_question',
+    'english_availability',
+  ],
+  lexical: {
+    cyrillic: {
+      demonstrative_availability: [
+        'дали се овие станови слободни', 'дали се овие станови достапни',
+        'дали се овие станови уште слободни', 'дали се овие станови сеуште достапни',
+        'дали се овие станови на продажба', 'дали се овие станови уште на продажба',
+        'дали се овие куќи слободни', 'дали се овие недвижности слободни',
+        'дали овие станови се слободни', 'дали овие станови се уште достапни',
+        'овие станови дали се слободни', 'овие станови дали се достапни',
+      ],
+      definite_availability: [
+        'дали се становиве слободни', 'дали се становиве достапни',
+        'дали се становите слободни', 'дали се становите уште достапни',
+        'дали се становиве на продажба', 'дали се становиве уште на продажба',
+        'дали се становите издадени', 'становиве дали се слободни',
+        'становите дали се достапни', 'становиве се уште слободни',
+      ],
+      quantifier_availability: [
+        'дали се сите станови слободни', 'дали се сите станови достапни',
+        'дали се сите достапни', 'дали се сите овие станови слободни',
+        'дали се сите овие достапни', 'сите станови дали се слободни',
+        'дали се сите куќи слободни', 'дали се сите на продажба',
+      ],
+      short_marker_availability: [
+        'дали се овие слободни', 'дали се овие достапни',
+        'дали се тие слободни', 'дали се тие достапни',
+        'дали се тие уште на продажба', 'овие слободни', 'тие слободни',
+      ],
+      // The set reference is the plural copula+adjective itself (the sibling
+      // plural lane's own terms): «DALI SE SLOBODNI?» asks about the served
+      // set, not just the last flat, even while an interrupted-serve offer is
+      // active. Explicit markers/EBs keep their own forms/turns.
+      bare_plural_availability: [
+        'дали се слободни', 'дали се достапни',
+        'дали се уште слободни', 'дали се сеуште слободни',
+        'дали се уште достапни', 'дали се сеуште достапни',
+        'дали се слободни уште', 'дали се достапни уште',
+      ],
+      state_question: [
+        'каква е состојбата на овие станови', 'која е состојбата на овие станови',
+        'каква е состојбата на становиве', 'каква е состојбата на сите станови',
+        'дали се сите овие станови во понуда', 'дали се овие станови во понуда',
+      ],
+      english_availability: [],
+    },
+    latin: {
+      demonstrative_availability: [
+        'dali se ovie stanovi slobodni', 'dali se ovie stanovi dostapni',
+        'dali se ovie stanovi uste slobodni', 'dali se ovie stanovi seuste dostapni',
+        'dali se ovie stanovi na prodazba', 'dali se ovie stanovi uste na prodazba',
+        'dali se ovie kuki slobodni', 'dali se ovie nedviznosti slobodni',
+        'dali ovie stanovi se slobodni', 'dali ovie stanovi se uste dostapni',
+        'ovie stanovi dali se slobodni', 'ovie stanovi dali se dostapni',
+      ],
+      definite_availability: [
+        'dali se stanovive slobodni', 'dali se stanovive dostapni',
+        'dali se stanovite slobodni', 'dali se stanovite uste dostapni',
+        'dali se stanovive na prodazba', 'dali se stanovive uste na prodazba',
+        'dali se stanovite izdadeni', 'stanovive dali se slobodni',
+        'stanovite dali se dostapni', 'stanovive se uste slobodni',
+      ],
+      quantifier_availability: [
+        'dali se site stanovi slobodni', 'dali se site stanovi dostapni',
+        'dali se site dostapni', 'dali se site ovie stanovi slobodni',
+        'dali se site ovie dostapni', 'site stanovi dali se slobodni',
+        'dali se site kuki slobodni', 'dali se site na prodazba',
+      ],
+      short_marker_availability: [
+        'dali se ovie slobodni', 'dali se ovie dostapni',
+        'dali se tie slobodni', 'dali se tie dostapni',
+        'dali se tie uste na prodazba', 'ovie slobodni', 'tie slobodni',
+      ],
+      bare_plural_availability: [
+        'dali se slobodni', 'dali se dostapni',
+        'dali se uste slobodni', 'dali se seuste slobodni',
+        'dali se uste dostapni', 'dali se seuste dostapni',
+        'dali se slobodni uste', 'dali se dostapni uste',
+      ],
+      state_question: [
+        'kakva e sostojbata na ovie stanovi', 'koja e sostojbata na ovie stanovi',
+        'kakva e sostojbata na stanovive', 'kakva e sostojbata na site stanovi',
+        'dali se site ovie stanovi vo ponuda', 'dali se ovie stanovi vo ponuda',
+      ],
+      english_availability: [],
+    },
+    english: {
+      demonstrative_availability: [],
+      definite_availability: [],
+      quantifier_availability: [],
+      short_marker_availability: [],
+      bare_plural_availability: [],
+      state_question: [
+        'what is the status of these flats', 'what is the status of the flats',
+        'what is the status of these properties', 'tell me the status of these flats',
+      ],
+      english_availability: [
+        'are these flats available', 'are these flats still available',
+        'are these properties available', 'are these flats free',
+        'are these flats still on sale', 'are these flats for sale',
+        'are all these flats available', 'are all of them available',
+        'are the flats still available', 'are they available',
+        'are they still available', 'are they all free',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'find-the-house': FIND_THE_HOUSE_CLASS,
   'rent-not-fee': RENT_NOT_FEE_CLASS,
@@ -3484,9 +5034,26 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'availability-followup': AVAILABILITY_FOLLOWUP_CLASS,
   'fee-per-property-question': FEE_PER_PROPERTY_QUESTION_CLASS,
   'list-by-square-meters': LIST_BY_SQUARE_METERS_CLASS,
+  'discovered-facts-memory': DISCOVERED_FACTS_MEMORY_CLASS,
+  'served-set-property-query': SERVED_SET_PROPERTY_QUERY_CLASS,
+  'provision-ask-answer': PROVISION_ASK_ANSWER_CLASS,
+  'two-properties-visit': TWO_PROPERTIES_VISIT_CLASS,
   'visit-protocol-for-the-set': VISIT_PROTOCOL_FOR_THE_SET_CLASS,
   'one-more-to-serve': ONE_MORE_TO_SERVE_CLASS,
   'the-next-two-when-there-is-one': THE_NEXT_TWO_WHEN_THERE_IS_ONE_CLASS,
+  'sale-rent-mismatch-correction': SALE_RENT_MISMATCH_CORRECTION_CLASS,
+  'discovery-answer-understanding': DISCOVERY_ANSWER_UNDERSTANDING_CLASS,
+  'property-type-filter': PROPERTY_TYPE_FILTER_CLASS,
+  'location-for-the-set': LOCATION_FOR_THE_SET_CLASS,
+  'landmark-priority': LANDMARK_PRIORITY_CLASS,
+  'multiple-questions-all-answered': MULTIPLE_QUESTIONS_ALL_ANSWERED_CLASS,
+  'fee-nag-deterministic': FEE_NAG_DETERMINISTIC_CLASS,
+  'fee-nag-not-caught': FEE_NAG_NOT_CAUGHT_CLASS,
+  'owner-price-change': OWNER_PRICE_CHANGE_CLASS,
+  'owner-availability-not-caught': OWNER_AVAILABILITY_NOT_CAUGHT_CLASS,
+  'owner-term-confirmation': OWNER_TERM_CONFIRMATION_CLASS,
+  'see-you-there-deterministic': SEE_YOU_THERE_DETERMINISTIC_CLASS,
+  'served-set-availability': SERVED_SET_AVAILABILITY_CLASS,
 };
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.
@@ -3503,6 +5070,11 @@ let CLASS_COMPACT_MAP: Map<string, string> | undefined;
 export function canonicalClassPhrase(text: string): string {
   const trimmed = text.trim();
   if (!trimmed || /\s/u.test(trimmed)) return text;
+  // The compact map drops punctuation, so a fused open-minimum token
+  // («2+bedrooms») shares its key with the exact form («2bedrooms»).
+  // Preserve the plus token verbatim; the class parser reads it as the
+  // open minimum instead of letting the map rewrite it to «2 bedrooms».
+  if (/\+/u.test(trimmed)) return text;
   if (!CLASS_COMPACT_MAP) {
     CLASS_COMPACT_MAP = new Map();
     for (const def of Object.values(CLASS_DEFS)) {

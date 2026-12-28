@@ -1,0 +1,183 @@
+{
+  "class": "served-set-property-query",
+  "structural_forms": [
+    "which_served_criteria"
+  ],
+  "variants": {
+    "cyrillic": {
+      "which_served_criteria": [
+        "кој од становиве има лифт",
+        "кој од становите има лифт",
+        "кое од становиве има лифт",
+        "кој од овие станови има лифт",
+        "кој од становиве има паркинг",
+        "кој од становите има паркинг",
+        "кој од становиве има гаража",
+        "кој од становите има гаража",
+        "кој од становиве има парно",
+        "кој од становите има парно",
+        "кој од становиве има греење",
+        "кој од становите има греење",
+        "кој од становиве има тераса",
+        "кој од становите има тераса",
+        "кој од становиве има подрум",
+        "кој од становите има подрум",
+        "кој од становиве е наместен",
+        "кој од становите е наместен",
+        "кој од становиве има лифт паркинг или гаража и парно",
+        "кој од становите има лифт паркинг или гаража и парно",
+        "кој од становиве има лифт паркинг и парно",
+        "кој од становиве има паркинг и лифт",
+        "кое од становиве има паркинг или гаража",
+        "кој од становиве има клима",
+        "кој од становиве е реновиран"
+      ]
+    },
+    "latin": {
+      "which_served_criteria": [
+        "koj od stanovive ima lift",
+        "koj od stanovite ima lift",
+        "koe od stanovive ima lift",
+        "koj od ovie stanovi ima lift",
+        "koj od stanovive ima parking",
+        "koj od stanovite ima parking",
+        "koj od stanovive ima garaza",
+        "koj od stanovite ima garaza",
+        "koj od stanovive ima parno",
+        "koj od stanovite ima parno",
+        "koj od stanovive ima greenje",
+        "koj od stanovite ima greenje",
+        "koj od stanovive ima terasa",
+        "koj od stanovite ima terasa",
+        "koj od stanovive ima podrum",
+        "koj od stanovite ima podrum",
+        "koj od stanovive e namesten",
+        "koj od stanovite e namesten",
+        "koj od stanovive ima lift parking ili garaza i parno",
+        "koj od stanovite ima lift parking ili garaza i parno",
+        "koj od stanovive ima lift parking i parno",
+        "koj od stanovive ima parking i lift",
+        "koe od stanovive ima parking ili garaza",
+        "koj od stanovive ima klima",
+        "koj od stanovive e renoviran"
+      ]
+    },
+    "english": {
+      "which_served_criteria": [
+        "which of the flats has a lift",
+        "which of the flats has lift",
+        "which of them has a lift",
+        "which one of these has a lift",
+        "which of these has a lift",
+        "which of the served properties has a lift",
+        "which of the flats has a lift, parking or garage, and central heating",
+        "which of the flats has parking",
+        "which of them has a parking",
+        "which one of these has a garage",
+        "which of these has a garage",
+        "which of them has parking or garage",
+        "which of the flats has central heating",
+        "which of the served properties has central heating",
+        "which of these has a terrace",
+        "which of them has a basement",
+        "which of the flats is furnished",
+        "which of these has air conditioning",
+        "which of them is renovated"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15234,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190976,
+    "chat_rows": 904,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

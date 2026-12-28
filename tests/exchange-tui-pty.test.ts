@@ -77,9 +77,17 @@ test('real bank:tui PTY: trace 662/665, T detail, L learns both forensic exchang
         rowsAbove1233 = (countDb.prepare('SELECT COUNT(*) AS c FROM enrichment_queue WHERE id > 1233').get() as any).c;
       } finally { countDb.close(); }
     }
-    for (let i = 0; i < rowsAbove1233; i++) { await pty.key('\x1b[B'); await pty.waitQuiet(80, 1000); }
+    // Move in 10-row pages (PgDn), then the remainder one row at a time. The
+    // fixture now carries ~100 live capture rows above #1233; a per-row Down
+    // loop queued faster than the TUI could repaint and stalled before the
+    // target (2026-12-28 suite run selected #1311 after 95 Downs). PgDn is the
+    // app's own navigation ([6~) and reaches the same row in ~10 keys.
+    for (let n = rowsAbove1233; n > 0; ) {
+      if (n >= 10) { await pty.key('\x1b[6~'); n -= 10; }
+      else { await pty.key('\x1b[B'); n -= 1; }
+    }
     await pty.waitForScreen(t => t.text().includes('#1233  ENRICHMENT') && t.text().includes('duration: 8034 ms') && t.text().includes('status: pending'), {
-      timeoutMs: 10_000, label: 'forensic row 1233 selected with compact trace',
+      timeoutMs: 20_000, label: 'forensic row 1233 selected with compact trace',
     });
     let text = pty.terminal.text();
     assert.ok(text.includes('ROUTING'));

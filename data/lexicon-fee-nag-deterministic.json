@@ -1,0 +1,281 @@
+{
+  "class": "fee-nag-deterministic",
+  "structural_forms": [
+    "fee_challenge_source",
+    "fee_question",
+    "fee_objection_high",
+    "fee_refusal"
+  ],
+  "variants": {
+    "cyrillic": {
+      "fee_challenge_source": [
+        "од каде ова сега",
+        "од каде ова",
+        "од каде сега",
+        "од каде е ова",
+        "од каде е ова сега",
+        "од каде дојде ова",
+        "од каде 500 денари",
+        "од каде 500",
+        "од каде е надоместокот",
+        "од каде таксата",
+        "од каде оваа такса",
+        "од каде оваа цена",
+        "од каде ова сега"
+      ],
+      "fee_question": [
+        "што е овој надоместок",
+        "што е оваа такса",
+        "што е тоа 500 денари",
+        "што е ова сега",
+        "каков е овој надоместок",
+        "за што е овој надоместок",
+        "за што е оваа такса",
+        "зошто надоместок",
+        "зошто има надоместок",
+        "зошто има такса",
+        "зошто оваа такса",
+        "што е ова",
+        "што е тоа"
+      ],
+      "fee_objection_high": [
+        "надоместокот е висок",
+        "надоместокот е превисок",
+        "висок надоместок",
+        "висока такса",
+        "таксата е висока",
+        "цената за посета е висока",
+        "скапо е за посета",
+        "превисок е надоместокот",
+        "висок е надоместокот",
+        "надоместокот е висок?"
+      ],
+      "fee_refusal": [
+        "не плаќам",
+        "не платам",
+        "не сакам да платам",
+        "не сакам да плаќам",
+        "нема да платам",
+        "нема да плаќам",
+        "не плаќам за посета",
+        "не сакам да платам за посета",
+        "не плаќам надомест",
+        "не давам пари",
+        "без надомест",
+        "без такса",
+        "без пари",
+        "одбивам да платам",
+        "нема шанси да платам"
+      ]
+    },
+    "latin": {
+      "fee_challenge_source": [
+        "od kade ova sega",
+        "od kade ova",
+        "od kade sega",
+        "od kade e ova",
+        "od kade e ova sega",
+        "od kade dojde ova",
+        "od kade 500 denari",
+        "od kade 500",
+        "od kade e nadomestokot",
+        "od kade taksata",
+        "od kade ovaa taksa",
+        "od kade ovaa cena"
+      ],
+      "fee_question": [
+        "sto e ovoj nadomestok",
+        "sto e ovaa taksa",
+        "sto e toa 500 denari",
+        "sto e ova sega",
+        "kakov e ovoj nadomestok",
+        "za sto e ovoj nadomestok",
+        "za sto e ovaa taksa",
+        "zosto nadomestok",
+        "zosto ima nadomestok",
+        "zosto ima taksa",
+        "zosto ovaa taksa",
+        "sto e ova",
+        "sto e toa"
+      ],
+      "fee_objection_high": [
+        "nadomestokot e visok",
+        "nadomestokot e previsok",
+        "visok nadomestok",
+        "visoka taksa",
+        "taksata e visoka",
+        "cenata za poseta e visoka",
+        "skapo e za poseta",
+        "previsok e nadomestokot",
+        "visok e nadomestokot"
+      ],
+      "fee_refusal": [
+        "ne plakjam",
+        "ne platam",
+        "ne sakam da platam",
+        "ne sakam da plakjam",
+        "nema da platam",
+        "nema da plakjam",
+        "ne plakjam za poseta",
+        "ne sakam da platam za poseta",
+        "ne plakjam nadomestok",
+        "ne davam pari",
+        "bez nadomestok",
+        "bez taksa",
+        "bez pari",
+        "odbivam da platam",
+        "nema sansi da platam"
+      ]
+    },
+    "english": {
+      "fee_challenge_source": [
+        "where is this from now",
+        "where is this from",
+        "where does this come from",
+        "where does this come from now",
+        "where did this come from",
+        "where is the fee from",
+        "where does the fee come from",
+        "from where is this",
+        "where is this charge from",
+        "where is this 500 from"
+      ],
+      "fee_question": [
+        "what is this fee",
+        "what is this fee for",
+        "what is the fee",
+        "what is this charge",
+        "what is this 500 denars",
+        "what are the 500 denars for",
+        "why the fee",
+        "why this fee",
+        "why is there a fee",
+        "why are you charging",
+        "the fee",
+        "the 500 denars"
+      ],
+      "fee_objection_high": [
+        "the fee is too high",
+        "the fee is high",
+        "that fee is too high",
+        "this fee is too high",
+        "the charge is too high",
+        "too high",
+        "the viewing fee is too high",
+        "500 denars is too high",
+        "500 is too high"
+      ],
+      "fee_refusal": [
+        "i don't pay the fee",
+        "i do not pay the fee",
+        "i won't pay the fee",
+        "i will not pay the fee",
+        "i don't pay",
+        "i won't pay",
+        "i don't want to pay",
+        "i refuse to pay",
+        "i am not paying",
+        "not paying",
+        "no fee",
+        "without fee",
+        "without the fee",
+        "i don't pay for a visit",
+        "i won't pay for a viewing"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190974,
+    "chat_rows": 884,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

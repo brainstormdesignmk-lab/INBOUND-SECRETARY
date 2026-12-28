@@ -1,0 +1,257 @@
+{
+  "class": "sale-rent-mismatch-correction",
+  "structural_forms": [
+    "sale_ask_on_rent_eb",
+    "rent_ask_on_buy_eb",
+    "sale_ask_current_rent",
+    "rent_ask_current_buy",
+    "correction_to_rent",
+    "correction_to_buy"
+  ],
+  "variants": {
+    "cyrillic": {
+      "sale_ask_on_rent_eb": [
+        "дали е уште на продажба ев бр 70 ?",
+        "дали е уште на продажба еб 70",
+        "дали се уште се продава станот 70",
+        "може ли да се купи станот 70",
+        "сакам да го купам 70",
+        "дали 70 е за продажба"
+      ],
+      "rent_ask_on_buy_eb": [
+        "сакам да изнајмам 69",
+        "дали е за изнајмување 69 ?",
+        "може ли да се изнајми 69",
+        "дали се издава 69",
+        "сакам да го изнајмам станот 69",
+        "дали 69 е под кирија ?"
+      ],
+      "sale_ask_current_rent": [
+        "дали е уште на продажба ?",
+        "дали уште се продава ?",
+        "дали е за продажба ?",
+        "може ли да се купи ?",
+        "дали е ова за продажба ?",
+        "уште ли е на продажба ?"
+      ],
+      "rent_ask_current_buy": [
+        "дали е за изнајмување ?",
+        "дали уште се издава ?",
+        "може ли да се изнајми ?",
+        "сакам да го изнајмам ?",
+        "дали е ова за кирија ?",
+        "дали е под кирија ?"
+      ],
+      "correction_to_rent": [
+        "ова е за изнајмување не продажба",
+        "ова се издава не се продава",
+        "не е за продажба туку за изнајмување",
+        "ова е под кирија",
+        "станот е за изнајмување",
+        "оваа е за изнајмување"
+      ],
+      "correction_to_buy": [
+        "ова е за продажба не изнајмување",
+        "ова се продава не се издава",
+        "не е за изнајмување туку за продажба",
+        "станот е за продажба",
+        "оваа е за продажба",
+        "ова е за купување"
+      ]
+    },
+    "latin": {
+      "sale_ask_on_rent_eb": [
+        "dali e uste na prodazba ev br 70 ?",
+        "dali e uste na prodazba eb 70",
+        "dali se uste prodava stanot 70",
+        "moze li da se kupi stanot 70",
+        "sakam da go kupam 70",
+        "dali 70 e za prodazba"
+      ],
+      "rent_ask_on_buy_eb": [
+        "sakam da iznajmam 69",
+        "dali e za iznajmuvanje 69 ?",
+        "moze li da se iznajmi 69",
+        "dali se izdava 69",
+        "sakam da go iznajmam stanot 69",
+        "dali 69 e pod kirija ?"
+      ],
+      "sale_ask_current_rent": [
+        "dali e uste na prodazba ?",
+        "dali uste se prodava ?",
+        "dali e za prodazba ?",
+        "moze li da se kupi ?",
+        "dali e ova za prodazba ?",
+        "uste li e na prodazba ?"
+      ],
+      "rent_ask_current_buy": [
+        "dali e za iznajmuvanje ?",
+        "dali uste se izdava ?",
+        "moze li da se iznajmi ?",
+        "sakam da go iznajmam ?",
+        "dali e ova za kirija ?",
+        "dali e pod kirija ?"
+      ],
+      "correction_to_rent": [
+        "ova e za iznajmuvanje ne prodazba",
+        "ova se izdava ne se prodava",
+        "ne e za prodazba tuku za iznajmuvanje",
+        "ova e pod kirija",
+        "stanot e za iznajmuvanje",
+        "ovaa e za iznajmuvanje"
+      ],
+      "correction_to_buy": [
+        "ova e za prodazba ne iznajmuvanje",
+        "ova se prodava ne se izdava",
+        "ne e za iznajmuvanje tuku za prodazba",
+        "stanot e za prodazba",
+        "ovaa e za prodazba",
+        "ova e za kupuvanje"
+      ]
+    },
+    "english": {
+      "sale_ask_on_rent_eb": [
+        "is EB 70 still for sale ?",
+        "is number 70 still for sale",
+        "can I buy number 70",
+        "is property 70 for sale",
+        "I want to buy 70",
+        "is flat 70 still on sale"
+      ],
+      "rent_ask_on_buy_eb": [
+        "I want to rent 69",
+        "is 69 for rent",
+        "can I rent number 69",
+        "is property 69 for rent",
+        "I want to rent EB 69",
+        "is flat 69 for rent"
+      ],
+      "sale_ask_current_rent": [
+        "is it still for sale ?",
+        "is it still for sale",
+        "is this for sale ?",
+        "can I buy it ?",
+        "is the flat still for sale ?",
+        "is it for sale"
+      ],
+      "rent_ask_current_buy": [
+        "is it for rent ?",
+        "is it still for rent ?",
+        "can I rent it ?",
+        "I want to rent it",
+        "is this for rent",
+        "is it available for rent"
+      ],
+      "correction_to_rent": [
+        "this is for rent not sale",
+        "this is rented not sold",
+        "it is for rent not for sale",
+        "this is a rental not a sale",
+        "this flat is for rent",
+        "it is under rent"
+      ],
+      "correction_to_buy": [
+        "this is for sale not rent",
+        "this is sold not rented",
+        "it is for sale not for rent",
+        "this is a sale not a rental",
+        "this flat is for sale",
+        "it is for sale"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15134,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190970,
+    "chat_rows": 862,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

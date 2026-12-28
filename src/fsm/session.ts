@@ -167,6 +167,10 @@ export interface SlotData {
   bedroomsMin?: number;         // bedroom RANGE (ROOMS): "edna ili dve" → 2…3
   bedroomsMax?: number;         // range high bound; set ⇒ the exact-category alternation ladder owns presentation
   bedroomsAlt?: boolean;        // alternating 1-спална/2-спални presentation active ([09:17] contract)
+  /** OPEN MINIMUM (ROOMS): «две или повеќе» / «2+ bedrooms» — min stored in
+   *  bedroomsMin, feed-band max in bedroomsMax; this flag tells the copy it is
+   *  a floor («2 или повеќе»), never a bounded range. */
+  bedroomsPlus?: boolean;
   sqm?: number;                 // commercial (деловен простор) — size instead of bedrooms
   business?: boolean;           // commercial property intent
   house?: boolean;              // куќа — a residential request that is NOT a стан
@@ -453,6 +457,17 @@ export interface SlotData {
    *  place are enough to present a pair and ask that type's characteristics.
    *  Cleared the moment the client answers. */
   inventoryPending?: boolean;
+  /** CLASS discovered-facts-memory (the 13:24 capture): the asked criteria
+   *  across discovery turns — region, bedrooms, rent budget, type and market.
+   *  The canonical slot fields mirror them; this record is the cross-turn
+   *  memory a bare «300» reads as rent, never an EB. */
+  discoveredFacts?: {
+    location?: string;
+    bedrooms?: number;
+    rentBudget?: number;
+    service?: 'rent' | 'buy';
+    type?: string;
+  };
   /** A BLANK OPTIONS SERVE WAS SHOWN (the [01:45] capture): «што имате
    *  интересно кај X» is answered with the rows near the place, while the TYPE
    *  is still unknown — so the batch on the table is NOT the type's pair. The
@@ -567,6 +582,8 @@ export interface SlotData {
   /** A clean-price correction was relayed to the client in this exchange — a
    *  later complaint about the price gets the owners-may-reprice disclaimer. */
   priceChangePending?: boolean;
+  ownerPriceChangeAsked?: boolean;
+  ownerAvailability?: { status: string; at: number; eb: number; source: string };
   /** THE DAY'S VISIT CHAIN (the owner's 2026-11-11 brief): several flats asked
    *  for a visit on one day are arranged as one non-stop, hour-by-hour route.
    *  Each stop carries the owner's answer; when every owner has answered, the

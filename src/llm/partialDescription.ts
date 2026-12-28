@@ -204,6 +204,8 @@ function extractFloor(text: string): number | undefined {
     return words[w] ?? words[w.toLowerCase()] ?? words[k];
   };
   const compact = COMPACT(text);
+  if (/во\s*поткров|vo\s*potkrov|поткровје|поткровље|potkrovje|potkrovlje|attic/u.test(hay)
+    || /поткров|аттиц/u.test(compact)) return -2;
   if (/во\s*сутерен|vo\s*suteren|во\s*подрум|vo\s*podrum|сутерен|suteren|подрум|podrum|basement/u.test(hay)
     || /сутерен|подрум|басемент/u.test(compact)) return -1;
   if (/во\s*призем[јj]е|vo\s*prizem[j]?e|ground\s*floor|на\s*призем[јj]е|na\s*prizem[j]?e/u.test(hay)

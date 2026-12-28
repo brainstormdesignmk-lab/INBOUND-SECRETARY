@@ -1,0 +1,239 @@
+{
+  "class": "provision-ask-answer",
+  "structural_forms": [
+    "ask_how_much_take",
+    "ask_how_much_is",
+    "ask_rate_percentage",
+    "ask_agency_commission",
+    "ask_bare_commission"
+  ],
+  "variants": {
+    "cyrillic": {
+      "ask_how_much_take": [
+        "кажи ми прво колку земате провизија",
+        "кажи ми колку земате провизија",
+        "колку земате провизија",
+        "колку земате вие провизија",
+        "колку наплаќате провизија",
+        "колку провизија земате",
+        "колку е вашата провизија"
+      ],
+      "ask_how_much_is": [
+        "колку ви е провизија",
+        "колку ви е провизијата",
+        "колку е провизијата",
+        "колку е вашата провизија",
+        "колку изнесува провизијата",
+        "која е провизијата"
+      ],
+      "ask_rate_percentage": [
+        "колку проценти е провизијата",
+        "кој е процентот на провизија",
+        "колкав е процентот на провизија",
+        "процент на провизија",
+        "стапка на провизија",
+        "колку е процентот на агенциската провизија"
+      ],
+      "ask_agency_commission": [
+        "колку зема агенцијата",
+        "колку зема агенцијата провизија",
+        "колку е агенциската провизија",
+        "како ја наплаќате провизијата",
+        "дали наплаќате провизија",
+        "агенциска провизија"
+      ],
+      "ask_bare_commission": [
+        "провизија",
+        "провизијата",
+        "провизија?",
+        "провизијата?",
+        "комисија",
+        "комисијата"
+      ]
+    },
+    "latin": {
+      "ask_how_much_take": [
+        "kazi mi prvo kolku zemate provizija",
+        "kazi mi kolku zemate provizija",
+        "kolku zemate provizija",
+        "kolku zemate vie provizija",
+        "kolku naplakjate provizija",
+        "kolku naplakate provizija",
+        "kolku provizija zemate",
+        "kolku e vasata provizija"
+      ],
+      "ask_how_much_is": [
+        "kolku vi e provizija",
+        "kolku vi e provizijata",
+        "kolku e provizijata",
+        "kolku e vasata provizija",
+        "kolku iznesuva provizijata",
+        "koja e provizijata"
+      ],
+      "ask_rate_percentage": [
+        "kolku procenti e provizijata",
+        "koj e procentot na provizija",
+        "kolkav e procentot na provizija",
+        "procent na provizija",
+        "stapka na provizija",
+        "kolku e procentot na agenciiskata provizija"
+      ],
+      "ask_agency_commission": [
+        "kolku zema agencijata",
+        "kolku zema agencijata provizija",
+        "kolku e agenciiskata provizija",
+        "kako ja naplakjate provizijata",
+        "dali naplakjate provizija",
+        "agenciiska provizija"
+      ],
+      "ask_bare_commission": [
+        "provizija",
+        "provizijata",
+        "provizija?",
+        "provizijata?",
+        "komisija",
+        "komisijata"
+      ]
+    },
+    "english": {
+      "ask_how_much_take": [
+        "tell me first how much commission do you take",
+        "tell me how much commission do you take",
+        "how much commission do you take",
+        "how much commission you take",
+        "how much commission do you charge",
+        "how much commission does the agency take",
+        "how much commission",
+        "how much commission?",
+        "how much provision do you take"
+      ],
+      "ask_how_much_is": [
+        "how much is your commission",
+        "how much is the commission",
+        "what is the commission",
+        "how much is your provision",
+        "what is your commission"
+      ],
+      "ask_rate_percentage": [
+        "what is the commission rate",
+        "the commission rate",
+        "what is the commission percentage",
+        "the commission percentage",
+        "commission percentage",
+        "commission rate",
+        "what percentage is the commission",
+        "what is the agency commission percentage"
+      ],
+      "ask_agency_commission": [
+        "how much does the agency take",
+        "what is the agency commission",
+        "do you charge commission",
+        "do you take commission",
+        "agency commission",
+        "how do you charge commission"
+      ],
+      "ask_bare_commission": [
+        "commission",
+        "the commission",
+        "provision",
+        "the provision",
+        "commission?",
+        "the commission?"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15234,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190976,
+    "chat_rows": 904,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

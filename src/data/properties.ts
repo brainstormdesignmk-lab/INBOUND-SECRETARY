@@ -419,14 +419,17 @@ const GEO_SOURCES = new Set(['stored', 'google_cached', 'osm_building', 'osm_int
  *  (unit floor) and `vkupno_katovi` (building storeys) so the two can never
  *  drift apart in parsing. */
 function parseStorey(v: unknown): number | undefined {
-  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : undefined;
+  const valid = (n: number): boolean => Number.isFinite(n) && (n >= 0 || n === -1 || n === -2);
+  if (typeof v === 'number') return valid(v) ? v : undefined;
   const s = str(v).trim().toLowerCase();
   if (!s || s.includes('не е наведено')) return undefined;
-  if (s.startsWith('призем')) return 0;
-  const m = s.match(/\d{1,3}/);
+  if (s.includes('сутерен') || s.includes('suteren')) return -1;
+  if (s.includes('поткров') || s.includes('potkrov')) return -2;
+  if (s.startsWith('призем') || s.startsWith('prizem')) return 0;
+  const m = s.match(/-?\d{1,3}/);
   if (!m) return undefined;
   const n = Number(m[0]);
-  return Number.isFinite(n) && n >= 0 ? n : undefined;
+  return valid(n) ? n : undefined;
 }
 
 // Exported for tests — the feed→Property contract (0 м² = missing) is pinned.
@@ -488,7 +491,10 @@ export function mapRow(r: Record<string, unknown>): Property | null {
     renovationYear: num(r.renoviran) ?? num(r.renovation_year),
     // 0 storeys is not a building — the old card wrote 0 for an empty
     // "Кат на објект". Keep it unknown so the answer never says "0 ката".
-    totalFloors: (parseStorey(r.vkupno_katovi) ?? parseStorey(r.total_floors)) || undefined,
+    totalFloors: (() => {
+      const n = parseStorey(r.vkupno_katovi) ?? parseStorey(r.total_floors);
+      return n !== undefined && n > 0 ? n : undefined;
+    })(),
     yardSqm: (() => {
       const n = num(r.dvor_m2);
       return n !== undefined && n > 0 ? n : undefined;
@@ -995,7 +1001,9 @@ export type AvailabilityState =
 const AVAILABILITY_DATE_RE = /\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2}/;
 const AVAILABILITY_NOW_RE = /(?<![\p{L}])(?:веднаш|веднага|сега|одма|одмах|достапн\p{L}*|слободн\p{L}*|dostapn\p{L}*|slobodn\p{L}*|sega|vednas|immediately|available)(?![\p{L}])/iu;
 const AVAILABILITY_EMPTY_RE = /(?:не\s*е\s*наведено|nema|нема|unknown|n\/a)/iu;
-const AVAILABILITY_PREPOSITION_RE = /^(?:од|по|со|from|od|po)\b/iu;
+// Unicode letters are not JS \w: a trailing \b failed after Cyrillic «од»,
+// so a feed value «од 12.01.2027» was rendered as «од од 12.01.2027».
+const AVAILABILITY_PREPOSITION_RE = /^(?:од|по|со|from|od|po)(?![\p{L}])/iu;
 
 export function availabilityOf(p: Property): AvailabilityState {
   const raw = (p.dostapnoOd ?? '').trim();

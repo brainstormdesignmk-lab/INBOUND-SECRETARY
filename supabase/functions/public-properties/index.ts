@@ -1,11 +1,18 @@
-// Version: 2026-12-23-v13 - Owner clean price (cista_cena_eur) + yard area + taken rentals
+// Version: 2026-12-27-v14 - Storey labels for сутерен (-1) and поткровје (-2) on top of v13
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-const DEPLOY_VERSION = "v13-20261223-cista-cena-eur-and-yard";
+const DEPLOY_VERSION = "v14-20261227-storey-labels";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://qkgioqotxjxffiaufgwd.supabase.co";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZ2lvcW90eGp4ZmZpYXVmZ3dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMTU0NjUsImV4cCI6MjA3MDY5MTQ2NX0.WVno6c6_rvFqFwj1fN8UWHYmlit0C-6J_h57P8d5eOI";
 const LOCAL_BACKUP_URL = Deno.env.get("LOCAL_BACKUP_URL") ?? "";
 const FETCH_TIMEOUT_MS = 8000;
+
+/** Storey sentinel labels: the web form stores -1 = сутерен, -2 = поткровје. */
+export function feedStoreyLabel(floor: unknown): unknown {
+  if (floor === -1) return "сутерен";
+  if (floor === -2) return "поткровје";
+  return floor;
+}
 
 async function fetchWithTimeout(url: string, opts: RequestInit & { timeout?: number } = {}): Promise<Response> {
   const timeout = opts.timeout ?? FETCH_TIMEOUT_MS;
@@ -115,7 +122,7 @@ serve(async (req) => {
         neto_m2: p.net_area ?? "Не е наведено",
         terasa_m2: p.terrace_area ?? "Не е наведено",
         podrum_m2: p.basement_area ?? "Не е наведено",
-        kat: p.floor,
+        kat: feedStoreyLabel(p.floor),
         // "Последен кат" has no storey number; without the flag it was stored
         // as a NULL floor and the fact disappeared.
         posleden_kat: p.is_last_floor === true ? "Да" : "Не",

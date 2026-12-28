@@ -1,0 +1,232 @@
+{
+  "class": "discovery-answer-understanding",
+  "structural_forms": [
+    "combined_bedrooms_plus_rent",
+    "combined_bedrooms_exact_rent",
+    "bedrooms_plus_only",
+    "bedrooms_exact_only",
+    "rent_only"
+  ],
+  "variants": {
+    "cyrillic": {
+      "combined_bedrooms_plus_rent": [
+        "две или повеќе , 500 евра кирија",
+        "две или повеќе 500 евра кирија",
+        "две или повеќе 500 евра месечно",
+        "две или повеќе спални , 500 евра кирија",
+        "2 или повеќе , 500 евра кирија",
+        "најмалку две спални , 500 евра кирија"
+      ],
+      "combined_bedrooms_exact_rent": [
+        "две спални , 500 евра кирија",
+        "две спални 500 евра месечно",
+        "две спални и 500 евра кирија",
+        "2 спални , 500 евра кирија",
+        "две спални , 500 евра месечно",
+        "две спални 500 евра кирија"
+      ],
+      "bedrooms_plus_only": [
+        "две или повеќе",
+        "две или повеќе спални",
+        "две или повеќе спални соби",
+        "2 или повеќе",
+        "2 или повеќе спални",
+        "најмалку две спални"
+      ],
+      "bedrooms_exact_only": [
+        "две спални",
+        "две спални соби",
+        "2 спални",
+        "два спални",
+        "две",
+        "2"
+      ],
+      "rent_only": [
+        "500 евра кирија",
+        "500 евра месечно",
+        "500 евра месечна кирија",
+        "кирија 500 евра",
+        "500 евра за кирија",
+        "до 500 евра кирија"
+      ]
+    },
+    "latin": {
+      "combined_bedrooms_plus_rent": [
+        "dve ili povekje , 500 evra kirija",
+        "dve ili povekje 500 evra kirija",
+        "dve ili povekje\n500e kirija",
+        "dve ili povekje spalni , 500 evra kirija",
+        "2 ili povekje , 500 evra kirija",
+        "najmalku dve spalni , 500 evra kirija"
+      ],
+      "combined_bedrooms_exact_rent": [
+        "dve spalni , 500 evra kirija",
+        "dve spalni 500 evra mesecno",
+        "dve spalni i 500 evra kirija",
+        "2 spalni , 500 evra kirija",
+        "dve spalni , 500 evra mesecno",
+        "dve spalni 500 evra kirija"
+      ],
+      "bedrooms_plus_only": [
+        "dve ili povekje",
+        "dve ili povekje spalni",
+        "dve ili povekje spalni sobi",
+        "2 ili povekje",
+        "2 ili povekje spalni",
+        "najmalku dve spalni"
+      ],
+      "bedrooms_exact_only": [
+        "dve spalni",
+        "dve spalni sobi",
+        "2 spalni",
+        "dve",
+        "2",
+        "dva spalni"
+      ],
+      "rent_only": [
+        "500e kirija",
+        "500 evra kirija",
+        "500 evra mesecno",
+        "kirija 500 evra",
+        "500 evra za kirija",
+        "do 500 evra kirija"
+      ]
+    },
+    "english": {
+      "combined_bedrooms_plus_rent": [
+        "two or more bedrooms, 500 euros rent",
+        "two or more bedrooms 500 EUR rent",
+        "2+ bedrooms, 500 euros monthly rent",
+        "at least two bedrooms, 500 euros rent",
+        "two or more bedrooms and 500 euros rent",
+        "2 or more bedrooms, 500 EUR a month"
+      ],
+      "combined_bedrooms_exact_rent": [
+        "two bedrooms, 500 euros rent",
+        "two bedrooms 500 EUR rent",
+        "2 bedrooms, 500 euros rent",
+        "two bedrooms and 500 euros monthly rent",
+        "two bedrooms, 500 EUR monthly rent",
+        "2 bedrooms 500 euros a month"
+      ],
+      "bedrooms_plus_only": [
+        "two or more bedrooms",
+        "2+ bedrooms",
+        "at least two bedrooms",
+        "2 or more bedrooms",
+        "two or more bedrooms please",
+        "minimum two bedrooms"
+      ],
+      "bedrooms_exact_only": [
+        "two bedrooms",
+        "2 bedrooms",
+        "two bedrooms please",
+        "2 bedrooms please",
+        "two",
+        "2"
+      ],
+      "rent_only": [
+        "500 EUR rent",
+        "500 euros rent",
+        "500 euros monthly rent",
+        "rent 500 euros",
+        "500 euros a month",
+        "up to 500 euros rent"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15134,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190970,
+    "chat_rows": 862,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

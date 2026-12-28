@@ -451,6 +451,7 @@ export class Classifier {
       bedrooms: ev.bedrooms ?? slots.bedrooms,
       bedroomsMin: ev.bedroomsMin ?? slots.bedroomsMin,
       bedroomsMax: ev.bedroomsMax ?? slots.bedroomsMax,
+      bedroomsPlus: ev.bedroomsPlus ?? slots.bedroomsPlus,
       sqm: ev.sqm ?? slots.sqm,
       service: ev.service ?? slots.service,
       garsonjera: ev.garsonjera ?? (slots.garsonjera ? true : undefined),
@@ -595,6 +596,7 @@ export class Classifier {
     }
     let ev = buildEvent(session.state, {
       service: slots.service, location, bedrooms: slots.bedrooms,
+      bedroomsMin: slots.bedroomsMin, bedroomsMax: slots.bedroomsMax, bedroomsPlus: slots.bedroomsPlus,
       sqm: slots.sqm, business: slots.business, house: slots.house,
       // EITHER RESIDENTIAL TYPE (the [23:49]/[23:50] capture): the whitelist
       // dropped it, so «за живеење» never reached the session and the funnel
@@ -665,6 +667,7 @@ export class Classifier {
         bedrooms: slots.bedrooms ?? session.slots.bedrooms,
         bedroomsMin: slots.bedroomsMin ?? session.slots.bedroomsMin,
         bedroomsMax: slots.bedroomsMax ?? session.slots.bedroomsMax,
+        bedroomsPlus: slots.bedroomsPlus ?? session.slots.bedroomsPlus,
         sqm: slots.sqm ?? session.slots.sqm,
         business: slots.business ?? session.slots.business,
         house: slots.house ?? session.slots.house,
@@ -1277,6 +1280,7 @@ export class Classifier {
       }
       const ev = buildEvent(session.state, {
         service: s.service, location: loc, bedrooms: s.bedrooms,
+        bedroomsMin: s.bedroomsMin, bedroomsMax: s.bedroomsMax, bedroomsPlus: s.bedroomsPlus,
         sqm: s.sqm, business: s.business, house: s.house, residential: s.residential,
         budget: s.budget, anywhere: s.anywhere, need: s.need, rejected: s.rejected,
         plac: s.plac, yard: s.yard,
@@ -1437,6 +1441,7 @@ export class Classifier {
       if (ev.bedrooms === undefined && slots.bedrooms) ev.bedrooms = slots.bedrooms;
       if (ev.bedroomsMin === undefined && slots.bedroomsMin) ev.bedroomsMin = slots.bedroomsMin;
       if (ev.bedroomsMax === undefined && slots.bedroomsMax) ev.bedroomsMax = slots.bedroomsMax;
+      if (!ev.bedroomsPlus && slots.bedroomsPlus) ev.bedroomsPlus = true;
       if (ev.garsonjera === undefined && slots.garsonjera) ev.garsonjera = true;
       if (!ev.sizeWaived && slots.sizeWaived) ev.sizeWaived = true;
       if (ev.plac === undefined && slots.plac) ev.plac = true;
@@ -1456,7 +1461,7 @@ export class Classifier {
         // band (its own extractSlots recovery) and answered «Во ред, ги
         // забележав Вашите критериуми»: criteria complete, no property. The
         // €/m² ceiling had the same hole («ДО 2000 ЕВРА ЗА КВАДРАТ» alone).
-        bedroomsMin: ev.bedroomsMin, bedroomsMax: ev.bedroomsMax, sqmRate: ev.sqmRate,
+        bedroomsMin: ev.bedroomsMin, bedroomsMax: ev.bedroomsMax, bedroomsPlus: ev.bedroomsPlus, sqmRate: ev.sqmRate,
         sqm: ev.sqm, business: ev.business, house: ev.house, residential: ev.residential, budget: ev.budget,
         anywhere: ev.anywhere, need: slots.need, rejected: slots.rejected,
         sizeWaived: ev.sizeWaived || undefined, pricePriority: ev.pricePriority || undefined,
@@ -1495,6 +1500,7 @@ export class Classifier {
           bedrooms: ev.bedrooms ?? session.slots.bedrooms,
           bedroomsMin: ev.bedroomsMin ?? session.slots.bedroomsMin,
           bedroomsMax: ev.bedroomsMax ?? session.slots.bedroomsMax,
+          bedroomsPlus: ev.bedroomsPlus ?? session.slots.bedroomsPlus,
           sqm: ev.sqm ?? session.slots.sqm,
           business: ev.business ?? session.slots.business,
           house: ev.house ?? session.slots.house,

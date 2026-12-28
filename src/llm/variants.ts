@@ -136,9 +136,20 @@ export function editDistanceAtMost1(a: string, b: string): boolean {
 /** One token matches one grammar token: equal keys, or one slip on a long
  *  token (≥4 letters). Short function words (да, не, all, три) stay exact so a
  *  stray slip can never turn "не" into "да". */
+function sameDigitRuns(a: string, b: string): boolean {
+  const da = a.match(/\d+/gu) ?? [];
+  const db = b.match(/\d+/gu) ?? [];
+  return da.length === db.length && da.every((d, i) => d === db[i]);
+}
+
 export function tokenMatches(typed: string, expectedKey: string): boolean {
   if (!typed || !expectedKey) return false;
   if (typed === expectedKey) return true;
+  // A DIFFERENT NUMBER IS NEVER A ONE-CHARACTER TYPO: «500e» must not match
+  // «300e» and «70» must not match «69». When the digit runs agree, a fused
+  // typo row such as «91нееземенбопредвид» still needs its one-slip letter
+  // correction; numeral-word/digit equivalence is handled by the class matcher.
+  if ((/\d/u.test(typed) || /\d/u.test(expectedKey)) && !sameDigitRuns(typed, expectedKey)) return false;
   // A dropped letter on a 4-letter marker ("оие" for "овие") is still a
   // slip; short function words (да, не, all) stay exact.
   if (expectedKey.length < 4 || typed.length < 3) return false;
@@ -224,8 +235,10 @@ export function matchVariantPhrase(text: string, phrase: string): boolean {
       if (starts.has(at) && ends.has(at + wantCompact.length)) return true;
       from = at + 1;
     }
-    // one slip on the fused form (whole-text shape, as before)
-    if (haveCompact.length <= wantCompact.length + 1
+    // one slip on the fused form (whole-text shape, as before) — but a
+    // DIFFERENT number never rides a letter slip (no 500e→300e hijack).
+    if (sameDigitRuns(haveCompact, wantCompact)
+      && haveCompact.length <= wantCompact.length + 1
       && haveCompact.length >= wantCompact.length - 1
       && editDistanceAtMost1(haveCompact, wantCompact)) return true;
   }

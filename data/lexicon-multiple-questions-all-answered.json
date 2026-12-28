@@ -1,0 +1,193 @@
+{
+  "class": "multiple-questions-all-answered",
+  "structural_forms": [
+    "feature_pair_bare",
+    "feature_pair_conjunction",
+    "feature_pair_comma",
+    "feature_pair_definite",
+    "feature_pair_swapped",
+    "heating_followup"
+  ],
+  "variants": {
+    "cyrillic": {
+      "feature_pair_bare": [
+        "клима парно?",
+        "клима парно"
+      ],
+      "feature_pair_conjunction": [
+        "клима и парно?",
+        "има ли клима и парно?",
+        "дали има клима и парно?"
+      ],
+      "feature_pair_comma": [
+        "клима, парно?"
+      ],
+      "feature_pair_definite": [
+        "климата и парното?",
+        "дали има климата и парното?"
+      ],
+      "feature_pair_swapped": [
+        "парно клима?",
+        "парно и клима?"
+      ],
+      "heating_followup": [
+        "а парно?",
+        "парно?",
+        "а греењето?",
+        "греењето?"
+      ]
+    },
+    "latin": {
+      "feature_pair_bare": [
+        "klima parno?",
+        "klima parno"
+      ],
+      "feature_pair_conjunction": [
+        "klima i parno?",
+        "ima li klima i parno?",
+        "dali ima klima i parno?"
+      ],
+      "feature_pair_comma": [
+        "klima, parno?"
+      ],
+      "feature_pair_definite": [
+        "klimata i parnoto?",
+        "dali ima klimata i parnoto?"
+      ],
+      "feature_pair_swapped": [
+        "parno klima?",
+        "parno i klima?"
+      ],
+      "heating_followup": [
+        "a parno?",
+        "parno?",
+        "a greenjeto?",
+        "greenjeto?"
+      ]
+    },
+    "english": {
+      "feature_pair_bare": [
+        "air conditioning? heating?",
+        "air conditioning heating",
+        "air conditioning? heating",
+        "air conditioning heating?"
+      ],
+      "feature_pair_conjunction": [
+        "is there air conditioning and heating?",
+        "air conditioning and heating?",
+        "does it have air conditioning and heating?"
+      ],
+      "feature_pair_comma": [
+        "air conditioning, heating?"
+      ],
+      "feature_pair_definite": [
+        "the air conditioning and the heating?",
+        "air conditioning and the heating?"
+      ],
+      "feature_pair_swapped": [
+        "heating? air conditioning?",
+        "heating and air conditioning?"
+      ],
+      "heating_followup": [
+        "and the heating?",
+        "and heating?",
+        "the heating?",
+        "and the heating"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 464,
+    "drift_lines": 190973,
+    "chat_rows": 871,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

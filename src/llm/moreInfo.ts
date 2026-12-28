@@ -66,6 +66,7 @@ export function detectMoreInfoAsk(text: string): MoreInfoRequest | undefined {
 function floorSentence(p: Property): string {
   const f = p.floor;
   if (f === undefined) return 'Немам запишан кат во базата — ќе го прашам сопственикот и ќе Ви потврдам.';
+  if (f === -2) return 'Се наоѓа во поткровје.';
   if (f < 0) return 'Се наоѓа во сутерен.';
   if (f === 0) return 'Се наоѓа во приземје.';
   const total = p.totalFloors && p.totalFloors > f ? ` од ${p.totalFloors}` : '';

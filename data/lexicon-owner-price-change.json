@@ -1,0 +1,221 @@
+{
+  "class": "owner-price-change",
+  "structural_forms": [
+    "old_price_new_price",
+    "new_price_stated",
+    "price_changed_generic"
+  ],
+  "variants": {
+    "cyrillic": {
+      "old_price_new_price": [
+        "тоа е стара цена. станот се продава сега за 182000",
+        "тоа е стара цена станот се продава сега за 182000",
+        "тоа е старата цена. станот се продава сега за 182000",
+        "тоа е стара цена. се продава сега за 182000",
+        "тоа е стара цена, станот се продава за 182000",
+        "тоа е стара цена. станот сега се продава за 182000",
+        "стара цена. станот се продава сега за 182000"
+      ],
+      "new_price_stated": [
+        "новата цена е 182000",
+        "нова цена е 182000",
+        "цената е сега 182000",
+        "цената сега е 182000",
+        "цената сега изнесува 182000",
+        "сега цената е 182000",
+        "станот се продава сега за 182000",
+        "станот сега се продава за 182000",
+        "станот сега е 182000",
+        "корекција на цената на 182000",
+        "новата цена изнесува 182000",
+        "новата цена е 182.000"
+      ],
+      "price_changed_generic": [
+        "цената се смени",
+        "цената се промени",
+        "цената е променета",
+        "новата цена е",
+        "има корекција на цената",
+        "корекција на цената",
+        "нова цена",
+        "сопственикот ја смени цената",
+        "сопственикот ја промени цената",
+        "цената се менува",
+        "станот има нова цена"
+      ]
+    },
+    "latin": {
+      "old_price_new_price": [
+        "toa e stara cena. stanot se prodava sega za 182000",
+        "toa e stara cena stanot se prodava sega za 182000",
+        "toa e starata cena. stanot se prodava sega za 182000",
+        "toa e stara cena. se prodava sega za 182000",
+        "toa e stara cena, stanot se prodava za 182000",
+        "toa e stara cena. stanot sega se prodava za 182000",
+        "stara cena. stanot se prodava sega za 182000"
+      ],
+      "new_price_stated": [
+        "novata cena e 182000",
+        "nova cena e 182000",
+        "cenata sega e 182000",
+        "cenata e sega 182000",
+        "cenata sega iznesuva 182000",
+        "sega cenata e 182000",
+        "stanot se prodava sega za 182000",
+        "stanot sega se prodava za 182000",
+        "stanot sega e 182000",
+        "korekcija na cenata na 182000",
+        "novata cena iznesuva 182000",
+        "novata cena e 182.000"
+      ],
+      "price_changed_generic": [
+        "cenata se smeni",
+        "cenata se promeni",
+        "cenata e promeneta",
+        "novata cena e",
+        "ima korekcija na cenata",
+        "korekcija na cenata",
+        "nova cena",
+        "sopstvenikot ja smeni cenata",
+        "sopstvenikot ja promeni cenata",
+        "cenata se menuva",
+        "stanot ima nova cena"
+      ]
+    },
+    "english": {
+      "old_price_new_price": [
+        "that is the old price. the flat is now sold for 182000",
+        "that is the old price the flat is now sold for 182000",
+        "that is the old price. the flat is now selling for 182000",
+        "that is the old price. the flat is now on sale for 182000",
+        "the old price is no longer valid. the flat is now sold for 182000",
+        "that is the old price. the apartment is now sold for 182000",
+        "old price. the flat is now sold for 182000"
+      ],
+      "new_price_stated": [
+        "the new price is 182000",
+        "new price is 182000",
+        "new price 182000",
+        "the price is now 182000",
+        "the price is now 182,000",
+        "the new price is 182,000",
+        "the price is now 182.000",
+        "the flat is now sold for 182000",
+        "the flat is now selling for 182000",
+        "the flat now costs 182000",
+        "price correction to 182000",
+        "the price changed to 182000",
+        "now the price is 182000"
+      ],
+      "price_changed_generic": [
+        "the price changed",
+        "the price has changed",
+        "price changed",
+        "price correction",
+        "price adjustment",
+        "the owner changed the price",
+        "the owner corrected the price",
+        "new price",
+        "the flat has a new price",
+        "the price is different now",
+        "the price was updated",
+        "the new price is",
+        "the price is now"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15180,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190974,
+    "chat_rows": 884,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

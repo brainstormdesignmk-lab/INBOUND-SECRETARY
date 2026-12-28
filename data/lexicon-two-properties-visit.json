@@ -1,0 +1,220 @@
+{
+  "class": "two-properties-visit",
+  "structural_forms": [
+    "ask_for_pair",
+    "pair_numbers",
+    "arrange_pair",
+    "both_marker"
+  ],
+  "variants": {
+    "cyrillic": {
+      "ask_for_pair": [
+        "тогаш прашај за овој 82 и за 84",
+        "прашај за овој 82 и за 84",
+        "прашај за 82 и 84",
+        "прашај за овие 82 и 84",
+        "прашај за овие два 82 и 84",
+        "прашај за 82 и за 84",
+        "кажи ми за 82 и 84"
+      ],
+      "pair_numbers": [
+        "82 и 84",
+        "82 и 84 ?",
+        "82, 84",
+        "82/84"
+      ],
+      "arrange_pair": [
+        "договори ги",
+        "договори ги двете",
+        "договори ги двата",
+        "договори ги двете заедно",
+        "закажи ги",
+        "закажи ги двете",
+        "закажи посета за двете",
+        "закажи посета за двата",
+        "организирај ги",
+        "организирај посета за двете",
+        "договори посета за двете"
+      ],
+      "both_marker": [
+        "двете",
+        "двата",
+        "двете заедно",
+        "двата заедно",
+        "обата",
+        "обете"
+      ]
+    },
+    "latin": {
+      "ask_for_pair": [
+        "togash prashaj za ovoj 82 i za 84",
+        "prashaj za ovoj 82 i za 84",
+        "prasaj za ovoj 82 i za 84",
+        "prashaj za 82 i 84",
+        "prasaj za 82 i 84",
+        "prashaj za ovie 82 i 84",
+        "prashaj za ovie dva 82 i 84",
+        "prashaj za 82 i za 84",
+        "kazi mi za 82 i 84"
+      ],
+      "pair_numbers": [
+        "82 i 84",
+        "82 i 84 ?",
+        "82, 84",
+        "82/84"
+      ],
+      "arrange_pair": [
+        "dogovori gi",
+        "dogovori gi dvete",
+        "dogovori gi dvata",
+        "dogovori gi dvete zaedno",
+        "zakazi gi",
+        "zakazi gi dvete",
+        "zakazi poseta za dvete",
+        "zakazi poseta za dvata",
+        "organiziraj gi",
+        "organiziraj poseta za dvete",
+        "dogovori poseta za dvete"
+      ],
+      "both_marker": [
+        "dvete",
+        "dvata",
+        "dvete zaedno",
+        "dvata zaedno",
+        "obata",
+        "obete"
+      ]
+    },
+    "english": {
+      "ask_for_pair": [
+        "ask for 82 and 84",
+        "ask for this 82 and for 84",
+        "ask about 82 and 84",
+        "ask for this 82 and 84",
+        "ask for both 82 and 84",
+        "tell me about 82 and 84"
+      ],
+      "pair_numbers": [
+        "82 and 84",
+        "82 & 84",
+        "82, 84",
+        "82/84"
+      ],
+      "arrange_pair": [
+        "arrange them",
+        "arrange both",
+        "arrange the visit for both",
+        "arrange the visits for both",
+        "arrange the visit for the two",
+        "arrange the visits for the two",
+        "book both",
+        "book both visits",
+        "book the visit for both",
+        "organize them",
+        "schedule them"
+      ],
+      "both_marker": [
+        "both",
+        "both of them",
+        "the two",
+        "these two",
+        "the pair",
+        "both together"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15234,
+    "agents_md_lines": 4231,
+    "tests_files": 465,
+    "drift_lines": 190976,
+    "chat_rows": 904,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

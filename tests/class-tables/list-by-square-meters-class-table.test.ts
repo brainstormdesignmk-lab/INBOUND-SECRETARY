@@ -118,3 +118,43 @@ test('list-by-square-meters reported replay: both [10:39] phrasings sort [42, 59
     console.log = origLog;
   }
 });
+
+test('list-by-square-meters reported replay 13:31: «po kvadratura, od najmал do najgolem» sorts both directions', async () => {
+  // The operator's 13:31 capture: the old class table only carried the 10:39
+  // phrasings; the «po kvadratura + direction» family was not in the grammar,
+  // so the turn said «Моментално немам соодветна опција». This replay pins the
+  // field sentence and its reverse, plus the bare m2 phrasing.
+  const h = makeClassHandler('ct-list-by-sqm-capture', SQM_ROWS);
+  const origLog = console.log;
+  console.log = () => { /* quiet */ };
+  try {
+    const cases: Array<{ text: string; order: number[]; copy: RegExp }> = [
+      {
+        text: 'NAPRAVI LISTA PO KVADRATURA, OD NAJMAL DO NAJGOLEM',
+        order: [57, 59, 42],
+        copy: /од најмала до најголема квадратура/u,
+      },
+      {
+        text: 'NAPRAVI LISTA PO KVADRATURA, OD NAJGOLEM DO NAJMAAL',
+        order: [42, 59, 57],
+        copy: /од најголема до најмала квадратура/u,
+      },
+      {
+        text: 'DAJ MI LISTA NA M2',
+        order: [57, 59, 42],
+        copy: /од најмала до најголема квадратура/u,
+      },
+    ];
+    for (const c of cases) {
+      const { reply, s } = await h.run(seedAfterLastOne, c.text);
+      assert.deepEqual(s.slots.currentBatch, c.order,
+        `${c.text}: sorted currentBatch (the whole served set): ${JSON.stringify(s.slots.currentBatch)}`);
+      assert.deepEqual(ebsIn(reply), c.order, `${c.text}: sorted cards: ${reply.slice(0, 320)}`);
+      assert.match(reply, c.copy, `${c.text}: area direction copy: ${reply.slice(0, 200)}`);
+      assert.doesNotMatch(reply, /Моментално немам соодветна опција|Сопственикот е оној кој/iu,
+        `${c.text}: never no-suitable-option or owner-price drift: ${reply.slice(0, 240)}`);
+    }
+  } finally {
+    console.log = origLog;
+  }
+});

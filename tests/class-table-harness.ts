@@ -181,7 +181,7 @@ export function makeClassHandler(prefix: string, rows: Property[] = POOL, taken:
     }
     return { replies, s: sessions.get(chatId)! };
   };
-  return { run, runSeq, db, sessions, handler };
+  return { run, runSeq, db, sessions, handler, sent };
 }
 
 export interface TypoRow {

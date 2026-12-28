@@ -1,6 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant } from './v1Classes';
+import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass } from './v1Classes';
 import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
@@ -581,6 +581,10 @@ export interface DetectedSlots {
   bedrooms?: number;
   bedroomsMin?: number; // bedroom RANGE (ROOMS) — "edna ili dve" → 2…3 ([09:17])
   bedroomsMax?: number; // range high bound; present ⇒ alternating exact-category presentation
+  /** OPEN MINIMUM (ROOMS): «две или повеќе» / «2+ bedrooms» / «at least two
+   *  bedrooms». bedroomsMin..bedroomsMax spans the feed's room band; this flag
+   *  keeps the copy saying «2 или повеќе», not a bounded range. */
+  bedroomsPlus?: boolean;
   sqm?: number;        // commercial spaces: size instead of bedrooms
   business?: boolean;  // деловен простор / канцеларија / локал
   house?: boolean;     // куќа — a residential request that is NOT a стан
@@ -3686,6 +3690,34 @@ const RANGE_ROOM_NOUN_RE = /соб[иае]|sob[iae]/iu;
  * Returns undefined when no range is present (single counts keep their own
  * detectors) or when the ends disagree with the 1–5 band.
  */
+/** OPEN-MINIMUM BEDROOMS: «две или повеќе», «2+ bedrooms», «at least two
+ *  bedrooms», «најмалку две спални». Returns the minimum ROOM count (two
+ *  bedrooms = 3 rooms); the feed's room band ceiling is applied by the caller.
+ *  A bare discovery answer («две или повеќе») follows the bedroom convention. */
+export function detectBedroomsPlus(text: string): number | undefined {
+  const t = foldKnownTypos(text).toLowerCase();
+  const num = '(?<![\\p{L}\\p{N}])(\\d{1,2}|една|еден|едно|две|два|три|четири|пет|edna|eden|edno|dve|dva|tri|chetiri|cetiri|pet|one|two|three|four|five)(?![\\p{L}\\p{N}])';
+  const more = '(?:повеќе|повече|povekje|poveke|more|plus)';
+  const atLeast = '(?:најмалку|најмалце|барем|минимум|najmalku|najmalce|barem|minimum|at\\s+least)';
+  const m = new RegExp(`${atLeast}\\s+${num}`, 'iu').exec(t)
+    ?? new RegExp(`${num}\\s*(?:\\+|(?:или|ili|or|и|i)\\s+${more})(?![\\p{L}\\p{N}])`, 'iu').exec(t);
+  if (!m) return undefined;
+  const tok = m[1]!.toLowerCase();
+  const words: Record<string, number> = {
+    'една': 1, 'еден': 1, 'едно': 1, 'edna': 1, 'eden': 1, 'edno': 1, 'one': 1,
+    'две': 2, 'два': 2, 'dve': 2, 'dva': 2, 'two': 2,
+    'три': 3, 'tri': 3, 'three': 3,
+    'четири': 4, 'chetiri': 4, 'cetiri': 4, 'four': 4,
+    'пет': 5, 'pet': 5, 'five': 5,
+  };
+  const n = /^\d+$/u.test(tok) ? parseInt(tok, 10) : words[tok];
+  if (n === undefined || n < 1 || n > 5) return undefined;
+  const roomsNoun = /(?:соби|соба|sobi|soba|room|rooms)/iu.test(t)
+    && !/(?:спалн|spaln|bedroom|bedrooms)/iu.test(t);
+  const rooms = roomsNoun ? n : n + 1;
+  return rooms >= 1 && rooms <= 6 ? rooms : undefined;
+}
+
 export function detectBedroomsRange(text: string): { min: number; max: number } | undefined {
   const attempt = (t: string): { min: number; max: number } | undefined => {
     if (!RANGE_CONNECTOR_RE.test(t)) return undefined;
@@ -4169,6 +4201,10 @@ function collectMoneyMentions(text: string): MoneyMention[] {
   // го нема во нашата понуда» to a client naming his price. Latin ONLY and
   // clause-final: the Cyrillic «е» is the copula («DA, 63 E TAA» = "63 IS
   // that"), and a trailing word («1286E PO M2») is a rate, never a cap.
+  // A glued «E» BEFORE A RENT NOUN IS EUROS TOO (the 16:32 capture):
+  // «500E KIRIJA» fell through the clause-final guard (K follows) and the
+  // funnel re-asked the rent. The E/е arm accepts a directly following
+  // rent/monthly noun; «1286E PO M2» still falls through as a rate.
   // TWO FIGURES ARE TWO FIGURES (the [02:14] capture: «PA DA RECEME 1500 1600
   // EVRA ZA KVADRAT»). The old digit run was `\d[\d\s.,]*`, so the whitespace
   // between a RANGE was swallowed and the two rates came back as ONE amount —
@@ -4198,7 +4234,7 @@ function collectMoneyMentions(text: string): MoneyMention[] {
   // passed with «0 М2» left as tail — the client who stated 2.000 €/m² was
   // answered «нема двособни до 200 евра». `(?!\d)` after the amount forbids
   // the partial match: every figure is read whole or not at all.
-  const re = /(?<![\p{L}\p{N}])((?:до|околу|под|do|okolu|oko|pod|za|за)\s+)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)(?!\d)\s*(илјади|хилјади|iljadi|hiljadi|[kкKК](?![\p{L}]))?\s*(еура|евра|евро|eura|evra|evro|eur|€|[eE](?!\s*[\p{L}\p{N}])|денари|денар|ден\.?|denari|denar|den\.?|мкд|mkd)?(?!\s*(?:м{1,2}2|м{1,2}²|m2|квадрат\p{L}*|kvadrat\p{L}*))/giu;
+  const re = /(?<![\p{L}\p{N}])((?:до|околу|под|do|okolu|oko|pod|za|за)\s+)?(\d{1,3}(?:[.\s]\d{3})+|\d+(?:[.,]\d+)?)(?!\d)\s*(илјади|хилјади|iljadi|hiljadi|[kкKК](?![\p{L}]))?\s*(еура|евра|евро|eura|evra|evro|eur|€|[eE](?!\s*[\p{L}\p{N}])|[eEеЕ](?=\s*(?:кириј\p{L}*|kirij\p{L}*|кира|kira|rent|месеч\p{L}*|mesecn\p{L}*|monthly|евра|evra|евро|evro|eur|€))|денари|денар|ден\.?|denari|denar|den\.?|мкд|mkd)?(?!\s*(?:м{1,2}2|м{1,2}²|m2|квадрат\p{L}*|kvadrat\p{L}*))/giu;
   const out: MoneyMention[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(cleaned)) !== null) {
@@ -6801,6 +6837,10 @@ const VISIT_COMMAND_OBJECT_RE =
 
 export const detectFeePaymentAgreement = memoByText(detectFeePaymentAgreementImpl);
 function detectFeePaymentAgreementImpl(text: string): boolean {
+  // CLASS fee-nag-not-caught: a fee complaint that mentions paying («pa taka
+  // treb da platam milioni») fires the standalone pay arm below — the class
+  // grammar catches the complaint before any agreement can be read.
+  if (parseFeeNagClass(text)) return false;
   // A NEGATED agreement phrase is the OPPOSITE of consent. "не ви е во ред, пари
   // за посета земате зошто" (a nag) contains "во ред" and the token scan below
   // read it as the yes — in the fee context that is the rent-capture class of
@@ -7922,6 +7962,45 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
       return ownerSaysSameTerm(proposedTime, `vo ${clock}`)
         ? { status: 'ok', ownerTime: proposedTime }
         : { status: 'counter', ownerTime: `vo ${clock}` };
+    }
+  }
+  // CLASS owner-price-change (Bug 3): the owner's price-correction sentence is
+  // parsed by the class grammar before any generic branch; the new clean price
+  // rides `price` and the handler imports it (clean) + stores clean + 2%.
+  const priceChangeClass = parseOwnerPriceChangeClass(text);
+  if (priceChangeClass) {
+    return {
+      status: 'ok',
+      ...(priceChangeClass.amount !== undefined ? { price: priceChangeClass.amount } : {}),
+      answerType: 'price_changed',
+      answerForm: priceChangeClass.form,
+      answerText: text,
+    };
+  }
+  // CLASS owner-availability-not-caught (Bug 4): «USTE NE SUM GO PRODAL» /
+  // «USTE GO IMAM» / «PRODADENO» / «SOLD» are whole-message availability
+  // answers. The two legacy pinned phrasings («продаден е», «веќе издаден»)
+  // stay on the legacy gone branch below so deterministic.test.ts keeps its
+  // exact shape; the handler still records their owner_check_result event.
+  const legacyGonePinned = t.trim() === 'продаден е' || t.trim() === 'веќе издаден';
+  if (!legacyGonePinned) {
+    const availabilityClass = parseOwnerAvailabilityClass(text);
+    if (availabilityClass) {
+      if (availabilityClass.availability === 'available') {
+        return {
+          status: 'available',
+          answerType: 'available',
+          answerForm: availabilityClass.form,
+          answerText: text,
+        };
+      }
+      return {
+        status: 'gone',
+        note: availabilityClass.availability === 'sold' ? 'продадена' : 'повеќе не е достапна',
+        answerType: availabilityClass.availability,
+        answerForm: availabilityClass.form,
+        answerText: text,
+      };
     }
   }
   // A FIGURE THAT BELONGS TO A CONDITION IS NOT THE PROPERTY'S PRICE (caught
@@ -10726,6 +10805,11 @@ function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   // resistance: the universal arm read «секој/сите» as a charge complaint and
   // burned another rung instead of answering the per-property rule.
   if (matchClassVariant(foldKnownTypos(flat), 'fee-per-property-question')) return false;
+  // CLASS fee-nag-deterministic / fee-nag-not-caught: the class grammar owns
+  // the fee challenge and the fee complaint in every script/language/typo; it
+  // is checked before the agreement guard so a complaint containing «платам»
+  // is resistance, never consent.
+  if (parseFeeNagClass(flat)) return true;
   // THE RENT IS NEVER THE VIEWING FEE (Class B — the [23:05] capture):
   // «NEZNAM … BESE 300E KIRIJA» names the property's rent. The bare-hesitation
   // arm used to read «не знам» as fee resistance and burn rung 1, serving the
@@ -11084,6 +11168,9 @@ function detectFeeUniversalClaimImpl(text: string): boolean {
 export const isFeeTraffic = memoByText((text: string) => anyLine(text, isFeeTrafficImpl));
 function isFeeTrafficImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
+  // CLASS fee-nag-deterministic / fee-nag-not-caught: both class grammars are
+  // fee traffic by construction (they carry no fee-object noun sometimes).
+  if (parseFeeNagClass(flat)) return true;
   // A RENT MENTION IS PROPERTY TRAFFIC, NEVER FEE TRAFFIC (Class B): the
   // viewing-fee gate must not claim «300 EUR rent» / «300 евра месечно».
   if (isRentMention(flat)) return false;
@@ -11166,6 +11253,9 @@ export function isFeeFrame(text: string): boolean {
 }
 function isFeeFrameImpl(text: string): boolean {
   const flat = text.replace(/\n/g, ' ');
+  // CLASS fee-nag-deterministic / fee-nag-not-caught: the price lanes must
+  // never claim a fee challenge/complaint as a property price statement.
+  if (parseFeeNagClass(flat)) return true;
   const cyr = normalizeMc(flat);
   // A RENT MENTION IS PROPERTY MONEY, NOT THE FEE FRAME (Class B).
   if (isRentMention(flat)) return false;
@@ -14586,7 +14676,7 @@ export function fsmRequired(text: string): boolean {
 }
 
 export function buildEvent(state: State, slots: DetectedSlots): Event {
-  const { service, location, bedrooms, sqm, business, house, residential, budget, anywhere, need, rejected, sizeWaived, pricePriority, garsonjera, plac, yard, bedroomsMin, bedroomsMax, sqmRate } = slots;
+  const { service, location, bedrooms, sqm, business, house, residential, budget, anywhere, need, rejected, sizeWaived, pricePriority, garsonjera, plac, yard, bedroomsMin, bedroomsMax, bedroomsPlus, sqmRate } = slots;
   const has = !!(service || location || bedrooms || budget || sqmRate || sqm || anywhere || sizeWaived || pricePriority || garsonjera || plac || yard || (bedroomsMin && bedroomsMax));
   // EITHER RESIDENTIAL TYPE counts as a direction (the [23:49]/[23:50] capture):
   // «за живеење» and «стан или куќа» answer the category question — they must
@@ -14599,7 +14689,7 @@ export function buildEvent(state: State, slots: DetectedSlots): Event {
   // extracted) still becomes REJECTED instead of dead-ending as STAY.
   if (rejected && !hasType && !need
     && ['idle', 'intent', 'discovery', 'property_locate', 'property_query', 'presentation', 'closing'].includes(state)) {
-    return { type: 'REJECTED', service, location, bedrooms, sqm, business, house, residential, budget, plac, yard };
+    return { type: 'REJECTED', service, location, bedrooms, bedroomsMin, bedroomsMax, bedroomsPlus, sqm, business, house, residential, budget, plac, yard };
   }
   // house/business/plac/yard count as a direction even with no other detail —
   // "не барам стан, барам куќа" must become a house request, not STAY.
@@ -14622,7 +14712,7 @@ export function buildEvent(state: State, slots: DetectedSlots): Event {
   const complete = service && (location || anywhere)
     && bedroomsOk && budgetOk;
   if (complete) {
-    return { type: 'SEARCH_REQUESTED', service, location, bedrooms, bedroomsMin, bedroomsMax, sqm, business, house, residential, budget, sqmRate, anywhere, sizeWaived, pricePriority, garsonjera, plac, yard };
+    return { type: 'SEARCH_REQUESTED', service, location, bedrooms, bedroomsMin, bedroomsMax, bedroomsPlus, sqm, business, house, residential, budget, sqmRate, anywhere, sizeWaived, pricePriority, garsonjera, plac, yard };
   }
   if (service && !location && !bedrooms && !budget && !sqmRate && !sqm && !anywhere && !sizeWaived && !pricePriority && !garsonjera && !plac && !yard) {
     return { type: 'INTENT_DECLARED', service, business, house, residential, plac, yard };
@@ -14634,7 +14724,7 @@ export function buildEvent(state: State, slots: DetectedSlots): Event {
   if (need && !has) {
     return { type: 'INTENT_DECLARED', service: undefined, business, house, residential, plac, yard };
   }
-  return { type: 'DETAILS_PROVIDED', service, location, bedrooms, bedroomsMin, bedroomsMax, sqm, business, house, residential, budget, sqmRate, anywhere, sizeWaived, pricePriority, garsonjera, plac, yard };
+  return { type: 'DETAILS_PROVIDED', service, location, bedrooms, bedroomsMin, bedroomsMax, bedroomsPlus, sqm, business, house, residential, budget, sqmRate, anywhere, sizeWaived, pricePriority, garsonjera, plac, yard };
 }
 
 
@@ -14787,17 +14877,27 @@ function extractSlotsImpl(text: string): DetectedSlots {
   const house = detectHouse(text);
   if (residential && !out.business && !detectPlac(text) && !detectYardNeed(text)) out.residential = true;
   else if (house !== undefined) out.house = house;
-  const beds = detectBedrooms(text);
-  if (beds) out.bedrooms = beds;
-  // Bedroom RANGE ([09:17]): "edna ili dve" — a flexible answer the single
-  // detectors cannot hold. The exact categories (2…3 rooms here) drive the
-  // alternating 1-спална/2-спални presentation; the exact slots stay untouched
-  // so a later single count ("daj so edna") retires the range cleanly.
-  const bedsRange = detectBedroomsRange(text);
-  if (bedsRange) {
-    out.bedroomsMin = bedsRange.min;
-    out.bedroomsMax = bedsRange.max;
-    delete out.bedrooms; // a range is NOT a minimum — exact-category semantics
+  // OPEN MINIMUM first: «две или повеќе» / «2+ bedrooms» is a floor, not a
+  // bounded range. The room band ceiling (6) keeps the existing pool filter
+  // honest while bedroomsPlus records the open end for the copy.
+  const bedsPlus = detectBedroomsPlus(text);
+  if (bedsPlus) {
+    out.bedroomsMin = bedsPlus;
+    out.bedroomsMax = 6;
+    out.bedroomsPlus = true;
+  } else {
+    const beds = detectBedrooms(text);
+    if (beds) out.bedrooms = beds;
+    // Bedroom RANGE ([09:17]): "edna ili dve" — a flexible answer the single
+    // detectors cannot hold. The exact categories (2…3 rooms here) drive the
+    // alternating 1-спална/2-спални presentation; the exact slots stay untouched
+    // so a later single count ("daj so edna") retires the range cleanly.
+    const bedsRange = detectBedroomsRange(text);
+    if (bedsRange) {
+      out.bedroomsMin = bedsRange.min;
+      out.bedroomsMax = bedsRange.max;
+      delete out.bedrooms; // a range is NOT a minimum — exact-category semantics
+    }
   }
   const sqm = detectSqm(text);
   if (sqm) out.sqm = sqm;

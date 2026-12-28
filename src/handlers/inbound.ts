@@ -1,6 +1,6 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
-import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseOfferedFollowUpClass, parseRegionFilterClass, parseUnavailableFollowup, parseSoldOrWithdrawn, parseNamedEntityClass, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, parseFindThePropertyHelpfulClass, parsePricesNotSetByAgencyClass, parseInterruptedServeClass, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, parseVisitProtocolForSetClass, parseOneMoreToServeClass, parseTheNextTwoWhenThereIsOneClass, type FindTheHouseResolution, type FindPropertyHelpfulResolution, type InterruptedServeResolution, type SpecificPropertyInfoResolution, type AvailabilityFollowupResolution } from '../llm/v1Classes';
+import { resolveTodayVisitClass, resolveDaySpeechClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseOfferedFollowUpClass, parseRegionFilterClass, parseUnavailableFollowup, parseSoldOrWithdrawn, parseNamedEntityClass, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, parseFindThePropertyHelpfulClass, parsePricesNotSetByAgencyClass, parseInterruptedServeClass, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, parseVisitProtocolForSetClass, parseOneMoreToServeClass, parseTheNextTwoWhenThereIsOneClass, parseSaleRentMismatchClass, parseDiscoveryAnswerClass, parsePropertyTypeFilterClass, parseLocationForSetClass, parseMultipleQuestionsClass, parseFeeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, parseSeeYouThereClass, parseDiscoveredFactsClass, parseServedSetPropertyQueryClass, parseServedSetAvailabilityClass, parseProvisionAskClass, parseTwoPropertiesVisitClass, type FindTheHouseResolution, type FindPropertyHelpfulResolution, type InterruptedServeResolution, type SpecificPropertyInfoResolution, type AvailabilityFollowupResolution } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, extractPropertyArithmetic, extractArithmeticCompound, applyPropertyArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter, type PropertyArithmeticSpec, type ArithmeticResult } from '../llm/deterministic';
 import { namesVisitTerms } from '../llm/visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
@@ -14,7 +14,7 @@ import {
   PendingActionProposal, PendingQuestion, ActionProposalInput, InterruptedServeRecord,
   touchInbound, touchOutbound, canSend, pushHistory, buildGreeting, assistantTexts,
 } from '../fsm/session';
-import { pickVariant, noMatchLine, exhaustedLine, fallbackVariant, relaxedCategoryLine, PRICES_NOT_SET_BY_AGENCY_KEY, PRICES_NOT_SET_BY_AGENCY_FALLBACK } from '../data/responseBank';
+import { pickVariant, noMatchLine, exhaustedLine, fallbackVariant, relaxedCategoryLine, PRICES_NOT_SET_BY_AGENCY_KEY, PRICES_NOT_SET_BY_AGENCY_FALLBACK, getLearnedBank } from '../data/responseBank';
 import { shouldLogForEnrichment, shouldRecordTurn } from '../llm/enrichPolicy';
 import { ExchangeEnrichmentService, isLlmAnswerSource } from '../learning/exchangeEnrichment';
 import { buildRouteSig, sigKey } from '../llm/routeSig';
@@ -59,11 +59,11 @@ import { solveChain, type VisitPlanState } from '../visits/chain';
 import { decide } from '../visits/negotiate';
 import { buildChainAsk, buildPlanReminder, mapsLinkFor } from '../visits/messages';
 import {
-  buildOwnerCleanPriceAsk, ownerCleanPriceOf, buildPriceChangeNotice, computeFinalFromClean,
+  buildOwnerCleanPriceAsk, ownerCleanPriceOf, buildPriceChangeNotice, computeFinalFromClean, exactFinalFromClean,
   PRICE_CHANGE_DISCLAIMER, DEFAULT_AGENCY_PERCENT,
 } from '../pricing/cleanPrice';
 import { resolveMention, extractMentionSignals, hasIdentitySignals, describeCandidate, descriptorPhrases, isStudio, MIN_POI_DESCRIPTOR, type MentionCandidate, type MentionPoi } from '../llm/mentionResolve';
-import { detectInfoFacets, buildInfoAnswer, isSuterenUnit, INFO_NO_YEAR_LINE, INFO_NO_RENOVATION_LINE, INFO_NO_YEAR_KEY, INFO_NO_RENOVATION_KEY } from '../llm/infoAnswer';
+import { detectInfoFacets, buildInfoAnswer, infoFeatureStatus, isSuterenUnit, INFO_NO_YEAR_LINE, INFO_NO_RENOVATION_LINE, INFO_NO_YEAR_KEY, INFO_NO_RENOVATION_KEY } from '../llm/infoAnswer';
 import { answerGlossary, detectGlossaryAsk } from '../llm/glossary';
 import { inferPropertyId, propertyOnTable } from '../llm/classify';
 import { setMarkerSizeOf, isStrongSetMarker, resolveSetMarker } from '../llm/setReference';
@@ -105,7 +105,7 @@ import { recordPlaceMiss } from '../store/placeMisses';
 import {
   serviceLabel,  VISIT_TIME_QUESTION, VISIT_DAY_CHOICE_ASK, VISIT_SPLIT_ASK, visitDayAsk, OWNER_CHECK_ACK, PATIENCE_LINE,
   mergeOwnerTerm,
-  FEE_GRACEFUL_CLOSE, QUEUED_CONFIRM, buildVisitConfirmation, buildContactAsk,
+  FEE_GRACEFUL_CLOSE, SEE_YOU_THERE_ANSWER, QUEUED_CONFIRM, buildVisitConfirmation, buildContactAsk,
   buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck,
   buildOwnerAlternativeTimeAsk, buildOwnerAlternativeTimeHold,
   ownerPropertyLabels, buildWhereIsAnswer, feeLadder, buildFeeRule, FALLBACKS, NO_MATCH_LINE, normalizeOwnerTime, renderVisitTerm,
@@ -2041,6 +2041,7 @@ const INFO_CARD_CONFIRM = 'Дали ова е недвижноста што ја
 function floorFragment(p: Property): string | undefined {
   const f = p.floor;
   if (f === undefined) return undefined;
+  if (f === -2) return 'Во поткровје';
   if (f < 0) return 'Во сутерен';
   if (f === 0) return 'На приземје';
   const total = p.totalFloors && p.totalFloors > f ? ` од ${p.totalFloors}` : '';
@@ -2092,6 +2093,7 @@ const DETAIL_FACETS: Array<{ ask: RegExp; row: RegExp }> = [
   { ask: /(?:реновир|renovir)/iu, row: /реновир|renovir/iu },
   { ask: /(?:намест|опремен|namesht|oprem)/iu, row: /намест|опремен|namesht|oprem/iu },
   { ask: /(?:сутерен|suteren)/iu, row: /сутерен|suteren/iu },
+  { ask: /(?:поткровје|potkrovje|potkrovlje)/iu, row: /поткровје|potkrovje|potkrovlje/iu },
   { ask: /(?:високо\s+приземје|приземје|prizemje)/iu, row: /високо\s+приземје|приземје|prizemj/iu },
   { ask: /(?:прв(?:иот|иот)?\s+кат|prv(?:iot)?\s+kat)/iu, row: /прв(?:иот)?\s+кат|prv(?:iot)?\s+kat|на\s+1\s+кат/iu },
 ];
@@ -2102,6 +2104,7 @@ function detailHaystack(p: Property): string {
   const floorWord = p.floor === 1 ? 'прв кат'
     : p.floor === 2 ? 'втор кат'
     : p.floor === 0 ? 'приземје'
+    : p.floor === -2 ? 'поткровје'
     : p.floor !== undefined && p.floor < 0 ? 'сутерен'
     : '';
   return [p.details ?? '', p.landmark ?? '', ...(p.features ?? []),
@@ -5969,15 +5972,16 @@ export class InboundHandler {
       if (e.type === 'property' && e.propertyId !== undefined) currentIds.push(e.propertyId);
     }
     for (const eb of [...(s.propertyHistory ?? [])].reverse()) currentIds.push(eb);
+    const catOk = (p: Property): boolean => this.categoryInvariant(s, [p]).length === 1;
     let current: Property | undefined;
     for (const eb of currentIds) {
       const p = await this.deps.properties.getByEb(eb).catch(() => undefined)
         ?? await this.deps.properties.getById(eb).catch(() => undefined);
-      if (p) { current = p; break; }
+      if (p && catOk(p)) { current = p; break; }
     }
     if (current && (deictic || current.price === amount)) return current;
     const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
-    let rows = all.filter(p => (p.service === 'rent' || p.service === undefined) && p.price === amount);
+    let rows = all.filter(p => catOk(p) && (p.service === 'rent' || p.service === undefined) && p.price === amount);
     if (rows.length === 0) return current;
     if (s.location) {
       const want = areaKey(s.location);
@@ -6087,6 +6091,694 @@ export class InboundHandler {
    *  existing recall/availability/describe lanes read the session. It applies
    *  the class grammar's type + region filters and binds the specific property
    *  (feed row) the client names; the later lanes then answer with THAT row. */
+  /** CLASS LOCATION FOR THE SET (the 20:35–20:54 capture): after the batch was
+   *  served, a plural location question («КАДЕ ТОЧНО СЕ НАОЃААТ?», «where are
+   *  they?», «каде?») answers the location of EVERY flat in the served set,
+   *  each labelled by its Евидентен број with its own landmark and pin. A
+   *  single flat on the table keeps the ordinary where-is lane (pairFlats
+   *  returns empty below two rows). */
+  private async resolveLocationForSetTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectAvailabilityAsk(text)
+      || detectAvailabilityPlural(text) || detectVisitInterest(text)
+      || detectPropertyChoice(text) || detectPositiveEval(text) || detectEnthusiasm(text)) return false;
+    const hit = parseLocationForSetClass(text);
+    if (!hit) return false;
+    const all = await this.deps.properties.getAll();
+    const rows = this.pairFlats(session, all, 'plural');
+    if (rows.length < 2) return false;
+    console.log(`[location-for-the-set] served=${rows.length} ebs=${rows.map(r => r.eb).join(',')} form=${hit.form}`);
+    await this.servePairLocations(session, rows, chatId, text, 'PAIR_LOCATION');
+    return true;
+  }
+
+  /** CLASS MULTIPLE QUESTIONS ALL ANSWERED (the 20:35–20:54 capture):
+   *  «KLIMA PARNO ?» asks two features in one breath; every asked feature gets
+   *  its own answer, in the order asked («Нема клима. Има парно.»). A heating
+   *  follow-up answers only heating. */
+  private async resolveMultipleQuestionsTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    if (isFeeTraffic(text) || detectFeeNag(text)) return false;
+    if (session.state === 'discovery' || session.state === 'idle') return false;
+    const hit = parseMultipleQuestionsClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    const namedOnTable = this.namedOnTableEb(session, text);
+    const bound = namedOnTable ?? inferPropertyId(text)
+      ?? s.propertyId ?? s.interestedPropertyId
+      ?? [...(s.lastServedEntities ?? [])].reverse()
+        .find(e => e.type === 'property' && e.propertyId !== undefined)?.propertyId
+      ?? (s.currentBatch ?? []).slice(-1)[0]
+      ?? (s.presentedIds ?? []).slice(-1)[0];
+    if (bound === undefined) return false;
+    const prop = await this.deps.properties.getByEb(bound).catch(() => undefined)
+      ?? await this.deps.properties.getById(bound).catch(() => undefined);
+    if (!prop) return false;
+    const answer = buildInfoAnswer(prop, { features: hit.features });
+    if (!answer) return false;
+    const statuses = hit.features.map(f => `${f}=${infoFeatureStatus(prop, f)}`);
+    const answeredCount = hit.features.filter(f => infoFeatureStatus(prop, f) !== 'unknown').length;
+    console.log(`[multiple-questions] answered ${answeredCount}/${hit.features.length} in order: ${statuses.join(', ')}`);
+    if (namedOnTable !== undefined || prop.eb !== s.propertyId) {
+      s.propertyId = prop.eb;
+      s.interestedPropertyId = prop.eb;
+    }
+    routeLog(chatId, text, 'INFO_ASK');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, answer, 'deterministic');
+    return true;
+  }
+
+  /** CLASS SALE/RENT MISMATCH CORRECTION: the EB is the subject of the
+   *  sentence; when the named/bound row trades in the OTHER market, answer the
+   *  correction at once and NEVER enter the availability/contact/fee path. */
+  private async resolveSaleRentMismatchTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    if (isFeeTraffic(text) || detectFeeNag(text)) return false;
+    const hit = parseSaleRentMismatchClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    const bound = s.propertyId ?? s.interestedPropertyId
+      ?? [...(s.lastServedEntities ?? [])].reverse().find(e => e.type === 'property' && e.propertyId !== undefined)?.propertyId
+      ?? (s.currentBatch ?? []).slice(-1)[0]
+      ?? (s.presentedIds ?? []).slice(-1)[0]
+      ?? [...(s.propertyHistory ?? [])].reverse()[0];
+    const eb = hit.eb ?? bound;
+    if (eb === undefined) return false;
+    const prop = await this.deps.properties.getByEb(eb).catch(() => undefined)
+      ?? await this.deps.properties.getById(eb).catch(() => undefined);
+    if (!prop || (prop.service !== 'buy' && prop.service !== 'rent')) return false;
+    const actual = prop.service;
+    // A MATCHING-MARKET ASK IS AN AVAILABILITY/INFO QUESTION, not a correction:
+    // «дали уште се издава» on a rent row and «is it still for sale» on a sale
+    // row keep their existing lanes. Direct correction statements
+    // (correction_to_*) still answer even though they name the actual market.
+    if (!hit.correction && actual === hit.askedService) return false;
+    const reply = actual === 'rent'
+      ? `Евидентен број ${prop.eb} е за изнајмување, не за продажба.`
+      : `Евидентен број ${prop.eb} е за продажба, не за изнајмување.`;
+    s.service = actual;
+    s.serviceInferred = undefined;
+    s.bothServices = undefined;
+    s.dualService = undefined;
+    s.propertyId = prop.eb;
+    s.interestedPropertyId = prop.eb;
+    s.askedEb = prop.eb;
+    s.ownerContactPending = undefined;
+    session.pendingActionProposal = undefined;
+    routeLog(chatId, text, 'NAMED_EB_REFERENCE');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic');
+    return true;
+  }
+
+  /** CLASS DISCOVERY ANSWER UNDERSTANDING: apply every criterion the answer
+   *  carried (type/rooms/rent/combination), then ask ONLY what is still missing
+   *  or present the now-complete search. Never re-ask an answered criterion. */
+  private async resolveDiscoveryAnswerTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    if (session.state !== 'discovery') return false;
+    if (isFeeTraffic(text) || detectFeeNag(text)) return false;
+    // An explicit house/business word in the same message belongs to the
+    // property-type filter resolver: «куќа под 500 евра месечно» contains a
+    // rent-answer substring, but the type lock must land before any serve.
+    if (parsePropertyTypeFilterClass(text)?.type) return false;
+    const hit = parseDiscoveryAnswerClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    if (hit.service === 'rent') {
+      s.service = 'rent';
+      s.serviceInferred = undefined;
+      s.bothServices = undefined;
+      s.dualService = undefined;
+    }
+    if (hit.bedroomsPlus !== undefined) {
+      s.bedroomsMin = hit.bedroomsPlus;
+      s.bedroomsMax = 6;
+      s.bedroomsPlus = true;
+      s.bedroomsAlt = undefined;
+      s.bedrooms = undefined;
+      s.categoryBudgets = undefined;
+      s.categoryDrained = undefined;
+      s.categoryDrainedTold = undefined;
+    } else if (hit.bedrooms !== undefined) {
+      s.bedrooms = hit.bedrooms;
+      s.bedroomsMin = undefined;
+      s.bedroomsMax = undefined;
+      s.bedroomsAlt = undefined;
+      s.bedroomsPlus = undefined;
+      s.categoryBudgets = undefined;
+      s.categoryDrained = undefined;
+      s.categoryDrainedTold = undefined;
+    }
+    if (hit.budget !== undefined) {
+      s.budget = hit.budget;
+      s.budgetWaived = undefined;
+    }
+    const missing = discoveryAskCriteria(s, assistantTexts(session));
+    let reply: string;
+    if (missing.length > 0) {
+      reply = buildDiscoveryAsk(s, assistantTexts(session));
+    } else {
+      const beforeState = session.state;
+      session.state = 'presentation';
+      const pool = await this.loadProps(session, false, false, true).catch(() => [] as Property[]);
+      const batch = this.categoryInvariant(s, pool).slice(0, 2);
+      if (batch.length > 0) {
+        routeLog(chatId, text, 'DISCOVERY_CHANGE');
+        await this.serveBatch(session, batch, 'Еве ги опциите што одговараат на Вашите критериуми:', 'DISCOVERY_ANSWER_UNDERSTANDING', 'discovery.answer');
+        return true;
+      }
+      session.state = beforeState;
+      reply = noMatchLine(s.location, assistantTexts(session), this.searchPlaceLabel(session))
+        ?? 'Во моментов немам имот што одговара на Вашите критериуми.';
+    }
+    routeLog(chatId, text, 'DISCOVERY_CHANGE');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic');
+    return true;
+  }
+
+  /** CLASS provision-ask-answer (the 13:36 capture, expanded wording): a
+   *  commission question in the rent context ALWAYS gets the provision answer
+   *  (bank provision.ask.rent) — never the property card, never a rung. The
+   *  parser is the class grammar (scripts/languages/typos); resistance, fee
+   *  nags and the who-pays question stand down to their own lanes. */
+  private async resolveProvisionAskClassTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (detectProvisionResistance(text) || detectProvisionWho(text)
+      || detectProvisionAgencyWho(text) || detectFeePaymentAgreement(text)
+      || detectFeeComplaint(text)) return false;
+    const hit = parseProvisionAskClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    let svc = s.service;
+    if (svc !== 'rent') {
+      const bound = s.propertyId ?? s.interestedPropertyId ?? s.askedEb
+        ?? (s.currentBatch ?? []).slice(-1)[0]
+        ?? (s.lastServedEntities ?? []).slice().reverse().find(e => e.type === 'property')?.propertyId;
+      if (bound !== undefined) {
+        const p = await this.deps.properties.getByEb(bound).catch(() => undefined)
+          ?? await this.deps.properties.getById(bound).catch(() => undefined);
+        if (p?.service === 'rent') svc = 'rent';
+      }
+    }
+    // Buy/agnostic sessions keep their existing pinned provision lane (0% /
+    // the neither script); this class is the rent commission answer.
+    if (svc !== 'rent') return false;
+    const answer = pickVariant('provision.ask.rent', { recent: assistantTexts(session) })
+      ?? buildProvisionAsk('rent');
+    console.log(`[provision-ask] provision-ask resolved: the provision answer; not the property card; form=${hit.form} variant=${JSON.stringify(hit.variant)}`);
+    routeLog(chatId, text, 'PROVISION_ASK');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, answer, 'deterministic');
+    return true;
+  }
+
+  /** CLASS discovered-facts-memory (the 13:24 capture): the region, the
+   *  bedrooms and the rent are ONE spec kept across turns. «300» in the
+   *  discovery context is the rent, never an EB; the handler serves only the
+   *  full-spec matches (never a city-wide variety). */
+  private async resolveDiscoveredFactsClassTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (detectFeeNag(text) || detectProvisionResistance(text) || detectVisitCancellation(text)) return false;
+    const hit = parseDiscoveredFactsClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    const discoveryForm = ['region_wish', 'region_only', 'type_wish'].includes(hit.form);
+    // THE MEMORY GATE: the bare bedroom/rent forms overlap the general
+    // discovery-answer class (house / other-area discovery), which keeps its
+    // own lane. They enter this class only when the discovered-facts memory
+    // exists or the standing area IS Gjorče (the 13:24 capture).
+    const memoryContext = !!s.discoveredFacts || s.location === 'Ѓорче Петров';
+    if (!discoveryForm && !memoryContext) return false;
+
+    const facts = { ...(s.discoveredFacts ?? {}) };
+    if (!discoveryForm) {
+      if (facts.location === undefined && s.location) facts.location = s.location;
+      if (facts.service === undefined && (s.service === 'rent' || s.service === 'buy')) facts.service = s.service;
+      if (facts.bedrooms === undefined && s.bedrooms !== undefined) facts.bedrooms = s.bedrooms;
+    }
+    if (hit.location) {
+      facts.location = hit.location;
+      s.location = hit.location;
+      s.anywhere = undefined;
+    }
+    if (hit.service) {
+      facts.service = hit.service;
+      s.service = hit.service;
+      s.serviceInferred = undefined;
+      s.bothServices = undefined;
+      s.dualService = undefined;
+    }
+    if (hit.type) {
+      facts.type = hit.type;
+      s.flat = true;
+      s.house = false;
+      s.business = undefined;
+      s.plac = undefined;
+    }
+    if (hit.studio) {
+      facts.type = 'гарсоњера';
+      s.garsonjera = true;
+      s.flat = true;
+      s.house = false;
+      s.business = undefined;
+      s.plac = undefined;
+    }
+    if (hit.bedrooms !== undefined) {
+      facts.bedrooms = hit.bedrooms;
+      s.bedrooms = hit.bedrooms;
+      s.bedroomsMin = undefined;
+      s.bedroomsMax = undefined;
+      s.bedroomsAlt = undefined;
+      s.bedroomsPlus = undefined;
+      s.flat = true;
+      s.house = false;
+      s.categoryBudgets = undefined;
+      s.categoryDrained = undefined;
+      s.categoryDrainedTold = undefined;
+    }
+    if (hit.rentBudget !== undefined) {
+      facts.rentBudget = hit.rentBudget;
+      s.budget = String(hit.rentBudget);
+      s.budgetWaived = undefined;
+    }
+    s.discoveredFacts = facts;
+    if (facts.location) s.location = facts.location;
+    if (facts.bedrooms !== undefined && s.bedrooms === undefined) s.bedrooms = facts.bedrooms;
+    if (facts.rentBudget !== undefined && !s.budget) s.budget = String(facts.rentBudget);
+    if (facts.service && !s.service) s.service = facts.service;
+    if (facts.service === 'rent' || s.service === 'rent') {
+      if (hit.type || discoveryForm || hit.form === 'bedrooms_only' || hit.form === 'bedrooms_rent_bare') {
+        s.flat = true;
+        s.house = false;
+      }
+    }
+
+    const complete = !!facts.location && facts.bedrooms !== undefined
+      && facts.rentBudget !== undefined
+      && (facts.service === 'rent' || s.service === 'rent');
+    if (!complete) {
+      session.state = 'discovery';
+      const reply = buildDiscoveryAsk(s, assistantTexts(session));
+      console.log(`[discovered-facts] recorded facts: location=${facts.location ?? '?'}, bedrooms=${facts.bedrooms ?? '?'}, rent=${facts.rentBudget ?? '?'}; the '300' is the rent, not the EB; remaining criterion asked`);
+      routeLog(chatId, text, 'DISCOVERY_CHANGE');
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, reply, 'deterministic');
+      return true;
+    }
+
+    const all = await this.deps.properties.getAll().catch(() => [] as Property[]);
+    const wantRent = facts.rentBudget!;
+    const rows = all.filter(p => {
+      if (p.service !== 'rent') return false;
+      if (p.house === true || p.business === true || p.plac === true) return false;
+      if (p.bedrooms !== facts.bedrooms) return false;
+      if (p.price === undefined || p.price > wantRent) return false;
+      if (facts.location && !locMatches(p.location ?? '', facts.location)) return false;
+      return true;
+    }).sort((a, b) => a.eb - b.eb);
+    const ids = rows.map(p => p.id);
+    s.currentBatch = ids;
+    s.servedSet = rows.map(p => p.eb);
+    s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...ids])];
+    s.askedEbs = [...new Set([...(s.askedEbs ?? []), ...rows.map(p => p.eb)])];
+    s.describedEbs = [...new Set([...(s.describedEbs ?? []), ...ids])];
+    s.propertyHistory = [...new Set([...(s.propertyHistory ?? []), ...rows.map(p => p.eb)])].slice(-20);
+    s.lastServedEntities = rows.map(p => ({ type: 'property' as const, propertyId: p.eb }));
+    if (rows.length > 0) {
+      s.propertyId = rows[0]!.eb;
+      s.interestedPropertyId = rows[0]!.eb;
+      s.askedEb = rows[0]!.eb;
+    }
+    session.state = 'presentation';
+    const locLabel = displayAreaName(facts.location ?? '');
+    let reply: string;
+    if (rows.length > 0) {
+      const typeLabel = facts.bedrooms === 2 ? 'двособен стан' : facts.bedrooms === 3 ? 'трисобен стан' : `${facts.bedrooms} соби`;
+      const intro = `Еве ги становите во ${locLabel} што одговараат на сите Ваши критериуми (${typeLabel}, до ${wantRent} евра):`;
+      reply = `${intro}\n\n${rows.map(p => buildPropertyCard(p)).join('\n\n')}`;
+    } else {
+      reply = `За жал, во ${locLabel} моментално немам двособен стан до ${wantRent} евра во понудата.`;
+    }
+    const locLog = facts.location === 'Ѓорче Петров' ? 'Gjorče' : (facts.location ?? '?');
+    console.log(`[discovered-facts] discovered facts: location = ${locLog}, bedrooms = ${facts.bedrooms}, rent = ${wantRent}; the served properties match all the specs; the '300' is the rent, not the EB; served=[${rows.map(p => p.eb).join(', ')}]`);
+    routeLog(chatId, text, 'DISCOVERY_CHANGE');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic',
+      rows.map(p => ({ type: 'property' as const, propertyId: p.eb })));
+    return true;
+  }
+
+  /** CLASS served-set-property-query (the 13:33 capture): «which of the flats
+   *  has X?» filters the SERVED SET only. The feed's other stock is never the
+   *  source and never appears in the reply. */
+  private async resolveServedSetPropertyQueryTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return false;
+    const hit = parseServedSetPropertyQueryClass(text);
+    if (!hit) return false;
+    const servedIds = (session.slots.servedSet?.length ?? 0) > 0
+      ? [...new Set(session.slots.servedSet!)]
+      : this.servedSetFor(session);
+    if (servedIds.length === 0) return false;
+    const rows: Property[] = [];
+    for (const id of servedIds) {
+      const p = await this.deps.properties.getByEb(id).catch(() => undefined)
+        ?? await this.deps.properties.getById(id).catch(() => undefined);
+      if (p) rows.push(p);
+    }
+    if (rows.length === 0) return false;
+    const hasFeature = (p: Property, key: string): boolean => {
+      const feats = (p.features ?? []).map(f => String(f).toLowerCase());
+      const det = String(p.details ?? '').toLowerCase();
+      switch (key) {
+        case 'лифт': return feats.some(f => f.includes('лифт') || f.includes('lift'));
+        case 'паркинг': return feats.some(f => f.includes('паркинг') || f.includes('parking'));
+        case 'гаража': return feats.some(f => f.includes('гараж') || f.includes('garage') || f.includes('garaz'));
+        case 'греење': return feats.some(f => f.startsWith('греење') || f.includes('парно') || f.includes('струја'));
+        case 'тераса': return feats.some(f => f.includes('терас') || f.includes('балкон'));
+        case 'подрум': return feats.some(f => f.includes('подрум') || f.includes('сутерен')) || /подрум|сутерен/iu.test(det);
+        case 'наместен': return feats.some(f => f.includes('наместен') || f.includes('опремен'));
+        case 'клима': return feats.some(f => f.includes('клима'));
+        case 'реновиран': return feats.some(f => f.includes('реновиран')) || /реновиран/iu.test(det);
+        case 'двор': return feats.some(f => f.includes('двор') || f.includes('градина'));
+        default: return false;
+      }
+    };
+    const asksParking = hit.features.includes('паркинг');
+    const asksGarage = hit.features.includes('гаража');
+    const tests: Array<(p: Property) => boolean> = [];
+    let parkingGroupAdded = false;
+    for (const f of hit.features) {
+      if (f === 'паркинг' || f === 'гаража') {
+        if (asksParking && asksGarage) {
+          if (!parkingGroupAdded) {
+            tests.push(p => hasFeature(p, 'паркинг') || hasFeature(p, 'гаража'));
+            parkingGroupAdded = true;
+          }
+        } else {
+          tests.push(p => hasFeature(p, f));
+        }
+      } else {
+        tests.push(p => hasFeature(p, f));
+      }
+    }
+    const matches = rows.filter(p => tests.every(fn => fn(p)));
+    const labelMk = (() => {
+      const parts: string[] = [];
+      let pg = false;
+      for (const f of hit.features) {
+        if (f === 'паркинг' || f === 'гаража') {
+          if (asksParking && asksGarage) { if (!pg) { parts.push('паркинг/гаража'); pg = true; } }
+          else parts.push(f);
+        } else parts.push(f === 'греење' ? 'парно' : f);
+      }
+      return parts.join(' + ');
+    })();
+    const labelEn = (() => {
+      const map: Record<string, string> = {
+        'лифт': 'lift', 'греење': 'central heating', 'тераса': 'terrace',
+        'подрум': 'basement', 'наместен': 'furnished', 'клима': 'air conditioning',
+        'реновиран': 'renovated', 'двор': 'yard',
+      };
+      const parts: string[] = [];
+      let pg = false;
+      for (const f of hit.features) {
+        if (f === 'паркинг' || f === 'гаража') {
+          if (asksParking && asksGarage) { if (!pg) { parts.push('parking/garage'); pg = true; } }
+          else parts.push(f === 'паркинг' ? 'parking' : 'garage');
+        } else parts.push(map[f] ?? f);
+      }
+      return parts.join(' + ');
+    })();
+    const lines = matches.map(p => {
+      const bits = [`Евидентен број ${p.eb}`, ownerPropertyLabels(p).type];
+      if (p.location) bits.push(`во ${displayAreaName(p.location)}`);
+      if (p.sqm !== undefined) bits.push(`${p.sqm} м²`);
+      if (p.price !== undefined) bits.push(`${p.price.toLocaleString('mk-MK')} евра${p.service === 'rent' ? ' месечно' : ''}`);
+      return `• ${bits.join(' — ')}`;
+    });
+    const reply = matches.length > 0
+      ? `Од понудените станови, на бараните критериуми (${labelMk}) одговараат:\n${lines.join('\n')}`
+      : `Од понудените станови, ниту еден не ги исполнува бараните критериуми (${labelMk}).`;
+    if (matches.length > 0) {
+      session.slots.currentBatch = matches.map(p => p.id);
+      session.slots.lastServedEntities = matches.map(p => ({ type: 'property' as const, propertyId: p.eb }));
+    }
+    console.log(`[served-set-query] served-set property query resolved: filter the served set by ${labelEn}; the matching served-set properties served; served=[${servedIds.join(', ')}] matches=[${matches.map(p => p.eb).join(', ')}]`);
+    routeLog(chatId, text, 'NAMED_EB_REFERENCE');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic',
+      matches.map(p => ({ type: 'property' as const, propertyId: p.eb })));
+    // THE SERVED-SET SOURCE SURVIVES THE FILTER: sendRaw records the answer's
+    // named cards (the matches) as the last served entities, but the record
+    // this query FILTERED (the whole set the client is asking about) must stay
+    // intact for the next «which of the flats» follow-up.
+    session.slots.servedSet = [...servedIds];
+    this.deps.sessions.set(session);
+    return true;
+  }
+
+  /** CLASS served-set-availability (the [19:28] capture): «DALI SE OVIE
+   *  STANOVI SLOBODNI ?» asks about EVERY served property, not only the last
+   *  one left in currentBatch. The flow's served set (interrupted-serve
+   *  served + actually shown promised remainder, else last multi-card set, else
+   *  every shown card) is the source; each row answers from its own column. */
+  private async resolveServedSetAvailabilityTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (isFeeTraffic(text) || detectFeeWhy(text) || detectFeeNag(text)
+      || detectFeeComplaint(text) || detectFeeSurprise(text)
+      || detectProvisionAsk(text) || detectProvisionWho(text)) return false;
+    if (detectMoreStockRequest(text) || session.slots.viewingFeeAgreed) return false;
+    const hit = parseServedSetAvailabilityClass(text);
+    if (!hit) return false;
+    // A named EB is the named-pair/single lane's subject; this class is the
+    // set-reference ask («овие станови», «these flats»).
+    if (ebNumbersInText(text).length > 0) return false;
+    const served = this.servedAvailabilitySet(session);
+    if (served.length < 2) return false;
+    const resolved = await Promise.all(served.map(async eb => {
+      const p = await this.deps.properties.getByEb(eb).catch(() => undefined)
+        ?? await this.deps.properties.getById(eb).catch(() => undefined);
+      return { eb, p };
+    }));
+    const rows = resolved.filter((x): x is { eb: number; p: Property } => !!x.p).map(x => x.p);
+    if (rows.length === 0) return false;
+    const svc = session.slots.service ?? rows[0]!.service ?? 'buy';
+    const lines = resolved.map(({ eb, p }) => {
+      if (!p) {
+        noteTurnFact(this.turn.audit, `availability:${eb}`, 'gone');
+        return `Евидентен број ${eb} повеќе не се наоѓа во нашата понуда.`;
+      }
+      noteTurnFact(this.turn.audit, `availability:${eb}`, availabilityOf(p).kind);
+      const claim = buildAvailabilityClaim(p, { recent: assistantTexts(session) }).replace(/\.$/u, '');
+      return `${boundFlatIdentity(p)} — ${claim}.`;
+    });
+    const feeLine = pickVariant(svc === 'rent' ? 'fee.ask.rent' : 'fee.ask.buy', { recent: assistantTexts(session) })
+      ?? buildFeeAsk(svc);
+    const answer = `${lines.join('\n')}\n\n${extendFeeAskForCount(feeLine, svc, rows.length)}`;
+    session.state = 'closing';
+    session.slots.presentedIds = [...new Set([
+      ...(session.slots.presentedIds ?? []),
+      ...served,
+    ])];
+    if (!session.slots.service && (svc === 'buy' || svc === 'rent')) session.slots.service = svc;
+    session.slots.visitEbs = rows.map(p => p.eb);
+    session.slots.visitWanted = true;
+    session.slots.ownerContactPending = true;
+    session.slots.feeDisclosed = true;
+    session.slots.servedSet = [...served];
+    console.log(`[served-set-availability] served-set availability resolved: served=[${served.join(', ')}]; every served property answers its own state; not just the last one; form=${hit.form}; variant=${JSON.stringify(hit.variant)}`);
+    routeLog(chatId, text, 'AVAILABILITY_PLURAL');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, answer, 'deterministic',
+      served.map(eb => ({ type: 'property' as const, propertyId: eb })));
+    return true;
+  }
+
+  /** CLASS two-properties-visit (the 13:42 capture): the pair [82, 84] is ONE
+   *  visit set. The ask shows both cards; the arrange speaks the visit
+   *  protocol and the contact ask for BOTH owners; the route that follows is
+   *  built over both stops. */
+  private async resolveTwoPropertiesVisitTurn(
+    session: ChatSession,
+    chatId: string,
+    text: string,
+  ): Promise<boolean> {
+    if (detectVisitCancellation(text) || detectFeeNag(text) || detectProvisionResistance(text)) return false;
+    const hit = parseTwoPropertiesVisitClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    const contextPair = (() => {
+      for (const candidate of [s.visitEbs, s.resolvedVisitSet, s.servedSet, s.currentBatch]) {
+        if (candidate && candidate.length === 2) return [...new Set(candidate)];
+      }
+      return [] as number[];
+    })();
+
+    if (hit.form === 'both_marker') {
+      if (session.pendingActionProposal || (session.pendingQuestions?.length ?? 0) > 0) return false;
+      if (!['presentation', 'property_query', 'closing'].includes(session.state)) return false;
+      if (contextPair.length !== 2) return false;
+    }
+    const wanted = hit.form === 'ask_for_pair' || hit.form === 'pair_numbers'
+      ? (hit.ebs.length >= 2 ? hit.ebs.slice(0, 2) : [])
+      : hit.form === 'arrange_pair'
+        ? (hit.ebs.length >= 2 ? hit.ebs.slice(0, 2) : contextPair)
+        : contextPair;
+    if (wanted.length !== 2) return false;
+    const rows: Property[] = [];
+    for (const eb of wanted) {
+      const p = await this.deps.properties.getByEb(eb).catch(() => undefined)
+        ?? await this.deps.properties.getById(eb).catch(() => undefined);
+      if (p) rows.push(p);
+    }
+    if (rows.length !== 2) return false;
+    const pair = rows.map(p => p.eb);
+    const pairIds = rows.map(p => p.id);
+    const rememberPair = (): void => {
+      s.currentBatch = [...pairIds];
+      s.presentedIds = [...new Set([...(s.presentedIds ?? []), ...pairIds])];
+      s.askedEbs = [...new Set([...(s.askedEbs ?? []), ...pair])];
+      s.describedEbs = [...new Set([...(s.describedEbs ?? []), ...pairIds])];
+      s.servedSet = [...pair];
+      s.propertyHistory = [...new Set([...(s.propertyHistory ?? []), ...pair])].slice(-20);
+      s.lastServedEntities = rows.map(p => ({ type: 'property' as const, propertyId: p.eb }));
+      s.lastNamedSet = [...pair];
+      s.visitEbs = [...pair];
+      s.resolvedVisitSet = [...pair];
+      s.resolvedVisitTurn = session.turnSeq;
+      s.propertyId = rows[0]!.eb;
+      s.interestedPropertyId = rows[0]!.eb;
+      s.askedEb = rows[0]!.eb;
+      session.pendingActionProposal = undefined;
+      session.pendingQuestions = undefined;
+      s.moreOfferPending = undefined;
+      s.moreOfferInbound = undefined;
+      if (!s.service && rows[0]!.service) s.service = rows[0]!.service;
+    };
+
+    if (hit.form === 'ask_for_pair' || hit.form === 'pair_numbers' || hit.form === 'both_marker') {
+      rememberPair();
+      session.state = 'presentation';
+      let reply: string;
+      if (hit.form === 'both_marker') {
+        reply = `Еве ги двата станови: Евидентен број ${pair[0]} и Евидентен број ${pair[1]}.\n\nДали да ги договорам посетите за двата?`;
+      } else {
+        const lines = rows.map(p => {
+          const bits = [`Евидентен број ${p.eb} — ${ownerPropertyLabels(p).type}`];
+          if (p.location) bits.push(`во ${displayAreaName(p.location)}`);
+          if (p.sqm !== undefined) bits.push(`${p.sqm} м²`);
+          if (p.bedrooms !== undefined) {
+            const beds = p.bedrooms - 1;
+            if (beds > 0) bits.push(beds === 1 ? 'една спална' : beds === 2 ? 'две спални' : `${beds} спални`);
+          }
+          if (p.price !== undefined) bits.push(`${p.price.toLocaleString('mk-MK')} евра${p.service === 'rent' ? ' месечно' : ''}`);
+          return `• ${bits.join(', ')}`;
+        });
+        reply = `Еве ги и двата:\n${lines.join('\n')}\nЗа кој од нив сакате повеќе детали?`;
+      }
+      console.log(`[two-properties-visit] two-properties visit resolved: [${pair.join(', ')}]; the visit protocol and the owner contact for both; not one; form=${hit.form}`);
+      routeLog(chatId, text, 'NAMED_EB_REFERENCE');
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, reply, 'deterministic',
+        rows.map(p => ({ type: 'property' as const, propertyId: p.eb })));
+      return true;
+    }
+
+    // arrange_pair: the visit protocol and the contact ask are for BOTH owners.
+    rememberPair();
+    s.visitWanted = true;
+    s.ownerContactPending = false;
+    s.feeDisclosed = undefined;
+    s.viewingFeeAgreed = true;
+    const asksSent = s.contactAsks ?? 0;
+    s.contactAsks = asksSent + 1;
+    const ask = pickVariant('contact.ask.name.phone', { recent: assistantTexts(session) })
+      ?? buildContactAsk(s, assistantTexts(session));
+    const subject = `Посетата е за двата стана: ${rows.map(p => `Евидентен број ${p.eb}${p.location ? ` (${displayAreaName(p.location)})` : ''}`).join(' и ')}.`;
+    const reply = `${subject}\n\n${asksSent === 0 ? 'Одлично. ' : ''}${pluralizeOwnerRefs(ask)}`;
+    session.state = 'contact_collection';
+    console.log(`[two-properties-visit] two-properties visit resolved: [${pair.join(', ')}]; the visit protocol and the owner contact for both; not one; form=${hit.form}`);
+    routeLog(chatId, text, 'NAMED_EB_REFERENCE');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, reply, 'deterministic',
+      rows.map(p => ({ type: 'property' as const, propertyId: p.eb })));
+    return true;
+  }
+
+  /** CLASS PROPERTY TYPE FILTER: canonical type/budget lock before the normal
+   *  funnel/presentation reads the session. An explicit house/business noun in
+   *  any generated inflection/typo must survive even when the generic slot
+   *  extractor does not recognise that surface form. When the lock completes
+   *  the criteria, present the category-filtered pool directly so an unknown
+   *  typo surface can never fall into the offtopic fast path. */
+  private async resolvePropertyTypeFilterTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    const hit = parsePropertyTypeFilterClass(text);
+    if (!hit) return false;
+    const s = session.slots;
+    if (hit.type === 'business') {
+      s.business = true;
+      s.house = undefined; s.plac = undefined; s.flat = undefined; s.garsonjera = undefined;
+      s.residential = undefined;
+    } else if (hit.type === 'house') {
+      s.house = true;
+      s.business = undefined; s.plac = undefined; s.flat = undefined; s.garsonjera = undefined;
+      s.residential = undefined;
+    }
+    if (hit.type) {
+      s.categoryBudgets = undefined;
+      s.categoryDrained = undefined;
+      s.categoryDrainedTold = undefined;
+    }
+    if (hit.budget) {
+      s.budget = hit.budget;
+      s.budgetWaived = undefined;
+    }
+    if (!this.slotsComplete(session)) return false;
+    const beforeState = session.state;
+    session.state = 'presentation';
+    const pool = await this.loadProps(session, false, false, true).catch(() => [] as Property[]);
+    const batch = this.categoryInvariant(s, pool).slice(0, 2);
+    if (batch.length === 0) {
+      session.state = beforeState;
+      return false;
+    }
+    const label = hit.type === 'business' ? 'деловни простори' : 'куќи';
+    await this.serveBatch(session, batch, `Еве ги ${label} што одговараат на Вашите критериуми:`, 'PROPERTY_TYPE_FILTER', 'property.type.filter');
+    return true;
+  }
+
   private async preResolveV1Property(session: ChatSession, text: string): Promise<{ reply: string; proposal?: ActionProposalInput; entities?: ServedEntity[] } | undefined> {
     // CLASS single-property-visit-ask: a WHEN question about one flat belongs
     // to the visit-timing lane, never to the property-match/info resolver.
@@ -6170,7 +6862,7 @@ export class InboundHandler {
           if (ref.studio === true) return p.studio === true;
           return p.house !== true && p.business !== true && p.plac !== true;
         };
-        let rows = all.filter(matchesType);
+        let rows = this.categoryInvariant(s, all.filter(matchesType));
         if (s.service) rows = rows.filter(p => !p.service || p.service === s.service);
         // A BARE AVAILABILITY/INFO QUESTION ABOUT THE BOUND FLAT (the [21:26]
         // capture): with no type, area, place or recall the sentence names
@@ -10252,7 +10944,13 @@ export class InboundHandler {
       if (parts.length >= 2) return parts.join(' или ');
     }
     let beds: string | undefined;
-    if (session.slots.bedroomsAlt && session.slots.bedroomsMin !== undefined && session.slots.bedroomsMax !== undefined) {
+    if (session.slots.bedroomsPlus && session.slots.bedroomsMin !== undefined) {
+      const lo = session.slots.bedroomsMin - 1;
+      beds = lo === 1 ? 'една или повеќе спални'
+        : lo === 2 ? 'две или повеќе спални'
+        : lo === 3 ? 'три или повеќе спални'
+        : `${lo} или повеќе спални`;
+    } else if (session.slots.bedroomsAlt && session.slots.bedroomsMin !== undefined && session.slots.bedroomsMax !== undefined) {
       const lo = session.slots.bedroomsMin - 1;
       const hi = session.slots.bedroomsMax - 1;
       beds = lo === 1 && hi === 2 ? 'една или две спални' : `${lo} или ${hi} спални`;
@@ -13448,6 +14146,27 @@ export class InboundHandler {
       viewingFeeAgreed: session.slots.viewingFeeAgreed,
       pendingActionProposal: session.pendingActionProposal,
     };
+    // CLASS six fixes (2026-12-28): fee-nag deterministic / fee complaint,
+    // owner price-change client decision, owner term confirmation, and the
+    // deterministic see-you-there closing. These run before every generic lane
+    // so the fee-nag never reaches the LLM/contact collection and the closing
+    // never reaches the LLM.
+    // FIVE CLASSES (2026-12-28, the 13:24–13:43 captures): the commission ask,
+    // the discovered-facts memory, the served-set filter and the two-property
+    // visit run before the generic property/feature/discovery lanes so none of
+    // them can serve a card, a new set, or EB 300-by-ghost instead. The
+    // provision ask runs BEFORE the fee-nag class: an English fee-shaped
+    // «do you charge commission» / «how do you charge commission» is a
+    // commission question (provision answer), not viewing-fee resistance.
+    if (await this.resolveProvisionAskClassTurn(session, chatId, text)) return;
+    if (await this.resolveFeeNagClassTurn(session, chatId, text)) return;
+    if (await this.resolveDiscoveredFactsClassTurn(session, chatId, text)) return;
+    if (await this.resolveServedSetPropertyQueryTurn(session, chatId, text)) return;
+    if (await this.resolveServedSetAvailabilityTurn(session, chatId, text)) return;
+    if (await this.resolveTwoPropertiesVisitTurn(session, chatId, text)) return;
+    if (await this.resolvePriceChangeDecisionTurn(session, chatId, text)) return;
+    if (await this.resolveOwnerTermConfirmationTurn(session, chatId, text)) return;
+    if (await this.resolveSeeYouThereTurn(session, chatId, text, opts.rawText ?? text)) return;
     // INTERRUPTED SERVE (the 15:29 capture): a new reference (specific flat /
     // criterion / question) interrupts an active promised serve — pause and
     // record the served/leftover/remaining sets and answer the new reference
@@ -13800,6 +14519,9 @@ export class InboundHandler {
                 : 'Ги подредив опциите од најнајевтино до најскапо')
           : 'Ги подредив опциите според Вашето барање';
         const reply = `${dirCopy}:\n\n${next.map(p => buildPropertyCard(p)).join('\n\n')}`;
+        if (listSort && listSort.key === 'sqm') {
+          console.log(`[list-by-square-meters] list-by-square-meters resolved: sort key = m², sort direction = ${listSort.dir === 'asc' ? 'ascending' : 'descending'}; the list served; order=[${next.map(p => p.eb).join(', ')}]`);
+        }
         routeLog(chatId, text, 'SORT_FILTER');
         pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
         pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
@@ -13808,6 +14530,18 @@ export class InboundHandler {
         return;
       }
     }
+    // CLASS repair trio (2026-12-27): correction before every availability /
+    // contact lane; discovery answers apply every carried criterion before the
+    // funnel asks again; property-type words survive every generated surface.
+    if (await this.resolveSaleRentMismatchTurn(session, chatId, text)) return;
+    if (await this.resolveDiscoveryAnswerTurn(session, chatId, text)) return;
+    if (await this.resolvePropertyTypeFilterTurn(session, chatId, text)) return;
+    // CLASS location-for-the-set (the 20:35–20:54 capture): a plural location
+    // ask after the pair was served answers every flat in the set.
+    if (await this.resolveLocationForSetTurn(session, chatId, text)) return;
+    // CLASS multiple-questions-all-answered (the same capture): answer every
+    // asked feature in the asked order with its own sentence.
+    if (await this.resolveMultipleQuestionsTurn(session, chatId, text)) return;
     // CLASS one-more-to-serve (the [10:51] capture): «ДАЈ ДА ГО ВИДАМ И ТРЕТИОТ»
     // serves the one offered remainder (the third flat) before the pending
     // two-target clarification can read the bare agreement as ambiguous.
@@ -21662,10 +22396,13 @@ export class InboundHandler {
       const namedPair = namedPlural.length >= 2 || typedEbs.length >= 2;
       const namedSetAsk = namedPair || besideSubject.length === 2;
       const namedSet = [...new Set([...namedPlural, ...typedEbs])];
+      const servedForPlural = this.servedAvailabilitySet(session);
       const pluralEbs = namedPair
         ? namedSet
         : besideSubject.length === 2
         ? besideSubject
+        : servedForPlural.length >= 2
+        ? servedForPlural
         : [...new Set([
           ...(session.slots.currentBatch ?? []),
           ...(session.slots.presentedIds ?? []),
@@ -21763,7 +22500,8 @@ export class InboundHandler {
           pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
           pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
           this.deps.sessions.set(session);
-          await this.sendRaw(session, answer, 'deterministic');
+          await this.sendRaw(session, answer, 'deterministic',
+            rows.map(p => ({ type: 'property' as const, propertyId: p.eb })));
           return;
         }
       }
@@ -24251,9 +24989,13 @@ export class InboundHandler {
       // Room-count convention: slots store ROOMS ("2 спални" → 3); speak beds.
       // RANGE ([09:17]): speak the spoken band ("една или две спални").
       const spokenBeds = session.slots.bedrooms ? session.slots.bedrooms - 1 : undefined;
-      const rangeBeds = session.slots.bedroomsMin !== undefined && session.slots.bedroomsMax !== undefined
+      const plusLo = session.slots.bedroomsPlus && session.slots.bedroomsMin !== undefined
+        ? session.slots.bedroomsMin - 1 : undefined;
+      const rangeBeds = plusLo === undefined && session.slots.bedroomsMin !== undefined && session.slots.bedroomsMax !== undefined
         ? [session.slots.bedroomsMin - 1, session.slots.bedroomsMax - 1] : undefined;
-      const bedsLabel = rangeBeds
+      const bedsLabel = plusLo !== undefined
+        ? (plusLo === 1 ? 'една или повеќе спални' : plusLo === 2 ? 'две или повеќе спални' : plusLo === 3 ? 'три или повеќе спални' : `${plusLo} или повеќе спални`)
+        : rangeBeds
         ? (rangeBeds[0] === 1 ? 'една или две спални' : `${rangeBeds[0]} или ${rangeBeds[1]} спални`)
         : spokenBeds === 1 ? 'една спална'
         : spokenBeds === 2 ? 'две спални'
@@ -29815,10 +30557,268 @@ ${contactReminder}`;
     return at ? formatVisitDate(at) : term;
   }
 
+  /** CLASS fee-nag-deterministic / fee-nag-not-caught (Bugs 1/2): a fee
+   *  challenge or complaint after fee disclosure is answered by the existing
+   *  deterministic fee ladder, never the LLM and never contact collection. */
+  private async resolveFeeNagClassTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    const classified = parseFeeNagClass(text);
+    if (!classified) return false;
+    const disclosed = session.slots.feeDisclosed === true || (session.slots.feeRejections ?? 0) > 0;
+    if (!disclosed || session.slots.viewingFeeAgreed === true) return false;
+    if (session.state !== 'closing' && session.state !== 'presentation') return false;
+    if (session.slots.propertyId === undefined && session.slots.interestedPropertyId === undefined
+      && (session.slots.presentedIds?.length ?? 0) === 0) return false;
+    const served = this.serveFeeNagLadder(session);
+    if (classified.cls === 'fee-nag-deterministic') {
+      console.log(`[fee-nag-deterministic] fee-nag resolved: the deterministic fee-nag answer; not the LLM; form=${classified.form}; bank=${served.bankKey}; rung=${served.rung}`);
+    } else {
+      console.log(`[fee-nag-not-caught] fee-nag caught: the fee complaint; the deterministic fee-nag answer; not the contact collection; form=${classified.form}; bank=${served.bankKey}; rung=${served.rung}`);
+    }
+    routeLog(chatId, text, classified.cls === 'fee-nag-deterministic' ? 'FEE_NAG_DETERMINISTIC' : 'FEE_NAG_NOT_CAUGHT');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: served.reply }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, served.reply, 'deterministic:fee-nag-class');
+    return true;
+  }
+
+  /** CLASS owner-price-change decision (Bug 3): after the class relay the
+   *  client's yes books the first-turn visit and a no offers alternatives
+   *  from the agency list (never the repriced flat). */
+  private async resolvePriceChangeDecisionTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    if (session.state !== 'time_confirm' || session.slots.priceChangePending !== true) return false;
+    const decline = detectRejection(text)
+      || /(?<![\p{L}])(?:ne|не|no|nope)(?![\p{L}])/iu.test(text)
+      || /not interested|не ме интересира/iu.test(text);
+    const hit = parseOwnerTermConfirmationClass(text);
+    const accept = !decline && (!!hit || detectAgreement(text) || detectVisitRequest(text));
+    if (!accept && !decline) return false;
+    const eb = session.slots.interestedPropertyId ?? session.slots.propertyId;
+    if (eb === undefined) return false;
+    if (accept) {
+      const term = session.slots.ownerTime ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+      session.state = 'pending';
+      pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      console.log(`[owner-price-change] client accepted the visit after the price correction; the first-turn visit is confirmed; eb=${eb}; form=${hit?.form ?? 'agreement'}`);
+      if (session.slots.visitPlan?.assignments?.length) await this.confirmChain(session);
+      else await this.confirmVisit(session, eb, term);
+      return true;
+    }
+    session.slots.priceChangePending = undefined;
+    const prop = await this.deps.properties.getById(eb).catch(() => undefined);
+    if (prop?.service) session.slots.service = prop.service;
+    if (session.slots.service === undefined) session.slots.service = 'buy';
+    session.slots.location = undefined;
+    session.slots.bedrooms = undefined;
+    session.slots.bedroomsMin = undefined;
+    session.slots.bedroomsMax = undefined;
+    session.slots.budget = undefined;
+    session.slots.soldEb = eb;
+    session.slots.goneAlternativesEb = eb;
+    session.state = 'presentation';
+    const loaded = await this.loadProps(session, false, false).catch(() => [] as Property[]);
+    let alternatives = loaded.filter(p => p.eb !== eb).slice(0, 2);
+    if (alternatives.length === 0) {
+      const pool = await this.deps.properties.candidates({
+        service: prop?.service ?? session.slots.service ?? 'buy',
+      }).catch(() => [] as Property[]);
+      alternatives = pool.filter(p => p.eb !== eb).slice(0, 2);
+    }
+    const cards = alternatives.map(p => buildPropertyCard(p)).join('\n\n');
+    const answer = cards
+      ? `Секако. Еве слични недвижности од нашата понуда:\n\n${cards}\n\nДали некој од овие Ви одговара?`
+      : 'Секако. Во моментот немам слични слободни недвижности, но ќе Ве известам штом се појави соодветна опција.';
+    session.slots.currentBatch = alternatives.map(p => p.eb);
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: answer }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, answer);
+    console.log(`[owner-price-change] client declined the visit after the price correction; alternatives offered; eb=${eb}; count=${alternatives.length}`);
+    return true;
+  }
+
+  /** CLASS owner-term-confirmation (Bug 5): the client's confirmation of the
+   *  owner's proposed time books that exact time (never the fallback). A
+   *  relative «before New Year» confirmation is accepted only when the pending
+   *  owner term falls before New Year's Day. */
+  private async resolveOwnerTermConfirmationTurn(session: ChatSession, chatId: string, text: string): Promise<boolean> {
+    if (session.state !== 'time_confirm' || session.slots.priceChangePending === true) return false;
+    const hit = parseOwnerTermConfirmationClass(text);
+    if (!hit) return false;
+    const term = session.slots.ownerTime ?? session.slots.ownerCounterTime ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+    if (!term.trim()) return false;
+    if (hit.relativeBeforeNewYear) {
+      const at = parseVisitDateTime(term);
+      if (!at) return false;
+      const newYear = new Date(at.getFullYear() + 1, 0, 1).getTime();
+      if (at.getTime() >= newYear) return false;
+    }
+    const eb = session.slots.interestedPropertyId ?? session.slots.propertyId;
+    if (eb === undefined) return false;
+    session.state = 'pending';
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    if (session.slots.visitPlan?.assignments?.length) await this.confirmChain(session);
+    else await this.confirmVisit(session, eb, term);
+    console.log(`[owner-term-confirmation] owner term confirmation caught: the client confirmed the owner's proposed time; the visit booked; not the fallback; eb=${eb}; form=${hit.form}; term=${normalizeOwnerTime(term)}`);
+    return true;
+  }
+
+  /** CLASS see-you-there-deterministic (Bug 6): the closing after booking is
+   *  served from the deterministic answer and stored in bank_dynamic (no LLM). */
+  private async resolveSeeYouThereTurn(session: ChatSession, chatId: string, text: string, rawText?: string): Promise<boolean> {
+    if (session.state !== 'pending') return false;
+    const hit = parseSeeYouThereClass(text);
+    if (!hit) return false;
+    let stored = false;
+    const bank = this.deps.bank ?? getLearnedBank();
+    const original = (rawText ?? text).trim();
+    if (bank) {
+      try {
+        stored = bank.addDynamic('dynamic:see-you-there', session.state, original, SEE_YOU_THERE_ANSWER);
+      } catch (err) {
+        console.error(`[see-you-there] bank_dynamic store failed: ${String(err)}`);
+      }
+    }
+    console.log(`[see-you-there] see-you-there resolved: the deterministic 'see you there' answer; not the LLM; form=${hit.form}; stored=${stored}; bank=dynamic:see-you-there`);
+    routeLog(chatId, text, 'SEE_YOU_THERE_DETERMINISTIC');
+    pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: SEE_YOU_THERE_ANSWER }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, SEE_YOU_THERE_ANSWER, 'deterministic:see-you-there');
+    return true;
+  }
+
+  /** CLASS owner-price-change (Bug 3): import the new clean price, store the
+   *  agency price (clean + 2%, exact), inform the client with the visit term and
+   *  the correction, and arm the client's visit decision. A numberless price
+   *  change asks the owner for the new clean price and imagines no figure. */
+  private async applyOwnerPriceChangeClass(session: ChatSession, chatId: string, eb: number, verdict: OwnerVerdict, ownerRaw?: string): Promise<string | undefined> {
+    const raw = ownerRaw ?? verdict.answerText ?? '';
+    const cleanNew = verdict.price;
+    if (cleanNew === undefined || !Number.isFinite(cleanNew) || cleanNew <= 0) {
+      session.slots.ownerPriceChangeAsked = true;
+      const ask = `Разбрав, цената е променета. Која е новата чиста цена за Евидентен број ${eb}? Внесете ја само бројката во евра.`;
+      this.logOwnerExchange(session, eb, { ...verdict, status: 'counter' }, ask);
+      this.deps.sessions.set(session);
+      console.log(`[owner-price-change] owner price change detected without a figure; asked the owner for the new clean price; eb=${eb}; form=${verdict.answerForm ?? ''}`);
+      return ask;
+    }
+    const prop = await this.deps.properties.getById(eb).catch(() => undefined);
+    const isRent = (prop?.service ?? session.slots.service) === 'rent';
+    const pct = prop?.agencyPercent ?? DEFAULT_AGENCY_PERCENT;
+    const newFinal = isRent ? cleanNew : exactFinalFromClean(cleanNew, pct);
+    if (newFinal === undefined) return undefined;
+    const oldFinal = prop?.price ?? null;
+    const baselineClean = session.slots.ownerAskCleanPrice ?? ownerCleanPriceOf(prop) ?? null;
+    session.slots.ownerAskCleanPrice = undefined;
+    this.priceChanges.insert({
+      eb, oldPrice: oldFinal, newPrice: newFinal, chatId,
+      source: 'owner-class-price-change',
+      cleanOld: baselineClean, cleanNew, agencyPercent: isRent ? null : pct,
+    });
+    this.events.insert('price_changed', chatId, eb, {
+      oldPrice: oldFinal, newPrice: newFinal, source: 'owner-class-price-change',
+      cleanOld: baselineClean, cleanNew,
+    });
+    console.log(`[EVENT] PRICE_CHANGED ${JSON.stringify({ eb, oldPrice: oldFinal, newPrice: newFinal, cleanOld: baselineClean, cleanNew, agencyMoved: oldFinal !== newFinal })}`);
+    session.slots.ownerCleanConfirmed = { ...(session.slots.ownerCleanConfirmed ?? {}), [eb]: cleanNew };
+    session.slots.priceChangePending = true;
+    const rawTerm = session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+    const termText = rawTerm ? normalizeOwnerTime(rawTerm) : '';
+    if (rawTerm) session.slots.ownerTime = rawTerm;
+    session.state = 'time_confirm';
+    const cleanFmt = cleanNew.toLocaleString('en-US');
+    const agencyFmt = newFinal.toLocaleString('en-US');
+    const clientMsg = `Евидентен број ${eb} е достапен и возможна е посета${termText ? ` во ${termText}` : ''}. Морам да ве информирам дека сопственикот има корекција на цената која сега изнесува ${agencyFmt} евра. Дали сте сеуште заинтересирани за посета?`;
+    this.logOwnerExchange(session, eb, { ...verdict, status: 'ok', ownerTime: rawTerm || verdict.ownerTime }, clientMsg);
+    pushHistory(session, { role: 'assistant', text: clientMsg }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, clientMsg);
+    console.log(`[owner-price-change] owner price change caught: the new clean price ${cleanFmt}; the agency price ${agencyFmt} (clean + 2%); the client informed; the visit offered; eb=${eb}; form=${verdict.answerForm ?? ''}`);
+    return `Забележав новата чиста цена ${cleanFmt} евра. Агенциската цена е ${agencyFmt} евра. Клиентот е информиран за корекцијата и е прашан дали е заинтересиран за посета.`;
+  }
+
+  /** Write the owner-check availability record (event row + session slot). */
+  private recordOwnerAvailability(session: ChatSession, chatId: string, eb: number, availability: 'available' | 'sold' | 'not_available', ownerText: string, form?: string): void {
+    const at = Date.now();
+    session.slots.ownerAvailability = { status: availability, at, eb, source: 'owner-class' };
+    try {
+      this.events.insert('owner_check_result', chatId, eb, {
+        propertyId: eb,
+        availability,
+        status: availability,
+        timestamp: at,
+        at,
+        source: 'owner-class',
+        ownerText,
+        answerText: ownerText,
+        form: form ?? null,
+        answerForm: form ?? null,
+      });
+    } catch (err) {
+      console.error(`[owner-availability] event insert failed: ${String(err)}`);
+    }
+  }
+
+  /** CLASS owner-availability-not-caught (Bug 4): available informs the client
+   *  (price + visit ask) and keeps the owner check open; sold/not-available
+   *  informs the client and arms the alternatives offer. */
+  private async applyOwnerAvailabilityClass(session: ChatSession, chatId: string, eb: number, verdict: OwnerVerdict, ownerRaw?: string): Promise<string | undefined> {
+    const raw = ownerRaw ?? verdict.answerText ?? '';
+    const availability = verdict.answerType === 'sold' || verdict.answerType === 'not_available'
+      ? verdict.answerType : 'available';
+    this.recordOwnerAvailability(session, chatId, eb, availability, raw, verdict.answerForm);
+    if (availability === 'available') {
+      const prop = await this.deps.properties.getById(eb).catch(() => undefined);
+      let price = prop?.price;
+      try {
+        const row = this.deps.db.db.prepare(
+          'SELECT new_price AS p FROM price_changes WHERE chat_id = ? AND eb = ? ORDER BY id DESC LIMIT 1',
+        ).get(chatId, eb) as { p?: number } | undefined;
+        if (row?.p !== undefined && row.p !== null) price = Number(row.p);
+      } catch { /* fall back to the feed price */ }
+      const priceText = price !== undefined && Number.isFinite(price)
+        ? `, цената е ${price.toLocaleString('en-US')} евра` : '';
+      const clientMsg = `Евидентен број ${eb} е сè уште достапен${priceText}. Дали сакате да закажеме посета?`;
+      session.state = 'owner_checking';
+      this.logOwnerExchange(session, eb, { ...verdict, status: 'available' }, clientMsg);
+      pushHistory(session, { role: 'assistant', text: clientMsg }, this.cfg.maxHistory);
+      this.deps.sessions.set(session);
+      await this.sendRaw(session, clientMsg);
+      console.log(`[owner-availability] owner availability caught: EB ${eb} available; the client informed; the visit offered; form=${verdict.answerForm ?? ''}`);
+      return `Забележав дека Евидентен број ${eb} е сè уште достапен. Клиентот е информиран и му е понудена посета.`;
+    }
+    const sold = availability === 'sold';
+    const note = sold ? 'продадена' : 'повеќе не е достапна';
+    const goneClause = gonePredicate(sold ? 'продадена' : 'не е достапна');
+    session.state = 'presentation';
+    session.slots.ownerClockDay = undefined;
+    session.slots.soldEb = eb;
+    session.slots.goneAlternativesEb = eb;
+    const clientMsg = `За жал, недвижноста со Евидентен број ${eb} ${goneClause}. Дали би сакале да Ви понудам нешто друго со слични карактеристики?`;
+    this.logOwnerExchange(session, eb, { ...verdict, status: 'gone', note }, clientMsg);
+    pushHistory(session, { role: 'assistant', text: clientMsg }, this.cfg.maxHistory);
+    this.deps.sessions.set(session);
+    await this.sendRaw(session, clientMsg);
+    console.log(`[owner-availability] owner availability caught: EB ${eb} ${sold ? 'sold' : 'not available'}; the client informed; the alternatives offered; form=${verdict.answerForm ?? ''}`);
+    return `Забележав дека Евидентен број ${eb} е ${note}. Клиентот е информиран и му се понудени алтернативи.`;
+  }
+
   private async applyOwnerVerdict(chatId: string, eb: number, verdict: OwnerVerdict, ownerRaw?: string): Promise<string | undefined> {
     const session = this.deps.sessions.get(chatId);
     if (!session) return undefined;
     if (session.state !== 'owner_checking') return undefined; // stale/reset — drop
+    // SYNTHETIC NEGATED-AVAILABILITY VERDICT (pinned [09:57] sibling): a bare
+    // verdict object arriving without the owner's raw text (ownerAnswer /
+    // operator shortcut, not ownerMessage) on «NE E DOSTAPNA» keeps the legacy
+    // refusal path — the client hears the holding line and no visit is locked.
+    // The owner-message class path (ownerRaw present) records the availability
+    // answer and informs the client per CLASS owner-availability-not-caught.
+    if (ownerRaw === undefined && verdict.answerType === 'not_available') {
+      verdict = { status: 'counter' };
+    }
     // ONE APPLY PER VERDICT OBJECT. A verdict can arrive twice on purpose: the
     // transport resolves the pending check (which queues the agent's own apply)
     // and then applies it here to get the owner-facing text back. Guarding on
@@ -29830,6 +30830,15 @@ ${contactReminder}`;
     // exact term; ok/gone close the visit) — the acceptance follow-up must not
     // fire from a stale seed on a later ping (see ownerCounterWholeDay).
     session.slots.ownerCounterWholeDay = undefined;
+
+    // CLASS owner-price-change / owner-availability-not-caught: the class
+    // grammars own these owner verdicts before the generic price/term lanes.
+    if (verdict.answerType === 'price_changed') {
+      return this.applyOwnerPriceChangeClass(session, chatId, eb, verdict, ownerRaw);
+    }
+    if (verdict.answerType === 'available' || verdict.answerType === 'sold' || verdict.answerType === 'not_available') {
+      return this.applyOwnerAvailabilityClass(session, chatId, eb, verdict, ownerRaw);
+    }
 
     // THE OWNER'S DAY SURVIVES HIS NEXT SENTENCE (the [10:24] capture): the
     // owner answers a day-only counter with his exact hour in a SEPARATE message
@@ -30272,6 +31281,15 @@ ${contactReminder}`;
     // "е недвижноста е продадена"). Canonicalise, never interpolate the raw
     // note into an "е …" slot.
     const note = gonePredicate(verdict.note);
+    // CLASS owner-availability-not-caught: record every gone verdict on the
+    // owner-check record and log the availability counter (the pinned legacy
+    // «продаден е» / «веќе издаден» shapes keep their exact detectOwnerVerdict
+    // return and still reach this recording path).
+    const goneStatus: 'sold' | 'not_available' =
+      /продад|prodad|sold/iu.test(`${verdict.note ?? ''} ${ownerRaw ?? ''}`) ? 'sold' : 'not_available';
+    this.recordOwnerAvailability(session, chatId, eb, goneStatus,
+      ownerRaw ?? verdict.answerText ?? '', verdict.answerForm);
+    console.log(`[owner-availability] owner availability caught: EB ${eb} ${goneStatus === 'sold' ? 'sold' : 'not available'}; the client informed; the alternatives offered; source=legacy-gone`);
     // SOLD is good news for the OWNER: congratulate him BEFORE the client hears
     // the bad news. Only a reported SALE earns this — a rental or an
     // under-option status is not a milestone the owner announced, and inventing
@@ -31488,6 +32506,7 @@ ${contactReminder}`;
     session.slots.bedroomsMin = live[0];
     session.slots.bedroomsMax = live[live.length - 1];
     session.slots.bedroomsAlt = true;
+    session.slots.bedroomsPlus = undefined;
     session.slots.budget = String(highest);
     // A new money split is a NEW SEARCH: the stale ladder queue was carved for
     // the old criteria and would serve out-of-cap rows first.
@@ -31758,6 +32777,7 @@ ${contactReminder}`;
       session.slots.bedroomsMin = undefined;
       session.slots.bedroomsMax = undefined;
       session.slots.bedroomsAlt = undefined;
+      session.slots.bedroomsPlus = undefined;
       // …and the PER-CATEGORY money split with it: one exact category is a
       // single-category search again (the caps belonged to the pair the client
       // just narrowed away).
@@ -31780,10 +32800,15 @@ ${contactReminder}`;
       // ceiling, 10.000 over the cap he named for the двособен. An echo of
       // the same range is the SAME search, so its money split stands.
       const rangeIsNew = ev.bedroomsMin !== session.slots.bedroomsMin
-        || ev.bedroomsMax !== session.slots.bedroomsMax;
+        || ev.bedroomsMax !== session.slots.bedroomsMax
+        || !!ev.bedroomsPlus !== !!session.slots.bedroomsPlus;
       session.slots.bedroomsMin = ev.bedroomsMin;
       session.slots.bedroomsMax = ev.bedroomsMax;
-      session.slots.bedroomsAlt = true;
+      // OPEN MINIMUM («две или повеќе» / «2+ bedrooms»): min..feed-band-max
+      // with the plus flag; it is not a bounded exact-category alternation.
+      session.slots.bedroomsPlus = ev.bedroomsPlus ? true : undefined;
+      session.slots.bedroomsAlt = ev.bedroomsPlus ? undefined : true;
+      if (ev.bedroomsPlus) session.slots.bedrooms = undefined;
       // A plain RANGE ("edna ili dve") has no per-category money — the caps of
       // an earlier pair must not survive a DIFFERENT range. (A brand-new pair
       // of caps rebanks them right after, in its own capture.)
@@ -34146,6 +35171,47 @@ ${contactReminder}`;
       add({ type: 'distance', propertyId: a.eb, anchor: a.street, distanceM: a.d });
     }
     return out;
+  }
+
+  /** THE SET A PLURAL AVAILABILITY ASK OVER «THESE FLATS» POINTS AT (the
+   *  [19:28] capture). `servedSet` is ONE answer's cards: after the initial
+   *  [41, 48] batch and the promised remainder EB 70, the live session held
+   *  servedSet=[70], currentBatch=[70], while presentedIds/propertyHistory and
+   *  the interrupted-serve record (served=[41,48], promised=[70]) held the full
+   *  served flow. Prefer that flow: the interrupted-serve served cards plus
+   *  the promised cards that were ACTUALLY SHOWN (presentedIds), then the last
+   *  multi-card servedSet, then every shown/served card oldest-first. */
+  private servedAvailabilitySet(session: ChatSession): number[] {
+    const s = session.slots;
+    const valid = (id: unknown): id is number =>
+      typeof id === 'number' && Number.isFinite(id) && id > 0;
+    const presented = (s.presentedIds ?? []).filter(valid);
+    const shown = new Set(presented);
+    const add = (out: number[], id: unknown): void => {
+      if (valid(id) && !out.includes(id)) out.push(id);
+    };
+    const ir = s.interruptedServe;
+    if (ir && (ir.state === 'active' || ir.state === 'paused' || ir.state === 'resumed')) {
+      const flow: number[] = [];
+      for (const id of ir.servedSet ?? []) add(flow, id);
+      for (const id of ir.promisedSet ?? []) if (shown.has(id)) add(flow, id);
+      for (const id of s.servedSet ?? []) if (shown.has(id)) add(flow, id);
+      for (const id of s.currentBatch ?? []) if (shown.has(id)) add(flow, id);
+      if (flow.length >= 2) return flow;
+    }
+    const lastSet = [...new Set((s.servedSet ?? []).filter(valid))];
+    if (lastSet.length >= 2) return lastSet;
+    const all: number[] = [];
+    for (const id of presented) add(all, id);
+    for (const id of s.propertyHistory ?? []) add(all, id);
+    for (const id of lastSet) add(all, id);
+    for (const id of s.currentBatch ?? []) add(all, id);
+    if (all.length < 2) {
+      for (const turn of s.recentServedEntities ?? []) {
+        for (const e of turn) if (e.type === 'property') add(all, e.propertyId);
+      }
+    }
+    return all;
   }
 
   /** THE SET A «ДВАТА»/«BOTH» POINTS AT: this turn's set, else the newest ring

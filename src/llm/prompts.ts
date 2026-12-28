@@ -1077,6 +1077,12 @@ export function buildOwnerAvailabilityAck(eb?: number, term?: string, recent: st
   return `Одлично, значи недвижноста${prop} е достапна. Дали Ви одговара посета во ${shown}, или имате друг предлог?`;
 }
 
+/** CLASS see-you-there-deterministic: the deterministic answer to the client's
+ *  closing «SE GLEDAME TAMU» — stored in bank_dynamic (dynamic:see-you-there)
+ *  and served without the LLM. */
+export const SEE_YOU_THERE_ANSWER =
+  'Се гледаме! Точната адреса ќе Ви ја испратиме 2 часа пред терминот.';
+
 export const FEE_GRACEFUL_CLOSE =
   'Целосно Ве разбирам. Ви благодарам на искреноста. Ќе ги забележам Вашите критериуми и штом се појави соодветна недвижност, ќе Ве контактирам. Ви посакувам пријатен ден!';
 
