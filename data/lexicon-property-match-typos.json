@@ -629,6 +629,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "куќата шро ја видов",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "една куќа кај Католичка",
           "rules": [
             "canonical"
@@ -1236,6 +1244,14 @@
           "variant": "што има за куката",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "шро има за куќата",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"

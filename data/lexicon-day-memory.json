@@ -4,7 +4,8 @@
     "day_statement",
     "clock_followup",
     "day_confirmation",
-    "owner_day_only"
+    "owner_day_only",
+    "route_clock_followup"
   ],
   "variants": {
     "cyrillic": {
@@ -30,6 +31,12 @@
         "вторник",
         "среда",
         "петок"
+      ],
+      "route_clock_followup": [
+        "може во 6",
+        "може во 6 часот",
+        "може во 18:00",
+        "во 6 може"
       ]
     },
     "latin": {
@@ -55,6 +62,12 @@
         "vtornik",
         "sreda",
         "petok"
+      ],
+      "route_clock_followup": [
+        "moze vo 6",
+        "moze vo 6 casot",
+        "moze vo 18:00",
+        "vo 6 moze"
       ]
     },
     "english": {
@@ -76,6 +89,12 @@
       "owner_day_only": [
         "today",
         "tomorrow"
+      ],
+      "route_clock_followup": [
+        "at 6 works",
+        "can we do 6 pm",
+        "at 18:00 works",
+        "maybe at 6"
       ]
     }
   },
@@ -171,12 +190,12 @@
     "утре"
   ],
   "sources": {
-    "detectors_lines": 14742,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 461,
-    "drift_lines": 190644,
-    "chat_rows": 677,
-    "bank_rows": 223,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
     "feed_names": 5873
   },
   "observed": {}

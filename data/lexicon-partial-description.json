@@ -13,7 +13,9 @@
     "floor",
     "building",
     "disclaimer",
-    "full_description"
+    "full_description",
+    "stock_question",
+    "show_me_search"
   ],
   "variants": {
     "cyrillic": {
@@ -96,6 +98,21 @@
         "ГАРСОЊЕРА ЗА ИЗНАЈМУВАЊЕ БЛИЗУ ЦРНОГРСКА АМБАСАДА, НЕ ЗНАМ КОЛКУ М2",
         "ЕФТИНА КИРИЈА ИМАШЕ, АМА БРОЈОТ НЕ ГО ПАМТАМ",
         "ГЛЕДАВ ГАРСОЊЕРА ЗА ИЗНАЈМУВАЊЕ НА 2 КАТ КАЈ ЦРНОГОРСКА АМБАСАДА, НЕ ГО ЗНАМ БРОЈОТ"
+      ],
+      "stock_question": [
+        "кои двособни ги имаш во центар",
+        "кои двособни станови ги имате во центар",
+        "кои двособни станови ги имаш во центар",
+        "кои двособни станови имате во центар",
+        "што двособни станови имате во центар",
+        "дали имате двособни станови во центар",
+        "имаш ли двособни станови во центар",
+        "имате ли двособни станови во центар"
+      ],
+      "show_me_search": [
+        "покажи ми двособни станови во центар",
+        "покажи двособни станови во центар",
+        "прикажи ми двособни станови во центар"
       ]
     },
     "latin": {
@@ -174,6 +191,21 @@
         "EFTIHA KIRIJA IMASE, AMA BROJOT NE GO PAMTAM",
         "GLEDAV GARSONJERA ZA IZNAJMUVANJE NA 2 KAT KAJ CRNOGORSKA AMBASADA, NE GO ZNAM BROJOT",
         "EFTIHA KIRIJA IMASE, AMA BROJOT NE GO PAMTAM"
+      ],
+      "stock_question": [
+        "koi dvosobni gi imas vo centar",
+        "koi dvosobni stanovi gi imate vo centar",
+        "koi dvosobni stanovi gi imas vo centar",
+        "koi dvosobni stanovi imate vo centar",
+        "sto dvosobni stanovi imate vo centar",
+        "dali imate dvosobni stanovi vo centar",
+        "imas li dvosobni stanovi vo centar",
+        "imate li dvosobni stanovi vo centar"
+      ],
+      "show_me_search": [
+        "pokazi mi dvosobni stanovi vo centar",
+        "pokazi dvosobni stanovi vo centar",
+        "prikazi mi dvosobni stanovi vo centar"
       ]
     },
     "english": {
@@ -245,6 +277,17 @@
         "I saw a cheap studio for rent near the Montenegrin embassy on Cetinjska, I do not know the m2",
         "I do not remember the number, the studio for rent near the Montenegrin embassy was affordable",
         "A two-bedroom for sale on Cetinjska, I saw it on the site and I do not remember the number"
+      ],
+      "stock_question": [
+        "which two-bedroom flats do you have in centar",
+        "what two-bedroom flats do you have in centar",
+        "do you have two-bedroom flats in centar",
+        "which two-bedroom apartments do you have in centar"
+      ],
+      "show_me_search": [
+        "show me two-bedroom flats in centar",
+        "show two-bedroom flats in centar",
+        "show me two-bedroom apartments in centar"
       ]
     }
   },

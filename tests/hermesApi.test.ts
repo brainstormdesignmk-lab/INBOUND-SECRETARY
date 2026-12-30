@@ -177,12 +177,16 @@ test('hermes API /work: a pending price change carries the clean figures and age
     assert.equal(row.clean_old, 53900, JSON.stringify(row));
     assert.equal(row.clean_new, 58800, JSON.stringify(row));
     assert.equal(row.agency_percent, 2, JSON.stringify(row));
-    // A legacy row with no clean figures reports nulls (still safe for old clients).
+    assert.match(row.control_date, /^\d{4}-\d{2}-\d{2}$/u,
+      `the pending row carries the last-control date for the app: ${JSON.stringify(row)}`);
+    // A legacy row with no clean figures reports nulls (still safe for old clients)
+    // and still carries a control_date (defaults to the local day).
     env.handler.priceChanges.insert({ eb: 78, oldPrice: 185000, newPrice: 200000, chatId: 'c2' });
     const work2 = await apiCall(env, '/hermes/v1/work', {}, env.token);
     const legacy = (work2.body.price_changes as any[]).find(r => r.eb === 78);
     assert.equal(legacy.clean_new, null, JSON.stringify(legacy));
     assert.equal(legacy.clean_old, null, JSON.stringify(legacy));
+    assert.match(legacy.control_date, /^\d{4}-\d{2}-\d{2}$/u, JSON.stringify(legacy));
   } finally {
     await env.close();
   }

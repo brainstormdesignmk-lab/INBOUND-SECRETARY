@@ -49,6 +49,11 @@ test('day-memory class table: day statements are memorized and clock follow-ups 
         assert.equal(proposal.time, expected, `time for ${label}`);
         assert.equal(proposal.dayLabel, 'today', `remembered day kept for ${label}`);
         assert.equal(proposal.oneTurn, true, `one-turn for ${label}`);
+      } else if (row.form === 'route_clock_followup') {
+        // The route clock rows are exercised with a live route in the dedicated
+        // route-day test below (a 7-day-ahead route, today's 18:00 booking in
+        // another chat); the generic table seeds no route plan.
+        continue;
       } else if (row.form === 'owner_day_only') {
         // The [01:17]/[01:20] class: during an owner exchange a day-only
         // counter is a NEW day proposal and must not inherit the refused clock.
@@ -79,6 +84,72 @@ test('day-memory class table: day statements are memorized and clock follow-ups 
     }
   }
   assert.equal(failures.length, 0, `${failures.length} rows failed:\n${failures.slice(0, 12).join('\n')}`);
+});
+
+test('day-memory route clock follow-up: a route-day clock resolves on the route day, not today, and keeps answered stops', async () => {
+  const h = makeClassHandler('ct-route-clock');
+  const origLog = console.log;
+  console.log = () => { /* quiet */ };
+  try {
+    const day = new Date();
+    day.setDate(day.getDate() + 7);
+    day.setHours(0, 0, 0, 0);
+    // A finalized visit at 18:00 TODAY in another chat (the live id 33 row).
+    const today18 = new Date();
+    today18.setHours(18, 0, 0, 0);
+    h.db.db.prepare(
+      `INSERT INTO appointments (chat_id, client_name, client_phone, property_id, service, viewing_fee, status, time, visit_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run('other-chat', 'Other', '070000001', 77, 'buy', '500 ден', 'finalized', 'today 18:00', today18.getTime(), Date.now());
+    const seedRoute = (s: any): void => {
+      s.state = 'visit_scheduling';
+      s.slots.service = 'buy';
+      s.slots.visitWanted = true;
+      s.slots.viewingFeeAgreed = true;
+      s.slots.feeDisclosed = true;
+      s.slots.name = 'Dfgdg';
+      s.slots.phone = '078987675';
+      s.slots.visitEbs = [66, 78];
+      s.slots.propertyId = 78;
+      s.slots.interestedPropertyId = 78;
+      s.slots.currentBatch = [66, 78];
+      s.slots.presentedIds = [66, 78];
+      s.slots.visitPlan = {
+        dayMs: day.getTime(),
+        targetHour: 17,
+        term: 'Четврток во 17:00',
+        roundAt: Date.now() - 60_000,
+        stops: [
+          { eb: 66, status: 'counter', hours: [18], askedHour: 18, asks: 1, askedAt: Date.now() },
+          { eb: 78, status: 'asked', askedHour: 17, asks: 1, askedAt: Date.now() },
+        ],
+      };
+    };
+    const routeRows = rows.filter(r => r.form === 'route_clock_followup');
+    assert.ok(routeRows.length >= 12, `route clock rows=${routeRows.length}`);
+    for (const r of routeRows) {
+      const { reply, s } = await h.run(seedRoute, r.variant);
+      assert.doesNotMatch(reply, /веќе зафатен/u,
+        `today's 18:00 booking is not a conflict on the route day (${r.variant}): ${reply.slice(0, 260)}`);
+      const plan = s.slots.visitPlan;
+      assert.ok(plan, `the route stays alive (${r.variant})`);
+      assert.equal(new Date(plan!.dayMs).toDateString(), day.toDateString(),
+        `the route day is kept, never moved to today/tomorrow (${r.variant}): ${new Date(plan!.dayMs).toDateString()}`);
+      assert.equal(plan!.targetHour, 18, `target hour moves to 18:00 (${r.variant})`);
+      const stop66 = plan!.stops.find(st => st.eb === 66);
+      const stop78 = plan!.stops.find(st => st.eb === 78);
+      assert.equal(stop66?.status, 'counter', `EB 66 answered stop is kept (${r.variant})`);
+      assert.deepEqual(stop66?.hours, [18], `EB 66 counter hour is kept (${r.variant})`);
+      assert.equal(stop78?.status, 'asked', `EB 78 asked stop is kept (${r.variant})`);
+      assert.equal(stop78?.askedHour, 17, `EB 78 asked hour is kept (${r.variant})`);
+    }
+    const captured = await h.run(seedRoute, 'MOZE VO 6');
+    assert.doesNotMatch(captured.reply, /веќе зафатен/u, `captured MOZE VO 6 is not a false slot conflict: ${captured.reply.slice(0, 260)}`);
+    assert.equal(new Date(captured.s.slots.visitPlan!.dayMs).toDateString(), day.toDateString(), 'captured route day kept');
+    assert.equal(captured.s.slots.visitPlan!.targetHour, 18, 'captured route hour 18:00');
+  } finally {
+    console.log = origLog;
+  }
 });
 
 test('day-memory reported replay: «денес» said before is remembered on the next turn', async () => {

@@ -201,4 +201,15 @@ test('lost-reply sweep: the candidate list is finite and reviewed', () => {
 // rebuild (gated on fee.ask.* and no existing subject line, CONSUMING the reply
 // the money lead extended). Sequential edits of one fee answer, not dropped
 // messages. The count is the ratchet, not a verdict.
-const REVIEWED = 38;
+// 39th read 2026-12-30: @28466→@28488 is the new route-clock follow-up lane
+// added by the 09:05–09:25 class fixes (extend day-memory with
+// route_clock_followup). @28466 is the `askMissingPiece` closure's last arm
+// (`reply = this.visitTermAsk(...)`), which is called only from the `else` of
+// `if (this.startChainIfNeeded(session, subjectTerm, text))`; @28488 is the
+// true arm of that same `if` (`reply = routeHold()`). The closure and the true
+// arm are mutually exclusive by construction, so the term ask can never
+// overwrite the route hold; the sweep sees a closure's writer followed by a
+// later writer in the enclosing method and reports the pair. The prior tail
+// pair (@30053→@30137, the fee-lead→plural-visit pair already read on the
+// 33rd–35th passes) moved to the end of the list when this one entered.
+const REVIEWED = 39;

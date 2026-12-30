@@ -15,7 +15,8 @@ import { canonicalFold, compactFold, matchVariantPhrase, tokensOf, tokenMatches,
 import { normalizeMc, foldKnownTypos } from './normalize';
 import { stripNegatedCategoryWords } from './lexicon/property';
 import {
-  parseVisitDateTime, formatTimeOnly, extractDayWord,
+  parseVisitDateTime, formatTimeOnly, extractDayWord, formatVisitDate, formatDateOnly,
+  weekdayName, hasClockHint, calendarDateMatch, resolveCalendarDateMatch, visitClockHour,
 } from '../visits/time';
 
 type Bucket = 'cyrillic' | 'latin' | 'english';
@@ -203,6 +204,50 @@ function dayLabelOf(canonical: string, now: Date): { label: string; dateIso: str
     if (parsed) return { label: 'петок', dateIso: localIso(parsed) };
   }
   return undefined;
+}
+
+export interface VisitCalendarTermResolution extends ClassVariantHit {
+  dateIso: string;
+  dateMs: number;
+  dayLabel: string;
+  time?: string;
+  hasClock: boolean;
+  canonical: string;
+}
+
+/** CLASS visit-calendar-term (the 2026-12-29 capture): a month-name calendar
+ *  date («втори јануари», «2 јануари», «january 2», «на 2 јануари во 6»,
+ *  «2 јануари 2027») resolves to the next occurrence (year rollover), names a
+ *  day and, when a clock rides with it, a complete canonical visit term. One
+ *  grammar (visits/time.ts) serves the class table, the detector and the FSM. */
+export function resolveVisitCalendarTermClass(text: string, now = new Date()): VisitCalendarTermResolution | undefined {
+  const raw = text ?? '';
+  const folded = foldKnownTypos(raw);
+  const hit = calendarDateMatch(raw) ?? calendarDateMatch(folded);
+  if (!hit) return undefined;
+  const day = resolveCalendarDateMatch(hit, now);
+  const hasClock = hasClockHint(raw) || hasClockHint(folded);
+  const parsed = hasClock
+    ? (parseVisitDateTime(folded, now) ?? parseVisitDateTime(raw, now))
+    : (parseVisitDateTime(raw, now) ?? parseVisitDateTime(folded, now));
+  const time = hasClock && parsed ? formatTimeOnly(parsed) : undefined;
+  const dateIso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+  const dayLabel = `${weekdayName(day)}, ${formatDateOnly(day)}`;
+  const canonical = hasClock && parsed ? formatVisitDate(parsed) : dayLabel;
+  const bucket: Bucket = scriptOf(raw) === 'Cyrillic' ? 'cyrillic' : 'latin';
+  return {
+    form: 'calendar_date',
+    variant: raw,
+    bucket,
+    script: scriptOf(raw),
+    language: 'Macedonian',
+    dateIso,
+    dateMs: day.getTime(),
+    dayLabel,
+    time,
+    hasClock,
+    canonical,
+  };
 }
 
 export function resolveDaySpeechClass(text: string, now = new Date()): DaySpeechResolution | undefined {
@@ -2475,13 +2520,176 @@ function extractOwnerPriceAmount(text: string): number | undefined {
   return amounts.length > 0 ? amounts[amounts.length - 1] : undefined;
 }
 
-export function parseOwnerPriceChangeClass(text: string): OwnerPriceChangeResolution | undefined {
+export interface OwnerPriceChangeParseOptions {
+  /** THE FOLLOW-UP TURN: after «цената е променета» with no figure, Lina asked
+   *  THIS owner for the new clean price of ONE flat. Only in that context is a
+   *  bare amount («135000», «135 000», «135000 евра») a price-change form; the
+   *  same number in ordinary conversation is never a price correction. */
+  awaitingCleanPrice?: boolean;
+}
+
+/** The numeric follow-up form is STRUCTURAL: one clean-price figure, optional
+ *  price words and an optional currency word, never a clock or a negated
+ *  figure. This backs the class match across spacing/punctuation rows and any
+ *  spelling the fold does not map, but only while a clean-price question is
+ *  pending (see OwnerPriceChangeParseOptions). */
+function cleanPriceFollowupAmount(raw: string): number | undefined {
+  const text = String(raw ?? '');
+  if (/\d{1,2}\s*[:.]\s*\d{2}(?!\d)/u.test(text)) return undefined;
+  const amount = extractOwnerPriceAmount(text) ?? extractOwnerPriceAmount(foldClassTypos(text));
+  if (amount === undefined) return undefined;
+  const amountTokens = text.match(/(?<!\d)(?:\d{1,3}(?:[.,\s]\d{3})+|\d{3,8})(?!\d)/gu) ?? [];
+  if (amountTokens.length !== 1) return undefined;
+  const normalized = amountTokens[0]!.replace(/[.,\s]/gu, '');
+  if (Number(normalized) !== amount) return undefined;
+  const rest = foldClassTypos(text).toLowerCase()
+    .replace(amountTokens[0]!, ' ')
+    .replace(/[^\p{L}]+/gu, ' ')
+    .trim();
+  if (/(?:^|\s)(?:ne|not|нема|nema|не)(?:\s|$)/iu.test(rest)) return undefined;
+  if (!rest) return amount;
+  const priceWords = new Set([
+    'цената', 'цена', 'новата', 'нова', 'новата', 'чистата', 'чиста', 'изнесува',
+    'сега', 'е', 'на', 'станот', 'новa', 'cenata', 'cena', 'novata', 'nova', 'cista',
+    'cistata', 'iznesuva', 'sega', 'e', 'na', 'stanot', 'evra', 'evro', 'eur', 'euro',
+    'euros', 'the', 'price', 'is', 'new', 'clean', 'now', 'flat', 'apartment',
+  ]);
+  const words = rest.split(/\s+/u).filter(Boolean);
+  if (words.length > 6 || words.some(w => !priceWords.has(w))) return undefined;
+  return amount;
+}
+
+export function parseOwnerPriceChangeClass(
+  text: string,
+  opts: OwnerPriceChangeParseOptions = {},
+): OwnerPriceChangeResolution | undefined {
   const raw = String(text ?? '');
   const folded = foldClassTypos(raw);
-  const hit = matchClassVariant(folded, 'owner-price-change');
-  if (!hit) return undefined;
   const amount = extractOwnerPriceAmount(raw) ?? extractOwnerPriceAmount(folded);
+  let hit = matchClassVariant(folded, 'owner-price-change');
+  if (hit?.form === 'new_price_number_only' && !opts.awaitingCleanPrice) return undefined;
+  if (!hit && amount !== undefined) {
+    // STRUCTURAL STILL-AVAILABLE + PRICE-CHANGED: «go imam uste ama sega
+    // cenata mu e 130000» (the 09:23 capture) in either script, fused spacing
+    // or a misspelling the fold does not map. The flat is still available AND
+    // the clean figure moved; this is never an availability-only answer.
+    const probe = `${folded} ${normalizeMc(folded)}`.toLowerCase().replace(/\s+/gu, ' ');
+    const still = /(?:go\s+imam\s+uste|ja\s+imam\s+uste|se\s+uste\s+go\s+imam|го\s+имам\s+уште|ја\s+имам\s+уште|с[еè]\s+уште\s+го\s+имам|still\s+have|still\s+available|уште\s+е\s+достапен|уште\s+е\s+достапна)/iu.test(probe);
+    const priceMoved = /(?:sega\s+cenata|сега\s+цената|cenata\s+mu\s+e|цената\s+му\s+е|price\s+is\s+now|new\s+price|but\s+(?:the\s+|now\s+its\s+)?price)/iu.test(probe);
+    const script = scriptOf(raw);
+    if (still && priceMoved) {
+      hit = {
+        form: 'still_available_price_changed', variant: raw.trim(),
+        bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+        script, language: /[A-Za-z]/u.test(raw) && script === 'Latin' && /(?:still|price|flat|the|available)/iu.test(raw) ? 'English' : 'Macedonian',
+      };
+    }
+  }
+  if (!hit) {
+    if (!opts.awaitingCleanPrice) return undefined;
+    const followupAmount = cleanPriceFollowupAmount(raw);
+    if (followupAmount === undefined) return undefined;
+    const script = scriptOf(raw);
+    return {
+      form: 'new_price_number_only', variant: raw.trim(),
+      bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+      script, language: /[A-Za-z]/u.test(raw) && script === 'Latin' ? 'English' : 'Macedonian',
+      amount: followupAmount,
+    };
+  }
+  if (hit.form === 'new_price_number_only' && amount === undefined) return undefined;
   return amount !== undefined ? { ...hit, amount } : { ...hit };
+}
+
+// ── CLASS price-change-nag (2026-12-29 capture): the client pushes back on
+// the owner-moved price (old price quoted, two prices, why different, saw the
+// ad at another price). Every wording/typo row matches the generated lexicon;
+// the structural fallback carries the arbitrary old figure beside the class
+// phrase and unseen paraphrases of the same five families.
+export interface PriceChangeNagResolution extends ClassVariantHit {
+  oldAmount?: number;
+}
+
+function extractPriceChangeNagAmount(text: string): number | undefined {
+  const amounts: number[] = [];
+  for (const m of String(text ?? '').matchAll(/(?<!\d)(\d{2,3}(?:[.,\s]\d{3})+|\d{4,8})(?!\d)/gu)) {
+    const n = Number(m[1]!.replace(/[.,\s]/gu, ''));
+    if (Number.isFinite(n) && n >= 1000 && n <= 50_000_000) amounts.push(n);
+  }
+  return amounts[0];
+}
+
+/** Match a class variant with its numeric amount wildcarded: any old price the
+ *  client quotes reaches the canonical `... 131000` variant (the disclaimer is
+ *  the same, but the class match must not depend on one exact figure). */
+function matchClassVariantWithAnyNumber(text: string, variant: string): boolean {
+  const want = tokensOf(variant);
+  const have = tokensOf(text);
+  if (want.length === 0 || want.length > have.length) return false;
+  for (let i = 0; i + want.length <= have.length; i++) {
+    let ok = true;
+    for (let j = 0; j < want.length; j++) {
+      const expected = want[j]!;
+      const typed = have[i + j]!;
+      if (/\d/u.test(expected)) {
+        if (/\d/u.test(typed)) continue;
+        ok = false;
+        break;
+      }
+      if (!classTokenMatches(typed, expected)) { ok = false; break; }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+export function parsePriceChangeNagClass(text: string): PriceChangeNagResolution | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const def = CLASS_DEFS['price-change-nag'];
+  let hit: ClassVariantHit | undefined = matchClassVariant(folded, 'price-change-nag');
+  if (!hit && def) {
+    outer: for (const bucket of BUCKETS) {
+      for (const variant of def.lexical[bucket].old_price_quoted ?? []) {
+        if (/\d/u.test(variant) && matchClassVariantWithAnyNumber(folded, variant)) {
+          hit = {
+            form: 'old_price_quoted', variant, bucket,
+            script: scriptOf(variant), language: bucket === 'english' ? 'English' : 'Macedonian',
+          };
+          break outer;
+        }
+      }
+    }
+  }
+  if (!hit) {
+    const script = scriptOf(raw);
+    const probe = `${folded} ${normalizeMc(folded)}`.toLowerCase().replace(/\s+/gu, ' ').trim();
+    const cyr = /[\u0400-\u04FF]/u.test(probe);
+    const english = !cyr && /(?:^|\s)(?:the|why|how|on|in|it|you|was|is|at|another|different|until|ad)\b/u.test(probe);
+    const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : (english ? 'english' : 'latin');
+    const form = (() => {
+      if (/(?:кај вас|kaj vas)[\s\S]{0,40}(?:цена|cena|price)[\s\S]{0,24}(?:\d|била|bila|беше|bese)/u.test(probe)
+        || /(?:на оглас|na oglas)[\s\S]{0,32}(?:\d[.,\s]?\d{3,}|друга цена|druga cena|по цена|po cena|пишува|pishuva|беше|beshe)/u.test(probe)
+        || /(?:on the ad|in the ad|the ad)[\s\S]{0,32}(?:\d{3,}|different|another|priced|price)/u.test(probe)) return 'old_price_quoted';
+      if (/(?:една цена|edna cena|one price)[\s\S]{0,70}(?:друга|druga|another|different|second)|(?:одеднаш|odednas|suddenly)[\s\S]{0,28}(?:цена|cena|price)/u.test(probe)) return 'two_prices';
+      if (/(?:до вчера|do vcera|until yesterday|till yesterday)[\s\S]{0,40}(?:цена|cena|price|друга|druga|different)|(?:зошто|zosto|why|how come)[\s\S]{0,40}(?:цена|cena|price)[\s\S]{0,30}(?:друга|druga|различн|razlicn|different|смен|smen|changed|поскап|poskap|higher|more expensive)|(?:зошто|zosto|why|како|kako|how)\s+(?:[\p{L}\s]{0,30}?)(?:различн|razlicn|different)\s+(?:цена|цен\p{L}*|cena|cenu|price)/iu.test(probe)) return 'why_different';
+      if (/(?:на оглас|na oglas|on the ad|in the ad|the ad)[\s\S]{0,40}(?:друга|druga|different|another)[\s\S]{0,20}(?:цена|cena|price)|(?:видов|vidov|i saw)[\s\S]{0,40}(?:цена|cena|price)[\s\S]{0,14}(?:друга|druga|different|another)|(?:по друга цена|po druga cena)|(?:не|ne|did\s+not|didn'?t|never)\s+(?:[\p{L}\s]{0,25}?)(?:видов|vidov|saw|see)(?:[\p{L}\s]{0,25}?)(?:по\s+таа\s+цена|po\s+taa\s+cena|at\s+that\s+price|for\s+that\s+price)/iu.test(probe)) return 'saw_other_price';
+      if (/(?:цена|cena|price)[\s\S]{0,40}(?:зошто|zosto|why|како|kako|how|смени|smeni|промен|promen|changed|друга|druga|different|поскап|poskap|higher|more expensive|поевтин|poevtin|cheaper)/u.test(probe)) return 'price_changed_complaint';
+      return undefined;
+    })();
+    if (form) {
+      hit = {
+        form,
+        variant: raw.trim(),
+        bucket,
+        script,
+        language: bucket === 'english' ? 'English' : 'Macedonian',
+      };
+    }
+  }
+  if (!hit) return undefined;
+  const oldAmount = extractPriceChangeNagAmount(raw);
+  return oldAmount !== undefined ? { ...hit, oldAmount } : { ...hit };
 }
 
 export interface OwnerAvailabilityResolution extends ClassVariantHit {
@@ -2508,6 +2716,12 @@ export function parseOwnerTermConfirmationClass(text: string): OwnerTermConfirma
   const hit = bestWholeClassHit(folded, 'owner-term-confirmation');
   if (!hit) return undefined;
   return { ...hit, relativeBeforeNewYear: hit.form === 'relative_before_new_year' };
+}
+
+/** Only the confirmation forms book the owner's term; reject/new-time forms
+ *  share the grammar but must never be read as a client acceptance. */
+export function isOwnerTermAcceptForm(form: string | undefined): boolean {
+  return form === 'accept_owner_term' || form === 'relative_before_new_year';
 }
 
 export function parseSeeYouThereClass(text: string): ClassVariantHit | undefined {
@@ -2653,5 +2867,190 @@ export function parseTwoPropertiesVisitClass(text: string): TwoPropertiesVisitRe
     if (Number.isFinite(n) && !ebs.includes(n)) ebs.push(n);
   }
   return { ...hit, ebs: ebs.slice(0, 4) };
+}
+
+// ── SEVEN CLASSES (20:57–21:24 capture) ─────────────────────────────────────
+function spacedDigitsFold(text: string): string {
+  const spaced = String(text ?? '')
+    .replace(/([\p{L}])(\d)/gu, '$1 $2')
+    .replace(/(\d)([\p{L}])/gu, '$1 $2');
+  return foldClassTypos(spaced);
+}
+
+function fusedClassHit(text: string, cls: string): ClassVariantHit | undefined {
+  const def = CLASS_DEFS[cls];
+  if (!def) return undefined;
+  const key = (s: string): string => canonicalFold(String(s ?? '').replace(/[^\p{L}\p{N}]+/gu, ''));
+  const want = key(foldClassTypos(text));
+  if (!want) return undefined;
+  for (const bucket of BUCKETS) {
+    for (const form of def.structural_forms) {
+      for (const variant of def.lexical[bucket][form] ?? []) {
+        if (key(variant) !== want) continue;
+        return {
+          form, variant, bucket, script: scriptOf(variant),
+          language: bucket === 'english' ? 'English' : 'Macedonian',
+        };
+      }
+    }
+  }
+  return undefined;
+}
+
+function wholeBestHit(text: string, cls: string): ClassVariantHit | undefined {
+  const folded = foldClassTypos(String(text ?? ''));
+  return bestWholeClassHit(folded, cls)
+    ?? bestWholeClassHit(spacedDigitsFold(text), cls)
+    ?? fusedClassHit(text, cls);
+}
+
+function padClock(h: number, m: number): string {
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function hourInTerm(term: string | undefined): number | undefined {
+  if (!term) return undefined;
+  const m = /(?:во|vo)\s*(\d{1,2})(?:[.:](\d{2}))?/iu.exec(term)
+    ?? /(?<![\d./])(\d{1,2})(?:[.:](\d{2}))?(?![\d./])/u.exec(term);
+  if (!m) return undefined;
+  return visitClockHour(Number(m[1]));
+}
+
+export interface VisitProtocolForChosenTwoResolution extends ClassVariantHit {}
+
+export function parseVisitProtocolForChosenTwoClass(text: string): VisitProtocolForChosenTwoResolution | undefined {
+  return wholeBestHit(text, 'visit-protocol-for-the-chosen-two');
+}
+
+export interface VisitForChosenSetResolution extends ClassVariantHit {
+  ebs: number[];
+}
+
+export function parseVisitForChosenSetClass(text: string): VisitForChosenSetResolution | undefined {
+  const raw = String(text ?? '');
+  let hit = wholeBestHit(raw, 'visit-for-the-chosen-set');
+  const timing = /(?:кога|koga|when|кој\s+ден|koj\s+den|which\s+day|каде|kade|where)/iu.test(raw);
+  if (timing) return undefined;
+  if (!hit) {
+    // Structural fallback: an explicit visit wish (посета/посети/да ги видам/
+    // visit/viewing) naming at least two EB-like numbers, in any typo surface
+    // the fold does not map. Never a timing question.
+    if (!/(?:посет|poset|видам|vidam|видиме|vidime|viewing|visit|обид|obid)/iu.test(raw)) return undefined;
+    const nums = [...raw.matchAll(/(?<![\p{L}\p{N}])(\d{1,4})(?![\p{L}\p{N}])/gu)].map(m => Number(m[1]));
+    if (nums.filter(n => n >= 1 && n <= 9999).length < 2) return undefined;
+    const script = scriptOf(raw);
+    hit = {
+      form: 'set_visit_wish', variant: raw.trim(),
+      bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
+      script, language: /[A-Za-z]/u.test(raw) && script === 'Latin' ? 'English' : 'Macedonian',
+    };
+  }
+  const source = `${raw} ${hit.variant}`;
+  const ebs: number[] = [];
+  for (const m of source.matchAll(/(?<![\p{L}\p{N}])(\d{1,4})(?![\p{L}\p{N}])/gu)) {
+    const n = Number(m[1]);
+    if (Number.isFinite(n) && n >= 1 && n <= 9999 && !ebs.includes(n)) ebs.push(n);
+  }
+  return { ...hit, ebs };
+}
+
+export interface OwnerAnswerUnderstandingResolution extends ClassVariantHit {
+  counterTime?: string;
+}
+
+function answerClockCandidates(variant: string): Array<{ hour: number; minute: number }> {
+  const out: Array<{ hour: number; minute: number }> = [];
+  const re = /(?<![\d./])(\d{1,2})(?:[.:](\d{2}))?(?![\d./])/gu;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(variant))) {
+    const h = visitClockHour(Number(m[1]));
+    const min = m[2] ? Number(m[2]) : 0;
+    if (Number.isFinite(h) && h >= 9 && h <= 21 && min >= 0 && min <= 59) out.push({ hour: h, minute: min });
+  }
+  return out;
+}
+
+export function parseOwnerAnswerUnderstandingClass(text: string, proposedTime?: string): OwnerAnswerUnderstandingResolution | undefined {
+  const hit = wholeBestHit(text, 'owner-answer-understanding');
+  if (!hit) return undefined;
+  if (hit.form === 'different_clock_counter') {
+    const proposedHour = hourInTerm(proposedTime);
+    const candidates = answerClockCandidates(hit.variant);
+    const pick = candidates.find(c => proposedHour === undefined || c.hour !== proposedHour) ?? candidates[0];
+    if (!pick) return undefined;
+    return { ...hit, counterTime: `во ${padClock(pick.hour, pick.minute)}` };
+  }
+  return { ...hit };
+}
+
+export interface OwnerAvailabilityAndTimeResolution extends ClassVariantHit {
+  counterTime?: string;
+}
+
+export function parseOwnerAvailabilityAndTimeClass(text: string, proposedTime?: string): OwnerAvailabilityAndTimeResolution | undefined {
+  const hit = wholeBestHit(text, 'owner-availability-and-time');
+  if (!hit) return undefined;
+  if (hit.form === 'available_with_counter_time') {
+    const proposedHour = hourInTerm(proposedTime);
+    const candidates = answerClockCandidates(hit.variant);
+    const pick = candidates.find(c => proposedHour === undefined || c.hour !== proposedHour) ?? candidates[0];
+    if (!pick) return undefined;
+    return { ...hit, counterTime: `во ${padClock(pick.hour, pick.minute)}` };
+  }
+  return { ...hit };
+}
+
+export interface BookingWithoutConfirmationResolution extends ClassVariantHit {
+  offHourTime?: string;
+}
+
+export function parseBookingWithoutConfirmationClass(text: string): BookingWithoutConfirmationResolution | undefined {
+  const hit = wholeBestHit(text, 'booking-without-confirmation');
+  if (!hit) return undefined;
+  if (hit.form === 'owner_off_hour_round_up' || hit.form === 'owner_off_hour_after_window') {
+    const v = hit.variant;
+    let m = /(?<![\d./])(\d{1,2})[.:](\d{2})(?!\d)/u.exec(v);
+    let h: number | undefined;
+    let min: number | undefined;
+    if (m) { h = Number(m[1]); min = Number(m[2]); }
+    if (h === undefined) {
+      const half = /(?<![\p{L}\p{N}])(\d{1,2})\s*(?:и|i)\s*(\d{2}|пол|pol)(?![\p{L}\p{N}])/iu.exec(v);
+      if (half) { h = Number(half[1]); min = /пол|pol/iu.test(half[2]!) ? 30 : Number(half[2]); }
+    }
+    if (h === undefined) {
+      const pref = /(?:во|vo|at)\s*(\d{1,2})(?:[.:](\d{2}))?/iu.exec(v);
+      if (pref) { h = Number(pref[1]); min = pref[2] ? Number(pref[2]) : 0; }
+    }
+    if (h === undefined || min === undefined) return undefined;
+    if (h >= 1 && h <= 8) h = visitClockHour(h);
+    return { ...hit, offHourTime: `во ${padClock(h, min)}` };
+  }
+  return { ...hit };
+}
+
+export interface TimeNotAvailableClientChoosesResolution extends ClassVariantHit {
+  kind: 'day_time' | 'day_only' | 'availability';
+  dayMs?: number;
+  targetHour?: number;
+}
+
+function nextWeekdayMs(target: number, now: Date = new Date()): number {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = (target - d.getDay() + 7) % 7 || 7;
+  d.setDate(d.getDate() + diff);
+  return d.getTime();
+}
+
+export function parseTimeNotAvailableClientChoosesClass(text: string, now: Date = new Date()): TimeNotAvailableClientChoosesResolution | undefined {
+  const hit = wholeBestHit(text, 'time-not-available-client-chooses');
+  if (!hit) return undefined;
+  if (hit.form === 'availability_statement') return { ...hit, kind: 'availability' };
+  const friday = nextWeekdayMs(5, now);
+  if (hit.form === 'new_day_only') return { ...hit, kind: 'day_only', dayMs: friday };
+  const m = /(?<![\d./])(\d{1,2})(?:[.:](\d{2}))?(?![\d./])/u.exec(hit.variant);
+  if (!m) return undefined;
+  let hour = Number(m[1]);
+  if (hour <= 8) hour = visitClockHour(hour);
+  return { ...hit, kind: 'day_time', dayMs: friday, targetHour: hour };
 }
 

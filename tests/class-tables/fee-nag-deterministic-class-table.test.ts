@@ -79,6 +79,19 @@ test('fee-nag-deterministic reported replay: «OD KADE OVA SEGA ?» → determin
     assert.ok(RULE_HOLD.some(line => seq.replies[1]!.includes(line)),
       `second nag = the agency rule, not the same copy again: ${seq.replies[1]}`);
     assert.equal(seq.s.slots.feeRejections, 2, 'each nag burns exactly one rung');
+    // A strange reaction and a why-pay question are answered by the
+    // deterministic fee ladder (the FailingLlm would throw if the LLM ran).
+    for (const message of ['DRZI TOJ STAV, AMA CUDNO MI E', 'WHY DO I PAY FOR A VISIT', 'CUDNO MI E']) {
+      logs.length = 0;
+      const r = await h.run(seedFeeDisclosed, message);
+      assert.ok(r.reply.trim().length > 0, `${message}: a reply is served`);
+      assert.ok(r.reply.includes(PERSUADE_BUY[0] ?? '\u0000') || inPersuadePool(r.reply),
+        `${message}: deterministic fee-ladder rung 1, not LLM prose: ${r.reply.slice(0, 240)}`);
+      assert.doesNotMatch(r.reply, CONTACT_RE, `${message}: never contact collection`);
+      assert.equal(r.s.slots.feeRejections, 1, `${message}: exactly one rung burned`);
+      assert.ok(logs.some(l => /the deterministic fee-nag answer/u.test(l)),
+        `${message}: the deterministic fee-nag answer is logged: ${logs.join('\n')}`);
+    }
   } finally {
     console.log = origLog;
   }

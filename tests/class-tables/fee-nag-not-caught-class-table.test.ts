@@ -72,6 +72,32 @@ test('fee-nag-not-caught reported replay: «PA TAKA TREB DA PLATAM MILIONI …»
     assert.ok(logs.some(l => /\[fee-nag-not-caught\]/u.test(l)
       && /fee-nag caught: the fee complaint; the deterministic fee-nag answer; not the contact collection/u.test(l)),
       `the fee-nag-not-caught counter is logged: ${logs.join('\n')}`);
+    // The 23:00–23:01 capture: «DRZI TOJ STAV, AMA CUDNO MI E» must burn rung 1
+    // deterministically (no LLM, no fallback, no contact collection), including
+    // when the previous assistant line only named the visit terms.
+    logs.length = 0;
+    const stance = await h.run(seedFeeDisclosed, 'DRZI TOJ STAV , AMA CUDNO MI E');
+    assert.ok(inPersuadePool(stance.reply), `stance objection = deterministic rung 1: ${stance.reply.slice(0, 240)}`);
+    assert.doesNotMatch(stance.reply, CONTACT_RE, 'stance objection never moves to contact collection');
+    assert.equal(stance.s.slots.feeRejections, 1, 'the stance objection burns one fee rung');
+    assert.ok(logs.some(l => /\[fee-nag-not-caught\]/u.test(l) && /form=strange_stance/u.test(l)),
+      `the stance objection is caught as form strange_stance: ${logs.join('\n')}`);
+    const seedTermsOnTable = (s: ChatSession): void => {
+      seedFeeDisclosed(s);
+      s.slots.feeDisclosed = undefined;
+      s.slots.lastReplyNamedVisitTerms = true;
+    };
+    logs.length = 0;
+    const terms = await h.run(seedTermsOnTable, 'CUDNO MI E');
+    assert.ok(inPersuadePool(terms.reply), `bare strange reaction after visit terms = deterministic rung 1: ${terms.reply.slice(0, 240)}`);
+    assert.equal(terms.s.slots.feeRejections, 1, 'the bare reaction burns one fee rung');
+    assert.notEqual(terms.s.state, 'contact_collection', 'not contact collection');
+    for (const message of ['ZOSTO DA PLATAM ZA POSETA', 'VISOKA E TAKSATA', 'NIKOJ NE NAPLAKJA OSVEN VIE']) {
+      const r = await h.run(seedFeeDisclosed, message);
+      assert.ok(inPersuadePool(r.reply), `${message}: deterministic rung 1: ${r.reply.slice(0, 240)}`);
+      assert.equal(r.s.slots.feeRejections, 1, `${message}: burns one fee rung`);
+      assert.doesNotMatch(r.reply, CONTACT_RE, `${message}: never contact collection`);
+    }
   } finally {
     console.log = origLog;
   }

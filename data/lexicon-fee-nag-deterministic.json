@@ -4,7 +4,8 @@
     "fee_challenge_source",
     "fee_question",
     "fee_objection_high",
-    "fee_refusal"
+    "fee_refusal",
+    "fee_question_why_pay"
   ],
   "variants": {
     "cyrillic": {
@@ -66,6 +67,12 @@
         "без пари",
         "одбивам да платам",
         "нема шанси да платам"
+      ],
+      "fee_question_why_pay": [
+        "зошто да платам за посета",
+        "зошто да плаќам за посета",
+        "зошто плаќам за посета",
+        "зошто се плаќа за посета"
       ]
     },
     "latin": {
@@ -125,6 +132,12 @@
         "bez pari",
         "odbivam da platam",
         "nema sansi da platam"
+      ],
+      "fee_question_why_pay": [
+        "zosto da platam za poseta",
+        "zosto da plakjam za poseta",
+        "zosto plakjam za poseta",
+        "zosto se plakja za poseta"
       ]
     },
     "english": {
@@ -181,6 +194,12 @@
         "without the fee",
         "i don't pay for a visit",
         "i won't pay for a viewing"
+      ],
+      "fee_question_why_pay": [
+        "why do i pay for a visit",
+        "why should i pay for a visit",
+        "why do i have to pay for a visit",
+        "why pay for a visit"
       ]
     }
   },
@@ -269,11 +288,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15180,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 465,
-    "drift_lines": 190974,
-    "chat_rows": 884,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
     "bank_rows": 231,
     "feed_names": 5873
   },

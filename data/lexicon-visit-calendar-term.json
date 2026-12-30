@@ -1,0 +1,201 @@
+{
+  "class": "visit-calendar-term",
+  "structural_forms": [
+    "ordinal_day_month",
+    "digit_day_month",
+    "month_day",
+    "date_with_clock",
+    "date_with_year"
+  ],
+  "variants": {
+    "cyrillic": {
+      "ordinal_day_month": [
+        "втори јануари",
+        "први јануари",
+        "трети март",
+        "четврти јануари",
+        "петти февруари",
+        "осми март"
+      ],
+      "digit_day_month": [
+        "2 јануари",
+        "3 март",
+        "4 јануари",
+        "15 февруари",
+        "25 мај"
+      ],
+      "month_day": [
+        "јануари 2",
+        "март 3",
+        "мај 25"
+      ],
+      "date_with_clock": [
+        "на втори јануари во 6",
+        "на 2 јануари во 17:30",
+        "втори јануари во 5"
+      ],
+      "date_with_year": [
+        "2 јануари 2027",
+        "втори јануари 2027"
+      ]
+    },
+    "latin": {
+      "ordinal_day_month": [
+        "vtori januar",
+        "prvi januari",
+        "treti mart",
+        "cetvrti januar"
+      ],
+      "digit_day_month": [
+        "2 januar",
+        "4 januar",
+        "15 mart",
+        "25 maj"
+      ],
+      "month_day": [
+        "januar 2",
+        "mart 3",
+        "maj 25"
+      ],
+      "date_with_clock": [
+        "na vtori januar vo 6",
+        "na 2 januar vo 17:30",
+        "vtori januar vo 5"
+      ],
+      "date_with_year": [
+        "2 januar 2027",
+        "vtori januar 2027"
+      ]
+    },
+    "english": {
+      "ordinal_day_month": [
+        "second january",
+        "first january",
+        "third march",
+        "fourth january"
+      ],
+      "digit_day_month": [
+        "2 january",
+        "4 january",
+        "15 february",
+        "25 may"
+      ],
+      "month_day": [
+        "january 2",
+        "march 3",
+        "february 15"
+      ],
+      "date_with_clock": [
+        "on january 2 at 5",
+        "on 2 january at 17:30",
+        "second january at 6"
+      ],
+      "date_with_year": [
+        "2 january 2027",
+        "january 2 2027"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "втори јануари",
+    "vtori januar",
+    "january 2"
+  ],
+  "inflections": [
+    "јануари",
+    "januari",
+    "january"
+  ],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

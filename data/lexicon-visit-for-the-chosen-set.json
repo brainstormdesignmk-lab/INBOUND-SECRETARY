@@ -1,0 +1,171 @@
+{
+  "class": "visit-for-the-chosen-set",
+  "structural_forms": [
+    "set_visit_wish",
+    "set_visit_wish_numbers"
+  ],
+  "variants": {
+    "cyrillic": {
+      "set_visit_wish": [
+        "сакам посета за 84 и 74",
+        "сакам посета на 84 и 74",
+        "сакам посети за 84 и 74",
+        "сакам посета за 84 и за 74",
+        "сакам да посетам 84 и 74",
+        "сакам да ги посетам 84 и 74",
+        "сакам да ги видам 84 и 74",
+        "да ги посетам 84 и 74",
+        "да ги видам 84 и 74",
+        "сакам посета за 84 74"
+      ],
+      "set_visit_wish_numbers": [
+        "посета за 84 и 74",
+        "посета на 84 и 74",
+        "посети за 84 и 74",
+        "посети на 84 и 74",
+        "посета за 84 и за 74",
+        "посета 84 и 74",
+        "посета за 84 74",
+        "посета на 84 74"
+      ]
+    },
+    "latin": {
+      "set_visit_wish": [
+        "sakam poseta za 84 i 74",
+        "sakam poseta na 84 i 74",
+        "sakam poseti za 84 i 74",
+        "sakam poseta za 84 i za 74",
+        "sakam da posetam 84 i 74",
+        "sakam da gi posetam 84 i 74",
+        "sakam da gi vidam 84 i 74",
+        "da gi posetam 84 i 74",
+        "da gi vidam 84 i 74",
+        "sakam poseta za 84 74"
+      ],
+      "set_visit_wish_numbers": [
+        "poseta za 84 i 74",
+        "poseta na 84 i 74",
+        "poseti za 84 i 74",
+        "poseti na 84 i 74",
+        "poseta za 84 i za 74",
+        "poseta 84 i 74",
+        "poseta za 84 74",
+        "poseta na 84 74"
+      ]
+    },
+    "english": {
+      "set_visit_wish": [
+        "i want a visit for 84 and 74",
+        "i want to visit 84 and 74",
+        "i want to see 84 and 74",
+        "i would like a visit for 84 and 74",
+        "can i visit 84 and 74",
+        "i want a viewing for 84 and 74",
+        "i want a visit for 84 and for 74",
+        "i want to visit 84 74"
+      ],
+      "set_visit_wish_numbers": [
+        "visit for 84 and 74",
+        "visits for 84 and 74",
+        "viewing for 84 and 74",
+        "a visit for 84 and 74",
+        "visit 84 and 74",
+        "visit for 84 74"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

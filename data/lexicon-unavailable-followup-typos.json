@@ -65,6 +65,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "а шро е со него",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "што е со него",
           "rules": [
             "canonical"
@@ -110,6 +118,14 @@
             "translit_ambiguous"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "шро е со него",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -161,6 +177,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "а шро е со неа",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "што е со неа",
           "rules": [
             "canonical"
@@ -206,6 +230,14 @@
             "translit_ambiguous"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "шро е со неа",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {
@@ -257,6 +289,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "шро се случи со него",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "што се случи со неа",
           "rules": [
             "canonical"
@@ -302,6 +342,14 @@
             "translit_ambiguous"
           ],
           "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "шро се случи со неа",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
           "language": "Macedonian"
         },
         {

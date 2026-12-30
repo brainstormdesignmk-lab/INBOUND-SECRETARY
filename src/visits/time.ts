@@ -321,11 +321,159 @@ function nextWeekday(dow: number, from: Date): Date {
   return d;
 }
 
+// ── CALENDAR DATE BY MONTH NAME (the 2026-12-29 capture) ───────────────────
+// «NA VTORI JANUAR VO 6» / «2 јануари» / «january 2» / «2 јануари 2027» is a
+// DATE, not an area and not a stock query. The grammar lives here, beside the
+// dotted-date reader, so parseVisitDateTime, hasClockHint, namesADay and
+// isWeekendTerm all read the same calendar day and every visit lane gets it.
+export interface CalendarDateMatch {
+  day: number;
+  month: number;
+  year?: number;
+  start: number;
+  length: number;
+  token: string;
+}
+
+const CAL_MONTH_NAMES: Array<[number, string[]]> = [
+  [1, ['јануари', 'јануар', 'јануара', 'januari', 'januar', 'january']],
+  [2, ['февруари', 'февруар', 'fevruari', 'fevruar', 'february']],
+  [3, ['март', 'mart', 'march']],
+  [4, ['април', 'april']],
+  [5, ['мај', 'maj', 'may']],
+  [6, ['јуни', 'јун', 'juni', 'june']],
+  [7, ['јули', 'јул', 'juli', 'july']],
+  [8, ['август', 'avgust', 'august']],
+  [9, ['септември', 'septemvri', 'september']],
+  [10, ['октомври', 'oktomvri', 'october']],
+  [11, ['ноември', 'noemvri', 'november']],
+  [12, ['декември', 'dekemvri', 'december']],
+];
+
+const CAL_ORDINAL_DAYS: Array<[string, number]> = [
+  ['first', 1], ['prvi', 1], ['prv', 1], ['први', 1], ['прв', 1],
+  ['second', 2], ['vtori', 2], ['vtor', 2], ['втори', 2], ['втор', 2],
+  ['third', 3], ['treti', 3], ['tret', 3], ['трети', 3], ['трет', 3],
+  ['fourth', 4], ['chetvrti', 4], ['cetvrti', 4], ['cetvrt', 4], ['цетврти', 4], ['цетврт', 4], ['четврти', 4], ['четврт', 4],
+  ['fifth', 5], ['petti', 5], ['peti', 5], ['петти', 5], ['пети', 5],
+  ['sixth', 6], ['shesti', 6], ['sesti', 6], ['шести', 6], ['шестти', 6],
+  ['seventh', 7], ['sedmi', 7], ['седми', 7],
+  ['eighth', 8], ['osmi', 8], ['осми', 8],
+  ['ninth', 9], ['devetti', 9], ['deveti', 9], ['деветти', 9], ['девети', 9],
+  ['tenth', 10], ['desetti', 10], ['deseti', 10], ['десетти', 10], ['десети', 10],
+];
+
+function calendarMonthSource(name: string): string {
+  // Cyrillic «ј» is often typed as Latin «j» (the generated diacritic-omission
+  // rows: «jануари», «маj 25»); accept both in the Cyrillic month names.
+  return [...name]
+    .map(ch => (ch === 'ј' ? '[јj]' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+}
+
+const CAL_MONTH_LOOKUP = new Map<string, number>();
+for (const [num, names] of CAL_MONTH_NAMES) {
+  for (const n of names) {
+    CAL_MONTH_LOOKUP.set(n, num);
+    if (n.includes('ј')) CAL_MONTH_LOOKUP.set(n.replace(/ј/g, 'j'), num);
+  }
+}
+const CAL_ORDINAL_LOOKUP = new Map<string, number>();
+for (const [word, day] of CAL_ORDINAL_DAYS) {
+  CAL_ORDINAL_LOOKUP.set(word, day);
+  if (word.includes('ј')) CAL_ORDINAL_LOOKUP.set(word.replace(/ј/g, 'j'), day);
+}
+
+const CAL_MONTH_SRC = CAL_MONTH_NAMES
+  .flatMap(([, names]) => names)
+  .sort((a, b) => b.length - a.length)
+  .map(calendarMonthSource)
+  .join('|');
+const CAL_ORDINAL_SRC = [...CAL_ORDINAL_LOOKUP.keys()]
+  .sort((a, b) => b.length - a.length)
+  .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+
+const CAL_YEAR_DAY_FIRST_RE = new RegExp(
+  `(?:(?<!\\d)(?<d>\\d{1,2})(?:st|nd|rd|th)?|(?<o>${CAL_ORDINAL_SRC}))[\\s.]*(?<m>${CAL_MONTH_SRC})[\\s.,]*(?<y>\\d{4})(?!\\d)`, 'iu');
+const CAL_YEAR_MONTH_FIRST_RE = new RegExp(
+  `(?<m>${CAL_MONTH_SRC})[\\s.,]*(?<d>\\d{1,2})[\\s.,]*(?<y>\\d{4})(?!\\d)`, 'iu');
+const CAL_DAY_FIRST_RE = new RegExp(
+  `(?:(?<!\\d)(?<d>\\d{1,2})(?:st|nd|rd|th)?|(?<o>${CAL_ORDINAL_SRC}))[\\s.]*(?<m>${CAL_MONTH_SRC})(?!\\d)`, 'iu');
+const CAL_MONTH_FIRST_RE = new RegExp(
+  `(?<m>${CAL_MONTH_SRC})[\\s.,]*(?<d>\\d{1,2})(?!\\d)`, 'iu');
+
+function calendarMonthOf(token: string): number | undefined {
+  const k = token.toLowerCase();
+  const cyr = /[\u0400-\u04FF]/u.test(k) ? k.replace(/j/g, 'ј') : k;
+  return CAL_MONTH_LOOKUP.get(k) ?? CAL_MONTH_LOOKUP.get(cyr);
+}
+
+function calendarDayOf(dToken: string | undefined, oToken: string | undefined): number | undefined {
+  if (dToken) {
+    const n = Number(dToken);
+    return n >= 1 && n <= 31 ? n : undefined;
+  }
+  if (oToken) {
+    const k = oToken.toLowerCase();
+    const cyr = /[\u0400-\u04FF]/u.test(k) ? k.replace(/j/g, 'ј') : k;
+    return CAL_ORDINAL_LOOKUP.get(k) ?? CAL_ORDINAL_LOOKUP.get(cyr);
+  }
+  return undefined;
+}
+
+/** Find a month-name calendar date in the phrase (raw text; day/month/year). */
+export function calendarDateMatch(text: string): CalendarDateMatch | undefined {
+  const t = text ?? '';
+  if (!t) return undefined;
+  const patterns: RegExp[] = [CAL_YEAR_DAY_FIRST_RE, CAL_YEAR_MONTH_FIRST_RE, CAL_DAY_FIRST_RE, CAL_MONTH_FIRST_RE];
+  for (const re of patterns) {
+    const m = re.exec(t);
+    if (!m || m.index === undefined) continue;
+    const g = m.groups ?? {};
+    const day = calendarDayOf(g.d, g.o);
+    const month = g.m ? calendarMonthOf(g.m) : undefined;
+    if (!day || !month) continue;
+    const year = g.y ? Number(g.y) : undefined;
+    if (year !== undefined && (year < 1900 || year > 2100)) continue;
+    // A date must exist on the calendar (31 February is not a date).
+    const probe = new Date(year ?? 2024, month - 1, day);
+    if (probe.getMonth() !== month - 1 || probe.getDate() !== day) continue;
+    return { day, month, year, start: m.index, length: m[0].length, token: m[0] };
+  }
+  return undefined;
+}
+
+/** Resolve a calendar-date hit to a concrete day (00:00 local). An implied
+ *  year means the next occurrence of that month/day (year rollover). */
+export function resolveCalendarDateMatch(hit: CalendarDateMatch, now: Date = new Date()): Date {
+  const base = new Date(hit.year ?? now.getFullYear(), hit.month - 1, hit.day);
+  if (hit.year === undefined) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (base.getTime() < today.getTime()) base.setFullYear(base.getFullYear() + 1);
+  }
+  return base;
+}
+
+export function hasCalendarDate(text: string): boolean {
+  return calendarDateMatch(text) !== undefined;
+}
+
+/** Remove the matched calendar date from the phrase (the clock families then
+ *  read the rest, so «на 2 јануари» can never be read as a clock «на 2»). */
+export function stripCalendarDate(text: string): string {
+  const hit = calendarDateMatch(text);
+  if (!hit) return text;
+  return `${text.slice(0, hit.start)} ${text.slice(hit.start + hit.length)}`;
+}
+
 /** Resolve a free-text visit time to a concrete Date, or undefined. */
 export function parseVisitDateTime(text: string, now = new Date()): Date | undefined {
   const t = text.trim();
   if (!t) return undefined;
 
+  const cal = calendarDateMatch(t);
+  const tClock = cal ? stripCalendarDate(t) : t;
   const date = t.match(DATE_RE);
   const day = Number(date?.[1] ?? NaN);
   const month = Number(date?.[2] ?? NaN);
@@ -339,18 +487,18 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   // word is the clock — tried FIRST so it beats the date arm on "петок 11.06"
   // (the trailing-hour regex itself vetoes clock/date tails there).
   let hour: number | undefined;
-  const hc = halfClockHour(t);
-  const th = t.match(DAY_TRAILING_HOUR_RE);
-  const hw = hourWordClock(t);
-  const dhm = t.match(DIGIT_HALF_RE); // "7ipol" — :30 wins over the bare digit
-  const dm = t.match(DIGIT_MINUTES_RE); // "5 i 30" = 5:30 (the [13:16] capture)
-  const qp = t.match(QUARTER_PAST_RE); // "пет и четврт" = 5:15
-  const qt = t.match(QUARTER_TO_RE); // "без четврт пет" = 4:45
-  const ht = t.match(HALF_TO_RE); // "пол 6" = 5:30
-  const rg = t.match(TIME_RANGE_RE); // closed range → its FIRST clock
-  const ah = t.match(ASSENT_HOUR_RE); // «PA NEKA BIDE 5» — consent frame + digit
-  const clock = hw ?? th ?? t.match(CLOCK_RE);
-  const pm = t.match(/(?<![\p{L}\p{N}])(\d{1,2})\s*(?:pm|p\.m\.)(?![\p{L}\p{N}])/iu);
+  const hc = halfClockHour(tClock);
+  const th = tClock.match(DAY_TRAILING_HOUR_RE);
+  const hw = hourWordClock(tClock);
+  const dhm = tClock.match(DIGIT_HALF_RE); // "7ipol" — :30 wins over the bare digit
+  const dm = tClock.match(DIGIT_MINUTES_RE); // "5 i 30" = 5:30 (the [13:16] capture)
+  const qp = tClock.match(QUARTER_PAST_RE); // "пет и четврт" = 5:15
+  const qt = tClock.match(QUARTER_TO_RE); // "без четврт пет" = 4:45
+  const ht = tClock.match(HALF_TO_RE); // "пол 6" = 5:30
+  const rg = tClock.match(TIME_RANGE_RE); // closed range → its FIRST clock
+  const ah = tClock.match(ASSENT_HOUR_RE); // «PA NEKA BIDE 5» — consent frame + digit
+  const clock = hw ?? th ?? tClock.match(CLOCK_RE);
+  const pm = tClock.match(/(?<!\p{N})(\d{1,2})\s*(?:pm|p\.m\.)(?![\p{L}\p{N}])/iu);
   if (hc !== undefined) {
     hour = hc * 60 + 30; // "пет и пол" = 5:30
   } else if (dhm) {
@@ -389,8 +537,8 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
     const h = Number(clock[1]);
     const m = clock[2] ? Number(clock[2]) : 0;
     if (h >= 0 && h <= 23 && m >= 0 && m <= 59) hour = h * 60 + m;
-  } else if (!hasDate) {
-    const bare = t.match(BARE_CLOCK_RE);
+  } else if (!hasDate && !cal) {
+    const bare = tClock.match(BARE_CLOCK_RE);
     if (bare) {
       const h = Number(bare[1]);
       const m = Number(bare[2]);
@@ -403,7 +551,7 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
       // client who had said six. The message must be the number ALONE (no other
       // words, no money/size tail), and the visit window's PM shift below turns
       // 6 into 18:00 exactly as it does for «во 6».
-      const lone = /^\s*(\d{1,2})\s*(?:h|ч|саат|casot|часот)?\s*[.!]?\s*$/iu.exec(t);
+      const lone = /^\s*(\d{1,2})\s*(?:h|ч|саат|casot|часот)?\s*[.!]?\s*$/iu.exec(tClock);
       if (lone) {
         const h = Number(lone[1]);
         if (h >= 1 && h <= 21) hour = h * 60;
@@ -422,7 +570,7 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
     const m = clock[2] ? Number(clock[2]) : 0;
     if (h >= 0 && h <= 23 && m >= 0 && m <= 59) hour = h * 60 + m;
   }
-  const part = partHour(t);
+  const part = partHour(tClock);
   if (hour === undefined && part !== undefined) hour = part * 60; // part is an HOUR
   // THE VISIT WINDOW DECIDES AM/PM (see visitClockHour): a bare 1–8 is an
   // afternoon/evening clock, so "во 8" is 20:00, "7:30" is 19:30 and "6 IPOL"
@@ -432,7 +580,7 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   // none of them covered a bare clock after «покасно». A MORNING word is the
   // only opt-out: "понеделник утрово во 9" stays 09:00, and "во 8 наутро" is
   // 08:00 — which the window then refuses below.
-  if (hour !== undefined && !MORNING_WORD_RE.test(t)) {
+  if (hour !== undefined && !MORNING_WORD_RE.test(tClock)) {
     const h = Math.floor(hour / 60);
     const m = hour % 60;
     hour = visitClockHour(h) * 60 + m;
@@ -458,7 +606,9 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   const rel = relOffset(t);
 
   let base: Date | undefined;
-  if (hasDate) {
+  if (cal) {
+    base = resolveCalendarDateMatch(cal, now);
+  } else if (hasDate) {
     let year = explicitYear ? Number(date![3]) : now.getFullYear();
     if (year < 100) year += 2000;
     base = new Date(year, month - 1, day);
@@ -503,9 +653,42 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   // An EXPLICIT date ("11.06.2026") is the client's stated day — respected.
   // An explicit TODAY stays today even when the named clock is already past:
   // "денес напладне" / "today at noon" is still today's visit (Class 13).
-  const explicitToday = rel === 0 && !hasDate && dow === undefined;
-  if (!explicitYear && base.getTime() <= now.getTime() && !explicitToday) base.setDate(base.getDate() + 7);
+  const explicitToday = rel === 0 && !hasDate && !cal && dow === undefined;
+  if (cal) {
+    // A month-name date that is TODAY with a clock already past means its next
+    // occurrence next year — never a random +7-day shift.
+    if (cal.year === undefined && base.getTime() <= now.getTime()) base.setFullYear(base.getFullYear() + 1);
+  } else if (!explicitYear && base.getTime() <= now.getTime() && !explicitToday) {
+    base.setDate(base.getDate() + 7);
+  }
   return base;
+}
+
+/** RESOLVE A VISIT TERM ON A GIVEN ROUTE DAY (the 09:05 capture). A day-less
+ *  clock («vo 6», «moze vo 6») or a weekday naming the route day's own weekday
+ *  must be anchored to the ROUTE day, never to `now` (today/tomorrow). Explicit
+ *  calendar dates and relative days (today/tomorrow) keep their own meaning. */
+export function resolveVisitTermOnDay(term: string, dayMs: number, now: Date = new Date()): Date | undefined {
+  const t = String(term ?? '').trim();
+  if (!t) return undefined;
+  const routeDay = new Date(dayMs);
+  if (Number.isNaN(routeDay.getTime())) return undefined;
+  routeDay.setHours(0, 0, 0, 0);
+  const parsed = parseVisitDateTime(t, now);
+  if (!parsed) return undefined;
+  const dayWord = extractDayWord(t);
+  const rel = REL_DAY_RE.test(t);
+  const cal = calendarDateMatch(t);
+  const date = t.match(DATE_RE);
+  const hasDate = !!cal || !!(date
+    && Number(date[1]) >= 1 && Number(date[1]) <= 31
+    && Number(date[2]) >= 1 && Number(date[2]) <= 12);
+  const routeDow = weekdayName(routeDay).toLowerCase();
+  const anchorRouteDay = !rel && !hasDate && (dayWord === undefined || dayWord.toLowerCase() === routeDow);
+  if (!anchorRouteDay) return parsed;
+  const at = new Date(routeDay);
+  at.setHours(parsed.getHours(), parsed.getMinutes(), 0, 0);
+  return at;
 }
 
 // --- formatting --------------------------------------------------------------
@@ -573,9 +756,12 @@ export function mergeVisitTerm(t: string, donors: Array<string | undefined>): st
     if (day && withClock) return `${day} ${withClock.trim()}`;
     return t;
   }
-  if (extractDayWord(t) !== undefined || !hasClockHint(t)) return t;
+  if (extractDayWord(t) !== undefined || calendarDateMatch(t) !== undefined || !hasClockHint(t)) return t;
   const donorDay = live.map(d => extractDayWord(d)).find(Boolean);
-  return donorDay ? `${donorDay} ${t.trim()}` : t;
+  if (donorDay) return `${donorDay} ${t.trim()}`;
+  const donorCal = live.map(d => calendarDateMatch(d)).find(Boolean);
+  if (donorCal) return `${formatDateOnly(resolveCalendarDateMatch(donorCal))} ${t.trim()}`;
+  return t;
 }
 
 /** DO TWO TERMS NAME THE SAME MOMENT? (the [18:35] capture)
@@ -613,23 +799,27 @@ export function hasClockHint(s: string): boolean {
   // 23:11, so a phrase whose only time word was «попладне» looked complete and
   // the exact-clock question was never asked — the owner's vague counter was
   // parked at the client as if it named a time. Dates are stripped first.
-  const withoutDates = s.replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/gu, ' ');
+  // A month-name calendar date is a DATE too: strip it first, so «на 2
+  // јануари» can never be read as the clock «на 2» (the 2026-12-29 capture).
+  const clockText = hasCalendarDate(s) ? stripCalendarDate(s) : s;
+  const withoutDates = clockText.replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/gu, ' ');
   if (/\d{1,2}[:.]\d{2}\b/.test(withoutDates)) return true;
-  if (HOUR_WORD_RE.test(s)) return true;
-  if (HALF_CLOCK_RE.test(s)) return true;
-  if (DIGIT_HALF_RE.test(s)) return true; // «6IPOL» / «7 и пол»
-  if (DIGIT_MINUTES_RE.test(s)) return true; // «5 I 30» / «5 и 30»
-  if (QUARTER_PAST_RE.test(s)) return true; // «пет и четврт»
-  if (QUARTER_TO_RE.test(s)) return true; // «без четврт пет»
-  if (HALF_TO_RE.test(s)) return true; // «пол 6» = 5:30
-  if (TIME_RANGE_RE.test(s)) return true; // «од 5 до 7» — a window, not a term
-  if (DAY_TRAILING_HOUR_RE.test(s)) return true;
-  if (ASSENT_HOUR_RE.test(s)) return true; // «PA NEKA BIDE 5» (the [18:49] capture)
+  if (/\d{1,2}\s*(?:pm|p\.m\.)(?![\p{L}\p{N}])/iu.test(clockText)) return true;
+  if (HOUR_WORD_RE.test(clockText)) return true;
+  if (HALF_CLOCK_RE.test(clockText)) return true;
+  if (DIGIT_HALF_RE.test(clockText)) return true; // «6IPOL» / «7 и пол»
+  if (DIGIT_MINUTES_RE.test(clockText)) return true; // «5 I 30» / «5 и 30»
+  if (QUARTER_PAST_RE.test(clockText)) return true; // «пет и четврт»
+  if (QUARTER_TO_RE.test(clockText)) return true; // «без четврт пет»
+  if (HALF_TO_RE.test(clockText)) return true; // «пол 6» = 5:30
+  if (TIME_RANGE_RE.test(clockText)) return true; // «од 5 до 7» — a window, not a term
+  if (DAY_TRAILING_HOUR_RE.test(clockText)) return true;
+  if (ASSENT_HOUR_RE.test(clockText)) return true; // «PA NEKA BIDE 5» (the [18:49] capture)
   // A LONE HOUR IS A CLOCK (the [06:48] capture): the answer to «кој термин Ви
   // одговара?» can be just «6». Without this the merge/validator gates treated
   // the client's answer as "no time" and the funnel asked the term again.
-  if (LONE_HOUR_RE.test(s)) return true;
-  return /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj|at|after|around)\s*\d{1,2}\b/i.test(s);
+  if (LONE_HOUR_RE.test(clockText)) return true;
+  return /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj|at|after|around)\s*\d{1,2}\b/i.test(clockText);
 }
 
 /** Canonical Macedonian weekday named in the phrase ("VTORNIK" → "вторник"),
@@ -651,6 +841,11 @@ export function isWeekendTerm(phrase: string, now: Date = new Date()): boolean {
   const day = extractDayWord(phrase);
   if (day === 'сабота' || day === 'недела') return true;
   if (day !== undefined) return false; // a named weekday settles its own day
+  const calHit = calendarDateMatch(phrase);
+  if (calHit) {
+    const weekday = resolveCalendarDateMatch(calHit, now).getDay();
+    return weekday === 0 || weekday === 6;
+  }
   const explicit = phrase.match(/(?<!\p{N})(\d{1,2})\s*[.\/]\s*(\d{1,2})(?:\s*[.\/]\s*(\d{2,4}))?(?!\p{N})/u);
   if (!explicit) return false;
   const dayNum = Number(explicit[1]);
@@ -726,6 +921,7 @@ export function namesADay(s: string): boolean {
   if (!s) return false;
   if (extractDayWord(s) !== undefined) return true;
   if (RELATIVE_DAY_RE.test(s)) return true;
+  if (hasCalendarDate(s)) return true;
   if (/(?<![\p{N}])\d{1,2}\s*[.\/]\s*\d{1,2}\s*[.\/]\s*\d{2,4}(?![\p{N}])/u.test(s)) return true; // 05.11.2026
   return /(?<![\p{N}])(?:[1-9]|[12]\d|3[01])\s*[.\/]\s*(?:0?[1-9]|1[0-2])(?![\p{N}.:])/u.test(s); // 18.10 (not 18.10 ч.)
 }

@@ -51,7 +51,7 @@ import {
   extractPriceExtremeQuery, detectPriceExtremeAsk, isFeeFrame,
   detectWidenIntent, detectExplicitWiden,
   detectMoreStockRequest, detectShowRemaining, detectLastOneAsk, isBareLastOneAnswer,
-  detectVisitTime, proposesVisitTerm, detectPomaloAsk,
+  detectVisitTime, proposesVisitTerm, detectPomaloAsk, hasDayWord,
   detectBudgetUpAsk, detectExplicitCancel,
   detectFeePerPropertyAsk, detectFeeScalingAsk, feeArithmeticCount, namesVisitAnchor,
   detectAgencyIdentityAsk, detectWhichPropertyAsk, detectPropertyChoice,
@@ -65,7 +65,8 @@ import {
   detectRemainderContinue, extractArithmetic, extractPropertyArithmetic, parseSortFilter, detectAcquisitionWish,
   detectVisitConditionsAsk,
 } from '../llm/deterministic';
-import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass, parseUnavailableFollowup, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass } from '../llm/v1Classes';
+import { parsePropertyMatchClass, resolveListSortClass, parseDiscoveryChangeClass, parseUnavailableFollowup, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, resolveVisitCalendarTermClass } from '../llm/v1Classes';
+import { hasCalendarDate } from '../visits/time';
 import { detectInfoFacets } from '../llm/infoAnswer';
 import { detectNamedEbReference, ebNumbersInText } from '../llm/ebNumber';
 import { detectGlossaryAsk } from '../llm/glossary';
@@ -380,6 +381,24 @@ export const ROUTING_ORDER: RouteRule[] = [
     fires: t => !isFeeTraffic(t) && !detectVisitCancellation(t) && parseSpecificPropertyInfoClass(t) !== undefined },
   { intent: 'PROPERTY_MATCH_CLASS', note: 'V1 property-match / place-stock resolver (Classes 14/16; inbound.ts 10234) — bind the specific type+region/recall/availability/info row before the funnel reads the session',
     fires: (t, _s, sl) => v1PropertyMatchServes(t, sl) },
+  // CLASS live-visit-booking (the 2026-12-29 capture): a month-name calendar
+  // date, an explicit visit order naming its EBs, or a day-named term on a
+  // live plural visit set is handled by the live visit lane before the
+  // property/interrupted-serve lanes.
+  { intent: 'VISIT_BOOKING_LIVE', note: 'live visit booking lane — month-name visit dates, named visit orders, and day-named terms on a live plural visit set never fall to the property/helpful lanes',
+    fires: (t, s, sl) => {
+      if (isFeeTraffic(t) || detectFeeNag(t) || detectFeeComplaint(t) || detectVisitCancellation(t) || detectWorkdaysQuestion(t)) return false;
+      if (sl.viewingFeeAgreed !== true && ((sl.feeRejections as number | undefined) ?? 0) > 0) return false;
+      const states = ['visit_scheduling', 'owner_checking', 'time_confirm', 'contact_collection', 'closing'];
+      const live = states.includes(String(s)) || sl.visitWanted === true || sl.viewingFeeAgreed === true || (sl.visitEbs?.length ?? 0) > 0;
+      if (!live) return false;
+      if (resolveVisitCalendarTermClass(t) !== undefined) return true;
+      const namedEb = /(?:eb|ev|ев|еб|број|broj)\s*\d{1,4}/iu.test(t) || /\d{1,4}\s*(?:i|и)\s*\d{1,4}/iu.test(t);
+      const order = /(?:посет|poset|razgled|разглед|dogovori|договори|zakazi|закажи|vrati\s+se|врати\s+се)/iu.test(t);
+      if (namedEb && order) return true;
+      const livePlural = sl.visitWanted === true && (sl.visitEbs?.length ?? 0) >= 2;
+      return livePlural && detectVisitTime(t) !== undefined && (hasDayWord(t) || hasCalendarDate(t));
+    } },
   { intent: 'OFFENSIVE', note: 'zero-output policy wins over everything',
     fires: t => classifyOffensive(t).isOffensive },
   // THE PERSONAL LANE (inbound.ts 5022) — the client asking about LINA herself
@@ -1904,6 +1923,7 @@ export const ROUTE_LANES: Record<string, LaneEntry> = {
   DISCOVERY_CHANGE: M('DISCOVERY_CHANGE', 'a new type + location criterion change (Class 20; inbound.ts early lane) — rewrites the slot signature and serves the matching rows, never the generic discovery fallback'),
   SORT_FILTER: M('SORT_FILTER', 're-order or narrow the batch on the table (Gap 8) — never a fresh search'),
   PROPERTY_MATCH_CLASS: M('PROPERTY_MATCH_CLASS', 'V1 property-match / place-stock resolver (Classes 14/16) — the specific type+region/recall/availability/info row is bound before the funnel reads the session'),
+  VISIT_BOOKING_LIVE: M('VISIT_BOOKING_LIVE', 'live visit booking lane — month-name visit dates, named visit orders, and day-named terms on a live plural visit set are answered by the visit lanes, not the property/helpful lanes'),
   SPECIFIC_PROPERTY_INFO_CLASS: M('SPECIFIC_PROPERTY_INFO_CLASS', 'named flat request by region + type/bedrooms (Class S) — resolves that feed row before the status/property lanes'),
   OFFENSIVE: M('OFFENSIVE', 'zero-output policy beats everything (logged for drift)'),
   WORKDAYS_QUESTION: M('WORKDAYS_QUESTION', 'agency hours, never an owner term'),

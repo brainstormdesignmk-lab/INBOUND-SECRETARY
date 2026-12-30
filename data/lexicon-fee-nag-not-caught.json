@@ -4,7 +4,9 @@
     "pay_millions_until_flat",
     "pay_every_flat",
     "fee_too_much",
-    "pay_to_view"
+    "pay_to_view",
+    "strange_stance",
+    "universal_only_you"
   ],
   "variants": {
     "cyrillic": {
@@ -49,7 +51,10 @@
         "300 денари е премногу",
         "300 е премногу",
         "тоа е премногу пари",
-        "превише е"
+        "превише е",
+        "висока е таксата",
+        "висока е таксата?",
+        "висока е цената за посета"
       ],
       "pay_to_view": [
         "треба да плаќам за да видам стан",
@@ -63,7 +68,29 @@
         "ова е грабеж",
         "плаќање за разгледување",
         "треба да се плати за да се види станот",
-        "зошто да плаќам за разгледување"
+        "зошто да плаќам за разгледување",
+        "наплаќате за посета",
+        "наплаќате за посета?",
+        "наплаќате за посетата"
+      ],
+      "strange_stance": [
+        "држи тој став, ама чудно ми е",
+        "држи тој став ама чудно ми е",
+        "држи го тој став, ама чудно ми е",
+        "држи го тој став ама чудно ми е",
+        "чудно ми е",
+        "чудно ми е ова",
+        "ова ми е чудно",
+        "држи тој став, но чудно ми е",
+        "чудно ми е за посетата"
+      ],
+      "universal_only_you": [
+        "никој не наплаќа освен вие",
+        "никој не наплаќа освен вас",
+        "никој освен вие не наплаќа",
+        "само вие наплаќате",
+        "само вие наплаќате за посета",
+        "само вие земате пари за посета"
       ]
     },
     "latin": {
@@ -109,7 +136,10 @@
         "300 denari e premnogu",
         "300 e premnogu",
         "toa e premnogu pari",
-        "previshe e"
+        "previshe e",
+        "visoka e taksata",
+        "visoka e taksata?",
+        "visoka e cenata za poseta"
       ],
       "pay_to_view": [
         "treba da plakjam za da vidam stan",
@@ -123,7 +153,29 @@
         "ova e grabezh",
         "plakjanje za razgleduvanje",
         "treba da se plati za da se vidi stanot",
-        "zosto da plakjam za razgleduvanje"
+        "zosto da plakjam za razgleduvanje",
+        "naplakjate za poseta",
+        "naplakjate za poseta?",
+        "naplakjate za posetata"
+      ],
+      "strange_stance": [
+        "drzi toj stav, ama cudno mi e",
+        "drzi toj stav ama cudno mi e",
+        "drzi go toj stav, ama cudno mi e",
+        "drzi go toj stav ama cudno mi e",
+        "cudno mi e",
+        "cudno mi e ova",
+        "ova mi e cudno",
+        "drzi toj stav, no cudno mi e",
+        "cudno mi e za posetata"
+      ],
+      "universal_only_you": [
+        "nikoj ne naplakja osven vie",
+        "nikoj ne naplakja osven vas",
+        "nikoj osven vie ne naplakja",
+        "samo vie naplakjate",
+        "samo vie naplakjate za poseta",
+        "samo vie zemate pari za poseta"
       ]
     },
     "english": {
@@ -166,7 +218,9 @@
         "300 is too much",
         "300 denars is too much",
         "this is too expensive",
-        "this is too much"
+        "this is too much",
+        "the visit fee is high",
+        "the visit fee is too high"
       ],
       "pay_to_view": [
         "i have to pay to see a flat",
@@ -180,7 +234,28 @@
         "i don't want to pay to see a flat",
         "this is a rip off",
         "why should i pay to view a flat",
-        "you are charging too much"
+        "you are charging too much",
+        "you charge for a visit",
+        "do you charge for a visit",
+        "you charge for a viewing",
+        "why do i pay for a visit"
+      ],
+      "strange_stance": [
+        "it's strange to me",
+        "it is strange to me",
+        "that is strange to me",
+        "strange to me",
+        "keep that stance, but it is strange to me",
+        "keep that stance but it is strange to me",
+        "that seems strange to me"
+      ],
+      "universal_only_you": [
+        "nobody charges except you",
+        "nobody charges but you",
+        "no one charges except you",
+        "only you charge",
+        "only you charge for a visit",
+        "everyone else is free"
       ]
     }
   },
@@ -269,11 +344,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15180,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 465,
-    "drift_lines": 190974,
-    "chat_rows": 884,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
     "bank_rows": 231,
     "feed_names": 5873
   },

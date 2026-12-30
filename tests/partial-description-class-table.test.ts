@@ -37,7 +37,7 @@ class PoolProps extends PropertyService {
 const POOL: Property[] = [
   { eb: 63, id: 63, location: 'Центар', address: 'Цетињска 12', price: 280, service: 'rent', studio: true, sqm: 28, size: '28 м²', floor: 2, details: 'Ефтина гарсоњера за изнајмување кај Црногорска амбасада', lat: 41.9959, lon: 21.4182, geo_source: 'stored' } as Property,
   { eb: 89, id: 89, location: 'Центар', address: 'Цетињска 20', price: 310, service: 'rent', studio: true, sqm: 30, size: '30 м²', floor: 2, details: 'Гарсоњера за изнајмување', lat: 41.9965, lon: 21.4190, geo_source: 'stored' } as Property,
-  { eb: 70, id: 70, location: 'Центар', address: 'Цетињска 8', price: 180000, service: 'buy', bedrooms: 2, sqm: 62, size: '62 м²', floor: 3, details: 'Двособен стан за продажба', lat: 41.9960, lon: 21.4185, geo_source: 'stored' } as Property,
+  { eb: 70, id: 70, location: 'Центар', address: 'Цетињска 8', price: 115000, service: 'buy', bedrooms: 2, sqm: 62, size: '62 м²', floor: 3, details: 'Двособен стан за продажба', lat: 41.9960, lon: 21.4185, geo_source: 'stored' } as Property,
   { eb: 91, id: 91, location: 'Центар', address: 'Рузвелтова 3', price: 95000, service: 'buy', studio: true, sqm: 26, size: '26 м²', details: 'Гарсоњера за продажба', lat: 41.9970, lon: 21.4200, geo_source: 'stored' } as Property,
   { eb: 90, id: 90, location: 'Центар', address: 'Рузвелтова 4', price: 450, service: 'rent', bedrooms: 2, sqm: 55, size: '55 м²', details: 'Двособен за изнајмување', lat: 41.9972, lon: 21.4202, geo_source: 'stored' } as Property,
 ];
@@ -170,6 +170,49 @@ test('partial-description class table: extracted attributes cover type/transacti
       a.disclaimed?.noEb || a.disclaimed?.noSqm || a.disclaimed?.noPrice || a.disclaimed?.noMemory || a.disclaimed?.sawOnSite,
       `disclaimer: ${r.variant}`,
     );
+    else if (r.form === 'stock_question' || r.form === 'show_me_search') {
+      assert.equal(a.type, 'two-bedroom', `stock type: ${r.variant}`);
+      assert.equal(a.area, 'Центар', `stock area: ${r.variant}`);
+      assert.equal(a.helpRequest, true, `stock help request: ${r.variant}`);
+    }
   }
   assert.ok(checked >= 80, `checked=${checked}`);
+});
+
+test('partial-description class table: stock-question and show-me rows keep the live session criteria and never answer a place confirm', async () => {
+  const h = makeHandler();
+  try {
+    const stockRows = rows.filter(r => r.form === 'stock_question' || r.form === 'show_me_search');
+    assert.ok(stockRows.length >= 20, `stock/show rows=${stockRows.length}`);
+    // The live client-1@ujlfl session at 09:05: buy, Центар, two-bedroom,
+    // budget 120000. The mixed list (rent flats in Ѓорче/Центар, a buy flat
+    // above the budget) is the bug the criteria inheritance kills.
+    const seedLive = (s: any): void => {
+      s.state = 'owner_checking';
+      s.slots.service = 'buy';
+      s.slots.location = 'Центар';
+      s.slots.bedrooms = 2;
+      s.slots.budget = '120000';
+      s.slots.garsonjera = true;
+      s.slots.partialDescription = { type: 'two-bedroom', area: 'Центар', helpRequest: true };
+    };
+    for (const r of stockRows) {
+      const { reply, s } = await h.runSeq(seedLive, [r.variant]);
+      assert.match(reply, /Евидентен број 70/u, `two-bedroom buy in Центар within budget (${r.variant}): ${reply}`);
+      assert.doesNotMatch(reply, /Евидентен број (?:63|89|90|91)(?!\d)/u,
+        `wrong transaction/type/budget rows must not be presented (${r.variant}): ${reply}`);
+      assert.doesNotMatch(reply, /Точно\. Тоа се наоѓа во близина/u,
+        `a stock question is not a POI confirm (${r.variant}): ${reply}`);
+      assert.equal(s.slots.partialDescription?.transaction, 'buy', `transaction inherited (${r.variant})`);
+      assert.deepEqual(s.slots.partialDescription?.priceBand, { max: 120000 }, `budget inherited (${r.variant})`);
+    }
+    for (const variant of ['KOI DVOSOBNI GI IMAS VO CENTAR ?', 'POKAZI MI DVOSOBNI STANOVI VO CENTAR']) {
+      const { reply, s } = await h.runSeq(seedLive, [variant]);
+      assert.match(reply, /Евидентен број 70/u, `captured stock/show message serves the matching flat (${variant}): ${reply}`);
+      assert.doesNotMatch(reply, /Евидентен број (?:63|89|90|91)(?!\d)/u, `no mixed list (${variant}): ${reply}`);
+      assert.doesNotMatch(reply, /Точно\. Тоа се наоѓа во близина/u, `not a POI confirm (${variant}): ${reply}`);
+      assert.equal(s.slots.partialDescription?.transaction, 'buy', `transaction kept for ${variant}`);
+      assert.deepEqual(s.slots.partialDescription?.priceBand, { max: 120000 }, `budget kept for ${variant}`);
+    }
+  } finally { h.close(); }
 });

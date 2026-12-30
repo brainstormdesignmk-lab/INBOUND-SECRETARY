@@ -161,7 +161,12 @@ export function buildPlanLine(
  *  to its own negotiation, and the copy says so instead of writing it off. */
 export function buildChainAsk(
   stops: Array<{ eb: number; hour: number }>,
-  opts: { deferred?: number[]; unanswered?: number[]; shiftedBy?: number; totalGap?: number } = {},
+  opts: {
+    deferred?: number[]; unanswered?: number[]; shiftedBy?: number; totalGap?: number;
+    /** A repriced stop: the client hears the new agency price and the old one
+     *  BEFORE he decides, and the question offers approve OR decline. */
+    priceChanges?: Array<{ eb: number; agency: number; previousAgency?: number }>;
+  } = {},
 ): string {
   const hh = (h: number): string => `${String(h).padStart(2, '0')}:00`;
   const lines = stops.map(s => `${hh(s.hour)} — Евидентен број ${s.eb}`);
@@ -195,12 +200,20 @@ export function buildChainAsk(
   // were deferred) — «посетите» would promise visits that do not exist.
   const one = stops.length === 1;
   const head = one ? 'Посета:' : 'Посети по ред, една по друга:';
-  const ask = one
-    ? 'Дали да ја потврдам посетата?'
-    : gap
-      ? 'Дали Ви одговара вака, со пауза, и да ги потврдам посетите?'
-      : 'Дали да ги потврдам посетите?';
-  return `${head}\n\n${lines.join('\n')}${defer}${shift}${gap}\n\n${ask}`;
+  const priceChanges = opts.priceChanges ?? [];
+  const priceNote = priceChanges.length > 0
+    ? `\n\n${priceChanges.map(p => `Нова агенциска цена за Евидентен број ${p.eb}: ${p.agency.toLocaleString('en-US')} евра${p.previousAgency !== undefined ? ` (претходно ${p.previousAgency.toLocaleString('en-US')} евра)` : ''}.`).join('\n')}`
+    : '';
+  const ask = priceChanges.length > 0
+    ? one
+      ? 'Дали да ја потврдам посетата по новата цена? Ако не се согласувате, кажете да ја откажам посетата.'
+      : 'Дали да ги потврдам посетите по новата цена? Ако не се согласувате, кажете да ги откажете посетите.'
+    : one
+      ? 'Дали да ја потврдам посетата?'
+      : gap
+        ? 'Дали Ви одговара вака, со пауза, и да ги потврдам посетите?'
+        : 'Дали да ги потврдам посетите?';
+  return `${head}\n\n${lines.join('\n')}${defer}${shift}${gap}${priceNote}\n\n${ask}`;
 }
 
 /** The day-before plan: the SAME lines the client got at confirmation, one per

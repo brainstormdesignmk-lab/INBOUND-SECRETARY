@@ -2,7 +2,9 @@
   "class": "owner-term-confirmation",
   "structural_forms": [
     "relative_before_new_year",
-    "accept_owner_term"
+    "accept_owner_term",
+    "reject_owner_term",
+    "new_time_stated"
   ],
   "variants": {
     "cyrillic": {
@@ -44,7 +46,26 @@
         "се согласувам",
         "супер, закажи",
         "важи, закажи",
-        "ми одговара, потврди"
+        "ми одговара, потврди",
+        "добар е терминот",
+        "терминот е добар",
+        "терминот е во ред",
+        "тој термин е добар",
+        "добар термин"
+      ],
+      "reject_owner_term": [
+        "не ми одговара терминот",
+        "не ми одговара тој термин",
+        "тој термин не ми одговара",
+        "терминот не ми одговара",
+        "не ми е добар терминот",
+        "не можам тој термин"
+      ],
+      "new_time_stated": [
+        "во 18:30",
+        "во 18:30 часот",
+        "во 19:00",
+        "во 17:00"
       ]
     },
     "latin": {
@@ -86,7 +107,26 @@
         "se soglasuvam",
         "super, zakazi",
         "vazi, zakazi",
-        "mi odgovara, potvrdi"
+        "mi odgovara, potvrdi",
+        "dobar e terminot",
+        "terminot e dobar",
+        "terminot e vo red",
+        "toj termin e dobar",
+        "dobar termin"
+      ],
+      "reject_owner_term": [
+        "ne mi odgovara terminot",
+        "ne mi odgovara toj termin",
+        "toj termin ne mi odgovara",
+        "terminot ne mi odgovara",
+        "ne mi e dobar terminot",
+        "ne mozam toj termin"
+      ],
+      "new_time_stated": [
+        "vo 18:30",
+        "vo 18:30 casot",
+        "vo 19:00",
+        "vo 17:00"
       ]
     },
     "english": {
@@ -124,7 +164,27 @@
         "confirm the visit",
         "go ahead and book it",
         "sounds good, book it",
-        "works for me, book it"
+        "works for me, book it",
+        "the time is good",
+        "that time is good",
+        "the term is good",
+        "that term is good",
+        "the time works",
+        "that time works"
+      ],
+      "reject_owner_term": [
+        "the time is not good",
+        "that time does not work for me",
+        "that time does not suit me",
+        "that term does not work for me",
+        "the time does not work for me",
+        "i cannot do that time",
+        "the time is not good for me"
+      ],
+      "new_time_stated": [
+        "at 18:30",
+        "at 19:00",
+        "at 17:00"
       ]
     }
   },
@@ -213,11 +273,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15180,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 465,
-    "drift_lines": 190974,
-    "chat_rows": 884,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
     "bank_rows": 231,
     "feed_names": 5873
   },

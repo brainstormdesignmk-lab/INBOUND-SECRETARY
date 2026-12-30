@@ -130,8 +130,8 @@ export function buildPriceChangeNotice(eb: number, oldPrice?: number, newPrice?:
 
 /** THE OWNER'S-PRICE DISCLAIMER (owner-dictated wording, verbatim). Served when
  *  a client complains about a price that moved between the ad and the owner's
- *  confirmation — owners may reprice or change terms without telling the
- *  agency, so the system carries the last contact's data until the client asks
- *  us to verify the property. */
+ *  confirmation — owners retain the right to reprice without telling the
+ *  agency, and the current price/availability is checked once the client shows
+ *  a direct interest. */
 export const PRICE_CHANGE_DISCLAIMER =
-  'Сопствениците на недвижностите го задржуваат правото за промена на цената и условите без знаење на агенцијата. Сè додека одредена недвижност не се провери по барање на клиент, системот ги има податоците од последниот контакт со сопственикот, кои може да имаат различна состојба и вредности од моменталната.';
+  'Сопствениците го задржуваат правото на промена на цените на недвижностите без да ја известат агенцијата. Моменталната цена и достапност на недвижноста се проверува по непосреден интерес од клиент. Ви благодарам на разбирањето.';

@@ -14,6 +14,8 @@ export interface PriceChangeWork {
   clean_old?: number | null;
   clean_new?: number | null;
   agency_percent?: number | null;
+  /** Last owner-control date for the app's «KONTROLA NA» field (YYYY-MM-DD). */
+  control_date?: string | null;
 }
 export interface AddressChangeWork { id: number; eb: number; old_address: string | null; new_address: string; }
 /** A captured client lead (name + phone + criteria) waiting for the web-app

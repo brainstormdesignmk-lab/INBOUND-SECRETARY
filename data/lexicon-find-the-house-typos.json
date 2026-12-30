@@ -1231,6 +1231,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "таа шро ја видов кај вас на сајт",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "таа што ја видов кај вас на сајтот",
           "rules": [
             "canonical"
@@ -1282,6 +1290,14 @@
           "variant": "таа што jа видов каj вас на саjтот",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "таа шро ја видов кај вас на сајтот",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -1343,6 +1359,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "онаа шро ја видов на сајтот",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "куќата што ја видов",
           "rules": [
             "canonical"
@@ -1394,6 +1418,14 @@
           "variant": "куката што jа видов",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "куќата шро ја видов",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -1455,6 +1487,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "таа шро ја видов",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "онаа што ја видов",
           "rules": [
             "canonical"
@@ -1506,6 +1546,14 @@
           "variant": "онаа што jа видов",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "онаа шро ја видов",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -1673,6 +1721,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "а таа шро ја видов кај вас на сајт дали е слободна сега",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "таа што ја видов кај вас на сајт дали е слободна сега",
           "rules": [
             "canonical"
@@ -1724,6 +1780,14 @@
           "variant": "таа што jа видов каj вас на саjт дали е слободна сега",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "таа шро ја видов кај вас на сајт дали е слободна сега",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -1785,6 +1849,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "таа шро ја видов кај вас на сајт дали е слободна",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "онаа што ја видов на сајтот дали е слободна",
           "rules": [
             "canonical"
@@ -1836,6 +1908,14 @@
           "variant": "онаа што jа видов на саjтот дали е слободна",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "онаа шро ја видов на сајтот дали е слободна",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"

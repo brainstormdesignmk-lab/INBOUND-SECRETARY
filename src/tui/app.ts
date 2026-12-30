@@ -1245,7 +1245,10 @@ export class TuiApp {
     // against it agreed to another flat's hour. The stop's own hour first.
     const proposed = this.pipeline.ownerAskTerm(lead.chatId, target)
       || (this.sessions.get(lead.chatId)?.slots.visitTime ?? '');
-    const verdict = detectOwnerVerdict(body, proposed);
+    // A NUMERIC ANSWER TO LINA'S CLEAN-PRICE QUESTION BELONGS TO THAT FLAT:
+    // the pending-question resolver runs before the generic verdict parser.
+    const verdict = this.pipeline.ownerPendingPriceVerdict(lead.chatId, target, body)
+      ?? detectOwnerVerdict(body, proposed);
     if (!verdict) {
       // THE OWNER IS A HUMAN TOO (the [09:57] capture): «TOA E DENES TAKA ?»
       // is the owner checking the request, not a counter-proposal — a stranger

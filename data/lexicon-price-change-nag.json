@@ -1,0 +1,337 @@
+{
+  "class": "price-change-nag",
+  "structural_forms": [
+    "old_price_quoted",
+    "two_prices",
+    "why_different",
+    "saw_other_price",
+    "price_changed_complaint"
+  ],
+  "variants": {
+    "cyrillic": {
+      "old_price_quoted": [
+        "па кај вас е по цена од 131000",
+        "кај вас е по цена од 131000",
+        "кај вас беше по цена од 131000",
+        "кај вас на оглас е по цена од 131000",
+        "кај вас цената беше 131000",
+        "кај вас беше цената 131000 евра",
+        "на оглас е по цена од 131000",
+        "на огласот е по цена од 131000",
+        "на огласот беше по цена од 131000",
+        "на огласот пишуваше 131000",
+        "на оглас пишува 131000",
+        "на оглас пишуваше по цена од 131000",
+        "на огласот стоеше цена од 131000",
+        "на оглас е 131000 евра",
+        "во огласот беше 131000"
+      ],
+      "two_prices": [
+        "како може да го продавате по една цена и сега одеднаш по друга",
+        "како може да го продавате по една цена а сега одеднаш по друга",
+        "како може да го продавате по една цена и сега по друга",
+        "како може да го продавате по една цена а сега по друга",
+        "како може по една цена и сега одеднаш по друга",
+        "како може по една цена а сега по друга",
+        "продавате по една цена и сега одеднаш по друга",
+        "по една цена сега одеднаш по друга",
+        "како може да го нудите по една цена и сега по друга"
+      ],
+      "why_different": [
+        "како до вчера беше по друга цена",
+        "како до вчера беше друга цена",
+        "како до вчера беше по друга цена сега е по друга",
+        "зошто до вчера беше по друга цена",
+        "до вчера беше по друга цена",
+        "до вчера цената беше друга",
+        "како сега е друга цена",
+        "зошто сега е друга цената",
+        "зошто цената е друга сега",
+        "како до вчера беше една цена а сега друга",
+        "зошто различна цена",
+        "зошто е различна цената",
+        "зошто е различна цена",
+        "зошто цената е различна",
+        "како е различна цената"
+      ],
+      "saw_other_price": [
+        "на оглас е друга цена",
+        "на огласот е друга цена",
+        "на огласиве е по друга цена",
+        "на огласот пишува друга цена",
+        "на оглас пишува друга цена",
+        "на огласот пишуваше друга цена",
+        "на огласот стои друга цена",
+        "јас го видов станот по друга цена",
+        "го видов станот по друга цена",
+        "видов стан по друга цена",
+        "го видов по друга цена",
+        "на оглас беше друга цена",
+        "на оглас е поинаква цена",
+        "на огласот е различна цена",
+        "на оглас пишува друга цена а вие барате друга",
+        "не го видов јас по таа цена",
+        "не го видов по таа цена",
+        "јас не го видов по таа цена",
+        "не видов по таа цена",
+        "не го видов станот по таа цена"
+      ],
+      "price_changed_complaint": [
+        "зошто ја сменивте цената",
+        "како ја сменивте цената",
+        "зошто е поскапа од огласот",
+        "цената е поскапа од огласот",
+        "зошто е цената поскапа од огласот",
+        "цената е сменета",
+        "цената се смени одеднаш",
+        "зошто цената е променета",
+        "зошто одеднаш цената е друга",
+        "како може цената да се смени",
+        "не е истата цена како на оглас",
+        "цената не е истата како на оглас",
+        "на оглас беше поевтина",
+        "на огласот беше поевтина цена"
+      ]
+    },
+    "latin": {
+      "old_price_quoted": [
+        "pa kaj vas e po cena od 131000",
+        "kaj vas e po cena od 131000",
+        "kaj vas beshe po cena od 131000",
+        "kaj vas na oglas e po cena od 131000",
+        "kaj vas cenata beshe 131000",
+        "kaj vas beshe cenata 131000 evra",
+        "na oglas e po cena od 131000",
+        "na oglasot e po cena od 131000",
+        "na oglasot beshe po cena od 131000",
+        "na oglasot pishuvashe 131000",
+        "na oglas pishuva 131000",
+        "na oglas pishuvashe po cena od 131000",
+        "na oglasot stoeshe cena od 131000",
+        "na oglas e 131000 evra",
+        "vo oglasot beshe 131000"
+      ],
+      "two_prices": [
+        "kako moze da go prodavate po edna cena i sega odednas po druga",
+        "kako moze da go prodavate po edna cena a sega odednas po druga",
+        "kako moze da go prodavate po edna cena i sega po druga",
+        "kako moze da go prodavate po edna cena a sega po druga",
+        "kako moze po edna cena i sega odednas po druga",
+        "kako moze po edna cena a sega po druga",
+        "prodavate po edna cena i sega odednas po druga",
+        "po edna cena sega odednas po druga",
+        "kako moze da go nudite po edna cena i sega po druga"
+      ],
+      "why_different": [
+        "kako do vcera bese po druga cena",
+        "kako do vcera beshe po druga cena",
+        "kako do vcera bese druga cena",
+        "zosto do vcera bese po druga cena",
+        "do vcera bese po druga cena",
+        "do vcera cenata bese druga",
+        "kako sega e druga cena",
+        "zosto sega e drugata cena",
+        "zosto cenata e druga sega",
+        "kako do vcera bese edna cena a sega druga",
+        "zosto razlicna cena",
+        "zosto e razlicna cenata",
+        "zosto e razlicna cena",
+        "zosto cenata e razlicna",
+        "kako e razlicna cenata"
+      ],
+      "saw_other_price": [
+        "na oglas e druga cena",
+        "na oglasot e druga cena",
+        "na oglasive e po druga cena",
+        "na oglasot pishuva druga cena",
+        "na oglas pishuva druga cena",
+        "na oglasot pishuvashe druga cena",
+        "na oglasot stoi druga cena",
+        "jas go vidov stanot po druga cena",
+        "go vidov stanot po druga cena",
+        "vidov stan po druga cena",
+        "go vidov po druga cena",
+        "na oglas beshe druga cena",
+        "na oglas e poinakva cena",
+        "na oglasot e razlicna cena",
+        "na oglasot pishuva druga cena a vie barate druga",
+        "ne go vidov jas po taa cena",
+        "ne go vidov po taa cena",
+        "jas ne go vidov po taa cena",
+        "ne vidov po taa cena",
+        "ne go vidov stanot po taa cena"
+      ],
+      "price_changed_complaint": [
+        "zosto ja smenivte cenata",
+        "kako ja smenivte cenata",
+        "zosto e poskapa od oglasot",
+        "cenata e poskapa od oglasot",
+        "zosto e cenata poskapa od oglasot",
+        "cenata e smeneta",
+        "cenata se smeni odednas",
+        "zosto cenata e promeneta",
+        "zosto odednas cenata e druga",
+        "kako moze cenata da se smeni",
+        "ne e istata cena kako na oglas",
+        "cenata ne e istata kako na oglas",
+        "na oglas beshe poevtina",
+        "na oglasot beshe poevtina cena"
+      ]
+    },
+    "english": {
+      "old_price_quoted": [
+        "at your place it is priced at 131000",
+        "at your agency it was priced at 131000",
+        "on the ad it says 131000",
+        "on the ad the price is 131000",
+        "on the ad it was 131000",
+        "in the ad the price was 131000",
+        "the ad says 131000",
+        "it was priced at 131000 on the ad"
+      ],
+      "two_prices": [
+        "how can you sell it at one price and now suddenly at another",
+        "how can you sell it at one price and now at another",
+        "how can you offer it at one price and now suddenly at another price",
+        "you sell it at one price and now suddenly at another price",
+        "one price before and now suddenly another price",
+        "one price then and now a different price"
+      ],
+      "why_different": [
+        "why was it a different price until yesterday",
+        "how come it was a different price until yesterday",
+        "until yesterday it was a different price",
+        "why is the price different now",
+        "why is the price suddenly different",
+        "how is the price different now",
+        "why is the price different",
+        "why is there a different price",
+        "why a different price"
+      ],
+      "saw_other_price": [
+        "on the ad it is a different price",
+        "on the ad the price is different",
+        "the ad shows a different price",
+        "the ad says a different price",
+        "i saw the flat at a different price",
+        "i saw the apartment at a different price",
+        "i saw it at another price",
+        "on the ad there is another price",
+        "the price on the ad is different",
+        "the ad has a different price",
+        "i did not see it at that price",
+        "i did not see it for that price",
+        "i never saw it at that price",
+        "did not see it at that price"
+      ],
+      "price_changed_complaint": [
+        "why did you change the price",
+        "how did you change the price",
+        "why is it more expensive than the ad",
+        "the price is higher than the ad",
+        "why is the price higher than the ad",
+        "the price has changed suddenly",
+        "why has the price changed",
+        "why is the price different all of a sudden",
+        "how can the price change",
+        "the price is not the same as on the ad",
+        "it was cheaper on the ad",
+        "the ad had a cheaper price"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

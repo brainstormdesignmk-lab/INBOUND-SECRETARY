@@ -149,7 +149,10 @@ export class Db {
         -- writes into the app's clean-price field (owner-only data).
         clean_old   INTEGER,
         clean_new   INTEGER,
-        agency_percent REAL
+        agency_percent REAL,
+        -- v10: last owner-control date for the app's «KONTROLA NA» field
+        -- (ISO YYYY-MM-DD); Hermes writes it to properties.control_date.
+        control_date TEXT
       );
       -- v8: ADDRESS corrections dictated by the OWNER — the same contract as
       -- price_changes, for the same reason. Lina confirms the address with the
@@ -449,6 +452,9 @@ export class Db {
     }
     if (!pcCols.some(c => c.name === 'agency_percent')) {
       this.db.exec(`ALTER TABLE price_changes ADD COLUMN agency_percent REAL`);
+    }
+    if (!pcCols.some(c => c.name === 'control_date')) {
+      this.db.exec(`ALTER TABLE price_changes ADD COLUMN control_date TEXT`);
     }
     // v4 migration: nearby landmarks cache column — safe no-op if already present
     const lmCols = this.db.prepare(`PRAGMA table_info(landmarks)`).all() as Array<{ name: string }>;

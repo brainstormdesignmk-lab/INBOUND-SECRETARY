@@ -582,7 +582,29 @@ export interface SlotData {
   /** A clean-price correction was relayed to the client in this exchange — a
    *  later complaint about the price gets the owners-may-reprice disclaimer. */
   priceChangePending?: boolean;
+  /** A price change the owner reported WITHOUT answering the visit term (the
+   *  operator's 2026-12-29 rule). The app/Hermes row is already queued; the
+   *  client must not hear any confirmation until the owner explicitly confirms,
+   *  negates or counters the term. Consumed when his later verdict answers the
+   *  term: the notice then rides the client relay exactly once. */
+  ownerPriceNoticeAwaiting?: Record<number, { clean: number; agency: number; previousAgency?: number; at: number }>;
+  /** Per-EB agency price changes relayed to the client on a route summary,
+   *  awaiting his approve/decline decision. Clean stays internal; the client
+   *  hears the new and previous agency figures and the visit terms. */
+  ownerPriceChanges?: Record<number, { clean: number; agency: number; previousAgency?: number; at: number }>;
   ownerPriceChangeAsked?: boolean;
+  /** THE OWNER QUESTION THAT IS STILL WAITING FOR AN ANSWER (class
+   *  owner-price-change follow-up): after «цената е променета» without a
+   *  figure Lina asked ONE owner for the new clean price of ONE flat. Until
+   *  that answer arrives, the owner's next line belongs to THIS flat even
+   *  when another flat's owner check is open — and a bare amount is a price,
+   *  never a client budget. Cleared when the clean price is applied. */
+  ownerPendingQuestion?: {
+    kind: 'clean_price';
+    eb: number;
+    askedAt: number;
+    baselineClean?: number;
+  };
   ownerAvailability?: { status: string; at: number; eb: number; source: string };
   /** THE DAY'S VISIT CHAIN (the owner's 2026-11-11 brief): several flats asked
    *  for a visit on one day are arranged as one non-stop, hour-by-hour route.
@@ -603,6 +625,12 @@ export interface SlotData {
    *  `visitDayChoice` carries his answer into every later term ask. */
   visitDayAsked?: boolean;
   visitDayChoice?: 'same' | 'split';
+  /** CLASS time-not-available-client-chooses: after a no-link the stale term
+   *  slots are cleared and this arm makes the client's next turn (new day+time,
+   *  day-only, or availability) own the new route instead of a generic lane. */
+  visitTermReaskArmed?: boolean;
+  /** The day the client chose on a bare-day answer, waiting for the clock. */
+  visitChosenDayMs?: number;
   /** THE FLATS THE CLIENT NAMED for that visit, in his own order — the set the
    *  fee subject line, the fee arithmetic and the route's owner asks all read.
    *  It outlives the turns that will not carry the numbers: the visit command

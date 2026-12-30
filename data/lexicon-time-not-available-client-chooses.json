@@ -1,0 +1,225 @@
+{
+  "class": "time-not-available-client-chooses",
+  "structural_forms": [
+    "new_day_and_time",
+    "ack_and_choose",
+    "new_day_only",
+    "availability_statement"
+  ],
+  "variants": {
+    "cyrillic": {
+      "new_day_and_time": [
+        "петок во 6",
+        "петок во 18:00",
+        "во петок во 6",
+        "во петок во 18:00",
+        "петок 6",
+        "петок од 6",
+        "за петок во 6",
+        "за петок во 18:00",
+        "петок во 6 часот",
+        "петок навечер во 6"
+      ],
+      "ack_and_choose": [
+        "да, петок во 6",
+        "да, петок во 18:00",
+        "во ред, петок во 6",
+        "добро, петок во 6",
+        "ок, петок во 6",
+        "може, петок во 6",
+        "да, во петок во 6",
+        "добро, во петок во 18:00"
+      ],
+      "new_day_only": [
+        "петок",
+        "во петок",
+        "за петок",
+        "петок ми одговара",
+        "петок може",
+        "може петок",
+        "петок нека биде",
+        "нека биде петок"
+      ],
+      "availability_statement": [
+        "достапен е",
+        "достапна е",
+        "достапно е",
+        "слободен е",
+        "слободна е",
+        "слободно е",
+        "сè уште е достапен",
+        "се уште е достапен"
+      ]
+    },
+    "latin": {
+      "new_day_and_time": [
+        "petok vo 6",
+        "petok vo 18:00",
+        "vo petok vo 6",
+        "vo petok vo 18:00",
+        "petok 6",
+        "petok od 6",
+        "za petok vo 6",
+        "za petok vo 18:00",
+        "petok vo 6 casot",
+        "petok navecer vo 6"
+      ],
+      "ack_and_choose": [
+        "da, petok vo 6",
+        "da, petok vo 18:00",
+        "vo red, petok vo 6",
+        "dobro, petok vo 6",
+        "ok, petok vo 6",
+        "moze, petok vo 6",
+        "da, vo petok vo 6",
+        "dobro, vo petok vo 18:00"
+      ],
+      "new_day_only": [
+        "petok",
+        "vo petok",
+        "za petok",
+        "petok mi odgovara",
+        "petok moze",
+        "moze petok",
+        "petok neka bide",
+        "neka bide petok"
+      ],
+      "availability_statement": [
+        "dostapen e",
+        "dostapna e",
+        "dostapno e",
+        "sloboden e",
+        "slobodna e",
+        "slobodno e",
+        "se uste e dostapen",
+        "uste e dostapen"
+      ]
+    },
+    "english": {
+      "new_day_and_time": [
+        "friday at 6",
+        "friday at 18:00",
+        "on friday at 6",
+        "on friday at 18:00",
+        "friday 6 pm",
+        "friday at 6 pm",
+        "for friday at 6",
+        "friday at 6 the hour"
+      ],
+      "ack_and_choose": [
+        "yes, friday at 6",
+        "ok, friday at 6",
+        "sure, friday at 6",
+        "yes, friday at 18:00",
+        "ok, friday at 18:00",
+        "fine, friday at 6",
+        "yes, on friday at 6",
+        "ok, on friday at 18:00"
+      ],
+      "new_day_only": [
+        "friday",
+        "on friday",
+        "for friday",
+        "friday works",
+        "friday is fine",
+        "friday suits me",
+        "let it be friday"
+      ],
+      "availability_statement": []
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

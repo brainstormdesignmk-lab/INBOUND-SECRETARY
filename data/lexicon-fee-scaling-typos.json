@@ -1683,6 +1683,14 @@
           "language": "Macedonian"
         },
         {
+          "variant": "за секој стан шро ќе го видам 500",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
           "variant": "по секој стан што ќе го видам 500",
           "rules": [
             "canonical"
@@ -1734,6 +1742,14 @@
           "variant": "по секоj стан што ке го видам 500",
           "rules": [
             "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "по секој стан шро ќе го видам 500",
+          "rules": [
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"

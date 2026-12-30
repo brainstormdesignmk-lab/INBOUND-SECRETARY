@@ -10,6 +10,8 @@ export type OwnerAnswerType =
   | 'sold'
   | 'price_changed'
   | 'price_same'
+  | 'time_accepted'
+  | 'time_not_accepted'
   | 'time_changed'
   | 'no_answer';
 
@@ -50,6 +52,12 @@ export interface OwnerVerdict {
   answerText?: string;
   /** A new time the owner named in a time_changed answer (normalised HH:MM). */
   answerTime?: string;
+  /** CLASS owner-price-change: did the owner's message actually answer the
+   *  proposed visit term in the same breath as the price change? Only an
+   *  explicit yes/no/counter answers it; a price-only sentence is
+   *  `unaddressed` and the client must not hear any confirmation until the
+   *  owner answers the term (the operator's 2026-12-29 rule). */
+  termDecision?: 'confirmed' | 'negated' | 'counter' | 'unaddressed';
 }
 
 export interface OwnerAgent {
@@ -162,7 +170,59 @@ export function verdictForAction(
 
 export class DeferredOwnerAgent implements OwnerAgent {
   readonly name = 'deferred';
-  private pending = new Map<string, { chatId: string; eb: number; time: string; resolve: (v: OwnerVerdict) => void }>();
+  private pending = new Map<string, { chatId: string; eb: number; time: string; requestedId: number; resolve: (v: OwnerVerdict) => void }>();
+  /** ONE bus poller for ALL pending checks. A timer per check made a route
+   *  round of N owners (and a chatty test harness holding many chats) scan the
+   *  whole pending-result table N times every poll tick — O(checks × results)
+   *  on the single event loop, which starved the process and kept it alive
+   *  long after the turn finished. Every pending check is matched against the
+   *  one listPending() snapshot per tick instead. */
+  private pollTimer: NodeJS.Timeout | null = null;
+
+  private ensurePoll(): void {
+    if (this.pollTimer) return;
+    const poll = setInterval(() => {
+      if (this.pending.size === 0) {
+        this.stopPoll();
+        return;
+      }
+      let hits;
+      try {
+        hits = this.events.listPending('owner_check_result');
+      } catch (e) {
+        // The bus can be GONE under a live poll (the DB was closed on shutdown,
+        // or a test harness moved on). A background poll must never throw an
+        // uncaught exception for that: stop polling and drop the checks.
+        this.stopPoll();
+        for (const p of this.pending.values()) {
+          console.error(`[owner] owner-check poll stopped for EB ${p.eb}: ${(e as Error).message}`);
+        }
+        this.pending.clear();
+        return;
+      }
+      for (const [key, p] of [...this.pending]) {
+        // ONLY events created AFTER this check was requested count — anything
+        // older is a leftover from a previous visit (the stale guard above
+        // already resolved those; belt-and-braces here too).
+        const hit = hits.find(r => r.chatId === p.chatId && r.eb === p.eb && r.id > p.requestedId);
+        if (!hit) continue;
+        this.pending.delete(key);
+        this.events.resolve(hit.id);
+        // The check is answered — its request row is no longer waiting work.
+        this.settle(p.chatId, p.eb);
+        p.resolve(JSON.parse(hit.payload) as OwnerVerdict);
+      }
+      if (this.pending.size === 0) this.stopPoll();
+    }, this.pollMs);
+    poll.unref();
+    this.pollTimer = poll;
+  }
+
+  private stopPoll(): void {
+    if (!this.pollTimer) return;
+    clearInterval(this.pollTimer);
+    this.pollTimer = null;
+  }
 
   constructor(
     private owners: OwnerStore,
@@ -226,7 +286,7 @@ export class DeferredOwnerAgent implements OwnerAgent {
 
   check(chatId: string, eb: number, proposedTime: string, askText?: string): Promise<OwnerVerdict> {
     this.settle(chatId, eb);
-    this.events.insert('owner_check_requested', chatId, eb, { proposedTime, askText });
+    const requestedId = this.events.insert('owner_check_requested', chatId, eb, { proposedTime, askText });
     const requestedAt = Date.now();
     // STALE-EVENT GUARD: a previous check for the same chatId+EB can leave an
     // owner_check_result on the bus (process died/restarted between insert and
@@ -234,49 +294,28 @@ export class DeferredOwnerAgent implements OwnerAgent {
     // Lina relays a "counter: 19:00" verdict the owner NEVER GAVE for THIS
     // visit. Events older than the request are junk from the past: consume AND
     // resolve them so they can never fire again, but never act on them.
+    //
+    // ORDER BY EVENT ID, NOT JUST THE CLOCK: a handler turn that records the
+    // previous answer and immediately re-arms the follow-up question (the
+    // price-only branch) does both inside the same millisecond, and a timestamp
+    // filter (`createdAt >= requestedAt`) then consumes that PRIOR answer as the
+    // answer to the NEW question. The event row id is monotonic, so anything
+    // inserted before this request row belongs to an earlier check even when
+    // both carry the same createdAt.
     for (const stale of this.events.listPending('owner_check_result')
-      .filter(r => r.chatId === chatId && r.eb === eb && (r.createdAt ?? 0) < requestedAt)) {
+      .filter(r => r.chatId === chatId && r.eb === eb && r.id < requestedId)) {
       this.events.resolve(stale.id);
       console.error(`[owner] dropped stale owner_check_result (id=${stale.id}) predating this check for chat=${chatId} eb=${eb}`);
     }
     const key = pendingKey(chatId, eb);
     return new Promise<OwnerVerdict>(resolve => {
-      this.pending.set(key, { chatId, eb, time: proposedTime, resolve });
+      this.pending.set(key, { chatId, eb, time: proposedTime, requestedId, resolve });
       // Cross-process: Hermes (machine B) answers through the /hermes/v1 API,
       // which writes an owner_check_result event on the shared bus. Poll the
       // bus so the answer resolves from ANY process holding this check — the
-      // events table, not the process memory, is the real bus.
-      const poll = setInterval(() => {
-        const p = this.pending.get(key);
-        if (!p || p.eb !== eb) {
-          clearInterval(poll);
-          return;
-        }
-        // ONLY events created AFTER this check was requested count — anything
-        // older is a leftover from a previous visit (see the stale guard above;
-        // belt-and-braces: double-checked at consumption time).
-        // The bus can be GONE under a live poll (the DB was closed on shutdown,
-        // or a test harness moved on). A background poll must never throw an
-        // uncaught exception for that: stop polling and drop the check.
-        let hit;
-        try {
-          hit = this.events.listPending('owner_check_result')
-            .find(r => r.chatId === chatId && r.eb === eb && (r.createdAt ?? 0) >= requestedAt);
-        } catch (e) {
-          clearInterval(poll);
-          this.pending.delete(key);
-          console.error(`[owner] owner-check poll stopped for EB ${eb}: ${(e as Error).message}`);
-          return;
-        }
-        if (!hit) return;
-        clearInterval(poll);
-        this.pending.delete(key);
-        this.events.resolve(hit.id);
-        // The check is answered — its request row is no longer waiting work.
-        this.settle(chatId, eb);
-        p.resolve(JSON.parse(hit.payload) as OwnerVerdict);
-      }, this.pollMs);
-      poll.unref();
+      // events table, not the process memory, is the real bus. ONE shared
+      // poller (ensurePoll) serves every pending check.
+      this.ensurePoll();
       const timer = setTimeout(() => {
         // The check stays pending (a late answer still resolves it) — but a
         // timeout is no longer a console line nobody reads. The POLL keeps
@@ -315,6 +354,7 @@ export class DeferredOwnerAgent implements OwnerAgent {
     const p = this.pending.get(key);
     if (!p || p.eb !== eb) return false;
     this.pending.delete(key);
+    if (this.pending.size === 0) this.stopPoll();
     this.settle(chatId, eb);
     this.events.insert('owner_check_result', chatId, eb, { ...verdict, source: 'deferred' });
     p.resolve(verdict);

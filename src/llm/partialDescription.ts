@@ -184,8 +184,40 @@ function extractHadIt(text: string): boolean {
 function extractHelpRequest(text: string): boolean {
   const hay = HAY(text);
   const compact = COMPACT(text);
-  return /(?:помогни\s+ми|помогни|најди\s+ми|најди|покажи\s+ми|покажи|дали\s+имате|имате\s+ли|help\s+me|find\s+me|show\s+me|do\s+you\s+have|can\s+you\s+help)/iu.test(hay)
-    || /(?:помогни|помагај|најди|покажи|покази|далиима|иматели|хелп|финд|шо[вw]|до[а-яa-z]*хаве)/iu.test(compact);
+  return /(?:помогни\s+ми|помогни|најди\s+ми|најди|покажи\s+ми|покажи|прикажи\s+ми|прикажи|prikazi\s+mi|prikazi|prikazhi\s+mi|prikazhi|дали\s+(?:имаш|имате)|имате\s+ли|help\s+me|find\s+me|show\s+me|do\s+you\s+have|can\s+you\s+help)/iu.test(hay)
+    || /(?<![\p{L}\p{N}])(?:gi\s+(?:imas|imate)|ги\s+(?:имаш|имате)|(?:imas|imate|имаш|имате)\s+(?:li|ли)|(?:sto|што)\s+(?:[\p{L}-]+\s+){0,3}(?:imate|имате)|(?:koi|кои|koj|кој|koja|која|koe|кое|which)\s+(?:[\p{L}-]+\s+){0,4}(?:imate|имате|imas|имаш|have))(?![\p{L}\p{N}])/iu.test(hay)
+    || /(?:помогни|помагај|најди|покажи|покази|прикажи|прикази|далиима|иматели|имашли|имасли|хелп|финд|шо[вw]|до[а-яa-z]*хаве|(?:кои|кој|која|кое|koj|koi|koja|koe|which|што|сто|sto)[а-яa-z0-9]{0,30}(?:имаш|имас|имате|imas|imate|have)|ги(?:имаш|имас|имате)|gi(?:imas|imate))/iu.test(compact);
+}
+
+/** Inherit the LIVE session criteria into a partial-description search so a
+ *  stock question or a show-me search can never drop the transaction, area or
+ *  budget already on file (the 09:05 capture: the mixed rent/buy list).
+ *  Message-provided fields always win; a declined price is never overwritten. */
+export function inheritPartialCriteria(
+  attrs: PartialDescriptionAttributes,
+  criteria: { service?: string; location?: string; budget?: string },
+): PartialDescriptionAttributes {
+  const out: PartialDescriptionAttributes = { ...attrs, fieldStates: { ...(attrs.fieldStates ?? {}) } };
+  if (!out.transaction && (criteria.service === 'buy' || criteria.service === 'rent')) {
+    out.transaction = criteria.service;
+    out.fieldStates!.transaction = { state: 'provided', value: criteria.service };
+  }
+  if (!out.priceBand && out.fieldStates!.price?.state !== 'declined' && criteria.budget) {
+    const n = Number(String(criteria.budget).replace(/[^\d]/g, ''));
+    if (Number.isFinite(n) && n > 0) {
+      out.priceBand = { max: n };
+      out.fieldStates!.priceBand = { state: 'provided', value: out.priceBand };
+      out.fieldStates!.price = { state: 'provided', value: out.priceBand };
+    }
+  }
+  if (!out.area && !out.street && !out.landmark && criteria.location) {
+    const loc = String(criteria.location).replace(/\s*\([^)]*\)\s*$/u, '').trim();
+    if (loc) {
+      out.area = loc;
+      out.fieldStates!.area = { state: 'provided', value: loc };
+    }
+  }
+  return out;
 }
 
 function extractFloor(text: string): number | undefined {

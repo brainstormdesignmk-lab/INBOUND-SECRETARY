@@ -3,7 +3,18 @@
   "structural_forms": [
     "old_price_new_price",
     "new_price_stated",
-    "price_changed_generic"
+    "price_changed_generic",
+    "price_same",
+    "new_price_number_only",
+    "price_change_with_term",
+    "price_change_with_time_yes",
+    "price_change_with_time_no",
+    "availability_price_changed",
+    "availability_price_same",
+    "availability_term_price_yes",
+    "availability_term_price_no",
+    "availability_term_price_counter",
+    "still_available_price_changed"
   ],
   "variants": {
     "cyrillic": {
@@ -14,7 +25,15 @@
         "тоа е стара цена. се продава сега за 182000",
         "тоа е стара цена, станот се продава за 182000",
         "тоа е стара цена. станот сега се продава за 182000",
-        "стара цена. станот се продава сега за 182000"
+        "стара цена. станот се продава сега за 182000",
+        "тоа е старата цена. цената на станот сега е 131000",
+        "тоа е стара цена. цената на станот е сега 131000",
+        "тоа е старата цена. цената на станот е сега 131000",
+        "здраво тоа е стара цена. цената на станот е сега 131000",
+        "здраво тоа е старата цена. цената на станот е сега 131000",
+        "цената на станот е сега 131000",
+        "цената на станот сега е 131000",
+        "старата цена. цената на станот е сега 131000"
       ],
       "new_price_stated": [
         "новата цена е 182000",
@@ -41,7 +60,111 @@
         "сопственикот ја смени цената",
         "сопственикот ја промени цената",
         "цената се менува",
-        "станот има нова цена"
+        "станот има нова цена",
+        "тоа е старата цена",
+        "тоа е стара цена",
+        "ова е старата цена",
+        "старата цена е",
+        "ти реков дека цената е променета",
+        "ви реков дека цената е променета",
+        "ве кажав дека цената е променета",
+        "кажав дека цената е променета",
+        "цената е променета веќе",
+        "веќе ви реков цената е променета"
+      ],
+      "price_same": [
+        "цената е иста",
+        "цената останува иста",
+        "иста е цената",
+        "цената не се смени",
+        "цената не е променета",
+        "цената е непроменета"
+      ],
+      "new_price_number_only": [
+        "135000",
+        "135.000",
+        "135,000",
+        "135 000",
+        "135000 евра",
+        "135000 евра.",
+        "цената е 135000",
+        "новата цена е 135000",
+        "нова цена е 135000",
+        "новата чиста цена е 135000",
+        "чистата цена е 135000",
+        "новата цена е 135.000",
+        "цената е 135.000",
+        "чистата цена е 135,000",
+        "цената е 135 000"
+      ],
+      "price_change_with_term": [
+        "не можам во 4. можам во 5. и цената е сега 135000 за станот",
+        "не можам во 4. можам во 5. цената е сега 135000",
+        "можам во 5. цената е сега 135000 за станот",
+        "можам во 5 и цената сега е 135000"
+      ],
+      "price_change_with_time_yes": [
+        "да, цената е сега 135000. терминот е во ред",
+        "да, терминот е во ред. цената е сега 135000",
+        "да, добар е терминот. цената е сега 135000",
+        "се согласувам со терминот. цената е сега 135000",
+        "потврдено, терминот е во ред. цената е сега 135000"
+      ],
+      "price_change_with_time_no": [
+        "не можам тој термин. цената е сега 135000",
+        "не можам во тој термин. цената е сега 135000",
+        "не ми одговара терминот. цената е сега 135000",
+        "не, тој термин не ми одговара. цената е сега 135000",
+        "не можам тој термин. новата цена е 135000"
+      ],
+      "availability_price_changed": [
+        "достапен е, цената е сега 135000",
+        "достапна е, цената е сега 135000",
+        "достапен е. цената е сега 135000",
+        "слободен е, цената е сега 135000",
+        "достапен е, новата цена е 135000",
+        "достапен е, новата чиста цена е 135000",
+        "станoт е достапен, цената е сега 135000"
+      ],
+      "availability_price_same": [
+        "достапен е, цената е иста",
+        "достапна е, цената е иста",
+        "достапен е, цената останува иста",
+        "достапна е, цената останува иста",
+        "достапен е, цената не се смени",
+        "слободен е, цената е иста"
+      ],
+      "availability_term_price_yes": [
+        "достапен е, терминот е во ред, цената е сега 135000",
+        "достапен е, да, терминот е во ред. цената е сега 135000",
+        "достапна е, терминот е во ред. цената е сега 135000",
+        "достапен е, добар е терминот, цената е сега 135000",
+        "слободен е, терминот е во ред. цената е сега 135000"
+      ],
+      "availability_term_price_no": [
+        "достапен е, не можам тој термин. цената е сега 135000",
+        "достапен е, не ми одговара терминот. цената е сега 135000",
+        "достапна е, не можам тој термин. цената е сега 135000",
+        "достапен е, тој термин не ми одговара. цената е сега 135000",
+        "слободен е, не можам тој термин. цената е сега 135000"
+      ],
+      "availability_term_price_counter": [
+        "достапен е, можам во 6, цената е сега 135000",
+        "достапен е, можам во 18:00, цената е сега 135000",
+        "достапен е, можам во 18, цената е сега 135000",
+        "достапна е, можам во 6. цената е сега 135000",
+        "слободен е, можам во 6, цената е сега 135000"
+      ],
+      "still_available_price_changed": [
+        "види станот го имам уште ама сега цената му е 130000",
+        "станот го имам уште ама сега цената му е 130000",
+        "станот го имам уште но сега цената му е 130000",
+        "станот го имам уште а сега цената му е 130000",
+        "станот сè уште го имам ама сега цената му е 130000",
+        "станот уште го имам ама сега цената му е 130000",
+        "го имам станот уште ама сега цената е 130000",
+        "станот е сè уште достапен ама сега цената му е 130000",
+        "станот е уште достапен ама сега цената му е 130000"
       ]
     },
     "latin": {
@@ -52,7 +175,16 @@
         "toa e stara cena. se prodava sega za 182000",
         "toa e stara cena, stanot se prodava za 182000",
         "toa e stara cena. stanot sega se prodava za 182000",
-        "stara cena. stanot se prodava sega za 182000"
+        "stara cena. stanot se prodava sega za 182000",
+        "toa e starata cena. cenata na stanot e sega 131000",
+        "toa e stara cena. cenata na stanot e sega 131000",
+        "toa e stara cena . cenata na stanot e sega 131000",
+        "toa e starata cena . cenata na stanot e sega 131000",
+        "zdravo toa e stara cena . cenata na stanot e sega 131000",
+        "zdravo toa e starata cena . cenata na stanot e sega 131000",
+        "cenata na stanot e sega 131000",
+        "cenata na stanot sega e 131000",
+        "starata cena. cenata na stanot e sega 131000"
       ],
       "new_price_stated": [
         "novata cena e 182000",
@@ -79,7 +211,110 @@
         "sopstvenikot ja smeni cenata",
         "sopstvenikot ja promeni cenata",
         "cenata se menuva",
-        "stanot ima nova cena"
+        "stanot ima nova cena",
+        "toa e starata cena",
+        "toa e stara cena",
+        "ova e starata cena",
+        "starata cena e",
+        "ti rekov deka cenata e promeneta",
+        "vi rekov deka cenata e promeneta",
+        "ve kazav deka cenata e promeneta",
+        "kazav deka cenata e promeneta",
+        "cenata e promeneta vekje",
+        "vekje vi rekov cenata e promeneta"
+      ],
+      "price_same": [
+        "cenata e ista",
+        "cenata ostanuva ista",
+        "istata e cenata",
+        "cenata ne se smeni",
+        "cenata ne e promeneta",
+        "cenata e nepromeneta"
+      ],
+      "new_price_number_only": [
+        "135000",
+        "135.000",
+        "135,000",
+        "135 000",
+        "135000 evra",
+        "135000 eur",
+        "135000 euros",
+        "cenata e 135000",
+        "novata cena e 135000",
+        "nova cena e 135000",
+        "novata cista cena e 135000",
+        "cistata cena e 135000",
+        "cenata e 135.000",
+        "novata cena e 135 000"
+      ],
+      "price_change_with_term": [
+        "ne mozam vo 4. mozam vo 5. i cenata e sea 135000 za stanot",
+        "ne mozam vo 4 . mozam vo 5. i cenata e sea 135000 za stanot",
+        "mozam vo 5. cenata e sega 135000 za stanot",
+        "mozam vo 5 i cenata e sega 135000"
+      ],
+      "price_change_with_time_yes": [
+        "da, cenata e sega 135000. terminot e vo red",
+        "da, terminot e vo red. cenata e sega 135000",
+        "da, dobar e terminot. cenata e sega 135000",
+        "se soglasuvam so terminot. cenata e sega 135000",
+        "potvrdeno, terminot e vo red. cenata e sega 135000"
+      ],
+      "price_change_with_time_no": [
+        "ne mozam toj termin. cenata e sega 135000",
+        "ne mozam vo toj termin. cenata e sega 135000",
+        "ne mi odgovara terminot. cenata e sega 135000",
+        "ne, toj termin ne mi odgovara. cenata e sega 135000",
+        "ne mozam toj termin. novata cena e 135000"
+      ],
+      "availability_price_changed": [
+        "dostapen e, cenata e sega 135000",
+        "dostapna e, cenata e sega 135000",
+        "dostapen e. cenata e sega 135000",
+        "sloboden e, cenata e sega 135000",
+        "dostapen e, novata cena e 135000",
+        "dostapen e, novata cista cena e 135000",
+        "stanot e dostapen, cenata e sega 135000"
+      ],
+      "availability_price_same": [
+        "dostapen e, cenata e ista",
+        "dostapna e, cenata e ista",
+        "dostapen e, cenata ostanuva ista",
+        "dostapna e, cenata ostanuva ista",
+        "dostapen e, cenata ne se smeni",
+        "sloboden e, cenata e ista"
+      ],
+      "availability_term_price_yes": [
+        "dostapen e, terminot e vo red, cenata e sega 135000",
+        "dostapen e, da, terminot e vo red. cenata e sega 135000",
+        "dostapna e, terminot e vo red. cenata e sega 135000",
+        "dostapen e, dobar e terminot, cenata e sega 135000",
+        "sloboden e, terminot e vo red. cenata e sega 135000"
+      ],
+      "availability_term_price_no": [
+        "dostapen e, ne mozam toj termin. cenata e sega 135000",
+        "dostapen e, ne mi odgovara terminot. cenata e sega 135000",
+        "dostapna e, ne mozam toj termin. cenata e sega 135000",
+        "dostapen e, toj termin ne mi odgovara. cenata e sega 135000",
+        "sloboden e, ne mozam toj termin. cenata e sega 135000"
+      ],
+      "availability_term_price_counter": [
+        "dostapen e, mozam vo 6, cenata e sega 135000",
+        "dostapen e, mozam vo 18:00, cenata e sega 135000",
+        "dostapen e, mozam vo 18, cenata e sega 135000",
+        "dostapna e, mozam vo 6. cenata e sega 135000",
+        "sloboden e, mozam vo 6, cenata e sega 135000"
+      ],
+      "still_available_price_changed": [
+        "vidi stanot go imam uste ama sega cenata mu e 130000",
+        "stanot go imam uste ama sega cenata mu e 130000",
+        "stanot go imam uste no sega cenata mu e 130000",
+        "stanot go imam uste a sega cenata mu e 130000",
+        "stanot se uste go imam ama sega cenata mu e 130000",
+        "stanot uste go imam ama sega cenata mu e 130000",
+        "go imam stanot uste ama sega cenata e 130000",
+        "stanot e se uste dostapen ama sega cenata mu e 130000",
+        "stanot e uste dostapen ama sega cenata mu e 130000"
       ]
     },
     "english": {
@@ -90,7 +325,12 @@
         "that is the old price. the flat is now on sale for 182000",
         "the old price is no longer valid. the flat is now sold for 182000",
         "that is the old price. the apartment is now sold for 182000",
-        "old price. the flat is now sold for 182000"
+        "old price. the flat is now sold for 182000",
+        "that is the old price. the price of the flat is now 131000",
+        "that is the old price . the price of the flat is now 131000",
+        "hello that is the old price. the price of the flat is now 131000",
+        "the price of the flat is now 131000",
+        "the flat price is now 131000"
       ],
       "new_price_stated": [
         "the new price is 182000",
@@ -120,7 +360,102 @@
         "the price is different now",
         "the price was updated",
         "the new price is",
-        "the price is now"
+        "the price is now",
+        "that is the old price",
+        "that is an old price",
+        "i told you the price is changed",
+        "i told you the price changed",
+        "i already told you the price changed",
+        "i told you the price has changed",
+        "the price is already changed",
+        "i said the price is changed"
+      ],
+      "price_same": [
+        "the price is the same",
+        "the price is unchanged",
+        "the price did not change",
+        "the price has not changed",
+        "same price",
+        "the price stays the same"
+      ],
+      "new_price_number_only": [
+        "135000",
+        "135.000",
+        "135,000",
+        "135 000",
+        "135000 eur",
+        "135000 euros",
+        "the price is 135000",
+        "the new price is 135000",
+        "new price 135000",
+        "clean price 135000",
+        "the clean price is 135000",
+        "the new clean price is 135000",
+        "the price is 135.000",
+        "the price is 135,000"
+      ],
+      "price_change_with_term": [
+        "i cannot at 4. i can at 5. and the price is now 135000 for the flat",
+        "i can at 5 and the price is now 135000",
+        "i can do 5 and the price is now 135000",
+        "i can make it at 5 and the price is now 135000"
+      ],
+      "price_change_with_time_yes": [
+        "yes, the visit time works for me. the new price is 135000",
+        "yes, the time is fine. the new price is 135000",
+        "i confirm the time. the new price is 135000",
+        "yes, the time is okay. the new price is 135000"
+      ],
+      "price_change_with_time_no": [
+        "no, i cannot do that time. the new price is 135000",
+        "i cannot make that time. the new price is 135000",
+        "that time does not work for me. the new price is 135000",
+        "no, that time is not good. the new price is 135000"
+      ],
+      "availability_price_changed": [
+        "it is available, the price is now 135000",
+        "available, the price is now 135000",
+        "still available, the price is now 135000",
+        "it is available, the new price is 135000",
+        "the flat is available, the price is now 135000",
+        "it is available. the price is now 135000"
+      ],
+      "availability_price_same": [
+        "it is available, the price is the same",
+        "available, the price is the same",
+        "it is available, the price is unchanged",
+        "still available, the price is unchanged",
+        "the flat is available, the price did not change",
+        "it is available, the price stays the same"
+      ],
+      "availability_term_price_yes": [
+        "it is available, the time is fine, the new price is 135000",
+        "it is available, the time works for me, the price is now 135000",
+        "available, the time is okay, the new price is 135000",
+        "it is available, yes, the time is fine, the new price is 135000",
+        "the flat is available, the time is fine, the price is now 135000"
+      ],
+      "availability_term_price_no": [
+        "it is available, i cannot do that time, the new price is 135000",
+        "it is available, that time does not work for me, the price is now 135000",
+        "available, i cannot make that time, the new price is 135000",
+        "it is available, the time is not good, the price is now 135000",
+        "the flat is available, i cannot do that time, the price is now 135000"
+      ],
+      "availability_term_price_counter": [
+        "it is available, i can at 6, the price is now 135000",
+        "it is available, i can at 18:00, the price is now 135000",
+        "available, i can at 6, the new price is 135000",
+        "it is available, i can do 6, the price is now 135000",
+        "the flat is available, i can at 6, the new price is 135000"
+      ],
+      "still_available_price_changed": [
+        "look i still have the flat but the price is now 130000",
+        "i still have the flat but the price is now 130000",
+        "i still have the flat, but now its price is 130000",
+        "the flat is still available but the price is now 130000",
+        "the flat is still available, but the new price is 130000",
+        "still available, but the price is now 130000"
       ]
     }
   },
@@ -209,11 +544,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15180,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 465,
-    "drift_lines": 190974,
-    "chat_rows": 884,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -68,16 +68,20 @@ resolved on 2xx:
 
 | queue | what Lina asked the owner | function it lands in |
 |---|---|---|
-| `price_changes` | the CURRENT price — a different one becomes the public price; plus the owner's CLEAN price (`clean_price` column, owner-only) when the row carries it | `update-property-price` (`HERMES_WRITE_URL`) |
+| `price_changes` | the CURRENT price — a different one becomes the public price; plus the owner's CLEAN price (`clean_price` column, owner-only) and the last owner-control date (`control_date` — the app's «KONTROLA NA» field) | `update-property-price` (`HERMES_WRITE_URL`) |
 | `address_changes` | the ADDRESS, confirmed before a visit (Turn 0) — a different street is the real one | `update-property-address` (`HERMES_ADDRESS_WRITE_URL`, derived from `HERMES_WRITE_URL` when unset) |
 
 `update-property-price` accepts `property_number` + `price` and/or
-`clean_price` (aliases `cista_cena_eur` / `cleanPrice`). Lina's Hermes script
-sends `clean_price` whenever the pending row has `clean_new`, so an owner clean
-correction updates the app's `clean_price` AND the recomputed `price`; a
-legacy/agency-only row omits it and leaves the app's clean column untouched.
-The edge function patches each column independently and treats the write as
-unchanged only when both supplied values already match.
+`clean_price` (aliases `cista_cena_eur` / `cleanPrice`) plus `control_date`
+(aliases `controlDate` / `kontrola_na` / `kontrolna_na`; ISO `YYYY-MM-DD`, the
+value an HTML date input reads). Lina's Hermes script sends `clean_price`
+whenever the pending row has `clean_new`, and ALWAYS sends `control_date`
+(defaulting to the row's local day), so an owner price correction updates the
+app's `clean_price`, the recomputed `price`, and the «KONTROLA NA» date even
+when no visit is ever arranged; a legacy/agency-only row omits `clean_price`
+and leaves that column untouched. The edge function patches each column
+independently and treats the write as unchanged only when all supplied values
+already match.
 
 On the atom this is the REQUIRED `*/5 scripts/hermes-price.sh` cron entry — the
 wrapper is named after its first queue, but it carries both. Do not remove it:

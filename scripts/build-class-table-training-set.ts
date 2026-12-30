@@ -219,11 +219,52 @@ function classSemanticGroup(cls: string, form: string): string {
   // meanings inside one class are separate groups.
   if (cls === 'fee-nag-deterministic') return 'fee-nag-deterministic:fee-nag';
   if (cls === 'fee-nag-not-caught') return 'fee-nag-not-caught:fee-complaint';
+  if (cls === 'price-change-nag') return 'price-change-nag:price-change-complaint';
   if (cls === 'owner-price-change') {
+    if (form === 'new_price_number_only') return 'owner-price-change:clean-price-followup-answer';
+    if (form === 'price_change_with_term') return 'owner-price-change:combined-term-and-price';
+    if (form === 'price_change_with_time_yes') return 'owner-price-change:price-change-with-term-confirmed';
+    if (form === 'price_change_with_time_no') return 'owner-price-change:price-change-with-term-negated';
+    if (form === 'availability_price_changed') return 'owner-price-change:availability-price-changed';
+    if (form === 'availability_price_same') return 'owner-price-change:availability-price-same';
+    if (form === 'availability_term_price_yes') return 'owner-price-change:availability-term-price-yes';
+    if (form === 'availability_term_price_no') return 'owner-price-change:availability-term-price-no';
+    if (form === 'availability_term_price_counter') return 'owner-price-change:availability-term-price-counter';
     return form === 'price_changed_generic'
       ? 'owner-price-change:price-changed-generic'
       : 'owner-price-change:new-price-stated';
   }
+  // Batch 2026-12-29 (the 20:57–21:24 capture): six new classes, one semantic
+  // question group per meaning; script/language/typo variants stay together.
+  if (cls === 'visit-protocol-for-the-chosen-two') {
+    return 'visit-protocol-for-the-chosen-two:pair-live-visit';
+  }
+  if (cls === 'visit-for-the-chosen-set') {
+    return 'visit-for-the-chosen-set:set-visit-wish';
+  }
+  if (cls === 'owner-answer-understanding') {
+    return form === 'same_clock_short' || form === 'agreement_yes'
+      ? 'owner-answer-understanding:term-agreed'
+      : 'owner-answer-understanding:term-refused-or-counter';
+  }
+  if (cls === 'owner-availability-and-time') {
+    return form === 'available_only'
+      ? 'owner-availability-and-time:availability-only'
+      : 'owner-availability-and-time:availability-with-time';
+  }
+  if (cls === 'time-not-available-client-chooses') {
+    if (form === 'availability_statement') return 'time-not-available-client-chooses:availability-statement';
+    if (form === 'new_day_only') return 'time-not-available-client-chooses:new-day-only';
+    return 'time-not-available-client-chooses:new-day-and-time';
+  }
+  if (cls === 'booking-without-confirmation') {
+    return form === 'client_confirm_yes'
+      ? 'booking-without-confirmation:client-route-confirmation'
+      : 'booking-without-confirmation:off-hour-owner-counter';
+  }
+  // Batch 2026-12-29 (the Jan 2 live failures): month-name visit dates, one
+  // semantic question group (a visit date named with a month name).
+  if (cls === 'visit-calendar-term') return 'visit-calendar-term:month-name-visit-date';
   if (cls === 'owner-availability-not-caught') {
     return form === 'still_available'
       ? 'owner-availability-not-caught:still-available'
@@ -270,7 +311,13 @@ function classTableState(cls: string, form: string): string {
     || cls === 'multiple-questions-all-answered') return 'presentation';
   // Batch 2026-12-28 (six operator-captured classes).
   if (cls === 'fee-nag-deterministic' || cls === 'fee-nag-not-caught') return 'closing';
-  if (cls === 'owner-price-change' || cls === 'owner-availability-not-caught') return 'owner_checking';
+  if (cls === 'price-change-nag') return 'time_confirm';
+  if (cls === 'owner-price-change' || cls === 'owner-availability-not-caught'
+    || cls === 'owner-answer-understanding' || cls === 'owner-availability-and-time') return 'owner_checking';
+  if (cls === 'visit-protocol-for-the-chosen-two' || cls === 'visit-for-the-chosen-set') return 'presentation';
+  if (cls === 'time-not-available-client-chooses') return 'visit_scheduling';
+  if (cls === 'booking-without-confirmation') return 'time_confirm';
+  if (cls === 'visit-calendar-term') return 'visit_scheduling';
   if (cls === 'owner-term-confirmation') return 'time_confirm';
   if (cls === 'see-you-there-deterministic') return 'pending';
   if (cls === 'discovered-facts-memory') return 'discovery';
@@ -750,6 +797,10 @@ function main(): void {
     'owner-availability-not-caught', 'owner-term-confirmation', 'see-you-there-deterministic',
     'discovered-facts-memory', 'served-set-property-query', 'served-set-availability',
     'provision-ask-answer', 'two-properties-visit',
+    'visit-calendar-term', 'price-change-nag',
+    'visit-protocol-for-the-chosen-two', 'visit-for-the-chosen-set',
+    'owner-answer-understanding', 'owner-availability-and-time',
+    'time-not-available-client-chooses', 'booking-without-confirmation',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);
   // Every class with no eval row is train-only by construction (one semantic

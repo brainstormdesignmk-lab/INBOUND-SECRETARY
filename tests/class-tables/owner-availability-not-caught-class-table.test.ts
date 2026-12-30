@@ -36,13 +36,13 @@ function seedOwnerAsk(s: ChatSession): void {
 
 interface CheckRecord { eb: number | null; payload: string }
 
-function ownerRecord(h: ReturnType<typeof makeClassHandler>, chatId: string): { availability?: string; propertyId?: number; timestamp?: number } | undefined {
+function ownerRecord(h: ReturnType<typeof makeClassHandler>, chatId: string): { availability?: string; answerType?: string; propertyId?: number; timestamp?: number } | undefined {
   const row = h.db.db.prepare(
     `SELECT eb, payload FROM events WHERE chat_id = ? AND type = 'owner_check_result' ORDER BY id DESC LIMIT 1`,
   ).get(chatId) as CheckRecord | undefined;
   if (!row) return undefined;
   try {
-    const p = JSON.parse(row.payload) as { availability?: string; propertyId?: number; timestamp?: number };
+    const p = JSON.parse(row.payload) as { availability?: string; answerType?: string; propertyId?: number; timestamp?: number };
     return { ...p, propertyId: p.propertyId ?? row.eb ?? undefined };
   } catch { return undefined; }
 }
@@ -71,6 +71,7 @@ test('owner-availability-not-caught class table: available is registered + clien
         assert.ok(rec, `${label}: the owner-check record has the availability answer`);
         assert.equal(rec!.propertyId, 78, `${label}: the record carries property ID 78`);
         assert.ok(typeof rec!.timestamp === 'number' && rec!.timestamp > 0, `${label}: the record carries a timestamp`);
+        assert.equal(rec!.answerType, rec!.availability, `${label}: the record carries the answer type`);
         const stored = h.sessions.get(chatId)!;
         if (row.form === 'still_available') {
           assert.equal(rec!.availability, 'available', `${label}: availability recorded as available`);
@@ -135,6 +136,27 @@ test('owner-availability-not-caught reported replays: USTE NE SUM GO PRODAL / US
     assert.equal(ownerRecord(h, chatSold)?.availability, 'sold', 'the owner-check record says sold');
     assert.ok(logs.some(l => /\[owner-availability\]/u.test(l) && /EB 78 sold/u.test(l)),
       `the sold counter is logged: ${logs.join('\n')}`);
+    // The 23:09 capture: «ISTE GO IMAME STANOT» (same flat still ours) and
+    // «GO NEMAME» must be recorded and relayed, never «Не разбрав».
+    const chatSame = 'ct-avail-r-same';
+    const same = freshSession('test', chatSame);
+    seedOwnerAsk(same);
+    h.sessions.set(same);
+    h.sent.length = 0;
+    logs.length = 0;
+    await h.handler.ownerMessage(chatSame, 'ISTE GO IMAME STANOT', { eb: 78 });
+    assert.equal(ownerRecord(h, chatSame)?.availability, 'available', 'ISTE GO IMAME STANOT is recorded available');
+    assert.match(h.sent.join('\n'), /достап/iu, 'the client is told EB 78 is still available');
+    assert.match(h.sent.join('\n'), /посета/iu, 'the client is offered the visit');
+    const chatGone = 'ct-avail-r-gone';
+    const gone = freshSession('test', chatGone);
+    seedOwnerAsk(gone);
+    h.sessions.set(gone);
+    h.sent.length = 0;
+    await h.handler.ownerMessage(chatGone, 'GO NEMAME', { eb: 78 });
+    assert.equal(ownerRecord(h, chatGone)?.availability, 'not_available', 'GO NEMAME is recorded not available');
+    assert.match(h.sent.join('\n'), /За жал, недвижноста со Евидентен број 78/u,
+      'the client is told EB 78 is no longer available');
   } finally {
     console.log = origLog;
   }

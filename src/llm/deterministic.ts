@@ -1,7 +1,7 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass } from './v1Classes';
-import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime } from '../visits/time';
+import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass } from './v1Classes';
+import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime, hasCalendarDate } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
 // live on this module's surface; the canonical implementation is visits/time.
@@ -5937,6 +5937,13 @@ export function detectVisitTime(text: string): string | undefined {
     const c = visitTermClause(text).trim().slice(0, 80);
     return c || undefined;
   };
+  // A MONTH-NAME CALENDAR DATE IS A VISIT TERM (the 2026-12-29 capture):
+  // «NA VTORI JANUAR VO 6 DVATA STANA» names the day (and the clock), never an
+  // area and never a stock miss. One reader, shared with the visit parser.
+  if (hasCalendarDate(text)) return clause();
+  // ENGLISH «6 PM» (the 09:06 route clock class, also typed fused «6pm»): the
+  // PM marker makes the digit an unambiguous clock, even without a preposition.
+  if (/\d{1,2}\s*(?:pm|p\.m\.)(?![\p{L}\p{N}])/iu.test(text)) return clause();
   if (VISIT_TIME_RE.test(text)) return clause();
   // DAY + TRAILING BARE HOUR ("PONEDELIK 6", "сабота 6") — the digit after a
   // day word IS the clock (the [12:42] transcript: only the day was captured,
@@ -6032,7 +6039,7 @@ const DAY_WORD_RE =
  *  weekend). A bare clock ("6 SAAT") is NOT a day — the split [14:35] intake
  *  completes the day named in the PREVIOUS message onto this clock. */
 export function hasDayWord(text: string): boolean {
-  return DAY_WORD_RE.test(text);
+  return DAY_WORD_RE.test(text) || hasCalendarDate(text);
 }
 
 // Vague time-of-day references that need a follow-up for the EXACT hour.
@@ -7402,6 +7409,23 @@ const OWNER_NEG_AVAILABILITY_RE =
 const OWNER_TERM_ACCEPT_RE =
   /(?<![\p{L}])(?:(?:прифаќ|прифат|prihaka|prihat|se\s+soglasuvam|се\s+согласувам|soglas|соглас)\p{L}*|vo\s+red|во\s*ред|ok|okay|ок|може|moze|можам|mozam|зелено|zeleno)(?![\p{L}])/iu;
 
+/** The availability half of an owner message, read from the raw text so the
+ *  class records (owner_check_result / slots.ownerAvailability) keep it even
+ *  when the verdict carries only the term half. Never fires on a negated or
+ *  sold answer. */
+export function ownerAvailabilitySignal(text: string): 'available' | 'sold' | 'not_available' | undefined {
+  const t = String(text ?? '');
+  if (/(?:продад|prodad|(?<![\p{L}])sold(?![\p{L}]))/iu.test(t)) return 'sold';
+  if (/(?<![\p{L}])(?:не|ne|not|nije)\s*(?:е|e|is)?\s*(?:достап|dostap|слобод|slobod|available|free)\p{L}*/iu.test(t)) return 'not_available';
+  // STILL HAVE THE FLAT: the owner's sentence may carry a price change beside
+  // it («go imam uste ama sega cenata mu e 130000»); that is availability.
+  if (/(?:go\s+imam\s+uste|ja\s+imam\s+uste|го\s+имам\s+уште|ја\s+имам\s+уште|se\s+uste\s+go\s+imam|с[еè]\s+уште\s+го\s+имам|still\s+have)/iu.test(t)) return 'available';
+  // Stem match tolerates fused typo rows («во6едостапен» = «во 6 е достапен»).
+  if (/(?:достап|dostap|слобод|slobod)\p{L}*/iu.test(t)
+    || /(?<!un)(?:available|free)(?!dom)/iu.test(t)) return 'available';
+  return undefined;
+}
+
 /**
  * TRUE when the owner's message answers ONLY the availability half of the
  * compound owner ask: an availability predicate and nothing else — no term
@@ -7745,6 +7769,12 @@ export function detectBareEbFollowup(text: string): number | undefined {
  *  owners-may-reprice disclaimer. A plain «КОЛКУ Е ЦЕНАТА?» is not a complaint:
  *  it carries no why/difference/dearness word. */
 export function detectPriceChangeComplaint(text: string): boolean {
+  // CLASS price-change-nag (2026-12-29 capture): the whole price-change nag
+  // family is one generated class grammar (old price quoted, two prices, why
+  // different, saw the ad at another price, change complaint) with arbitrary
+  // old figures and typo/script coverage. A plain «КОЛКУ Е ЦЕНАТА?» carries no
+  // class cue and stays out.
+  if (parsePriceChangeNagClass(text)) return true;
   const priceObject = /(?<![\p{L}])(?:цена(?:та|ва|та)?|cena(?:ta|va)?|поскап\p{L}*|poskap\p{L}*|скап\p{L}*|skapo|preskapo|прескапо|различн\p{L}*\s+цена|druga\s+cena|друга\s+цена)(?![\p{L}])/iu.test(text);
   if (!priceObject) return false;
   return /(?<![\p{L}])(?:зошто|zosto|како|kako|различн|razlicn|друга|druga|се\s+смени|se\s+smeni|променет|promenet|поскап|poskap|скапо|skapo|голема|golema|висока|visoka|не\s+ми\s+се|ne\s+mi\s+se|не\s+е\s+истата|ne\s+e\s+istata)(?![\p{L}])/iu.test(text);
@@ -7867,8 +7897,14 @@ function ownerSaysSameTerm(proposed: string, ownerPhrase: string): boolean {
   // clock alone (a weekend counter on the same hour must stay a counter).
   if (OWNER_DAY_RE.test(ownerPhrase)) return false;
   const clock = (s: string): string | undefined => {
-    const m = s.match(OWNER_CLOCK_RE);
-    const digits = m?.[1].match(/(\d{1,2})(?:[.:](\d{2}))?/u);
+    // A PREFIXED CLOCK WINS OVER A BARE DATE-LIKE PAIR (the 21:01 capture):
+    // «Четврток, 31.12.2026 во 19:00» carries the date 31.12 before the
+    // prefixed clock; reading the first bare HH:MM read the date as a clock.
+    const prefixed = /(?:накај|nakaj|кон|kon|приближно|priblizno|во|по|после|околу|око|ока|vo|po|posle|okolu|oko|od|од)\s*(\d{1,2})(?:[.:](\d{2}))?/iu.exec(s);
+    const bare = /(?<![\d./])(\d{1,2})[.:](\d{2})(?![\d./])/u.exec(s);
+    const digits = prefixed
+      ? { 1: prefixed[1]!, 2: prefixed[2] }
+      : bare ? { 1: bare[1]!, 2: bare[2] } : undefined;
     if (!digits) return undefined;
     return `${String(visitClockHour(Number(digits[1]))).padStart(2, '0')}:${digits[2] ?? '00'}`;
   };
@@ -7946,7 +7982,95 @@ function ownerPermissionHour(text: string): number | undefined {
   return undefined;
 }
 
-export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVerdict | undefined {
+/**
+ * The term half of a COMBINED owner answer: a counter hour AND a price
+ * correction in one message («NE MOZAM VO 4 . MOZAM VO 5. I CENATA E SEA
+ * 135000 ZA STANOT»). The price clause is cut at the price anchor (цена/
+ * cena/price — works for the glued typo rows too), then the clauses are
+ * scanned for the hour the owner OFFERS: a clause that carries a refusal
+ * («не можам» / «cannot») marks the answer a counter and is skipped, and the
+ * last remaining clause with a clock is his offered hour. Returns the raw
+ * «Во 5» shape the route solver already understands.
+ */
+function parseOwnerCombinedTerm(text: string, proposedTime?: string): { status: 'ok' | 'counter'; ownerTime: string } | undefined {
+  const anchorRe = /(?:цената|цена|cenata|cena|price)/iu;
+  const refusalRe = /(?:не\s*можам|неможам|ne\s*moz(?:h)?am|nemoz(?:h)?am|cannot|can\s*not|can'?t|n't|не\s*може|ne\s*moze)/iu;
+  const offers: string[] = [];
+  let sawRefusal = false;
+  for (const rawClause of text.split(/[.!?;,]+/u)) {
+    let clause = rawClause;
+    const anchor = anchorRe.exec(clause);
+    if (anchor && anchor.index !== undefined) clause = clause.slice(0, anchor.index);
+    // drop the glue/conjunction left right before the price clause
+    let prev = '';
+    while (clause !== prev) {
+      prev = clause;
+      clause = clause.replace(/\s+$/u, '').replace(/(?:and|the|i|и|a|а)$/iu, '');
+    }
+    if (!/\d/u.test(clause)) continue;
+    if (refusalRe.test(clause.toLowerCase())) { sawRefusal = true; continue; }
+    const m = /(?<!\d)(\d{1,2})(?::(\d{2}))?(?!\d)/u.exec(clause);
+    if (!m) continue;
+    const h = Number(m[1]);
+    if (!Number.isFinite(h) || h < 1 || h > 23) continue;
+    offers.push(`${m[1]}${m[2] ? `:${m[2]}` : ''}`);
+  }
+  if (offers.length === 0) return undefined;
+  const hour = offers[offers.length - 1]!;
+  const ownerTime = `Во ${hour}`;
+  if (!sawRefusal && proposedTime && ownerSaysSameTerm(proposedTime, `vo ${hour}`)) {
+    return { status: 'ok', ownerTime: proposedTime };
+  }
+  return { status: 'counter', ownerTime };
+}
+
+/**
+ * Did an owner price-change message ALSO answer the proposed visit term?
+ * The operator's 2026-12-29 rule: a price-only sentence («CENATA E PROMENETA»
+ * or the bare figure follow-up «135000») must never inform the client or
+ * pretend the owner confirmed the visit — Lina re-asks the owner about the
+ * term until he explicitly confirms, negates, counters, or names a time.
+ */
+export function classifyOwnerPriceTermDecision(
+  text: string,
+  proposedTime?: string,
+): 'confirmed' | 'negated' | 'counter' | 'unaddressed' {
+  const raw = String(text ?? '');
+  const combined = parseOwnerCombinedTerm(raw, proposedTime);
+  if (combined) return combined.status === 'ok' ? 'confirmed' : 'counter';
+  const termClass = parseOwnerTermConfirmationClass(raw);
+  if (termClass) {
+    if (termClass.form === 'accept_owner_term' || termClass.form === 'relative_before_new_year') {
+      return 'confirmed';
+    }
+    if (termClass.form === 'new_time_stated') {
+      const clockMatch = /(\d{1,2})[:.](\d{2})/u.exec(raw);
+      if (clockMatch) {
+        const clock = `${String(Number(clockMatch[1])).padStart(2, '0')}:${clockMatch[2]}`;
+        if (proposedTime && ownerSaysSameTerm(proposedTime, `vo ${clock}`)) return 'confirmed';
+        return 'counter';
+      }
+    }
+    return 'negated';
+  }
+  const lower = raw.toLowerCase();
+  const negConfirm = OWNER_NEG_CONFIRM_RE.test(raw);
+  const confirmed = !negConfirm && (OWNER_CONFIRM_PAST_RE.test(raw) || OWNER_CONFIRM_KEPT_RE.test(raw));
+  const cancelled = OWNER_CANCEL_RE.test(raw);
+  const cant = OWNER_CANT_RE.test(lower);
+  const disagree = cant || cancelled || negConfirm || matchesBoth(OWNER_DISAGREE_RE, lower);
+  const termNegative = /(?<![\p{L}])(?:не\s+ми\s+одговара|не\s+одговара|не\s+е\s+добар|не\s+е\s+добра|не\s+е\s+добро|не\s+е\s+во\s+ред|ne\s+mi\s+odgovara|ne\s+odgovara|ne\s+e\s+dobar|ne\s+e\s+dobra|ne\s+e\s+vo\s+red|cannot|can\s*not|can'?t|does\s+not\s+work|doesn'?t\s+work|not\s+good|not\s+fine|not\s+okay|not\s+ok|(?:^|[\s,.;:!?])(?:no|не)(?:$|[\s,.;:!?]))/iu.test(raw);
+  const termPositive = /(?<![\p{L}])(?:термин\p{L}*\s+(?:е|e)\s+(?:во\s+ред|vo\s+red|добар|dobar|добра|dobra|добро|dobro|ок|ok|fine|good)|(?:добар|dobar|добра|dobra|добро|dobro|ок|ok|fine|good)\s+(?:е|e)\s+(?:терминот|terminot|времето|vremeto)|(?:во\s+ред|vo\s+red)\s+(?:е|e)\s+(?:терминот|terminot)|терминот\s+(?:ми\s+)?(?:одговара|odgovara)|terminot\s+(?:mi\s+)?(?:odgovara)|(?:visit\s+)?time\s+(?:works|is\s+fine|is\s+good|is\s+okay|is\s+ok|suits)|works\s+for\s+me|i\s+confirm\s+the\s+time|confirm\s+the\s+time|(?:^|[\s,.;:!?])(?:yes|yeah|yep|sure)(?:$|[\s,.;:!?]))/iu.test(raw);
+  if (disagree || termNegative) return 'negated';
+  if (OWNER_AGREE_RE.test(lower) || confirmed || termPositive) return 'confirmed';
+  return 'unaddressed';
+}
+
+export function detectOwnerVerdict(
+  text: string,
+  proposedTime?: string,
+  opts: { awaitingCleanPrice?: boolean } = {},
+): OwnerVerdict | undefined {
   const t = text.toLowerCase();
   // A LONE HOUR IS AN ANSWER (the same [owner] capture family): the owner is
   // looking at «дали ви одговара Петок во 18:00?» and types just «5» (or «17»).
@@ -7967,21 +8091,84 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
   // CLASS owner-price-change (Bug 3): the owner's price-correction sentence is
   // parsed by the class grammar before any generic branch; the new clean price
   // rides `price` and the handler imports it (clean) + stores clean + 2%.
-  const priceChangeClass = parseOwnerPriceChangeClass(text);
+  const priceChangeClass = parseOwnerPriceChangeClass(text, opts);
   if (priceChangeClass) {
+    if (priceChangeClass.form === 'price_same' || priceChangeClass.form === 'availability_price_same') {
+      return {
+        status: 'ok',
+        answerType: 'price_same',
+        answerForm: priceChangeClass.form,
+        answerText: text,
+      };
+    }
+    // A STRUCTURAL TIME FORM IS AUTHORITATIVE (typos can squeeze spaces or
+    // swap script): price_change_with_time_yes/no and the availability+price
+    // forms already state the owner's term answer in the parsed form, so
+    // classification must not re-guess from the raw text and lose it.
+    const explicitTermDecision = priceChangeClass.form === 'price_change_with_time_yes'
+      || priceChangeClass.form === 'availability_term_price_yes'
+      ? 'confirmed'
+      : priceChangeClass.form === 'price_change_with_time_no'
+        || priceChangeClass.form === 'availability_term_price_no'
+        ? 'negated'
+        : priceChangeClass.form === 'availability_term_price_counter'
+          ? 'counter'
+          : priceChangeClass.form === 'availability_price_changed'
+            || priceChangeClass.form === 'availability_price_same'
+            ? 'unaddressed'
+            : undefined;
+    const termDecision = explicitTermDecision ?? classifyOwnerPriceTermDecision(text, proposedTime);
+    const combined = parseOwnerCombinedTerm(text, proposedTime);
+    const timeStatus = combined
+      ? combined.status
+      : (termDecision === 'negated' || termDecision === 'counter' ? 'counter' : 'ok');
+    if (priceChangeClass.form === 'price_change_with_term') {
+      // COMBINED TERM + PRICE (the [10:53] capture): both facts ride one
+      // verdict — the counter hour for the route AND the new clean price.
+      return {
+        status: timeStatus,
+        ...(combined?.ownerTime ? { ownerTime: combined.ownerTime } : {}),
+        ...(priceChangeClass.amount !== undefined ? { price: priceChangeClass.amount } : {}),
+        answerType: 'price_changed',
+        answerForm: priceChangeClass.form,
+        answerText: text,
+        termDecision,
+      };
+    }
+    // availability_term_price_counter carries a visit-window clock («можам во
+    // 6» = 18:00): normalize it so the client hears 18:00, never the naked 6.
+    let ownerTimeOut = combined?.ownerTime;
+    if (priceChangeClass.form === 'availability_term_price_counter' && ownerTimeOut) {
+      const cm = /(?<!\d)(\d{1,2})(?::(\d{2}))?(?!\d)/u.exec(ownerTimeOut);
+      if (cm) {
+        let hh = Number(cm[1]);
+        if (hh >= 1 && hh <= 8) hh = visitClockHour(hh);
+        ownerTimeOut = `во ${String(hh).padStart(2, '0')}:${cm[2] ?? '00'}`;
+      }
+    }
     return {
-      status: 'ok',
+      status: timeStatus,
+      ...(ownerTimeOut ? { ownerTime: ownerTimeOut } : {}),
       ...(priceChangeClass.amount !== undefined ? { price: priceChangeClass.amount } : {}),
       answerType: 'price_changed',
       answerForm: priceChangeClass.form,
       answerText: text,
+      termDecision,
     };
+  }
+  // CLASS booking-without-confirmation (the 21:01–21:24 capture) runs FIRST:
+  // the owner's non-whole-hour counter keeps its minutes (7 и пол / 7:30 /
+  // 21:03); the chain rounds later or drops the stop — never truncated.
+  const offHourClass = parseBookingWithoutConfirmationClass(text);
+  if (offHourClass && (offHourClass.form === 'owner_off_hour_round_up' || offHourClass.form === 'owner_off_hour_after_window')) {
+    return { status: 'counter', ...(offHourClass.offHourTime ? { ownerTime: offHourClass.offHourTime } : {}) };
   }
   // CLASS owner-availability-not-caught (Bug 4): «USTE NE SUM GO PRODAL» /
   // «USTE GO IMAM» / «PRODADENO» / «SOLD» are whole-message availability
-  // answers. The two legacy pinned phrasings («продаден е», «веќе издаден»)
-  // stay on the legacy gone branch below so deterministic.test.ts keeps its
-  // exact shape; the handler still records their owner_check_result event.
+  // answers. This existing class owns the phrases it generated (including
+  // «сè уште е достапен» / «достапен»); the new availability-and-time class
+  // must never steal them into the silent ack path. The two legacy pinned
+  // phrasings stay on the legacy gone branch below for exact-shape tests.
   const legacyGonePinned = t.trim() === 'продаден е' || t.trim() === 'веќе издаден';
   if (!legacyGonePinned) {
     const availabilityClass = parseOwnerAvailabilityClass(text);
@@ -8002,6 +8189,72 @@ export function detectOwnerVerdict(text: string, proposedTime?: string): OwnerVe
         answerText: text,
       };
     }
+  }
+  // CLASS owner-answer-understanding (the 21:01–21:24 capture): same-clock
+  // short answers, different-clock counters, plain agreement and plain refusal
+  // — plain verdict shapes (the handler derives the record answerType from
+  // the class hit so the pinned exact-shape tests stay untouched). The owner
+  // term-confirmation class keeps ownership of the phrase it generated.
+  const termClassFirst = parseOwnerTermConfirmationClass(text);
+  const answerClass = termClassFirst ? undefined : parseOwnerAnswerUnderstandingClass(text, proposedTime);
+  if (answerClass) {
+    if (answerClass.form === 'same_clock_short' || answerClass.form === 'agreement_yes' || answerClass.form === 'agreement_that_time') {
+      return proposedTime ? { status: 'ok', ownerTime: proposedTime } : { status: 'ok' };
+    }
+    if (answerClass.form === 'different_clock_counter') {
+      return { status: 'counter', ...(answerClass.counterTime ? { ownerTime: answerClass.counterTime } : {}) };
+    }
+    return { status: 'counter' };
+  }
+  // CLASS owner-availability-and-time (the 21:11 capture): availability with a
+  // counter clock or the same clock; bare availability stays the ack path.
+  const availTimeClass = parseOwnerAvailabilityAndTimeClass(text, proposedTime);
+  if (availTimeClass) {
+    if (availTimeClass.form === 'available_only') return undefined;
+    if (availTimeClass.form === 'available_with_counter_time') {
+      return { status: 'counter', ...(availTimeClass.counterTime ? { ownerTime: availTimeClass.counterTime } : {}) };
+    }
+    return proposedTime ? { status: 'ok', ownerTime: proposedTime } : { status: 'ok' };
+  }
+  // CLASS owner-term-confirmation extended to the owner's side: «DOBAR E TERMINOT»
+  // accepts the term on the table, «NE MI ODGOVARA TERMINOT» declines it, and
+  // «VO 18:30» names a new clock. These forms share the existing class grammar;
+  // the handler records the owner-check answer type and uses the normal booking
+  // or counter relay (never the «Не разбрав» fallback).
+  const termClass = parseOwnerTermConfirmationClass(text);
+  if (termClass) {
+    if (termClass.form === 'accept_owner_term' || termClass.form === 'relative_before_new_year') {
+      return {
+        status: 'ok',
+        ...(proposedTime ? { ownerTime: proposedTime } : {}),
+        answerType: 'time_accepted',
+        answerForm: termClass.form,
+        answerText: text,
+      };
+    }
+    if (termClass.form === 'new_time_stated') {
+      const clockMatch = /(\d{1,2})[:.](\d{2})/u.exec(text);
+      if (clockMatch) {
+        const clock = `${String(Number(clockMatch[1])).padStart(2, '0')}:${clockMatch[2]}`;
+        const candidate = `vo ${clock}`;
+        if (proposedTime && ownerSaysSameTerm(proposedTime, candidate)) {
+          return {
+            status: 'ok', ownerTime: proposedTime, answerTime: clock,
+            answerType: 'time_accepted', answerForm: termClass.form, answerText: text,
+          };
+        }
+        return {
+          status: 'counter', ownerTime: candidate, answerTime: clock,
+          answerType: 'time_changed', answerForm: termClass.form, answerText: text,
+        };
+      }
+    }
+    return {
+      status: 'counter',
+      answerType: 'time_not_accepted',
+      answerForm: termClass.form,
+      answerText: text,
+    };
   }
   // A FIGURE THAT BELONGS TO A CONDITION IS NOT THE PROPERTY'S PRICE (caught
   // while building this relay): «БАРА КАПАРО ОД 300 ЕВРА» made the parser read
@@ -10362,7 +10615,11 @@ const NAG_NEGATION_RE = /(?:^|[^\p{L}])(?:не|нема|немам|неможа�
 // the pay verb arrives as «плацкам» and the whole family (negated payment, fee
 // traffic, the refusals) stared at a non-word. The alias lives HERE, on the one
 // lexeme, so no place name is ever folded into nonsense.
-const NAG_PAY_STEM_RE = /(?:плат|плаќ|плак|плацк|прифаќ|прифак|прифат|дад|дава|подмир|покрив)\p{L}*/iu;
+// LEFT WORD BOUNDARY: these stems are verb PREFIXES. Without it the short stem
+// «дава» matched inside «продавате»/«издава»/«достава»: the 2026-12-29 price
+// nag «KAKO MOZE DA GO PRODAVATE PO EDNA CENA I SEGA ODEDNAS PO DRUGA» became
+// fee traffic and its client turn was hijacked out of the price-change lane.
+const NAG_PAY_STEM_RE = /(?<![\p{L}])(?:плат|плаќ|плак|плацк|прифаќ|прифак|прифат|дад|дава|подмир|покрив)\p{L}*/iu;
 // A UNIVERSAL / ONLY-YOU CLAIM carries its OWN fee referent (§2: «NIKOJ NE
 // NAPLATUVA…» is a NAG, not a why-question). It needs no visit noun: the charge
 // verb IS the object, exactly like the [12:27] personal claim. This class is
@@ -10370,7 +10627,10 @@ const NAG_PAY_STEM_RE = /(?:плат|плаќ|плак|плацк|прифаќ|�
 // FLATS («сите станови се мали»), so it is absent here and only the
 // comparison-with-the-market shapes ride.
 const UNIVERSAL_CLAIM_RE = /(?<![\p{L}\p{N}])(?:никој|ниту еден|другите|сите\s+(?:други|останати)|други агенции|друга агенција|секаде|на друго место|кај другите|само вие|само ви|само кај вас|ни(?:ка|г)де)(?![\p{L}\p{N}])/iu;
-const NAG_CHARGE_STEM_RE = /(?:зема|наплаќ|наплак|наплат|бара|дава|плаќ|плак)\p{L}*/iu;
+const NAG_CHARGE_STEM_RE = /(?<![\p{L}])(?:зема|наплаќ|наплак|наплат|бара|дава|плаќ|плак)\p{L}*/iu;
+// The fee-only vocabulary that keeps a price-change nag in the FEE lane when it
+// is really about the visit charge («зошто е поскапа цената за посета»).
+const PRICE_NAG_FEE_WORD_RE = /(?:пари|надомест|такс|наплат|провизи|комиси|денар|fee|fees|charge|money|cash|viewing|visit|посет|гледа|влез)/iu;
 // THE ABSENCE SHAPE (the 2026-12-01 backlog sweep): «500 DEN ZA POSETA NEMA
 // NIKADE» — "you will not find this charge anywhere" — is the same universal
 // claim as «НИКОЈ НЕ НАПЛАТИЛ»/«СИТЕ ДРУГИ», written as the non-existence of the
@@ -10810,6 +11070,14 @@ function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   // is checked before the agreement guard so a complaint containing «платам»
   // is resistance, never consent.
   if (parseFeeNagClass(flat)) return true;
+  // CLASS price-change-nag is PROPERTY-price traffic, never the visit fee: the
+  // shared noun «цена» plus a charge-like product word («барате друга цена»)
+  // used to fire arm 2 and burn/route the fee lane. Only an explicit fee/view
+  // object or money word keeps a message in the fee lane.
+  if (parsePriceChangeNagClass(flat)
+    && !NAG_VISIT_RE.test(normalizeMc(flat))
+    && !PRICE_NAG_FEE_WORD_RE.test(normalizeMc(flat))
+    && !PRICE_NAG_FEE_WORD_RE.test(flat)) return false;
   // THE RENT IS NEVER THE VIEWING FEE (Class B — the [23:05] capture):
   // «NEZNAM … BESE 300E KIRIJA» names the property's rent. The bare-hesitation
   // arm used to read «не знам» as fee resistance and burn rung 1, serving the
@@ -11171,6 +11439,14 @@ function isFeeTrafficImpl(text: string): boolean {
   // CLASS fee-nag-deterministic / fee-nag-not-caught: both class grammars are
   // fee traffic by construction (they carry no fee-object noun sometimes).
   if (parseFeeNagClass(flat)) return true;
+  // A product-price nag (price-change-nag) with no visit/fee/money object is
+  // property traffic: «на оглас пишува друга цена а вие барате друга» must not
+  // stand the price lane down as fee traffic just because «барате» is a charge
+  // stem and «цена» is the shared noun.
+  if (parsePriceChangeNagClass(flat)
+    && !NAG_VISIT_RE.test(normalizeMc(flat))
+    && !PRICE_NAG_FEE_WORD_RE.test(normalizeMc(flat))
+    && !PRICE_NAG_FEE_WORD_RE.test(flat)) return false;
   // A RENT MENTION IS PROPERTY TRAFFIC, NEVER FEE TRAFFIC (Class B): the
   // viewing-fee gate must not claim «300 EUR rent» / «300 евра месечно».
   if (isRentMention(flat)) return false;
@@ -12663,6 +12939,12 @@ function isPoiConfirmQuestionImpl(text: string): boolean {
   // «NA CENATA», which the place extractor read as a candidate. The
   // negotiate lane owns price corrections and must get the turn.
   if (detectNegotiate(text)) return false;
+  // A STOCK QUESTION IS NOT A PLACE CONFIRM (the 09:05 capture): «KOI
+  // DVOSOBNI GI IMAS VO CENTAR ?» ends with «?» and carries a place, but the
+  // client asks what the agency HAS — the partial-description search lane owns
+  // the turn and must never answer with a landmark for the last shown flat.
+  if (detectPropertyTypeWord(text)
+    && /(?<![\p{L}\p{N}])(?:gi\s+(?:imas|imate)|ги\s+(?:имаш|имате)|(?:imas|imate|имаш|имате)\s+li|(?:има|имате)\s+ли|(?:sto|што)\s+(?:[\p{L}-]+\s+){0,3}(?:imate|имате)|do\s+you\s+have|which\s+[^.?!\n]{0,50}do\s+you\s+have)(?![\p{L}\p{N}])/iu.test(text)) return false;
   // A PROPERTY-STATE QUESTION IS NOT A PLACE QUESTION (the [08:55] capture):
   // «ОВОЈ НА ВОДНО СЛОБОДЕН Е ?» names the flat by its area and asks whether it
   // is free — and this lane, which claims any message with a place word and a

@@ -1,0 +1,296 @@
+{
+  "class": "owner-answer-understanding",
+  "structural_forms": [
+    "same_clock_short",
+    "different_clock_counter",
+    "agreement_yes",
+    "refusal_counter",
+    "agreement_that_time"
+  ],
+  "variants": {
+    "cyrillic": {
+      "same_clock_short": [
+        "во 7",
+        "во 7 часот",
+        "7 часот",
+        "во 19:00",
+        "19:00",
+        "во 7:00",
+        "7:00",
+        "можам во 7",
+        "може во 7",
+        "да, во 7",
+        "во ред, во 7",
+        "во 7, може",
+        "во 7 ми одговара",
+        "во 7 сум слободен"
+      ],
+      "different_clock_counter": [
+        "во 6",
+        "во 6 часот",
+        "во 18:00",
+        "18:00",
+        "во 18",
+        "можам во 6",
+        "може во 6",
+        "не можам во 7, можам во 6",
+        "не можам, во 6",
+        "во 6, не во 7",
+        "во 6 ми одговара",
+        "во 18 часот"
+      ],
+      "agreement_yes": [
+        "да",
+        "може",
+        "можам",
+        "во ред",
+        "ок",
+        "добро",
+        "се согласувам",
+        "важи",
+        "можам да",
+        "да, може",
+        "во ред, може",
+        "секако",
+        "океј"
+      ],
+      "refusal_counter": [
+        "не можам",
+        "не можам тој термин",
+        "не ми одговара",
+        "не ми одговара терминот",
+        "не",
+        "невозможно",
+        "не тој термин"
+      ],
+      "agreement_that_time": [
+        "може тоа време",
+        "може то време",
+        "тоа време може",
+        "да, тоа време",
+        "во ред тоа време",
+        "може тоа времето",
+        "тоа време е во ред"
+      ]
+    },
+    "latin": {
+      "same_clock_short": [
+        "vo 7",
+        "vo 7 casot",
+        "7 casot",
+        "vo 19:00",
+        "19:00",
+        "vo 7:00",
+        "7:00",
+        "mozam vo 7",
+        "moze vo 7",
+        "da, vo 7",
+        "vo red, vo 7",
+        "vo 7, moze",
+        "vo 7 mi odgovara",
+        "vo 7 sum sloboden"
+      ],
+      "different_clock_counter": [
+        "vo 6",
+        "vo 6 casot",
+        "vo 18:00",
+        "18:00",
+        "vo 18",
+        "mozam vo 6",
+        "moze vo 6",
+        "ne mozam vo 7, mozam vo 6",
+        "ne mozam, vo 6",
+        "vo 6, ne vo 7",
+        "vo 6 mi odgovara",
+        "vo 18 casot"
+      ],
+      "agreement_yes": [
+        "da",
+        "moze",
+        "mozam",
+        "vo red",
+        "ok",
+        "dobro",
+        "se soglasuvam",
+        "vazi",
+        "mozam da",
+        "da, moze",
+        "vo red, moze",
+        "sekako",
+        "okej"
+      ],
+      "refusal_counter": [
+        "ne mozam",
+        "ne mozam toj termin",
+        "ne mi odgovara",
+        "ne mi odgovara terminot",
+        "ne",
+        "nemozno",
+        "ne toj termin"
+      ],
+      "agreement_that_time": [
+        "moze toa vreme",
+        "moze to vreme",
+        "toa vreme moze",
+        "da, toa vreme",
+        "vo red toa vreme",
+        "moze toa vremeto",
+        "toa vreme e vo red"
+      ]
+    },
+    "english": {
+      "same_clock_short": [
+        "at 7",
+        "at 7 the hour",
+        "7 pm",
+        "7:00 pm",
+        "at 19:00",
+        "19:00",
+        "at 7:00",
+        "7",
+        "i can at 7",
+        "yes, at 7",
+        "ok, at 7",
+        "at 7 works",
+        "7 o clock"
+      ],
+      "different_clock_counter": [
+        "at 6",
+        "at 6 pm",
+        "6 pm",
+        "6:00 pm",
+        "at 18:00",
+        "18:00",
+        "i can at 6",
+        "i cannot at 7, i can at 6",
+        "not at 7, at 6",
+        "at 6 instead",
+        "6 o clock"
+      ],
+      "agreement_yes": [
+        "yes",
+        "ok",
+        "okay",
+        "sure",
+        "fine",
+        "i agree",
+        "sounds good",
+        "works for me",
+        "yes, that works",
+        "ok, fine",
+        "yes, ok"
+      ],
+      "refusal_counter": [
+        "no",
+        "i cannot",
+        "i can not",
+        "cannot",
+        "that does not work",
+        "i cannot do that time",
+        "no, that time does not work"
+      ],
+      "agreement_that_time": [
+        "yes, that time",
+        "ok, that time",
+        "that time is fine",
+        "that time is ok",
+        "yes that time is fine",
+        "that time works for me too"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

@@ -1,0 +1,183 @@
+{
+  "class": "visit-protocol-for-the-chosen-two",
+  "structural_forms": [
+    "want_to_see_pair_live",
+    "want_to_see_pair"
+  ],
+  "variants": {
+    "cyrillic": {
+      "want_to_see_pair_live": [
+        "сакам да ги видам во живо",
+        "сакам да ги видам двете во живо",
+        "сакам да ги видам двата во живо",
+        "сакам да ги видам сите во живо",
+        "да ги видам во живо",
+        "да ги видам двете во живо",
+        "да ги видам двата во живо",
+        "сакам да ги видам и двата во живо",
+        "сакам да ги видам и двете во живо",
+        "сакаме да ги видам во живо"
+      ],
+      "want_to_see_pair": [
+        "сакам да ги видам",
+        "сакам да ги видам двете",
+        "сакам да ги видам двата",
+        "сакам да ги видам сите",
+        "да ги видам двете",
+        "да ги видам двата",
+        "сакам да ги посетам",
+        "сакам да ги посетам двете",
+        "сакам да ги посетам двата",
+        "сакам да ги видам и двата",
+        "сакам да ги видам и двете"
+      ]
+    },
+    "latin": {
+      "want_to_see_pair_live": [
+        "sakam da gi vidam vo zivo",
+        "sakam da gi vidam dvete vo zivo",
+        "sakam da gi vidam dvata vo zivo",
+        "sakam da gi vidam site vo zivo",
+        "da gi vidam vo zivo",
+        "da gi vidam dvete vo zivo",
+        "da gi vidam dvata vo zivo",
+        "sakam da gi vidam i dvata vo zivo",
+        "sakam da gi vidam i dvete vo zivo",
+        "sakame da gi vidam vo zivo"
+      ],
+      "want_to_see_pair": [
+        "sakam da gi vidam",
+        "sakam da gi vidam dvete",
+        "sakam da gi vidam dvata",
+        "sakam da gi vidam site",
+        "da gi vidam dvete",
+        "da gi vidam dvata",
+        "sakam da gi posetam",
+        "sakam da gi posetam dvete",
+        "sakam da gi posetam dvata",
+        "sakam da gi vidam i dvata",
+        "sakam da gi vidam i dvete"
+      ]
+    },
+    "english": {
+      "want_to_see_pair_live": [
+        "i want to see them in person",
+        "i want to see them live",
+        "i want to see both in person",
+        "i want to see both live",
+        "i want to see both of them in person",
+        "i want to see both of them live",
+        "i want to see the two in person",
+        "i want to see the pair in person",
+        "let me see them in person",
+        "let me see both in person"
+      ],
+      "want_to_see_pair": [
+        "i want to see them",
+        "i want to see both",
+        "i want to see both of them",
+        "i want to see the two",
+        "i want to see the pair",
+        "let me see both",
+        "let me see them",
+        "i want to visit both",
+        "i want to visit them",
+        "i would like to see both"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

@@ -45,6 +45,7 @@ import {
   pullWork, reportPriceResult, reportAddressResult, reportLeadResult,
   PriceChangeWork, AddressChangeWork, CustomerLeadWork,
 } from '../hermes/client';
+import { buildPriceChangeBody } from '../hermes/pricePayload';
 
 interface SyncResult {
   resolved: number;
@@ -156,6 +157,7 @@ async function main(): Promise<void> {
       .map(r => ({
         id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice,
         clean_old: r.cleanOld, clean_new: r.cleanNew, agency_percent: r.agencyPercent,
+        control_date: r.controlDate,
       }));
     pendingAddresses = addressStore.listPending()
       .map(r => ({ id: r.id, eb: r.eb, old_address: r.oldAddress, new_address: r.newAddress }));
@@ -197,21 +199,19 @@ async function main(): Promise<void> {
     const published = await currentPublishedPrice(cfg.propertyDataUrl, row.eb);
     const oldLabel = published !== undefined ? String(published) : (row.old_price ?? '?');
     const cleanLabel = row.clean_new != null ? ` (clean ${row.clean_old ?? '?'} → ${row.clean_new})` : '';
-    log(`EB ${row.eb}: ${oldLabel} → ${row.new_price}${cleanLabel}`);
+    const priceBody = buildPriceChangeBody(row);
+    log(`EB ${row.eb}: ${oldLabel} → ${row.new_price}${cleanLabel} (control ${String(priceBody.control_date)})`);
 
     if (!priceReady || dryRun) {
       out.skipped++;
       continue;
     }
 
-    // The app keeps TWO columns: price (client-facing final) and clean_price
-    // (the owner's clean figure). Send clean_price whenever the row carries it;
-    // an older/agency-only row omits the field and the edge function leaves the
+    // The app keeps THREE fields from one sync: price (client-facing final),
+    // clean_price (owner's clean figure, sent whenever the row carries it) and
+    // control_date (the app's «KONTROLA NA» last-control date). An
+    // older/agency-only row omits clean_price and the edge function leaves the
     // app's clean column untouched.
-    const priceBody: Record<string, unknown> = {
-      property_number: String(row.eb), price: row.new_price,
-    };
-    if (row.clean_new != null) priceBody.clean_price = row.clean_new;
     const { applied, lastStatus } = await pushWithRetry(writeCfg, priceBody);
 
     if (applied) {

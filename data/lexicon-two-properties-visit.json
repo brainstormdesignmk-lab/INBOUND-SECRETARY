@@ -208,11 +208,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15234,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 465,
-    "drift_lines": 190976,
-    "chat_rows": 904,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
     "bank_rows": 231,
     "feed_names": 5873
   },

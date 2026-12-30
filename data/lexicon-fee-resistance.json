@@ -57,6 +57,17 @@
         "не ми се допаѓа вашиот пристап",
         "не ми е ок оваа политика"
       ],
+      "practice_disbelief": [
+        "па ова е невидено до сега",
+        "ова е невидено до сега",
+        "ова е нечуено до сега",
+        "ова не е видено до сега",
+        "ова не е слушнато никогаш",
+        "не сум видел вакво нешто до сега",
+        "не сум чул вакво нешто досега",
+        "не сме виделе вакво нешто",
+        "вакво нешто не се гледа"
+      ],
       "negated_evaluation": [
         "ова не ви е добро уопште",
         "ова не е добро",
@@ -85,17 +96,6 @@
         "не треба такса за разгледување",
         "нема пари за разгледување",
         "нема наплата за разгледување"
-      ],
-      "practice_disbelief": [
-        "па ова е невидено до сега",
-        "ова е невидено до сега",
-        "ова е нечуено до сега",
-        "ова не е видено до сега",
-        "ова не е слушнато никогаш",
-        "не сум видел вакво нешто до сега",
-        "не сум чул вакво нешто досега",
-        "не сме виделе вакво нешто",
-        "вакво нешто не се гледа"
       ]
     },
     "latin": {
@@ -139,6 +139,17 @@
         "ne mi se dopagja vasiot pristap",
         "ne mi e ok ovaa politika"
       ],
+      "practice_disbelief": [
+        "pa ova e nevideno do sega",
+        "ova e nevideno do sega",
+        "ova e nechueno do sega",
+        "ova ne e videno do sega",
+        "ova ne e slushato nikogas",
+        "ne sum videl vakvo neshto do sega",
+        "ne sum chul vakvo neshto dosega",
+        "ne sme videle vakvo neshto",
+        "vakvo neshto ne se gleda"
+      ],
       "negated_evaluation": [
         "ne , ova ne vi e dobro uopste",
         "ova ne e dobro",
@@ -167,17 +178,6 @@
         "ne treba taksa za razgleduvanje",
         "nema pari za razgleduvanje",
         "nema naplata za razgleduvanje"
-      ],
-      "practice_disbelief": [
-        "pa ova e nevideno do sega",
-        "ova e nevideno do sega",
-        "ova e nechueno do sega",
-        "ova ne e videno do sega",
-        "ova ne e slushato nikogas",
-        "ne sum videl vakvo neshto do sega",
-        "ne sum chul vakvo neshto dosega",
-        "ne sme videle vakvo neshto",
-        "vakvo neshto ne se gleda"
       ]
     },
     "english": {
@@ -220,6 +220,14 @@
         "i do not like your approach",
         "i don't like this practice"
       ],
+      "practice_disbelief": [
+        "this has never been seen before",
+        "this is unheard of",
+        "i have never seen such a thing",
+        "never seen anything like this before",
+        "i have never heard of this",
+        "this is unseen"
+      ],
       "negated_evaluation": [
         "no, this is not good for you at all",
         "this is not good",
@@ -246,15 +254,107 @@
         "there should be no viewing fee",
         "you should not charge for viewing",
         "no fee for viewing"
-      ],
-      "practice_disbelief": [
-        "this has never been seen before",
-        "this is unheard of",
-        "i have never seen such a thing",
-        "never seen anything like this before",
-        "i have never heard of this",
-        "this is unseen"
       ]
     }
-  }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [
+    "пари за разгледување",
+    "pari za razgleduvanje",
+    "money for viewing"
+  ],
+  "inflections": [
+    "-а/-ата/-и/-ите"
+  ],
+  "sources": {
+    "detectors_lines": 15513,
+    "agents_md_lines": 4231,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
 }

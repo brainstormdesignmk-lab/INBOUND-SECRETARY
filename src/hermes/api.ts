@@ -106,6 +106,7 @@ export function registerHermesApi(app: Express, deps: HermesApiDeps): void {
         .map(r => ({
           id: r.id, eb: r.eb, old_price: r.oldPrice, new_price: r.newPrice,
           clean_old: r.cleanOld, clean_new: r.cleanNew, agency_percent: r.agencyPercent,
+          control_date: r.controlDate,
         })),
       address_changes: pipeline.addressChanges.listPending()
         .map(r => ({ id: r.id, eb: r.eb, old_address: r.oldAddress, new_address: r.newAddress })),

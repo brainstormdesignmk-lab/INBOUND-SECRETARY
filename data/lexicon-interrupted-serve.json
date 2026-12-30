@@ -314,12 +314,12 @@
     "-ен/-на"
   ],
   "sources": {
-    "detectors_lines": 14779,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 464,
-    "drift_lines": 190917,
-    "chat_rows": 728,
-    "bank_rows": 229,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
+    "bank_rows": 231,
     "feed_names": 5873
   },
   "observed": {}

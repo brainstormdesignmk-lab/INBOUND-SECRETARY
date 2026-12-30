@@ -37,7 +37,10 @@
         "се уште се продава",
         "не е продадено",
         "не е продаден",
-        "не е продадена"
+        "не е продадена",
+        "исте го имаме станот",
+        "исте го имаме",
+        "го имаме станот"
       ],
       "not_available_or_sold": [
         "продадено",
@@ -68,7 +71,11 @@
         "под опција",
         "резервирано",
         "резервиран",
-        "резервирана"
+        "резервирана",
+        "го немаме",
+        "ја немаме",
+        "ја немаме повеќе",
+        "го немаме повеќе"
       ]
     },
     "latin": {
@@ -100,7 +107,10 @@
         "se uste se prodava",
         "ne e prodadeno",
         "ne e prodaden",
-        "ne e prodadena"
+        "ne e prodadena",
+        "iste go imame stanot",
+        "iste go imame",
+        "go imame stanot"
       ],
       "not_available_or_sold": [
         "prodadeno",
@@ -131,7 +141,11 @@
         "pod opcija",
         "rezervirano",
         "rezerviran",
-        "rezervirana"
+        "rezervirana",
+        "go nemame",
+        "ja nemame",
+        "ja nemame poveke",
+        "go nemame poveke"
       ]
     },
     "english": {
@@ -152,7 +166,12 @@
         "the flat is still available",
         "available",
         "it is available",
-        "yes it is available"
+        "yes it is available",
+        "we still have the flat",
+        "we still have the apartment",
+        "we have the flat",
+        "we have the apartment",
+        "we still own the flat"
       ],
       "not_available_or_sold": [
         "sold",
@@ -174,7 +193,10 @@
         "it is rented",
         "reserved",
         "under option",
-        "withdrawn"
+        "withdrawn",
+        "we do not have it anymore",
+        "we no longer have it",
+        "we no longer have the flat"
       ]
     }
   },
@@ -263,11 +285,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15180,
+    "detectors_lines": 15513,
     "agents_md_lines": 4231,
-    "tests_files": 465,
-    "drift_lines": 190974,
-    "chat_rows": 884,
+    "tests_files": 466,
+    "drift_lines": 190987,
+    "chat_rows": 1005,
     "bank_rows": 231,
     "feed_names": 5873
   },
