@@ -111,7 +111,10 @@ test('owner-availability-not-caught reported replays: USTE NE SUM GO PRODAL / US
   const origLog = console.log;
   console.log = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
   try {
-    for (const message of ['USTE NE SUM GO PRODAL', 'USTE GO IMAM']) {
+    // The 17:14 capture (EB 66): «USTE GO IMAM STANOT» is the bare still-have
+    // plus the property noun; the earlier fixes only added the bare phrase and
+    // a plural observed row, so the object token fell through to «Не разбрав».
+    for (const message of ['USTE NE SUM GO PRODAL', 'USTE GO IMAM', 'USTE GO IMAM STANOT', 'уште го имам станот']) {
       const chatId = `ct-avail-r-${++seq}`;
       const s = freshSession('test', chatId);
       seedOwnerAsk(s);
@@ -119,6 +122,7 @@ test('owner-availability-not-caught reported replays: USTE NE SUM GO PRODAL / US
       h.sent.length = 0;
       logs.length = 0;
       await h.handler.ownerMessage(chatId, message, { eb: 78 });
+      assert.equal(ownerRecord(h, chatId)?.availability, 'available', `${message}: availability recorded`);
       assert.match(h.sent.join('\n'), /185,640/u, `${message}: client hears the price 185,640`);
       assert.ok(logs.some(l => /\[owner-availability\]/u.test(l)
         && /owner availability caught: EB 78 available; the client informed; the visit offered/u.test(l)),

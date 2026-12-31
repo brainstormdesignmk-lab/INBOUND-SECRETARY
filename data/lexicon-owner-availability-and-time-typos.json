@@ -567,6 +567,214 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот во 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОСТАПЕН Е СТАНОТ ВО 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот во 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапенестанотво6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot vo 6",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот бо 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен во 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАНОТ Е ДОСТАПЕН ВО 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен во 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станотедостапенво6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen vo 6",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен бо 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот во 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "УШТЕ ГО ИМАМ СТАНОТ ВО 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот во 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уштегоимамстанотво6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ushte go imam stanot vo 6",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 6",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот бо 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам апартманот во 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "УШТЕ ГО ИМАМ АПАРТМАНОТ ВО 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам апартманот во 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уштегоимамапартманотво6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ushte go imam apartmanot vo 6",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam apartmanot vo 6",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам апартманот бо 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "available_with_same_time": [
@@ -1124,6 +1332,214 @@
         },
         {
           "variant": "достапно е бо 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот во 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОСТАПЕН Е СТАНОТ ВО 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот во 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапенестанотво7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot vo 7",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот бо 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен во 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАНОТ Е ДОСТАПЕН ВО 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен во 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станотедостапенво7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen vo 7",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен бо 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот во 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "УШТЕ ГО ИМАМ СТАНОТ ВО 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот во 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уштегоимамстанотво7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ushte go imam stanot vo 7",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 7",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот бо 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот во 19:00",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "УШТЕ ГО ИМАМ СТАНОТ ВО 19:00",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот во 19:00?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уштегоимамстанотво19:00",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ushte go imam stanot vo 19:00",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 19:00",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "уште го имам станот бо 19:00",
           "rules": [
             "misspelling"
           ],
@@ -2143,6 +2559,198 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot vo 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOSTAPEN E STANOT VO 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot vo 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapenestanotvo6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот во 6",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot bo 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen vo 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STANOT E DOSTAPEN VO 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen vo 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanotedostapenvo6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен во 6",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen bo 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "USTE GO IMAM STANOT VO 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ustegoimamstanotvo6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "усте го имам станот во 6",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot bo 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam apartmanot vo 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "USTE GO IMAM APARTMANOT VO 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam apartmanot vo 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ustegoimamapartmanotvo6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "усте го имам апартманот во 6",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam apartmanot bo 6",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "available_with_same_time": [
@@ -2668,6 +3276,198 @@
         },
         {
           "variant": "dostapno e bo 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot vo 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOSTAPEN E STANOT VO 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot vo 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapenestanotvo7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "достапен е станот во 7",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dostapen e stanot bo 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen vo 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STANOT E DOSTAPEN VO 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen vo 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanotedostapenvo7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станот е достапен во 7",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanot e dostapen bo 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "USTE GO IMAM STANOT VO 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ustegoimamstanotvo7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "усте го имам станот во 7",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot bo 7",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 19:00",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "USTE GO IMAM STANOT VO 19:00",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot vo 19:00?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ustegoimamstanotvo19:00",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "усте го имам станот во 19:00",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "uste go imam stanot bo 19:00",
           "rules": [
             "misspelling"
           ],
@@ -3415,6 +4215,70 @@
           ],
           "script": "Latin",
           "language": "English"
+        },
+        {
+          "variant": "the flat is still available at 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE FLAT IS STILL AVAILABLE AT 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the flat is still available at 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theflatisstillavailableat6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the apartment is still available at 6",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE APARTMENT IS STILL AVAILABLE AT 6",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the apartment is still available at 6?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theapartmentisstillavailableat6",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
         }
       ],
       "available_with_same_time": [
@@ -3732,6 +4596,70 @@
         },
         {
           "variant": "itisfreeat7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the flat is still available at 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE FLAT IS STILL AVAILABLE AT 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the flat is still available at 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theflatisstillavailableat7",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the apartment is still available at 7",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE APARTMENT IS STILL AVAILABLE AT 7",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the apartment is still available at 7?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theapartmentisstillavailableat7",
           "rules": [
             "spacing"
           ],

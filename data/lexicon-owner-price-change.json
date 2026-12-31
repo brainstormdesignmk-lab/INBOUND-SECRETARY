@@ -164,7 +164,10 @@
         "станот уште го имам ама сега цената му е 130000",
         "го имам станот уште ама сега цената е 130000",
         "станот е сè уште достапен ама сега цената му е 130000",
-        "станот е уште достапен ама сега цената му е 130000"
+        "станот е уште достапен ама сега цената му е 130000",
+        "уште го имам станот ама цената е 130000",
+        "уште го имам станот но цената е 130000",
+        "уште го имам станот, цената е 130000"
       ]
     },
     "latin": {
@@ -314,7 +317,9 @@
         "stanot uste go imam ama sega cenata mu e 130000",
         "go imam stanot uste ama sega cenata e 130000",
         "stanot e se uste dostapen ama sega cenata mu e 130000",
-        "stanot e uste dostapen ama sega cenata mu e 130000"
+        "stanot e uste dostapen ama sega cenata mu e 130000",
+        "uste go imam stanot ama cenata e 130000",
+        "uste go imam stanot no cenata e 130000"
       ]
     },
     "english": {
@@ -455,7 +460,9 @@
         "i still have the flat, but now its price is 130000",
         "the flat is still available but the price is now 130000",
         "the flat is still available, but the new price is 130000",
-        "still available, but the price is now 130000"
+        "still available, but the price is now 130000",
+        "i still have the apartment but the price is now 130000",
+        "the apartment is still available but the price is now 130000"
       ]
     }
   },
@@ -544,11 +551,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15527,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 467,
+    "drift_lines": 190993,
+    "chat_rows": 1013,
     "bank_rows": 231,
     "feed_names": 5873
   },

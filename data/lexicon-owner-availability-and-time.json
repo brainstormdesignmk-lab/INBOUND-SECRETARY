@@ -18,7 +18,11 @@
         "достапен е, слободен сум во 6",
         "во 6 е достапен",
         "можам во 6, достапен е",
-        "достапно е во 6"
+        "достапно е во 6",
+        "достапен е станот во 6",
+        "станот е достапен во 6",
+        "уште го имам станот во 6",
+        "уште го имам апартманот во 6"
       ],
       "available_with_same_time": [
         "достапен е во 7",
@@ -31,7 +35,11 @@
         "достапен е во 7 часот",
         "во 7 е достапен",
         "можам во 7, достапен е",
-        "достапно е во 7"
+        "достапно е во 7",
+        "достапен е станот во 7",
+        "станот е достапен во 7",
+        "уште го имам станот во 7",
+        "уште го имам станот во 19:00"
       ],
       "available_only": [
         "достапен е",
@@ -60,7 +68,11 @@
         "dostapen e, sloboden sum vo 6",
         "vo 6 e dostapen",
         "mozam vo 6, dostapen e",
-        "dostapno e vo 6"
+        "dostapno e vo 6",
+        "dostapen e stanot vo 6",
+        "stanot e dostapen vo 6",
+        "uste go imam stanot vo 6",
+        "uste go imam apartmanot vo 6"
       ],
       "available_with_same_time": [
         "dostapen e vo 7",
@@ -73,7 +85,11 @@
         "dostapen e vo 7 casot",
         "vo 7 e dostapen",
         "mozam vo 7, dostapen e",
-        "dostapno e vo 7"
+        "dostapno e vo 7",
+        "dostapen e stanot vo 7",
+        "stanot e dostapen vo 7",
+        "uste go imam stanot vo 7",
+        "uste go imam stanot vo 19:00"
       ],
       "available_only": [
         "dostapen e",
@@ -100,7 +116,9 @@
         "still available at 18:00",
         "it is available, i can at 6",
         "available, i can at 6",
-        "it is free at 6"
+        "it is free at 6",
+        "the flat is still available at 6",
+        "the apartment is still available at 6"
       ],
       "available_with_same_time": [
         "it is available at 7",
@@ -112,7 +130,9 @@
         "still available at 19:00",
         "it is available, i can at 7",
         "available, i can at 7",
-        "it is free at 7"
+        "it is free at 7",
+        "the flat is still available at 7",
+        "the apartment is still available at 7"
       ],
       "available_only": []
     }
@@ -202,11 +222,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15527,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 467,
+    "drift_lines": 190993,
+    "chat_rows": 1013,
     "bank_rows": 231,
     "feed_names": 5873
   },

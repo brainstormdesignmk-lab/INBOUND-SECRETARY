@@ -35,9 +35,9 @@ import {
   buildPartialDescriptionAnswer, hasPartialDescriptionAttributes, hasPartialDisclaimer,
   partialDescriptionSummary, type PartialDescriptionAttributes,
 } from '../llm/partialDescription';
-import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing, isNewBuildingProperty } from '../data/properties';
+import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing, isNewBuildingProperty, propertyEnteredAt } from '../data/properties';
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectBareLocationAsk, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectDeicticAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, detectGeneralMarketClarify, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
-  distanceAskIsPlural, ownerAvailabilitySignal, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectPriceChangeComplaint, classifyOwnerPriceTermDecision, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
+  distanceAskIsPlural, ownerAvailabilitySignal, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectOwnerContactSourceQuestion, detectOwnerCommunicationDateQuestion, detectPriceChangeComplaint, classifyOwnerPriceTermDecision, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
   memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectPropertyOpinion, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectAnythingAreaAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk, detectFeeScalingAsk, detectFeeAcceptance, extractNamedEbs,  detectBye, detectSoftRefusal,   detectVisitTimingQuestion, detectSinglePropertyVisitAsk, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectNewBuildingCriterion, detectVisitConditionsAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { resolveBareAnswer } from '../llm/bareNumber';
@@ -106,7 +106,7 @@ import {
   serviceLabel,  VISIT_TIME_QUESTION, VISIT_DAY_CHOICE_ASK, VISIT_SPLIT_ASK, visitDayAsk, OWNER_CHECK_ACK, PATIENCE_LINE,
   mergeOwnerTerm,
   FEE_GRACEFUL_CLOSE, SEE_YOU_THERE_ANSWER, QUEUED_CONFIRM, buildVisitConfirmation, buildContactAsk,
-  buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck,
+  buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck, buildOwnerContactSourceAnswer, buildOwnerCommunicationDateAnswer, formatOwnerEnteredDate,
   buildOwnerAlternativeTimeAsk, buildOwnerAlternativeTimeHold,
   ownerPropertyLabels, buildWhereIsAnswer, feeLadder, buildFeeRule, FALLBACKS, NO_MATCH_LINE, normalizeOwnerTime, renderVisitTerm,
   buildBusinessOfferLine, buildBusinessNearIntro, buildBusinessNoneNear,
@@ -5460,10 +5460,14 @@ export class InboundHandler {
       // already stored) keeps the existing day-completion lane verbatim.
       if (!hasClockHint(said ?? '')) return false;
     }
-    // An order-only turn (no new term) with the fee already agreed or carrying
-    // the agreement itself belongs to the contact/fee-acceptance ladder.
+    // An order-only turn (no new term) with the fee already agreed/disclosed or
+    // carrying the agreement itself belongs to the contact/fee-acceptance
+    // ladder. A DISCLOSED fee is the same state: «70 BI SAKAL DA GO POSETAM»
+    // after the .ask turn is the repeated visit request that IS the agreement
+    // (the [19:32] capture), never a second fee disclosure.
     if (isOrderWithEb && !hasTerm
-      && (s.viewingFeeAgreed === true || detectAgreement(text) || detectFeePaymentAgreement(text))) return false;
+      && (s.viewingFeeAgreed === true || s.feeDisclosed === true
+        || detectAgreement(text) || detectFeePaymentAgreement(text))) return false;
 
     if (namedEb.length > 0) {
       s.visitEbs = namedEb.slice(0, 4);
@@ -5510,7 +5514,7 @@ export class InboundHandler {
       }
     }
 
-    if (s.viewingFeeAgreed !== true && (s.feeRejections ?? 0) === 0) {
+    if (s.viewingFeeAgreed !== true && (s.feeRejections ?? 0) === 0 && s.feeDisclosed !== true) {
       const set = (s.visitEbs ?? []).slice(0, 4);
       await this.discloseVisitFee(session, chatId, text, set, set, 'proposal');
       return true;
@@ -30458,8 +30462,8 @@ ${contactReminder}`;
    *  returns undefined for anything that is not an owner question, so a real
    *  verdict always stays with detectOwnerVerdict / applyOwnerVerdict.
    */
-  ownerQuestionReply(chatId: string, text: string, subjectEb?: number): string | undefined {
-    const answer = this.ownerQuestionReplyRaw(chatId, text, subjectEb);
+  ownerQuestionReply(chatId: string, text: string, subjectEb?: number, ownerProp?: Property): string | undefined {
+    const answer = this.ownerQuestionReplyRaw(chatId, text, subjectEb, ownerProp);
     // The served line joins the owner pane's ring AFTER it is built, so the
     // pools below avoid what he has ALREADY read — never the line being served.
     if (answer) this.rememberOwnerLine(chatId, answer);
@@ -30482,13 +30486,59 @@ ${contactReminder}`;
     return t;
   }
 
-  private ownerQuestionReplyRaw(chatId: string, text: string, subjectEb?: number): string | undefined {
+  /** Remember a property fetched for an owner ask/question (cache + durable
+   *  slot) so the synchronous owner reply can name its EB and entry date. */
+  private rememberOwnerProperty(session: ChatSession, eb: number, prop: Property | undefined): void {
+    if (!prop) return;
+    this.ownerPropertyCache.set(eb, prop);
+    const at = propertyEnteredAt(prop);
+    if (!at) return;
+    const prev = session.slots.ownerPropertyEnteredAt?.[String(eb)];
+    if (prev !== at) {
+      session.slots.ownerPropertyEnteredAt = { ...(session.slots.ownerPropertyEnteredAt ?? {}), [String(eb)]: at };
+      this.deps.sessions.set(session);
+    }
+  }
+
+  private ownerPropertyCache = new Map<number, Property>();
+
+  private ownerPropertyFor(eb: number | undefined, session: ChatSession, prop?: Property): Property | undefined {
+    if (prop) return prop;
+    if (eb === undefined) return undefined;
+    const cached = this.ownerPropertyCache.get(eb);
+    if (cached) return cached;
+    const peek = this.deps.properties.peekById?.(eb);
+    if (peek) {
+      this.ownerPropertyCache.set(eb, peek);
+      return peek;
+    }
+    return undefined;
+  }
+
+  private ownerQuestionReplyRaw(chatId: string, text: string, subjectEb?: number, ownerProp?: Property): string | undefined {
     const session = this.deps.sessions.get(chatId);
     if (!session) return undefined;
     // THE STOP WHOSE OWNER IS SPEAKING (see ownerSubjectEb): a parallel round asks
     // several owners, and the chat's live eb is whichever was asked LAST — the
     // answer to «is it today?» must quote THIS owner's term, not another flat's.
     const liveEb = subjectEb ?? session.slots.propertyId ?? session.slots.interestedPropertyId;
+    // THE OWNER'S OWN CONTACT-SOURCE / ENTRY-DATE QUESTIONS (18:01 capture):
+    // answered from the agency system for THIS owner's EB before any state gate
+    // (the question is not a verdict and the client hears nothing).
+    const asksContactSource = detectOwnerContactSourceQuestion(text);
+    const asksCommunicationDate = detectOwnerCommunicationDateQuestion(text);
+    if (asksContactSource || asksCommunicationDate) {
+      const parts: string[] = [];
+      if (asksContactSource) parts.push(buildOwnerContactSourceAnswer(liveEb));
+      if (asksCommunicationDate) {
+        const prop = this.ownerPropertyFor(liveEb, session, ownerProp);
+        const enteredRaw = liveEb !== undefined
+          ? (session.slots.ownerPropertyEnteredAt?.[String(liveEb)] ?? (prop ? propertyEnteredAt(prop) : undefined))
+          : undefined;
+        parts.push(buildOwnerCommunicationDateAnswer(formatOwnerEnteredDate(enteredRaw)));
+      }
+      return parts.join(' ');
+    }
     // THE OWNER ASKS WHO WILL RENT IT (the #4 field request, 2026-11-12).
     //
     //   СОПСТВЕНИК: «КОЈ САКА ДА ЈА ИЗНАЈМИ?»
@@ -30796,14 +30846,20 @@ ${contactReminder}`;
     // AN OWNER-CONTACT ASK HAS NO VISIT TERM: its verdict parser reads a
     // decline as unavailable (never a counter for a time nobody proposed) and
     // checks the refusal before the bare «да» agreement family.
+    const asksContactSource = detectOwnerContactSourceQuestion(text);
+    const asksCommunicationDate = detectOwnerCommunicationDateQuestion(text);
+    const asksOwnerSourceOrDate = asksContactSource || asksCommunicationDate;
     const pendingVerdict = liveEb !== undefined
       ? this.ownerPendingPriceVerdict(session.chatId, liveEb, text) : undefined;
-    let verdict = pendingVerdict ?? detectOwnerVerdict(text, proposed);
+    // The contact-source / entry-date class is a QUESTION, never a verdict —
+    // even when a typo or a leading «DA LI» could look like agreement to the
+    // generic verdict parser. It is answered below, to the owner only.
+    let verdict = asksOwnerSourceOrDate ? undefined : (pendingVerdict ?? detectOwnerVerdict(text, proposed));
     // A pending clean-price question is not cancelled by an availability
     // answer: the owner says the flat is still available, the client hears it,
     // and the clean-price question stays open for the next line (the
     // 2026-12-29 capture).
-    if (!verdict && liveEb !== undefined) {
+    if (!asksOwnerSourceOrDate && !verdict && liveEb !== undefined) {
       const pendingQ = this.ownerPendingCleanPriceQuestion(session);
       if (pendingQ?.eb === liveEb) {
         const availHit = parseOwnerAvailabilityAndTimeClass(text, proposed);
@@ -30837,8 +30893,17 @@ ${contactReminder}`;
       };
     }
     // Everything else is HIS message, answered by the one answer seam (greeting,
-    // «is it today?», the agency question, the availability half).
-    const reply = this.ownerQuestionReply(session.chatId, text, liveEb ?? undefined);
+    // «is it today?», the agency question, the availability half). The property
+    // is fetched for the contact-source / entry-date class so its created_at
+    // reaches the answer even when the feed cache was cold.
+    let ownerProp: Property | undefined;
+    if (liveEb !== undefined && asksOwnerSourceOrDate) {
+      ownerProp = this.ownerPropertyFor(liveEb, session)
+        ?? await this.deps.properties.getById(liveEb).catch(() => undefined)
+        ?? await this.deps.properties.getByEb(liveEb).catch(() => undefined);
+      if (ownerProp) this.rememberOwnerProperty(session, liveEb, ownerProp);
+    }
+    const reply = this.ownerQuestionReply(session.chatId, text, liveEb ?? undefined, ownerProp);
     return reply
       ? { effect: 'answered', replyText: reply, state: this.deps.sessions.get(session.chatId)?.state ?? session.state }
       : { effect: 'no_pending', state: session.state };
@@ -31110,6 +31175,7 @@ ${contactReminder}`;
       // The answer (ok/counter/gone) is relayed to the client; a counter loops
       // back until the visit date+time are arranged.
       const ownerProp = eb ? await this.deps.properties.getById(eb) : undefined;
+      if (eb !== undefined && ownerProp) this.rememberOwnerProperty(session, eb, ownerProp);
       const ownerLabels = ownerProp ? ownerPropertyLabels(ownerProp) : undefined;
       // Bank-served for the GENERIC form (no property-type agreement — the
       // typed form stays code-built for its gender agreement): the owner ask

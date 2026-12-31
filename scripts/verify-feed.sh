@@ -69,6 +69,7 @@ const withGeo = props.filter(p => typeof p.lat === 'number' && typeof p.lon === 
 const withLandmarks = props.filter(p => p.landmarks != null);
 const withCleanPrice = props.filter(p => Object.prototype.hasOwnProperty.call(p, 'cista_cena_eur'));
 const withYardFields = props.filter(p => Object.prototype.hasOwnProperty.call(p, 'dvor') && Object.prototype.hasOwnProperty.call(p, 'dvor_m2'));
+const withCreatedAt = props.filter(p => Object.prototype.hasOwnProperty.call(p, 'created_at'));
 const bySource = {};
 for (const p of props) {
   const k = p.geo_source == null ? '(null)' : String(p.geo_source);
@@ -81,6 +82,7 @@ console.log(`  with lat/lon     : ${withGeo.length}`);
 console.log(`  with landmarks   : ${withLandmarks.length}`);
 console.log(`  with clean price : ${withCleanPrice.length}`);
 console.log(`  with dvor_m2     : ${withYardFields.length}`);
+console.log(`  with created_at  : ${withCreatedAt.length}`);
 console.log(`  geo_source       : ${JSON.stringify(bySource)}`);
 console.log(`  taken (future)   : ${Array.isArray(body.taken) ? body.taken.length : '— (missing)'}`);
 
@@ -92,6 +94,9 @@ if (props.length > 0 && withCleanPrice.length !== props.length) {
 }
 if (props.length > 0 && withYardFields.length !== props.length) {
   bad.push('not every property carries `dvor`/`dvor_m2` — yard size answers regress (deploy public-properties v13)');
+}
+if (props.length > 0 && withCreatedAt.length !== props.length) {
+  bad.push('not every property carries `created_at` — owner communication-date answers fall back to the date-not-available line (deploy public-properties v15+)');
 }
 if (!body.version) bad.push('payload carries no `version` field');
 else if (expected && body.version !== expected) {
@@ -109,5 +114,5 @@ if (bad.length) {
   for (const b of bad) console.log(`  ✗ ${b}`);
   process.exit(1);
 }
-console.log('  ✓ every property carries the geo columns, landmarks, clean-price and yard fields Lina reads');
+console.log('  ✓ every property carries the geo columns, landmarks, clean-price, yard and created_at fields Lina reads');
 NODE

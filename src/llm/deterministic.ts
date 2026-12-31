@@ -1,6 +1,6 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass } from './v1Classes';
+import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass, ownerAvailabilityStatusFromText, ownerContactSourceQuestionFlags } from './v1Classes';
 import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime, hasCalendarDate } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
@@ -7372,7 +7372,7 @@ const OWNER_CANCEL_RE =
 const OWNER_NEG_CONFIRM_RE =
   /(?<![\p{L}])(?:не|ne|nije|није)\s*(?:(?:е|e|е\s+уште|e\s+uste)\s*)?(?:(?:\p{L}+)\s+){0,2}?(?:потврд|potvrd|договор|dogovor|среден|средено|sred|запишан|запишано|zapis|закажан|закажано|zakaz|важи|vazi|прифат)\p{L}*(?![\p{L}])/iu;
 const OWNER_AGREE_RE =
-  /(?:^|[\s,.;:!?])(?:да|da|ок|ok|okay)(?:$|[\s,.;:!?])|(?:може|можам|можеш|во ред|okej|слободен|слободна|слободно|достапен|достапна|достапно|прифаќам|прифатено|прифатен|прифатена|се согласувам|согласен|согласна|зелено|moze|mozam|vo red|sloboden|slobodna|slobodno|dostapen|dostapna|dostapno|prihaka|prihakat|soglasen|soglasna)/i;
+  /(?:^|[\s,.;:!?])(?:да|da)(?![\p{L}])(?![\s,.;:!?]+(?:ли|li)(?![\p{L}]))|(?:^|[\s,.;:!?])(?:ок|ok|okay)(?:$|[\s,.;:!?])|(?:може|можам|можеш|во ред|okej|слободен|слободна|слободно|достапен|достапна|достапно|прифаќам|прифатено|прифатен|прифатена|се согласувам|согласен|согласна|зелено|moze|mozam|vo red|sloboden|slobodna|slobodno|dostapen|dostapna|dostapno|prihaka|prihakat|soglasen|soglasna)/iu;
 const OWNER_DISAGREE_RE = /(?<![\p{L}])(?:не можам|не ми одговара|не ми е згодно|не одговара|не е достапен|не е достапна|нема да можам|не тој термин|не тогаш|не сакам|не ми се допаѓа|не мозам|не ми одговара|не e достапен|не e достапна|не тој термин|ne\s+mi\s+odgovara|ne\s+mi\s+e\s+zgodno|ne\s+odgovara|ne\s+e\s+dostapen|ne\s+e\s+dostapna)/iu;
 // "не можам" must NOT count as agreement via the bare "можам" word. The
 // negated "nema da mozam" / "нема да можам" ("won't be able to") is the
@@ -7415,8 +7415,19 @@ const OWNER_TERM_ACCEPT_RE =
  *  sold answer. */
 export function ownerAvailabilitySignal(text: string): 'available' | 'sold' | 'not_available' | undefined {
   const t = String(text ?? '');
-  if (/(?:продад|prodad|(?<![\p{L}])sold(?![\p{L}]))/iu.test(t)) return 'sold';
+  // THE SHARED OCCUPANCY GRAMMAR FIRST: object nouns, word orders, clitic and
+  // negated sold («уште не е продаден» = available, never sold) come from the
+  // same class reader as parseOwnerAvailabilityClass, including a price or
+  // clock clause beside the availability half.
+  const classStatus = ownerAvailabilityStatusFromText(t);
+  if (classStatus) return classStatus;
+  // Legacy/bare-answer fallbacks for forms the class grammar does not claim
+  // (e.g. «DOSTAPNA E DA», a fused typo row). Negated sold/availability is
+  // checked BEFORE the positive sold/adjective arms so a refusal is never
+  // recorded as availability or sold.
+  if (/(?<![\p{L}])(?:не|ne|not|nije)\s*(?:е|e|is)?\s*(?:продад|prodad|sold)\p{L}*/iu.test(t)) return 'available';
   if (/(?<![\p{L}])(?:не|ne|not|nije)\s*(?:е|e|is)?\s*(?:достап|dostap|слобод|slobod|available|free)\p{L}*/iu.test(t)) return 'not_available';
+  if (/(?:продад|prodad|(?<![\p{L}])sold(?![\p{L}]))/iu.test(t)) return 'sold';
   // STILL HAVE THE FLAT: the owner's sentence may carry a price change beside
   // it («go imam uste ama sega cenata mu e 130000»); that is availability.
   if (/(?:go\s+imam\s+uste|ja\s+imam\s+uste|го\s+имам\s+уште|ја\s+имам\s+уште|se\s+uste\s+go\s+imam|с[еè]\s+уште\s+го\s+имам|still\s+have)/iu.test(t)) return 'available';
@@ -7823,7 +7834,7 @@ export function isOwnerQuestion(text: string): boolean {
   const W = '(?:^|[\\s,.;:!?„“"(])';
   const E = '(?:[\\s,.;:!?„“")]|$)';
   return text.includes('?')
-    || matchesBoth(new RegExp(`${W}(?:dali|дали|kako|како|koja|која|koj|кој|koe|кое|kade|каде|koga|кога|zosto|зошто|sto|што|kolku|колку|which|when|what|how)${E}`, 'iu'), text);
+    || matchesBoth(new RegExp(`${W}(?:dali|da\\s+li|дали|да\\s+ли|kako|како|koja|која|koj|кој|koe|кое|kade|каде|koga|кога|zosto|зошто|sto|што|kolku|колку|which|when|what|how)${E}`, 'iu'), text);
 }
 
 /** THE OWNER ASKS WHO WILL RENT IT (the #4 field request, 2026-11-12).
@@ -7838,6 +7849,20 @@ export function isOwnerQuestion(text: string): boolean {
  *  shape. A STATEMENT about the tenant («закупникот плаќа» — no who-word and no
  *  question) is not the ask and stays with the verdict/answer lanes.
  */
+/** THE OWNER ASKS WHERE THE AGENCY GOT HIS CONTACT (the 18:01 capture):
+ *  «OD KADE VI E MOJOT BROJ ?», «KAKO ME NAJDOVTE», «KOJ VI KAZA ZA MENE»,
+ *  «KOJ VI GO DADE BROJOV» and every source/contact variant. */
+export function detectOwnerContactSourceQuestion(text: string): boolean {
+  return ownerContactSourceQuestionFlags(text).contactSource;
+}
+
+/** THE OWNER FOLLOW-UP: «KOGA SME KOMUNICIRALE ZA STANOT / KUKJATA /
+ *  DELOVNIOT / PLACOT?» — when did the agency communicate with him about the
+ *  property. Answered from the property's recorded system-entry date. */
+export function detectOwnerCommunicationDateQuestion(text: string): boolean {
+  return ownerContactSourceQuestionFlags(text).communicationDate;
+}
+
 export function detectOwnerTenantAsk(text: string): boolean {
   const WHO = /(?<![\p{L}])(?:кој|кои|koj|koi|who)(?![\p{L}])/iu;
   const RENT_VERB = /(?:изнајм\p{L}*|iznajm\p{L}*|ќе\s+живее|ke\s+живее|ke\s+zivee|вселува\p{L}*|vseluva\p{L}*|живее|zivee|кириј\p{L}*|kirij\p{L}*)/iu;
@@ -8054,6 +8079,7 @@ export function classifyOwnerPriceTermDecision(
     return 'negated';
   }
   const lower = raw.toLowerCase();
+  if (isOwnerQuestion(raw)) return 'unaddressed';
   const negConfirm = OWNER_NEG_CONFIRM_RE.test(raw);
   const confirmed = !negConfirm && (OWNER_CONFIRM_PAST_RE.test(raw) || OWNER_CONFIRM_KEPT_RE.test(raw));
   const cancelled = OWNER_CANCEL_RE.test(raw);

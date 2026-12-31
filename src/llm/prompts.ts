@@ -1034,6 +1034,40 @@ export function buildOwnerAlternativeTimeHold(refusedTime: string): string {
   return `Сопственикот не е слободен во ${refusedTime}. Ќе го прашам кој ден и час му одговараат и веднаш ќе Ви го пренесам неговиот предлог.`;
 }
 
+/** THE OWNER'S CONTACT-SOURCE QUESTION (the 18:01 capture, EB 69):
+ *  «OD KADE VI E MOJOT BROJ ?» / «KAKO ME NAJDOVTE» / «KOJ VI KAZA ZA MENE»
+ *  — where the agency got his contact. The fact is the agency's own system
+ *  ownership record for the subject EB, never a client name or a third party. */
+export function buildOwnerContactSourceAnswer(eb?: number): string {
+  return eb !== undefined
+    ? `Вашите податоци се во системот на агенцијата како сопственик на недвижност со Евидентен број (${eb}) за која моментално имаме сериозен интерес.`
+    : 'Вашите податоци се во системот на агенцијата како сопственик на недвижност за која моментално имаме сериозен интерес.';
+}
+
+/** Format a feed timestamp (`2025-10-24T23:20:45...`) or a date string as
+ *  DD.MM.YYYY for the owner copy. Returns undefined when unusable. */
+export function formatOwnerEnteredDate(raw?: string): string | undefined {
+  const v = String(raw ?? '').trim();
+  if (!v) return undefined;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/u.exec(v);
+  if (iso) return `${iso[3]}.${iso[2]}.${iso[1]}`;
+  if (/^\d{2}\.\d{2}\.\d{4}$/u.test(v)) return v;
+  const d = new Date(v);
+  if (!Number.isFinite(d.getTime())) return undefined;
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}.${mm}.${d.getFullYear()}`;
+}
+
+/** THE OWNER'S FOLLOW-UP (the 18:01 capture): when did the agency communicate
+ *  with him about the flat/house/business premises/plot. The answer is the
+ *  property's recorded system-entry date (when cooperation consent was given). */
+export function buildOwnerCommunicationDateAnswer(enteredDate?: string): string {
+  return enteredDate
+    ? `Вашата недвижност е внесена во системот на ${enteredDate} кога сте дале согласност за соработка.`
+    : 'Вашата недвижност е внесена во системот, но датумот на внесување не ми е достапен во моментов.';
+}
+
 export function buildOwnerAskAgain(eb: number, opts?: OwnerAskProps): string {
   const ptd = opts?.propertyTypeDef;
   // THE SUBJECT DECIDES THE AGREEMENT (the [23:40] capture): with no

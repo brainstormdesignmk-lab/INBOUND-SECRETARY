@@ -959,6 +959,10 @@ export interface SlotData {
    *  answer — the client's reply is forwarded to the owner and the turn ends.
    *  Cleared when the answer is relayed (or when it is not an answer at all). */
   ownerTenantAsk?: boolean;
+  /** THE PROPERTY ENTRY DATE RECORDED AT OWNER-ASK TIME (feed `created_at`
+   *  per EB). The owner's «КОГА СМЕ КОМУНИЦИРАЛЕ ЗА СТАНОТ?» is answered from
+   *  this record; parallel owners on a route keep one date per EB. */
+  ownerPropertyEnteredAt?: Record<string, string>;
   /** THE OWNER'S EXTRA CONDITIONS AS THEY REACHED THE CLIENT (the operator's
    *  2026-11-12 request): his own words about a deposit / first rent / advance.
    *  Kept for the confirmation copy and the record. */

@@ -1,7 +1,7 @@
-// Version: 2026-12-27-v14 - Storey labels for сутерен (-1) and поткровје (-2) on top of v13
+// Version: 2026-12-30-v15 - Owner contact source: emit property created_at (system entry date)
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
-const DEPLOY_VERSION = "v14-20261227-storey-labels";
+const DEPLOY_VERSION = "v15-20261230-owner-created-at";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://qkgioqotxjxffiaufgwd.supabase.co";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZ2lvcW90eGp4ZmZpYXVmZ3dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMTU0NjUsImV4cCI6MjA3MDY5MTQ2NX0.WVno6c6_rvFqFwj1fN8UWHYmlit0C-6J_h57P8d5eOI";
 const LOCAL_BACKUP_URL = Deno.env.get("LOCAL_BACKUP_URL") ?? "";
@@ -150,6 +150,11 @@ serve(async (req) => {
         opremenost: p.furnished ?? "Не е наведено",
         danok: p.tax ?? "Не е наведено",
         dostapno_od: p.available_from ?? "Веднаш",
+        // THE PROPERTY'S SYSTEM-ENTRY DATE (the web app's properties.created_at,
+        // the date the owner gave cooperation consent). The owner's «when did
+        // we communicate about the flat/house/business/plot?» answers from it;
+        // without this emission the property's entry date never reaches Lina.
+        created_at: p.created_at ?? null,
         // Text fields
         opis: p.description ?? "",
         komentari: p.comments ?? "",

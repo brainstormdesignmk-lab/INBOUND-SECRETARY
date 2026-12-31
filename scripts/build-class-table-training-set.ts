@@ -252,6 +252,11 @@ function classSemanticGroup(cls: string, form: string): string {
       ? 'owner-availability-and-time:availability-only'
       : 'owner-availability-and-time:availability-with-time';
   }
+  if (cls === 'owner-contact-source') {
+    return form === 'communication_date'
+      ? 'owner-contact-source:communication-date'
+      : 'owner-contact-source:contact-source';
+  }
   if (cls === 'time-not-available-client-chooses') {
     if (form === 'availability_statement') return 'time-not-available-client-chooses:availability-statement';
     if (form === 'new_day_only') return 'time-not-available-client-chooses:new-day-only';
@@ -313,7 +318,8 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'fee-nag-deterministic' || cls === 'fee-nag-not-caught') return 'closing';
   if (cls === 'price-change-nag') return 'time_confirm';
   if (cls === 'owner-price-change' || cls === 'owner-availability-not-caught'
-    || cls === 'owner-answer-understanding' || cls === 'owner-availability-and-time') return 'owner_checking';
+    || cls === 'owner-answer-understanding' || cls === 'owner-availability-and-time'
+    || cls === 'owner-contact-source') return 'owner_checking';
   if (cls === 'visit-protocol-for-the-chosen-two' || cls === 'visit-for-the-chosen-set') return 'presentation';
   if (cls === 'time-not-available-client-chooses') return 'visit_scheduling';
   if (cls === 'booking-without-confirmation') return 'time_confirm';
@@ -800,6 +806,7 @@ function main(): void {
     'visit-calendar-term', 'price-change-nag',
     'visit-protocol-for-the-chosen-two', 'visit-for-the-chosen-set',
     'owner-answer-understanding', 'owner-availability-and-time',
+    'owner-contact-source',
     'time-not-available-client-chooses', 'booking-without-confirmation',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);

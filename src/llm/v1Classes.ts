@@ -2570,12 +2570,17 @@ export function parseOwnerPriceChangeClass(
   if (hit?.form === 'new_price_number_only' && !opts.awaitingCleanPrice) return undefined;
   if (!hit && amount !== undefined) {
     // STRUCTURAL STILL-AVAILABLE + PRICE-CHANGED: «go imam uste ama sega
-    // cenata mu e 130000» (the 09:23 capture) in either script, fused spacing
-    // or a misspelling the fold does not map. The flat is still available AND
-    // the clean figure moved; this is never an availability-only answer.
+    // cenata mu e 130000» (the 09:23 capture) and «уште го имам станот ама
+    // цената е 130000» (the 17:14 sibling) in either script, fused spacing or
+    // a misspelling the fold does not map. The flat is still available AND the
+    // clean figure moved; this is never an availability-only answer. The
+    // still-available half uses the SAME productive occupancy grammar as the
+    // availability class (object noun, clitic, word order), not a fixed regex.
     const probe = `${folded} ${normalizeMc(folded)}`.toLowerCase().replace(/\s+/gu, ' ');
-    const still = /(?:go\s+imam\s+uste|ja\s+imam\s+uste|se\s+uste\s+go\s+imam|го\s+имам\s+уште|ја\s+имам\s+уште|с[еè]\s+уште\s+го\s+имам|still\s+have|still\s+available|уште\s+е\s+достапен|уште\s+е\s+достапна)/iu.test(probe);
-    const priceMoved = /(?:sega\s+cenata|сега\s+цената|cenata\s+mu\s+e|цената\s+му\s+е|price\s+is\s+now|new\s+price|but\s+(?:the\s+|now\s+its\s+)?price)/iu.test(probe);
+    const still = ownerAvailabilityStatusFromText(raw) === 'available';
+    const priceMoved = /(?:sega\s+cenata|сега\s+цената|cenata\s+mu\s+e|цената\s+му\s+е|price\s+is\s+now|new\s+price|but\s+(?:the\s+|now\s+its\s+)?price)/iu.test(probe)
+      || /(?:ama|ама|ali|али|no|но|but)\s+(?:sega\s+|сега\s+)?(?:cenata|цената|cena|цена|price)\s+(?:e|е|is|mu\s+e|му\s+е)/iu.test(probe)
+      || /(?:cenata|цената|new\s+price|новата\s+цена)\s+(?:e|е|is)\s+\d/iu.test(probe);
     const script = scriptOf(raw);
     if (still && priceMoved) {
       hit = {
@@ -2696,15 +2701,298 @@ export interface OwnerAvailabilityResolution extends ClassVariantHit {
   availability: 'available' | 'sold' | 'not_available';
 }
 
+// ── CLASS owner-availability-not-caught: PRODUCTIVE OCCUPANCY GRAMMAR ───────
+// Three fixes in a row added one whole phrase at a time; «USTE GO IMAM STANOT»
+// (the 17:14 capture) still fell through to «Не разбрав» because the bare
+// «уште го имам» had no object slot and the only object-bearing row was the
+// observed plural «исте го имаме станот». The whole-message coverage check is
+// exact-phrase by design, so the SAME INTENT in a new shape needs a grammar,
+// not another observed row: property noun (any inflected form, including nouns
+// never seen), possessive clitic, have/negative-have, still/negated-sold/gone
+// predicate, in ANY word order and either script. The generated lexicon/typo
+// rows stay the acceptance table; this reader makes the next phrasing work.
+type OwnerAvailabilityStatus = 'available' | 'sold' | 'not_available';
+interface OwnerAvailabilityStructure {
+  availability: OwnerAvailabilityStatus;
+  form: 'still_available' | 'not_available_or_sold';
+  language: 'Macedonian' | 'English';
+}
+
+// A clock clause beside the availability half is the availability-and-time
+// sibling's business; the availability reader rejects the extra tokens and the
+// status reader strips this clause to recover the availability half.
+const OWNER_AVAIL_TIME_CLAUSE_RE = /(?:(?:можам|mozam|може|moze|слободен сум|sloboden sum|слободна сум|slobodna sum)\s+)?(?:во|бо|vo|bo|at|од|od|околу|oko|накај|nakaj|за|za)\s*(?<!\d)\d{1,2}(?:[:.]\d{2})?(?!\d)(?:\s*(?:часот|casot|h))?/giu;
+
+const OWNER_AVAIL_STILL = new Set(['уште', 'усте', 'исте', 'сеуште', 'сеусте']);
+const OWNER_AVAIL_FUNCTION = new Set([
+  'не', 'е', 'сум', 'сме', 'сте', 'си', 'го', 'ја', 'ги',
+  'веќе', 'веке', 'повеќе', 'повеке', 'под', 'опција', 'опцијата', 'опции', 'с',
+]);
+
+function ownerAvailIsStill(w: string): boolean { return OWNER_AVAIL_STILL.has(w); }
+/** First-person / third-person possession ONLY: «имате/има» asked TO us (e.g.
+ *  a mirrored client question) is not the owner reporting his own flat. */
+function ownerAvailIsHave(w: string): boolean {
+  return /^(?:имам|имаме|има|имав|имавме|имаат)$/u.test(w);
+}
+function ownerAvailIsNegHave(w: string): boolean {
+  return /^(?:немам|немаме|нема|немав|немавме|немаат)$/u.test(w);
+}
+function ownerAvailIsAdj(w: string): boolean {
+  return /^(?:достапен|достапна|достапно|достапни|слободен|слободна|слободно|слободни)$/u.test(w);
+}
+function ownerAvailIsSold(w: string): boolean {
+  return /^(?:рас)?прода(?:д|л)/u.test(w) || w === 'sold';
+}
+function ownerAvailIsUnavailable(w: string): boolean {
+  return /^(?:издад|изнајм|резервиран|зафатен|зафатена|зафатено|зафатени)/u.test(w);
+}
+/** Property nouns are an open family (стан, апартман, куќа, недвижност, простор,
+ *  имот, плац, објект, земјиште) with their inflections/definite forms. */
+function ownerAvailIsPropertyNoun(w: string): boolean {
+  return /^(?:стан(?:от|ов|ови|овите)|апартман(?:от|ов|и|ите|ски|ска|ско)|куќ(?:а|ата|и|ите|ичка|ичката|ички)|кукј(?:а|ата|и|ите)|недвижност(?:а|ата|и|ите)?|простор(?:от|и|ите)?|имот(?:от|и|ите)?|плац(?:от|и|ите)?|објект(?:от|и|ите)?|земјиште(?:то)?|станче(?:то)?)$/u.test(w);
+}
+function ownerAvailIsVocab(w: string): boolean {
+  return ownerAvailIsPropertyNoun(w) || ownerAvailIsStill(w) || ownerAvailIsHave(w)
+    || ownerAvailIsNegHave(w) || ownerAvailIsAdj(w) || ownerAvailIsSold(w)
+    || ownerAvailIsUnavailable(w) || OWNER_AVAIL_FUNCTION.has(w)
+    || /^опциј/u.test(w);
+}
+
+/** Normalize one script (Latin→Cyrillic) and lowercase; keep tokens only. */
+function ownerAvailabilityMacedonianWords(text: string): string[] {
+  return normalizeMc(String(text ?? '').toLowerCase())
+    .toLowerCase()
+    .replace(/[ѐèé]/gu, 'е')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+function ownerAvailabilityMacedonianStructure(text: string, allowBareAdj: boolean): OwnerAvailabilityStructure | undefined {
+  const rawWords = ownerAvailabilityMacedonianWords(text);
+  // «сè уште» / «се уште»: the standalone «се» belongs to the still marker.
+  const words: string[] = [];
+  for (let i = 0; i < rawWords.length; i++) {
+    const w = rawWords[i]!;
+    if ((w === 'се' || w === 'с') && i + 1 < rawWords.length && ownerAvailIsStill(rawWords[i + 1]!)) continue;
+    words.push(w);
+  }
+  if (words.length === 0) return undefined;
+  // Whole-message coverage: an unrelated sentence with a familiar token
+  // («имам прашање за станот», an interrogative with «дали») is never claimed.
+  if (words.some(w => !ownerAvailIsVocab(w))) return undefined;
+  const has = (pred: (w: string) => boolean): boolean => words.some(pred);
+  const neg = words.includes('не');
+  const still = has(ownerAvailIsStill);
+  const prop = has(ownerAvailIsPropertyNoun);
+  const clitic = words.includes('го') || words.includes('ја') || words.includes('ги');
+  const have = has(ownerAvailIsHave);
+  const negHave = has(ownerAvailIsNegHave);
+  const sold = has(ownerAvailIsSold);
+  const unavailable = has(ownerAvailIsUnavailable)
+    || (words.includes('под') && words.some(w => /^опциј/u.test(w)));
+  const negAdj = neg && has(ownerAvailIsAdj);
+  // A NEGATED SOLD IS STILL AVAILABLE («уште не сум го продал станот»,
+  // «станот уште не е продаден») — never read this as sold.
+  if (sold && neg) return { availability: 'available', form: 'still_available', language: 'Macedonian' };
+  // The bare predicate without an object or still marker («DOSTAPEN E»,
+  // «слободен е») belongs to the owner-availability-and-time ack path (no
+  // client message). Claim it only when a property noun or still marker makes
+  // it a full statement («достапен е станот», «уште е достапен»).
+  if (negHave && (prop || clitic || still)) return { availability: 'not_available', form: 'not_available_or_sold', language: 'Macedonian' };
+  if (sold) return { availability: 'sold', form: 'not_available_or_sold', language: 'Macedonian' };
+  if (unavailable) return { availability: 'not_available', form: 'not_available_or_sold', language: 'Macedonian' };
+  if (negAdj) return { availability: 'not_available', form: 'not_available_or_sold', language: 'Macedonian' };
+  // A BARE «STANOT E SLOBODEN» / «DOSTAPEN E» IS THE AVAILABILITY-ONLY ACK
+  // PATH (the pinned [23:41] contract): the class claims an adjective statement
+  // only with the still marker («уште е достапен станот», «станот е уште
+  // достапен»). The availability+time and status readers pass allowBareAdj=true
+  // because a named clock or a record signal still needs the availability half.
+  if (has(ownerAvailIsAdj) && (allowBareAdj ? (prop || still) : still)) return { availability: 'available', form: 'still_available', language: 'Macedonian' };
+  if (have && (prop || (still && clitic))) return { availability: 'available', form: 'still_available', language: 'Macedonian' };
+  return undefined;
+}
+
+const OWNER_AVAIL_EN_WORDS = new Set([
+  'i', 'we', 'it', 'them', 'the', 'a', 'an', 'this', 'that', 'our', 'my',
+  'is', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'own', 'owns',
+  'do', 'does', 'did', 'dont', 'doesnt', 'didnt', 'not', 'never', 'no', 'longer',
+  'anymore', 'yet', 'still', 'already', 'for', 'sale', 'under', 'option',
+  'apartment', 'flat', 'house', 'property', 'unit', 'place', 'home',
+  'available', 'free', 'unavailable', 'sold', 'rented', 'reserved', 'withdrawn',
+]);
+
+function ownerAvailabilityEnglishStructure(text: string, allowBareAdj: boolean): OwnerAvailabilityStructure | undefined {
+  const raw = String(text ?? '');
+  if (/[\u0400-\u04FF]/u.test(raw)) return undefined;
+  if (!/\b(?:still|have|has|available|sold|apartment|flat|house|property|rented|reserved|we|own|no|longer|anymore|the|free|unavailable|withdrawn|not|under|yet)\b/iu.test(raw)) return undefined;
+  const words = raw.toLowerCase().replace(/[’']/gu, '').replace(/[^a-z0-9]+/gu, ' ').trim().split(/\s+/u).filter(Boolean);
+  if (words.length === 0) return undefined;
+  if (words.some(w => !OWNER_AVAIL_EN_WORDS.has(w))) return undefined;
+  const phrase = words.join(' ');
+  const has = (w: string): boolean => words.includes(w);
+  const prop = words.some(w => ['apartment', 'flat', 'house', 'property', 'unit', 'place', 'home'].includes(w));
+  const neg = has('not') || has('never') || has('dont') || has('doesnt') || has('didnt');
+  const sold = has('sold');
+  if (sold && neg) return { availability: 'available', form: 'still_available', language: 'English' };
+  const negHave = /(?:no longer|not|dont|doesnt|didnt|never)\s+(?:have|has|own|owns|had)/u.test(phrase)
+    || (neg && (has('have') || has('own')) && has('anymore'));
+  if (negHave) return { availability: 'not_available', form: 'not_available_or_sold', language: 'English' };
+  if (sold) return { availability: 'sold', form: 'not_available_or_sold', language: 'English' };
+  const unavailable = /(?:not\s+available|unavailable|no\s+longer\s+available|not\s+for\s+sale|no\s+longer\s+for\s+sale|withdrawn|under\s+option)/u.test(phrase)
+    || has('rented') || has('reserved');
+  if (unavailable) return { availability: 'not_available', form: 'not_available_or_sold', language: 'English' };
+  const have = has('have') || has('has') || has('own') || has('owns') || has('had');
+  const still = has('still');
+  if (have && (still || prop || has('it') || has('them'))) return { availability: 'available', form: 'still_available', language: 'English' };
+  if ((has('available') || has('free') || /\bfor\s+sale\b/u.test(phrase)) && (allowBareAdj || still)) {
+    return { availability: 'available', form: 'still_available', language: 'English' };
+  }
+  return undefined;
+}
+
+function ownerAvailabilityStructure(text: string, allowBareAdj = false): OwnerAvailabilityStructure | undefined {
+  return ownerAvailabilityEnglishStructure(text, allowBareAdj) ?? ownerAvailabilityMacedonianStructure(text, allowBareAdj);
+}
+
+/** Status signal for the owner-check record: the whole message, then each
+ *  clause beside a conjunction/price clause, then the message with a clock
+ *  clause removed. Used by ownerAvailabilitySignal and the price-change
+ *  sibling parser so all three lanes share ONE occupancy grammar. */
+export function ownerAvailabilityStatusFromText(text: string): OwnerAvailabilityStatus | undefined {
+  const raw = String(text ?? '');
+  const direct = parseOwnerAvailabilityClass(raw);
+  if (direct) return direct.availability;
+  const clauses = raw.split(/[.,;!?]+|\s+(?:ama|ама|ali|али|no|но|but|and|и)\s+/iu).map(c => c.trim()).filter(Boolean);
+  for (const clause of clauses) {
+    if (clause === raw.trim()) continue;
+    const hit = parseOwnerAvailabilityClass(clause);
+    if (hit) return hit.availability;
+  }
+  const withoutTime = raw.replace(OWNER_AVAIL_TIME_CLAUSE_RE, ' ');
+  if (withoutTime !== raw) {
+    const hit = parseOwnerAvailabilityClass(withoutTime);
+    if (hit) return hit.availability;
+    const structural = ownerAvailabilityStructure(withoutTime, true);
+    if (structural) return structural.availability;
+  }
+  return ownerAvailabilityStructure(raw, true)?.availability;
+}
+
 export function parseOwnerAvailabilityClass(text: string): OwnerAvailabilityResolution | undefined {
-  const folded = foldClassTypos(String(text ?? ''));
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
   const hit = bestWholeClassHit(folded, 'owner-availability-not-caught');
-  if (!hit) return undefined;
-  let availability: 'available' | 'sold' | 'not_available';
-  if (hit.form === 'still_available') availability = 'available';
-  else if (/(?:продад|prodad|(?<![\p{L}])sold(?![\p{L}]))/iu.test(hit.variant)) availability = 'sold';
-  else availability = 'not_available';
-  return { ...hit, availability };
+  if (hit) {
+    let availability: OwnerAvailabilityStatus;
+    if (hit.form === 'still_available') availability = 'available';
+    else if (/(?:продад|prodad|(?<![\p{L}])sold(?![\p{L}]))/iu.test(hit.variant)) availability = 'sold';
+    else availability = 'not_available';
+    return { ...hit, availability };
+  }
+  const structural = ownerAvailabilityStructure(raw);
+  if (!structural) return undefined;
+  const script = scriptOf(raw);
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : (structural.language === 'English' ? 'english' : 'latin');
+  return {
+    form: structural.form, variant: raw.trim(), bucket, script, language: structural.language,
+    availability: structural.availability,
+  };
+}
+
+// ── CLASS owner-contact-source: PRODUCTIVE OWNER QUESTION GRAMMAR ────────────
+// The 18:01 capture: «OD KADE VI E MOJOT BROJ ?» was answered with the visit
+// term question, and «KOGA SME KOMUNICIRALE ZA STANOT?» had no lane at all.
+// The exact lexicon rows are the acceptance table; this grammar matches the
+// source/contact question family (where/how/who + find/get/told/gave + number/
+// contact/me) and the communication-date family (when/since when + communicate/
+// talk/agree/cooperate) in any order, both scripts and English, including
+// property nouns beyond the table.
+export type OwnerContactSourceQuestion = 'contact_source' | 'communication_date';
+
+export interface OwnerContactSourceResolution extends ClassVariantHit {
+  question: OwnerContactSourceQuestion;
+  questions: OwnerContactSourceQuestion[];
+}
+
+export interface OwnerContactSourceQuestionFlags {
+  contactSource: boolean;
+  communicationDate: boolean;
+  hit?: ClassVariantHit;
+}
+
+function ownerContactSourceStructure(text: string): { contactSource: boolean; communicationDate: boolean } {
+  const folded = foldClassTypos(text);
+  const raw = folded.toLowerCase();
+  const cyr = normalizeMc(folded);
+  const cyrTarget = /(?<![\p{L}])(?:мене|ме|ми|ни|нас|ве|вас|ви|ти|те|мој(?:от|ата|и|ите)?|моето|мое|број(?:от|ов|ови|еви)?|телефон(?:от|ов)?|контакт(?:от|ов)?|податоц\p{L}*|информациј\p{L}*|адрес\p{L}*|име(?:то)?|продава\p{L}*|издава\p{L}*|изнајмува\p{L}*|огласува\p{L}*|оглас\p{L}*|недвижност\p{L}*)/u.test(cyr);
+  const cyrFrom = /(?<![\p{L}])(?:од\s+каде|од\s+кај|од\s+како|откаде|откај)(?![\p{L}])/u.test(cyr);
+  const cyrHow = /(?<![\p{L}])како(?![\p{L}])/u.test(cyr);
+  const cyrHowVerb = /(?:најд|дозна|доби|има|знае|дојд|дошл|доаѓа|стигн|откри|пронајд|зема|запозна|сретн|поврз|падн)/u.test(cyr);
+  const cyrWho = /(?<![\p{L}])(?:кој|која|кои|што|некој|некоја|некои|некого)(?![\p{L}])/u.test(cyr);
+  const cyrTell = /(?:кажа|каже|кажува|рече|даде|дал|дала|дале|дад|покажа|упати|информира|препорача|испрати|прати|достави|откри|јави|запозна|претстави|поврза)/u.test(cyr);
+  const cyrWhereVerb = /(?<![\p{L}])(?:каде|кај)(?![\p{L}])[\s\S]{0,30}(?:најд|доби|зема|има|знае|дојд|дошл|стигн|откри|пронајд)/u.test(cyr);
+  const cyrWhose = /(?<![\p{L}])(?:чиј|чија|чие)(?![\p{L}])/u.test(cyr);
+  const cyrHelp = /(?<![\p{L}])со\s+чија\s+помош(?![\p{L}])/u.test(cyr);
+  const contactSource =
+    (cyrFrom && cyrTarget)
+    || (cyrWhereVerb && cyrTarget)
+    || (cyrHow && cyrHowVerb && cyrTarget)
+    || (cyrWho && cyrTell && cyrTarget)
+    || ((cyrWhose || cyrHelp) && cyrTarget);
+
+  const cyrWhen = /(?<![\p{L}])(?:кога|откога|откако|од\s+кога|на\s+кој\s+датум)(?![\p{L}])/u.test(cyr);
+  const cyrComm = /(?:комуницир|разговар|зборува|зборував|контактир|слушн|слушав|запозна|соработув|соработ|договор|сретн|пишува|допишува|јави|повика|кореспондир|согласност|состанок|внесува|внес|запишува|запиш|регистрир|евидентир)/u.test(cyr);
+  const communicationDate = cyrWhen && cyrComm;
+
+  const enHowWhere = /\b(?:how|where|from\s+where|from\s+whom)\b/u.test(raw);
+  const enSourceVerb = /\b(?:find|found|get|got|getting|obtain|obtained|reach|reached|know|knew|have|has|had|hear|heard|receive|received|take|took|come\s+across|came\s+across|come\s+by|came\s+by|discover|discovered)\b/u.test(raw);
+  const enTarget = /\b(?:me|my|us|our|number|contact|details|data|info|information|phone|mobile|email|address|name|ad|ads|listing|record|records)\b/u.test(raw);
+  const enWho = /\b(?:who|whose|someone|somebody|anyone|anybody)\b/u.test(raw);
+  const enTell = /\b(?:told|tell|gave|give|given|said|say|says|informed|referred|recommended|sent|send|pointed|passed|pass|shared|share|provided|provide|forwarded|forward|handed|hand|introduced|introduce|leaked|leak)\b/u.test(raw);
+  const enWhoTarget = /\b(?:you|me|us|my|our|number|contact|details|info|information|phone|selling|renting|sell|sale|rent|listing|property|flat)\b/u.test(raw);
+  const enWhereIs = /\bwhere\s+(?:is|does|did|do)\b[^?.!]{0,60}\b(?:my|the)\s+(?:contact|number|phone|details|info|information)\b/u.test(raw);
+  const enContact = (enHowWhere && enSourceVerb && enTarget) || enWhereIs || (enWho && enTell && enWhoTarget);
+  const enWhen = /\b(?:when|since\s+when)\b/u.test(raw);
+  const enAux = /\b(?:did|do|does|have|has|had|was|were|are|is|am)\b/u.test(raw);
+  const enComm = /\b(?:communicat\w*|talk\w*|speak\w*|spoke\w*|contact\w*|hear\w*|heard|met|meet\w*|agree\w*|start\w*|cooperat\w*|sign\w*|discuss\w*|correspond\w*|consent\w*|permission|list|listed|enter|entered|register|registered|record|recorded|submit|submitted)\b/u.test(raw)
+    || /\bin\s+touch\b/u.test(raw)
+    || /\bin\s+the\s+system\b/u.test(raw);
+  const enDate = enWhen && enAux && enComm;
+
+  return { contactSource: contactSource || enContact, communicationDate: communicationDate || enDate };
+}
+
+export function ownerContactSourceQuestionFlags(text: string): OwnerContactSourceQuestionFlags {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = bestWholeClassHit(folded, 'owner-contact-source');
+  const structural = ownerContactSourceStructure(raw);
+  return {
+    contactSource: structural.contactSource || hit?.form === 'contact_source',
+    communicationDate: structural.communicationDate || hit?.form === 'communication_date',
+    ...(hit ? { hit } : {}),
+  };
+}
+
+export function parseOwnerContactSourceClass(text: string): OwnerContactSourceResolution | undefined {
+  const flags = ownerContactSourceQuestionFlags(text);
+  if (!flags.contactSource && !flags.communicationDate) return undefined;
+  const questions: OwnerContactSourceQuestion[] = [];
+  if (flags.contactSource) questions.push('contact_source');
+  if (flags.communicationDate) questions.push('communication_date');
+  const raw = String(text ?? '');
+  if (flags.hit) {
+    const hitQuestion: OwnerContactSourceQuestion = flags.hit.form === 'communication_date' ? 'communication_date' : 'contact_source';
+    return { ...flags.hit, question: hitQuestion, questions };
+  }
+  const script = scriptOf(raw);
+  const language: 'Macedonian' | 'English' = /\b(?:how|where|when|who|since|did|do|does|we|you|my|your|the)\b/u.test(raw) ? 'English' : 'Macedonian';
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : (language === 'English' ? 'english' : 'latin');
+  return {
+    form: questions[0]!, variant: raw.trim(), bucket, script, language,
+    question: questions[0]!, questions,
+  };
 }
 
 export interface OwnerTermConfirmationResolution extends ClassVariantHit {
@@ -2988,16 +3276,43 @@ export interface OwnerAvailabilityAndTimeResolution extends ClassVariantHit {
 }
 
 export function parseOwnerAvailabilityAndTimeClass(text: string, proposedTime?: string): OwnerAvailabilityAndTimeResolution | undefined {
-  const hit = wholeBestHit(text, 'owner-availability-and-time');
-  if (!hit) return undefined;
-  if (hit.form === 'available_with_counter_time') {
-    const proposedHour = hourInTerm(proposedTime);
-    const candidates = answerClockCandidates(hit.variant);
-    const pick = candidates.find(c => proposedHour === undefined || c.hour !== proposedHour) ?? candidates[0];
-    if (!pick) return undefined;
-    return { ...hit, counterTime: `во ${padClock(pick.hour, pick.minute)}` };
+  const raw = String(text ?? '');
+  const hit = wholeBestHit(raw, 'owner-availability-and-time');
+  if (hit) {
+    if (hit.form === 'available_with_counter_time') {
+      const proposedHour = hourInTerm(proposedTime);
+      const candidates = answerClockCandidates(hit.variant);
+      const pick = candidates.find(c => proposedHour === undefined || c.hour !== proposedHour) ?? candidates[0];
+      if (!pick) return undefined;
+      return { ...hit, counterTime: `во ${padClock(pick.hour, pick.minute)}` };
+    }
+    return { ...hit };
   }
-  return { ...hit };
+  // STRUCTURAL: availability with the object noun beside its clock
+  // («DOSTAPEN E STANOT VO 6», «уште го имам станот во 6»). The availability
+  // half is read by the shared occupancy grammar after the clock clause is
+  // removed; the clock half uses the same candidate reader as the lexicon
+  // path, and the form follows the proposed hour on the table.
+  const withoutTime = raw.replace(OWNER_AVAIL_TIME_CLAUSE_RE, ' ');
+  if (withoutTime === raw) return undefined;
+  const structural = ownerAvailabilityStructure(withoutTime, true);
+  if (!structural || structural.availability !== 'available') return undefined;
+  const candidates = answerClockCandidates(raw);
+  if (candidates.length === 0) return undefined;
+  const proposedHour = hourInTerm(proposedTime);
+  const different = candidates.find(c => proposedHour === undefined || c.hour !== proposedHour);
+  const same = candidates.find(c => proposedHour !== undefined && c.hour === proposedHour);
+  const pick = different ?? same;
+  if (!pick) return undefined;
+  const form = different ? 'available_with_counter_time' : 'available_with_same_time';
+  const script = scriptOf(raw);
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : (structural.language === 'English' ? 'english' : 'latin');
+  const base: OwnerAvailabilityAndTimeResolution = {
+    form, variant: raw.trim(), bucket, script, language: structural.language,
+  };
+  return form === 'available_with_counter_time'
+    ? { ...base, counterTime: `во ${padClock(pick.hour, pick.minute)}` }
+    : base;
 }
 
 export interface BookingWithoutConfirmationResolution extends ClassVariantHit {

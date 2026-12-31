@@ -115,6 +115,11 @@ export interface Property {
    *  that sentence over EB 44 while the feed said „Веднаш“. Availability is a
    *  FACT WITH A SOURCE; see availabilityOf(). */
   dostapnoOd?: string;
+  /** WHEN THE PROPERTY ENTERED THE AGENCY SYSTEM — the feed's `created_at`
+   *  (`properties.created_at`, the date the owner gave cooperation consent).
+   *  The owner's «КОГА СМЕ КОМУНИЦИРАЛЕ ЗА СТАНОТ?» is answered with THIS
+   *  date; a missing value stays undefined (never invented). */
+  createdAt?: string;
   /** RANKED approximate-location list, resolved ONCE at ANA's import and stored
    *  next to the property in Supabase (a `landmarks` JSONB column). Each entry
    *  is a PUBLIC place with its distance from the address — the 100m…1000m
@@ -432,6 +437,16 @@ function parseStorey(v: unknown): number | undefined {
   return valid(n) ? n : undefined;
 }
 
+/** The property's system-entry date (created_at) from the feed/raw row, or
+ *  undefined when the feed did not carry it — never a guess. */
+export function propertyEnteredAt(p: Property | undefined): string | undefined {
+  if (!p) return undefined;
+  const raw = p.raw as Record<string, unknown> | undefined;
+  const fromRaw = raw ? (str(raw.created_at) || str(raw.createdAt) || str(raw.entered_at) || str(raw.owner_consent_at)) : '';
+  const v = str(p.createdAt) || fromRaw;
+  return v || undefined;
+}
+
 // Exported for tests — the feed→Property contract (0 м² = missing) is pinned.
 export function mapRow(r: Record<string, unknown>): Property | null {
   const eb = Math.floor(Number(str(r.evidenten_broj)));
@@ -474,6 +489,7 @@ export function mapRow(r: Record<string, unknown>): Property | null {
     // Accept both spellings until the graph settles; an absent value stays
     // undefined so availabilityOf() can say "no datum" instead of guessing.
     dostapnoOd: str(r.dostapno_od) || str(r.available_from) || undefined,
+    createdAt: str(r.created_at) || str(r.createdAt) || str(r.entered_at) || str(r.owner_consent_at) || undefined,
     bedrooms: isBusiness(r) ? undefined : parseBedrooms(r.tip_na_sobi),
     // povrsina_m2 = 0 means MISSING (the scraper writes 0 when the ad has no
     // area). A 0 m² property does not exist — treat as absent so the card
@@ -1965,6 +1981,16 @@ export class PropertyService {
   async getByEb(eb: number): Promise<Property | undefined> {
     const all = await this.getAll();
     return all.find(p => p.eb === eb);
+  }
+
+  /** Synchronous read of the LAST fetched feed cache (no network). The owner
+   *  question lane answers from inside a synchronous reply builder, so it
+   *  reads the property the visit ask already fetched. */
+  peekById(id: number): Property | undefined {
+    const cache = this.cache;
+    if (!cache) return undefined;
+    const rows = cache.screenGen === this.screenGen ? cache.data : cache.data.map(p => this.screened(p));
+    return rows.find(p => p.eb === id || p.id === id);
   }
 
   /** A row that is in the system but hidden from the live page (future
