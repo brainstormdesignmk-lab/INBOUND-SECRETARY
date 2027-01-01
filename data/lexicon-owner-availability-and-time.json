@@ -134,7 +134,19 @@
         "the flat is still available at 7",
         "the apartment is still available at 7"
       ],
-      "available_only": []
+      "available_only": [
+        "the flat is available",
+        "the apartment is available",
+        "the property is available",
+        "the house is available",
+        "available for viewing",
+        "available for a visit",
+        "it is available for viewing",
+        "the flat is available for viewing",
+        "available now",
+        "it is available now",
+        "the flat is available now"
+      ]
     }
   },
   "transliteration": {
@@ -222,11 +234,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15527,
+    "detectors_lines": 15641,
     "agents_md_lines": 4231,
-    "tests_files": 467,
-    "drift_lines": 190993,
-    "chat_rows": 1013,
+    "tests_files": 470,
+    "drift_lines": 191005,
+    "chat_rows": 1049,
     "bank_rows": 231,
     "feed_names": 5873
   },

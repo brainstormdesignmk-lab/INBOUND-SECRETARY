@@ -136,6 +136,13 @@ const HOUR_WORDS: Array<[RegExp, number]> = [
 ];
 export const HALF_CLOCK_RE =
   /(?<![\p{L}\p{N}])(еден|една|два|три|четири|пет|шест|седум|осум|девет|десет|единаесет|дванаесет|eden|edna|dva|tri|cetiri|pet|sest|shest|sedum|osum|devet|deset|edinaeset|dvanaeset)\s+(?:и|i)\s+(?:пол|pol)(?:а|a|овина)?(?![\p{L}\p{N}])(?!\s*(?:спалн|spaln|соби|sobi|лежа|krev))/iu;
+// SPOKEN WORD CLOCK WITH A TIME PREPOSITION (the 2026-12-31 capture):
+// «VO CETIRI» = «во четири» = 16:00. The digit clock families require digits;
+// the spoken half-hour families require «и пол». A word-hour after «во/vo/
+// на/na/околу/okolu/...» fell through as a place/description. Same clock
+// window rule as digits (1–8 PM): spokenHour + visitClockHour in the parser.
+export const SPOKEN_CLOCK_RE =
+  /(?:во|vo|на|na|околу|okolu|по|po|после|posle|од|od|накај|nakaj|at|after|around)\s+(еден|една|два|три|четири|пет|шест|седум|осум|девет|десет|единаесет|дванаесет|eden|edna|dva|tri|cetiri|pet|sest|shest|sedum|osum|devet|deset|edinaeset|dvanaeset)(?![\p{L}\p{N}])/iu;
 
 /** The hour of a spoken half-hour ("пет и пол" → 5), or undefined. */
 export function halfClockHour(t: string): number | undefined {
@@ -497,6 +504,7 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   const ht = tClock.match(HALF_TO_RE); // "пол 6" = 5:30
   const rg = tClock.match(TIME_RANGE_RE); // closed range → its FIRST clock
   const ah = tClock.match(ASSENT_HOUR_RE); // «PA NEKA BIDE 5» — consent frame + digit
+  const sw = tClock.match(SPOKEN_CLOCK_RE); // «VO CETIRI» — spoken word hour
   const clock = hw ?? th ?? tClock.match(CLOCK_RE);
   const pm = tClock.match(/(?<!\p{N})(\d{1,2})\s*(?:pm|p\.m\.)(?![\p{L}\p{N}])/iu);
   if (hc !== undefined) {
@@ -533,6 +541,9 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   } else if (pm) {
     const h = Number(pm[1]);
     if (h >= 1 && h <= 23) hour = ((h % 12) + 12) * 60;
+  } else if (sw) {
+    const h = spokenHour(sw[1]!);
+    if (h !== undefined) hour = h * 60;
   } else if (clock) {
     const h = Number(clock[1]);
     const m = clock[2] ? Number(clock[2]) : 0;
@@ -595,7 +606,7 @@ export function parseVisitDateTime(text: string, now = new Date()): Date | undef
   // the offered one — the digits' absolute position is the anchor (the
   // [19:29] owner counter: "ne mozam bas vtornik . Cetvrtok vo 7ipol ?" must
   // resolve to Четврток, not the Вторник the refusal frame names).
-  const digitMatch = dhm ?? th ?? (clock && 'index' in (clock as RegExpMatchArray) ? clock : null);
+  const digitMatch = dhm ?? th ?? (clock && 'index' in (clock as RegExpMatchArray) ? clock : null) ?? sw;
   let digitIndex: number | undefined;
   if (digitMatch && digitMatch[1] && typeof (digitMatch as RegExpMatchArray).index === 'number') {
     const mm = digitMatch as RegExpMatchArray;
@@ -746,18 +757,42 @@ export function detectSameTimeReference(s: string): boolean {
  *  - anything that already names a day or carries no clock is returned as-is. */
 export function mergeVisitTerm(t: string, donors: Array<string | undefined>): string {
   const live = donors.filter((d): d is string => !!d && d.trim().length > 0);
+  const explicitDate = (d: string): boolean => hasCalendarDate(d) || /\d{1,2}[./]\d{1,2}[./]\d{2,4}/u.test(d);
   if (detectSameTimeReference(t)) {
     const withClock = live.find(d => hasClockHint(d));
     const withDay = live.find(d => extractDayWord(d) !== undefined);
     const day = extractDayWord(t) ?? (withDay ? extractDayWord(withDay) : undefined);
     const at = withClock ? parseVisitDateTime(withClock) : undefined;
+    // A SAME-TIME REFERENCE ON A DATED TERM KEEPS ITS CALENDAR DATE: the
+    // proposed «Четврток, 07.01.2027 во 16:00» plus «четврток исто време»
+    // must stay on 07.01.2027, not collapse to today's Thursday.
+    const datedDonor = day
+      ? live.find(d => explicitDate(d) && extractDayWord(d) === day && hasClockHint(d))
+      : undefined;
+    if (day && datedDonor) {
+      const dAt = parseVisitDateTime(datedDonor);
+      const cAt = withClock ? parseVisitDateTime(withClock) : dAt;
+      if (dAt && cAt) {
+        return formatVisitDate(new Date(dAt.getFullYear(), dAt.getMonth(), dAt.getDate(), cAt.getHours(), cAt.getMinutes()));
+      }
+    }
     if (day && at) return `${day} во ${formatTimeOnly(at)}`;
     if (at) return `во ${formatTimeOnly(at)}`;
     if (day && withClock) return `${day} ${withClock.trim()}`;
     return t;
   }
   if (extractDayWord(t) !== undefined || calendarDateMatch(t) !== undefined || !hasClockHint(t)) return t;
-  const donorDay = live.map(d => extractDayWord(d)).find(Boolean);
+  const donor = live.find(d => extractDayWord(d) !== undefined);
+  const donorDay = donor ? extractDayWord(donor) : undefined;
+  // A DATED DONOR KEEPS ITS CALENDAR DATE when a bare clock arrives (the
+  // owner's «четврток во 17:00» against «Четврток, 07.01.2027 во 16:00»).
+  if (donor && donorDay && explicitDate(donor)) {
+    const donorAt = parseVisitDateTime(donor);
+    const clockAt = parseVisitDateTime(t) ?? parseVisitDateTime(`во ${t.trim()}`);
+    if (donorAt && clockAt) {
+      return formatVisitDate(new Date(donorAt.getFullYear(), donorAt.getMonth(), donorAt.getDate(), clockAt.getHours(), clockAt.getMinutes()));
+    }
+  }
   if (donorDay) return `${donorDay} ${t.trim()}`;
   const donorCal = live.map(d => calendarDateMatch(d)).find(Boolean);
   if (donorCal) return `${formatDateOnly(resolveCalendarDateMatch(donorCal))} ${t.trim()}`;
@@ -813,6 +848,7 @@ export function hasClockHint(s: string): boolean {
   if (QUARTER_TO_RE.test(clockText)) return true; // «без четврт пет»
   if (HALF_TO_RE.test(clockText)) return true; // «пол 6» = 5:30
   if (TIME_RANGE_RE.test(clockText)) return true; // «од 5 до 7» — a window, not a term
+  if (SPOKEN_CLOCK_RE.test(clockText)) return true; // «VO CETIRI» — spoken hour
   if (DAY_TRAILING_HOUR_RE.test(clockText)) return true;
   if (ASSENT_HOUR_RE.test(clockText)) return true; // «PA NEKA BIDE 5» (the [18:49] capture)
   // A LONE HOUR IS A CLOCK (the [06:48] capture): the answer to «кој термин Ви

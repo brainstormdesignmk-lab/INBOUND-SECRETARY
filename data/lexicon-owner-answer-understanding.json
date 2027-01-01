@@ -3,9 +3,11 @@
   "structural_forms": [
     "same_clock_short",
     "different_clock_counter",
+    "earlier_clock_counter",
     "agreement_yes",
     "refusal_counter",
-    "agreement_that_time"
+    "agreement_that_time",
+    "refusal_question_counter"
   ],
   "variants": {
     "cyrillic": {
@@ -39,6 +41,17 @@
         "во 6 ми одговара",
         "во 18 часот"
       ],
+      "earlier_clock_counter": [
+        "не можам во 6 малце порано 5 би ми одговарало",
+        "не можам во 6 малку порано 5 би ми одговарало",
+        "не можам во 6 малце порано во 5",
+        "не можам во 6 малку порано во 5",
+        "не можам во 6, порано во 5",
+        "не можам во 18:00 малце порано 17:00",
+        "не можам во 18:00, порано во 17:00",
+        "не можам во 6, 5 ми одговара",
+        "во 6 не можам, порано во 5"
+      ],
       "agreement_yes": [
         "да",
         "може",
@@ -71,6 +84,18 @@
         "во ред тоа време",
         "може тоа времето",
         "тоа време е во ред"
+      ],
+      "refusal_question_counter": [
+        "не можам тогаш, дали ви одговара 5",
+        "не можам тогаш дали ви одговара 5",
+        "не можам тој ден, дали ви одговара 5",
+        "не можам, дали ви одговара 5",
+        "не можам тогаш, дали ви одговара пет",
+        "не можам тогаш дали ви одговара во 5",
+        "не можам тогаш, дали може во 5",
+        "не можам, дали ви одговара 5 часот",
+        "не можам тогаш, би ви одговарало 5",
+        "не можам тогаш, дали ви пасува 5"
       ]
     },
     "latin": {
@@ -104,6 +129,17 @@
         "vo 6 mi odgovara",
         "vo 18 casot"
       ],
+      "earlier_clock_counter": [
+        "nemozam vo 6 malce porano 5 bi mi odgovaralo",
+        "ne mozam vo 6 malku porano 5 bi mi odgovaralo",
+        "ne mozam vo 6 malce porano vo 5",
+        "ne mozam vo 6 malku porano vo 5",
+        "ne mozam vo 6, porano vo 5",
+        "ne mozam vo 18:00 malce porano 17:00",
+        "ne mozam vo 18:00, porano vo 17:00",
+        "ne mozam vo 6, 5 mi odgovara",
+        "vo 6 ne mozam, porano vo 5"
+      ],
       "agreement_yes": [
         "da",
         "moze",
@@ -136,6 +172,18 @@
         "vo red toa vreme",
         "moze toa vremeto",
         "toa vreme e vo red"
+      ],
+      "refusal_question_counter": [
+        "ne mozam togas, dali vi odgovara 5",
+        "ne mozam togas dali vi odgovara 5",
+        "ne mozam toj den, dali vi odgovara 5",
+        "ne mozam, dali vi odgovara 5",
+        "ne mozam togas, dali vi odgovara pet",
+        "ne mozam togas dali vi odgovara vo 5",
+        "ne mozam togas, dali moze vo 5",
+        "ne mozam, dali vi odgovara 5 casot",
+        "ne mozam togas, bi vi odgovaralo 5",
+        "ne mozam togas, dali vi pasuva 5"
       ]
     },
     "english": {
@@ -167,6 +215,14 @@
         "at 6 instead",
         "6 o clock"
       ],
+      "earlier_clock_counter": [
+        "i cannot at 6, earlier at 5",
+        "i cannot at 6 pm, earlier at 5 pm",
+        "cannot at 6, a little earlier at 5",
+        "not at 6, earlier at 5 works for me",
+        "i can not at 6, earlier at 5",
+        "cannot do 6, 5 earlier works for me"
+      ],
       "agreement_yes": [
         "yes",
         "ok",
@@ -196,6 +252,18 @@
         "that time is ok",
         "yes that time is fine",
         "that time works for me too"
+      ],
+      "refusal_question_counter": [
+        "i cannot then, does 5 work for you",
+        "i cannot then, does 5 suit you",
+        "i cannot then, would 5 work",
+        "i cannot do that time, does 5 work for you",
+        "i cannot make it then, does 5 work for you",
+        "i cannot then, how about 5",
+        "i cannot then, is 5 ok",
+        "i cant then, does 5 work",
+        "not possible then, does 5 work for you",
+        "i cannot then, would 5 suit you"
       ]
     }
   },
@@ -284,11 +352,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15629,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 469,
+    "drift_lines": 191003,
+    "chat_rows": 1043,
     "bank_rows": 231,
     "feed_names": 5873
   },

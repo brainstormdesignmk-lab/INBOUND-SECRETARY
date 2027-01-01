@@ -125,7 +125,20 @@
         "friday suits me",
         "let it be friday"
       ],
-      "availability_statement": []
+      "availability_statement": [
+        "available",
+        "it is available",
+        "still available",
+        "it is still available",
+        "the flat is available",
+        "the apartment is available",
+        "the property is available",
+        "the flat is still available",
+        "the apartment is still available",
+        "it is free",
+        "still free",
+        "the flat is free"
+      ]
     }
   },
   "transliteration": {
@@ -213,11 +226,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15641,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 470,
+    "drift_lines": 191005,
+    "chat_rows": 1049,
     "bank_rows": 231,
     "feed_names": 5873
   },

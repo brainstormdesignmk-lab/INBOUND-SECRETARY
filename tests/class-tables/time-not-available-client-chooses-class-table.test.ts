@@ -16,7 +16,18 @@ import { makeClassHandler, loadTypoFile, tableRows, detectScriptOf } from '../cl
 
 const rows = tableRows(loadTypoFile('time-not-available-client-chooses'));
 const STALE = 'Четврток, 31.12.2026 во 18:00';
-const FRIDAY = new Date(2027, 0, 1).getTime();
+/** Next Friday as this class's parser resolves a weekday word
+ *  (`nextWeekdayMs(5, now)`): strictly after today, so a Friday run still
+ *  targets the following week. The old fixed 01.01.2027 passed only on that
+ *  date. */
+function nextFridayAt(_hour: number): number {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
+  return d.getTime();
+}
+const FRIDAY = nextFridayAt(18);
+const FRIDAY_17 = nextFridayAt(17);
 
 async function waitFor(pred: () => boolean, ms = 300): Promise<void> {
   const start = Date.now();
@@ -135,7 +146,7 @@ test('time-not-available-client-chooses replay: no-link clears 18:00, «DOSTAPEN
     const live = h.sessions.get(chatId)!;
     await waitFor(() => !!live.slots.visitPlan && live.state === 'owner_checking');
     assert.ok(live.slots.visitPlan, `the Friday 17:00 route starts: reply=${r2.slice(0, 240)}`);
-    assert.equal(live.slots.visitPlan!.dayMs, FRIDAY, 'the route day is Friday');
+    assert.equal(live.slots.visitPlan!.dayMs, FRIDAY_17, 'the route day is Friday');
     assert.equal(live.slots.visitPlan!.targetHour, 17, 'the route target is 17:00');
     assert.ok(asks.length >= 1, 'the first owner is asked on the new term');
     assert.match(asks[0]!.q, /01\.01\.2027|Петок/u, `the owner ask uses the new day: ${asks[0]?.q}`);

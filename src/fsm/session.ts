@@ -430,6 +430,12 @@ export interface SlotData {
   ladderKey?: string;           // presentation ladder: the search key (loc|service|budget) the queue was built for
   ladderQueue?: number[];       // presentation ladder: remaining EB ids in ladder order (top → cheapest → middle → rest)
   areaExhausted?: boolean;      // the selected area(s) are drained and Lina ASKED
+  /** The drained area/anchor the latest widen released. locateNextOptions
+   *  excludes it so «another neighbourhood» never serves the same area it
+   *  just called empty (the 12:19 Center contradiction). Cleared by any new
+   *  search geography. */
+  widenExcludeArea?: string;
+  widenExcludeAnchor?: { name: string; lat: number; lon: number };
   /** Near-center ladder ("vo blizina na centar" — the 23:08 protocol):
    *  'ask' = Lina asked whether a specific neighborhood is in mind;
    *  'ring' = mixed pairs from the center-border ring (Карпош, Аеродром,

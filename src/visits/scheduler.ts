@@ -363,11 +363,29 @@ export class VisitScheduler {
    *  The owner-reply seam (TUI ownerInput / channel) uses this to route the
    *  owner's answer to confirmAddress() instead of dropping it with
    *  'нема активна проверка'. */
-  pendingAddressConfirm(clientChatId: string): number | null {
+  pendingAddressConfirm(clientChatId: string, eb?: number): number | null {
     // ONLY A VISIT THAT HAS NOT HAPPENED YET can be awaiting an address. A
     // Turn 0 that was never answered stays `pending` on purpose (a late answer
     // is welcome), so without this bound an owner sentence WEEKS later would be
     // routed into an expired appointment's address check.
+    //
+    // A ROUTE HAS ONE PENDING TURN 0 PER STOP (two bookings = two owners to
+    // confirm). The named EB wins when that stop is still pending; when the
+    // live session only remembers the LAST stop (its slots are left on that EB
+    // by confirmChain), fall back to the next pending appointment in the chat
+    // so the older stop's confirmation is not dropped.
+    if (eb !== undefined) {
+      const named = this.db.db.prepare(
+        `SELECT a.id
+         FROM appointments a
+         JOIN visit_turns t ON t.appointment_id = a.id AND t.turn = 'address_confirm'
+         WHERE a.chat_id = ? AND a.property_id = ? AND t.status = 'pending'
+           AND (a.visit_at IS NULL OR a.visit_at + ? > ?)
+         ORDER BY a.id DESC
+         LIMIT 1`
+      ).get(clientChatId, eb, 2 * 3600_000, this.now.getTime()) as { id: number } | undefined;
+      if (named) return named.id;
+    }
     const row = this.db.db.prepare(
       `SELECT a.id
        FROM appointments a

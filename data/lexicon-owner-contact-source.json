@@ -2,7 +2,8 @@
   "class": "owner-contact-source",
   "structural_forms": [
     "contact_source",
-    "communication_date"
+    "communication_date",
+    "system_entry"
   ],
   "variants": {
     "cyrillic": {
@@ -88,6 +89,24 @@
         "кога сте ја внеле недвижноста во системот",
         "откако сме во соработка",
         "кога сме почнале да соработуваме"
+      ],
+      "system_entry": [
+        "како сте ме внесле во системот",
+        "како сте ме внесле во систем",
+        "како сте ме внеле во системот",
+        "како ме внесовте во системот",
+        "како ме внесовте во систем",
+        "како ме внеле во системот",
+        "како сум внесен во системот",
+        "како сум внесена во системот",
+        "како се внесени моите податоци во системот",
+        "како се внесени моите податоци",
+        "како ги внесовте моите податоци во системот",
+        "како ги внесовте моите податоци",
+        "како сте ги внеле моите податоци",
+        "како сте ме регистрирале во системот",
+        "како сте ме запишале во системот",
+        "како сте ме евидентирале во системот"
       ]
     },
     "latin": {
@@ -171,6 +190,24 @@
         "koga go vnesovte stanot vo sistemot",
         "otkako sme vo sorabotka",
         "koga sme pocnale da sorabotuvame"
+      ],
+      "system_entry": [
+        "kako ste me vnesle vo sistemot",
+        "kako ste me vnesle vo sistem",
+        "kako ste me vnele vo sistemot",
+        "kako me vnesovte vo sistemot",
+        "kako me vnesovte vo sistem",
+        "kako me vnele vo sistemot",
+        "kako sum vnesen vo sistemot",
+        "kako sum vnesena vo sistemot",
+        "kako se vneseni moite podatoci vo sistemot",
+        "kako se vneseni moite podatoci",
+        "kako gi vnesovte moite podatoci vo sistemot",
+        "kako gi vnesovte moite podatoci",
+        "kako ste gi vnsele moite podatoci",
+        "kako ste me registrirale vo sistemot",
+        "kako ste me zapisale vo sistemot",
+        "kako ste me evidenitrale vo sistemot"
       ]
     },
     "english": {
@@ -247,6 +284,22 @@
         "when did you enter my flat in the system",
         "when did i give you consent",
         "when were we in touch"
+      ],
+      "system_entry": [
+        "how did you enter me in the system",
+        "how did you enter me into the system",
+        "how was i entered into the system",
+        "how are my details entered in the system",
+        "how are my data entered in the system",
+        "how did you enter my data in the system",
+        "how did you register me in the system",
+        "how did you record me in the system",
+        "how did my details get into the system",
+        "how did my data get into the system",
+        "how are my details in the system",
+        "how are my data in the system",
+        "how did you put me in the system",
+        "how did you add me to the system"
       ]
     }
   },
@@ -335,11 +388,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15542,
+    "detectors_lines": 15629,
     "agents_md_lines": 4231,
-    "tests_files": 468,
-    "drift_lines": 190993,
-    "chat_rows": 1013,
+    "tests_files": 469,
+    "drift_lines": 191003,
+    "chat_rows": 1043,
     "bank_rows": 231,
     "feed_names": 5873
   },

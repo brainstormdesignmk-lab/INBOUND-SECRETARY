@@ -166,3 +166,37 @@ test('the day-before plan: the client hears the route ONCE, each owner his own s
   // The operator log names the turn.
   assert.ok(h.operatorLogs.some(l => /PLAN DAY-BEFORE/u.test(l)), h.operatorLogs.join(' | '));
 });
+
+test('two booked stops each have a pending Turn-0 address confirmation; named EB wins and older stop is not dropped', async () => {
+  const nowRef = { t: new Date(2026, 10, 10, 9, 0, 0) };
+  const h = makeScheduler(nowRef);
+  const appts = new AppointmentStore(h.db);
+  const id1 = appts.insert({
+    chatId: 'two-addr', clientName: 'Марко', clientPhone: '070999888', propertyId: 42,
+    service: 'Купување', viewingFee: '500 MKD', time: '', agentPhone: '076247467',
+  });
+  const id2 = appts.insert({
+    chatId: 'two-addr', clientName: 'Марко', clientPhone: '070999888', propertyId: 59,
+    service: 'Купување', viewingFee: '500 MKD', time: '', agentPhone: '076247467',
+  });
+  appts.markFinalized(id1, '');
+  appts.markFinalized(id2, '');
+  await h.sched.arrange({
+    appointmentId: id1, chatId: 'two-addr', eb: 42, time: 'Петок, 13.11.2026 во 16:00',
+    agentPhone: '076247467', clientName: 'Марко', clientPhone: '070999888',
+    owner: { name: 'Петре', phone: '070111222' }, chainSize: 2,
+  });
+  await h.sched.arrange({
+    appointmentId: id2, chatId: 'two-addr', eb: 59, time: 'Петок, 13.11.2026 во 17:00',
+    agentPhone: '076247467', clientName: 'Марко', clientPhone: '070999888',
+    owner: { name: 'Ана', phone: '070333444' }, chainSize: 2,
+  });
+  assert.equal(h.sched.pendingAddressConfirm('two-addr', 42), id1, 'the named first stop is selected');
+  assert.equal(h.sched.pendingAddressConfirm('two-addr', 59), id2, 'the named second stop is selected');
+  await h.sched.confirmAddress(id2);
+  assert.equal(h.sched.pendingAddressConfirm('two-addr', 59), id1,
+    'after the second is confirmed the older pending stop still answers even when live EB is the last stop');
+  await h.sched.confirmAddress(id1);
+  assert.equal(h.sched.pendingAddressConfirm('two-addr'), null, 'both final confirmations resolved');
+  h.db.close();
+});

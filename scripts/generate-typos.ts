@@ -51,6 +51,15 @@ function scriptOf(v: string): 'Cyrillic' | 'Latin' {
   return /[\u0400-\u04FF]/u.test(v) ? 'Cyrillic' : 'Latin';
 }
 
+function mapCase(m: string, target: string): string {
+  return [...target].map((ch, i) => {
+    const src = m[i] ?? '';
+    return src && src === src.toUpperCase() && src !== src.toLowerCase()
+      ? ch.toUpperCase()
+      : ch;
+  }).join('');
+}
+
 function misspell(v: string): string {
   // Rule 1 (runbook example "станови" → "станои"): a «в» between two vowels
   // drops. Rule 2 (runbook example "недвижности" → "недвижнсти"): the «о» in
@@ -77,7 +86,12 @@ function misspell(v: string): string {
         : m[0] === 'Ш' || m[0] === 'ш' ? (m === 'што' ? 'шро' : m === 'ШТО' ? 'ШРО' : 'Шро')
           : m.replace(/т/u, 'р')
     ))
-    .replace(/(?<![\p{L}])shto(?![\p{L}])/giu, m => (/^SHT/.test(m) ? 'SHRO' : /^Sht/.test(m) ? 'Shro' : 'shro'));
+    .replace(/(?<![\p{L}])shto(?![\p{L}])/giu, m => (/^SHT/.test(m) ? 'SHRO' : /^Sht/.test(m) ? 'Shro' : 'shro'))
+    // Rule 6 (field capture 2026-12-31: «KOLKU VI E PROCIZIJATA ?»): the
+    // observed «в» → «ц» slip in «провизија» / «provizija». Stem-level so every
+    // inflection and casing gets its own generated misspelling row.
+    .replace(/провизиј/giu, m => mapCase(m, 'процизиј'))
+    .replace(/provizij/giu, m => mapCase(m, 'procizij'));
 }
 
 function numeralVariant(v: string, phase: 'digit' | 'definite'): string | undefined {

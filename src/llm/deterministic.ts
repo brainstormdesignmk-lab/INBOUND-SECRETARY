@@ -1,7 +1,7 @@
 import { Service, State, Event } from '../fsm/machine';
 import { locMatches, normalizeLocation, normalizeTimePhrase, placeLooseKey } from '../data/properties';
-import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass, ownerAvailabilityStatusFromText, ownerContactSourceQuestionFlags } from './v1Classes';
-import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime, hasCalendarDate } from '../visits/time';
+import { parsePlaceStockClass, parseArithmeticCompoundClass, isRentMention, matchClassVariant, parseFeeNagClass, parseFeeSurpriseClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass, ownerAvailabilityStatusFromText, ownerContactSourceQuestionFlags, parseOwnerQaClass, parseAgencyIdentityClass, type OwnerQaQuestion } from './v1Classes';
+import { HOUR_WORD_RE, hasClockHint, DAY_TRAILING_HOUR_RE, HALF_CLOCK_RE, DIGIT_HALF_RE, DIGIT_MINUTES_RE, QUARTER_PAST_RE, QUARTER_TO_RE, HALF_TO_RE, TIME_RANGE_RE, ASSENT_HOUR_RE, LONE_HOUR_RE, SPOKEN_CLOCK_RE, visitClockHour, DAY_LOOKALIKE_RE, parseVisitDateTime, hasCalendarDate } from '../visits/time';
 
 // Re-export: the handler's split-intake gates (day-only vs clock-completion)
 // live on this module's surface; the canonical implementation is visits/time.
@@ -3352,14 +3352,18 @@ function bareFeeWhy(flat: string): boolean {
 // detector — "imate nesto novo vo karpos?" (property ask) must not fire —
 // callers gate it to closing, where a fee was just disclosed.
 const FEE_SURPRISE_RE =
-  /(?:ов[ааие]|ova|т[оo]а|toa)\s+(?:е|e)\s+(?:нешто\s+|несто\s+|nesto\s+|nesto\s+)?(?:нов[оаи]|nov[oaie])|(?:ново|novo)\s+(?:за|za)\s+(?:мене|mene)|(?:нешто|несто|nesto|nesto)\s+(?:нов[оаи]|nov[oaie])\s+(?:за|za)\s+(?:мене|mene)|(?:ova\s+|ова\s+)?(?:nova|нова)\s+(?:(?:praksa|pravka|praktika|пракса|правка|практика)\p{L}*)/iu;
+  /(?:ов[ааие]|ova|т[оo]а|toa)\s+(?:(?:е|e)\s+)?(?:нешто\s+|несто\s+|nesto\s+|nesto\s+)?(?:нов[оаи]|nov[oaie])|(?:ново|novo)\s+(?:за|za)\s+(?:мене|mene)|(?:нешто|несто|nesto|nesto)\s+(?:нов[оаи]|nov[oaie])\s+(?:за|za)\s+(?:мене|mene)|(?:ova\s+|ова\s+)?(?:nova|нова)\s+(?:(?:praksa|pravka|praktika|пракса|правка|практика)\p{L}*)|(?<![a-z])(?:is\s+this|this\s+is)\s+(?:something\s+)?new(?![a-z])/iu;
 
 /** True when the message is the fee-surprise reaction ("ova e nesto novo").
  *  Callers MUST gate on state === 'closing' — outside a fee context this
  *  pattern must never route to fee.why. */
 export const detectFeeSurprise = memoByText(detectFeeSurpriseImpl);
 function detectFeeSurpriseImpl(text: string): boolean {
-  return FEE_SURPRISE_RE.test(text.replace(/\n/g, ' ')) || extFires('fee-surprise', text.replace(/\n/g, ' '));
+  const flat = text.replace(/\n/g, ' ');
+  // CLASS fee-surprise: the generated lexicon/typo table carries the copula and
+  // copula-less forms («OVA E NESTO NOVO», «OVA NESTO NOVO ?»), both scripts and
+  // English; the regex below covers unseen phrasing of the same reaction.
+  return !!parseFeeSurpriseClass(flat) || FEE_SURPRISE_RE.test(flat) || extFires('fee-surprise', flat);
 }
 
 // Price complaints about the viewing fee ("скупо", "500 денари за посета?", "50
@@ -5340,10 +5344,11 @@ then repeats the question that was pending, so the conversation continues.
 Tight on purpose: an agency NOUN plus an asking shape about the agency itself;
 a property/commission sentence that merely contains «агенција» never fires. */
 export function detectAgencyIdentityAsk(text: string): boolean {
+  if (parseAgencyIdentityClass(text)) return true;
   const t = normalizeMc(text);
-  return /(?<![\p{L}\p{N}])(?:koja|која)\s+(?:agencij|агенциј)\p{L}*\s+(?:ste|сте|e|е|se\s+vika|се\s+вика)/iu.test(t)
+  return /(?<![\p{L}\p{N}])(?:koja|која)\s+(?:agencij|агенциј)\p{L}*\s+(?:ste|сте|bevte|бевте|e|е|se\s+vika|се\s+вика)/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:kako|како)\s+(?:se|се)\s+(?:vika|вика)\s+(?:agencij|агенциј)/iu.test(t)
-    || /(?<![\p{L}\p{N}])(?:od|од)\s+(?:koja|која)\s+(?:agencij|агенциј)\p{L}*\s+(?:ste|сте|se|се)/iu.test(t)
+    || /(?<![\p{L}\p{N}])(?:od|од)\s+(?:koja|која)\s+(?:agencij|агенциј)\p{L}*\s+(?:ste|сте|bevte|бевте|se|се)/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:koe|кое|koja|која)\s+(?:e|е)\s+(?:imeto|името)\s+(?:na|на)\s+(?:agencij|агенциј)/iu.test(t)
     || /(?<![\p{L}\p{N}])(?:koj|кој)\s+(?:ste|сте)\s+(?:vie|вие)(?![\p{L}\p{N}])/iu.test(t);
 }
@@ -5986,6 +5991,10 @@ export function detectVisitTime(text: string): string | undefined {
   // and the parser can never disagree about what names a clock.
   if (QUARTER_PAST_RE.test(text) || QUARTER_TO_RE.test(text) || HALF_TO_RE.test(text)) return clause();
   if (TIME_RANGE_RE.test(text)) return clause();
+  // SPOKEN WORD HOUR WITH A TIME PREPOSITION («VO CETIRI» = 16:00, the
+  // 2026-12-31 capture): the client's clock was read as a place/description
+  // and the visit time was lost. One source in visits/time with the parser.
+  if (SPOKEN_CLOCK_RE.test(text)) return clause();
   // ASSENT + BARE HOUR («PA NEKA BIDE 5» = 17:00) — the [18:49] capture: the
   // client answered the exact-hour ask («Во колку часот планирате да
   // дојдете?») with a consent frame and a naked digit, and NO family read it
@@ -7833,6 +7842,7 @@ const ANYTIME_SRC = ANYTIME_RE.source;
 export function isOwnerQuestion(text: string): boolean {
   const W = '(?:^|[\\s,.;:!?„“"(])';
   const E = '(?:[\\s,.;:!?„“")]|$)';
+  if (parseOwnerQaClass(text) || parseAgencyIdentityClass(text)) return true;
   return text.includes('?')
     || matchesBoth(new RegExp(`${W}(?:dali|da\\s+li|дали|да\\s+ли|kako|како|koja|која|koj|кој|koe|кое|kade|каде|koga|кога|zosto|зошто|sto|што|kolku|колку|which|when|what|how)${E}`, 'iu'), text);
 }
@@ -7863,7 +7873,28 @@ export function detectOwnerCommunicationDateQuestion(text: string): boolean {
   return ownerContactSourceQuestionFlags(text).communicationDate;
 }
 
+/** THE OWNER ASKS HOW HE/THE PROPERTY WAS ENTERED INTO THE SYSTEM
+ *  («KAKO STE ME VNESLE VO SISTEM?», «како се внесени моите податоци»).
+ *  Answered with the exact agency entry-data sentence, never the visit ask. */
+export function detectOwnerSystemEntryQuestion(text: string): boolean {
+  return ownerContactSourceQuestionFlags(text).systemEntry;
+}
+
+/** THE OWNER'S INFORMATIONAL FOLLOW-UP CLASS (ANA protocol reuse): the owner
+ *  asks about commission, payment, documents, contract, exclusivity, timeline,
+ *  next step, office visit, marketing, clients, valuation, or who handles the
+ *  viewing. Returns the family used to choose the seeded answer; the handler
+ *  appends the pending availability/term ask. */
+export function detectOwnerQaQuestion(text: string): OwnerQaQuestion | undefined {
+  return parseOwnerQaClass(text)?.question;
+}
+
 export function detectOwnerTenantAsk(text: string): boolean {
+  // An explicit owner-QA question owns its meaning: «what if you do not find a
+  // tenant?» (what_if_not_sold) and «how long to find a tenant?» (timeline)
+  // contain a tenant noun and a question mark but are not the «who will rent
+  // it?» ask. The tenant-ask lane stays exactly as it was for all other lines.
+  if (parseOwnerQaClass(text)) return false;
   const WHO = /(?<![\p{L}])(?:кој|кои|koj|koi|who)(?![\p{L}])/iu;
   const RENT_VERB = /(?:изнајм\p{L}*|iznajm\p{L}*|ќе\s+живее|ke\s+живее|ke\s+zivee|вселува\p{L}*|vseluva\p{L}*|живее|zivee|кириј\p{L}*|kirij\p{L}*)/iu;
   const FOR_WHOM = /(?<![\p{L}])(?:за\s+кого|za\s+kogo|for\s+whom)(?![\p{L}])/iu;
@@ -8056,11 +8087,51 @@ function parseOwnerCombinedTerm(text: string, proposedTime?: string): { status: 
  * pretend the owner confirmed the visit — Lina re-asks the owner about the
  * term until he explicitly confirms, negates, counters, or names a time.
  */
+/** Remove the price clause(s) from an owner sentence so the term half can be
+ *  judged on the words that actually answer the visit question. «да, ама
+ *  цената е 60.000 евра» leaves «да»; «dostapen e, no cenata e 60000» leaves
+ *  «dostapen e» (the transliterated «no» = "but" must never read as an English
+ *  no/refusal); «само петок, а цената е 65000 евра» leaves «само петок». */
+function ownerTermTextWithoutPrice(text: string): string {
+  const anchor = /(?:цената|цената|цена|цени|цен|cenata|cena|ceni|price)/iu;
+  const glue = /(?:^|\s)(?:ама|ama|но|no|али|ali|и|i|а|a|and|but)(?=\s|$)/giu;
+  const parts: string[] = [];
+  for (const clause of String(text ?? '').split(/[.!?;,\n]+/u)) {
+    const m = anchor.exec(clause);
+    // A SALE-PRICE CLAUSE WITH NO PRICE NOUN IS STILL A PRICE CLAUSE (the
+    // 10:59 capture in Cyrillic too): «СЕГА СЕ ПРОДАВА ЗА 180000» / «SEG SE
+    // PRODAVA ZA 180000» says only what the flat sells for — it answers no
+    // visit-term question. Skipping it keeps the term decision unaddressed.
+    if (!m && /(?<![\p{L}])(?:се\s+продава|се\s+нуди|продава|се\s+дава|дава|se\s+prodava|se\s+nudi|prodava|se\s+dava|dava|is\s+sold|is\s+selling|sells?|selling)[\s\S]*?\d[\d.,\s]{2,}/iu.test(clause)) continue;
+    const kept = m && m.index !== undefined ? clause.slice(0, m.index) : clause;
+    const cleaned = kept.replace(glue, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/gu, ' ').trim();
+    // A NEGATED DEMONSTRATIVE PRICE CLAUSE IS NOT A TERM REFUSAL (the 10:59
+    // capture): «AMA NE E TAA CENA . SEG SE PRODAVA ZA 180000» leaves «NE E
+    // TAA» when the price noun is sliced out; the standalone «не» must not read
+    // as a refusal of the visit term. Drop the leftover when it is made only
+    // of the price-pointing predicate words.
+    const pricePointing = new Set([
+      'no', 'not', 'ne', 'is', 'e', 'that', 'taa', 'this', 'ova', 'toa', 'the',
+      'ama', 'but', 'ali', 'no', 'stara', 'starata', 'old', 'не', 'е', 'таа',
+      'тоа', 'ова', 'оваа', 'стара', 'старата', 'ама', 'но', 'али',
+    ]);
+    // Case-fold before the set check: an ALL-CAPS Cyrillic sentence leaves
+    // «НЕ Е ТАА» here and only the lowercase set membership recognizes it as
+    // the price-pointing predicate instead of a term refusal.
+    if (cleaned && !/^\d+$/u.test(cleaned)
+      && !cleaned.toLowerCase().split(/\s+/u).every(w => pricePointing.has(w))) parts.push(cleaned);
+  }
+  // Cut a trailing currency/amount tail ("... по 60 илјади евра") when no
+  // price noun was present: it belongs to the price half, never the term.
+  return parts.join(' ').replace(/\s+(?:по|po|za|за)?\s*\d[\d.,\s]*(?:илјад\p{L}*|iljad\p{L}*|евра|evra|eur|euros?)?\s*$/iu, '').trim();
+}
+
 export function classifyOwnerPriceTermDecision(
   text: string,
   proposedTime?: string,
 ): 'confirmed' | 'negated' | 'counter' | 'unaddressed' {
   const raw = String(text ?? '');
+  const termText = ownerTermTextWithoutPrice(raw);
   const combined = parseOwnerCombinedTerm(raw, proposedTime);
   if (combined) return combined.status === 'ok' ? 'confirmed' : 'counter';
   const termClass = parseOwnerTermConfirmationClass(raw);
@@ -8078,26 +8149,32 @@ export function classifyOwnerPriceTermDecision(
     }
     return 'negated';
   }
-  const lower = raw.toLowerCase();
-  if (isOwnerQuestion(raw)) return 'unaddressed';
-  const negConfirm = OWNER_NEG_CONFIRM_RE.test(raw);
-  const confirmed = !negConfirm && (OWNER_CONFIRM_PAST_RE.test(raw) || OWNER_CONFIRM_KEPT_RE.test(raw));
-  const cancelled = OWNER_CANCEL_RE.test(raw);
+  if (!termText) return 'unaddressed';
+  const lower = termText.toLowerCase();
+  if (isOwnerQuestion(termText)) return 'unaddressed';
+  const negConfirm = OWNER_NEG_CONFIRM_RE.test(termText);
+  const confirmed = !negConfirm && (OWNER_CONFIRM_PAST_RE.test(termText) || OWNER_CONFIRM_KEPT_RE.test(termText));
+  const cancelled = OWNER_CANCEL_RE.test(termText);
   const cant = OWNER_CANT_RE.test(lower);
   const disagree = cant || cancelled || negConfirm || matchesBoth(OWNER_DISAGREE_RE, lower);
-  const termNegative = /(?<![\p{L}])(?:не\s+ми\s+одговара|не\s+одговара|не\s+е\s+добар|не\s+е\s+добра|не\s+е\s+добро|не\s+е\s+во\s+ред|ne\s+mi\s+odgovara|ne\s+odgovara|ne\s+e\s+dobar|ne\s+e\s+dobra|ne\s+e\s+vo\s+red|cannot|can\s*not|can'?t|does\s+not\s+work|doesn'?t\s+work|not\s+good|not\s+fine|not\s+okay|not\s+ok|(?:^|[\s,.;:!?])(?:no|не)(?:$|[\s,.;:!?]))/iu.test(raw);
-  const termPositive = /(?<![\p{L}])(?:термин\p{L}*\s+(?:е|e)\s+(?:во\s+ред|vo\s+red|добар|dobar|добра|dobra|добро|dobro|ок|ok|fine|good)|(?:добар|dobar|добра|dobra|добро|dobro|ок|ok|fine|good)\s+(?:е|e)\s+(?:терминот|terminot|времето|vremeto)|(?:во\s+ред|vo\s+red)\s+(?:е|e)\s+(?:терминот|terminot)|терминот\s+(?:ми\s+)?(?:одговара|odgovara)|terminot\s+(?:mi\s+)?(?:odgovara)|(?:visit\s+)?time\s+(?:works|is\s+fine|is\s+good|is\s+okay|is\s+ok|suits)|works\s+for\s+me|i\s+confirm\s+the\s+time|confirm\s+the\s+time|(?:^|[\s,.;:!?])(?:yes|yeah|yep|sure)(?:$|[\s,.;:!?]))/iu.test(raw);
+  const termNegative = /(?<![\p{L}])(?:не\s+ми\s+одговара|не\s+одговара|не\s+е\s+добар|не\s+е\s+добра|не\s+е\s+добро|не\s+е\s+во\s+ред|ne\s+mi\s+odgovara|ne\s+odgovara|ne\s+e\s+dobar|ne\s+e\s+dobra|ne\s+e\s+vo\s+red|cannot|can\s*not|can'?t|does\s+not\s+work|doesn'?t\s+work|not\s+good|not\s+fine|not\s+okay|not\s+ok|(?:^|[\s,.;:!?])(?:no|не)(?:$|[\s,.;:!?]))/iu.test(termText);
+  const termPositive = /(?<![\p{L}])(?:термин\p{L}*\s+(?:е|e)\s+(?:во\s+ред|vo\s+red|добар|dobar|добра|dobra|добро|dobro|ок|ok|fine|good)|(?:добар|dobar|добра|dobra|добро|dobro|ок|ok|fine|good)\s+(?:е|e)\s+(?:терминот|terminot|времето|vremeto)|(?:во\s+ред|vo\s+red)\s+(?:е|e)\s+(?:терминот|terminot)|терминот\s+(?:ми\s+)?(?:одговара|odgovara)|terminot\s+(?:mi\s+)?(?:odgovara)|(?:visit\s+)?time\s+(?:works|is\s+fine|is\s+good|is\s+okay|is\s+ok|suits)|works\s+for\s+me|i\s+confirm\s+the\s+time|confirm\s+the\s+time|(?:^|[\s,.;:!?])(?:yes|yeah|yep|sure)(?:$|[\s,.;:!?]))/iu.test(termText);
   if (disagree || termNegative) return 'negated';
   if (OWNER_AGREE_RE.test(lower) || confirmed || termPositive) return 'confirmed';
+  if (hasDayWord(termText) || hasClockHint(termText) || parseVisitDateTime(termText)) return 'counter';
   return 'unaddressed';
 }
 
 export function detectOwnerVerdict(
   text: string,
   proposedTime?: string,
-  opts: { awaitingCleanPrice?: boolean } = {},
+  opts: { awaitingCleanPrice?: boolean; classAnswers?: boolean; skipPriceClass?: boolean } = {},
 ): OwnerVerdict | undefined {
   const t = text.toLowerCase();
+  // Owner informational questions are answered by the owner answer seam, never
+  // parsed as a term/price verdict. A modal word inside a question («дали може
+  // помала провизија?») must not read as consent to the proposed term.
+  if (parseOwnerQaClass(text)) return undefined;
   // A LONE HOUR IS AN ANSWER (the same [owner] capture family): the owner is
   // looking at «дали ви одговара Петок во 18:00?» and types just «5» (or «17»).
   // With a term on the table and nothing else in the message, the number IS the
@@ -8117,8 +8194,12 @@ export function detectOwnerVerdict(
   // CLASS owner-price-change (Bug 3): the owner's price-correction sentence is
   // parsed by the class grammar before any generic branch; the new clean price
   // rides `price` and the handler imports it (clean) + stores clean + 2%.
-  const priceChangeClass = parseOwnerPriceChangeClass(text, opts);
-  if (priceChangeClass) {
+  const priceChangeClass = opts.skipPriceClass ? undefined : parseOwnerPriceChangeClass(text, opts);
+  // Every caller of detectOwnerVerdict parses an OWNER sentence, so the price
+  // class answers by default: the TUI called it without the flag and «AMA NE E
+  // TAA CENA . SEG SE PRODAVA ZA 180000» died in «Не разбрав». Explicit
+  // { classAnswers: false } still turns the class off for a caller that needs it.
+  if (priceChangeClass && opts.classAnswers !== false) {
     if (priceChangeClass.form === 'price_same' || priceChangeClass.form === 'availability_price_same') {
       return {
         status: 'ok',
@@ -8143,8 +8224,19 @@ export function detectOwnerVerdict(
             || priceChangeClass.form === 'availability_price_same'
             ? 'unaddressed'
             : undefined;
-    const termDecision = explicitTermDecision ?? classifyOwnerPriceTermDecision(text, proposedTime);
     const combined = parseOwnerCombinedTerm(text, proposedTime);
+    let termDecision = explicitTermDecision ?? classifyOwnerPriceTermDecision(text, proposedTime);
+    // A generic new-price sentence can carry the term answer beside the price
+    // clause («само петок, а цената е 65000 евра»). Read that remainder through
+    // the ordinary owner verdict so a day/clock beside the price is a counter
+    // with its term, and a plain yes keeps the proposed term.
+    let termOnlyVerdict: OwnerVerdict | undefined;
+    if (!combined && (priceChangeClass.form === 'new_price_stated' || priceChangeClass.form === 'old_price_new_price')) {
+      const termOnly = ownerTermTextWithoutPrice(text);
+      if (termOnly) termOnlyVerdict = detectOwnerVerdict(termOnly, proposedTime, { classAnswers: true, skipPriceClass: true });
+      if (termOnlyVerdict?.status === 'counter' && termDecision !== 'negated') termDecision = 'counter';
+      else if (termOnlyVerdict?.status === 'ok' && termDecision === 'unaddressed') termDecision = 'confirmed';
+    }
     const timeStatus = combined
       ? combined.status
       : (termDecision === 'negated' || termDecision === 'counter' ? 'counter' : 'ok');
@@ -8163,7 +8255,8 @@ export function detectOwnerVerdict(
     }
     // availability_term_price_counter carries a visit-window clock («можам во
     // 6» = 18:00): normalize it so the client hears 18:00, never the naked 6.
-    let ownerTimeOut = combined?.ownerTime;
+    let ownerTimeOut = combined?.ownerTime ?? termOnlyVerdict?.ownerTime;
+    if (!ownerTimeOut && termDecision === 'confirmed' && proposedTime) ownerTimeOut = proposedTime;
     if (priceChangeClass.form === 'availability_term_price_counter' && ownerTimeOut) {
       const cm = /(?<!\d)(\d{1,2})(?::(\d{2}))?(?!\d)/u.exec(ownerTimeOut);
       if (cm) {
@@ -8227,7 +8320,7 @@ export function detectOwnerVerdict(
     if (answerClass.form === 'same_clock_short' || answerClass.form === 'agreement_yes' || answerClass.form === 'agreement_that_time') {
       return proposedTime ? { status: 'ok', ownerTime: proposedTime } : { status: 'ok' };
     }
-    if (answerClass.form === 'different_clock_counter') {
+    if (answerClass.form === 'different_clock_counter' || answerClass.form === 'earlier_clock_counter' || answerClass.form === 'refusal_question_counter') {
       return { status: 'counter', ...(answerClass.counterTime ? { ownerTime: answerClass.counterTime } : {}) };
     }
     return { status: 'counter' };
@@ -8302,6 +8395,7 @@ export function detectOwnerVerdict(
     if (conditions.length > 0) out = { ...out, conditions };
     return out;
   };
+
   if (matchesBoth(OWNER_GONE_RE, t)) {
     const note = /продад|prodad/.test(t) ? 'продаден' : /издад|izdad/.test(t) ? 'издаден' : undefined;
     return withPrice({ status: 'gone', note });
@@ -8510,7 +8604,18 @@ const ADDR_PLACEHOLDER_RE = /^(?:друга(?:та)?|нова(?:та)?|пром�
  * address text. undefined = not understood (repeat the question).
  */
 export function detectOwnerAddressReply(text: string): OwnerAddressReply | undefined {
-  const t = text.trim();
+  // The owner's confirmation often echoes the appointment term in parentheses:
+  // «ok (Петок, 01.01.2027 во 17:00)». That parenthetical is the TERM, not a
+  // street correction — stripping it turns the reply back into a clean «ok».
+  // Only term-shaped parentheses are stripped, so «ok (ул. Партизанска 16)»
+  // still corrects the address.
+  const t = text.trim()
+    .replace(
+      /\(\s*[^)]*(?:\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\.\d{2,4}|\b(?:понеделник|вторник|среда|четврток|петок|сабота|недела|пониделник|ponedelnik|vtornik|sreda|chetvrtok|petok|sabota|nedela|monday|tuesday|wednesday|thursday|friday|saturday|sunday|час|h)\b)[^)]*\)/giu,
+      ' ',
+    )
+    .replace(/\s+/gu, ' ')
+    .trim();
   if (!t) return undefined;
   const negation = ADDR_CORRECT_RE.test(t);
   const agreement = ADDR_CONFIRM_RE.test(t);
@@ -10765,6 +10870,19 @@ const TIMING_INTENT_RE = /(?:^|[^\p{L}])(?:кога|koga)(?=$|[^\p{L}])/iu;
 const NAG_CHALLENGE_RE = /(?:^|[^\p{L}])(?:каде|кде|кај)[^.!?\n]{0,28}?(?:вид|глед|пиш|пис|чит|најд|чу)\p{L}*/iu;
 // "од каде пари за посета" — the source demand without an attribution verb.
 const NAG_FROM_RE = /(?:^|[^\p{L}])од\s+каде(?=$|[^\p{L}])/iu;
+// A DISMISSAL NOUN beside the source demand («OD KADE SEGA OVAA GLUPOST»):
+// the client rejects the whole practice as nonsense, so the message is a
+// rhetorical fee challenge even without a visit/fee noun. Productive stems,
+// both scripts and English; the exact rows live in the fee-nag lexicon.
+const NAG_DISMISSAL_RE = /(?:^|[^\p{L}])(?:глупост\p{L}*|будалаштин\p{L}*|бесмислиц\p{L}*|срањ\p{L}*|апсурд\p{L}*|глуп\p{L}*|nonsense|bullshit|crap|garbage|rubbish|absurd\p{L}*|ridiculous)(?=$|[^\p{L}])/iu;
+const EN_DISMISSAL_CHALLENGE_RE = /(?<![a-z])(?:where|from\s+where)(?![a-z])[^.!?\n]{0,40}(?<![a-z])(?:nonsense|bullshit|crap|garbage|rubbish|absurdity|ridiculous)(?![a-z])/iu;
+function isFeeDismissalChallenge(text: string): boolean {
+  const flat = text.replace(/\n/g, ' ');
+  const cyr = normalizeMc(flat);
+  return ((NAG_FROM_RE.test(cyr) || NAG_FROM_RE.test(flat))
+      && (NAG_DISMISSAL_RE.test(cyr) || NAG_DISMISSAL_RE.test(flat)))
+    || EN_DISMISSAL_CHALLENGE_RE.test(flat);
+}
 // THE BARE CHARGE QUESTION (family 2b — the [13:09] capture). The whole
 // message is the 2nd-person charge verb and a question mark —
 // «NAPLATUVATE ?» — served right after the fee.ask, hours after every other
@@ -11096,6 +11214,9 @@ function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   // is checked before the agreement guard so a complaint containing «платам»
   // is resistance, never consent.
   if (parseFeeNagClass(flat)) return true;
+  // A dismissal source-challenge («OD KADE SEGA OVAA GLUPOST») is the same
+  // rhetorical resistance even when the wording falls outside the lexicon.
+  if (isFeeDismissalChallenge(flat)) return true;
   // CLASS price-change-nag is PROPERTY-price traffic, never the visit fee: the
   // shared noun «цена» plus a charge-like product word («барате друга цена»)
   // used to fire arm 2 and burn/route the fee lane. Only an explicit fee/view
@@ -11465,6 +11586,7 @@ function isFeeTrafficImpl(text: string): boolean {
   // CLASS fee-nag-deterministic / fee-nag-not-caught: both class grammars are
   // fee traffic by construction (they carry no fee-object noun sometimes).
   if (parseFeeNagClass(flat)) return true;
+  if (isFeeDismissalChallenge(flat)) return true;
   // A product-price nag (price-change-nag) with no visit/fee/money object is
   // property traffic: «на оглас пишува друга цена а вие барате друга» must not
   // stand the price lane down as fee traffic just because «барате» is a charge

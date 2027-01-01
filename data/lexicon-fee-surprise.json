@@ -1,0 +1,173 @@
+{
+  "class": "fee-surprise",
+  "structural_forms": [
+    "surprise_reaction"
+  ],
+  "variants": {
+    "cyrillic": {
+      "surprise_reaction": [
+        "ова е нешто ново",
+        "ова е нешто ново ?",
+        "ова нешто ново",
+        "ова нешто ново ?",
+        "ова е нешто ново за мене",
+        "ова нешто ново за мене",
+        "нешто ново за мене",
+        "ова е нова пракса",
+        "ова е нова практика",
+        "оваа пракса е нова",
+        "оваа практика е нова",
+        "нова пракса некоја",
+        "нова пракса",
+        "нова правка",
+        "нова практика",
+        "ова е ново",
+        "ова е ново ?",
+        "ова е сосема ново",
+        "ова е новина за мене",
+        "ова е нова појава",
+        "ова е нова процедура"
+      ]
+    },
+    "latin": {
+      "surprise_reaction": [
+        "ova e nesto novo",
+        "ova e nesto novo ?",
+        "ova nesto novo",
+        "ova nesto novo ?",
+        "ova e nesto novo za mene",
+        "ova nesto novo za mene",
+        "nesto novo za mene",
+        "ova e nova praksa",
+        "ova e nova praktika",
+        "ovaa praksa e nova",
+        "ovaa praktika e nova",
+        "nova praksa nekoja",
+        "nova praksa",
+        "nova pravka",
+        "nova praktika",
+        "ova e novo",
+        "ova e novo ?",
+        "ova e sosema novo",
+        "ova e novina za mene",
+        "ova e nova pojava",
+        "ova e nova procedura"
+      ]
+    },
+    "english": {
+      "surprise_reaction": [
+        "is this something new",
+        "is this something new?",
+        "this is something new",
+        "is this new",
+        "is this new?",
+        "something new for me",
+        "this is new to me",
+        "is this new to you",
+        "this is a new practice",
+        "this is a new practice?",
+        "new practice",
+        "is there a viewing fee?",
+        "this is new to me",
+        "this is something new to me",
+        "first time i hear about this",
+        "this is a new procedure",
+        "this is completely new"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15664,
+    "agents_md_lines": 4231,
+    "tests_files": 473,
+    "drift_lines": 191006,
+    "chat_rows": 1060,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

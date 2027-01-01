@@ -104,12 +104,15 @@ function nextMonthDay(day: number, month: number): Date {
   return cand;
 }
 
-function nextFriday(): Date {
+/** Friday at the asked clock, as the parser resolves it: today when today is
+ *  Friday and the hour is still ahead, otherwise the next Friday. The old
+ *  `|| 7` always skipped today, so the test failed on Friday itself. */
+function nextFriday(hour = 18): Date {
   const now = new Date();
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diff = (5 - d.getDay() + 7) % 7 || 7;
-  d.setDate(d.getDate() + diff);
-  return d;
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
+  d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7));
+  if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 7);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
 const MK_MONTHS = ['јануари', 'февруари', 'март', 'април', 'мај', 'јуни', 'јули', 'август', 'септември', 'октомври', 'ноември', 'декември'];

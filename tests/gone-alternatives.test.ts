@@ -56,14 +56,14 @@ class FakeProps extends PropertyService {
   get healthy(): boolean { return true; }
 }
 
-function makeHandler() {
+function makeHandler(rows: Property[] = ROWS) {
   const db = new Db(':memory:');
   const cfg = loadConfig();
   const sessions = new SessionStore(db);
   const channels = new ChannelRegistry();
   const sent: string[] = [];
   channels.register({ name: 'test', send: async (_c, text) => { sent.push(text); } });
-  const properties = new FakeProps(ROWS);
+  const properties = new FakeProps(rows);
   const llm = new FailingLlm();
   const handler = new InboundHandler({
     cfg, db, sessions,
@@ -181,6 +181,89 @@ test('the ladder drains the area honestly, then widens instead of serving a wron
   const widened = sent[sent.length - 1];
   assert.ok(/Евидентен број 104/u.test(widened),
     `the widen serves the other area's exact-room row: ${widened}`);
+  db.close();
+});
+
+// THE SOLD-PROPERTY CENTER CONTRADICTION (the 12:19 capture):
+//   PA MOZE DA → «немам друга слична во Центар» → MOZE DA → EB 95/74 IN CENTER.
+// Two causes: the gone-profile branch kept the previous search's place/street
+// anchors (`poiPlaces`), so the pair queue found no card even though the Center
+// pool held similar flats; and the widen lane dropped `location` without
+// excluding the drained area, so «another neighbourhood» served the same area
+// it had just called empty.
+const CENTER_ROWS: Property[] = [
+  { eb: 91, id: 91, location: 'Центар', address: 'Ул. Ц 1', price: 178000,
+    service: 'buy', bedrooms: 3, sqm: 71, size: '71 м²' },
+  { eb: 95, id: 95, location: 'Центар', address: 'Ул. Ц 2', price: 204000,
+    service: 'buy', bedrooms: 3, sqm: 74, size: '74 м²' },
+  { eb: 74, id: 74, location: 'Центар', address: 'Ул. Ц 3', price: 190000,
+    service: 'buy', bedrooms: 3, sqm: 72, size: '72 м²' },
+  { eb: 75, id: 75, location: 'Аеродром', address: 'Ул. А 1', price: 154000,
+    service: 'buy', bedrooms: 3, sqm: 76, size: '76 м²' },
+];
+
+test('sold-property alternatives from Center: stale street/place anchors are cleared, so PA MOZE DA serves the Center pair (no contradiction)', async () => {
+  const { handler, sessions, sent, db } = makeHandler(CENTER_ROWS);
+  const chatId = 'gone-center-stale';
+  const s = freshSession('test', chatId);
+  s.state = 'owner_checking';
+  s.slots.service = 'buy';
+  s.slots.location = 'Центар';
+  s.slots.propertyId = 91;
+  s.slots.interestedPropertyId = 91;
+  // The stale anchors of the earlier «кај Скопјанка или Илинденска» search.
+  s.slots.streetAnchor = 'Илинденска';
+  s.slots.streetAnchors = ['Илинденска'];
+  s.slots.streetArea = 'Центар';
+  s.slots.areaAlternative = 'Центар';
+  s.slots.poiAnchor = 'ТЦ Скопјанка';
+  s.slots.poiArea = 'Центар';
+  s.slots.poiPlaces = [
+    { name: 'ТЦ Скопјанка', lat: 41.9887313, lon: 21.4499152 },
+    { name: 'Илинденска', lat: 42.0046454, lon: 21.417273, street: 'Илинденска' },
+  ];
+  sessions.set(s);
+  await (handler as any).applyOwnerVerdict(chatId, 91, { status: 'gone', note: 'продаден' });
+  sent.length = 0;
+  await handler.handle('test', chatId, 'PA MOZE DA');
+  const reply = sent.join('\n');
+  const live = sessions.get(chatId)!;
+  assert.doesNotMatch(reply, /немам друга слична недвижност/iu,
+    `a Center pool with EB 95/74 must not be called empty: ${reply.slice(0, 320)}`);
+  assert.match(reply, /Евидентен број 95/u, `the Center similar flat is served: ${reply.slice(0, 320)}`);
+  assert.match(reply, /Евидентен број 74/u, `the Center pair is served: ${reply.slice(0, 320)}`);
+  assert.deepEqual([...(live.slots.currentBatch ?? [])].sort((a, b) => a - b), [74, 95],
+    `the pair comes from Center: ${JSON.stringify(live.slots.currentBatch)}`);
+  assert.equal(live.slots.poiPlaces, undefined, 'the stale place list is cleared');
+  assert.equal(live.slots.streetAnchors, undefined, 'the stale street list is cleared');
+  assert.equal(live.slots.clarifyAnchor, undefined, 'the stale clarify anchor is cleared');
+  db.close();
+});
+
+test('widen after a drained Center hunt excludes Center: «MOZE DA» serves another neighbourhood, never EB 95/74', async () => {
+  const { handler, sessions, sent, db } = makeHandler(CENTER_ROWS);
+  const chatId = 'gone-center-widen';
+  const s = freshSession('test', chatId);
+  s.state = 'property_locate';
+  s.slots.service = 'buy';
+  s.slots.location = 'Центар';
+  s.slots.bedrooms = 3;
+  s.slots.budget = 'до 204700 евра';
+  s.slots.presentedIds = [91, 95, 74];
+  s.slots.describedEbs = [95, 74];
+  s.slots.areaExhausted = true;
+  s.slots.mirrorLastAssistantExhausted = true;
+  s.history.push({ role: 'assistant', text: 'Немам друга слична недвижност во Центар. Дали да погледнеме во друга населба?' });
+  sessions.set(s);
+  sent.length = 0;
+  await handler.handle('test', chatId, 'MOZE DA');
+  const reply = sent.join('\n');
+  const live = sessions.get(chatId)!;
+  assert.doesNotMatch(reply, /Евидентен број (?:95|74)\b/u,
+    `the drained Center rows never return as «another area»: ${reply.slice(0, 320)}`);
+  assert.match(reply, /Евидентен број 75/u, `the widen serves the other-area flat: ${reply.slice(0, 320)}`);
+  assert.deepEqual(live.slots.currentBatch, [75], 'only the other area rides the widen');
+  assert.equal(live.slots.widenExcludeArea, 'Центар', 'the drained area is remembered as excluded');
   db.close();
 });
 

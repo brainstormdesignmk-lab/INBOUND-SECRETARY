@@ -56,6 +56,11 @@ export interface VisitPlanStop {
    *  only honest first question now. It aims the ask — it never places him
    *  without an answer, so the route is still negotiated, not assumed. */
   prefer?: number[];
+  /** OWNER SAID AVAILABLE ONLY — no answer on the term yet (the 10:58
+   *  capture: «USTE NE SUM GO PRODAL STANOT» is not «I accept 18:00»). The
+   *  stop stays `asked` (never `ok`) and is excluded from the route solver
+   *  until this owner answers the term; the other owners are released. */
+  availabilityOnly?: boolean;
   status: 'pending' | 'asked' | 'ok' | 'counter' | 'dropped';
 }
 

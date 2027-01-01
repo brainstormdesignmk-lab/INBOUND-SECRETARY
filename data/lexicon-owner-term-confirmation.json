@@ -17,7 +17,9 @@
         "пред нова година ми е ок",
         "пред нова година може",
         "пред нова година, закажи",
-        "пред нова година закажи"
+        "пред нова година закажи",
+        "до новата година",
+        "пред новата година може"
       ],
       "accept_owner_term": [
         "ми одговара, закажи",
@@ -51,7 +53,11 @@
         "терминот е добар",
         "терминот е во ред",
         "тој термин е добар",
-        "добар термин"
+        "добар термин",
+        "терминот ми е ок",
+        "ми одговара терминот",
+        "да, потврдувам",
+        "во ред, потврди"
       ],
       "reject_owner_term": [
         "не ми одговара терминот",
@@ -59,13 +65,16 @@
         "тој термин не ми одговара",
         "терминот не ми одговара",
         "не ми е добар терминот",
-        "не можам тој термин"
+        "не можам тој термин",
+        "терминот не ми е добар",
+        "не можам во тој термин"
       ],
       "new_time_stated": [
         "во 18:30",
         "во 18:30 часот",
         "во 19:00",
-        "во 17:00"
+        "во 17:00",
+        "во 18:30 часот, ок"
       ]
     },
     "latin": {
@@ -78,7 +87,9 @@
         "pred nova godina mi e ok",
         "pred nova godina moze",
         "pred nova godina, zakazi",
-        "pred nova godina zakazi"
+        "pred nova godina zakazi",
+        "do novata godina",
+        "pred novata godina moze"
       ],
       "accept_owner_term": [
         "mi odgovara, zakazi",
@@ -112,7 +123,11 @@
         "terminot e dobar",
         "terminot e vo red",
         "toj termin e dobar",
-        "dobar termin"
+        "dobar termin",
+        "terminot mi e ok",
+        "mi odgovara terminot",
+        "da, potvrduvam",
+        "vo red, potvrdi"
       ],
       "reject_owner_term": [
         "ne mi odgovara terminot",
@@ -120,13 +135,16 @@
         "toj termin ne mi odgovara",
         "terminot ne mi odgovara",
         "ne mi e dobar terminot",
-        "ne mozam toj termin"
+        "ne mozam toj termin",
+        "terminot ne mi e dobar",
+        "ne mozam vo toj termin"
       ],
       "new_time_stated": [
         "vo 18:30",
         "vo 18:30 casot",
         "vo 19:00",
-        "vo 17:00"
+        "vo 17:00",
+        "vo 18:30 casot, ok"
       ]
     },
     "english": {
@@ -138,7 +156,8 @@
         "before new year works for me",
         "before new year works",
         "before new year, book it",
-        "before new year book it"
+        "before new year book it",
+        "before the new year works for me"
       ],
       "accept_owner_term": [
         "it suits me, book it",
@@ -170,7 +189,10 @@
         "the term is good",
         "that term is good",
         "the time works",
-        "that time works"
+        "that time works",
+        "the time suits me",
+        "works for me",
+        "yes, please book it"
       ],
       "reject_owner_term": [
         "the time is not good",
@@ -179,12 +201,15 @@
         "that term does not work for me",
         "the time does not work for me",
         "i cannot do that time",
-        "the time is not good for me"
+        "the time is not good for me",
+        "that time is not good for me",
+        "that term does not suit me"
       ],
       "new_time_stated": [
         "at 18:30",
         "at 19:00",
-        "at 17:00"
+        "at 17:00",
+        "at 18:30 works"
       ]
     }
   },
@@ -273,11 +298,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15656,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 472,
+    "drift_lines": 191006,
+    "chat_rows": 1060,
     "bank_rows": 231,
     "feed_names": 5873
   },

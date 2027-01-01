@@ -105,6 +105,20 @@ export const FROZEN_BANK_KEYS = new Set([
   // exists in our base", which is exactly the claim the [12:35] field capture
   // disproved (a feed row listed as „Веднаш“ was answered with a hedge).
   'availability.claim',
+  // OWNER Q&A — the ANA-derived owner answer pools. Hand-written policy copy:
+  // commission tiers, legal/notary costs, payment timing, contract, documents,
+  // exclusivity and process answers must never be enriched/learned at runtime.
+  'owner.qa.commission.buy', 'owner.qa.commission.rent',
+  'owner.qa.discount.buy', 'owner.qa.discount.rent',
+  'owner.qa.legalCosts.buy', 'owner.qa.legalCosts.rent',
+  'owner.qa.paymentTiming.buy', 'owner.qa.paymentTiming.rent',
+  'owner.qa.contractTerms.buy', 'owner.qa.contractTerms.rent',
+  'owner.qa.timeline.buy', 'owner.qa.timeline.rent',
+  'owner.qa.whatIfNotSold.buy', 'owner.qa.whatIfNotSold.rent',
+  'owner.qa.nextStep', 'owner.qa.officeVisit', 'owner.qa.documents',
+  'owner.qa.exclusivity', 'owner.qa.marketing', 'owner.qa.clientQuality',
+  'owner.qa.clientType', 'owner.qa.valuation', 'owner.qa.whoHandles',
+  'owner.qa.agentVisit',
 ]);
 
 /** Data-driven keys: the answer's FACTS come from the property row, the owner

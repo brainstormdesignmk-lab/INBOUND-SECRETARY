@@ -431,8 +431,16 @@ test('owner-price-change class table: a stated new price imports clean 182000, s
           assert.match(rowDb!.controlDate, /^\d{4}-\d{2}-\d{2}$/u, `${label}: control date stamped`);
           continue;
         }
-        const expectedClean = /131[.,]?000/u.test(row.variant.replace(/\s+/gu, '')) ? 131000 : 182000;
-        const expectedAgency = expectedClean === 131000 ? 133620 : 185640;
+        // Expected clean figure follows the variant's own stated amount: the
+        // original 182000 loop, the 131000 stale-price rows, the reported
+        // 174000 rows added with the «CENATA SEGA E 174000» class fix, and the
+        // 180000 rows added from the [10:59] «AMA NE E TAA CENA . SEG SE
+        // PRODAVA ZA 180000» capture.
+        const compactVariant = row.variant.replace(/\s+/gu, '');
+        const expectedClean = /131[.,]?000/u.test(compactVariant) ? 131000
+          : /174[.,]?000/u.test(compactVariant) ? 174000
+            : /180[.,]?000/u.test(compactVariant) ? 180000 : 182000;
+        const expectedAgency = Math.round(expectedClean * 1.02);
         const cleanDigits = String(expectedClean);
         const cleanRegex = new RegExp(`${cleanDigits.slice(0, 3)}[.,]?${cleanDigits.slice(3)}`, 'u');
         // PRICE-ONLY FORMS (contract changed by the operator's 2026-12-29 rule):
@@ -550,6 +558,40 @@ test('owner-price-change reported replay: clean 182000 → agency 185640, price-
 
     // No client action at all before a test ends is fine; this test drives both paths.
     void seedPriceDecision;
+  } finally {
+    console.log = origLog;
+  }
+});
+
+test('owner-price-change reported replay: «CENATA SEGA E 174000» imports clean 174000 → agency 177480', async () => {
+  const h = makeClassHandler('ct-owner-price-174000');
+  const chatId = 'ct-price-174000';
+  const s = freshSession('test', chatId);
+  seedOwnerAsk(s);
+  h.sessions.set(s);
+  h.sent.length = 0;
+  const origLog = console.log;
+  console.log = () => { /* quiet */ };
+  try {
+    const res = await h.handler.ownerMessage(chatId, 'CENATA SEGA E 174000', { eb: 78 });
+    assert.equal(res.state, 'owner_checking', 'price-only turn stays on the owner check');
+    assert.equal(h.sent.join('\n').trim(), '', 'the client stays silent until the owner answers the term');
+    assert.match(res.replyText ?? '', /(?:Дали Ви одговара тој термин|Кој ден и час)/u,
+      `the owner is re-asked about the term: ${res.replyText}`);
+    assert.doesNotMatch(res.replyText ?? '', /Не разбрав/u, 'not the fallback');
+    const row = h.db.db.prepare(
+      `SELECT clean_new AS cleanNew, new_price AS newPrice, agency_percent AS pct FROM price_changes WHERE eb = 78 AND chat_id = ? ORDER BY id DESC LIMIT 1`,
+    ).get(chatId) as { cleanNew: number; newPrice: number; pct: number } | undefined;
+    assert.ok(row, 'a price_changes row is written for the arbitrary figure');
+    assert.equal(row!.cleanNew, 174000, 'clean 174,000 imported');
+    assert.equal(row!.newPrice, 177480, 'agency price = clean + 2% = 177,480');
+    assert.equal(row!.pct, 2, 'the 2% agency percent is recorded');
+    const recRow = h.db.db.prepare(
+      `SELECT payload FROM events WHERE chat_id = ? AND type = 'owner_check_result' ORDER BY id DESC LIMIT 1`,
+    ).get(chatId) as { payload: string } | undefined;
+    const rec = recRow ? JSON.parse(recRow.payload) as { answerType?: string; price?: number } : undefined;
+    assert.equal(rec?.answerType, 'price_changed', 'answerType price_changed recorded');
+    assert.equal(rec?.price, 174000, 'the new clean price is recorded');
   } finally {
     console.log = origLog;
   }

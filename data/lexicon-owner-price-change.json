@@ -33,7 +33,13 @@
         "здраво тоа е старата цена. цената на станот е сега 131000",
         "цената на станот е сега 131000",
         "цената на станот сега е 131000",
-        "старата цена. цената на станот е сега 131000"
+        "старата цена. цената на станот е сега 131000",
+        "ама не е таа цена . сега се продава за 180000",
+        "ама не е таа цена. сега се продава за 180000",
+        "не е таа цена . сега се продава за 180000",
+        "не е таа цена. сега се продава за 180000",
+        "ама не е таа цена сега се продава за 180000",
+        "не е таа цена сега се продава за 180000"
       ],
       "new_price_stated": [
         "новата цена е 182000",
@@ -47,7 +53,10 @@
         "станот сега е 182000",
         "корекција на цената на 182000",
         "новата цена изнесува 182000",
-        "новата цена е 182.000"
+        "новата цена е 182.000",
+        "цената сега е 174000",
+        "цената сега изнесува 174000",
+        "новата цена е 174000"
       ],
       "price_changed_generic": [
         "цената се смени",
@@ -187,7 +196,13 @@
         "zdravo toa e starata cena . cenata na stanot e sega 131000",
         "cenata na stanot e sega 131000",
         "cenata na stanot sega e 131000",
-        "starata cena. cenata na stanot e sega 131000"
+        "starata cena. cenata na stanot e sega 131000",
+        "ama ne e taa cena . sega se prodava za 180000",
+        "ama ne e taa cena. sega se prodava za 180000",
+        "ne e taa cena . sega se prodava za 180000",
+        "ne e taa cena. sega se prodava za 180000",
+        "ama ne e taa cena sega se prodava za 180000",
+        "ne e taa cena sega se prodava za 180000"
       ],
       "new_price_stated": [
         "novata cena e 182000",
@@ -201,7 +216,10 @@
         "stanot sega e 182000",
         "korekcija na cenata na 182000",
         "novata cena iznesuva 182000",
-        "novata cena e 182.000"
+        "novata cena e 182.000",
+        "cenata sega e 174000",
+        "cenata sega iznesuva 174000",
+        "novata cena e 174000"
       ],
       "price_changed_generic": [
         "cenata se smeni",
@@ -335,7 +353,12 @@
         "that is the old price . the price of the flat is now 131000",
         "hello that is the old price. the price of the flat is now 131000",
         "the price of the flat is now 131000",
-        "the flat price is now 131000"
+        "the flat price is now 131000",
+        "no, that is not the price. it is now selling for 180000",
+        "that is not the price. it now sells for 180000",
+        "that is not the price. it is now selling for 180000",
+        "but that is not the price. it is now for sale at 180000",
+        "that is not the price now selling for 180000"
       ],
       "new_price_stated": [
         "the new price is 182000",
@@ -350,7 +373,9 @@
         "the flat now costs 182000",
         "price correction to 182000",
         "the price changed to 182000",
-        "now the price is 182000"
+        "now the price is 182000",
+        "the price is now 174000",
+        "the new price is 174000"
       ],
       "price_changed_generic": [
         "the price changed",
@@ -551,11 +576,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15527,
+    "detectors_lines": 15656,
     "agents_md_lines": 4231,
-    "tests_files": 467,
-    "drift_lines": 190993,
-    "chat_rows": 1013,
+    "tests_files": 471,
+    "drift_lines": 191006,
+    "chat_rows": 1060,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -107,6 +107,9 @@ export function foldKnownTypos(text: string): string {
     .replace(/(?<![\p{L}])продац(?=[а-џ])/giu, 'продав')
     .replace(/(?<![\p{L}])prodac(?=[a-z])/giu, 'prodav')
     .replace(/(?<![\p{L}])cate(?![\p{L}])/giu, 'kade')
+    // The same «where» slip written in Cyrillic (generated latin_to_cyrillic
+    // row «цате» from «cate»): ц for к in the short function word only.
+    .replace(/(?<![\p{L}])цате(?![\p{L}])/giu, m => (m[0] === 'Ц' ? 'Каде' : 'каде'))
     // THE «ДБЕ» SLIP (operator brief 2026-12-22, [17:34]: «ДБЕ СПАЛНИ»): the
     // numeral «две» typed with «б» for «в». Word-level only, both scripts; a
     // fused phrase folds after normalizeMc reaches the canonical spelling.
@@ -124,7 +127,16 @@ export function foldKnownTypos(text: string): string {
     .replace(/(?<![\p{L}])шро(?![\p{L}])/giu, m => mapCase(m, 'што'))
     .replace(/(?<![\p{L}])сро(?![\p{L}])/giu, m => mapCase(m, 'што'))
     .replace(/(?<![\p{L}])shro(?![\p{L}])/giu, m => mapCase(m, 'shto'))
-    .replace(/(?<![\p{L}])sro(?![\p{L}])/giu, m => mapCase(m, 'sto'));
+    .replace(/(?<![\p{L}])sro(?![\p{L}])/giu, m => mapCase(m, 'sto'))
+    // THE «В/Ц» SLIP (field capture 2026-12-31: «KOLKU VI E PROCIZIJATA ?»):
+    // «провизија» typed with «ц» for «в». Stem-level and case-preserving so
+    // every inflection (провизијата / провизија / провизии) folds to the
+    // canonical word; Latin and Cyrillic both reach the canonical detector.
+    .replace(/процизиј/giu, m => mapCase(m, 'провизиј'))
+    .replace(/procizij/giu, m => mapCase(m, 'provizij'))
+    // THE «Ш/С» SLIP (same capture: «TOGAS ?»): «тогаш» typed with final с.
+    .replace(/(?<![\p{L}])тогас(?![\p{L}])/giu, m => mapCase(m, 'тогаш'))
+    .replace(/(?<![\p{L}])togas(?![\p{L}])/giu, m => mapCase(m, 'togash'));
 }
 
 export function normalizeMc(text: string): string {

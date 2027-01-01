@@ -1,6 +1,6 @@
 import { AppConfig } from '../config';
 import { canonicalClassPhrase, isBedroomReleaseForm, classPhraseMatch } from '../llm/variantGrammar';
-import { resolveTodayVisitClass, resolveDaySpeechClass, resolveVisitCalendarTermClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseOfferedFollowUpClass, parseRegionFilterClass, parseUnavailableFollowup, parseSoldOrWithdrawn, parseNamedEntityClass, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, parseFindThePropertyHelpfulClass, parsePricesNotSetByAgencyClass, parseInterruptedServeClass, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, parseVisitProtocolForSetClass, parseOneMoreToServeClass, parseTheNextTwoWhenThereIsOneClass, parseSaleRentMismatchClass, parseDiscoveryAnswerClass, parsePropertyTypeFilterClass, parseLocationForSetClass, parseMultipleQuestionsClass, parseFeeNagClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, isOwnerTermAcceptForm, parseSeeYouThereClass, parseDiscoveredFactsClass, parseServedSetPropertyQueryClass, parseServedSetAvailabilityClass, parseProvisionAskClass, parseTwoPropertiesVisitClass, parseVisitProtocolForChosenTwoClass, parseVisitForChosenSetClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass, parseTimeNotAvailableClientChoosesClass, type FindTheHouseResolution, type FindPropertyHelpfulResolution, type InterruptedServeResolution, type SpecificPropertyInfoResolution, type AvailabilityFollowupResolution } from '../llm/v1Classes';
+import { resolveTodayVisitClass, resolveDaySpeechClass, resolveVisitCalendarTermClass, parsePropertyMatchClass, parsePlaceStockClass, resolveListSortClass, sortRowsByListKey, parseServedEntityDeicticClass, parseLandmarkNameClass, parseDiscoveryChangeClass, parseFindTheHouseClass, parseRentNotFeeClass, parseDiscoveryVsHelpfulClass, parseSiteListingClass, parseTheLastOneClass, parsePricePerM2ListClass, parseOfferedFollowUpClass, parseRegionFilterClass, parseUnavailableFollowup, parseSoldOrWithdrawn, parseNamedEntityClass, parsePlatzAreaClass, parseDbeToldYouClass, parsePlaceRingHouseClass, parseWhichNeighborhoodClass, parseNeighborhoodSearchClass, parseMoreExpensiveClass, parseFindThePropertyHelpfulClass, parsePricesNotSetByAgencyClass, parseInterruptedServeClass, parseSpecificPropertyInfoClass, parseAvailabilityFollowupClass, parseVisitProtocolForSetClass, parseOneMoreToServeClass, parseTheNextTwoWhenThereIsOneClass, parseSaleRentMismatchClass, parseDiscoveryAnswerClass, parsePropertyTypeFilterClass, parseLocationForSetClass, parseMultipleQuestionsClass, parseFeeNagClass, parsePriceChangeNagClass, parseOwnerPriceChangeClass, parseOwnerAvailabilityClass, parseOwnerTermConfirmationClass, isOwnerTermAcceptForm, parseSeeYouThereClass, parseDiscoveredFactsClass, parseServedSetPropertyQueryClass, parseServedSetAvailabilityClass, parseProvisionAskClass, parseTwoPropertiesVisitClass, parseVisitProtocolForChosenTwoClass, parseVisitForChosenSetClass, parseOwnerAnswerUnderstandingClass, parseOwnerAvailabilityAndTimeClass, parseBookingWithoutConfirmationClass, parseTimeNotAvailableClientChoosesClass, ownerAvailabilityStatusFromText, type FindTheHouseResolution, type FindPropertyHelpfulResolution, type InterruptedServeResolution, type SpecificPropertyInfoResolution, type AvailabilityFollowupResolution } from '../llm/v1Classes';
 import { legalCostItems, extractArithmetic, extractPropertyArithmetic, extractArithmeticCompound, applyPropertyArithmetic, formatArithmeticNumber, parseSortFilter, applySortFilter, type PropertyArithmeticSpec, type ArithmeticResult } from '../llm/deterministic';
 import { namesVisitTerms } from '../llm/visitTerms';
 import { detectMoreInfoAsk, buildMoreInfoAnswer } from '../llm/moreInfo';
@@ -37,7 +37,7 @@ import {
 } from '../llm/partialDescription';
 import { PropertyService, Property, normalizeLocation, locMatches, locPrep, isAddressUnknown, mkTimePhrase, placeLooseKey, pricePerM2, monthlyRent, rentUnitWord, isSmallUnit, rowsInArea, numberedAreasNamed, isNumberedArea, feedArea, interleaveMixedPairs, interleaveServicePairs, adText, textNamesPlace, recallStreetMatches, areaKey, extractPlacePhrases, inArea, adArea, isAdDefinedArea, detectWhichOfBatchPlace, budgetAmount, availabilityOf, withinRememberedPrice, withinBudgetCeiling, NearRing, isNewBuildingProperty, propertyEnteredAt } from '../data/properties';
 import { KNOWN_NEIGHBORHOODS, AGENT_ATTENDS_VIEWING_ANSWER, AGENT_ATTENDS_VIEWING_KEY, AGENCY_IDENTITY_ANSWER, FEATURE_OWNER_CHECK, detectAgentAttendanceAsk, detectAgencyIdentityAsk, BUSINESS_BUDGET_ASK_KEY, BUSINESS_BUDGET_ASK_FALLBACK, detectBusinessBudgetAsk, PRICE_EVAL_CHEAP_KEY, PRICE_EVAL_CHEAP_FALLBACK, PRICE_EVAL_EXPENSIVE_KEY, PRICE_EVAL_EXPENSIVE_FALLBACK, detectPriceEval, isMoneyWithoutTarget, MONEY_CLARIFY_KEY, MONEY_CLARIFY_FALLBACK, cheapLaneConflict, detectAgreement, detectRejection, isPoiConfirmQuestion, extractPoiConfirmPlace, detectBareLocationAsk, detectWidenIntent, detectExplicitWiden, detectSameAreaWiden, detectOtherAreaWiden, detectLocation, detectLocationConfirm, isLocationConfirmMarker, detectWhereIs, detectSurroundingsAsk,  detectNearbyAsk, isOptionsFollowUp, detectExactAddressAsk, isKadeTocno,  detectOwnerContact, detectContactRequest, detectSeeOffers, detectPomaloAsk, detectBudgetUpAsk, detectSmallerPerM2Ask, detectGolemComplaint, detectAvailabilityAsk, detectDeicticAvailabilityAsk, detectArrangementRecall, detectArrangementPlanning, detectNumberUnknownRecall, detectSimilarAsk, EB_NAMED_RE,  detectFeeWhy, detectFeeComplaint, detectFeeSurprise, detectFeeChargePushback, detectFeeNag, detectFeeFirstTime, detectFeeAnaphoricRefusal, detectFeeUniversalClaim, detectInvestmentOpinion, isGenuineQuestion, detectPriceAsk, detectPriceFreshness, detectBudget, detectCountBudget, isWhereLandmarkQuestion, extractWhereLandmarkPlace, detectUnknownLandmark, isDistanceQuestion, extractDistancePlace, extractDistancePlaces, extractBareDistancePlace, isAreaOfPlaceQuestion, namesPriceExtreme, extractAreaOfPlaceQuestion,  detectMarketPriceAsk, detectMarketLevelFollowUp, detectGeneralMarketClarify, hasMarketTypePlural, isMarketRentWordAsk, detectMarketMemoryAsk, memoryTypeNoun, memoryRentSegment, detectNearestOfShown,
-  distanceAskIsPlural, ownerAvailabilitySignal, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectOwnerContactSourceQuestion, detectOwnerCommunicationDateQuestion, detectPriceChangeComplaint, classifyOwnerPriceTermDecision, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
+  distanceAskIsPlural, ownerAvailabilitySignal, isOwnerQuestion, isOwnerAvailabilityOnly, isOwnerWorkReason, detectOwnerVerdict, detectOwnerContactSourceQuestion, detectOwnerCommunicationDateQuestion, detectOwnerSystemEntryQuestion, detectOwnerQaQuestion, detectPriceChangeComplaint, classifyOwnerPriceTermDecision, detectAvailabilityPlural, detectBareEbFollowup, detectMultiVisitIntent, detectVisitDayChoice, detectPluralPropertyAsk, detectPostBookingAck, detectPluralViewingWish, namedVisitEbs, detectParkVisit,
   detectPairReferent, detectIdentifyByFigure, detectOtherFlatAsk, detectPluralFlatAsk,
   memoryAmountText, detectPriceExtremeAsk, extractPriceExtremeQuery,  detectExhaustedFollowUp, detectRemark, detectPropertyOpinion, detectEnthusiasm, detectSuggestAlternatives, detectOfftopic, detectDefer, detectNegotiate, detectProvisionAsk, detectProvisionWho, detectProvisionAgencyWho, detectNegatedFeePay, detectProvisionResistance, detectDrugAlternative, detectSchedulingFlex, detectVagueTime, detectWorkdaysQuestion, detectEscalation, detectDocumentsAsk, detectMortgageAsk, detectNeighborhoodAsk, detectAreaHaveAsk, detectAnythingAreaAsk, detectWhichAreaHas, detectComparison, detectFeatureAsk, detectResultSetQuestion, detectBedroomsRange, detectVisitCancellation, detectVisitTime, detectPropertyInterest, detectPropertySelection,  detectPropertyDescription, detectSeenListingRecall, detectRecallCategory, splitRecallCategories, detectPlaceOfferAsk, recallCarriesFigure, detectVisitInterest, detectVisitRequest, detectBothServices, detectService, detectBusiness, detectHouse, detectPlac, detectYardNeed, detectResidentialNeed, detectEyeCatch, detectPositiveEval, detectUnderstatedPositive, detectPriceReference, detectPricePriority, detectCheaperSearch, detectEbPriceAssertion, extractEbPriceAssertion, detectLocationNag, detectFeePaymentAgreement, detectWhyFollowUp, lastReplyWasNearby, lastReplyWasExhausted, mentionsMore, hasProximityAnchor, hasWhereWord, extractSlots, fsmRequired, mentionsLandmark,  detectNearCenter, namesCenterOutsideNearPhrase, detectRingElimination, CENTER_RING, hasDayWord, detectWaitingAck, detectOwnerContactHold, detectSendToOwnerAsk, GREETING_ONLY_RE, extractRentMath, computeRentMath, detectTotalCostAsk,   detectMoreOptions, detectMoreStockRequest, detectShowRemaining, detectRemainderOrder, detectRemainderContinue, detectShownBatchCount, detectNoSeenShowMe, detectBareBothAnswer, detectMeetingSpotAsk, detectNegatedAgreement, detectFeeRules, detectFeeTotalCost, detectFeeAmountAsk, detectFeeScalingAsk, detectFeeAcceptance, extractNamedEbs,  detectBye, detectSoftRefusal,   detectVisitTimingQuestion, detectSinglePropertyVisitAsk, detectExplicitCancel, proposesVisitTerm, detectTimeRejection,  detectExitCheck, detectContactMechanicsChallenge, extractPoiWish, extractPoiWishCandidates, extractPoiListCandidates, isPlaceSearchPivot, detectWhichPropertyAsk, detectPropertyChoice, isFeeTraffic, isFeeFrame, detectDescribeAsk, detectContact, isPlausibleName, isValidPhone, detectLocatePick, detectCloseRemarkToBatch, detectRentTermsAsk, detectFeePerPropertyAsk, feeArithmeticCount, namesVisitAnchor, extractInventoryPlace, detectPropertyTypeWord, stripTrailingPropertySpec, detectFlat, detectInventoryAsk, detectInventoryOptionsAsk, detectSizeWaived, detectBudgetWaived, detectSmallerOfferAsk, detectBareCriterionDismissal, detectToldYouNag, detectForgotNumber, detectBareBedroomCount, roomsFromBedrooms, purchaseBudgetMagnitude,  detectStockContradiction, detectStockAbsenceAsk, detectNewBuildingCriterion, detectVisitConditionsAsk, detectStockSizeAsk, detectPriceFloor, isNonClientNotice, detectSetConfirmationAsk, detectComparisonRequest, PURCHASE_MIN_PLAUSIBLE_EUR, PURCHASE_MIN_PLAUSIBLE_EUR_PER_SQM } from '../llm/deterministic';
 import { resolveBareAnswer } from '../llm/bareNumber';
@@ -106,9 +106,9 @@ import {
   serviceLabel,  VISIT_TIME_QUESTION, VISIT_DAY_CHOICE_ASK, VISIT_SPLIT_ASK, visitDayAsk, OWNER_CHECK_ACK, PATIENCE_LINE,
   mergeOwnerTerm,
   FEE_GRACEFUL_CLOSE, SEE_YOU_THERE_ANSWER, QUEUED_CONFIRM, buildVisitConfirmation, buildContactAsk,
-  buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck, buildOwnerContactSourceAnswer, buildOwnerCommunicationDateAnswer, formatOwnerEnteredDate,
+  buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck, buildOwnerContactSourceAnswer, buildOwnerCommunicationDateAnswer, buildOwnerSystemEntryAnswer, buildOwnerQaAnswer, formatOwnerEnteredDate,
   buildOwnerAlternativeTimeAsk, buildOwnerAlternativeTimeHold,
-  ownerPropertyLabels, buildWhereIsAnswer, feeLadder, buildFeeRule, FALLBACKS, NO_MATCH_LINE, normalizeOwnerTime, renderVisitTerm,
+  ownerPropertyLabels, buildWhereIsAnswer, feeLadder, buildFeeRule, buildFeeDecision, FALLBACKS, NO_MATCH_LINE, normalizeOwnerTime, renderVisitTerm,
   buildBusinessOfferLine, buildBusinessNearIntro, buildBusinessNoneNear,
   PROPERTY_NOT_FOUND_LINE, FEED_UNAVAILABLE_LINE, NO_MORE_ALTERNATIVES_LINE,
   LAST_INFO_PREFIX, DIRECTION_PIVOT_LINE, LOCATE_FIRST_ASK, LOCATE_DETAILS_ASK,
@@ -3545,7 +3545,7 @@ export class InboundHandler {
    *  question, with the area lock marked drained (its «да» widens). */
   private async locateNextOptions(session: ChatSession): Promise<{ reply: string; bankKey?: string; shown: Property[] }> {
     const price = session.slots.budget ? Number(session.slots.budget.replace(/[^\d]/g, '')) : undefined;
-    const pool = await this.deps.properties.closestMatches({
+    const rawPool = await this.deps.properties.closestMatches({
       location: session.slots.location,
       price,
       sqm: session.slots.sqm,
@@ -3555,6 +3555,18 @@ export class InboundHandler {
       plac: session.slots.plac === true,
       service: session.slots.service,
       exclude: session.slots.presentedIds ?? [],
+    });
+    // WIDEN EXCLUSION: when the client said yes to another neighbourhood, the
+    // drained area must not be served back under the widen. Filtering here
+    // (not only dropping `location`) is what closes the 12:19 contradiction:
+    // «немам друга слична во Центар» followed by EB 95/74 in Center.
+    const excludedArea = session.slots.widenExcludeArea;
+    const excludedAnchor = session.slots.widenExcludeAnchor;
+    const pool = rawPool.filter(p => {
+      if (excludedArea && locMatches(String(p.location ?? ''), excludedArea)) return false;
+      if (excludedAnchor && typeof p.lat === 'number' && typeof p.lon === 'number'
+        && this.placeDistM(excludedAnchor, p.lat, p.lon) <= NEAR_ANCHOR_SCOPE_M) return false;
+      return true;
     });
     // THE CATEGORY SURVIVES THE «НЕ» (the [09:59] capture): after гapсоњери
     // were offered, the next closest by price was a трисобен — a flat hunt
@@ -4427,6 +4439,8 @@ export class InboundHandler {
       s.location = undefined;
       s.streetArea = undefined;
       s.areaAlternative = undefined;
+      s.widenExcludeArea = undefined;
+      s.widenExcludeAnchor = undefined;
       s.ladderKey = undefined;
     }
     if (!followUp) this.applyRegionCriteria(s, text);
@@ -5485,19 +5499,45 @@ export class InboundHandler {
     this.clearStaleCardPromise(session);
 
     const termIso = (d: Date): string => this.v1IsoDate(d);
+    const priorVt = (s.visitTime ?? '').trim();
+    const priorNamesDay = priorVt.length > 0
+      && (hasDayWord(priorVt) || hasCalendarDate(priorVt) || /\d{1,2}[./]\d{1,2}/u.test(priorVt));
+    const priorDayParsed = priorNamesDay ? parseVisitDateTime(priorVt, now) : undefined;
     if (calTerm) {
+      // A CALENDAR DATE COMPLETES A CLOCK ALREADY ON FILE (the 2026-12-31
+      // capture): «4» stored 16:00 and «7 JANUAR» overwrote the slot with a
+      // date-only canonical, so Lina asked for the hour she had just heard.
+      // The date wins; a stored clock is carried onto it.
+      const priorClock = !calTerm.hasClock && priorVt && hasClockHint(priorVt)
+        ? parseVisitDateTime(priorVt, now)
+        : undefined;
+      let canonical = calTerm.canonical;
+      let clock = calTerm.time;
+      if (priorClock) {
+        const [yy, mm, dd] = calTerm.dateIso.split('-').map(Number);
+        const combined = new Date(yy!, (mm ?? 1) - 1, dd ?? 1, priorClock.getHours(), priorClock.getMinutes());
+        canonical = formatVisitDate(combined);
+        clock = formatVisitClock(combined);
+      }
       s.visitDayMemory = {
         dateIso: calTerm.dateIso, dayLabel: calTerm.dayLabel,
         phrase: calTerm.variant, recordedAt: Date.now(),
       };
-      s.visitTime = calTerm.canonical;
+      s.visitTime = canonical;
       s.visitProposal = {
-        dateIso: calTerm.dateIso, time: calTerm.time, dayLabel: calTerm.dayLabel,
-        oneTurn: false, canonical: calTerm.canonical, recordedAt: Date.now(),
+        dateIso: calTerm.dateIso, time: clock, dayLabel: calTerm.dayLabel,
+        oneTurn: false, canonical, recordedAt: Date.now(),
         operatorNotified: session.slots.visitProposal?.operatorNotified,
       };
     } else if (said !== undefined) {
-      const parsed = parseVisitDateTime(said, now) ?? parseVisitDateTime(foldKnownTypos(said), now);
+      let parsed = parseVisitDateTime(said, now) ?? parseVisitDateTime(foldKnownTypos(said), now);
+      if (parsed && priorDayParsed && !hasDayWord(said) && !hasCalendarDate(said)
+        && !/\d{1,2}[./]\d{1,2}/u.test(said)) {
+        // A DAY-LESS CLOCK KEEPS THE DAY ALREADY ON FILE (same day-confirmation
+        // rule as the bare-number lane): «VO CETIRI» after a calendar date is
+        // that date at 16:00, never today.
+        parsed = new Date(priorDayParsed.getFullYear(), priorDayParsed.getMonth(), priorDayParsed.getDate(), parsed.getHours(), parsed.getMinutes());
+      }
       if (parsed) {
         const label = `${weekdayName(parsed)}, ${formatDateOnly(parsed)}`;
         s.visitDayMemory = {
@@ -8388,7 +8428,12 @@ export class InboundHandler {
     // (the answers are merged per stop, so a slow owner never blocks the others
     // from being asked). The CLIENT is not left in the dark meanwhile: one
     // status bump names the flats still being checked (see routeStatusLine).
-    if (live.some(s => s.status === 'asked')) {
+    const openAsked = live.filter(s => s.status === 'asked');
+    // AVAILABILITY-ONLY STOPS DO NOT BLOCK THE ROUTE (the 10:58 capture): the
+    // owner answered the AVAILABILITY question, not the term. His stop stays
+    // asked (flagged availabilityOnly) while the next owner is released; only a
+    // real term question in flight pauses the round.
+    if (openAsked.some(s => s.availabilityOnly !== true)) {
       // AN «ОК» IS NOT SILENCE (the [21:45] capture): one owner confirmed and
       // the chat said nothing at all for the rest of the round — the operator
       // read it as «she freezes after he says ok», and the client waited half an
@@ -8397,7 +8442,7 @@ export class InboundHandler {
       // state (`progressKey`), and never asks a question (the plan that follows
       // does).
       void this.routeProgressLine(session, plan, live);
-      void this.routeStatusLine(session, live.filter(s => s.status === 'asked'));
+      void this.routeStatusLine(session, openAsked);
       return;
     }
     // THE BUDGET (3 questions per owner) — spent without a usable hour, he
@@ -8426,7 +8471,18 @@ export class InboundHandler {
           out: s.status === 'dropped',
         })),
       });
-    if (decision.kind !== 'ask') { void this.finishChain(session); return; }
+    if (decision.kind !== 'ask') {
+      // A STOP STILL WAITING FOR ITS TERM KEEPS THE ROUTE OPEN: never solve and
+      // offer a route that leaves out an available flat whose owner just has
+      // not answered the hour yet. The progress line names what is confirmed
+      // and what is still open.
+      if (live.some(s => s.status === 'asked' && s.availabilityOnly === true)) {
+        this.deps.sessions.set(session);
+        void this.routeProgressLine(session, plan, live);
+        return;
+      }
+      void this.finishChain(session); return;
+    }
     const asked: Array<{ eb: number; hour: number; priorTerm?: string }> = [];
     // THE FIRST OWNER ASKED IS THE FIRST FLAT HE NAMED (the [14:36] capture):
     // the route solver's order is the solver's, and a client who said «76 и 50»
@@ -8450,6 +8506,7 @@ export class InboundHandler {
         ? this.chainTermFor(plan, stop.askedHour)
         : undefined;
       stop.status = 'asked';
+      stop.availabilityOnly = undefined;
       stop.asks = (stop.asks ?? 0) + 1;
       stop.askedAt = Date.now();
       stop.askedHour = ask.hour;
@@ -8468,6 +8525,12 @@ export class InboundHandler {
     plan.roundAt = Date.now(); // every round stamps its own wait
     if (asked.length === 0) {
       this.deps.sessions.set(session);
+      // The only ask decided was for a stop already waiting on its term
+      // (availabilityOnly, skipped above): never finish the route without it.
+      if (live.some(s => s.status === 'asked' && s.availabilityOnly === true)) {
+        void this.routeProgressLine(session, plan, live);
+        return;
+      }
       void this.finishChain(session);
       return;
     }
@@ -8516,11 +8579,24 @@ export class InboundHandler {
     }
     const consentHours = explicitConsent
       ? buildFreeSlots(explicitConsent).map(s => new Date(s.start).getHours()) : undefined;
-    if (verdict.status === 'ok' || verdict.status === 'available') {
+    if (verdict.status === 'ok') {
       stop.status = 'ok';
+      stop.availabilityOnly = undefined;
       stop.hours = consentHours && consentHours.length > 0 ? consentHours : [stop.askedHour ?? plan.targetHour];
       console.log(`[slot-offer] owner ${eb} consent=${explicitConsent ? (explicitConsent.allDay ? 'all-day' : `${explicitConsent.from}-${explicitConsent.to}`) : 'single-hour'} hours=${(stop.hours ?? []).join(',')}`);
+    } else if (verdict.status === 'available') {
+      // AVAILABILITY IS NOT TERM CONSENT (the 10:58 capture): keep the stop
+      // asked, flag it availabilityOnly, release the other owners and re-ask
+      // THIS owner for the term. Never mark `ok`, never tell the client the
+      // term was confirmed.
+      stop.availabilityOnly = true;
+      stop.askedAt = Date.now();
+      this.deps.sessions.set(session);
+      this.advanceChain(session);
+      void this.serveOwnerTermAsk(session, eb);
+      return undefined;
     } else if (verdict.status === 'counter') {
+      stop.availabilityOnly = undefined;
       // THE MERGED TERM names the day he actually offered (his words were
       // completed with the day of the stop he was asked about).
       const phrase = (ownerTerm ?? verdict.ownerTime ?? '').trim();
@@ -9053,6 +9129,51 @@ export class InboundHandler {
     session.slots.streetWidenScope = undefined;
     session.slots.categoriesServedGeo = undefined;
     if (typeof anchor === 'string') console.log(`[fee-scaling] stale anchor '${anchor}' cleared on fee topic`);
+  }
+
+  /** Drop every geography a PREVIOUS search left behind (place pins, street
+   *  legs, area alternative, pair/queues metadata, widen exclusion). The
+   *  caller then sets the new profile's own location if it has one. Used by
+   *  the gone-property alternative search and the exhausted-area widen so an
+   *  old anchor can never empty (or re-fill) the new pool. */
+  private clearSearchGeography(session: ChatSession): void {
+    const s = session.slots;
+    s.location = undefined;
+    s.poiAnchor = undefined;
+    s.poiArea = undefined;
+    s.poiPlaces = undefined;
+    s.poiAnchorTooFar = undefined;
+    s.poiTooFarAsk = undefined;
+    s.poiTooFarAnchor = undefined;
+    s.poiWidenScope = undefined;
+    s.poiAutoArea = undefined;
+    s.poiNearestM = undefined;
+    s.poiNearestId = undefined;
+    s.poiNearestEb = undefined;
+    s.poiRadiusM = undefined;
+    s.clarifyAnchor = undefined;
+    s.streetAnchor = undefined;
+    s.streetAnchors = undefined;
+    s.streetArea = undefined;
+    s.areaAlternative = undefined;
+    s.regionFilter = undefined;
+    s.pairAnchorOf = undefined;
+    s.pairAlsoNearOf = undefined;
+    s.pairStreetOf = undefined;
+    s.pairEmpty = undefined;
+    s.pairEmptySaid = undefined;
+    s.pairNearMiss = undefined;
+    s.pairNearMissSaid = undefined;
+    s.streetBandAsk = undefined;
+    s.streetWidenScope = undefined;
+    s.categoriesServedGeo = undefined;
+    s.placeCategoryEmpty = undefined;
+    s.placeCategorySaid = undefined;
+    s.placeCategoryShown = undefined;
+    s.placeCategoryNote = undefined;
+    s.categoryDrainNote = undefined;
+    s.widenExcludeArea = undefined;
+    s.widenExcludeAnchor = undefined;
   }
 
   /** FORGET A CITY ANCHOR AN OLD SESSION STILL HOLDS (see processMessage).
@@ -14980,6 +15101,8 @@ export class InboundHandler {
       s.streetArea = undefined;
       s.clarifyAnchor = undefined;
       s.areaAlternative = undefined;
+      s.widenExcludeArea = undefined;
+      s.widenExcludeAnchor = undefined;
       s.lastNamedSet = undefined;
       s.cheaperChoicePending = undefined;
       s.moreChoicePending = undefined;
@@ -16109,8 +16232,15 @@ export class InboundHandler {
           // than the earlier search ceiling — a client who was looking at
           // 92.000 is shown the 85–106k cohort, closest first (candidates()
           // orders by distance to the budget).
+          // The previous search's place/street anchors (e.g. «кај Скопјанка
+          // или Илинденска») are NOT this search's geography: they made the
+          // pair queue measure every Center row against the old mall/street
+          // and report Center empty (the 12:19 contradiction). Clear them
+          // before building the gone profile.
+          const goneLoc = goneProp.location ?? session.slots.location;
+          this.clearSearchGeography(session);
           session.slots.service = goneProp.service ?? session.slots.service;
-          session.slots.location = goneProp.location ?? session.slots.location;
+          session.slots.location = goneLoc;
           session.slots.bedrooms = goneProp.bedrooms;
           session.slots.bedroomsMin = undefined;
           session.slots.bedroomsMax = undefined;
@@ -16129,6 +16259,8 @@ export class InboundHandler {
           session.slots.ladderQueue = [];
           session.slots.alternativesExhausted = false;
           session.slots.areaExhausted = false;
+          session.slots.widenExcludeArea = undefined;
+          session.slots.widenExcludeAnchor = undefined;
           session.state = 'presentation';
           const similar = await this.loadProps(session, false, false);
           let answer: string;
@@ -23252,11 +23384,17 @@ export class InboundHandler {
     // repeating the conjunction.
     if (routedLane() === 'LOCATE_WIDEN') {
       routeLog(chatId, text, 'LOCATE_WIDEN');
+      const drainedArea = session.slots.location ?? session.slots.poiArea;
+      const drainedAnchor = session.slots.clarifyAnchor
+        ?? session.slots.pairAnchorOf?.[String(session.slots.describedEbs?.[0] ?? '')];
       session.slots.areaExhausted = false;
-      session.slots.location = undefined;
-      session.slots.poiArea = undefined;
-      session.slots.poiAnchor = undefined;
-      session.slots.clarifyAnchor = undefined;
+      this.clearSearchGeography(session);
+      // Remember what was just called drained so the widen genuinely moves to
+      // another area; locateNextOptions filters it out of its pool.
+      if (drainedArea) session.slots.widenExcludeArea = drainedArea;
+      if (!drainedArea && drainedAnchor) {
+        session.slots.widenExcludeAnchor = { name: drainedAnchor.name, lat: drainedAnchor.lat, lon: drainedAnchor.lon };
+      }
       const next = await this.locateNextOptions(session);
       let answer = next.reply;
       if (next.shown.length === 0) {
@@ -30241,7 +30379,7 @@ ${contactReminder}`;
     const pending = this.ownerPendingCleanPriceQuestion(session);
     if (!pending || pending.eb !== eb) return undefined;
     const proposed = this.ownerAskTerm(chatId, eb);
-    const verdict = detectOwnerVerdict(text, proposed, { awaitingCleanPrice: true });
+    const verdict = detectOwnerVerdict(text, proposed, { awaitingCleanPrice: true, classAnswers: true });
     if (verdict?.answerType !== 'price_changed' || verdict.price === undefined) return undefined;
     return verdict;
   }
@@ -30527,7 +30665,9 @@ ${contactReminder}`;
     // (the question is not a verdict and the client hears nothing).
     const asksContactSource = detectOwnerContactSourceQuestion(text);
     const asksCommunicationDate = detectOwnerCommunicationDateQuestion(text);
-    if (asksContactSource || asksCommunicationDate) {
+    const asksSystemEntry = detectOwnerSystemEntryQuestion(text);
+    const ownerQa = detectOwnerQaQuestion(text);
+    if (asksContactSource || asksCommunicationDate || asksSystemEntry) {
       const parts: string[] = [];
       if (asksContactSource) parts.push(buildOwnerContactSourceAnswer(liveEb));
       if (asksCommunicationDate) {
@@ -30536,6 +30676,36 @@ ${contactReminder}`;
           ? (session.slots.ownerPropertyEnteredAt?.[String(liveEb)] ?? (prop ? propertyEnteredAt(prop) : undefined))
           : undefined;
         parts.push(buildOwnerCommunicationDateAnswer(formatOwnerEnteredDate(enteredRaw)));
+      }
+      if (asksSystemEntry) parts.push(buildOwnerSystemEntryAnswer());
+      // COMPOUND CONTACT-SOURCE + AVAILABILITY (2026-12-31 capture: «USTE GO
+      // IMAM STANOT . OD KADE VI E BROJOT ?»): the owner answered the
+      // availability ask AND asked where we got his number. Answering only the
+      // source ignored the availability statement and stopped the funnel with
+      // two questions still owed (clean price + visit term). Record the
+      // availability half, acknowledge it, and ask BOTH the clean price and the
+      // term — the owner is never left hanging on one half of his sentence.
+      // Question-only forms («DALI E DOSTAPNA ? OD KADE …») yield no status and
+      // keep the pure contact-source behavior.
+      const availability = liveEb !== undefined ? ownerAvailabilityStatusFromText(text) : undefined;
+      if (liveEb !== undefined && availability) {
+        const prop = this.ownerPropertyFor(liveEb, session, ownerProp);
+        const rawSvc = prop?.service ?? session.slots.service;
+        const service = rawSvc === 'buy' || rawSvc === 'rent' ? rawSvc : undefined;
+        this.recordOwnerAvailability(session, chatId, liveEb, availability, text, undefined, true);
+        if (availability === 'available') {
+          const term = this.routeTermFor(session, liveEb)
+            ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+          const clean = ownerCleanPriceOf(prop);
+          session.slots.ownerAskCleanPrice = clean;
+          this.deps.sessions.set(session);
+          parts.push(buildOwnerAvailabilityAck(liveEb, term, this.recentOwnerLines(chatId)));
+          parts.push(buildOwnerCleanPriceAsk(clean, service));
+        } else {
+          parts.push(availability === 'sold'
+            ? `Забележав дека недвижноста (Евидентен број ${liveEb}) е продадена.`
+            : `Забележав дека недвижноста (Евидентен број ${liveEb}) повеќе не е достапна.`);
+        }
       }
       return parts.join(' ');
     }
@@ -30620,6 +30790,21 @@ ${contactReminder}`;
     const askAgain = !shownTerm
       ? `Прашав дали е достапна недвижноста${prop} за посета. Дали е слободна, и кој термин Ви одговара?`
       : `Прашав дали Ви одговара посета во ${shownTerm}${prop}. Дали е слободен тој термин?`;
+    // THE OWNER'S INFORMATIONAL FOLLOW-UP (ANA protocol reuse): answer the
+    // question from the approved owner-Q&A pools, then repeat the pending
+    // availability/term ask. State, the pending check and the client all stay
+    // untouched — this is the owner's lane only.
+    if (ownerQa) {
+      const qaProp = this.ownerPropertyFor(liveEb, session, ownerProp);
+      const rawSvc = qaProp?.service ?? session.slots.service;
+      const service = rawSvc === 'buy' || rawSvc === 'rent' ? rawSvc : undefined;
+      const cleanPrice = ownerCleanPriceOf(qaProp);
+      const answer = buildOwnerQaAnswer(ownerQa, {
+        service, recent: this.recentOwnerLines(chatId), text,
+        cleanPrice, eb: liveEb,
+      });
+      return `${answer} ${askAgain}`;
+    }
     // A PURE GREETING IS NEVER A VERDICT — not even when it carries a time word:
     // «DOBRO VECER» holds «вечер», which the owner parser reads as a vague clock
     // («вечер» = this evening), so the verdict guard below swallowed the greeting
@@ -30816,7 +31001,7 @@ ${contactReminder}`;
     // agreed: the address check stayed pending forever (client never got
     // Turn 2/3) and a CORRECTION was dropped entirely (visit audit #5).
     if (liveEb !== undefined && this.visits) {
-      const pendingAddr = this.visits.pendingAddressConfirm(session.chatId);
+      const pendingAddr = this.visits.pendingAddressConfirm(session.chatId, liveEb);
       if (pendingAddr != null) {
         const addr = detectOwnerAddressReply(text);
         if (addr) {
@@ -30848,18 +31033,21 @@ ${contactReminder}`;
     // checks the refusal before the bare «да» agreement family.
     const asksContactSource = detectOwnerContactSourceQuestion(text);
     const asksCommunicationDate = detectOwnerCommunicationDateQuestion(text);
-    const asksOwnerSourceOrDate = asksContactSource || asksCommunicationDate;
+    const asksSystemEntry = detectOwnerSystemEntryQuestion(text);
+    const asksOwnerQa = detectOwnerQaQuestion(text) !== undefined;
+    const asksOwnerFact = asksContactSource || asksCommunicationDate || asksSystemEntry || asksOwnerQa;
     const pendingVerdict = liveEb !== undefined
       ? this.ownerPendingPriceVerdict(session.chatId, liveEb, text) : undefined;
-    // The contact-source / entry-date class is a QUESTION, never a verdict —
-    // even when a typo or a leading «DA LI» could look like agreement to the
-    // generic verdict parser. It is answered below, to the owner only.
-    let verdict = asksOwnerSourceOrDate ? undefined : (pendingVerdict ?? detectOwnerVerdict(text, proposed));
+    // The contact-source / entry-date / owner-Q&A classes are QUESTIONS, never
+    // verdicts — even when a typo, a modal «може», or a leading «DA LI» could
+    // look like agreement to the generic verdict parser. They are answered
+    // below, to the owner only.
+    let verdict = asksOwnerFact ? undefined : (pendingVerdict ?? detectOwnerVerdict(text, proposed, { classAnswers: true }));
     // A pending clean-price question is not cancelled by an availability
     // answer: the owner says the flat is still available, the client hears it,
     // and the clean-price question stays open for the next line (the
     // 2026-12-29 capture).
-    if (!asksOwnerSourceOrDate && !verdict && liveEb !== undefined) {
+    if (!asksOwnerFact && !verdict && liveEb !== undefined) {
       const pendingQ = this.ownerPendingCleanPriceQuestion(session);
       if (pendingQ?.eb === liveEb) {
         const availHit = parseOwnerAvailabilityAndTimeClass(text, proposed);
@@ -30894,10 +31082,10 @@ ${contactReminder}`;
     }
     // Everything else is HIS message, answered by the one answer seam (greeting,
     // «is it today?», the agency question, the availability half). The property
-    // is fetched for the contact-source / entry-date class so its created_at
-    // reaches the answer even when the feed cache was cold.
+    // is fetched for every owner-fact question so its service and created_at
+    // reach the answer even when the feed cache was cold.
     let ownerProp: Property | undefined;
-    if (liveEb !== undefined && asksOwnerSourceOrDate) {
+    if (liveEb !== undefined && asksOwnerFact) {
       ownerProp = this.ownerPropertyFor(liveEb, session)
         ?? await this.deps.properties.getById(liveEb).catch(() => undefined)
         ?? await this.deps.properties.getByEb(liveEb).catch(() => undefined);
@@ -31328,16 +31516,28 @@ ${contactReminder}`;
     if (session.slots.propertyId === undefined && session.slots.interestedPropertyId === undefined
       && (session.slots.presentedIds?.length ?? 0) === 0) return false;
     const served = this.serveFeeNagLadder(session);
+    // HEDGED YES IS A NAG (the [10:52] capture: «MNOGU VI E OVA AMA AJDE»): the
+    // operator's safety rule — a complaint with a possibility of yes burns one
+    // rung, never reads as consent or contact collection, and the reply asks
+    // for a CLEAR decision on the next turn (fee.decide). The 4th nag still
+    // closes gracefully via the ladder.
+    const hedged = classified.form === 'hedged_yes_nag' && served.bankKey !== 'fee.graceful.close';
+    const reply = hedged
+      ? (pickVariant('fee.decide', { recent: assistantTexts(session) }) ?? buildFeeDecision())
+      : served.reply;
+    const bankKey = hedged ? 'fee.decide' : served.bankKey;
     if (classified.cls === 'fee-nag-deterministic') {
-      console.log(`[fee-nag-deterministic] fee-nag resolved: the deterministic fee-nag answer; not the LLM; form=${classified.form}; bank=${served.bankKey}; rung=${served.rung}`);
+      console.log(`[fee-nag-deterministic] fee-nag resolved: the deterministic fee-nag answer; not the LLM; form=${classified.form}; bank=${bankKey}; rung=${served.rung}`);
+    } else if (hedged) {
+      console.log(`[fee-nag-not-caught] fee-nag caught: the hedged complaint (possibility of yes) treated as a nag; the clear decision asked; not the contact collection; form=${classified.form}; bank=${bankKey}; rung=${served.rung}`);
     } else {
-      console.log(`[fee-nag-not-caught] fee-nag caught: the fee complaint; the deterministic fee-nag answer; not the contact collection; form=${classified.form}; bank=${served.bankKey}; rung=${served.rung}`);
+      console.log(`[fee-nag-not-caught] fee-nag caught: the fee complaint; the deterministic fee-nag answer; not the contact collection; form=${classified.form}; bank=${bankKey}; rung=${served.rung}`);
     }
     routeLog(chatId, text, classified.cls === 'fee-nag-deterministic' ? 'FEE_NAG_DETERMINISTIC' : 'FEE_NAG_NOT_CAUGHT');
     pushHistory(session, { role: 'user', text }, this.cfg.maxHistory);
-    pushHistory(session, { role: 'assistant', text: served.reply }, this.cfg.maxHistory);
+    pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
-    await this.sendRaw(session, served.reply, 'deterministic:fee-nag-class');
+    await this.sendRaw(session, reply, 'deterministic:fee-nag-class');
     return true;
   }
 
@@ -31553,7 +31753,7 @@ ${contactReminder}`;
       // price changed. The app row is written above; the client hears the new
       // agency price (never the old one); the visit decision is armed; and the
       // OWNER is re-asked about the term, quoting the NEW clean price.
-      const rawTerm = session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+      const rawTerm = this.routeTermFor(session, eb) ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
       const termText = rawTerm ? normalizeOwnerTime(rawTerm) : '';
       const cleanFmt = cleanNew.toLocaleString('en-US');
       const agencyFmt = newFinal.toLocaleString('en-US');
@@ -31585,7 +31785,7 @@ ${contactReminder}`;
       console.log(`[owner-price-change] still available and price changed: clean ${cleanFmt} -> agency ${agencyFmt}; availability recorded; client informed; visit decision armed; owner re-asked about the term; eb=${eb}; control=${localControlDate()}; form=${verdict.answerForm}`);
       return ask;
     }
-    const rawTerm = session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+    const rawTerm = this.routeTermFor(session, eb) ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
     const termText = rawTerm ? normalizeOwnerTime(rawTerm) : '';
     const cleanFmt = cleanNew.toLocaleString('en-US');
     const agencyFmt = newFinal.toLocaleString('en-US');
@@ -31753,7 +31953,7 @@ ${contactReminder}`;
     });
     const priceText = price !== undefined && Number.isFinite(price)
       ? `, цената е ${price.toLocaleString('en-US')} евра` : '';
-    const rawTerm = session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+    const rawTerm = this.routeTermFor(session, eb) ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
     const termText = rawTerm ? normalizeOwnerTime(rawTerm) : '';
     if (verdict.answerForm === 'availability_price_same') {
       // AVAILABILITY + SAME PRICE still owes the visit term: the availability
@@ -31927,13 +32127,38 @@ ${contactReminder}`;
       return this.applyOwnerPriceChangeClass(session, chatId, eb, verdict, ownerRaw);
     }
     if (verdict.answerType === 'available' || verdict.answerType === 'sold' || verdict.answerType === 'not_available') {
+      // ON A LIVE ROUTE THE CHAIN OWNS THE VERDICT (the 2026-12-31 capture):
+      // an owner answering «still available» is NOT confirming the stop's term.
+      // AVAILABILITY ONLY (the 10:58 capture: «USTE NE SUM GO PRODAL STANOT»)
+      // keeps stop `asked` + availabilityOnly, releases the next owner, and
+      // re-asks THIS owner for the term — the client is never told he confirmed
+      // the hour. A sold/not-available answer drops the stop and advances.
+      const plan = session.slots.visitPlan;
+      const routeStop = plan?.stops.find(s => s.eb === eb && s.status === 'asked');
+      if (plan && routeStop) {
+        const raw = ownerRaw ?? verdict.answerText ?? '';
+        const availability = verdict.answerType === 'sold' || verdict.answerType === 'not_available'
+          ? verdict.answerType : 'available';
+        this.recordOwnerAvailability(session, chatId, eb, availability, raw, verdict.answerForm);
+        if (availability === 'available') {
+          routeStop.availabilityOnly = true;
+          routeStop.askedAt = Date.now();
+          this.deps.sessions.set(session);
+          console.log(`[owner-availability] route stop EB ${eb} availability=available only; the term is still open; stop stays asked; releasing the next owner; form=${verdict.answerForm ?? ''}`);
+          this.advanceChain(session);
+          return this.serveOwnerTermAsk(session, eb);
+        }
+        this.deps.sessions.set(session);
+        console.log(`[owner-availability] route stop EB ${eb} availability=${availability} handed to chain; form=${verdict.answerForm ?? ''}`);
+        return this.applyChainVerdict(session, eb, plan, verdict, undefined, ownerRaw);
+      }
       return this.applyOwnerAvailabilityClass(session, chatId, eb, verdict, ownerRaw);
     }
     const recordProposed = this.routeTermFor(session, eb) ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
     const answerClass = ownerRaw ? parseOwnerAnswerUnderstandingClass(ownerRaw, recordProposed) : undefined;
     const availTimeClass = ownerRaw ? parseOwnerAvailabilityAndTimeClass(ownerRaw, recordProposed) : undefined;
-    const derivedAnswer = answerClass
-      ? answerClass.form === 'different_clock_counter'
+              const derivedAnswer = answerClass
+      ? answerClass.form === 'different_clock_counter' || answerClass.form === 'earlier_clock_counter' || answerClass.form === 'refusal_question_counter'
         ? { answerType: 'time_changed', ownerTime: answerClass.counterTime ?? null }
         : answerClass.form === 'refusal_counter'
           ? { answerType: 'time_not_accepted' }

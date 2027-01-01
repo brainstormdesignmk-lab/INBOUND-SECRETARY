@@ -64,6 +64,16 @@ export function codeSourceFor(key: string | null | undefined): CodeSource | unde
     // keys, so the operator can search for the exact string the screen shows.
     return { file: 'src/data/responses.ts', symbol: `"${k}"`, note: SEED_NOTE };
   }
+  // The owner-Q&A policy pools are hand-written FIXED_SEEDS (responseBank.ts),
+  // not generated responses.ts keys. The single-quoted key is the exact symbol
+  // the operator can search in that file.
+  if (k.startsWith('owner.qa.')) {
+    return {
+      file: 'src/data/responseBank.ts',
+      symbol: `'${k}'`,
+      note: 'рачно-пишани policy seeds во FIXED_SEEDS (frozen, без автоматско учење)',
+    };
+  }
   return undefined;
 }
 

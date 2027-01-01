@@ -12,7 +12,7 @@
  * no existing detector changes its own normalization; the class grammars
  * (set markers, answer forms, comparison, landmark anchors, distance) use it.
  */
-import { normalizeMc } from './normalize';
+import { normalizeMc, foldKnownTypos } from './normalize';
 
 export const TRANSLITERATION = {
   standard: {
@@ -177,6 +177,20 @@ export function expectedTokens(phrase: string): string[] {
   return out;
 }
 
+
+/** The fused-spacing fold used by class matching: separators removed, the
+ *  observed field slips applied (including a slip fused into a longer token:
+ *  «odcatepocnuvame» → «odkadepocnuvame», «…procizija» → «…provizija»), then
+ *  the one canonical fold. Both text and grammar phrase go through it, so a
+ *  spacing+misspelling row compares equal to its canonical row. */
+export function fusedFold(text: string): string {
+  const fused = String(text ?? '').replace(/[^\p{L}\p{N}]+/gu, '');
+  const fixed = foldKnownTypos(fused)
+    .replace(/cate/giu, 'kade')
+    .replace(/цате/giu, 'каде');
+  return canonicalFold(fixed);
+}
+
 /**
  * True when `phrase` (any script, any case, punctuation/spacing/letter slip)
  * occurs in `text`. Handles:
@@ -242,6 +256,20 @@ export function matchVariantPhrase(text: string, phrase: string): boolean {
       && haveCompact.length >= wantCompact.length - 1
       && editDistanceAtMost1(haveCompact, wantCompact)) return true;
   }
+  // FUSED + TYPO (spacing removed and a field slip fused into the run): fold
+  // both whole strings after separator removal, so «…процизија», «odcate…»,
+  // «цате…» compare on the same canonical spelling. Whole-string only — a
+  // phrase fused inside unrelated words never matches.
+  const haveFused = fusedFold(text);
+  const wantFused = fusedFold(phrase);
+  if (haveFused === wantFused) return true;
+  // The one-slip fused branch keeps the short-phrase guard of the compact
+  // branch above: a two/three-letter answer («no») never fuzzes into a longer
+  // word («нова» canonicalizes to «ноа» with the в dropped).
+  if (Math.min(haveFused.length, wantFused.length) >= 4
+    && sameDigitRuns(haveFused, wantFused)
+    && Math.abs(haveFused.length - wantFused.length) <= 1
+    && editDistanceAtMost1(haveFused, wantFused)) return true;
   return false;
 }
 

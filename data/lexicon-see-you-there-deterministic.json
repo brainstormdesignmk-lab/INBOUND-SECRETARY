@@ -16,7 +16,10 @@
         "се видиме на посетата",
         "се гледаме таму, ок",
         "добро, се гледаме таму",
-        "ок, се гледаме таму"
+        "ок, се гледаме таму",
+        "се гледаме таму кај станот",
+        "во ред, се гледаме таму",
+        "супер, се гледаме таму"
       ],
       "see_you_generic": [
         "се гледаме",
@@ -32,7 +35,10 @@
         "ајде се гледаме",
         "до гледање",
         "до скоро",
-        "чао, се гледаме"
+        "чао, се гледаме",
+        "во ред, се видиме",
+        "пријатно, се видиме",
+        "поздрав, се гледаме"
       ]
     },
     "latin": {
@@ -46,7 +52,10 @@
         "se vidime na posetata",
         "se gledame tamu, ok",
         "dobro, se gledame tamu",
-        "ok, se gledame tamu"
+        "ok, se gledame tamu",
+        "se gledame tamu kaj stanot",
+        "vo red, se gledame tamu",
+        "super, se gledame tamu"
       ],
       "see_you_generic": [
         "se gledame",
@@ -62,7 +71,10 @@
         "ajde se gledame",
         "do gledanje",
         "do skoro",
-        "cao, se gledame"
+        "cao, se gledame",
+        "vo red, se vidime",
+        "prijatno, se vidime",
+        "pozdrav, se gledame"
       ]
     },
     "english": {
@@ -75,7 +87,10 @@
         "see you at the property",
         "see you there then",
         "ok, see you there",
-        "great, see you there"
+        "great, see you there",
+        "all right, see you there",
+        "sounds good, see you there",
+        "see you at the property"
       ],
       "see_you_generic": [
         "see you",
@@ -89,7 +104,10 @@
         "great, see you",
         "bye, see you",
         "goodbye, see you",
-        "see you around"
+        "see you around",
+        "alright, see you",
+        "see you later",
+        "take care, see you"
       ]
     }
   },
@@ -178,11 +196,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15656,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 472,
+    "drift_lines": 191006,
+    "chat_rows": 1060,
     "bank_rows": 231,
     "feed_names": 5873
   },

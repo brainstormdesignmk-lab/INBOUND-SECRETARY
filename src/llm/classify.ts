@@ -99,12 +99,10 @@ function counterMergedTerm(t: string, session: ChatSession): string {
     session.slots.ownerTime,
     session.slots.visitTime,
   ];
-  // A SAME-TIME reference needs BOTH halves spelled out (the day from the
-  // message, the hour from the term in play) — that is the merge helper.
-  if (detectSameTimeReference(t)) return mergeVisitTerm(t, donors);
-  if (hasDayWord(t) || !hasClockHint(t)) return t;
-  const donorDay = donors.map(d => (d ? extractDayWord(d) : undefined)).find(Boolean);
-  return donorDay ? `${donorDay} ${t.trim()}` : t;
+  // ONE merge helper for every reader: a dayless clock takes the donor's day
+  // (and its calendar date when the donor is dated), and a same-time reference
+  // keeps the clock in play. A day-carrying t and a non-clock pass untouched.
+  return mergeVisitTerm(t, donors);
 }
 
 function timeConfirmCounterEvent(t: string, session: ChatSession): Event {

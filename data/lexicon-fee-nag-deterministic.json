@@ -22,7 +22,17 @@
         "од каде таксата",
         "од каде оваа такса",
         "од каде оваа цена",
-        "од каде ова сега"
+        "од каде сега оваа глупост",
+        "од каде оваа глупост",
+        "од каде глупоста",
+        "од каде сега оваа будалаштина",
+        "од каде оваа будалаштина",
+        "од каде сега оваа бесмислица",
+        "од каде оваа бесмислица",
+        "од каде оваа глупост сега",
+        "од каде оваа такса сега",
+        "од каде 500 денари сега",
+        "од каде дојде таксата"
       ],
       "fee_question": [
         "што е овој надоместок",
@@ -37,7 +47,10 @@
         "зошто има такса",
         "зошто оваа такса",
         "што е ова",
-        "што е тоа"
+        "што е тоа",
+        "што е оваа цена сега",
+        "каква е оваа такса",
+        "за што плаќам"
       ],
       "fee_objection_high": [
         "надоместокот е висок",
@@ -49,7 +62,10 @@
         "скапо е за посета",
         "превисок е надоместокот",
         "висок е надоместокот",
-        "надоместокот е висок?"
+        "надоместокот е висок?",
+        "таксата е превисока",
+        "500 денари е многу",
+        "многу е за посета"
       ],
       "fee_refusal": [
         "не плаќам",
@@ -66,13 +82,18 @@
         "без такса",
         "без пари",
         "одбивам да платам",
-        "нема шанси да платам"
+        "нема шанси да платам",
+        "не плаќам такса",
+        "нема шанси да плаќам",
+        "не сакам да дадам пари"
       ],
       "fee_question_why_pay": [
         "зошто да платам за посета",
         "зошто да плаќам за посета",
         "зошто плаќам за посета",
-        "зошто се плаќа за посета"
+        "зошто се плаќа за посета",
+        "зошто треба да платам за посета",
+        "зашто морам да плаќам за посета"
       ]
     },
     "latin": {
@@ -88,7 +109,18 @@
         "od kade e nadomestokot",
         "od kade taksata",
         "od kade ovaa taksa",
-        "od kade ovaa cena"
+        "od kade ovaa cena",
+        "od kade sega ovaa glupost",
+        "od kade ovaa glupost",
+        "od kade ova glupost",
+        "od kade gluposta",
+        "od kade sega ovaa budalastina",
+        "od kade ovaa budalastina",
+        "od kade sega ovaa besmislica",
+        "od kade ovaa besmislica",
+        "od kade ovaa taksa sega",
+        "od kade 500 denari sega",
+        "od kade dojde taksata"
       ],
       "fee_question": [
         "sto e ovoj nadomestok",
@@ -103,7 +135,10 @@
         "zosto ima taksa",
         "zosto ovaa taksa",
         "sto e ova",
-        "sto e toa"
+        "sto e toa",
+        "sto e ovaa cena sega",
+        "kakva e ovaa taksa",
+        "za sto plakjam"
       ],
       "fee_objection_high": [
         "nadomestokot e visok",
@@ -114,7 +149,10 @@
         "cenata za poseta e visoka",
         "skapo e za poseta",
         "previsok e nadomestokot",
-        "visok e nadomestokot"
+        "visok e nadomestokot",
+        "taksata e previsoka",
+        "500 denari e mnogu",
+        "mnogu e za poseta"
       ],
       "fee_refusal": [
         "ne plakjam",
@@ -131,13 +169,18 @@
         "bez taksa",
         "bez pari",
         "odbivam da platam",
-        "nema sansi da platam"
+        "nema sansi da platam",
+        "ne plakjam taksa",
+        "nema sansi da plakjam",
+        "ne sakam da dadam pari"
       ],
       "fee_question_why_pay": [
         "zosto da platam za poseta",
         "zosto da plakjam za poseta",
         "zosto plakjam za poseta",
-        "zosto se plakja za poseta"
+        "zosto se plakja za poseta",
+        "zosto treba da platam za poseta",
+        "zasto moram da plakjam za poseta"
       ]
     },
     "english": {
@@ -151,7 +194,15 @@
         "where does the fee come from",
         "from where is this",
         "where is this charge from",
-        "where is this 500 from"
+        "where is this 500 from",
+        "where does this nonsense come from",
+        "where is this nonsense from",
+        "where does this crap come from",
+        "where does this absurdity come from",
+        "where does this rubbish come from",
+        "from where is this nonsense",
+        "where does this fee come from now",
+        "where did this charge come from"
       ],
       "fee_question": [
         "what is this fee",
@@ -165,7 +216,9 @@
         "why is there a fee",
         "why are you charging",
         "the fee",
-        "the 500 denars"
+        "the 500 denars",
+        "what is this charge for",
+        "what is this price now"
       ],
       "fee_objection_high": [
         "the fee is too high",
@@ -176,7 +229,9 @@
         "too high",
         "the viewing fee is too high",
         "500 denars is too high",
-        "500 is too high"
+        "500 is too high",
+        "this charge is too high",
+        "the viewing fee is really steep"
       ],
       "fee_refusal": [
         "i don't pay the fee",
@@ -193,13 +248,17 @@
         "without fee",
         "without the fee",
         "i don't pay for a visit",
-        "i won't pay for a viewing"
+        "i won't pay for a viewing",
+        "i will never pay the fee",
+        "i am not paying the charge"
       ],
       "fee_question_why_pay": [
         "why do i pay for a visit",
         "why should i pay for a visit",
         "why do i have to pay for a visit",
-        "why pay for a visit"
+        "why pay for a visit",
+        "why must i pay for a viewing",
+        "why should i pay for the visit"
       ]
     }
   },
@@ -288,11 +347,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15656,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 472,
+    "drift_lines": 191006,
+    "chat_rows": 1060,
     "bank_rows": 231,
     "feed_names": 5873
   },

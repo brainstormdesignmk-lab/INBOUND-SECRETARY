@@ -15,6 +15,10 @@ import { loadTypoFile, tableRows, detectScriptOf, makeClassHandler } from '../cl
 
 const rows = tableRows(loadTypoFile('fee-nag-not-caught'));
 const PERSUADE_BUY: string[] = RESPONSE_BANK['fee.persuade.1.buy'] ?? [];
+// A HEDGED YES IS A NAG (operator directive, the [10:52] capture): «MNOGU VI E
+// OVA AMA AJDE» burns one rung and asks for a CLEAR decision on the next turn
+// (fee.decide), never the persuasion pool and never contact collection.
+const DECIDE: string[] = RESPONSE_BANK['fee.decide'] ?? [];
 const CONTACT_RE = /Вашето име|име и презиме|телефонскиот број|телефонски број|да стапам во комуникација/iu;
 
 function seedFeeDisclosed(s: ChatSession): void {
@@ -31,6 +35,8 @@ function seedFeeDisclosed(s: ChatSession): void {
 
 const inPersuadePool = (reply: string): boolean =>
   PERSUADE_BUY.some(line => reply.includes(line));
+const inDecidePool = (reply: string): boolean =>
+  DECIDE.some(line => reply.includes(line));
 
 test('fee-nag-not-caught class table: every fee complaint is caught and answered with the deterministic fee-nag answer, not contact collection', async () => {
   assert.ok(rows.length > 0, 'the generated class table has rows');
@@ -45,9 +51,15 @@ test('fee-nag-not-caught class table: every fee complaint is caught and answered
         assert.equal(row.script, detectScriptOf(row.variant), `script column for ${label}`);
         assert.equal(row.language, row.bucket === 'english' ? 'English' : 'Macedonian', `language column for ${label}`);
         const { reply, s } = await h.run(seedFeeDisclosed, row.variant);
-        assert.ok(inPersuadePool(reply), `${label}: deterministic fee-ladder rung 1: ${reply.slice(0, 240)}`);
+        if (row.form === 'hedged_yes_nag') {
+          assert.ok(inDecidePool(reply), `${label}: hedged yes asks for a clear decision (fee.decide): ${reply.slice(0, 240)}`);
+          assert.match(reply, /\?/u, `${label}: the decision copy ends with a question: ${reply.slice(0, 240)}`);
+        } else {
+          assert.ok(inPersuadePool(reply), `${label}: deterministic fee-ladder rung 1: ${reply.slice(0, 240)}`);
+        }
         assert.doesNotMatch(reply, CONTACT_RE, `${label}: never the contact collection: ${reply.slice(0, 240)}`);
         assert.equal(s.slots.feeRejections, 1, `${label}: the complaint burns one fee rung`);
+        assert.notEqual(s.slots.viewingFeeAgreed, true, `${label}: a hedged yes is never fee consent`);
         assert.notEqual(s.state, 'contact_collection', `${label}: contact collection is not the answer`);
       } catch (e) {
         failures.push(`${label}: ${(e as Error).message.split('\n')[0]}`);

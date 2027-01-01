@@ -56,14 +56,20 @@ test('owner-answer-understanding class table: same clock is ok, different clock 
           assert.equal(rec!.answerType, 'time_accepted', `${label}: answerType time_accepted recorded`);
           const appts = (h.db.db.prepare('SELECT COUNT(*) AS c FROM appointments WHERE chat_id = ?').get(chatId) as { c: number }).c;
           assert.equal(appts, 1, `${label}: one appointment is booked on the accepted term`);
-        } else if (row.form === 'different_clock_counter') {
+        } else if (row.form === 'different_clock_counter' || row.form === 'earlier_clock_counter' || row.form === 'refusal_question_counter') {
           assert.equal(res.state, 'time_confirm', `${label}: a different clock is the owner's counter, offered to the client: ${res.replyText ?? ''}`);
           assert.ok(rec, `${label}: the owner-check result is recorded`);
           assert.equal(rec!.status, 'counter', `${label}: verdict status counter`);
           assert.equal(rec!.answerType, 'time_changed', `${label}: answerType time_changed recorded`);
-          assert.match(String(rec!.ownerTime ?? ''), /(?:18:00|Во 6|vo 6)/iu, `${label}: the counter hour is 18:00, never the date: ${rec!.ownerTime}`);
+          // The earlier-clock and refusal-question forms offer 17:00 (5); the
+          // plain different-clock class offers 18:00 (6). The date «31.12» is
+          // never read as a clock.
+          const expected = row.form === 'earlier_clock_counter' || row.form === 'refusal_question_counter'
+            ? /(?:17:00|Во 5|vo 5)/iu : /(?:18:00|Во 6|vo 6)/iu;
+          const expectedClient = row.form === 'earlier_clock_counter' || row.form === 'refusal_question_counter' ? /17:00/u : /18:00/u;
+          assert.match(String(rec!.ownerTime ?? ''), expected, `${label}: the counter hour is the offered hour: ${rec!.ownerTime}`);
           const clientReply = h.sent.join('\n');
-          assert.match(clientReply, /18:00/u, `${label}: the client hears 18:00: ${clientReply.slice(0, 260)}`);
+          assert.match(clientReply, expectedClient, `${label}: the client hears the offered hour: ${clientReply.slice(0, 260)}`);
           const appts = (h.db.db.prepare('SELECT COUNT(*) AS c FROM appointments WHERE chat_id = ?').get(chatId) as { c: number }).c;
           assert.equal(appts, 0, `${label}: nothing books on a counter`);
         } else {
@@ -143,6 +149,39 @@ test('owner-answer-understanding route: «MOZE TOA VREME» on a live asked stop 
     const clientReply = h.sent.join('\n');
     assert.match(clientReply, /17:00 — Евидентен број 78/u, `the client hears EB 78 at 17:00: ${clientReply.slice(0, 320)}`);
     assert.match(clientReply, /18:00 — Евидентен број 66/u, `the client hears EB 66 at 18:00: ${clientReply.slice(0, 320)}`);
+  } finally {
+    console.log = origLog;
+  }
+});
+
+test('owner-answer-understanding reported replay: «NEMOZAM VO 6 MALCE PORANO 5 BI MI ODGOVARALO» offers 17:00, not a bare counter', async () => {
+  const message = 'NEMOZAM VO 6 MALCE PORANO 5 BI MI ODGOVARALO';
+  const proposed = 'Вторник, 05.01.2027 во 18:00';
+  const h = makeClassHandler('ct-owner-und-earlier');
+  const origLog = console.log;
+  console.log = () => { /* quiet */ };
+  try {
+    const { freshSession } = await import('../../src/fsm/session');
+    const chatId = 'owner-und-earlier';
+    const s = freshSession('test', chatId);
+    seedOwnerAsk(s);
+    s.slots.visitTime = proposed;
+    s.slots.ownerAskTime = proposed;
+    h.sessions.set(s);
+    h.sent.length = 0;
+    const res = await h.handler.ownerMessage(chatId, message, { eb: 69 });
+    assert.equal(res.state, 'time_confirm', `the earlier clock is a counter offered to the client: ${res.replyText ?? ''}`);
+    assert.doesNotMatch(res.replyText ?? '', /Не разбрав/u, 'not the fallback');
+    const recRow = h.db.db.prepare(
+      `SELECT payload FROM events WHERE chat_id = ? AND type = 'owner_check_result' ORDER BY id DESC LIMIT 1`,
+    ).get(chatId) as { payload: string } | undefined;
+    const rec = recRow ? JSON.parse(recRow.payload) as { status?: string; answerType?: string; ownerTime?: string | null } : undefined;
+    assert.equal(rec?.status, 'counter', 'status counter');
+    assert.equal(rec?.answerType, 'time_changed', 'answerType time_changed');
+    assert.match(String(rec?.ownerTime ?? ''), /17:00|Во 5|vo 5/iu, `the offered hour 5 → 17:00 is recorded: ${rec?.ownerTime}`);
+    assert.match(h.sent.join('\n'), /17:00/u, `the client hears 17:00: ${h.sent.join('\n').slice(0, 260)}`);
+    // Structural sibling: another clock pair the lexicon does not carry.
+    assert.equal(h.db.db.prepare('SELECT COUNT(*) AS c FROM appointments WHERE chat_id = ?').get(chatId)!.c, 0, 'no booking on a counter');
   } finally {
     console.log = origLog;
   }

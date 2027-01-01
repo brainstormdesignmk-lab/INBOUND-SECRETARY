@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChatSession } from '../../src/fsm/session';
 import { RESPONSE_BANK } from '../../src/data/responses';
+import { detectFeeNag, isFeeTraffic } from '../../src/llm/deterministic';
 import { loadTypoFile, tableRows, detectScriptOf, makeClassHandler } from '../class-table-harness';
 
 const rows = tableRows(loadTypoFile('fee-nag-deterministic'));
@@ -92,6 +93,32 @@ test('fee-nag-deterministic reported replay: «OD KADE OVA SEGA ?» → determin
       assert.ok(logs.some(l => /the deterministic fee-nag answer/u.test(l)),
         `${message}: the deterministic fee-nag answer is logged: ${logs.join('\n')}`);
     }
+  } finally {
+    console.log = origLog;
+  }
+});
+
+test('fee-nag-deterministic reported replay: «OD KADE SEGA OVAA GLUPOST» burns one rung, never a property listing', async () => {
+  const message = 'OD KADE SEGA OVAA GLUPOST';
+  assert.equal(detectFeeNag(message), true, 'the dismissal challenge is fee resistance');
+  assert.equal(isFeeTraffic(message), true, 'the challenge is fee traffic, not a place question');
+  // Structural sibling: a different dismissal noun the lexicon does not carry.
+  assert.equal(detectFeeNag('OD KADE SEGA OVAA BESMISLICA'), true, 'the productive source-challenge grammar fires');
+  assert.equal(isFeeTraffic('OD KADE SEGA OVAA BESMISLICA'), true, 'unseen dismissal wording is fee traffic');
+
+  const h = makeClassHandler('ct-fee-nag-glupost');
+  const logs: string[] = [];
+  const origLog = console.log;
+  console.log = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
+  try {
+    const r = await h.run(seedFeeDisclosed, message);
+    assert.ok(inPersuadePool(r.reply), `rung 1 fee-ladder answer: ${r.reply.slice(0, 240)}`);
+    assert.doesNotMatch(r.reply, CONTACT_RE, 'never contact collection');
+    assert.doesNotMatch(r.reply, /Евидентен број/u, 'never a property listing');
+    assert.equal(r.s.slots.feeRejections, 1, 'exactly one rung burned');
+    assert.equal(r.s.state, 'closing', 'the funnel stays on the fee question');
+    assert.ok(logs.some(l => /FEE_PUSH:fast|deterministic fee-nag answer/u.test(l)),
+      `the fee lane is logged: ${logs.join('\n')}`);
   } finally {
     console.log = origLog;
   }

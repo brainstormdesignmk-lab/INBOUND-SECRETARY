@@ -206,6 +206,44 @@ export const BANK_CONSTRAINTS: Record<string, KeyConstraint> = {
   },
   'owner.contact.refusal': CONTACT_REFUSAL_CONTRACT,
   'owner.contact.protocol': CONTACT_REFUSAL_CONTRACT,
+  // OWNER Q&A — the ANA-derived owner answer pools. The commission/discount/
+  // contract families share the one sanctioned rule; the ONLY literal amount
+  // they may carry is the rent tier threshold 1.000 eur. Sale copy carries no
+  // figure at all (clean price kept in full; commission is the difference
+  // above it).
+  'owner.qa.commission.buy': {
+    mustInclude: [/чиста(?:та)?\s+цена/iu, /разлика|над\s+неа/iu],
+    allowedAmounts: [],
+    maxLength: BASELINE_MAX_LENGTH,
+    note: 'owner sale commission: the owner gets the clean price in full, the agency commission is the difference above it; no figures',
+  },
+  'owner.qa.discount.buy': {
+    mustInclude: [/чиста(?:та)?\s+цена/iu, /разлика|над\s+неа/iu],
+    allowedAmounts: [],
+    maxLength: BASELINE_MAX_LENGTH,
+    note: 'owner sale commission discount: no discount because the commission is the difference above the clean price, never taken from the owner\'s price; no figures',
+  },
+  'owner.qa.commission.rent': {
+    mustIncludeAny: [/50\s*%|педесет\s*процент/iu],
+    mustInclude: [/1\.000/, /месечна\s+кирија/iu],
+    allowedAmounts: ['1000:eur'],
+    maxLength: BASELINE_MAX_LENGTH + 140,
+    note: 'owner rent commission: 50% of one monthly rent under 1.000 eur, one full monthly rent at 1.000+ eur, paid on signing day; the 1.000 eur tier threshold is the only sanctioned figure',
+  },
+  'owner.qa.discount.rent': {
+    mustIncludeAny: [/50\s*%|педесет\s*процент/iu],
+    mustInclude: [/1\.000/, /месечна\s+кирија/iu],
+    allowedAmounts: ['1000:eur'],
+    maxLength: BASELINE_MAX_LENGTH + 140,
+    note: 'owner rent commission discount: no discount; restates the 50% / 1.000 eur tier rule; only the 1.000 tier threshold is sanctioned',
+  },
+  'owner.qa.contractTerms.rent': {
+    mustIncludeAny: [/50\s*%|педесет\s*процент/iu],
+    mustInclude: [/1\.000/, /месечна\s+кирија/iu],
+    allowedAmounts: ['1000:eur'],
+    maxLength: BASELINE_MAX_LENGTH + 140,
+    note: 'owner rent contract terms: standard agency cooperation contract restating the 50% / 1.000 eur tier rule; only the 1.000 tier threshold is sanctioned',
+  },
   // The provision family's JOB is to name the buyer's side: 0% commission,
   // the visit fee, and the buyer's own notary/advocate/legal obligations —
   // so the FEE_CONTRACT notary veto must NOT apply here.

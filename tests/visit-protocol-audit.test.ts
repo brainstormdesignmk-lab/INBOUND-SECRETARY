@@ -38,6 +38,7 @@ import { VisitScheduler } from '../src/visits/scheduler';
 import { LandmarkService } from '../src/geo/landmarks';
 import { buildAddressConfirm } from '../src/visits/messages';
 import { DeferredOwnerAgent } from '../src/backoffice/ownerAgent';
+import { detectOwnerAddressReply } from '../src/llm/deterministic';
 
 class FailingLlm implements LlmClient {
   async complete(): Promise<string> { throw new Error('429 quota exhausted'); }
@@ -472,4 +473,23 @@ test('the owner\'s Turn-0 ask carries the written address + map (his own propert
   assert.ok(text.includes('Адреса: Бисер'), text);
   assert.ok(text.includes('maps.example'), text);
   assert.ok(/Дали адресата е точна\?/u.test(text), text);
+});
+
+test('Turn-0 final confirmation: «ok (term)» is a confirmation not a street, and it resolves the pending address', async () => {
+  assert.deepEqual(detectOwnerAddressReply('ok (Петок, 01.01.2027 во 17:00)'), { status: 'confirm' });
+  assert.deepEqual(detectOwnerAddressReply('ok (ul. Partizanska 16)'),
+    { status: 'correct', address: '(ul. Partizanska 16)' });
+
+  const h = makeHandlerWithPendingTurn0();
+  await h.sched.arrange({
+    appointmentId: h.apptId, chatId: 'addr-chat', eb: 53, time: 'утре попладне',
+    agentPhone: '076247467', clientName: 'Марко', clientPhone: '070333444',
+    owner: { name: 'Петре', phone: '070111222' },
+  });
+  assert.equal(h.sched.pendingAddressConfirm('addr-chat', 53), h.apptId);
+  const r = await h.handler.ownerMessage('addr-chat', 'ok (Петок, 01.01.2027 во 17:00)');
+  assert.equal(r.effect, 'address_confirmed', `the parenthesised term is not a street: ${JSON.stringify(r)}`);
+  assert.equal(h.sched.pendingAddressConfirm('addr-chat'), null, 'Turn 0 is resolved');
+  assert.equal(h.clientMsgs.length, 0, 'the client gets no fabricated follow-up proposal');
+  h.db.close();
 });

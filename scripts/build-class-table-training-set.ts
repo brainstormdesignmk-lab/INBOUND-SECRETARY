@@ -218,7 +218,12 @@ function classSemanticGroup(cls: string, form: string): string {
   // keep script/language/typo variants together; only genuinely different
   // meanings inside one class are separate groups.
   if (cls === 'fee-nag-deterministic') return 'fee-nag-deterministic:fee-nag';
-  if (cls === 'fee-nag-not-caught') return 'fee-nag-not-caught:fee-complaint';
+  if (cls === 'fee-surprise') return 'fee-surprise:fee-why-surprise';
+  if (cls === 'fee-nag-not-caught') {
+    return form === 'hedged_yes_nag'
+      ? 'fee-nag-not-caught:hedged-yes-nag'
+      : 'fee-nag-not-caught:fee-complaint';
+  }
   if (cls === 'price-change-nag') return 'price-change-nag:price-change-complaint';
   if (cls === 'owner-price-change') {
     if (form === 'new_price_number_only') return 'owner-price-change:clean-price-followup-answer';
@@ -253,10 +258,15 @@ function classSemanticGroup(cls: string, form: string): string {
       : 'owner-availability-and-time:availability-with-time';
   }
   if (cls === 'owner-contact-source') {
-    return form === 'communication_date'
-      ? 'owner-contact-source:communication-date'
-      : 'owner-contact-source:contact-source';
+    if (form === 'communication_date') return 'owner-contact-source:communication-date';
+    if (form === 'system_entry') return 'owner-contact-source:system-entry';
+    return 'owner-contact-source:contact-source';
   }
+  if (cls === 'agency-identity') return 'agency-identity:identity-ask';
+  // Owner informational follow-up (ANA protocol reuse): each family is its own
+  // semantic question, so paraphrase/script/typo variants of one question stay
+  // in one split.
+  if (cls === 'owner-qa') return `owner-qa:${form}`;
   if (cls === 'time-not-available-client-chooses') {
     if (form === 'availability_statement') return 'time-not-available-client-chooses:availability-statement';
     if (form === 'new_day_only') return 'time-not-available-client-chooses:new-day-only';
@@ -315,11 +325,12 @@ function classTableState(cls: string, form: string): string {
   if (cls === 'location-for-the-set' || cls === 'landmark-priority'
     || cls === 'multiple-questions-all-answered') return 'presentation';
   // Batch 2026-12-28 (six operator-captured classes).
-  if (cls === 'fee-nag-deterministic' || cls === 'fee-nag-not-caught') return 'closing';
+  if (cls === 'fee-nag-deterministic' || cls === 'fee-nag-not-caught' || cls === 'fee-surprise') return 'closing';
   if (cls === 'price-change-nag') return 'time_confirm';
   if (cls === 'owner-price-change' || cls === 'owner-availability-not-caught'
     || cls === 'owner-answer-understanding' || cls === 'owner-availability-and-time'
-    || cls === 'owner-contact-source') return 'owner_checking';
+    || cls === 'owner-contact-source' || cls === 'owner-qa'
+    || cls === 'agency-identity') return 'owner_checking';
   if (cls === 'visit-protocol-for-the-chosen-two' || cls === 'visit-for-the-chosen-set') return 'presentation';
   if (cls === 'time-not-available-client-chooses') return 'visit_scheduling';
   if (cls === 'booking-without-confirmation') return 'time_confirm';
@@ -799,14 +810,14 @@ function main(): void {
     'sale-rent-mismatch-correction', 'discovery-answer-understanding',
     'property-type-filter',
     'location-for-the-set', 'landmark-priority', 'multiple-questions-all-answered',
-    'fee-nag-deterministic', 'fee-nag-not-caught', 'owner-price-change',
+    'fee-nag-deterministic', 'fee-surprise', 'fee-nag-not-caught', 'owner-price-change',
     'owner-availability-not-caught', 'owner-term-confirmation', 'see-you-there-deterministic',
     'discovered-facts-memory', 'served-set-property-query', 'served-set-availability',
     'provision-ask-answer', 'two-properties-visit',
     'visit-calendar-term', 'price-change-nag',
     'visit-protocol-for-the-chosen-two', 'visit-for-the-chosen-set',
     'owner-answer-understanding', 'owner-availability-and-time',
-    'owner-contact-source',
+    'owner-contact-source', 'owner-qa', 'agency-identity',
     'time-not-available-client-chooses', 'booking-without-confirmation',
   ];
   const newClasses = NEW_CLASS_NAMES.some(name => perClass[name] !== undefined);

@@ -1,0 +1,440 @@
+{
+  "class": "owner-qa",
+  "structural_forms": [
+    "what_if_not_sold",
+    "discount",
+    "legal_costs",
+    "payment_timing",
+    "contract_terms",
+    "agreed_price",
+    "exclusivity",
+    "documents",
+    "commission",
+    "timeline",
+    "next_step",
+    "office_visit",
+    "marketing",
+    "client_quality",
+    "client_type",
+    "valuation",
+    "who_handles",
+    "agent_visit"
+  ],
+  "variants": {
+    "cyrillic": {
+      "what_if_not_sold": [
+        "што ако не се продаде",
+        "што ако не најдете купувач",
+        "што ако не најдете закупец",
+        "дали ќе остане непродаден"
+      ],
+      "discount": [
+        "може ли помала провизија",
+        "дали има попуст на провизијата",
+        "дали може да се намали провизијата"
+      ],
+      "legal_costs": [
+        "кој го плаќа нотарот",
+        "кој плаќа адвокат и нотар",
+        "кои се правните трошоци"
+      ],
+      "payment_timing": [
+        "кога ќе ги добијам парите",
+        "кога ќе ми ја исплатите цената",
+        "како ќе ми платите"
+      ],
+      "contract_terms": [
+        "каков договор потпишуваме",
+        "колку е долг договорот",
+        "дали може да се раскине договорот"
+      ],
+      "agreed_price": [
+        "за која цена се договоривме",
+        "која цена се договоривме",
+        "која е договорената цена",
+        "која цена беше договорена",
+        "колку беше договорената цена",
+        "што се договоривме за цената",
+        "по која цена се договоривме",
+        "за која цена се договоривме тогаш",
+        "колку се договоривме за цената",
+        "која чиста цена се договоривме"
+      ],
+      "exclusivity": [
+        "дали е ексклузивно",
+        "дали можам и сам да го продавам",
+        "дали можам и сама да го издавам",
+        "дали смеам и на друго место"
+      ],
+      "documents": [
+        "кои документи ми требаат",
+        "какви документи се потребни",
+        "што документи ми требаат"
+      ],
+      "commission": [
+        "колку е провизијата",
+        "која е вашата провизија",
+        "колку земате вие",
+        "дали јас плаќам провизија"
+      ],
+      "timeline": [
+        "колку време ќе трае продажбата",
+        "колку брзо ќе се продаде",
+        "колку брзо ќе се издаде"
+      ],
+      "next_step": [
+        "што е следниот чекор",
+        "што понатаму",
+        "што следува",
+        "од каде почнуваме"
+      ],
+      "office_visit": [
+        "дали треба да дојдам во канцеларија",
+        "дали морам да дојдам кај вас",
+        "каде ви е канцеларијата"
+      ],
+      "marketing": [
+        "каде ќе го објавите",
+        "кои портали ги користите",
+        "како ќе го промовирате",
+        "имате ли сајт"
+      ],
+      "client_quality": [
+        "дали клиентите се проверени",
+        "дали клиентите се сериозни",
+        "како ги проверувате клиентите",
+        "дали клиентите се озбилни",
+        "дали имате озбилни клиенти",
+        "озбилен ли е клиентот? не сакам само шетачи",
+        "дали клиентите се проверени и озбилни",
+        "не сакам само шетачи, имате ли озбилни клиенти"
+      ],
+      "client_type": [
+        "каков тип на клиенти имате",
+        "каков профил на клиенти нудите",
+        "какви клиенти имате"
+      ],
+      "valuation": [
+        "колку вреди мојот стан",
+        "колку можам да добијам за станот",
+        "дали може проценка на станот"
+      ],
+      "who_handles": [
+        "кој ќе работи со мојот стан",
+        "кој ќе го води мојот случај",
+        "кој ќе се грижи за мојот стан"
+      ],
+      "agent_visit": [
+        "дали ти ќе доаѓаш на посета",
+        "дали ти ќе ги носиш клиентите",
+        "дали ти ќе ја покажеш недвижноста"
+      ]
+    },
+    "latin": {
+      "what_if_not_sold": [
+        "sto ako ne se prodade",
+        "sto ako ne najdete kupuvac",
+        "sto ako ne najdete zakupci",
+        "dali ke ostane neprodan"
+      ],
+      "discount": [
+        "moze li pomala provizija",
+        "dali ima popust na provizijata",
+        "dali moze da se namali provizijata"
+      ],
+      "legal_costs": [
+        "koj go plakja notarot",
+        "koj plakja advokat i notar",
+        "koi se pravnite troshoci"
+      ],
+      "payment_timing": [
+        "koga ke gi dobijam parite",
+        "koga ke mi ja isplatite cenata",
+        "kako ke mi platite"
+      ],
+      "contract_terms": [
+        "kakov dogovor potpisuvame",
+        "kolku e dolg dogovorot",
+        "dali moze da se raskine dogovorot"
+      ],
+      "agreed_price": [
+        "za koja cena se dogovorivme",
+        "koja cena se dogovorivme",
+        "koja e dogovorenata cena",
+        "koja cena bese dogovorena",
+        "kolku bese dogovorenata cena",
+        "sto se dogovorivme za cenata",
+        "po koja cena se dogovorivme",
+        "za koja cena se dogovorivme togas",
+        "kolku se dogovorivme za cenata",
+        "koja cista cena se dogovorivme"
+      ],
+      "exclusivity": [
+        "dali e ekskluzivno",
+        "dali mozam i sam da go prodavam",
+        "dali mozam i sama da go izdavam",
+        "dali smeam i na drugo mesto"
+      ],
+      "documents": [
+        "koi dokumenti mi trebaat",
+        "kakvi dokumenti se potrebni",
+        "sto dokumenti mi trebaat"
+      ],
+      "commission": [
+        "kolku e provizijata",
+        "koja e vashata provizija",
+        "kolku zemate vie",
+        "dali jas plakjam provizija"
+      ],
+      "timeline": [
+        "kolku vreme ke trae prodazbata",
+        "kolku brzo ke se prodade",
+        "kolku brzo ke se izdade"
+      ],
+      "next_step": [
+        "sto e sledniot cekor",
+        "sto ponatamu",
+        "sto sleduva",
+        "od kade pocnuvame"
+      ],
+      "office_visit": [
+        "dali treba da dojdam vo kancelarija",
+        "dali moram da dojdam kaj vas",
+        "kade vi e kancelarijata"
+      ],
+      "marketing": [
+        "kade ke go objavite",
+        "koi portali gi koristite",
+        "kako ke go promovirate",
+        "imate li sajt"
+      ],
+      "client_quality": [
+        "dali klientite se provereni",
+        "dali klientite se seriozni",
+        "kako gi proveruvate klientite",
+        "dali klientite se ozbilni",
+        "dali imate ozbilni klienti",
+        "ozbilen li e klientov? ne sakam samo setaci",
+        "dali klientite se provereni i ozbilni",
+        "ne sakam samo setaci, imate li ozbilni klienti"
+      ],
+      "client_type": [
+        "kakov tip na klienti imate",
+        "kakov profil na klienti nudite",
+        "kakvi klienti imate"
+      ],
+      "valuation": [
+        "kolku vredi mojot stan",
+        "kolku mozam da dobijam za stanot",
+        "dali moze procenka na stanot"
+      ],
+      "who_handles": [
+        "koj ke raboti so mojot stan",
+        "koj ke go vodi mojot slucaj",
+        "koj ke se grizi za mojot stan"
+      ],
+      "agent_visit": [
+        "dali ti ke doagjas na poseta",
+        "dali ti ke gi nosis klientite",
+        "dali ti ke ja pokazes nedviznosta"
+      ]
+    },
+    "english": {
+      "what_if_not_sold": [
+        "what if it does not sell",
+        "what if you do not find a buyer",
+        "what if you do not find a tenant"
+      ],
+      "discount": [
+        "can you lower the commission",
+        "is there a discount on the commission",
+        "can we negotiate the commission"
+      ],
+      "legal_costs": [
+        "who pays the notary",
+        "who pays the lawyer and notary",
+        "what are the legal costs"
+      ],
+      "payment_timing": [
+        "when will i get paid",
+        "when do i receive the money",
+        "how will you pay me"
+      ],
+      "contract_terms": [
+        "what contract do we sign",
+        "how long is the contract",
+        "can the contract be cancelled"
+      ],
+      "agreed_price": [
+        "what price did we agree",
+        "what price did we agree on",
+        "which price did we agree",
+        "what was the agreed price",
+        "what is the agreed price",
+        "what price was agreed",
+        "what clean price did we agree",
+        "what price did we settle on"
+      ],
+      "exclusivity": [
+        "is it exclusive",
+        "can i also sell it myself",
+        "can i rent it myself too",
+        "can i list it with another agency"
+      ],
+      "documents": [
+        "what documents do i need",
+        "which documents are required",
+        "what papers do i need"
+      ],
+      "commission": [
+        "how much is your commission",
+        "what is your commission",
+        "do i pay a commission"
+      ],
+      "timeline": [
+        "how long will it take to sell",
+        "how fast will it sell",
+        "how long to find a tenant"
+      ],
+      "next_step": [
+        "what is the next step",
+        "what happens next",
+        "how do we start"
+      ],
+      "office_visit": [
+        "do i need to come to your office",
+        "do i have to visit your office",
+        "where is your office"
+      ],
+      "marketing": [
+        "where will you advertise it",
+        "which portals do you use",
+        "how will you promote it",
+        "do you have a website"
+      ],
+      "client_quality": [
+        "are your clients verified",
+        "are your clients serious",
+        "how do you verify clients",
+        "are your clients serious and reliable",
+        "do you have serious clients",
+        "is the client serious? i do not want just window shoppers",
+        "i do not want tire kickers, are your clients serious"
+      ],
+      "client_type": [
+        "what type of clients do you have",
+        "what kind of clients do you offer",
+        "what client profile do you have"
+      ],
+      "valuation": [
+        "how much is my flat worth",
+        "how much can i get for my property",
+        "can you estimate my flat"
+      ],
+      "who_handles": [
+        "who will handle my property",
+        "who will manage my case",
+        "who will take care of my flat"
+      ],
+      "agent_visit": [
+        "will you come to the viewing",
+        "will you bring the clients yourself",
+        "will you show the property yourself"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15641,
+    "agents_md_lines": 4231,
+    "tests_files": 470,
+    "drift_lines": 191005,
+    "chat_rows": 1049,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

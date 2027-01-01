@@ -4425,30 +4425,38 @@ export const FEE_NAG_DETERMINISTIC_CLASS: ClassDef = {
         'од каде ова сега', 'од каде ова', 'од каде сега', 'од каде е ова',
         'од каде е ова сега', 'од каде дојде ова', 'од каде 500 денари',
         'од каде 500', 'од каде е надоместокот', 'од каде таксата',
-        'од каде оваа такса',         'од каде оваа цена', 'од каде ова сега',
+        'од каде оваа такса', 'од каде оваа цена', 'од каде сега оваа глупост',
+        'од каде оваа глупост', 'од каде глупоста', 'од каде сега оваа будалаштина',
+        'од каде оваа будалаштина', 'од каде сега оваа бесмислица',
+        'од каде оваа бесмислица',         'од каде оваа глупост сега', 'од каде оваа такса сега',
+        'од каде 500 денари сега', 'од каде дојде таксата',
       ],
       fee_question_why_pay: [
         'зошто да платам за посета', 'зошто да плаќам за посета',
         'зошто плаќам за посета', 'зошто се плаќа за посета',
+        'зошто треба да платам за посета', 'зашто морам да плаќам за посета',
       ],
       fee_question: [
         'што е овој надоместок', 'што е оваа такса', 'што е тоа 500 денари',
         'што е ова сега', 'каков е овој надоместок', 'за што е овој надоместок',
         'за што е оваа такса', 'зошто надоместок', 'зошто има надоместок',
         'зошто има такса', 'зошто оваа такса', 'што е ова', 'што е тоа',
+        'што е оваа цена сега', 'каква е оваа такса', 'за што плаќам',
       ],
       fee_objection_high: [
         'надоместокот е висок', 'надоместокот е превисок', 'висок надоместок',
         'висока такса', 'таксата е висока', 'цената за посета е висока',
         'скапо е за посета', 'превисок е надоместокот', 'висок е надоместокот',
-        'надоместокот е висок?',
+        'надоместокот е висок?', 'таксата е превисока', '500 денари е многу',
+        'многу е за посета',
       ],
       fee_refusal: [
         'не плаќам', 'не платам', 'не сакам да платам', 'не сакам да плаќам',
         'нема да платам', 'нема да плаќам', 'не плаќам за посета',
         'не сакам да платам за посета', 'не плаќам надомест', 'не давам пари',
         'без надомест', 'без такса', 'без пари', 'одбивам да платам',
-        'нема шанси да платам',
+        'нема шанси да платам', 'не плаќам такса', 'нема шанси да плаќам',
+        'не сакам да дадам пари',
       ],
     },
     latin: {
@@ -4456,29 +4464,37 @@ export const FEE_NAG_DETERMINISTIC_CLASS: ClassDef = {
         'od kade ova sega', 'od kade ova', 'od kade sega', 'od kade e ova',
         'od kade e ova sega', 'od kade dojde ova', 'od kade 500 denari',
         'od kade 500', 'od kade e nadomestokot', 'od kade taksata',
-        'od kade ovaa taksa', 'od kade ovaa cena',
+        'od kade ovaa taksa', 'od kade ovaa cena', 'od kade sega ovaa glupost',
+        'od kade ovaa glupost', 'od kade ova glupost', 'od kade gluposta',
+        'od kade sega ovaa budalastina', 'od kade ovaa budalastina',
+        'od kade sega ovaa besmislica', 'od kade ovaa besmislica',
+        'od kade ovaa taksa sega', 'od kade 500 denari sega', 'od kade dojde taksata',
       ],
       fee_question_why_pay: [
         'zosto da platam za poseta', 'zosto da plakjam za poseta',
         'zosto plakjam za poseta', 'zosto se plakja za poseta',
+        'zosto treba da platam za poseta', 'zasto moram da plakjam za poseta',
       ],
       fee_question: [
         'sto e ovoj nadomestok', 'sto e ovaa taksa', 'sto e toa 500 denari',
         'sto e ova sega', 'kakov e ovoj nadomestok', 'za sto e ovoj nadomestok',
         'za sto e ovaa taksa', 'zosto nadomestok', 'zosto ima nadomestok',
         'zosto ima taksa', 'zosto ovaa taksa', 'sto e ova', 'sto e toa',
+        'sto e ovaa cena sega', 'kakva e ovaa taksa', 'za sto plakjam',
       ],
       fee_objection_high: [
         'nadomestokot e visok', 'nadomestokot e previsok', 'visok nadomestok',
         'visoka taksa', 'taksata e visoka', 'cenata za poseta e visoka',
         'skapo e za poseta', 'previsok e nadomestokot', 'visok e nadomestokot',
+        'taksata e previsoka', '500 denari e mnogu', 'mnogu e za poseta',
       ],
       fee_refusal: [
         'ne plakjam', 'ne platam', 'ne sakam da platam', 'ne sakam da plakjam',
         'nema da platam', 'nema da plakjam', 'ne plakjam za poseta',
         'ne sakam da platam za poseta', 'ne plakjam nadomestok', 'ne davam pari',
         'bez nadomestok', 'bez taksa', 'bez pari', 'odbivam da platam',
-        'nema sansi da platam',
+        'nema sansi da platam', 'ne plakjam taksa', 'nema sansi da plakjam',
+        'ne sakam da dadam pari',
       ],
     },
     english: {
@@ -4487,28 +4503,83 @@ export const FEE_NAG_DETERMINISTIC_CLASS: ClassDef = {
         'where does this come from now', 'where did this come from',
         'where is the fee from', 'where does the fee come from',
         'from where is this', 'where is this charge from', 'where is this 500 from',
+        'where does this nonsense come from', 'where is this nonsense from',
+        'where does this crap come from', 'where does this absurdity come from',
+        'where does this rubbish come from', 'from where is this nonsense',
+        'where does this fee come from now', 'where did this charge come from',
       ],
       fee_question_why_pay: [
         'why do i pay for a visit', 'why should i pay for a visit',
         'why do i have to pay for a visit', 'why pay for a visit',
+        'why must i pay for a viewing', 'why should i pay for the visit',
       ],
       fee_question: [
         'what is this fee', 'what is this fee for', 'what is the fee',
         'what is this charge', 'what is this 500 denars', 'what are the 500 denars for',
         'why the fee', 'why this fee', 'why is there a fee', 'why are you charging',
-        'the fee', 'the 500 denars',
+        'the fee', 'the 500 denars', 'what is this charge for', 'what is this price now',
       ],
       fee_objection_high: [
         'the fee is too high', 'the fee is high', 'that fee is too high',
         'this fee is too high', 'the charge is too high', 'too high',
         'the viewing fee is too high', '500 denars is too high', '500 is too high',
+        'this charge is too high', 'the viewing fee is really steep',
       ],
       fee_refusal: [
         "i don't pay the fee", 'i do not pay the fee', "i won't pay the fee",
         'i will not pay the fee', "i don't pay", "i won't pay",
         "i don't want to pay", 'i refuse to pay', 'i am not paying', 'not paying',
         'no fee', 'without fee', 'without the fee', "i don't pay for a visit",
-        "i won't pay for a viewing",
+        "i won't pay for a viewing", 'i will never pay the fee',
+        'i am not paying the charge',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: false,
+};
+
+// CLASS fee-surprise (the 12:19 capture): the client reacts to the disclosed
+// viewing fee with «OVA E NESTO NOVO» / «OVA NESTO NOVO ?» — surprise at the
+// practice, NOT resistance. Per AGENTS §2 the reply is the fee.why rationale
+// and NO fee rung is burned. The grammar carries the copula and the copula-less
+// form, both scripts and English, plus the bare-practice reaction.
+export const FEE_SURPRISE_CLASS: ClassDef = {
+  class: 'fee-surprise',
+  file: 'data/lexicon-fee-surprise.json',
+  structural_forms: ['surprise_reaction'],
+  lexical: {
+    cyrillic: {
+      surprise_reaction: [
+        'ова е нешто ново', 'ова е нешто ново ?', 'ова нешто ново', 'ова нешто ново ?',
+        'ова е нешто ново за мене', 'ова нешто ново за мене', 'нешто ново за мене',
+        'ова е нова пракса', 'ова е нова практика', 'оваа пракса е нова',
+        'оваа практика е нова', 'нова пракса некоја', 'нова пракса',
+        'нова правка', 'нова практика', 'ова е ново', 'ова е ново ?',
+        'ова е сосема ново', 'ова е новина за мене',
+        'ова е нова појава', 'ова е нова процедура',
+      ],
+    },
+    latin: {
+      surprise_reaction: [
+        'ova e nesto novo', 'ova e nesto novo ?', 'ova nesto novo', 'ova nesto novo ?',
+        'ova e nesto novo za mene', 'ova nesto novo za mene', 'nesto novo za mene',
+        'ova e nova praksa', 'ova e nova praktika', 'ovaa praksa e nova',
+        'ovaa praktika e nova', 'nova praksa nekoja', 'nova praksa',
+        'nova pravka', 'nova praktika', 'ova e novo', 'ova e novo ?',
+        'ova e sosema novo', 'ova e novina za mene',
+        'ova e nova pojava', 'ova e nova procedura',
+      ],
+    },
+    english: {
+      surprise_reaction: [
+        'is this something new', 'is this something new?', 'this is something new',
+        'is this new', 'is this new?', 'something new for me',
+        'this is new to me', 'is this new to you', 'this is a new practice',
+        'this is a new practice?', 'new practice', 'is there a viewing fee?',
+        'this is new to me', 'this is something new to me', 'first time i hear about this',
+        'this is a new procedure', 'this is completely new',
       ],
     },
   },
@@ -4522,7 +4593,7 @@ export const FEE_NAG_NOT_CAUGHT_CLASS: ClassDef = {
   file: 'data/lexicon-fee-nag-not-caught.json',
   structural_forms: [
     'pay_millions_until_flat', 'pay_every_flat', 'fee_too_much', 'pay_to_view',
-    'strange_stance', 'universal_only_you',
+    'strange_stance', 'universal_only_you', 'hedged_yes_nag',
   ],
   lexical: {
     cyrillic: {
@@ -4569,6 +4640,21 @@ export const FEE_NAG_NOT_CAUGHT_CLASS: ClassDef = {
         'никој не наплаќа освен вие', 'никој не наплаќа освен вас',
         'никој освен вие не наплаќа', 'само вие наплаќате',
         'само вие наплаќате за посета', 'само вие земате пари за посета',
+      ],
+      hedged_yes_nag: [
+        'многу ви е ова ама ајде', 'многу ви е ова али ајде', 'многу ви е ова но ајде',
+        'многу ви е ова ама добро', 'многу ви е ова ама во ред',
+        'многу ви е ова ама ок', 'многу ви е ова ама океј',
+        'многу ви е ова ама може', 'многу ви е ова ама да',
+        'многу ми е ова ама ајде', 'многу ни е ова ама ајде',
+        'многу е ова ама ајде', 'многу е ама ајде', 'многу е ама добро',
+        'многу е ама во ред', 'многу е ама ок', 'многу е ама може',
+        'скапо е ама ајде', 'скапо е ама добро', 'скапо е ама во ред',
+        'скапо е ама ок', 'скапо е ама може', 'прескапо е ама ајде',
+        'превише е ама ајде', 'премногу е ама ајде',
+        'висока е цената ама ајде', 'висок е надоместот ама ајде',
+        'голема е таксата ама ајде', 'многу ви е ова но добро',
+        'многу ви е ова али добро', 'многу ви е ова ама добро е',
       ],
     },
     latin: {
@@ -4617,6 +4703,21 @@ export const FEE_NAG_NOT_CAUGHT_CLASS: ClassDef = {
         'nikoj osven vie ne naplakja', 'samo vie naplakjate',
         'samo vie naplakjate za poseta', 'samo vie zemate pari za poseta',
       ],
+      hedged_yes_nag: [
+        'mnogu vi e ova ama ajde', 'mnogu vi e ova ali ajde', 'mnogu vi e ova no ajde',
+        'mnogu vi e ova ama dobro', 'mnogu vi e ova ama vo red',
+        'mnogu vi e ova ama ok', 'mnogu vi e ova ama okej',
+        'mnogu vi e ova ama moze', 'mnogu vi e ova ama da',
+        'mnogu mi e ova ama ajde', 'mnogu ni e ova ama ajde',
+        'mnogu e ova ama ajde', 'mnogu e ama ajde', 'mnogu e ama dobro',
+        'mnogu e ama vo red', 'mnogu e ama ok', 'mnogu e ama moze',
+        'skapo e ama ajde', 'skapo e ama dobro', 'skapo e ama vo red',
+        'skapo e ama ok', 'skapo e ama moze', 'preskapo e ama ajde',
+        'previshe e ama ajde', 'premnogu e ama ajde',
+        'visoka e cenata ama ajde', 'visok e nadomestokot ama ajde',
+        'golema e taksata ama ajde', 'mnogu vi e ova no dobro',
+        'mnogu vi e ova ali dobro', 'mnogu vi e ova ama dobro e',
+      ],
     },
     english: {
       pay_millions_until_flat: [
@@ -4659,6 +4760,18 @@ export const FEE_NAG_NOT_CAUGHT_CLASS: ClassDef = {
         'nobody charges except you', 'nobody charges but you',
         'no one charges except you', 'only you charge',
         'only you charge for a visit', 'everyone else is free',
+      ],
+      hedged_yes_nag: [
+        'this is too much for you but okay', 'it is too much for you but okay',
+        'a lot for you but okay', 'too much for you but okay',
+        'too much but okay', 'too much but fine', 'too much but ok',
+        'too much but alright', 'too expensive but okay', 'too expensive but fine',
+        'too expensive but ok', 'too expensive for you but okay',
+        'expensive but okay', 'expensive but fine', 'expensive but ok',
+        'pricey but okay', 'a bit expensive but okay',
+        'that is a lot but okay', 'that is too much but okay',
+        'this is expensive but okay', 'too much money but okay',
+        'too much money but fine',
       ],
     },
   },
@@ -4932,6 +5045,12 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'здраво тоа е старата цена. цената на станот е сега 131000',
         'цената на станот е сега 131000', 'цената на станот сега е 131000',
         'старата цена. цената на станот е сега 131000',
+        'ама не е таа цена . сега се продава за 180000',
+        'ама не е таа цена. сега се продава за 180000',
+        'не е таа цена . сега се продава за 180000',
+        'не е таа цена. сега се продава за 180000',
+        'ама не е таа цена сега се продава за 180000',
+        'не е таа цена сега се продава за 180000',
       ],
       new_price_stated: [
         'новата цена е 182000', 'нова цена е 182000', 'цената е сега 182000',
@@ -4939,6 +5058,7 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'станот се продава сега за 182000', 'станот сега се продава за 182000',
         'станот сега е 182000', 'корекција на цената на 182000',
         'новата цена изнесува 182000', 'новата цена е 182.000',
+        'цената сега е 174000', 'цената сега изнесува 174000', 'новата цена е 174000',
       ],
       price_same: [
         'цената е иста', 'цената останува иста', 'иста е цената',
@@ -5124,6 +5244,12 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'zdravo toa e starata cena . cenata na stanot e sega 131000',
         'cenata na stanot e sega 131000', 'cenata na stanot sega e 131000',
         'starata cena. cenata na stanot e sega 131000',
+        'ama ne e taa cena . sega se prodava za 180000',
+        'ama ne e taa cena. sega se prodava za 180000',
+        'ne e taa cena . sega se prodava za 180000',
+        'ne e taa cena. sega se prodava za 180000',
+        'ama ne e taa cena sega se prodava za 180000',
+        'ne e taa cena sega se prodava za 180000',
       ],
       new_price_stated: [
         'novata cena e 182000', 'nova cena e 182000', 'cenata sega e 182000',
@@ -5131,6 +5257,7 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'stanot se prodava sega za 182000', 'stanot sega se prodava za 182000',
         'stanot sega e 182000', 'korekcija na cenata na 182000',
         'novata cena iznesuva 182000', 'novata cena e 182.000',
+        'cenata sega e 174000', 'cenata sega iznesuva 174000', 'novata cena e 174000',
       ],
       price_same: [
         'cenata e ista', 'cenata ostanuva ista', 'istata e cenata',
@@ -5168,6 +5295,11 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'that is the old price . the price of the flat is now 131000',
         'hello that is the old price. the price of the flat is now 131000',
         'the price of the flat is now 131000', 'the flat price is now 131000',
+        'no, that is not the price. it is now selling for 180000',
+        'that is not the price. it now sells for 180000',
+        'that is not the price. it is now selling for 180000',
+        'but that is not the price. it is now for sale at 180000',
+        'that is not the price now selling for 180000',
       ],
       new_price_stated: [
         'the new price is 182000', 'new price is 182000', 'new price 182000',
@@ -5176,6 +5308,7 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'the flat is now sold for 182000', 'the flat is now selling for 182000',
         'the flat now costs 182000', 'price correction to 182000',
         'the price changed to 182000', 'now the price is 182000',
+        'the price is now 174000', 'the new price is 174000',
       ],
       price_changed_generic: [
         'the price changed', 'the price has changed', 'price changed',
@@ -5294,7 +5427,26 @@ export const OWNER_AVAILABILITY_NOT_CAUGHT_CLASS: ClassDef = {
         'го имам станот уште', 'уште ја имам куќата', 'куќата уште ја имам',
         'уште е достапен станот', 'станот е уште достапен', 'станот е сè уште достапен',
         'уште не сум го продал станот', 'уште не е продаден станот',
-        'станот уште не е продаден', 'уште го имам апартманот', 'уште ја имаме недвижноста',
+        'станот уште не е продаден',         'уште го имам апартманот', 'уште ја имаме недвижноста',
+        'уште не сум го дал', 'уште не сум го дала', 'уште не сум ја дал',
+        'уште не сум ја дала', 'уште не сме го дале', 'не сум го дал',
+        'не сум го дала', 'не сум ја дал', 'не сум ја дала', 'не сме го дале',
+        'не е даден', 'не е дадена', 'не е дадено', 'уште не е даден',
+        'уште не е дадена', 'уште не е дадено', 'уште не сум го дал станот',
+        'уште не сум ја дала куќата', 'не сум го дал станот',
+        'не сме го дале станот', 'уште е мој', 'уште е моја', 'уште е мое',
+        'уште е наш', 'уште е наша', 'уште е наше', 'уште е мојот стан',
+        'уште е мојата куќа', 'мој', 'моја', 'мое', 'мои', 'наш', 'наша', 'наше', 'наши',
+        'мојот стан', 'мојата куќа', 'мојата недвижност', 'станот е мој',
+        'куќата е моја', 'не е продаден - а', 'не е продадена - а',
+        'не е продадено - а', 'не е продаден а', 'не е продадена а',
+        'не е продадено а', 'во моја сопственост е', 'во моја сопственост',
+        'моја сопственост', 'во мојата сопственост', 'во наша сопственост е',
+        'во наша сопственост', 'наша сопственост', 'во нашата сопственост',
+        'во сопственост е', 'во сопственост', 'сопственост', 'сопственоста',
+        'во моја сопственост е станот', 'станот е во моја сопственост',
+        'станот е во наша сопственост', 'куќата е моја сопственост',
+        'во моја сопственост е куќата',
       ],
       not_available_or_sold: [
         'продадено', 'продаден', 'продадена', 'продадено е', 'продаден е',
@@ -5332,6 +5484,25 @@ export const OWNER_AVAILABILITY_NOT_CAUGHT_CLASS: ClassDef = {
         'stanot e uste dostapen', 'stanot e se uste dostapen',
         'uste ne sum go prodal stanot', 'uste ne e prodaden stanot',
         'stanot uste ne e prodaden', 'uste go imam apartmanot', 'uste ja imame nedviznosta',
+        'uste ne sum go dal', 'uste ne sum go dala', 'uste ne sum ja dal',
+        'uste ne sum ja dala', 'uste ne sme go dale', 'ne sum go dal',
+        'ne sum go dala', 'ne sum ja dal', 'ne sum ja dala', 'ne sme go dale',
+        'ne e daden', 'ne e dadena', 'ne e dadeno', 'uste ne e daden',
+        'uste ne e dadena', 'uste ne e dadeno', 'uste ne sum go dal stanot',
+        'uste ne sum ja dala kukjata', 'ne sum go dal stanot',
+        'ne sme go dale stanot', 'uste e moj', 'uste e moja', 'uste e moe',
+        'uste e nas', 'uste e nasa', 'uste e nase', 'uste e mojot stan',
+        'uste e mojata kukja', 'moj', 'moja', 'moe', 'moi', 'nas', 'nasa', 'nase', 'nasi',
+        'mojot stan', 'mojata kukja', 'mojata nedviznost', 'stanot e moj',
+        'kukjata e moja', 'ne e prodaden - a', 'ne e prodadena - a',
+        'ne e prodadeno - a', 'ne e prodaden a', 'ne e prodadena a',
+        'ne e prodadeno a', 'vo moja sopstvenost e', 'vo moja sopstvenost',
+        'moja sopstvenost', 'vo mojata sopstvenost', 'vo nasa sopstvenost e',
+        'vo nasa sopstvenost', 'nasa sopstvenost', 'vo nasata sopstvenost',
+        'vo sopstvenost e', 'vo sopstvenost', 'sopstvenost', 'sopstvenosta',
+        'vo moja sopstvenost e stanot', 'stanot e vo moja sopstvenost',
+        'stanot e vo nasa sopstvenost', 'kukjata e moja sopstvenost',
+        'vo moja sopstvenost e kukjata',
       ],
       not_available_or_sold: [
         'prodadeno', 'prodaden', 'prodadena', 'prodadeno e', 'prodaden e',
@@ -5364,6 +5535,19 @@ export const OWNER_AVAILABILITY_NOT_CAUGHT_CLASS: ClassDef = {
         'i still have the flat', 'i still have the apartment',
         'the apartment is still available', 'the property is still available',
         'we still own the apartment', 'we still have the house', 'i still own the apartment',
+        'i have not given it yet', 'i have not given it', 'not given yet',
+        'not given', 'i have not handed it over', 'i have not handed it over yet',
+        'we have not given it', 'we have not given it yet', 'it is not sold yet',
+        'it is not sold', 'it is still mine', 'still mine', 'it is mine', 'mine',
+        'it is ours', 'ours', 'my property', 'my apartment', 'my flat',
+        'my own flat', 'my own apartment', 'my own property', 'still my flat',
+        'still my apartment', 'still my property', 'it is my property',
+        'it is my flat', 'it is my apartment', 'i own it', 'we own it',
+        'i still own it', 'in my ownership', 'in my possession',
+        'it is in my ownership', 'it is in my possession', 'it is my own property',
+        'our property', 'our apartment', 'our flat', 'my flat is not sold',
+        'my apartment is not sold', 'my property is not sold',
+        'my flat is still available', 'my apartment is still available',
       ],
       not_available_or_sold: [
         'sold', 'it is sold', 'already sold', 'the flat is sold',
@@ -5396,6 +5580,7 @@ export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
         'пред нова година е', 'пред нова година ми одговара',
         'пред нова година ми е ок', 'пред нова година може',
         'пред нова година, закажи', 'пред нова година закажи',
+        'до новата година', 'пред новата година може',
       ],
       accept_owner_term: [
         'ми одговара, закажи', 'ми одговара закажи', 'ми одговара',
@@ -5407,15 +5592,18 @@ export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
         'океј, закажи', 'прифаќам', 'се согласувам', 'супер, закажи',
         'важи, закажи', 'ми одговара, потврди', 'добар е терминот',
         'терминот е добар', 'терминот е во ред', 'тој термин е добар',
-        'добар термин',
+        'добар термин', 'терминот ми е ок', 'ми одговара терминот',
+        'да, потврдувам', 'во ред, потврди',
       ],
       reject_owner_term: [
         'не ми одговара терминот', 'не ми одговара тој термин',
         'тој термин не ми одговара', 'терминот не ми одговара',
         'не ми е добар терминот', 'не можам тој термин',
+        'терминот не ми е добар', 'не можам во тој термин',
       ],
       new_time_stated: [
         'во 18:30', 'во 18:30 часот', 'во 19:00', 'во 17:00',
+        'во 18:30 часот, ок',
       ],
     },
     latin: {
@@ -5424,6 +5612,7 @@ export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
         'pred nova godina e', 'pred nova godina mi odgovara',
         'pred nova godina mi e ok', 'pred nova godina moze',
         'pred nova godina, zakazi', 'pred nova godina zakazi',
+        'do novata godina', 'pred novata godina moze',
       ],
       accept_owner_term: [
         'mi odgovara, zakazi', 'mi odgovara zakazi', 'mi odgovara',
@@ -5435,15 +5624,18 @@ export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
         'okej, zakazi', 'prifakjam', 'se soglasuvam', 'super, zakazi',
         'vazi, zakazi', 'mi odgovara, potvrdi', 'dobar e terminot',
         'terminot e dobar', 'terminot e vo red', 'toj termin e dobar',
-        'dobar termin',
+        'dobar termin', 'terminot mi e ok', 'mi odgovara terminot',
+        'da, potvrduvam', 'vo red, potvrdi',
       ],
       reject_owner_term: [
         'ne mi odgovara terminot', 'ne mi odgovara toj termin',
         'toj termin ne mi odgovara', 'terminot ne mi odgovara',
         'ne mi e dobar terminot', 'ne mozam toj termin',
+        'terminot ne mi e dobar', 'ne mozam vo toj termin',
       ],
       new_time_stated: [
         'vo 18:30', 'vo 18:30 casot', 'vo 19:00', 'vo 17:00',
+        'vo 18:30 casot, ok',
       ],
     },
     english: {
@@ -5451,7 +5643,7 @@ export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
         'before new year', 'before the new year', 'before new years',
         'before new year is fine', 'before new year works for me',
         'before new year works', 'before new year, book it',
-        'before new year book it',
+        'before new year book it', 'before the new year works for me',
       ],
       accept_owner_term: [
         'it suits me, book it', 'it suits me book it', 'it suits me',
@@ -5463,15 +5655,17 @@ export const OWNER_TERM_CONFIRMATION_CLASS: ClassDef = {
         'go ahead and book it', 'sounds good, book it', 'works for me, book it',
         'the time is good', 'that time is good', 'the term is good',
         'that term is good', 'the time works', 'that time works',
+        'the time suits me', 'works for me', 'yes, please book it',
       ],
       reject_owner_term: [
         'the time is not good', 'that time does not work for me',
         'that time does not suit me', 'that term does not work for me',
         'the time does not work for me', 'i cannot do that time',
-        'the time is not good for me',
+        'the time is not good for me', 'that time is not good for me',
+        'that term does not suit me',
       ],
       new_time_stated: [
-        'at 18:30', 'at 19:00', 'at 17:00',
+        'at 18:30', 'at 19:00', 'at 17:00', 'at 18:30 works',
       ],
     },
   },
@@ -5491,12 +5685,14 @@ export const SEE_YOU_THERE_DETERMINISTIC_CLASS: ClassDef = {
         'се гледаме на посетата', 'се гледаме на разгледувањето',
         'се гледаме во станот', 'се видиме таму', 'се видиме на посетата',
         'се гледаме таму, ок', 'добро, се гледаме таму', 'ок, се гледаме таму',
+        'се гледаме таму кај станот', 'во ред, се гледаме таму', 'супер, се гледаме таму',
       ],
       see_you_generic: [
         'се гледаме', 'се видиме', 'ок, се гледаме', 'океј, се гледаме',
         'добро, се гледаме', 'во ред, се гледаме', 'супер, се гледаме',
         'поздрав, се гледаме', 'пријатно, се гледаме', 'ајде, се гледаме',
         'ајде се гледаме', 'до гледање', 'до скоро', 'чао, се гледаме',
+        'во ред, се видиме', 'пријатно, се видиме', 'поздрав, се гледаме',
       ],
     },
     latin: {
@@ -5505,12 +5701,14 @@ export const SEE_YOU_THERE_DETERMINISTIC_CLASS: ClassDef = {
         'se gledame na posetata', 'se gledame na razgleduvanjeto',
         'se gledame vo stanot', 'se vidime tamu', 'se vidime na posetata',
         'se gledame tamu, ok', 'dobro, se gledame tamu', 'ok, se gledame tamu',
+        'se gledame tamu kaj stanot', 'vo red, se gledame tamu', 'super, se gledame tamu',
       ],
       see_you_generic: [
         'se gledame', 'se vidime', 'ok, se gledame', 'okej, se gledame',
         'dobro, se gledame', 'vo red, se gledame', 'super, se gledame',
         'pozdrav, se gledame', 'prijatno, se gledame', 'ajde, se gledame',
         'ajde se gledame', 'do gledanje', 'do skoro', 'cao, se gledame',
+        'vo red, se vidime', 'prijatno, se vidime', 'pozdrav, se gledame',
       ],
     },
     english: {
@@ -5518,11 +5716,13 @@ export const SEE_YOU_THERE_DETERMINISTIC_CLASS: ClassDef = {
         'see you there', 'see you there at the visit', 'see you at the visit',
         'see you at the viewing', 'see you at the flat', 'see you at the property',
         'see you there then', 'ok, see you there', 'great, see you there',
+        'all right, see you there', 'sounds good, see you there', 'see you at the property',
       ],
       see_you_generic: [
         'see you', 'see you soon', 'see you then', 'see ya', 'ok, see you',
         'okay, see you', 'okay see you', 'good, see you', 'great, see you',
         'bye, see you', 'goodbye, see you', 'see you around',
+        'alright, see you', 'see you later', 'take care, see you',
       ],
     },
   },
@@ -5759,7 +5959,7 @@ export const VISIT_FOR_THE_CHOSEN_SET_CLASS: ClassDef = {
 export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
   class: 'owner-answer-understanding',
   file: 'data/lexicon-owner-answer-understanding.json',
-  structural_forms: ['same_clock_short', 'different_clock_counter', 'agreement_yes', 'refusal_counter', 'agreement_that_time'],
+  structural_forms: ['same_clock_short', 'different_clock_counter', 'earlier_clock_counter', 'agreement_yes', 'refusal_counter', 'agreement_that_time', 'refusal_question_counter'],
   lexical: {
     cyrillic: {
       same_clock_short: [
@@ -5771,6 +5971,17 @@ export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
         'во 6', 'во 6 часот', 'во 18:00', '18:00', 'во 18', 'можам во 6',
         'може во 6', 'не можам во 7, можам во 6', 'не можам, во 6',
         'во 6, не во 7', 'во 6 ми одговара', 'во 18 часот',
+      ],
+      earlier_clock_counter: [
+        'не можам во 6 малце порано 5 би ми одговарало',
+        'не можам во 6 малку порано 5 би ми одговарало',
+        'не можам во 6 малце порано во 5',
+        'не можам во 6 малку порано во 5',
+        'не можам во 6, порано во 5',
+        'не можам во 18:00 малце порано 17:00',
+        'не можам во 18:00, порано во 17:00',
+        'не можам во 6, 5 ми одговара',
+        'во 6 не можам, порано во 5',
       ],
       agreement_yes: [
         'да', 'може', 'можам', 'во ред', 'ок', 'добро', 'се согласувам',
@@ -5784,6 +5995,13 @@ export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
         'не можам', 'не можам тој термин', 'не ми одговара',
         'не ми одговара терминот', 'не', 'невозможно', 'не тој термин',
       ],
+      refusal_question_counter: [
+        'не можам тогаш, дали ви одговара 5', 'не можам тогаш дали ви одговара 5',
+        'не можам тој ден, дали ви одговара 5', 'не можам, дали ви одговара 5',
+        'не можам тогаш, дали ви одговара пет', 'не можам тогаш дали ви одговара во 5',
+        'не можам тогаш, дали може во 5', 'не можам, дали ви одговара 5 часот',
+        'не можам тогаш, би ви одговарало 5', 'не можам тогаш, дали ви пасува 5',
+      ],
     },
     latin: {
       same_clock_short: [
@@ -5795,6 +6013,17 @@ export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
         'vo 6', 'vo 6 casot', 'vo 18:00', '18:00', 'vo 18', 'mozam vo 6',
         'moze vo 6', 'ne mozam vo 7, mozam vo 6', 'ne mozam, vo 6',
         'vo 6, ne vo 7', 'vo 6 mi odgovara', 'vo 18 casot',
+      ],
+      earlier_clock_counter: [
+        'nemozam vo 6 malce porano 5 bi mi odgovaralo',
+        'ne mozam vo 6 malku porano 5 bi mi odgovaralo',
+        'ne mozam vo 6 malce porano vo 5',
+        'ne mozam vo 6 malku porano vo 5',
+        'ne mozam vo 6, porano vo 5',
+        'ne mozam vo 18:00 malce porano 17:00',
+        'ne mozam vo 18:00, porano vo 17:00',
+        'ne mozam vo 6, 5 mi odgovara',
+        'vo 6 ne mozam, porano vo 5',
       ],
       agreement_yes: [
         'da', 'moze', 'mozam', 'vo red', 'ok', 'dobro', 'se soglasuvam',
@@ -5808,6 +6037,13 @@ export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
         'ne mozam', 'ne mozam toj termin', 'ne mi odgovara',
         'ne mi odgovara terminot', 'ne', 'nemozno', 'ne toj termin',
       ],
+      refusal_question_counter: [
+        'ne mozam togas, dali vi odgovara 5', 'ne mozam togas dali vi odgovara 5',
+        'ne mozam toj den, dali vi odgovara 5', 'ne mozam, dali vi odgovara 5',
+        'ne mozam togas, dali vi odgovara pet', 'ne mozam togas dali vi odgovara vo 5',
+        'ne mozam togas, dali moze vo 5', 'ne mozam, dali vi odgovara 5 casot',
+        'ne mozam togas, bi vi odgovaralo 5', 'ne mozam togas, dali vi pasuva 5',
+      ],
     },
     english: {
       same_clock_short: [
@@ -5820,6 +6056,14 @@ export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
         'i can at 6', 'i cannot at 7, i can at 6', 'not at 7, at 6',
         'at 6 instead', '6 o clock',
       ],
+      earlier_clock_counter: [
+        'i cannot at 6, earlier at 5',
+        'i cannot at 6 pm, earlier at 5 pm',
+        'cannot at 6, a little earlier at 5',
+        'not at 6, earlier at 5 works for me',
+        'i can not at 6, earlier at 5',
+        'cannot do 6, 5 earlier works for me',
+      ],
       agreement_yes: [
         'yes', 'ok', 'okay', 'sure', 'fine', 'i agree', 'sounds good',
         'works for me', 'yes, that works', 'ok, fine', 'yes, ok',
@@ -5831,6 +6075,13 @@ export const OWNER_ANSWER_UNDERSTANDING_CLASS: ClassDef = {
       refusal_counter: [
         'no', 'i cannot', 'i can not', 'cannot', 'that does not work',
         'i cannot do that time', 'no, that time does not work',
+      ],
+      refusal_question_counter: [
+        'i cannot then, does 5 work for you', 'i cannot then, does 5 suit you',
+        'i cannot then, would 5 work', 'i cannot do that time, does 5 work for you',
+        'i cannot make it then, does 5 work for you', 'i cannot then, how about 5',
+        'i cannot then, is 5 ok', 'i cant then, does 5 work',
+        'not possible then, does 5 work for you', 'i cannot then, would 5 suit you',
       ],
     },
   },
@@ -5905,7 +6156,17 @@ export const OWNER_AVAILABILITY_AND_TIME_CLASS: ClassDef = {
         'available, i can at 7', 'it is free at 7',
         'the flat is still available at 7', 'the apartment is still available at 7',
       ],
-      available_only: [],
+      // The English bare-availability half (the same three forms exist for
+      // CYR/LATIN): the legacy owner-availability-not-caught rows own phrases
+      // with «still»; these property-subject and availability-only shapes must
+      // reach the ack path with the availability recorded and the term asked.
+      available_only: [
+        'the flat is available', 'the apartment is available',
+        'the property is available', 'the house is available',
+        'available for viewing', 'available for a visit',
+        'it is available for viewing', 'the flat is available for viewing',
+        'available now', 'it is available now', 'the flat is available now',
+      ],
     },
   },
   colloquial: [],
@@ -5972,7 +6233,16 @@ export const TIME_NOT_AVAILABLE_CLIENT_CHOOSES_CLASS: ClassDef = {
         'friday', 'on friday', 'for friday', 'friday works', 'friday is fine',
         'friday suits me', 'let it be friday',
       ],
-      availability_statement: [],
+      // English counterpart of the availability-statement form (CYR/LATIN
+      // already carry it): the dispreferred term is cleared and the client is
+      // asked for a new day and time.
+      availability_statement: [
+        'available', 'it is available', 'still available', 'it is still available',
+        'the flat is available', 'the apartment is available',
+        'the property is available', 'the flat is still available',
+        'the apartment is still available', 'it is free', 'still free',
+        'the flat is free',
+      ],
     },
   },
   colloquial: [],
@@ -6041,7 +6311,7 @@ export const BOOKING_WITHOUT_CONFIRMATION_CLASS: ClassDef = {
 export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
   class: 'owner-contact-source',
   file: 'data/lexicon-owner-contact-source.json',
-  structural_forms: ['contact_source', 'communication_date'],
+  structural_forms: ['contact_source', 'communication_date', 'system_entry'],
   lexical: {
     cyrillic: {
       contact_source: [
@@ -6086,6 +6356,16 @@ export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
         'кога е внесен станот во системот', 'кога е внесена недвижноста во системот',
         'кога го внесовте станот во системот', 'кога сте ја внеле недвижноста во системот',
         'откако сме во соработка', 'кога сме почнале да соработуваме',
+      ],
+      system_entry: [
+        'како сте ме внесле во системот', 'како сте ме внесле во систем',
+        'како сте ме внеле во системот', 'како ме внесовте во системот',
+        'како ме внесовте во систем', 'како ме внеле во системот',
+        'како сум внесен во системот', 'како сум внесена во системот',
+        'како се внесени моите податоци во системот', 'како се внесени моите податоци',
+        'како ги внесовте моите податоци во системот', 'како ги внесовте моите податоци',
+        'како сте ги внеле моите податоци', 'како сте ме регистрирале во системот',
+        'како сте ме запишале во системот', 'како сте ме евидентирале во системот',
       ],
     },
     latin: {
@@ -6132,6 +6412,17 @@ export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
         'koga go vnesovte stanot vo sistemot', 'otkako sme vo sorabotka',
         'koga sme pocnale da sorabotuvame',
       ],
+      system_entry: [
+        'kako ste me vnesle vo sistemot', 'kako ste me vnesle vo sistem',
+        'kako ste me vnele vo sistemot',
+        'kako me vnesovte vo sistemot', 'kako me vnesovte vo sistem',
+        'kako me vnele vo sistemot', 'kako sum vnesen vo sistemot',
+        'kako sum vnesena vo sistemot', 'kako se vneseni moite podatoci vo sistemot',
+        'kako se vneseni moite podatoci', 'kako gi vnesovte moite podatoci vo sistemot',
+        'kako gi vnesovte moite podatoci', 'kako ste gi vnsele moite podatoci',
+        'kako ste me registrirale vo sistemot', 'kako ste me zapisale vo sistemot',
+        'kako ste me evidenitrale vo sistemot',
+      ],
     },
     english: {
       contact_source: [
@@ -6174,6 +6465,15 @@ export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
         'when did you enter my flat in the system',
         'when did i give you consent', 'when were we in touch',
       ],
+      system_entry: [
+        'how did you enter me in the system', 'how did you enter me into the system',
+        'how was i entered into the system', 'how are my details entered in the system',
+        'how are my data entered in the system', 'how did you enter my data in the system',
+        'how did you register me in the system', 'how did you record me in the system',
+        'how did my details get into the system', 'how did my data get into the system',
+        'how are my details in the system', 'how are my data in the system',
+        'how did you put me in the system', 'how did you add me to the system',
+      ],
     },
   },
   colloquial: [],
@@ -6181,6 +6481,278 @@ export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
   combination_typos: false,
 };
 
+export const AGENCY_IDENTITY_CLASS: ClassDef = {
+  class: 'agency-identity',
+  file: 'data/lexicon-agency-identity.json',
+  structural_forms: ['identity_ask'],
+  lexical: {
+    cyrillic: {
+      identity_ask: [
+        'која агенција сте вие', 'која агенција сте', 'која агенција бевте вие',
+        'која агенција бевте', 'која агенција е ова', 'која е оваа агенција',
+        'каква е оваа агенција', 'од која агенција сте', 'од која агенција сте вие',
+        'од која агенција бевте', 'од која агенција бевте вие', 'како се вика агенцијата',
+        'кое е името на агенцијата', 'кое е името на вашата агенција', 'кој сте вие',
+      ],
+    },
+    latin: {
+      identity_ask: [
+        'koja agencija ste vie', 'koja agencija ste', 'koja agencija bevte vie',
+        'koja agencija bevte', 'koja agencija e ova', 'koja e ovaa agencija',
+        'kakva e ovaa agencija', 'od koja agencija ste', 'od koja agencija ste vie',
+        'od koja agencija bevte', 'od koja agencija bevte vie', 'kako se vika agencijata',
+        'koe e imeto na agencijata', 'koe e imeto na vashata agencija', 'koj ste vie',
+      ],
+    },
+    english: {
+      identity_ask: [
+        'which agency are you', 'which agency are you from', 'what agency are you',
+        'what agency are you from', 'what agency is this', 'which agency is this',
+        'what is the name of the agency', 'what is the name of your agency',
+        'what is your agency name', 'which real estate agency are you',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: true,
+};
+
+export const OWNER_QA_CLASS: ClassDef = {
+  class: 'owner-qa',
+  file: 'data/lexicon-owner-qa.json',
+  structural_forms: [
+    'what_if_not_sold', 'discount', 'legal_costs', 'payment_timing',
+    'contract_terms', 'agreed_price', 'exclusivity', 'documents', 'commission', 'timeline',
+    'next_step', 'office_visit', 'marketing', 'client_quality', 'client_type',
+    'valuation', 'who_handles', 'agent_visit',
+  ],
+  lexical: {
+    cyrillic: {
+      what_if_not_sold: [
+        'што ако не се продаде', 'што ако не најдете купувач',
+        'што ако не најдете закупец', 'дали ќе остане непродаден',
+      ],
+      discount: [
+        'може ли помала провизија', 'дали има попуст на провизијата',
+        'дали може да се намали провизијата',
+      ],
+      legal_costs: [
+        'кој го плаќа нотарот', 'кој плаќа адвокат и нотар', 'кои се правните трошоци',
+      ],
+      payment_timing: [
+        'кога ќе ги добијам парите', 'кога ќе ми ја исплатите цената', 'како ќе ми платите',
+      ],
+      contract_terms: [
+        'каков договор потпишуваме', 'колку е долг договорот',
+        'дали може да се раскине договорот',
+      ],
+      agreed_price: [
+        'за која цена се договоривме', 'која цена се договоривме',
+        'која е договорената цена', 'која цена беше договорена',
+        'колку беше договорената цена', 'што се договоривме за цената',
+        'по која цена се договоривме', 'за која цена се договоривме тогаш',
+        'колку се договоривме за цената', 'која чиста цена се договоривме',
+      ],
+      exclusivity: [
+        'дали е ексклузивно', 'дали можам и сам да го продавам',
+        'дали можам и сама да го издавам', 'дали смеам и на друго место',
+      ],
+      documents: [
+        'кои документи ми требаат', 'какви документи се потребни', 'што документи ми требаат',
+      ],
+      commission: [
+        'колку е провизијата', 'која е вашата провизија', 'колку земате вие',
+        'дали јас плаќам провизија',
+      ],
+      timeline: [
+        'колку време ќе трае продажбата', 'колку брзо ќе се продаде', 'колку брзо ќе се издаде',
+      ],
+      next_step: [
+        'што е следниот чекор', 'што понатаму', 'што следува', 'од каде почнуваме',
+      ],
+      office_visit: [
+        'дали треба да дојдам во канцеларија', 'дали морам да дојдам кај вас',
+        'каде ви е канцеларијата',
+      ],
+      marketing: [
+        'каде ќе го објавите', 'кои портали ги користите', 'како ќе го промовирате',
+        'имате ли сајт',
+      ],
+      client_quality: [
+        'дали клиентите се проверени', 'дали клиентите се сериозни',
+        'како ги проверувате клиентите', 'дали клиентите се озбилни',
+        'дали имате озбилни клиенти', 'озбилен ли е клиентот? не сакам само шетачи',
+        'дали клиентите се проверени и озбилни',
+        'не сакам само шетачи, имате ли озбилни клиенти',
+      ],
+      client_type: [
+        'каков тип на клиенти имате', 'каков профил на клиенти нудите', 'какви клиенти имате',
+      ],
+      valuation: [
+        'колку вреди мојот стан', 'колку можам да добијам за станот',
+        'дали може проценка на станот',
+      ],
+      who_handles: [
+        'кој ќе работи со мојот стан', 'кој ќе го води мојот случај',
+        'кој ќе се грижи за мојот стан',
+      ],
+      agent_visit: [
+        'дали ти ќе доаѓаш на посета', 'дали ти ќе ги носиш клиентите',
+        'дали ти ќе ја покажеш недвижноста',
+      ],
+    },
+    latin: {
+      what_if_not_sold: [
+        'sto ako ne se prodade', 'sto ako ne najdete kupuvac',
+        'sto ako ne najdete zakupci', 'dali ke ostane neprodan',
+      ],
+      discount: [
+        'moze li pomala provizija', 'dali ima popust na provizijata',
+        'dali moze da se namali provizijata',
+      ],
+      legal_costs: [
+        'koj go plakja notarot', 'koj plakja advokat i notar', 'koi se pravnite troshoci',
+      ],
+      payment_timing: [
+        'koga ke gi dobijam parite', 'koga ke mi ja isplatite cenata', 'kako ke mi platite',
+      ],
+      contract_terms: [
+        'kakov dogovor potpisuvame', 'kolku e dolg dogovorot',
+        'dali moze da se raskine dogovorot',
+      ],
+      agreed_price: [
+        'za koja cena se dogovorivme', 'koja cena se dogovorivme',
+        'koja e dogovorenata cena', 'koja cena bese dogovorena',
+        'kolku bese dogovorenata cena', 'sto se dogovorivme za cenata',
+        'po koja cena se dogovorivme', 'za koja cena se dogovorivme togas',
+        'kolku se dogovorivme za cenata', 'koja cista cena se dogovorivme',
+      ],
+      exclusivity: [
+        'dali e ekskluzivno', 'dali mozam i sam da go prodavam',
+        'dali mozam i sama da go izdavam', 'dali smeam i na drugo mesto',
+      ],
+      documents: [
+        'koi dokumenti mi trebaat', 'kakvi dokumenti se potrebni', 'sto dokumenti mi trebaat',
+      ],
+      commission: [
+        'kolku e provizijata', 'koja e vashata provizija', 'kolku zemate vie',
+        'dali jas plakjam provizija',
+      ],
+      timeline: [
+        'kolku vreme ke trae prodazbata', 'kolku brzo ke se prodade', 'kolku brzo ke se izdade',
+      ],
+      next_step: [
+        'sto e sledniot cekor', 'sto ponatamu', 'sto sleduva', 'od kade pocnuvame',
+      ],
+      office_visit: [
+        'dali treba da dojdam vo kancelarija', 'dali moram da dojdam kaj vas',
+        'kade vi e kancelarijata',
+      ],
+      marketing: [
+        'kade ke go objavite', 'koi portali gi koristite', 'kako ke go promovirate',
+        'imate li sajt',
+      ],
+      client_quality: [
+        'dali klientite se provereni', 'dali klientite se seriozni',
+        'kako gi proveruvate klientite', 'dali klientite se ozbilni',
+        'dali imate ozbilni klienti', 'ozbilen li e klientov? ne sakam samo setaci',
+        'dali klientite se provereni i ozbilni',
+        'ne sakam samo setaci, imate li ozbilni klienti',
+      ],
+      client_type: [
+        'kakov tip na klienti imate', 'kakov profil na klienti nudite', 'kakvi klienti imate',
+      ],
+      valuation: [
+        'kolku vredi mojot stan', 'kolku mozam da dobijam za stanot',
+        'dali moze procenka na stanot',
+      ],
+      who_handles: [
+        'koj ke raboti so mojot stan', 'koj ke go vodi mojot slucaj',
+        'koj ke se grizi za mojot stan',
+      ],
+      agent_visit: [
+        'dali ti ke doagjas na poseta', 'dali ti ke gi nosis klientite',
+        'dali ti ke ja pokazes nedviznosta',
+      ],
+    },
+    english: {
+      what_if_not_sold: [
+        'what if it does not sell', 'what if you do not find a buyer',
+        'what if you do not find a tenant',
+      ],
+      discount: [
+        'can you lower the commission', 'is there a discount on the commission',
+        'can we negotiate the commission',
+      ],
+      legal_costs: [
+        'who pays the notary', 'who pays the lawyer and notary', 'what are the legal costs',
+      ],
+      payment_timing: [
+        'when will i get paid', 'when do i receive the money', 'how will you pay me',
+      ],
+      contract_terms: [
+        'what contract do we sign', 'how long is the contract',
+        'can the contract be cancelled',
+      ],
+      agreed_price: [
+        'what price did we agree', 'what price did we agree on',
+        'which price did we agree', 'what was the agreed price',
+        'what is the agreed price', 'what price was agreed',
+        'what clean price did we agree', 'what price did we settle on',
+      ],
+      exclusivity: [
+        'is it exclusive', 'can i also sell it myself', 'can i rent it myself too',
+        'can i list it with another agency',
+      ],
+      documents: [
+        'what documents do i need', 'which documents are required', 'what papers do i need',
+      ],
+      commission: [
+        'how much is your commission', 'what is your commission', 'do i pay a commission',
+      ],
+      timeline: [
+        'how long will it take to sell', 'how fast will it sell', 'how long to find a tenant',
+      ],
+      next_step: [
+        'what is the next step', 'what happens next', 'how do we start',
+      ],
+      office_visit: [
+        'do i need to come to your office', 'do i have to visit your office',
+        'where is your office',
+      ],
+      marketing: [
+        'where will you advertise it', 'which portals do you use', 'how will you promote it',
+        'do you have a website',
+      ],
+      client_quality: [
+        'are your clients verified', 'are your clients serious', 'how do you verify clients',
+        'are your clients serious and reliable', 'do you have serious clients',
+        'is the client serious? i do not want just window shoppers',
+        'i do not want tire kickers, are your clients serious',
+      ],
+      client_type: [
+        'what type of clients do you have', 'what kind of clients do you offer',
+        'what client profile do you have',
+      ],
+      valuation: [
+        'how much is my flat worth', 'how much can i get for my property',
+        'can you estimate my flat',
+      ],
+      who_handles: [
+        'who will handle my property', 'who will manage my case',
+        'who will take care of my flat',
+      ],
+      agent_visit: [
+        'will you come to the viewing', 'will you bring the clients yourself',
+        'will you show the property yourself',
+      ],
+    },
+  },
+  colloquial: [],
+  inflections: [],
+  combination_typos: true,
+};
 export const CLASS_DEFS: Record<string, ClassDef> = {
   'find-the-house': FIND_THE_HOUSE_CLASS,
   'rent-not-fee': RENT_NOT_FEE_CLASS,
@@ -6259,6 +6831,7 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'landmark-priority': LANDMARK_PRIORITY_CLASS,
   'multiple-questions-all-answered': MULTIPLE_QUESTIONS_ALL_ANSWERED_CLASS,
   'fee-nag-deterministic': FEE_NAG_DETERMINISTIC_CLASS,
+  'fee-surprise': FEE_SURPRISE_CLASS,
   'fee-nag-not-caught': FEE_NAG_NOT_CAUGHT_CLASS,
   'price-change-nag': PRICE_CHANGE_NAG_CLASS,
   'owner-price-change': OWNER_PRICE_CHANGE_CLASS,
@@ -6271,6 +6844,8 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'owner-answer-understanding': OWNER_ANSWER_UNDERSTANDING_CLASS,
   'owner-availability-and-time': OWNER_AVAILABILITY_AND_TIME_CLASS,
   'owner-contact-source': OWNER_CONTACT_SOURCE_CLASS,
+  'agency-identity': AGENCY_IDENTITY_CLASS,
+  'owner-qa': OWNER_QA_CLASS,
   'time-not-available-client-chooses': TIME_NOT_AVAILABLE_CLIENT_CHOOSES_CLASS,
   'booking-without-confirmation': BOOKING_WITHOUT_CONFIRMATION_CLASS,
 };

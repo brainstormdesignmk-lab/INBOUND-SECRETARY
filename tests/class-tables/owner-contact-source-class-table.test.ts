@@ -37,6 +37,7 @@ function seedOwnerAsk(s: ChatSession): void {
 
 const CONTACT_RE = /Вашите податоци се во системот на агенцијата како сопственик на недвижност со Евидентен број \(78\) за која моментално имаме сериозен интерес\./u;
 const DATE_RE = new RegExp(`Вашата недвижност е внесена во системот на ${DATE.replace('.', '\\.')} кога сте дале согласност за соработка\\.`, 'u');
+const SYSTEM_ENTRY_ANSWER = 'PRI VNESUVANJE NA VASATA NEDVIZNOST SE VNESENI I VASITE PODATOCI VO SISTEMOT.';
 
 test('owner-contact-source class table: every generated row is answered with the right fact and names the EB', async () => {
   assert.ok(rows.length > 0, 'the generated class table has rows');
@@ -60,7 +61,9 @@ test('owner-contact-source class table: every generated row is answered with the
         const reply = res.replyText ?? '';
         assert.equal(res.effect, 'answered', `${label}: owner message must be answered: ${JSON.stringify(res)}`);
         assert.equal(h.sent.join('\n').trim(), '', `${label}: the client hears nothing`);
-        if (row.form === 'communication_date') {
+        if (row.form === 'system_entry') {
+          assert.equal(reply.trim(), SYSTEM_ENTRY_ANSWER, `${label}: exact system-entry sentence: ${reply.slice(0, 320)}`);
+        } else if (row.form === 'communication_date') {
           assert.match(reply, DATE_RE, `${label}: date answer with recorded entry date: ${reply.slice(0, 320)}`);
         } else {
           assert.match(reply, CONTACT_RE, `${label}: agency-system contact answer with EB 78: ${reply.slice(0, 320)}`);

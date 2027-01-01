@@ -1142,30 +1142,35 @@ export class TuiApp {
     const open = this.pipeline.pendingOwnerEbs(lead.chatId);
     const pending = open.length > 0 ? open[0]! : null;
     // ── Turn-0 address confirmation pending? Route to the scheduler. ──
-    if (pending == null) {
-      const addrAppt = this.visits?.pendingAddressConfirm(lead.chatId) ?? null;
-      if (addrAppt != null) {
-        this.appendOwnerMsg(lead.chatId, { role: 'user', text, at: Date.now() });
-        const reply = detectOwnerAddressReply(text);
-        if (!reply) {
-          this.appendOwnerMsg(lead.chatId, {
-            role: 'assistant',
-            text: 'Ве молам потврдете: дали адресата е точна? (да / не + точната адреса)',
-            at: Date.now(),
-          });
-          this.renderAll();
-          return;
-        }
-        this.applyAddressConfirm(lead.chatId, addrAppt, reply)
-          .then(() => this.renderAll())
-          .catch((e) => {
-            this.appendOwnerMsg(lead.chatId, {
-              role: 'error', text: `грешка: ${(e as Error).message}`, at: Date.now(),
-            });
-            this.renderAll();
-          });
+    // CHECKED BEFORE ANY OPEN OWNER CHECK: once the route is BOOKED the only
+    // question to each owner is «is the address right?». Stale availability
+    // checks left in the bus used to win this branch, so the owner's «ok» was
+    // parsed as a term verdict and the client heard a fabricated new proposal
+    // instead of the booking being confirmed (the 2026-12-31 23:48 capture).
+    const addrAppt = this.visits?.pendingAddressConfirm(lead.chatId) ?? null;
+    if (addrAppt != null) {
+      this.appendOwnerMsg(lead.chatId, { role: 'user', text, at: Date.now() });
+      const reply = detectOwnerAddressReply(text);
+      if (!reply) {
+        this.appendOwnerMsg(lead.chatId, {
+          role: 'assistant',
+          text: 'Ве молам потврдете: дали адресата е точна? (да / не + точната адреса)',
+          at: Date.now(),
+        });
+        this.renderAll();
         return;
       }
+      this.applyAddressConfirm(lead.chatId, addrAppt, reply)
+        .then(() => this.renderAll())
+        .catch((e) => {
+          this.appendOwnerMsg(lead.chatId, {
+            role: 'error', text: `грешка: ${(e as Error).message}`, at: Date.now(),
+          });
+          this.renderAll();
+        });
+      return;
+    }
+    if (pending == null) {
       // THE OWNER'S CHANNEL STAYS LIVE WHILE THE TERM IS UNSETTLED: a correction
       // that arrives after the first relay (the [20:27]–[20:28] capture:
       // «NE MOZAM UTRE» applied, the next sentence died with «нема активна
@@ -1180,7 +1185,7 @@ export class TuiApp {
       const ownerEb = pending ?? liveEb;
       if (liveSession && ownerEb !== undefined
         && (liveSession.state === 'owner_checking' || liveSession.state === 'time_confirm')) {
-        const late = detectOwnerVerdict(text, liveSession.slots.visitTime ?? '');
+        const late = detectOwnerVerdict(text, liveSession.slots.visitTime ?? '', { classAnswers: true });
         // A QUESTION IS NOT A LATE VERDICT (the [10:02] capture): the owner
         // asked «DALI PRASUVATE ZA DENES ?» and heard «нема активна проверка
         // за овој клиент». He is answered — and the client hears nothing.
@@ -1248,7 +1253,7 @@ export class TuiApp {
     // A NUMERIC ANSWER TO LINA'S CLEAN-PRICE QUESTION BELONGS TO THAT FLAT:
     // the pending-question resolver runs before the generic verdict parser.
     const verdict = this.pipeline.ownerPendingPriceVerdict(lead.chatId, target, body)
-      ?? detectOwnerVerdict(body, proposed);
+      ?? detectOwnerVerdict(body, proposed, { classAnswers: true });
     if (!verdict) {
       // THE OWNER IS A HUMAN TOO (the [09:57] capture): «TOA E DENES TAKA ?»
       // is the owner checking the request, not a counter-proposal — a stranger

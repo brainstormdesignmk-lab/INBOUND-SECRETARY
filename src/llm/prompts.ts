@@ -1,7 +1,8 @@
 import { State, Service } from '../fsm/machine';
 import { SlotData, ChatSession } from '../fsm/session';
 import { RESPONSE_BANK } from '../data/responses';
-import { pickVariant } from '../data/responseBank';
+import { pickVariant, FIXED_SEEDS, OWNER_SALE_COMMISSION_RULE, OWNER_RENT_COMMISSION_RULE } from '../data/responseBank';
+import type { OwnerQaQuestion } from './v1Classes';
 import { PURCHASE_MIN_PLAUSIBLE_EUR } from './deterministic';
 import { Property, locPrep, mkTimePhrase, normalizeTimePhrase, latinToCyrillicDisplay, stripLatinDiacritics, knownPlaceWordCyrillic, monthlyRent, availabilityOf, pricePerM2 } from '../data/properties';
 import { firstLandmarkProblem } from '../geo/landmarks';
@@ -915,6 +916,31 @@ export function renderVisitTerm(raw: string, now: Date = new Date()): string {
 export function mergeOwnerTerm(term: string, anchors: Array<string | undefined>): string {
   const phrase = (term ?? '').trim();
   if (!phrase) return phrase;
+  // A WEEKDAY-ONLY COUNTER ON A DATED ANCHOR KEEPS THE ANCHOR'S DATE (the
+  // 2026-12-31 capture): the owner refused «Четврток, 07.01.2027 во 16:00» and
+  // offered «четврток во 17:00» — the weekday alone resolved to TODAY's
+  // Thursday (31.12.2026), relaying the wrong date to the client. When the
+  // phrase names the SAME weekday as a dated anchor and carries no date of
+  // its own, attach the anchor's date.
+  const phraseDay = extractDayWord(phrase);
+  const phraseHasDate = /\d{2}\.\d{2}\.\d{4}/u.test(phrase);
+  if (phraseDay && !phraseHasDate && hasClockHint(phrase)) {
+    const dated = anchors.find(a => {
+      const src = (a ?? '').trim();
+      if (!src || !/\d{2}\.\d{2}\.\d{4}/u.test(src)) return false;
+      const srcDay = extractDayWord(src);
+      return !!srcDay && srcDay.toLowerCase() === phraseDay.toLowerCase();
+    });
+    const date = dated ? /(\d{2}\.\d{2}\.\d{4})/u.exec(dated)?.[1] : undefined;
+    if (date) {
+      const idx = phrase.toLowerCase().indexOf(phraseDay.toLowerCase());
+      if (idx >= 0) {
+        const before = phrase.slice(0, idx);
+        const after = phrase.slice(idx + phraseDay.length);
+        return `${before}${phraseDay.charAt(0).toUpperCase()}${phraseDay.slice(1)}, ${date}${after}`;
+      }
+    }
+  }
   if (namesADay(phrase)) return phrase;
   for (const a of anchors) {
     const src = (a ?? '').trim();
@@ -1066,6 +1092,108 @@ export function buildOwnerCommunicationDateAnswer(enteredDate?: string): string 
   return enteredDate
     ? `Вашата недвижност е внесена во системот на ${enteredDate} кога сте дале согласност за соработка.`
     : 'Вашата недвижност е внесена во системот, но датумот на внесување не ми е достапен во моментов.';
+}
+
+/** EXACT ANSWER to the owner's «KAKO STE ME VNESLE VO SISTEM?» / how was I or
+ *  my property entered into the system (the live 2026-12-31 capture). The
+ *  operator gave this sentence verbatim: at the entry of the property, the
+ *  owner's own details were entered into the system as well. */
+export const OWNER_SYSTEM_ENTRY_ANSWER =
+  'PRI VNESUVANJE NA VASATA NEDVIZNOST SE VNESENI I VASITE PODATOCI VO SISTEMOT.';
+
+export function buildOwnerSystemEntryAnswer(): string {
+  return OWNER_SYSTEM_ENTRY_ANSWER;
+}
+
+/** Owner-Q&A families whose facts depend on the property's service. The bank
+ *  has separate `.buy` / `.rent` pools for these; a session whose service is
+ *  unknown gets a neutral, figure-free fallback instead of a random tier. */
+const OWNER_QA_SPLIT_KEYS: Partial<Record<OwnerQaQuestion, string>> = {
+  what_if_not_sold: 'whatIfNotSold',
+  discount: 'discount',
+  legal_costs: 'legalCosts',
+  payment_timing: 'paymentTiming',
+  contract_terms: 'contractTerms',
+  commission: 'commission',
+  timeline: 'timeline',
+};
+const OWNER_QA_NEUTRAL_KEYS: Partial<Record<OwnerQaQuestion, string>> = {
+  next_step: 'owner.qa.nextStep',
+  office_visit: 'owner.qa.officeVisit',
+  documents: 'owner.qa.documents',
+  exclusivity: 'owner.qa.exclusivity',
+  marketing: 'owner.qa.marketing',
+  client_quality: 'owner.qa.clientQuality',
+  client_type: 'owner.qa.clientType',
+  valuation: 'owner.qa.valuation',
+  who_handles: 'owner.qa.whoHandles',
+  agent_visit: 'owner.qa.agentVisit',
+};
+const OWNER_QA_NEUTRAL_SPLIT_FALLBACK: Partial<Record<OwnerQaQuestion, string>> = {
+  what_if_not_sold: 'Ако не дојде до продажба или издавање, нема да имате обврски кон нас.',
+  discount: 'Условите за провизија зависат од тоа дали станува збор за продажба или издавање. Ќе ги проверам точните услови за вашата недвижност.',
+  legal_costs: 'Трошоците зависат од тоа дали станува збор за продажба или издавање. Ќе Ви ги проверам точните услови за вашата недвижност.',
+  payment_timing: 'Начинот и моментот на исплата зависат од договорот. Ќе го проверам тоа за вашата недвижност.',
+  contract_terms: 'Договорот зависи од тоа дали станува збор за продажба или издавање. Ќе Ви ги проверам точните услови.',
+  timeline: 'Времето зависи од недвижноста и пазарот. Ќе Ве известам штом имам појасна слика.',
+};
+
+/** THE OWNER'S INFORMATIONAL QUESTION — answer from the approved ANA-derived
+ *  owner Q&A pools, then let the caller append the pending availability/term
+ *  ask. `service` is the SUBJECT property's service (not the client's current
+ *  search), so a parallel-check owner gets the right sale/rent facts. */
+export function buildOwnerQaAnswer(
+  family: OwnerQaQuestion,
+  opts: { service?: 'buy' | 'rent'; recent?: string[]; text?: string; cleanPrice?: number; eb?: number } = {},
+): string {
+  // THE AGREED PRICE IS DATA, NEVER A STATIC POOL (field capture 2026-12-31:
+  // «ZA KOJA CENA SE DOGOVORIVME TOGAS ?»). The owner hears the property's
+  // stored clean price for THIS flat — never the agency price, never a generic
+  // contract sentence.
+  if (family === 'agreed_price') {
+    const id = opts.eb !== undefined ? `Евидентен број ${opts.eb}` : 'оваа недвижност';
+    if (opts.cleanPrice === undefined || !Number.isFinite(opts.cleanPrice) || opts.cleanPrice <= 0) {
+      return `За ${id} немам запишана чиста цена во системот.`;
+    }
+    const money = opts.cleanPrice.toLocaleString('mk-MK');
+    const noun = opts.service === 'rent' ? 'договорената чиста месечна кирија' : 'договорената чиста цена';
+    return `За ${id} ${noun} е ${money} евра.`;
+  }
+  // The operator's approved answer for the «only window shoppers» rejection
+  // (the 12:19 capture): the client-quality family has a fixed serious-client
+  // policy line that must reach the owner verbatim instead of rotating through
+  // the generic pool.
+  if (family === 'client_quality' && opts.text
+    && /(?:шетач|шетал|сетац|сетал|лутал|setaci|setac|window\s*shoppers?|tire\s*kickers?)/iu.test(opts.text)) {
+    return 'NIE RABOTIME ISKLUCIVO SO OZBILNA FILTRIRANA KLIENTELA.';
+  }
+  const svc = opts.service;
+  const splitSlug = OWNER_QA_SPLIT_KEYS[family];
+  const key = splitSlug
+    ? (svc === 'buy' || svc === 'rent' ? `owner.qa.${splitSlug}.${svc}` : undefined)
+    : OWNER_QA_NEUTRAL_KEYS[family];
+  if (key) {
+    const banked = pickVariant(key, { recent: opts.recent });
+    if (banked) return banked;
+    const seeded = FIXED_SEEDS[key]?.[0];
+    if (seeded) return seeded;
+  }
+  // A split family with no known service must never quote a sale OR rent figure
+  // (the commission tiers differ). Keep the fallback factual and figure-free.
+  if (splitSlug) {
+    if (family === 'commission') {
+      if (svc === 'buy') {
+        return `Провизијата на агенцијата е разликата над вашата чиста цена. ${OWNER_SALE_COMMISSION_RULE}.`;
+      }
+      if (svc === 'rent') {
+        return `За издавање, како сопственик плаќате провизија од ${OWNER_RENT_COMMISSION_RULE}. Провизијата се плаќа на денот на потпишување на договорот.`;
+      }
+      return 'Провизијата зависи од тоа дали станува збор за продажба или издавање. Ќе Ви ја проверам точната пресметка за вашата недвижност.';
+    }
+    return OWNER_QA_NEUTRAL_SPLIT_FALLBACK[family]
+      ?? 'Ќе Ви го проверам точниот одговор за вашата недвижност.';
+  }
+  return 'Ќе Ви го проверам точниот одговор за вашата недвижност.';
 }
 
 export function buildOwnerAskAgain(eb: number, opts?: OwnerAskProps): string {

@@ -287,14 +287,32 @@ export async function runPtyFunnel(opts: FunnelOptions = {}): Promise<FunnelRepo
     const before = lastReply();
     const beforePane = chatPaneText();
     await session.typeLine(text);
+    // The user's own row is the boundary of the NEXT reply. On a 24-row
+    // terminal a long reply has no visible header yet, and `lastReply()` falls
+    // back to the whole pane — which still holds the previous assistant block
+    // while the new one is being painted. That old block can contain the same
+    // contract-level keyword (the fee disclosure says «правилото на
+    // агенцијата», the fee rule rung says «правило на Агенцијата»), so a
+    // match above the user's row is NOT the new reply. Only text after the
+    // row the operator just typed can satisfy the wait; when that row has
+    // scrolled off (a reply taller than the pane), the visible pane is its
+    // tail and the ordinary match stands.
+    const isFreshReply = (reply: string): boolean => {
+      if (reply === before || !expect.test(reply)) return false;
+      const paneFlat = chatPaneText().replace(/\s+/g, ' ').trim();
+      const typedFlat = text.replace(/\s+/g, ' ').trim();
+      const escaped = typedFlat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rows = [...paneFlat.matchAll(new RegExp(`\\[\\d{2}:\\d{2}\\]\\s*${escaped}`, 'gu'))];
+      if (rows.length === 0) return true;
+      const userRow = rows[rows.length - 1];
+      const afterUser = paneFlat.slice((userRow.index ?? 0) + userRow[0].length).trim();
+      return afterUser.length > 0 && expect.test(afterUser);
+    };
     const deadline = Date.now() + 30_000;
     for (;;) {
       try {
         await session.waitForScreen(
-          () => {
-            const reply = lastReply();
-            return reply !== before && expect.test(reply);
-          },
+          () => isFreshReply(lastReply()),
           { timeoutMs: Math.max(1, deadline - Date.now()), label: `ЛИна's reply to "${label}" (${expect.source})` },
         );
       } catch (err) {
@@ -311,7 +329,7 @@ export async function runPtyFunnel(opts: FunnelOptions = {}): Promise<FunnelRepo
       // on the previous block's text. If the settled frame no longer matches,
       // keep waiting instead of asserting on a half-painted screen.
       const settled = lastReply();
-      if (settled !== before && expect.test(settled)) {
+      if (isFreshReply(settled)) {
         notes.push(`${label} → ${settled.replace(/^\[[^\]]*\]\s*ЛИНА[^:]*:\s*/, '').slice(0, 90)}`);
         return;
       }

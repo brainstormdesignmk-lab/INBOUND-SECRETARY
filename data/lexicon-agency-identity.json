@@ -1,0 +1,154 @@
+{
+  "class": "agency-identity",
+  "structural_forms": [
+    "identity_ask"
+  ],
+  "variants": {
+    "cyrillic": {
+      "identity_ask": [
+        "која агенција сте вие",
+        "која агенција сте",
+        "која агенција бевте вие",
+        "која агенција бевте",
+        "која агенција е ова",
+        "која е оваа агенција",
+        "каква е оваа агенција",
+        "од која агенција сте",
+        "од која агенција сте вие",
+        "од која агенција бевте",
+        "од која агенција бевте вие",
+        "како се вика агенцијата",
+        "кое е името на агенцијата",
+        "кое е името на вашата агенција",
+        "кој сте вие"
+      ]
+    },
+    "latin": {
+      "identity_ask": [
+        "koja agencija ste vie",
+        "koja agencija ste",
+        "koja agencija bevte vie",
+        "koja agencija bevte",
+        "koja agencija e ova",
+        "koja e ovaa agencija",
+        "kakva e ovaa agencija",
+        "od koja agencija ste",
+        "od koja agencija ste vie",
+        "od koja agencija bevte",
+        "od koja agencija bevte vie",
+        "kako se vika agencijata",
+        "koe e imeto na agencijata",
+        "koe e imeto na vashata agencija",
+        "koj ste vie"
+      ]
+    },
+    "english": {
+      "identity_ask": [
+        "which agency are you",
+        "which agency are you from",
+        "what agency are you",
+        "what agency are you from",
+        "what agency is this",
+        "which agency is this",
+        "what is the name of the agency",
+        "what is the name of your agency",
+        "what is your agency name",
+        "which real estate agency are you"
+      ]
+    }
+  },
+  "transliteration": {
+    "standard": {
+      "а": "a",
+      "б": "b",
+      "в": "v",
+      "г": "g",
+      "д": "d",
+      "ѓ": "gj",
+      "е": "e",
+      "ж": "zh",
+      "з": "z",
+      "ѕ": "dz",
+      "и": "i",
+      "ј": "j",
+      "к": "k",
+      "л": "l",
+      "љ": "lj",
+      "м": "m",
+      "н": "n",
+      "њ": "nj",
+      "о": "o",
+      "п": "p",
+      "р": "r",
+      "с": "s",
+      "т": "t",
+      "ќ": "kj",
+      "у": "u",
+      "ф": "f",
+      "х": "h",
+      "ц": "c",
+      "ч": "ch",
+      "џ": "dzh",
+      "ш": "sh"
+    },
+    "variants": {
+      "ѓ": [
+        "gj",
+        "g"
+      ],
+      "ќ": [
+        "kj",
+        "k"
+      ],
+      "ж": [
+        "zh",
+        "z"
+      ],
+      "ч": [
+        "ch",
+        "c"
+      ],
+      "ш": [
+        "sh",
+        "s"
+      ],
+      "љ": [
+        "lj",
+        "l"
+      ],
+      "њ": [
+        "nj",
+        "n"
+      ],
+      "џ": [
+        "dzh",
+        "dz"
+      ],
+      "ѕ": [
+        "dz",
+        "z"
+      ]
+    }
+  },
+  "diacritic_omission": {
+    "ќ": "к",
+    "ѓ": "г",
+    "ѕ": "з",
+    "љ": "л",
+    "њ": "н",
+    "џ": "џ",
+    "ј": "j"
+  },
+  "colloquial": [],
+  "inflections": [],
+  "sources": {
+    "detectors_lines": 15641,
+    "agents_md_lines": 4231,
+    "tests_files": 470,
+    "drift_lines": 191005,
+    "chat_rows": 1049,
+    "bank_rows": 231,
+    "feed_names": 5873
+  },
+  "observed": {}
+}

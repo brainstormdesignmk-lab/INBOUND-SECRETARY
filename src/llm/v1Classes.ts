@@ -11,12 +11,13 @@
  * availability/information reader.
  */
 import { CLASS_DEFS, numeralSize, type ClassDef } from './variantGrammar';
-import { canonicalFold, compactFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
+import { canonicalFold, compactFold, fusedFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
 import { normalizeMc, foldKnownTypos } from './normalize';
 import { stripNegatedCategoryWords } from './lexicon/property';
 import {
   parseVisitDateTime, formatTimeOnly, extractDayWord, formatVisitDate, formatDateOnly,
   weekdayName, hasClockHint, calendarDateMatch, resolveCalendarDateMatch, visitClockHour,
+  mergeVisitTerm,
 } from '../visits/time';
 
 type Bucket = 'cyrillic' | 'latin' | 'english';
@@ -32,6 +33,38 @@ export interface ClassVariantHit {
 
 function scriptOf(text: string): 'Cyrillic' | 'Latin' {
   return /[\u0400-\u04FF]/u.test(text) ? 'Cyrillic' : 'Latin';
+}
+
+/** Whole-message token view for the productive structural readers: `lat` is
+ *  the folded text as typed (lowercase, letters/digits only), `cyr` is the
+ *  Macedonian canonical (Latin translit → Cyrillic, so both scripts share one
+ *  grammar). A structural reader accepts ONLY when every token is in its
+ *  small function/content vocabulary — an extra unrelated word never matches. */
+function structView(folded: string): { lat: string; cyr: string; latToks: string[]; cyrToks: string[] } {
+  const clean = (s: string): string => s.toLowerCase().replace(/[’']/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const lat = clean(folded);
+  const cyr = clean(normalizeMc(folded));
+  return { lat, cyr, latToks: lat ? lat.split(' ') : [], cyrToks: cyr ? cyr.split(' ') : [] };
+}
+
+function allTokensIn(toks: string[], allowed: Set<string>): boolean {
+  return toks.length > 0 && toks.every(t => allowed.has(t));
+}
+
+function hasAnyToken(toks: string[], any: string[]): boolean {
+  return any.some(w => toks.includes(w));
+}
+
+function structuralHit(
+  raw: string, form: string, english: boolean,
+): ClassVariantHit {
+  const script = scriptOf(raw);
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : english ? 'english' : 'latin';
+  return {
+    form, variant: raw.trim(), bucket, script,
+    language: english ? 'English' : 'Macedonian',
+  };
 }
 
 /** A numeral WORD and its DIGIT spelling are one class token (the typo
@@ -2408,8 +2441,37 @@ function wholeMessageClassCoverage(text: string, variant: string): boolean {
   // Fused-spacing rows with an intervocalic «в» (e.g. «немавеќе» vs
   // «нема веќе»): canonicalFold drops the в only after the words are fused, so
   // compare the separator-stripped forms on BOTH sides (the same v-drop applies).
-  const fused = (s: string): string => canonicalFold(String(s ?? '').replace(/[^\p{L}\p{N}]+/gu, ''));
-  return fused(text) === fused(variant);
+  const haveFused = fusedFold(text);
+  const wantFused = fusedFold(variant);
+  if (haveFused === wantFused) return true;
+  // COMBINATION TYPO ROWS (spacing + misspelling, the generator's opt-in
+  // combo): «mozelipomalaprocizija» is the whole phrase fused AND with one
+  // letter slip. The inner phrase matcher already allows one slip on the fused
+  // form; the coverage gate must apply the same one-slip rule or the generated
+  // row can match the class but is then rejected as “not the whole message”.
+  // Digit runs must still agree exactly — a different number is never a slip.
+  // A one-slip gate on the fused string alone would swallow an extra word:
+  // «DOSTAPEN E» is «достапен» + the clitic «E», not the one-word phrase
+  // «достапен» with a typo, which stole a bare availability ack into the
+  // informed-client class. The fused-spacing shape is ONE input token; for a
+  // spaced input the token counts must agree and no short function word may
+  // be extra. Digit runs must still agree exactly — a different number is
+  // never a slip.
+  const haveTokens = tokensOf(text);
+  const wantTokens = tokensOf(variant);
+  const fusedShapeOk = haveTokens.length === 1
+    || (haveTokens.length === wantTokens.length
+      && haveTokens.every(t => t.length > 2 || wantTokens.includes(t)));
+  const digitRuns = (s: string): string => (s.match(/\d+/gu) ?? []).join(',');
+  // One-slip matching follows tokenMatches' short-word rule: never fuzz an
+  // answer shorter than four letters («нова» must not become the English
+  // refusal variant «no» just because canonicalFold drops the в).
+  if (fusedShapeOk
+    && Math.min(haveFused.length, wantFused.length) >= 4
+    && digitRuns(haveFused) === digitRuns(wantFused)
+    && Math.abs(haveFused.length - wantFused.length) <= 1
+    && editDistanceAtMost1(haveFused, wantFused)) return true;
+  return false;
 }
 
 // ── CLASS LOCATION FOR THE SET ───────────────────────────────────────────────
@@ -2486,8 +2548,102 @@ function bestWholeClassHit(folded: string, cls: string): ClassVariantHit | undef
     || b.variant.length - a.variant.length)[0]!;
 }
 
+/** CLASS fee-surprise (the 12:19 capture): the surprised reaction to the
+ *  disclosed visit fee. It is explanation traffic (fee.why), never resistance;
+ *  the class table is the acceptance map for both the copula and copula-less
+ *  forms. */
+// Structural fee-surprise reader: a novelty/practice reaction («ова е сосема
+// ново», «ова е нова појава», «first time i hear about this fee») in any word
+// order, both scripts and English. Only the small reaction vocabulary is
+// accepted, so a fee complaint with an unrelated word stays a nag.
+export function parseFeeSurpriseClass(text: string): ClassVariantHit | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = bestWholeClassHit(folded, 'fee-surprise');
+  if (hit) return hit;
+  const { latToks, cyrToks, lat } = structView(folded);
+  const cyrAllowed = new Set([
+    'ова', 'оваа', 'тоа', 'е', 'нешто', 'ново', 'нова', 'новата', 'новина',
+    'за', 'мене', 'ми', 'практика', 'практиката', 'пракса', 'праксата',
+    'појава', 'појавата', 'процедура', 'процедурата', 'церемонија',
+    'прв', 'пат', 'слушам', 'слушнав', 'гледам', 'видов', 'ваков', 'ваква',
+    'вакво', 'ваква', 'надоместок', 'надоместокот', 'такса', 'таксата',
+    'посета', 'посетата', 'плаќање', 'плаќањето', 'не', 'сум', 'за', 'ова',
+    'навистина', 'стварно', 'баш', 'сосема', 'потполно', 'тотално', 'целосно',
+  ]);
+  if (cyrToks.length > 0 && cyrToks.length <= 12 && allTokensIn(cyrToks, cyrAllowed)) {
+    const novelty = hasAnyToken(cyrToks, ['ново', 'нова', 'новата', 'новина']);
+    const practice = hasAnyToken(cyrToks, ['нешто', 'практика', 'практиката', 'пракса', 'праксата', 'појава', 'појавата', 'процедура', 'процедурата']);
+    const demonstrative = hasAnyToken(cyrToks, ['ова', 'оваа', 'тоа']);
+    const firstTime = hasAnyToken(cyrToks, ['прв']) && hasAnyToken(cyrToks, ['пат']);
+    if (novelty && (practice || demonstrative || firstTime)) {
+      return structuralHit(raw, 'surprise_reaction', false);
+    }
+  }
+  const engAllowed = new Set([
+    'this', 'that', 'it', 'is', 'something', 'new', 'to', 'for', 'me', 'you',
+    'a', 'an', 'practice', 'procedure', 'phenomenon', 'novelty',
+    'of', 'before', 'first', 'time', 'hearing', 'hear', 'about',
+    'viewing', 'fee', 'charge', 'isnt', 'that\'s', 'thats', 'to', 'me',
+    'completely', 'totally', 'quite', 'really', 'the', 'this', 'it', 'i', 'am', 'im',
+  ]);
+  if (lat && /^[a-z0-9 ]+$/u.test(lat) && latToks.length <= 12 && allTokensIn(latToks, engAllowed)) {
+    // «NEVER HEARD OF IT» is fee resistance in the legacy English detector
+    // (EN_FEE_DISBELIEF_RE); only a novelty statement is fee surprise here.
+    const novelty = hasAnyToken(latToks, ['new', 'novelty'])
+      || (hasAnyToken(latToks, ['first']) && hasAnyToken(latToks, ['time']));
+    const frame = hasAnyToken(latToks, ['this', 'that', 'something', 'practice', 'procedure', 'first']);
+    if (novelty && frame && !hasAnyToken(latToks, ['too', 'expensive', 'high', 'pay', 'paying', 'refuse', 'not', 'never', 'dont', 'wont'])) {
+      return structuralHit(raw, 'surprise_reaction', true);
+    }
+  }
+  return undefined;
+}
+
 export interface FeeNagClassResolution extends ClassVariantHit {
   cls: 'fee-nag-deterministic' | 'fee-nag-not-caught';
+}
+
+// CLASS fee-nag-not-caught — HEDGED YES (the [10:52] capture): «MNOGU VI E OVA
+// AMA AJDE» — a value complaint followed by a concessive yes. The operator's
+// safety rule: a nag with a possibility of yes is a NAG (one rung burned), and
+// the reply must ask for a clear decision next turn (fee.decide), never read the
+// hedge as consent. Productive across word order, both scripts and English:
+// fee-sized value complaint + contrast connector + affirmative concession.
+function parseFeeHedgedYesNag(text: string): ClassVariantHit | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const norm = (s: string): string => s.toLowerCase().replace(/[’']/gu, '')
+    .replace(/[^\p{L}\s]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const cyr = norm(normalizeMc(folded));
+  const latin = norm(raw);
+  if (!cyr && !latin) return undefined;
+  const complaint = /(?:^|\s)(?:многу|премногу|превише|прескапо|скапо|високо|висока|голема)(?=\s|$)/u.test(cyr)
+    || /\b(?:too\s+much|too\s+expensive|expensive|pricey|a\s+lot|much\s+money)\b/u.test(latin);
+  if (!complaint) return undefined;
+  // A POSITIVE USE OF «МНОГУ» IS NOT A COMPLAINT («многу е добро, ама ајде»).
+  if (/(?:многу|многу\s+е)\s+(?:добро|убаво|супер|одлично|фино)(?=\s|$)/u.test(cyr)
+    || /\b(?:very|quite)\s+good\b/u.test(latin)) return undefined;
+  if (/(?:^|\s)не\s+(?:е\s+)?(?:многу|скапо|прескапо|превише|премногу|високо|висока)(?=\s|$)/u.test(cyr)
+    || /\bnot\s+(?:too\s+much|too\s+expensive|expensive)\b/u.test(latin)) return undefined;
+  const contrast = /(?:^|\s)(?:ама|али|но|ama|ali|no)(?=\s|$)/u.test(cyr)
+    || /\b(?:but|though|however)\b/u.test(latin);
+  if (!contrast) return undefined;
+  const concession = /(?:^|\s)(?:ајде|добро|ок|океј|во\s+ред|може|нека|важи)(?=\s|$)/u.test(cyr)
+    || /\b(?:okay|ok|fine|alright|sure|yes|deal|go\s+on|let'?s\s+go)\b/u.test(latin);
+  if (!concession) return undefined;
+  // A NEGATED CONCESSION IS A REFUSAL, NOT A HEDGE («ама не е во ред», «but not
+  // okay»). Also guard the Macedonian «не ајде»/«не може» shapes.
+  if (/(?:^|\s)не\s+(?:е\s+)?(?:ајде|добро|ок|океј|во\s+ред|може|нека)(?=\s|$)/u.test(cyr)
+    || /\b(?:not|no|never)\s+(?:ok|okay|fine|good|alright|deal|sure)\b/u.test(latin)) return undefined;
+  const script = scriptOf(raw);
+  const english = script === 'Latin'
+    && /\b(?:too|much|expensive|pricey|but|okay|fine|alright|sure|this|that|for|you|it|is)\b/iu.test(latin);
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : english ? 'english' : 'latin';
+  return {
+    form: 'hedged_yes_nag', variant: raw.trim(), bucket, script,
+    language: english ? 'English' : 'Macedonian',
+  };
 }
 
 export function parseFeeNagClass(text: string): FeeNagClassResolution | undefined {
@@ -2495,6 +2651,127 @@ export function parseFeeNagClass(text: string): FeeNagClassResolution | undefine
   for (const cls of ['fee-nag-not-caught', 'fee-nag-deterministic'] as const) {
     const hit = bestWholeClassHit(folded, cls);
     if (hit) return { ...hit, cls };
+  }
+  // The hedged-yes structural grammar belongs to fee-nag-not-caught: a lexicon
+  // row covers the observed shape and this backs unseen paraphrases of it.
+  const hedged = parseFeeHedgedYesNag(text);
+  if (hedged) return { ...hedged, cls: 'fee-nag-not-caught' };
+  // Productive fee-nag readers for the deterministic family: a fee challenge,
+  // a fee question, a why-pay question, a high-fee complaint or a refusal in
+  // ANY word order, both scripts and English. Only the small fee function and
+  // content vocabulary is accepted, so a fee mention with an unrelated word
+  // never becomes a nag.
+  const structural = parseFeeNagDeterministicStructure(text);
+  if (structural) return { ...structural, cls: 'fee-nag-deterministic' };
+  return undefined;
+}
+
+function parseFeeNagDeterministicStructure(text: string): ClassVariantHit | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const { lat, latToks, cyrToks } = structView(folded);
+  const cyrForms: Array<{ form: string; allowed: string[]; test: (t: string[]) => boolean }> = [
+    {
+      form: 'fee_challenge_source',
+      allowed: ['од', 'каде', 'ова', 'оваа', 'сега', 'е', 'дојде', 'доаѓа', '500',
+        'денари', 'денар', 'надоместок', 'надоместокот', 'надомест', 'такса',
+        'таксата', 'цена', 'цената', 'оваа', 'глупост', 'глупоста', 'будалаштина',
+        'будалаштината', 'бесмислица', 'бесмислицата', 'тоа', 'пари'],
+      test: t => hasAnyToken(t, ['од']) && hasAnyToken(t, ['каде']) && hasAnyToken(t, ['ова', 'оваа', 'сега', 'дојде', 'доаѓа', '500', 'надоместок', 'надоместокот', 'надомест', 'такса', 'таксата', 'цена', 'глупост', 'будалаштина', 'бесмислица']),
+    },
+    {
+      form: 'fee_question_why_pay',
+      allowed: ['зошто', 'зашто', 'да', 'платам', 'плаќам', 'плаќа', 'плаќаат',
+        'плати', 'плаќање', 'се', 'за', 'посета', 'посетата', 'морам', 'мора',
+        'треба', 'ли', 'вие', 'ви', 'ги', 'пари', 'такса', 'надоместок', 'цена'],
+      test: t => hasAnyToken(t, ['зошто', 'зашто']) && hasAnyToken(t, ['платам', 'плаќам', 'плаќа', 'плаќаат', 'плати']),
+    },
+    {
+      form: 'fee_objection_high',
+      allowed: ['надоместокот', 'надоместок', 'надомест', 'таксата', 'такса', 'цената',
+        'цена', 'за', 'посета', 'посетата', 'е', 'висок', 'висока', 'високо', 'превисок',
+        'превисока', 'превисоко', 'скапо', 'прескапо', 'прескапа', 'скапа', 'многу',
+        'голем', 'голема', 'големо', '500', 'денари', 'оваа', 'ова', 'тоа', 'вие', 'барате',
+        'земате', 'плаќање', 'надоместокот'],
+      test: t => !hasAnyToken(t, ['не'])
+        && hasAnyToken(t, ['висок', 'висока', 'високо', 'превисок', 'превисока', 'превисоко',
+          'скапо', 'прескапо', 'прескапа', 'скапа', 'многу', 'голем', 'голема', 'големо'])
+        && hasAnyToken(t, ['надоместок', 'надоместокот', 'надомест', 'такса', 'таксата', 'цена',
+          'цената', 'посета', 'посетата', '500', 'денари', 'плаќање']),
+    },
+    {
+      form: 'fee_question',
+      allowed: ['што', 'е', 'ова', 'оваа', 'тоа', 'овој', 'оваа', 'надоместок',
+        'надоместокот', 'надомест', 'такса', 'таксата', '500', 'денари', 'за', 'каков',
+        'каква', 'какво', 'зошто', 'има', 'сега', 'цена', 'цената', 'плаќам', 'тоа'],
+      test: t => hasAnyToken(t, ['што', 'каков', 'каква', 'какво', 'зошто'])
+        && hasAnyToken(t, ['надоместок', 'надоместокот', 'надомест', 'такса', 'таксата', 'цена',
+          'цената', '500', 'денари', 'ова', 'оваа', 'тоа', 'овој']),
+    },
+    {
+      form: 'fee_refusal',
+      allowed: ['не', 'нема', 'сакам', 'платам', 'плаќам', 'плаќа', 'плати', 'давам',
+        'дадам', 'пари', 'надомест', 'надоместок', 'такса', 'таксата', 'за', 'посета',
+        'посетата', 'одбивам', 'без', 'шанси', 'ни', 'прифаќам', 'никако', 'немам',
+        'намера', 'да', 'плаќање', 'сметка'],
+      test: t => hasAnyToken(t, ['не', 'нема', 'без', 'одбивам'])
+        && hasAnyToken(t, ['платам', 'плаќам', 'плаќа', 'плати', 'давам', 'дадам', 'пари',
+          'надомест', 'надоместок', 'такса', 'таксата', 'сметка', 'плаќање']),
+    },
+  ];
+  for (const f of cyrForms) {
+    if (cyrToks.length > 0 && cyrToks.length <= 16 && allTokensIn(cyrToks, new Set(f.allowed)) && f.test(cyrToks)) {
+      return structuralHit(raw, f.form, false);
+    }
+  }
+  if (lat && /^[a-z0-9 ]+$/u.test(lat) && latToks.length <= 16) {
+    const engForms: Array<{ form: string; allowed: string[]; test: (t: string[]) => boolean }> = [
+      {
+        form: 'fee_challenge_source',
+        allowed: ['where', 'from', 'does', 'do', 'did', 'this', 'that', 'the', 'fee',
+          'charge', 'come', 'comes', 'is', 'now', '500', 'denars', 'nonsense', 'crap',
+          'absurdity', 'rubbish', 'it', 'for'],
+        test: t => hasAnyToken(t, ['where']) && hasAnyToken(t, ['from', 'come', 'comes'])
+          && hasAnyToken(t, ['this', 'that', 'fee', 'charge', '500', 'nonsense', 'crap', 'absurdity', 'rubbish']),
+      },
+      {
+        form: 'fee_question_why_pay',
+        allowed: ['why', 'should', 'do', 'i', 'we', 'you', 'have', 'has', 'to', 'must',
+          'need', 'pay', 'paying', 'for', 'a', 'an', 'visit', 'viewing', 'the', 'fee',
+          'charge'],
+        test: t => hasAnyToken(t, ['why']) && hasAnyToken(t, ['pay', 'paying']),
+      },
+      {
+        form: 'fee_objection_high',
+        allowed: ['the', 'this', 'that', 'fee', 'charge', 'viewing', 'visit', 'is', 'too',
+          'high', 'expensive', 'pricey', '500', 'denars', 'for', 'a', 'an', 'really', 'very',
+          'much', 'so', 'it', 'you', 'are', 'charging', 'steep', 'heavy'],
+        test: t => !hasAnyToken(t, ['not'])
+          && hasAnyToken(t, ['too', 'high', 'expensive', 'pricey', 'steep', 'heavy', 'much'])
+          && hasAnyToken(t, ['fee', 'charge', 'viewing', 'visit', '500', 'denars']),
+      },
+      {
+        form: 'fee_question',
+        allowed: ['what', 'is', 'this', 'that', 'the', 'fee', 'for', 'charge', '500',
+          'denars', 'are', 'why', 'there', 'you', 'charging', 'do', 'i', 'pay', 'paying',
+          'viewing', 'visit', 'to', 'a', 'an', 'it', 'of'],
+        test: t => hasAnyToken(t, ['what', 'why']) && hasAnyToken(t, ['fee', 'charge', '500', 'denars', 'this', 'that']),
+      },
+      {
+        form: 'fee_refusal',
+        allowed: ['i', 'you', 'we', 'do', 'does', 'did', 'not', 'dont', 'wont', 'cant',
+          'will', 'would', 'never', 'to', 'pay', 'paying', 'paid', 'the', 'a', 'an',
+          'fee', 'charge', 'money', 'denars', '500', 'for', 'visit', 'viewing', 'without',
+          'no', 'refuse', 'am', 'is', 'are', 'want', 'sorry'],
+        test: t => hasAnyToken(t, ['not', 'dont', 'wont', 'cant', 'never', 'without', 'no', 'refuse'])
+          && hasAnyToken(t, ['pay', 'paying', 'paid', 'fee', 'charge', 'money', 'denars', '500']),
+      },
+    ];
+    for (const f of engForms) {
+      if (allTokensIn(latToks, new Set(f.allowed)) && f.test(latToks)) {
+        return structuralHit(raw, f.form, true);
+      }
+    }
   }
   return undefined;
 }
@@ -2587,6 +2864,27 @@ export function parseOwnerPriceChangeClass(
         form: 'still_available_price_changed', variant: raw.trim(),
         bucket: script === 'Cyrillic' ? 'cyrillic' : 'latin',
         script, language: /[A-Za-z]/u.test(raw) && script === 'Latin' && /(?:still|price|flat|the|available)/iu.test(raw) ? 'English' : 'Macedonian',
+      };
+    }
+  }
+  // STRUCTURAL NEW-PRICE SENTENCE: the owner states an arbitrary new figure
+  // («CENATA SEGA E 174000», «цената сега изнесува 159500», «the price is now
+  // 174000»). The lexicon pins sample figures, so an exact class hit fails on
+  // every other amount; the price NOUN beside any valid amount is the
+  // productive grammar. A bare number without a price noun stays the awaited
+  // clean-price follow-up (new_price_number_only), never a structural hit.
+  if (!hit && amount !== undefined) {
+    const probe = `${folded} ${normalizeMc(folded)}`.toLowerCase().replace(/\s+/gu, ' ');
+    const hasPriceNoun = /(?<![\p{L}])(?:цен\p{L}*|cena\p{L}*|price\p{L}*)(?![\p{L}])/u.test(probe);
+    if (hasPriceNoun) {
+      const script = scriptOf(raw);
+      const english = script === 'Latin' && /\b(?:the|new|old|price|is|now|flat|apartment|clean|changed|correction)\b/iu.test(raw);
+      const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : english ? 'english' : 'latin';
+      const oldMarker = /(?:стара(?:та)?\s+цена|stara(?:ta)?\s+cena|old\s+price)/iu.test(raw);
+      hit = {
+        form: oldMarker ? 'old_price_new_price' : 'new_price_stated',
+        variant: raw.trim(), bucket, script,
+        language: bucket === 'english' ? 'English' : 'Macedonian',
       };
     }
   }
@@ -2727,6 +3025,9 @@ const OWNER_AVAIL_STILL = new Set(['уште', 'усте', 'исте', 'сеуш
 const OWNER_AVAIL_FUNCTION = new Set([
   'не', 'е', 'сум', 'сме', 'сте', 'си', 'го', 'ја', 'ги',
   'веќе', 'веке', 'повеќе', 'повеке', 'под', 'опција', 'опцијата', 'опции', 'с',
+  // «во моја сопственост е» / «не е продаден - а» (the 10:58 capture family):
+  // the preposition «во» and the pause/conjunction «а» are part of the sentence.
+  'во', 'а',
 ]);
 
 function ownerAvailIsStill(w: string): boolean { return OWNER_AVAIL_STILL.has(w); }
@@ -2747,6 +3048,19 @@ function ownerAvailIsSold(w: string): boolean {
 function ownerAvailIsUnavailable(w: string): boolean {
   return /^(?:издад|изнајм|резервиран|зафатен|зафатена|зафатено|зафатени)/u.test(w);
 }
+/** «уште не сум го дал» — the owner has NOT handed the flat over: a negated
+ *  give/given predicate is availability, the same way a negated sold is. */
+function ownerAvailIsGive(w: string): boolean {
+  return /^(?:дал|дала|дале|дадено|даден|дадена|дадени|дадам|даде|дадете|дадеме)$/u.test(w);
+}
+/** «мој/моја/мое/мои/наш/наша/наше/наши/свој...» — possession statements. */
+function ownerAvailIsPossessive(w: string): boolean {
+  return /^(?:мој(?:от|ата|ето|ите)?|моја|мое|мои|наш(?:иот|ата|ето|ите)?|наша|наше|наши|свој(?:от|ата|ето|ите)?|своја|свое|свои)$/u.test(w);
+}
+/** «сопственост/сопственоста» — «во моја сопственост е». */
+function ownerAvailIsOwnership(w: string): boolean {
+  return /^сопственост(?:а|та|и|ите)?$/u.test(w);
+}
 /** Property nouns are an open family (стан, апартман, куќа, недвижност, простор,
  *  имот, плац, објект, земјиште) with their inflections/definite forms. */
 function ownerAvailIsPropertyNoun(w: string): boolean {
@@ -2755,8 +3069,9 @@ function ownerAvailIsPropertyNoun(w: string): boolean {
 function ownerAvailIsVocab(w: string): boolean {
   return ownerAvailIsPropertyNoun(w) || ownerAvailIsStill(w) || ownerAvailIsHave(w)
     || ownerAvailIsNegHave(w) || ownerAvailIsAdj(w) || ownerAvailIsSold(w)
-    || ownerAvailIsUnavailable(w) || OWNER_AVAIL_FUNCTION.has(w)
-    || /^опциј/u.test(w);
+    || ownerAvailIsUnavailable(w) || ownerAvailIsGive(w)
+    || ownerAvailIsPossessive(w) || ownerAvailIsOwnership(w)
+    || OWNER_AVAIL_FUNCTION.has(w) || /^опциј/u.test(w);
 }
 
 /** Normalize one script (Latin→Cyrillic) and lowercase; keep tokens only. */
@@ -2792,9 +3107,14 @@ function ownerAvailabilityMacedonianStructure(text: string, allowBareAdj: boolea
   const unavailable = has(ownerAvailIsUnavailable)
     || (words.includes('под') && words.some(w => /^опциј/u.test(w)));
   const negAdj = neg && has(ownerAvailIsAdj);
+  const negGive = neg && has(ownerAvailIsGive);
+  const possessive = has(ownerAvailIsPossessive);
+  const ownership = has(ownerAvailIsOwnership);
   // A NEGATED SOLD IS STILL AVAILABLE («уште не сум го продал станот»,
   // «станот уште не е продаден») — never read this as sold.
   if (sold && neg) return { availability: 'available', form: 'still_available', language: 'Macedonian' };
+  // «УШТЕ НЕ СУМ ГО ДАЛ» / «НЕ Е ДАДЕНА»: not handed over yet = still available.
+  if (negGive) return { availability: 'available', form: 'still_available', language: 'Macedonian' };
   // The bare predicate without an object or still marker («DOSTAPEN E»,
   // «слободен е») belongs to the owner-availability-and-time ack path (no
   // client message). Claim it only when a property noun or still marker makes
@@ -2803,6 +3123,10 @@ function ownerAvailabilityMacedonianStructure(text: string, allowBareAdj: boolea
   if (sold) return { availability: 'sold', form: 'not_available_or_sold', language: 'Macedonian' };
   if (unavailable) return { availability: 'not_available', form: 'not_available_or_sold', language: 'Macedonian' };
   if (negAdj) return { availability: 'not_available', form: 'not_available_or_sold', language: 'Macedonian' };
+  // OWNERSHIP IS AVAILABILITY («уште е мој», «моја», «во моја сопственост е»):
+  // the owner says the flat is still his. A negation beside the possessive
+  // («не е мој») is not claimed here.
+  if (!neg && (ownership || possessive)) return { availability: 'available', form: 'still_available', language: 'Macedonian' };
   // A BARE «STANOT E SLOBODEN» / «DOSTAPEN E» IS THE AVAILABILITY-ONLY ACK
   // PATH (the pinned [23:41] contract): the class claims an adjective statement
   // only with the still marker («уште е достапен станот», «станот е уште
@@ -2820,12 +3144,13 @@ const OWNER_AVAIL_EN_WORDS = new Set([
   'anymore', 'yet', 'still', 'already', 'for', 'sale', 'under', 'option',
   'apartment', 'flat', 'house', 'property', 'unit', 'place', 'home',
   'available', 'free', 'unavailable', 'sold', 'rented', 'reserved', 'withdrawn',
+  'mine', 'our', 'ours', 'ownership', 'possession', 'give', 'given', 'handed',
 ]);
 
 function ownerAvailabilityEnglishStructure(text: string, allowBareAdj: boolean): OwnerAvailabilityStructure | undefined {
   const raw = String(text ?? '');
   if (/[\u0400-\u04FF]/u.test(raw)) return undefined;
-  if (!/\b(?:still|have|has|available|sold|apartment|flat|house|property|rented|reserved|we|own|no|longer|anymore|the|free|unavailable|withdrawn|not|under|yet)\b/iu.test(raw)) return undefined;
+  if (!/\b(?:still|have|has|available|sold|apartment|flat|house|property|rented|reserved|we|own|no|longer|anymore|the|free|unavailable|withdrawn|not|under|yet|mine|my|our|ours|ownership|possession|give|given|handed)\b/iu.test(raw)) return undefined;
   const words = raw.toLowerCase().replace(/[’']/gu, '').replace(/[^a-z0-9]+/gu, ' ').trim().split(/\s+/u).filter(Boolean);
   if (words.length === 0) return undefined;
   if (words.some(w => !OWNER_AVAIL_EN_WORDS.has(w))) return undefined;
@@ -2835,6 +3160,8 @@ function ownerAvailabilityEnglishStructure(text: string, allowBareAdj: boolean):
   const neg = has('not') || has('never') || has('dont') || has('doesnt') || has('didnt');
   const sold = has('sold');
   if (sold && neg) return { availability: 'available', form: 'still_available', language: 'English' };
+  const give = has('give') || has('given') || has('handed');
+  if (neg && give) return { availability: 'available', form: 'still_available', language: 'English' };
   const negHave = /(?:no longer|not|dont|doesnt|didnt|never)\s+(?:have|has|own|owns|had)/u.test(phrase)
     || (neg && (has('have') || has('own')) && has('anymore'));
   if (negHave) return { availability: 'not_available', form: 'not_available_or_sold', language: 'English' };
@@ -2842,6 +3169,10 @@ function ownerAvailabilityEnglishStructure(text: string, allowBareAdj: boolean):
   const unavailable = /(?:not\s+available|unavailable|no\s+longer\s+available|not\s+for\s+sale|no\s+longer\s+for\s+sale|withdrawn|under\s+option)/u.test(phrase)
     || has('rented') || has('reserved');
   if (unavailable) return { availability: 'not_available', form: 'not_available_or_sold', language: 'English' };
+  if (!neg && (has('mine') || has('ours') || has('my') || has('our') || has('own')
+    || has('ownership') || has('possession'))) {
+    return { availability: 'available', form: 'still_available', language: 'English' };
+  }
   const have = has('have') || has('has') || has('own') || has('owns') || has('had');
   const still = has('still');
   if (have && (still || prop || has('it') || has('them'))) return { availability: 'available', form: 'still_available', language: 'English' };
@@ -2908,7 +3239,7 @@ export function parseOwnerAvailabilityClass(text: string): OwnerAvailabilityReso
 // contact/me) and the communication-date family (when/since when + communicate/
 // talk/agree/cooperate) in any order, both scripts and English, including
 // property nouns beyond the table.
-export type OwnerContactSourceQuestion = 'contact_source' | 'communication_date';
+export type OwnerContactSourceQuestion = 'contact_source' | 'communication_date' | 'system_entry';
 
 export interface OwnerContactSourceResolution extends ClassVariantHit {
   question: OwnerContactSourceQuestion;
@@ -2918,10 +3249,11 @@ export interface OwnerContactSourceResolution extends ClassVariantHit {
 export interface OwnerContactSourceQuestionFlags {
   contactSource: boolean;
   communicationDate: boolean;
+  systemEntry: boolean;
   hit?: ClassVariantHit;
 }
 
-function ownerContactSourceStructure(text: string): { contactSource: boolean; communicationDate: boolean } {
+function ownerContactSourceStructure(text: string): { contactSource: boolean; communicationDate: boolean; systemEntry: boolean } {
   const folded = foldClassTypos(text);
   const raw = folded.toLowerCase();
   const cyr = normalizeMc(folded);
@@ -2934,12 +3266,17 @@ function ownerContactSourceStructure(text: string): { contactSource: boolean; co
   const cyrWhereVerb = /(?<![\p{L}])(?:каде|кај)(?![\p{L}])[\s\S]{0,30}(?:најд|доби|зема|има|знае|дојд|дошл|стигн|откри|пронајд)/u.test(cyr);
   const cyrWhose = /(?<![\p{L}])(?:чиј|чија|чие)(?![\p{L}])/u.test(cyr);
   const cyrHelp = /(?<![\p{L}])со\s+чија\s+помош(?![\p{L}])/u.test(cyr);
+  const cyrEnter = /(?:внес|внесува|запиш|регистрир|евидентир)/u.test(cyr);
+  const cyrSystem = /(?<![\p{L}])(?:систем(?:от|а|и)?|база(?:та)?)(?![\p{L}])/u.test(cyr);
+  const cyrSystemEntry = cyrHow && cyrEnter && (cyrTarget || cyrSystem);
   const contactSource =
-    (cyrFrom && cyrTarget)
-    || (cyrWhereVerb && cyrTarget)
-    || (cyrHow && cyrHowVerb && cyrTarget)
-    || (cyrWho && cyrTell && cyrTarget)
-    || ((cyrWhose || cyrHelp) && cyrTarget);
+    !cyrSystemEntry && (
+      (cyrFrom && cyrTarget)
+      || (cyrWhereVerb && cyrTarget)
+      || (cyrHow && cyrHowVerb && cyrTarget)
+      || (cyrWho && cyrTell && cyrTarget)
+      || ((cyrWhose || cyrHelp) && cyrTarget)
+    );
 
   const cyrWhen = /(?<![\p{L}])(?:кога|откога|откако|од\s+кога|на\s+кој\s+датум)(?![\p{L}])/u.test(cyr);
   const cyrComm = /(?:комуницир|разговар|зборува|зборував|контактир|слушн|слушав|запозна|соработув|соработ|договор|сретн|пишува|допишува|јави|повика|кореспондир|согласност|состанок|внесува|внес|запишува|запиш|регистрир|евидентир)/u.test(cyr);
@@ -2947,12 +3284,23 @@ function ownerContactSourceStructure(text: string): { contactSource: boolean; co
 
   const enHowWhere = /\b(?:how|where|from\s+where|from\s+whom)\b/u.test(raw);
   const enSourceVerb = /\b(?:find|found|get|got|getting|obtain|obtained|reach|reached|know|knew|have|has|had|hear|heard|receive|received|take|took|come\s+across|came\s+across|come\s+by|came\s+by|discover|discovered)\b/u.test(raw);
-  const enTarget = /\b(?:me|my|us|our|number|contact|details|data|info|information|phone|mobile|email|address|name|ad|ads|listing|record|records)\b/u.test(raw);
+  // Target = the contact datum or the person found, never a bare possessive:
+  // «how much can I get for my property» has «my» plus a valuation meaning and
+  // must stay in owner-QA valuation, not read as «where did you get my number».
+  const enTarget = /\b(?:me|us|number|contact|details|data|info|information|phone|mobile|email|address|name|ad|ads|listing|record|records)\b/u.test(raw);
   const enWho = /\b(?:who|whose|someone|somebody|anyone|anybody)\b/u.test(raw);
   const enTell = /\b(?:told|tell|gave|give|given|said|say|says|informed|referred|recommended|sent|send|pointed|passed|pass|shared|share|provided|provide|forwarded|forward|handed|hand|introduced|introduce|leaked|leak)\b/u.test(raw);
   const enWhoTarget = /\b(?:you|me|us|my|our|number|contact|details|info|information|phone|selling|renting|sell|sale|rent|listing|property|flat)\b/u.test(raw);
   const enWhereIs = /\bwhere\s+(?:is|does|did|do)\b[^?.!]{0,60}\b(?:my|the)\s+(?:contact|number|phone|details|info|information)\b/u.test(raw);
-  const enContact = (enHowWhere && enSourceVerb && enTarget) || enWhereIs || (enWho && enTell && enWhoTarget);
+  const enEnter = /\b(?:enter|entered|entering|register|registered|registering|record|recorded|recording|input|inputted|put|added|add)\b/u.test(raw);
+  const enSystem = /\b(?:system|database|records)\b/u.test(raw);
+  const enMyData = /\b(?:my|our|the)\s+(?:data|details|info|information)\b/u.test(raw);
+  // ENTRY INTO THE SYSTEM needs the system/records noun. The old
+  // `(enSystem || me/my/our)` arm let «how much is my flat worth» read as
+  // «how did my data get into the system» and stole owner-QA valuation rows.
+  const enSystemEntry = /\bhow\b/u.test(raw) && enSystem
+    && (enEnter || enMyData || /\b(?:me|my|our|us)\b/u.test(raw));
+  const enContact = !enSystemEntry && ((enHowWhere && enSourceVerb && enTarget) || enWhereIs || (enWho && enTell && enWhoTarget));
   const enWhen = /\b(?:when|since\s+when)\b/u.test(raw);
   const enAux = /\b(?:did|do|does|have|has|had|was|were|are|is|am)\b/u.test(raw);
   const enComm = /\b(?:communicat\w*|talk\w*|speak\w*|spoke\w*|contact\w*|hear\w*|heard|met|meet\w*|agree\w*|start\w*|cooperat\w*|sign\w*|discuss\w*|correspond\w*|consent\w*|permission|list|listed|enter|entered|register|registered|record|recorded|submit|submitted)\b/u.test(raw)
@@ -2960,7 +3308,8 @@ function ownerContactSourceStructure(text: string): { contactSource: boolean; co
     || /\bin\s+the\s+system\b/u.test(raw);
   const enDate = enWhen && enAux && enComm;
 
-  return { contactSource: contactSource || enContact, communicationDate: communicationDate || enDate };
+  const systemEntry = cyrSystemEntry || enSystemEntry;
+  return { contactSource: contactSource || enContact, communicationDate: communicationDate || enDate, systemEntry };
 }
 
 export function ownerContactSourceQuestionFlags(text: string): OwnerContactSourceQuestionFlags {
@@ -2968,22 +3317,27 @@ export function ownerContactSourceQuestionFlags(text: string): OwnerContactSourc
   const folded = foldClassTypos(raw);
   const hit = bestWholeClassHit(folded, 'owner-contact-source');
   const structural = ownerContactSourceStructure(raw);
+  const systemEntry = structural.systemEntry || hit?.form === 'system_entry';
   return {
-    contactSource: structural.contactSource || hit?.form === 'contact_source',
+    contactSource: !systemEntry && (structural.contactSource || hit?.form === 'contact_source'),
     communicationDate: structural.communicationDate || hit?.form === 'communication_date',
+    systemEntry,
     ...(hit ? { hit } : {}),
   };
 }
 
 export function parseOwnerContactSourceClass(text: string): OwnerContactSourceResolution | undefined {
   const flags = ownerContactSourceQuestionFlags(text);
-  if (!flags.contactSource && !flags.communicationDate) return undefined;
+  if (!flags.contactSource && !flags.communicationDate && !flags.systemEntry) return undefined;
   const questions: OwnerContactSourceQuestion[] = [];
   if (flags.contactSource) questions.push('contact_source');
   if (flags.communicationDate) questions.push('communication_date');
+  if (flags.systemEntry) questions.push('system_entry');
   const raw = String(text ?? '');
   if (flags.hit) {
-    const hitQuestion: OwnerContactSourceQuestion = flags.hit.form === 'communication_date' ? 'communication_date' : 'contact_source';
+    const hitQuestion: OwnerContactSourceQuestion = flags.hit.form === 'communication_date'
+      ? 'communication_date'
+      : flags.hit.form === 'system_entry' ? 'system_entry' : 'contact_source';
     return { ...flags.hit, question: hitQuestion, questions };
   }
   const script = scriptOf(raw);
@@ -2995,15 +3349,469 @@ export function parseOwnerContactSourceClass(text: string): OwnerContactSourceRe
   };
 }
 
+// ── CLASS agency-identity: «КОЈА АГЕНЦИЈА СТЕ/БЕВТЕ ВИЕ?» ──────────────────
+// Generated lexicon + productive structural reader (the 2026-12-31 capture
+// «KOJA AGENCIJA BEVTE VIE ?» missed the legacy regex and fell back to the visit
+// term ask). Both scripts, English, word order and the v→c typo fold reach it.
+export function parseAgencyIdentityClass(text: string): ClassVariantHit | undefined {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = matchClassVariant(folded, 'agency-identity');
+  if (hit) return hit;
+  const cyr = normalizeMc(folded).toLowerCase();
+  const en = folded.toLowerCase();
+  const agency = /(?<![\p{L}])агенциј\p{L}*/u.test(cyr) || /\b(?:agency|real\s+estate\s+agency)\b/u.test(en);
+  if (!agency) return undefined;
+  const identityCue = /(?<![\p{L}])(?:кој|која|кое|кои)\s+(?:\p{L}*\s+){0,2}(?:сте|бевте|беше|е|се\s+вика|се\s+нарекува)\s*(?:вие|ви)?(?=\s|\?|!|\.|$)/u.test(cyr)
+    || /(?<![\p{L}])од\s+која\s+агенциј\p{L}*\s+(?:сте|бевте|доаѓате|работите)/u.test(cyr)
+    || /(?<![\p{L}])како\s+се\s+(?:вика|нарекува)\s+(?:\p{L}*\s+){0,2}агенциј/u.test(cyr)
+    || /(?<![\p{L}])(?:името|име)\s+(?:на|на\s+вашата)\s+(?:\p{L}*\s+){0,2}агенциј/u.test(cyr)
+    || /\b(?:which|what)\b(?:\s+\w+){0,4}\s+(?:agency|real\s+estate\s+agency)\b(?:\s+\w+){0,4}\s*(?:\?|$)/u.test(en)
+    || /\bwhat(?:'s|\s+is)\s+(?:the\s+name\s+of\s+)?(?:the|your)\s+agency\b/u.test(en);
+  if (!identityCue) return undefined;
+  const script = scriptOf(raw);
+  const language: 'Macedonian' | 'English' = script === 'Latin' && /\b(?:which|what|agency|the|name|your|are|is)\b/u.test(en) ? 'English' : 'Macedonian';
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : (language === 'English' ? 'english' : 'latin');
+  return { form: 'identity_ask', variant: raw.trim(), bucket, script, language };
+}
+
+// ── CLASS owner-qa: PRODUCTIVE OWNER QUESTION GRAMMAR ───────────────────────
+// The owner's follow-up questions after the first contact. These are not
+// verdicts (a term answer) and not data-collection questions: the owner wants
+// to know the commission, documents, payment, timeline, next step, etc. The
+// ANA outbound protocol supplies the sentence bodies; Lina answers from its
+// own facts and then repeats the pending availability/term ask. This grammar
+// detects the whole family productively (both scripts, English, word order,
+// inflections, typos) and the generated lexicon table is its acceptance map.
+export type OwnerQaQuestion =
+  | 'what_if_not_sold'
+  | 'discount'
+  | 'legal_costs'
+  | 'payment_timing'
+  | 'contract_terms'
+  | 'agreed_price'
+  | 'exclusivity'
+  | 'documents'
+  | 'commission'
+  | 'timeline'
+  | 'next_step'
+  | 'office_visit'
+  | 'marketing'
+  | 'client_quality'
+  | 'client_type'
+  | 'valuation'
+  | 'who_handles'
+  | 'agent_visit';
+
+export interface OwnerQaResolution extends ClassVariantHit {
+  question: OwnerQaQuestion;
+  questions: OwnerQaQuestion[];
+}
+
+export interface OwnerQaQuestionFlags {
+  questions: OwnerQaQuestion[];
+  hit?: ClassVariantHit;
+}
+
+/** Fixed dispatch priority: one owner message answers one family. Money and
+ *  special-case questions come before the general ones (discount before
+ *  commission, legal/notary before commission, contract before documents). */
+const OWNER_QA_ORDER: OwnerQaQuestion[] = [
+  'what_if_not_sold', 'discount', 'legal_costs', 'payment_timing',
+  'contract_terms', 'agreed_price', 'exclusivity', 'documents', 'commission', 'timeline',
+  'next_step', 'office_visit', 'marketing', 'client_quality', 'client_type',
+  'valuation', 'who_handles', 'agent_visit',
+];
+const OWNER_QA_SET = new Set<string>(OWNER_QA_ORDER);
+
+function ownerQaStructure(text: string): Set<OwnerQaQuestion> {
+  const folded = foldClassTypos(String(text ?? ''));
+  const raw = folded.toLowerCase();
+  const cyr = normalizeMc(folded).toLowerCase();
+  const out = new Set<OwnerQaQuestion>();
+  const add = (q: OwnerQaQuestion): void => { out.add(q); };
+  const cyrHas = (re: RegExp): boolean => re.test(cyr);
+  const enHas = (re: RegExp): boolean => re.test(raw);
+  const asks = /\?/u.test(raw) || /(?:^|[\s,.;:!?])(?:дали|dali|ли|li|што|шо|sto|кој|koj|која|koja|кои|koi|кое|koe|какви|kakvi|каков|kakov|каква|kakva|какво|kakvo|колку|kolku|колкава|kolkava|колкав|kolkav|како|kako|каде|kade|кога|koga|зошто|zosto|може|moze|морам|moram|треба|treba|смеам|smeam|имам|imam|which|what|how|when|where|who|do|does|did|can|could|is|are|will|would)(?=$|[\s,.;:!?])/u.test(raw);
+
+  // 1. What if the property does not sell / no buyer or tenant is found.
+  if (
+    cyrHas(/(?:што\s+ако|ако)\s+не\s+(?:се\s+)?(?:продаде|продад(?:ен|ена|ено)|издаде|издад(?:ен|ена|ено)|изнајми|изнајмен(?:а|о)?)/u)
+    || cyrHas(/(?:што\s+ако|ако)\s+не\s+(?:го\s+|ја\s+)?(?:продадете|продадеш|издадете|издадеш|успеете\s+да\s+(?:го\s+|ја\s+)?(?:продадете|издадете))/u)
+    || cyrHas(/(?:што\s+ако|ако)\s+не\s+(?:се\s+)?(?:најде|има|биде)\s+(?:купувач|закупец|клиент)\p{L}*/u)
+    || cyrHas(/(?:што\s+ако|ако)\s+не\s+(?:најдете|најдеме|најдеш|најде)\s+(?:клиент\S*|купувач\S*|закуп\S*)/u)
+    || cyrHas(/(?:дали\s+)?ќе\s+остане\s+(?:непродаден|непродадена|неиздаден|неиздадена)/u)
+    || enHas(/\b(?:what if|if)\b[\s\S]{0,40}\b(?:not|never|doesn't|does not|don't|do not|cannot|can't|fail)\b[\s\S]{0,30}\b(?:sell|sold|rent|rented|lease|buyer|tenant|client)\b/u)
+    || enHas(/\bwhat if\b[\s\S]{0,35}\b(?:unsold|unrented|no buyer|no tenant|no client|nobody buys|no one buys)\b/u)
+    || enHas(/\bif\s+you\s+(?:do\s+not|don't|cannot|can't|fail\s+to)\s+(?:find|sell|rent)\b/u)
+  ) add('what_if_not_sold');
+
+  // 2. Lower commission / discount.
+  if (
+    cyrHas(/(?:помала|помал|помало|пониска|понизок|намалена|намален|помалиот|понискиот|помалку)\s+(?:\p{L}*\s+){0,2}(?:провизиј\p{L}*|процент\p{L}*|надомест\p{L}*|такса\p{L}*)/u)
+    || cyrHas(/(?:провизиј\p{L}*|процент\p{L}*|надомест\p{L}*)\s+(?:\p{L}*\s+){0,3}(?:помала|помал|помало|пониска|понизок|намали|намалена|намален|попуст|дисконт|минималн)/u)
+    || cyrHas(/(?:намали|намалете|намалува|намалувајте|направи\s+попуст|дајте\s+попуст)\s+(?:\p{L}*\s+){0,3}(?:провизиј|процент|надомест|такса|цена)/u)
+    || cyrHas(/(?:попуст|дисконт)\s*(?:\p{L}*\s+){0,3}(?:провизиј|процент|надомест|цена)/u)
+    || (asks && cyrHas(/(?:провизиј|процент|надомест|такса)/u) && cyrHas(/(?:помала|помал|помало|пониска|понизок|намал|попуст|дисконт|минималн|најмал|најниск)/u))
+    || cyrHas(/(?:дали\s+)?(?:може|можам)\s+(?:ли\s+)?(?:да\s+се\s+)?(?:договори|договориме|направи|даде)\s+(?:\p{L}*\s+){0,3}(?:провизиј|процент|надомест|попуст)/u)
+    || cyrHas(/(?:минималн\p{L}*|најмал\p{L}*|најниск\p{L}*)\s+(?:\p{L}*\s+){0,2}(?:провизиј|процент|надомест)/u)
+    || enHas(/\b(?:lower|reduce|discount|cheaper|less|smaller|negotiate|minimum|minimal|best)\b[\s\S]{0,30}\b(?:commission|fee|percentage|rate)\b/u)
+    || enHas(/\b(?:commission|fee)\b[\s\S]{0,30}\b(?:lower|reduced|discount|negotiable|cheaper|minimum|cut)\b/u)
+    || enHas(/\b(?:can|could|would)\s+(?:you|we)\b[\s\S]{0,20}\b(?:lower|reduce|discount|negotiate|cut)\b[\s\S]{0,25}\b(?:commission|fee|rate)\b/u)
+  ) add('discount');
+
+  // 3. Legal / notary / tax costs.
+  const legalCue = cyrHas(/(?:адвокат\p{L}*|нотар\p{L}*|правни\s+трошоц\p{L}*|судски\s+трошоц\p{L}*|данок\p{L}*|трошоц\p{L}*\s+(?:за|на|околу)\s+(?:нотар|адвокат)|нотарски\s+трошоц\p{L}*)/u)
+    || enHas(/\b(?:notary|notaries|lawyer|lawyers|advocate|attorney|legal costs?|legal fees?|transfer tax|tax|taxes)\b/u);
+  const legalAsk = asks && (cyrHas(/(?:кој|која|кои|колку|дали|што|како|треба|плаќа|плаќам|плаќаат|на\s+товар|обврск|половина|договор|страни)/u)
+    || enHas(/\b(?:who|what|how much|does|do|is|are|will|should)\b/u));
+  if (legalCue && legalAsk) add('legal_costs');
+
+  // 4. When/how the owner gets paid.
+  if (
+    cyrHas(/(?:кога|како)[\s\S]{0,30}(?:ќе\s+)?(?:ми\s+)?(?:ги\s+|го\s+|ја\s+)?(?:се\s+)?(?:исплатите|исплатиш|исплаќате|исплаќа|исплатат|платите|платиш|плаќате|плаќаат|платат|дадете|давате|добијам|добивам|добиете|добиеш|легнат|легне|пристигнат|пристигне|следува)/u)
+    || cyrHas(/(?:кога|како)\s+(?:ги\s+)?(?:добивам|добијам)\s+парите/u)
+    || cyrHas(/(?:дали\s+)?(?:ќе\s+)?(?:ми\s+)?(?:исплатите|платите)\s+(?:на|при|по)\s+(?:потпишување|договор|нотар)/u)
+    || cyrHas(/исплат\p{L}*[\s\S]{0,20}(?:кога|рок|датум)/u)
+    || enHas(/\b(?:when|how)\b[\s\S]{0,35}\b(?:get paid|be paid|paid|pay me|pay us|receive\s+(?:the\s+|my\s+|our\s+|a\s+)?(?:money|payment|funds|amount)|get\s+(?:the\s+|my\s+)?money|payment|payout)\b/u)
+  ) add('payment_timing');
+
+  // 5. The agency contract. Noun boundaries stop the verb «договоривме»
+  // («за која цена се договоривме») from reading as a contract question — its
+  // price noun belongs to `agreed_price` below.
+  if (
+    cyrHas(/(?:каков|каква|какво|какви|кој|која|кое|кои|што)\s+(?:\p{L}*\s+){0,3}договор(?:от|и|ите)?(?![\p{L}])/u)
+    || cyrHas(/(?:дали\s+)?(?:има|постои|потпишуваме|склучуваме|потпишавме)\s+(?:\p{L}*\s+){0,3}договор(?:от|и|ите)?(?![\p{L}])/u)
+    || cyrHas(/(?:колку\s+(?:е\s+)?долг|колку\s+долго(?:\s+трае)?|колку\s+трае|колку\s+време\s+трае)\s+(?:договорот|договор)(?![\p{L}])/u)
+    || cyrHas(/(?:дали\s+)?(?:може|можам|можеме)\s+да\s+(?:се\s+)?(?:раскине|откаже|прекине)\s+(?:договорот|договор)(?![\p{L}])/u)
+    || cyrHas(/(?:услови|условите|клаузули|клаузулите|одредби|одредбите)\s+(?:на|во|од)\s+(?:договорот|договор)(?![\p{L}])|(?:услови|условите|клаузули|клаузулите|одредби|одредбите)\s+(?:на|во|од)\s+(?:соработка|соработката|ангажман|ангажманот)/u)
+    || cyrHas(/(?:што|какви|кои)\s+(?:содржи|пишува|се\s+условите)\s+(?:\p{L}*\s+){0,2}договор(?:от)?(?![\p{L}])/u)
+    || cyrHas(/(?:каков|кој)\s+документ\s+потпишуваме/u)
+    || cyrHas(/(?:какви|кои)\s+(?:се\s+)?(?:вашите\s+)?услови\s*(?:\?|$)/u)
+    || enHas(/\b(?:what|which|how long|can|could|is there|do we|will we)\b[\s\S]{0,35}\b(?:contract|agreement)\b/u)
+    || enHas(/\b(?:contract|agreement)\b[\s\S]{0,35}\b(?:terms|long|cancel|canceled|cancelled|terminate|sign|signing|content|include)\b/u)
+    || enHas(/\bwhat are (?:the|your) (?:terms|conditions)\b/u)
+  ) add('contract_terms');
+
+  // 5b. The price the owner and the agency agreed on (field capture 2026-12-31:
+  // «ZA KOJA CENA SE DOGOVORIVME TOGAS ?»). The answer is the property's stored
+  // clean price, never the generic contract-terms pool.
+  const agreedPriceNoun = cyrHas(/(?:цена\p{L}*|кирија\p{L}*)/u)
+    || enHas(/\b(?:price|rent)\b/u);
+  const agreedPriceVerb = cyrHas(/(?:договоривме|договориме|договоривте|договориле|сме\s+се\s+договориле|договорен\p{L}*)/u)
+    || enHas(/\b(?:agree|agreed|agreeing|settle|settled|settling)\b/u);
+  if (agreedPriceNoun && agreedPriceVerb
+    && (asks || cyrHas(/(?:која|колку|колкава|каква|што|по\s+која|за\s+која|со\s+која)/u)
+      || enHas(/\b(?:what|which|how\s+much)\b/u))) add('agreed_price');
+
+  // 6. Exclusivity / right to sell or rent yourself.
+  if (
+    cyrHas(/(?:ексклузив|исклучив)|(?:само\s+кај\s+вас|само\s+преку\s+вас)/u)
+    || cyrHas(/(?:дали\s+)?(?:можам|може|смеам|имам\s+право)\s+(?:и\s+)?(?:сам|сама|самостојно|лично)\s+да\s+(?:го\s+|ја\s+)?(?:продавам|продадам|издавам|издадам|изнајмувам|изнајмам)/u)
+    || cyrHas(/(?:можам|може|смеам)\s+да\s+(?:го\s+|ја\s+)?(?:продавам|издавам|огласувам)\s+(?:и\s+)?(?:сам|сама|на\s+друго\s+место|преку\s+друга\s+агенција)/u)
+    || cyrHas(/(?:дали\s+)?(?:може|можам|смеам)\s+(?:и\s+)?на\s+друго\s+место/u)
+    || cyrHas(/(?:дали\s+)?има\s+ексклузив\p{L}*/u)
+    || cyrHas(/(?:дали\s+)?(?:сум|сме|сте)?\s*(?:врзан|врзана|врзани|обврзан|обврзана|обврзани)\s+(?:сум|сме|сте)?\s*(?:само\s+|исклучиво\s+)?со\s+вас/u)
+    || enHas(/\bexclusiv(?:e|ity)\b/u)
+    || enHas(/\bcan i\s+(?:also\s+)?(?:sell|rent|lease)\b[\s\S]{0,25}\b(?:myself|on my own|by myself|too|as well)\b/u)
+    || enHas(/\bcan i\s+(?:list|advertise|put it)\b[\s\S]{0,25}\b(?:another agency|other agencies|elsewhere|myself)\b/u)
+    || enHas(/\bcan i\s+(?:sell|rent|lease)\s+it\s+(?:myself|too|as well)\b/u)
+    || enHas(/\bdo i have (?:the\s+)?right to\s+(?:sell|rent|lease)\b/u)
+  ) add('exclusivity');
+
+  // 7. Required documents.
+  if (
+    cyrHas(/(?:кои|какви|што|колку)\s+(?:документи|хартии|папири)\s+(?:ми\s+)?(?:требаат|се\s+потребни|потребни|се\s+бараат|бараат|се\s+подаваат|да\s+донесам|да\s+обезбедам|водам)/u)
+    || cyrHas(/(?:дали\s+)?(?:ми\s+)?(?:требаат|потребни\s+се)\s+(?:некои\s+)?(?:документи|хартии|папири)/u)
+    || cyrHas(/(?:што|кое)\s+(?:ми\s+)?(?:треба)\s+од\s+(?:документи|хартии|папири)/u)
+    || cyrHas(/(?:документи|хартии)\s+(?:што|кои|какви)\s+(?:ми\s+)?(?:требаат|се\s+потребни)/u)
+    || enHas(/\b(?:what|which)\s+(?:documents|papers|paperwork)\b[\s\S]{0,35}\b(?:need|required|do i|should i|must i|bring|prepare)\b/u)
+    || enHas(/\b(?:what|which)\s+(?:documents|papers)\s+do i\s+(?:need|bring)\b/u)
+    || enHas(/\b(?:do i|will i)\s+need\s+(?:any\s+)?(?:documents|papers)\b/u)
+    || enHas(/\bwhat\s+paperwork\b/u)
+  ) add('documents');
+
+  // 8. Commission / who pays the agency. Includes the condition wording
+  // («KAKVI SE USLOVITE ZA PROVIZIJATA ?») and the v→c typo fold.
+  if (
+    (asks && cyrHas(/(?:провизиј|комисиј|процент|надомест|агенциск[а-я]*\s+(?:такса|надомест|провизиј))/u) && cyrHas(/(?:колку|која|каква|какви|каков|какво|колкава|колкав|услови|услов|кој|кои|што|дали|има|земате|наплаќате|плаќа|плаќам|плаќате|вашата|вашиот|вашата\s+провизија|ви\s+е|изнесува|значи|може|без\s+провизија)/u))
+    || cyrHas(/(?:што|колку)\s+(?:земате|наплаќате|заработувате|ви\s+следува|ви\s+припаѓа)/u)
+    || cyrHas(/(?:дали|што)\s+(?:треба\s+да\s+ви\s+платам|ви\s+плаќам|плаќам\s+нешто|ви\s+давам)/u)
+    || cyrHas(/(?:кој|која|кои)\s+плаќа\s+(?:провизиј|процент|надомест|вас|вашата|агенцијата)/u)
+    || cyrHas(/(?:од\s+кој|од\s+кого|од\s+каде)\s+(?:џеб|земате|се\s+пари|ви\s+се|пари)/u)
+    || cyrHas(/(?:дали\s+)?(?:вие\s+)?(?:земате|наплаќате)\s+(?:нешто|пари|провизиј|процент)/u)
+    || cyrHas(/(?:како|на\s+кој\s+начин)\s+(?:се\s+)?(?:наплаќате|заработувате|земате\s+пари|функционира\s+(?:без\s+провизија|провизијата))/u)
+    || cyrHas(/(?:што\s+значи|како\s+функционира|како\s+работи|дали\s+е)\s+(?:\p{L}*\s*){0,4}(?:без\s+провизија|без\s+комисија)/u)
+    || enHas(/\b(?:how much|what|which|do i|do we|is there|who pays|from whose|how do you)\b[\s\S]{0,45}\b(?:commission|fee|percentage|percent|charge|take)\b/u)
+    || enHas(/\b(?:commission|fee|percentage|percent)\b[\s\S]{0,40}\b(?:how much|what|who pays|do i pay|do we pay|is it|for you)\b/u)
+    || enHas(/\b(?:do i|do we|will i|will we)\s+(?:pay|owe)\s+(?:you\s+)?(?:a\s+)?(?:commission|fee|anything)\b/u)
+    || enHas(/\b(?:who pays|from whose pocket|where does the money come from|where do you take money from)\b/u)
+    || enHas(/\b(?:how do you earn|how do you make money|how does the no[- ]commission model work|what does no commission mean)\b/u)
+  ) add('commission');
+
+  // 9. Sale/rent timeline.
+  if (
+    cyrHas(/(?:колку\s+(?:време|долго|брзо)|за\s+колку\s+време)[\s\S]{0,30}(?:трае|потрае|продад|продава|издад|издава|изнајм|најд|продажба|издавање|закуп)/u)
+    || cyrHas(/колку\s+трае\s+(?:продажбата|издавањето|постапката)/u)
+    || cyrHas(/(?:кога|дали)\s+(?:ќе\s+)?(?:се\s+)?(?:продаде|издаде|изнајми|најде\s+(?:купувач|закупец|клиент))/u)
+    || cyrHas(/(?:дали\s+)?(?:ќе\s+)?(?:се\s+)?(?:продаде|издаде)\s+брзо/u)
+    || cyrHas(/(?:колку\s+брзо|колку\s+лесно)\s+(?:е\s+)?(?:да\s+се\s+)?(?:продаде|издаде|најде)/u)
+    || cyrHas(/(?:кога|за\s+колку\s+време)\s+(?:може|ќе)\s+(?:да\s+се\s+)?(?:продаде|издаде|најде\s+(?:купувач|закупец|клиент))/u)
+    || enHas(/\b(?:how long|how fast|how quickly|how soon|when)\b[\s\S]{0,40}\b(?:take|takes|sell|sold|sale|rent|rented|lease|tenant|find a buyer|find a tenant)\b/u)
+    || enHas(/\b(?:how long|how fast)\s+(?:will it|does it|to)\s+(?:take\s+)?(?:to\s+)?(?:sell|rent|find)\b/u)
+    || enHas(/\bhow fast will it sell\b/u)
+  ) add('timeline');
+
+  // 10. What happens next.
+  if (
+    cyrHas(/(?:што\s+е\s+следниот\s+чекор|кој\s+е\s+следниот\s+чекор|што\s+понатаму|што\s+следува|како\s+оди\s+понатаму|како\s+понатаму|што\s+правиме\s+понатаму|што\s+следно|од\s+каде\s+да\s+почнеме|од\s+каде\s+почнуваме|како\s+да\s+(?:за\s+)?почнеме|кога\s+да\s+(?:за\s+)?почнеме|што\s+да\s+правам\s+(?:сега|понатаму)|како\s+продолжуваме)/u)
+    || cyrHas(/(?:што|како)\s+(?:треба\s+)?(?:да\s+)?(?:правиме|направиме|направам|направи|процедираме|продолжиме)(?:\s+(?:понатаму|сега|следно))?/u)
+    || enHas(/\b(?:what is|what's|what are)\s+(?:the\s+)?next\s+steps?\b/u)
+    || enHas(/\bwhat happens (?:next|now)\b/u)
+    || enHas(/\bwhat(?:'s| is)\s+next\b/u)
+    || enHas(/\bhow do we (?:start|begin|proceed|go from here)\b/u)
+    || enHas(/\bwhere do we (?:start|begin)\b/u)
+    || enHas(/\bwhat do we do (?:next|now)\b/u)
+  ) add('next_step');
+
+  // 11. Must the owner visit the office.
+  if (
+    cyrHas(/(?:дали\s+)?(?:морам|треба|мора|може)\s+(?:да\s+)?(?:дојдам|дојдете|одам|доаѓам)\s+(?:кај\s+вас|во\s+канцеларија|на\s+адреса|лично)/u)
+    || cyrHas(/(?:каде\s+(?:ви\s+е|се\s+наоѓа|е)\s+канцеларија\p{L}*|каде\s+да\s+дојдам|каде\s+се\s+наоѓате|која\s+ви\s+е\s+адресата)/u)
+    || cyrHas(/(?:каква|која)\s+е\s+адресата\s+(?:на\s+)?(?:канцеларијата|агенцијата)|каде\s+се\s+наоѓа\s+(?:канцеларијата|агенцијата)/u)
+    || cyrHas(/(?:дали\s+)?(?:треба|мора)\s+(?:лично\s+)?да\s+(?:доаѓам|дојдам)\s+(?:кај\s+вас|во\s+канцеларија)/u)
+    || cyrHas(/(?:дали\s+)?(?:може|можеме)\s+(?:да\s+се\s+видиме|да\s+дојдам)\s+(?:во\s+канцеларија|кај\s+вас|лично)/u)
+    || enHas(/\b(?:do i|do we|must i|should i|need i)\b[\s\S]{0,25}\b(?:come|visit|go)\b[\s\S]{0,30}\b(?:office|your office|in person|to you)\b/u)
+    || enHas(/\b(?:do i|do we)\s+(?:have|need)\s+to\s+(?:come|visit|go)\b/u)
+    || enHas(/\bwhere is your office\b|\bwhere are you located\b|\bwhat is your address\b|\bwhere is the office\b/u)
+    || enHas(/\b(?:do i|do we)\s+(?:have|need)\s+to\s+come\s+(?:in person|to the office)\b/u)
+  ) add('office_visit');
+
+  // 12. Advertising / portals.
+  if (
+    cyrHas(/(?:каде|на\s+кои\s+места|преку\s+што)\s+(?:ќе\s+)?(?:го\s+|ја\s+|ги\s+)?(?:објавите|огласите|рекламирате|промовирате|објавувате|огласувате)/u)
+    || cyrHas(/(?:кои|какви)\s+(?:портали|канали|сајтови|мрежи)\s+(?:ги\s+)?(?:користите|имате|ќе\s+користите)/u)
+    || cyrHas(/(?:како|на\s+кој\s+начин)\s+(?:ќе\s+)?(?:го\s+|ја\s+)?(?:промовирате|рекламирате|огласите|објавувате)/u)
+    || cyrHas(/(?:каде|како)\s+(?:ќе\s+)?се\s+(?:објавува|огласува|рекламира|промовира)/u)
+    || cyrHas(/(?:имате\s+ли|дали\s+имате)\s+(?:сајт|веб\s+страница|вебсајт)/u)
+    || cyrHas(/(?:каде|на\s+кој\s+сајт|на\s+која\s+страница)\s+(?:ќе\s+)?(?:биде\s+)?(?:објавен|огласен|објавена)/u)
+    || cyrHas(/(?:дали\s+)?(?:ќе\s+)?(?:биде\s+)?(?:објавен|огласен)\s+(?:на|по)\s+(?:портали|сајтови|мрежи)/u)
+    || enHas(/\b(?:where|how|which)\b[\s\S]{0,35}\b(?:advertise|promote|market|list|publish|post)\b/u)
+    || enHas(/\b(?:which|what|do you use)\b[\s\S]{0,25}\b(?:portals|websites|channels|platforms)\b/u)
+    || enHas(/\bdo you have (?:a\s+)?(?:website|site|web site)\b/u)
+    || enHas(/\bwhere will (?:it|the property|the flat)\b[\s\S]{0,25}\b(?:be\s+)?(?:advertised|published|posted|listed)\b/u)
+  ) add('marketing');
+
+  // 13. Are the clients verified / serious (and the owner rejects window shoppers).
+  // The adjective stem is inflected: «озбилен» / «озбилни» / «озбилна» share
+  // the root «озбил», so the old bare «озбилн» missed the exact live sentence.
+  const qaClientNoun = cyrHas(/(?:клиент|купувач|закуп)/u) || enHas(/\b(?:clients?|buyers?|tenants?)\b/u);
+  const qaQualityAdj = cyrHas(/(?:проверен|сериозн|озбил\p{L}*|квалитетн|доверлив|безбедн|сигурн)/u)
+    || enHas(/\b(?:verified|vetted|serious|reliable|trustworthy|checked|quality)\b/u);
+  const qaWindowShopper = cyrHas(/(?:шетач|шетал|сетац|сетал|лутал|радикал|несериозн|неозбилн)/u)
+    || enHas(/\b(?:window\s*shoppers?|tire\s*kickers?|time\s*wasters?)\b/u);
+  if (
+    (qaClientNoun && qaQualityAdj && (asks || cyrHas(/(?:дали|како|имате|проверувате|се\s+вашите)/u)
+      || enHas(/\b(?:are|do|how)\b/u)))
+    || (qaClientNoun && qaWindowShopper)
+    || (qaQualityAdj && qaWindowShopper)
+    || enHas(/\bhow do you (?:verify|check|vet)\b/u)
+  ) add('client_quality');
+
+  // 14. What type/profile of clients.
+  if (
+    cyrHas(/(?:каков|каква|какви|кој|кои)\s+(?:тип|профил|вид)\s+(?:на\s+)?(?:клиенти|купувачи|закупци|клиент|купувач|закупец)/u)
+    || cyrHas(/(?:какви|каков|кои)\s+(?:клиенти|купувачи|закупци)\s+(?:имате|нудите|барате|доаѓаат|привлекувате)/u)
+    || cyrHas(/(?:со\s+какви|со\s+кои)\s+(?:клиенти|купувачи|закупци)\s+(?:работите)/u)
+    || enHas(/\b(?:what|which|what kind of|what type of)\b[\s\S]{0,25}\b(?:clients?|buyers?|tenants?|profile)\b/u)
+    || enHas(/\bwhat (?:type|kind|profile) of (?:clients?|buyers?|tenants?)\b/u)
+  ) add('client_type');
+
+  // 15. Valuation.
+  if (
+    cyrHas(/(?:колку|колкава|колкав)\s+(?:вреди|вред\p{L}*|е\s+вредноста|е\s+цената|можам\s+да\s+добијам|може\s+да\s+се\s+добие|би\s+се\s+продал(?:а|о)?)/u)
+    || cyrHas(/(?:дали\s+)?(?:може|можете|имате)\s+(?:да\s+направите\s+)?(?:проценка|процените)/u)
+    || cyrHas(/(?:направете|дајте)\s+(?:ми\s+)?(?:проценка|реална\s+цена)/u)
+    || cyrHas(/колку\s+(?:пари\s+|евра\s+)?можам\s+да\s+добијам/u)
+    || cyrHas(/(?:процени|проценете)\s+(?:го\s+|ја\s+)?(?:станот|недвижноста|куќата)/u)
+    || cyrHas(/колку\s+(?:можам|може)\s+да\s+добијам\s+(?:за|од)\s+(?:станот|недвижноста|имотот|куќата|плацот)/u)
+    || enHas(/\b(?:how much|what)\b[\s\S]{0,25}\b(?:worth|value|valuation|estimate)\b/u)
+    || enHas(/\b(?:can you|could you|do you)\s+(?:estimate|appraise|value|give me a valuation)\b/u)
+    || enHas(/\b(?:what is|what's)\s+my\s+(?:property|flat|apartment|house)\s+worth\b/u)
+    || enHas(/\bhow much can i (?:get|ask|expect)\b/u)
+  ) add('valuation');
+
+  // 16. Who handles the case.
+  if (
+    cyrHas(/(?:кој|која|кои|кој\s+агент|кој\s+вработен)\s+(?:ќе\s+|ке\s+)?(?:работи|се\s+грижи|го\s+води|ја\s+води|ќе\s+го\s+води|ќе\s+работи)\s+(?:со|на|за|околу)?\s*(?:мојот|мојата|моето|моите)?\s*(?:стан|недвижност|куќа|имот|случај|предмет)/u)
+    || cyrHas(/(?:кој|која)\s+(?:ќе\s+)?(?:агент|вработен)\s+(?:ќе\s+)?(?:работи|се\s+грижи|го\s+води|води)/u)
+    || cyrHas(/(?:кој|која)\s+(?:ќе\s+)?(?:го\s+|ја\s+)?(?:води|презема)\s+(?:мојот\s+|мојата\s+|моето\s+)?(?:случај|стан|недвижност|имот)/u)
+    || cyrHas(/(?:кој|која)\s+(?:ќе\s+биде|е)\s+(?:мојот|мојата)\s+(?:агент|вработен)/u)
+    || cyrHas(/(?:кој|која)\s+(?:ќе\s+)?(?:ме\s+)?(?:контактира|јавува|се\s+јавува)/u)
+    || cyrHas(/(?:кој|која)\s+е\s+задолжен\s+(?:за|за\s+мојот|за\s+мојата)/u)
+    || enHas(/\b(?:who|which agent|which person)\b[\s\S]{0,30}\b(?:handle|handles|manage|manages|work with|works with|take care of|takes care of|be responsible for|responsible for)\b/u)
+    || enHas(/\bwho will (?:handle|manage|work on|take care of)\b/u)
+    || enHas(/\b(?:which|who)\s+agent\b/u)
+  ) add('who_handles');
+
+  // 17. Will Ana personally come / show the property.
+  if (
+    cyrHas(/(?:дали\s+)?(?:ти|вие|вашиот\s+агент|ќе\s+дојдеш|ќе\s+дојдете|ќе\s+бидеш|ќе\s+бидете)\s*(?:\p{L}*\s*){0,4}(?:на\s+посета|со\s+клиентите|со\s+клиент|да\s+ја\s+покажеш|да\s+ја\s+покажете|да\s+ја\s+претставиш|да\s+ја\s+презентираш|присутен|присутна|сам|сама|лично)/u)
+    || cyrHas(/(?:дали\s+)?(?:ти|вие)\s+(?:лично\s+)?(?:ќе\s+)?(?:дојдеш|дојдете|доаѓаш|доаѓате|бидеш|бидете)\s*(?:\?|$|\s+(?:на\s+посета|во\s+станот|со\s+клиенти|лично|присутен|присутна))/u)
+    || cyrHas(/(?:ќе\s+)?(?:дојде|дојдат)\s+ли\s+(?:ти|вие|сами|лично)/u)
+    || cyrHas(/(?:дали\s+)?(?:ти|вие)\s+(?:лично\s+)?(?:ќе\s+)?(?:ги\s+)?(?:носиш|водиш|носите|водите)\s+(?:клиентите|клиенти)\s*(?:кај\s+мене|на\s+посета|во\s+станот)?/u)
+    || cyrHas(/(?:дали\s+)?(?:ти|вие)\s+(?:ќе\s+)?(?:ја\s+)?(?:покажеш|покажете|презентираш|презентирате)\s+(?:недвижноста|станот|куќата|имотот)/u)
+    || cyrHas(/(?:дали\s+)?(?:ти|вие)\s+(?:ќе\s+)?(?:дојдеш|дојдете|бидеш|бидете)\s+(?:присутен|присутна|со\s+мене|на\s+посета|со\s+клиентите)/u)
+    || cyrHas(/(?:ќе\s+)?(?:доаѓаш|доаѓате)\s+(?:со\s+клиентите|на\s+посета|со\s+мене)/u)
+    || cyrHas(/(?:ќе\s+)?(?:ме\s+)?(?:водиш|носиш|водите|носите)\s+(?:ли\s+)?(?:ти|вие)?\s*(?:кај\s+клиентите|клиентите|клиенти|на\s+посета|во\s+станот)/u)
+    || cyrHas(/(?:кој|која)\s+(?:ќе\s+)?(?:дојде|доаѓа|биде\s+присутен)\s+(?:на\s+посета|со\s+клиентите)/u)
+    || enHas(/\bwill you\b[\s\S]{0,30}\b(?:come|show|bring|attend|be present)\b/u)
+    || enHas(/\b(?:are you|will you be)\s+(?:coming|present|coming along)\b/u)
+    || enHas(/\bwill you (?:show|present|bring|accompany|come to)\b/u)
+    || enHas(/\bwho will (?:come|show|bring|attend)\b/u)
+  ) add('agent_visit');
+
+  return out;
+}
+
+export function ownerQaQuestionFlags(text: string): OwnerQaQuestionFlags {
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = bestWholeClassHit(folded, 'owner-qa');
+  const structural = ownerQaStructure(raw);
+  const questions: OwnerQaQuestion[] = [];
+  if (hit && OWNER_QA_SET.has(hit.form)) {
+    questions.push(hit.form as OwnerQaQuestion);
+  }
+  for (const q of OWNER_QA_ORDER) {
+    if (structural.has(q) && !questions.includes(q)) questions.push(q);
+  }
+  return { questions, ...(hit ? { hit } : {}) };
+}
+
+export function parseOwnerQaClass(text: string): OwnerQaResolution | undefined {
+  const flags = ownerQaQuestionFlags(text);
+  if (flags.questions.length === 0) return undefined;
+  const raw = String(text ?? '');
+  if (flags.hit) {
+    return {
+      ...flags.hit,
+      question: flags.questions[0]!,
+      questions: flags.questions,
+    };
+  }
+  const script = scriptOf(raw);
+  const language: 'Macedonian' | 'English' = /\b(?:how|what|which|when|where|who|do|does|can|could|is|are|will|would|the|my|your|a|an)\b/u.test(raw.toLowerCase()) ? 'English' : 'Macedonian';
+  const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : (language === 'English' ? 'english' : 'latin');
+  return {
+    form: flags.questions[0]!, variant: raw.trim(), bucket, script, language,
+    question: flags.questions[0]!, questions: flags.questions,
+  };
+}
+
 export interface OwnerTermConfirmationResolution extends ClassVariantHit {
   relativeBeforeNewYear: boolean;
 }
 
+// Productive owner-term-confirmation reader: accept (term agreement or a
+// booking/confirm verb + politeness), reject (negated term agreement), the
+// relative «before New Year» acceptance and a single stated clock. Full-message
+// token coverage keeps bare «MOZE»/«OK» in the owner-answer-understanding
+// class, never here.
 export function parseOwnerTermConfirmationClass(text: string): OwnerTermConfirmationResolution | undefined {
-  const folded = foldClassTypos(String(text ?? ''));
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
   const hit = bestWholeClassHit(folded, 'owner-term-confirmation');
-  if (!hit) return undefined;
-  return { ...hit, relativeBeforeNewYear: hit.form === 'relative_before_new_year' };
+  if (hit) return { ...hit, relativeBeforeNewYear: hit.form === 'relative_before_new_year' };
+  const { lat, latToks, cyrToks } = structView(folded);
+  const latTime = cleanTimeText(folded).toLowerCase();
+  const cyrTime = cleanTimeText(normalizeMc(folded));
+  const ret = (form: string, english: boolean, relative = false): OwnerTermConfirmationResolution =>
+    ({ ...structuralHit(raw, form, english), relativeBeforeNewYear: relative });
+  const isEng = scriptOf(raw) === 'Latin' && /^[a-z0-9 :.]+$/u.test(latTime);
+  // ── relative before New Year ───────────────────────────────────────────────
+  const cyrRelAllowed = new Set(['пред', 'до', 'нова', 'новата', 'година', 'е', 'ми',
+    'одговара', 'ок', 'океј', 'може', 'закажи', 'потврди', 'во', 'ред', 'добро',
+    'супер', 'важи', 'да', 'тоа', 'терминот', 'времето', 'ми']);
+  if (allTokensIn(cyrToks, cyrRelAllowed)
+    && hasAnyToken(cyrToks, ['пред', 'до'])
+    && hasAnyToken(cyrToks, ['нова', 'новата']) && hasAnyToken(cyrToks, ['година'])) {
+    return ret('relative_before_new_year', false, true);
+  }
+  const engRelAllowed = new Set(['before', 'the', 'new', 'year', 'years', 'is', 'fine',
+    'works', 'for', 'me', 'book', 'it', 'please', 'yes', 'ok', 'okay', 'great',
+    'sure', 'that', 'time', 'go', 'ahead', 'and', 'confirm', 'visit', 'works']);
+  if (isEng && allTokensIn(latToks, engRelAllowed)
+    && hasAnyToken(latToks, ['before']) && hasAnyToken(latToks, ['new'])
+    && hasAnyToken(latToks, ['year', 'years'])) {
+    return ret('relative_before_new_year', true, true);
+  }
+  // ── explicit single clock («во 18:30», «at 18:30 works») ───────────────────
+  const cyrClock = /^(?:(?:да|ок|океј|добро|во\s+ред|може|нека\s+биде|супер)\s+)?(?:во\s+)?\d{1,2}[:.]\d{2}(?:\s*(?:часот|h))?(?:\s+(?:ок|океј|во\s+ред|ми\s+одговара|може|добро|супер))?[.!]?$/u;
+  if (cyrClock.test(cyrTime)) return ret('new_time_stated', false);
+  const engClock = /^(?:(?:ok|okay|yes|sure|fine|great)\s+)?(?:at\s+)?\d{1,2}[:.]\d{2}(?:\s*(?:h|hours?))?(?:\s+(?:ok|okay|works|fine|please))?[.!]?$/u;
+  if (isEng && engClock.test(latTime)) return ret('new_time_stated', true);
+  // ── reject: negated term agreement ─────────────────────────────────────────
+  const cyrRejectAllowed = new Set(['не', 'ми', 'одговара', 'тој', 'терминот', 'термин',
+    'е', 'добар', 'добра', 'добро', 'можам', 'тоа', 'времето', 'во', 'овој', 'оваа',
+    'тој', 'за', 'жал', 'извини', 'на', 'дека', 'да']);
+  if (allTokensIn(cyrToks, cyrRejectAllowed) && hasAnyToken(cyrToks, ['не'])
+    && (hasAnyToken(cyrToks, ['термин', 'терминот', 'време', 'времето', 'одговара', 'добар', 'добра', 'добро']))
+    && (hasAnyToken(cyrToks, ['одговара', 'добар', 'добра', 'добро']) || hasAnyToken(cyrToks, ['можам']))) {
+    return ret('reject_owner_term', false);
+  }
+  const engRejectAllowed = new Set(['the', 'time', 'term', 'that', 'this', 'it', 'does',
+    'not', 'doesnt', 'work', 'works', 'suit', 'suits', 'is', 'good', 'fine', 'for', 'me',
+    'cannot', 'can', 'cant', 'do', 'dont', 'i', 'no', 'ok', 'okay', 'sorry']);
+  if (isEng && allTokensIn(latToks, engRejectAllowed)
+    && hasAnyToken(latToks, ['not', 'doesnt', 'cannot', 'cant', 'dont', 'no'])
+    && hasAnyToken(latToks, ['time', 'term', 'works', 'work', 'suits', 'suit', 'good'])) {
+    return ret('reject_owner_term', true);
+  }
+  // ── accept: booking/confirm verb or term agreement (never containing «не») ─
+  const negated = hasAnyToken(cyrToks, ['не', 'нема', 'без'])
+    || (isEng && hasAnyToken(latToks, ['not', 'no', 'dont', 'doesnt', 'wont', 'cant', 'cannot', 'never']));
+  if (!negated) {
+    const cyrBookAllowed = new Set(['да', 'закажи', 'закажете', 'го', 'ја', 'посетата',
+      'посета', 'договори', 'договорете', 'потврди', 'потврдете', 'во', 'ред', 'добро',
+      'ок', 'океј', 'супер', 'важи', 'се', 'согласувам', 'прифаќам', 'потврдувам', 'го']);
+    const cyrBookVerb = cyrToks.some(t =>
+      ['закажи', 'закажете', 'договори', 'договорете', 'потврди', 'потврдете', 'потврдувам'].includes(t));
+    if (allTokensIn(cyrToks, cyrBookAllowed) && cyrBookVerb) return ret('accept_owner_term', false);
+    const cyrAgreeAllowed = new Set(['тој', 'терминот', 'термин', 'ми', 'одговара', 'е',
+      'добар', 'добра', 'добро', 'ок', 'океј', 'во', 'ред', 'да', 'супер', 'важи',
+      'прифаќам', 'се', 'согласувам', 'време', 'времето', 'тоа', 'ова', 'овој']);
+    const cyrAgreeWord = hasAnyToken(cyrToks, ['одговара', 'добар', 'добра', 'добро', 'ок',
+      'океј', 'супер', 'важи', 'прифаќам', 'согласувам']);
+    const cyrTermWord = hasAnyToken(cyrToks, ['термин', 'терминот', 'време', 'времето', 'тој', 'тоа', 'ова', 'овој']);
+    if (allTokensIn(cyrToks, cyrAgreeAllowed) && cyrAgreeWord
+      && (cyrTermWord || (hasAnyToken(cyrToks, ['ми']) && hasAnyToken(cyrToks, ['одговара'])))) {
+      return ret('accept_owner_term', false);
+    }
+    const engBookAllowed = new Set(['yes', 'ok', 'okay', 'sure', 'please', 'go', 'ahead',
+      'and', 'book', 'confirm', 'reserve', 'schedule', 'it', 'the', 'visit', 'viewing',
+      'property', 'flat', 'that', 'time', 'term', 'sounds', 'good', 'great', 'works',
+      'for', 'me', 'lets', 'do', 'right', 'all']);
+    const engBookVerb = latToks.some(t => ['book', 'confirm', 'reserve', 'schedule'].includes(t));
+    if (isEng && allTokensIn(latToks, engBookAllowed) && engBookVerb) return ret('accept_owner_term', true);
+    const engAgreeAllowed = new Set(['the', 'time', 'term', 'that', 'this', 'it', 'works',
+      'work', 'suits', 'suit', 'for', 'me', 'is', 'good', 'fine', 'ok', 'okay', 'great',
+      'perfect', 'yes', 'sure', 'thats', 'agreed', 'accept', 'sounds']);
+    const engAgreeWord = hasAnyToken(latToks, ['works', 'work', 'suits', 'suit', 'good',
+      'fine', 'ok', 'okay', 'great', 'perfect', 'accept', 'agreed']);
+    const engTermWord = hasAnyToken(latToks, ['time', 'term', 'that', 'this', 'it']);
+    if (isEng && allTokensIn(latToks, engAgreeAllowed) && engAgreeWord
+      && engTermWord && hasAnyToken(latToks, ['time', 'term'])) {
+      return ret('accept_owner_term', true);
+    }
+  }
+  return undefined;
+}
+
+/** Lowercase letters/digits with colon/dot kept (for clock clauses). */
+function cleanTimeText(text: string): string {
+  return String(text ?? '').toLowerCase().replace(/[’']/gu, '')
+    .replace(/[^\p{L}\p{N}:.]+/gu, ' ').replace(/\s+/gu, ' ').trim();
 }
 
 /** Only the confirmation forms book the owner's term; reject/new-time forms
@@ -3012,9 +3820,48 @@ export function isOwnerTermAcceptForm(form: string | undefined): boolean {
   return form === 'accept_owner_term' || form === 'relative_before_new_year';
 }
 
+// Productive see-you-there reader: a closing with «се гледаме/се видиме» (or
+// «до гледање/до скоро») plus optional place/politeness words, and the English
+// «see you (there/soon/then/around)». A question mark or an extra unrelated
+// token is rejected. The form is see_you_there when a meeting place is named.
 export function parseSeeYouThereClass(text: string): ClassVariantHit | undefined {
-  const folded = foldClassTypos(String(text ?? ''));
-  return bestWholeClassHit(folded, 'see-you-there-deterministic');
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  const hit = bestWholeClassHit(folded, 'see-you-there-deterministic');
+  if (hit) return hit;
+  if (/\?\s*$/u.test(raw.trim())) return undefined;
+  const { lat, latToks, cyrToks } = structView(folded);
+  const cyrAllowed = new Set(['ок', 'океј', 'добро', 'во', 'ред', 'супер', 'ајде', 'поздрав',
+    'пријатно', 'чао', 'се', 'гледаме', 'видиме', 'таму', 'на', 'посетата', 'посета',
+    'разгледувањето', 'разгледување', 'станот', 'станат', 'куќата', 'имотот', 'местото',
+    'точно', 'самото', 'место', 'така', 'тогаш', 'до', 'гледање', 'скоро', 'видување',
+    'и', 'вие', 'ние', 'пак', 'кај', 'пред', 'зградата', 'влезот', 'аголот', 'паркингот',
+    'на', 'лице', 'лицето']);
+  const cyrPhrase = allTokensIn(cyrToks, cyrAllowed) && (
+    (hasAnyToken(cyrToks, ['се']) && hasAnyToken(cyrToks, ['гледаме', 'видиме']))
+    || (hasAnyToken(cyrToks, ['до']) && hasAnyToken(cyrToks, ['гледање', 'скоро', 'видување'])));
+  if (cyrPhrase) {
+    const there = hasAnyToken(cyrToks, ['таму', 'посетата', 'посета', 'разгледувањето',
+      'станот', 'станат', 'куќата', 'имотот', 'местото', 'место', 'точно', 'самото',
+      'кај', 'пред', 'зградата', 'влезот', 'аголот', 'паркингот', 'лице', 'лицето']);
+    return structuralHit(raw, there ? 'see_you_there' : 'see_you_generic', false);
+  }
+  if (lat && /^[a-z0-9 ]+$/u.test(lat)) {
+    const engAllowed = new Set(['see', 'you', 'ya', 'there', 'soon', 'then', 'around',
+      'later', 'ok', 'okay', 'good', 'great', 'alright', 'all', 'right', 'bye',
+      'goodbye', 'at', 'the', 'visit', 'viewing', 'flat', 'apartment', 'property',
+      'house', 'place', 'tomorrow', 'today', 'until', 'we', 'meet', 'again', 'so',
+      'on', 'and', 'take', 'care']);
+    if (allTokensIn(latToks, engAllowed) && (
+      (hasAnyToken(latToks, ['see']) && hasAnyToken(latToks, ['you', 'ya']))
+      || (hasAnyToken(latToks, ['until']) && hasAnyToken(latToks, ['then', 'soon', 'tomorrow']))
+      || hasAnyToken(latToks, ['goodbye']))) {
+      const there = hasAnyToken(latToks, ['there'])
+        || (hasAnyToken(latToks, ['at']) && hasAnyToken(latToks, ['visit', 'viewing', 'flat', 'apartment', 'property', 'house', 'place']));
+      return structuralHit(raw, there ? 'see_you_there' : 'see_you_generic', true);
+    }
+  }
+  return undefined;
 }
 
 // ── FIVE CLASSES (13:24–13:43 capture): discovered-facts-memory,
@@ -3246,6 +4093,15 @@ export interface OwnerAnswerUnderstandingResolution extends ClassVariantHit {
   counterTime?: string;
 }
 
+const SPOKEN_HOUR_WORDS: Record<string, number> = {
+  'еден': 1, 'една': 1, eden: 1, edna: 1,
+  'два': 2, dva: 2, 'три': 3, tri: 3, 'четири': 4, cetiri: 4,
+  'пет': 5, pet: 5, 'шест': 6, sest: 6, shest: 6, 'седум': 7, sedum: 7,
+  'осум': 8, osum: 8, 'девет': 9, devet: 9, 'десет': 10, deset: 10,
+  'единаесет': 11, edinaeset: 11, 'дванаесет': 12, dvanaeset: 12,
+};
+const SPOKEN_HOUR_WORD_RE = /(?<![\p{L}\p{N}])(еден|една|два|три|четири|пет|шест|седум|осум|девет|десет|единаесет|дванаесет|eden|edna|dva|tri|cetiri|pet|sest|shest|sedum|osum|devet|deset|edinaeset|dvanaeset)(?![\p{L}\p{N}])(?!\s*(?:спалн|spaln|соби|sobi|лежа|krev|стан|stan|куќ|kuk|%|евр|evr|eur))/giu;
+
 function answerClockCandidates(variant: string): Array<{ hour: number; minute: number }> {
   const out: Array<{ hour: number; minute: number }> = [];
   const re = /(?<![\d./])(\d{1,2})(?:[.:](\d{2}))?(?![\d./])/gu;
@@ -3255,18 +4111,102 @@ function answerClockCandidates(variant: string): Array<{ hour: number; minute: n
     const min = m[2] ? Number(m[2]) : 0;
     if (Number.isFinite(h) && h >= 9 && h <= 21 && min >= 0 && min <= 59) out.push({ hour: h, minute: min });
   }
+  // SPOKEN HOUR WORD IN A COUNTER («DALI VI ODGOVARA PET» = 17:00): the
+  // question form names the hour as a word, not a digit. The visit window
+  // resolves 1–8 to PM exactly as the digit reader does.
+  for (const wm of variant.matchAll(SPOKEN_HOUR_WORD_RE)) {
+    const h = SPOKEN_HOUR_WORDS[wm[1]!.toLowerCase()];
+    if (h === undefined) continue;
+    const resolved = visitClockHour(h);
+    if (resolved >= 9 && resolved <= 21 && !out.some(c => c.hour === resolved && c.minute === 0)) {
+      out.push({ hour: resolved, minute: 0 });
+    }
+  }
   return out;
 }
 
+/** The hour the owner OFFERS in an earlier-clock counter: the clock after the
+ *  earlier/later relation word («порано 5», «earlier at 5»), else the earliest
+ *  named clock (the offered hour, never the refused one). */
+function earlierClockCandidate(text: string): { hour: number; minute: number } | undefined {
+  const rel = /(?:порано|porano|earlier)\s*(?:во\s*|vo\s*|at\s*)?(\d{1,2})(?:[.:](\d{2}))?/iu.exec(text);
+  if (rel) {
+    const h = visitClockHour(Number(rel[1]));
+    const min = rel[2] ? Number(rel[2]) : 0;
+    if (Number.isFinite(h) && h >= 9 && h <= 21 && min >= 0 && min <= 59) return { hour: h, minute: min };
+  }
+  const candidates = answerClockCandidates(text);
+  if (candidates.length === 0) return undefined;
+  return [...candidates].sort((a, b) => a.hour - b.hour || a.minute - b.minute)[0];
+}
+
 export function parseOwnerAnswerUnderstandingClass(text: string, proposedTime?: string): OwnerAnswerUnderstandingResolution | undefined {
-  const hit = wholeBestHit(text, 'owner-answer-understanding');
+  const raw = String(text ?? '');
+  const folded = foldClassTypos(raw);
+  let hit = wholeBestHit(raw, 'owner-answer-understanding');
+  let structuralCounterTime: string | undefined;
+  if (!hit) {
+    // STRUCTURAL REFUSAL + ALTERNATIVE CLOCK: «NEMOZAM VO 6 MALCE PORANO 5
+    // BI MI ODGOVARALO», «I cannot at 6, earlier at 5» — any two clocks, in
+    // either script, with an earlier/later relation or an explicit refusal
+    // plus an alternative offer. The lexicon pins sample hours; the grammar
+    // must not require the figure to be one of them.
+    const probe = `${folded} ${raw}`.toLowerCase();
+    const refusal = /(?:не\s+можам|неможам|ne\s+mo?zam|nemozam|не\s+ми\s+одговара|ne\s+mi\s+odgovara|cannot|can'?t|can\s*not|not\s+possible)/iu.test(probe);
+    const earlier = /(?:порано|porano|earlier)/iu.test(probe);
+    const later = /(?:подоцна|podocna|покасно|pokasno|later)/iu.test(probe);
+    const candidates = answerClockCandidates(folded);
+    const rawCandidates = candidates.length > 0 ? candidates : answerClockCandidates(raw);
+    // STRUCTURAL REFUSAL + COUNTER QUESTION («NE MOZAM TOGAS , DALI VI
+    // ODGOVARA 5 ?» / «I cannot then, does 5 work for you?»): the owner
+    // refuses the proposed term and asks whether a single counter hour suits
+    // the client. The old candidate branch needed TWO clocks and a relation
+    // word, so this one-clock counter fell through as «Не разбрав» and the
+    // 5 (17:00) was never relayed. One clock + refusal + question frame is a
+    // counter, not a refusal and not agreement.
+    const counterQuestion = /(?:дали|dali)\s+(?:ви\s+|vi\s+)?(?:одговара|odgovara|пасува|pasuva|соодветствува|soodvetstvuva|би\s+одговарало|bi\s+odgovaralo)|(?:дали|dali)[^?.!]{0,30}(?:може|moze)\s+(?:во|vo)?\s*(?:\d|еден|една|два|три|четири|пет|шест|седум|осум|девет|десет|единаесет|дванаесет|eden|edna|dva|tri|cetiri|pet|sest|shest|sedum|osum|devet|deset|edinaeset|dvanaeset)|\b(?:does|would|will|is)\b[^?.!]{0,30}\b(?:work|suit|ok|okay|fine|possible)\b|\bhow\s+about\s+(?:\d|еден|една|два|три|четири|пет|шест|седум|осум|девет|десет|единаесет|дванаесет|eden|edna|dva|tri|cetiri|pet|sest|shest|sedum|osum|devet|deset|edinaeset|dvanaeset)/iu.test(probe);
+    if (refusal && counterQuestion && rawCandidates.length >= 1) {
+      const proposedHour = hourInTerm(proposedTime);
+      const pick = rawCandidates.find(c => proposedHour === undefined || c.hour !== proposedHour) ?? rawCandidates[0]!;
+      const script = scriptOf(raw);
+      const english = script === 'Latin' && /\b(?:i|cannot|can't|does|do|work|suit|ok|okay|how|about|possible|then|not|would|will)\b/iu.test(raw);
+      const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : english ? 'english' : 'latin';
+      hit = {
+        form: 'refusal_question_counter',
+        variant: raw.trim(),
+        bucket,
+        script, language: bucket === 'english' ? 'English' : 'Macedonian',
+      };
+      structuralCounterTime = mergeVisitTerm(`во ${padClock(pick.hour, pick.minute)}`, [raw, proposedTime]);
+    } else if (refusal && (earlier || later) && rawCandidates.length >= 2) {
+      const pick = earlier
+        ? [...rawCandidates].sort((a, b) => a.hour - b.hour || a.minute - b.minute)[0]!
+        : [...rawCandidates].sort((a, b) => b.hour - a.hour || b.minute - a.minute)[0]!;
+      const script = scriptOf(raw);
+      const english = script === 'Latin' && /\b(?:i|cannot|can't|at|earlier|later|works|for|me|not)\b/iu.test(raw);
+      const bucket: Bucket = script === 'Cyrillic' ? 'cyrillic' : english ? 'english' : 'latin';
+      hit = {
+        form: earlier ? 'earlier_clock_counter' : 'different_clock_counter',
+        variant: raw.trim(),
+        bucket,
+        script, language: bucket === 'english' ? 'English' : 'Macedonian',
+      };
+      structuralCounterTime = mergeVisitTerm(`во ${padClock(pick.hour, pick.minute)}`, [raw, proposedTime]);
+    }
+  }
   if (!hit) return undefined;
-  if (hit.form === 'different_clock_counter') {
+  if (hit.form === 'different_clock_counter' || hit.form === 'earlier_clock_counter' || hit.form === 'refusal_question_counter') {
+    if (structuralCounterTime) return { ...hit, counterTime: structuralCounterTime };
+    if (hit.form === 'earlier_clock_counter') {
+      const pick = earlierClockCandidate(hit.variant);
+      if (!pick) return undefined;
+      return { ...hit, counterTime: mergeVisitTerm(`во ${padClock(pick.hour, pick.minute)}`, [hit.variant, raw, proposedTime]) };
+    }
     const proposedHour = hourInTerm(proposedTime);
     const candidates = answerClockCandidates(hit.variant);
     const pick = candidates.find(c => proposedHour === undefined || c.hour !== proposedHour) ?? candidates[0];
     if (!pick) return undefined;
-    return { ...hit, counterTime: `во ${padClock(pick.hour, pick.minute)}` };
+    return { ...hit, counterTime: mergeVisitTerm(`во ${padClock(pick.hour, pick.minute)}`, [hit.variant, raw, proposedTime]) };
   }
   return { ...hit };
 }
