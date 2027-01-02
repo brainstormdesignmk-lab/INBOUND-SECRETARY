@@ -14,13 +14,21 @@
         "таа што ја видов",
         "онаа што ја видов",
         "куќата од сајтот",
-        "таа од сајтот"
+        "таа од сајтот",
+        "таа што ја видам кај вас на сајт",
+        "таа што ја видиш кај вас на сајт",
+        "таа што ја види кај вас на сајт",
+        "таа што ја видиме кај вас на сајт"
       ],
       "site_listing_availability": [
         "а таа што ја видов кај вас на сајт дали е слободна сега",
         "таа што ја видов кај вас на сајт дали е слободна сега",
         "таа што ја видов кај вас на сајт дали е слободна",
-        "онаа што ја видов на сајтот дали е слободна"
+        "онаа што ја видов на сајтот дали е слободна",
+        "а таа што ја видам кај вас на сајт дали е слободна сега",
+        "а таа што ја видиш кај вас на сајт дали е слободна сега",
+        "а таа што ја види кај вас на сајт дали е слободна сега",
+        "а таа што ја видиме кај вас на сајт дали е слободна сега"
       ]
     },
     "latin": {
@@ -31,13 +39,21 @@
         "kukjata sto ja vidov",
         "taa sto ja vidov",
         "kukjata od sajtot",
-        "taa od sajtot"
+        "taa od sajtot",
+        "taa sto ja vidam kaj vas na sajt",
+        "taa sto ja vidish kaj vas na sajt",
+        "taa sto ja vidi kaj vas na sajt",
+        "taa sto ja vidime kaj vas na sajt"
       ],
       "site_listing_availability": [
         "a taa sto ja vidov kaj vas na sajt dali e slobodna sega",
         "taa sto ja vidov kaj vas na sajt dali e slobodna sega",
         "taa sto ja vidov kaj vas na sajt dali e slobodna",
-        "onaa sto ja vidov na sajtot dali e slobodna"
+        "onaa sto ja vidov na sajtot dali e slobodna",
+        "a taa sto ja vidam kaj vas na sajt dali e slobodna sega",
+        "a taa sto ja vidish kaj vas na sajt dali e slobodna sega",
+        "a taa sto ja vidi kaj vas na sajt dali e slobodna sega",
+        "a taa sto ja vidime kaj vas na sajt dali e slobodna sega"
       ]
     },
     "english": {
@@ -48,13 +64,21 @@
         "the house I saw",
         "the one I saw",
         "the listing I saw on your site",
-        "the house from your site"
+        "the house from your site",
+        "the one I see on your site",
+        "the one I seen on your site",
+        "the one I view on your site",
+        "the one I see on the site"
       ],
       "site_listing_availability": [
         "the one I saw on your site, is it available now",
         "the one I saw on the site, is it available",
         "is the one I saw on your site available now",
-        "the house I saw on your site, is it still available"
+        "the house I saw on your site, is it still available",
+        "the one I see on your site, is it available now",
+        "the one I seen on your site, is it available now",
+        "the one I view on your site, is it available now",
+        "the one I saw on your site, is it active now"
       ]
     }
   },
@@ -149,11 +173,11 @@
     "kukjata"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

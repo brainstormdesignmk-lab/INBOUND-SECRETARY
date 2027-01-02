@@ -1135,6 +1135,478 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го видам",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШТО ГО ВИДАМ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го видам?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојштоговидам",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shto go vidam",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidam",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj што го видам",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го видам",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШРО ГО ВИДАМ",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојшроговидам",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го видам?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shro go vidam",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sro go vidam",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj шро го видам",
+          "rules": [
+            "diacritic_omission",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го видиш",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШТО ГО ВИДИШ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го видиш?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојштоговидиш",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shto go vidish",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidis",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj што го видиш",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го видиш",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШРО ГО ВИДИШ",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојшроговидиш",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го видиш?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shro go vidish",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sro go vidis",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj шро го видиш",
+          "rules": [
+            "diacritic_omission",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го види",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШТО ГО ВИДИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го види?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојштоговиди",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shto go vidi",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidi",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj што го види",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го види",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШРО ГО ВИДИ",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојшроговиди",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го види?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shro go vidi",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sro go vidi",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj шро го види",
+          "rules": [
+            "diacritic_omission",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го видиме",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШТО ГО ВИДИМЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој што го видиме?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојштоговидиме",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shto go vidime",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidime",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj што го видиме",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го видиме",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОЈ ШРО ГО ВИДИМЕ",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тојшроговидиме",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој шро го видиме?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj shro go vidime",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sro go vidime",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тоj шро го видиме",
+          "rules": [
+            "diacritic_omission",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "correction_reminder": [
@@ -1542,6 +2014,174 @@
         },
         {
           "variant": "za nea i za 91",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видам да за него и за 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПА ВИДАМ ДА ЗА НЕГО И ЗА 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видам да за него и за 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "павидамдазанегоиза91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidam da za nego i za 91",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видиш да за него и за 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПА ВИДИШ ДА ЗА НЕГО И ЗА 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видиш да за него и за 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "павидишдазанегоиза91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidish da za nego i za 91",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidis da za nego i za 91",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видиме да за него и за 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПА ВИДИМЕ ДА ЗА НЕГО И ЗА 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видиме да за него и за 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "павидимедазанегоиза91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidime da za nego i za 91",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видите да за него и за 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ПА ВИДИТЕ ДА ЗА НЕГО И ЗА 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видите да за него и за 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "павидитедазанегоиза91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidite da za nego i za 91",
           "rules": [
             "translit_standard"
           ],
@@ -2303,6 +2943,166 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidam",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOJ STO GO VIDAM",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidam?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "tojstogovidam",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој сто го видам",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidish",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOJ STO GO VIDISH",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidish?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "tojstogovidish",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој сто го видиш",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidi",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOJ STO GO VIDI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidi?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "tojstogovidi",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој сто го види",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidime",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOJ STO GO VIDIME",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "toj sto go vidime?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "tojstogovidime",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тој сто го видиме",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "correction_reminder": [
@@ -2715,6 +3515,126 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidam da za nego i za 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PA VIDAM DA ZA NEGO I ZA 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidam da za nego i za 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pavidamdazanegoiza91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видам да за него и за 91",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidish da za nego i za 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PA VIDISH DA ZA NEGO I ZA 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidish da za nego i za 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pavidishdazanegoiza91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видиш да за него и за 91",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidime da za nego i za 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "PA VIDIME DA ZA NEGO I ZA 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pa vidime da za nego i za 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "pavidimedazanegoiza91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "па видиме да за него и за 91",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ]
     },
@@ -2913,6 +3833,102 @@
           ],
           "script": "Latin",
           "language": "English"
+        },
+        {
+          "variant": "flat 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "FLAT 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flat 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flat91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flats 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "FLATS 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flats 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flats91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartment 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "APARTMENT 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartment 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartment91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
         }
       ],
       "definite_eb": [
@@ -3038,6 +4054,102 @@
         },
         {
           "variant": "flat91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartment 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "APARTMENT 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartment 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartment91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartments 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "APARTMENTS 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartments 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "apartments91",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flats 91",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "FLATS 91",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flats 91?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "flats91",
           "rules": [
             "spacing"
           ],
@@ -3282,6 +4394,102 @@
         },
         {
           "variant": "thatoneIsaw",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the one I see",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE ONE I SEE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the one I see?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theoneIsee",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the one I seen",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE ONE I SEEN",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the one I seen?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theoneIseen",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the one I view",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THE ONE I VIEW",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "the one I view?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "theoneIview",
           "rules": [
             "spacing"
           ],

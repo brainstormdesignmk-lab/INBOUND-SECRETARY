@@ -26,27 +26,32 @@
         "што ако не се продаде",
         "што ако не најдете купувач",
         "што ако не најдете закупец",
-        "дали ќе остане непродаден"
+        "дали ќе остане непродаден",
+        "што ако не наоѓам купувач"
       ],
       "discount": [
         "може ли помала провизија",
         "дали има попуст на провизијата",
-        "дали може да се намали провизијата"
+        "дали може да се намали провизијата",
+        "можам ли помала провизија"
       ],
       "legal_costs": [
         "кој го плаќа нотарот",
         "кој плаќа адвокат и нотар",
-        "кои се правните трошоци"
+        "кои се правните трошоци",
+        "кој го платам нотарот"
       ],
       "payment_timing": [
         "кога ќе ги добијам парите",
         "кога ќе ми ја исплатите цената",
-        "како ќе ми платите"
+        "како ќе ми платите",
+        "кога ќе ми ја исплатите цена"
       ],
       "contract_terms": [
         "каков договор потпишуваме",
         "колку е долг договорот",
-        "дали може да се раскине договорот"
+        "дали може да се раскине договорот",
+        "каков договорот потпишуваме"
       ],
       "agreed_price": [
         "за која цена се договоривме",
@@ -58,29 +63,34 @@
         "по која цена се договоривме",
         "за која цена се договоривме тогаш",
         "колку се договоривме за цената",
-        "која чиста цена се договоривме"
+        "која чиста цена се договоривме",
+        "за која цената се договоривме"
       ],
       "exclusivity": [
         "дали е ексклузивно",
         "дали можам и сам да го продавам",
         "дали можам и сама да го издавам",
-        "дали смеам и на друго место"
+        "дали смеам и на друго место",
+        "дали можеш и сам да го продавам"
       ],
       "documents": [
         "кои документи ми требаат",
         "какви документи се потребни",
-        "што документи ми требаат"
+        "што документи ми требаат",
+        "кои документ ми требаат"
       ],
       "commission": [
         "колку е провизијата",
         "која е вашата провизија",
         "колку земате вие",
-        "дали јас плаќам провизија"
+        "дали јас плаќам провизија",
+        "колку е провизија"
       ],
       "timeline": [
         "колку време ќе трае продажбата",
         "колку брзо ќе се продаде",
-        "колку брзо ќе се издаде"
+        "колку брзо ќе се издаде",
+        "колку времето ќе трае продажбата"
       ],
       "next_step": [
         "што е следниот чекор",
@@ -91,13 +101,15 @@
       "office_visit": [
         "дали треба да дојдам во канцеларија",
         "дали морам да дојдам кај вас",
-        "каде ви е канцеларијата"
+        "каде ви е канцеларијата",
+        "дали требам да дојдам во канцеларија"
       ],
       "marketing": [
         "каде ќе го објавите",
         "кои портали ги користите",
         "како ќе го промовирате",
-        "имате ли сајт"
+        "имате ли сајт",
+        "имам ли сајт"
       ],
       "client_quality": [
         "дали клиентите се проверени",
@@ -107,27 +119,32 @@
         "дали имате озбилни клиенти",
         "озбилен ли е клиентот? не сакам само шетачи",
         "дали клиентите се проверени и озбилни",
-        "не сакам само шетачи, имате ли озбилни клиенти"
+        "не сакам само шетачи, имате ли озбилни клиенти",
+        "дали имам озбилни клиенти"
       ],
       "client_type": [
         "каков тип на клиенти имате",
         "каков профил на клиенти нудите",
-        "какви клиенти имате"
+        "какви клиенти имате",
+        "каков тип на клиенти имам"
       ],
       "valuation": [
         "колку вреди мојот стан",
         "колку можам да добијам за станот",
-        "дали може проценка на станот"
+        "дали може проценка на станот",
+        "колку вреди мојот стана"
       ],
       "who_handles": [
         "кој ќе работи со мојот стан",
         "кој ќе го води мојот случај",
-        "кој ќе се грижи за мојот стан"
+        "кој ќе се грижи за мојот стан",
+        "кој ќе работи со мојот стана"
       ],
       "agent_visit": [
         "дали ти ќе доаѓаш на посета",
         "дали ти ќе ги носиш клиентите",
-        "дали ти ќе ја покажеш недвижноста"
+        "дали ти ќе ја покажеш недвижноста",
+        "дали ти ќе доаѓаш на посетата"
       ]
     },
     "latin": {
@@ -135,27 +152,32 @@
         "sto ako ne se prodade",
         "sto ako ne najdete kupuvac",
         "sto ako ne najdete zakupci",
-        "dali ke ostane neprodan"
+        "dali ke ostane neprodan",
+        "sto ako ne naogjam kupuvac"
       ],
       "discount": [
         "moze li pomala provizija",
         "dali ima popust na provizijata",
-        "dali moze da se namali provizijata"
+        "dali moze da se namali provizijata",
+        "mozham li pomala provizija"
       ],
       "legal_costs": [
         "koj go plakja notarot",
         "koj plakja advokat i notar",
-        "koi se pravnite troshoci"
+        "koi se pravnite troshoci",
+        "koj go platam notarot"
       ],
       "payment_timing": [
         "koga ke gi dobijam parite",
         "koga ke mi ja isplatite cenata",
-        "kako ke mi platite"
+        "kako ke mi platite",
+        "koga ke mi ja isplatite cena"
       ],
       "contract_terms": [
         "kakov dogovor potpisuvame",
         "kolku e dolg dogovorot",
-        "dali moze da se raskine dogovorot"
+        "dali moze da se raskine dogovorot",
+        "kakov dogovorot potpisuvame"
       ],
       "agreed_price": [
         "za koja cena se dogovorivme",
@@ -167,13 +189,15 @@
         "po koja cena se dogovorivme",
         "za koja cena se dogovorivme togas",
         "kolku se dogovorivme za cenata",
-        "koja cista cena se dogovorivme"
+        "koja cista cena se dogovorivme",
+        "za koja cenata se dogovorivme"
       ],
       "exclusivity": [
         "dali e ekskluzivno",
         "dali mozam i sam da go prodavam",
         "dali mozam i sama da go izdavam",
-        "dali smeam i na drugo mesto"
+        "dali smeam i na drugo mesto",
+        "dali mozhesh i sam da go prodavam"
       ],
       "documents": [
         "koi dokumenti mi trebaat",
@@ -428,11 +452,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15641,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 470,
-    "drift_lines": 191005,
-    "chat_rows": 1049,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

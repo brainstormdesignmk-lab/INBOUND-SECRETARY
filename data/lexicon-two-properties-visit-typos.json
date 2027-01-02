@@ -447,6 +447,262 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашам за овој 82 и за 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОГАШ ПРАШАМ ЗА ОВОЈ 82 И ЗА 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашам за овој 82 и за 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогашпрашамзаовој82иза84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prasham za ovoj 82 i za 84",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togas prasam za ovoj 82 i za 84",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашам за овоj 82 и за 84",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашам за оој 82 и за 84",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаш за овој 82 и за 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОГАШ ПРАШАШ ЗА ОВОЈ 82 И ЗА 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаш за овој 82 и за 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогашпрашашзаовој82иза84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prashash za ovoj 82 i za 84",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togas prasas za ovoj 82 i za 84",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаш за овоj 82 и за 84",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаш за оој 82 и за 84",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш праша за овој 82 и за 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОГАШ ПРАША ЗА ОВОЈ 82 И ЗА 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш праша за овој 82 и за 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогашпрашазаовој82иза84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prasha za ovoj 82 i za 84",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togas prasa za ovoj 82 i za 84",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш праша за овоj 82 и за 84",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш праша за оој 82 и за 84",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаме за овој 82 и за 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ТОГАШ ПРАШАМЕ ЗА ОВОЈ 82 И ЗА 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаме за овој 82 и за 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогашпрашамезаовој82иза84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prashame za ovoj 82 i za 84",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togas prasame za ovoj 82 i za 84",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаме за овоj 82 и за 84",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаме за оој 82 и за 84",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "pair_numbers": [
@@ -1139,6 +1395,206 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОГОВОР ГИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорги",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovor gi",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "догоор ги",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорот ги",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОГОВОРОТ ГИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорот ги?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договоротги",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorot gi",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "догоорот ги",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорите ги",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОГОВОРИТЕ ГИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорите ги?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договоритеги",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorite gi",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "догоорите ги",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги двете",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДОГОВОР ГИ ДВЕТЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги двете?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договоргидвете",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovor gi dvete",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "догоор ги двете",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги 2",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "both_marker": [
@@ -1729,6 +2185,166 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "togash prasham za ovoj 82 i za 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOGASH PRASHAM ZA OVOJ 82 I ZA 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prasham za ovoj 82 i za 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togashprashamzaovoj82iza84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашам за овој 82 и за 84",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prashash za ovoj 82 i za 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOGASH PRASHASH ZA OVOJ 82 I ZA 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prashash za ovoj 82 i za 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togashprashashzaovoj82iza84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаш за овој 82 и за 84",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prasha za ovoj 82 i za 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOGASH PRASHA ZA OVOJ 82 I ZA 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prasha za ovoj 82 i za 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togashprashazaovoj82iza84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш праша за овој 82 и за 84",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prashame za ovoj 82 i za 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "TOGASH PRASHAME ZA OVOJ 82 I ZA 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togash prashame za ovoj 82 i za 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "togashprashamezaovoj82iza84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "тогаш прашаме за овој 82 и за 84",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "pair_numbers": [
@@ -2285,6 +2901,166 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "dogovor gi",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOGOVOR GI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovor gi?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorgi",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorot gi",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOGOVOROT GI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorot gi?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorotgi",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорот ги",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorite gi",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOGOVORITE GI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorite gi?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovoritegi",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договорите ги",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovor gi dvete",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DOGOVOR GI DVETE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovor gi dvete?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dogovorgidvete",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "договор ги двете",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "both_marker": [
@@ -2694,6 +3470,134 @@
         },
         {
           "variant": "tellmeabout82and84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "asks for 82 and 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ASKS FOR 82 AND 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "asks for 82 and 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "asksfor82and84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "question for 82 and 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "QUESTION FOR 82 AND 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "question for 82 and 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "questionfor82and84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "asks for this 82 and for 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ASKS FOR THIS 82 AND FOR 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "asks for this 82 and for 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "asksforthis82andfor84",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "question for this 82 and for 84",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "QUESTION FOR THIS 82 AND FOR 84",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "question for this 82 and for 84?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "questionforthis82andfor84",
           "rules": [
             "spacing"
           ],
@@ -3215,6 +4119,126 @@
           ],
           "script": "Latin",
           "language": "English"
+        },
+        {
+          "variant": "arrange the view for both",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ARRANGE THE VIEW FOR BOTH",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the view for both?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrangetheviewforboth",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the view for 2",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the look at for both",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ARRANGE THE LOOK AT FOR BOTH",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the look at for both?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrangethelookatforboth",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the look at for 2",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the viewing for both",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "ARRANGE THE VIEWING FOR BOTH",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the viewing for both?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrangetheviewingforboth",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "arrange the viewing for 2",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
         }
       ],
       "both_marker": [
@@ -3428,6 +4452,46 @@
         },
         {
           "variant": "2 together",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "those two",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "THOSE TWO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "those two?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "thosetwo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "those 2",
           "rules": [
             "numeral"
           ],

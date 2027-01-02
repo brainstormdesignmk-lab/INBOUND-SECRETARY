@@ -13,7 +13,10 @@
         "Прашка"
       ],
       "street_full": [
-        "Митрополит Теодосиј Гологанов"
+        "Митрополит Теодосиј Гологанов",
+        "Митрополитот Теодосиј Гологанов",
+        "Митрополити Теодосиј Гологанов",
+        "Митрополитите Теодосиј Гологанов"
       ],
       "street_pair": [
         "на Гологанов или на Прашка",
@@ -30,7 +33,10 @@
         "Prashka"
       ],
       "street_full": [
-        "Mitropolit Teodosij Gologanov"
+        "Mitropolit Teodosij Gologanov",
+        "Mitropolitot Teodosij Gologanov",
+        "Mitropoliti Teodosij Gologanov",
+        "Mitropolitite Teodosij Gologanov"
       ],
       "street_pair": [
         "na Gologanov ili na Prashka",
@@ -147,11 +153,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

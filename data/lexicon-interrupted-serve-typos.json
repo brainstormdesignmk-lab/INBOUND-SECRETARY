@@ -132,6 +132,123 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со две спални во маџар маало",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ИМАВТЕ ЕДЕН СТАНА СО ДВЕ СПАЛНИ ВО МАЏАР МААЛО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со две спални во маџар маало?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавтееденстанасодвеспалнивомаџармаало",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dve spalni vo madzhar maalo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dve spalni vo madzar maalo",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со дбе спални бо маџар маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со 2 спални во маџар маало",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со двете спални во маџар маало",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ИМАВТЕ ЕДЕН СТАНА СО ДБЕ СПАЛНИ БО МАЏАР МААЛО",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавтееденстанасодбеспалнибомаџармаало",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со дбе спални бо маџар маало?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dbe spalni bo madzhar maalo",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dbe spalni bo madzar maalo",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "property_ref_area_rooms": [
@@ -251,6 +368,123 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана во маџар маало со две спални",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ИМАВТЕ ЕДЕН СТАНА ВО МАЏАР МААЛО СО ДВЕ СПАЛНИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана во маџар маало со две спални?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавтееденстанавомаџармаалосодвеспални",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana vo madzhar maalo so dve spalni",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana vo madzar maalo so dve spalni",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана бо маџар маало со дбе спални",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана во маџар маало со 2 спални",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана во маџар маало со двете спални",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ИМАВТЕ ЕДЕН СТАНА БО МАЏАР МААЛО СО ДБЕ СПАЛНИ",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавтееденстанабомаџармаалосодбеспални",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана бо маџар маало со дбе спални?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana bo madzhar maalo so dbe spalni",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana bo madzar maalo so dbe spalni",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "property_ref_area": [
@@ -354,6 +588,107 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "стан во маџар маало",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАН ВО МАЏАР МААЛО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан во маџар маало?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станвомаџармаало",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan vo madzhar maalo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan vo madzar maalo",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан бо маџар маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАН БО МАЏАР МААЛО",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станбомаџармаало",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан бо маџар маало?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan bo madzhar maalo",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan bo madzar maalo",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "property_ref_seen": [
@@ -451,6 +786,107 @@
         },
         {
           "variant": "stanot sro go vidov bo madzar maalo",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан што го видов во маџар маало",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАН ШТО ГО ВИДОВ ВО МАЏАР МААЛО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан што го видов во маџар маало?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станштоговидоввомаџармаало",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan shto go vidov vo madzhar maalo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan sto go vidov vo madzar maalo",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан шро го видов бо маџар маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАН ШРО ГО ВИДОВ БО МАЏАР МААЛО",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "станшроговидовбомаџармаало",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан шро го видов бо маџар маало?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan shro go vidov bo madzhar maalo",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan sro go vidov bo madzar maalo",
           "rules": [
             "translit_ambiguous",
             "misspelling"
@@ -693,6 +1129,123 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "стан со две спални во маџар маало",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАН СО ДВЕ СПАЛНИ ВО МАЏАР МААЛО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со две спални во маџар маало?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стансодвеспалнивомаџармаало",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dve spalni vo madzhar maalo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dve spalni vo madzar maalo",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со дбе спални бо маџар маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со 2 спални во маџар маало",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со двете спални во маџар маало",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СТАН СО ДБЕ СПАЛНИ БО МАЏАР МААЛО",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стансодбеспалнибомаџармаало",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со дбе спални бо маџар маало?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dbe spalni bo madzhar maalo",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dbe spalni bo madzar maalo",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "property_ref_eb": [
@@ -886,6 +1439,54 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "оној со паркингот",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ОНОЈ СО ПАРКИНГОТ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "оној со паркингот?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "онојсопаркингот",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "onoj so parkingot",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "оноj со паркингот",
+          "rules": [
+            "diacritic_omission"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "new_criterion_area": [
@@ -1006,6 +1607,38 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "евтин",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ЕВТИН",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "евтин?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "evtin",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "new_criterion_feature": [
@@ -1043,6 +1676,46 @@
         },
         {
           "variant": "so parking",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "со паркингот",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "СО ПАРКИНГОТ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "со паркингот?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "сопаркингот",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "so parkingot",
           "rules": [
             "translit_standard"
           ],
@@ -1268,6 +1941,107 @@
             "misspelling"
           ],
           "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колку чини стан во маџар маало",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КОЛКУ ЧИНИ СТАН ВО МАЏАР МААЛО",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колку чини стан во маџар маало?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колкучинистанвомаџармаало",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku chini stan vo madzhar maalo",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku cini stan vo madzar maalo",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колку чини стан бо маџар маало",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КОЛКУ ЧИНИ СТАН БО МАЏАР МААЛО",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колкучинистанбомаџармаало",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колку чини стан бо маџар маало?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku chini stan bo madzhar maalo",
+          "rules": [
+            "translit_standard",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku cini stan bo madzar maalo",
+          "rules": [
+            "translit_ambiguous",
+            "misspelling"
+          ],
+          "script": "Latin",
           "language": "Macedonian"
         }
       ],
@@ -1513,6 +2287,46 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "дали е достапна",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ДАЛИ Е ДОСТАПНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "дали е достапна?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "далиедостапна",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dali e dostapna",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "new_question_per_m2": [
@@ -1630,6 +2444,46 @@
         },
         {
           "variant": "cena za m²",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "цената по квадрат",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ЦЕНАТА ПО КВАДРАТ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "цената по квадрат?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ценатапоквадрат",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cenata po kvadrat",
           "rules": [
             "translit_standard"
           ],
@@ -1895,6 +2749,46 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "врати се на листа",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ВРАТИ СЕ НА ЛИСТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "врати се на листа?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "вратисеналиста",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vrati se na lista",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "resume_others": [
@@ -2117,6 +3011,98 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dve spalni vo Madzhar Maalo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "IMAVTE EDEN STANA SO DVE SPALNI VO MADZHAR MAALO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dve spalni vo Madzhar Maalo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavteedenstanasodvespalnivoMadzharMaalo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со две спални во маџар маало",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dbe spalni bo Madzhar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dvete spalni vo Madzhar Maalo",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "IMAVTE EDEN STANA SO DBE SPALNI BO MADZHAR MAALO",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavteedenstanasodbespalniboMadzharMaalo",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana so dbe spalni bo Madzhar Maalo?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана со дбе спални бо маџар маало",
+          "rules": [
+            "latin_to_cyrillic",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "property_ref_area_rooms": [
@@ -2303,6 +3289,98 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana vo Madzhar Maalo so dve spalni",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "IMAVTE EDEN STANA VO MADZHAR MAALO SO DVE SPALNI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana vo Madzhar Maalo so dve spalni?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavteedenstanavoMadzharMaalosodvespalni",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана во маџар маало со две спални",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana bo Madzhar Maalo so dbe spalni",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana vo Madzhar Maalo so dvete spalni",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "IMAVTE EDEN STANA BO MADZHAR MAALO SO DBE SPALNI",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavteedenstanaboMadzharMaalosodbespalni",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "imavte eden stana bo Madzhar Maalo so dbe spalni?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "имавте еден стана бо маџар маало со дбе спални",
+          "rules": [
+            "latin_to_cyrillic",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "property_ref_area": [
@@ -2389,6 +3467,90 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "stan vo Madzhar Maalo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STAN VO MADZHAR MAALO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan vo Madzhar Maalo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanvoMadzharMaalo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан во маџар маало",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan bo Madzhar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STAN BO MADZHAR MAALO",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanboMadzharMaalo",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan bo Madzhar Maalo?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан бо маџар маало",
+          "rules": [
+            "latin_to_cyrillic",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "property_ref_seen": [
@@ -2469,6 +3631,90 @@
         },
         {
           "variant": "станот сто го видов бо маџар маало",
+          "rules": [
+            "latin_to_cyrillic",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan sto go vidov vo Madzhar Maalo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STAN STO GO VIDOV VO MADZHAR MAALO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan sto go vidov vo Madzhar Maalo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanstogovidovvoMadzharMaalo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан сто го видов во маџар маало",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan sto go vidov bo Madzhar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STAN STO GO VIDOV BO MADZHAR MAALO",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stanstogovidovboMadzharMaalo",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan sto go vidov bo Madzhar Maalo?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан сто го видов бо маџар маало",
           "rules": [
             "latin_to_cyrillic",
             "misspelling"
@@ -2661,6 +3907,98 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dve spalni vo Madzhar Maalo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STAN SO DVE SPALNI VO MADZHAR MAALO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dve spalni vo Madzhar Maalo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stansodvespalnivoMadzharMaalo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со две спални во маџар маало",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dbe spalni bo Madzhar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dvete spalni vo Madzhar Maalo",
+          "rules": [
+            "numeral"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "STAN SO DBE SPALNI BO MADZHAR MAALO",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stansodbespalniboMadzharMaalo",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "stan so dbe spalni bo Madzhar Maalo?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "стан со дбе спални бо маџар маало",
+          "rules": [
+            "latin_to_cyrillic",
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "property_ref_eb": [
@@ -2817,6 +4155,46 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "onoj so parkingot",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ONOJ SO PARKINGOT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "onoj so parkingot?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "onojsoparkingot",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "оној со паркингот",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "new_criterion_area": [
@@ -2937,6 +4315,38 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "evtin",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "EVTIN",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "evtin?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "евтин",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "new_criterion_feature": [
@@ -2974,6 +4384,46 @@
         },
         {
           "variant": "со паркинг",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "so parkingot",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "SO PARKINGOT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "so parkingot?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "soparkingot",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "со паркингот",
           "rules": [
             "latin_to_cyrillic"
           ],
@@ -3102,6 +4552,90 @@
           "variant": "колку цини еб 91",
           "rules": [
             "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku cini stan vo Madzhar Maalo",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KOLKU CINI STAN VO MADZHAR MAALO",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku cini stan vo Madzhar Maalo?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolkucinistanvoMadzharMaalo",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колку цини стан во маџар маало",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku cini stan bo Madzhar Maalo",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KOLKU CINI STAN BO MADZHAR MAALO",
+          "rules": [
+            "case",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolkucinistanboMadzharMaalo",
+          "rules": [
+            "spacing",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kolku cini stan bo Madzhar Maalo?",
+          "rules": [
+            "punctuation",
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "колку цини стан бо маџар маало",
+          "rules": [
+            "latin_to_cyrillic",
+            "misspelling"
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
@@ -3271,6 +4805,46 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "dali e dostapna",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "DALI E DOSTAPNA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "dali e dostapna?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "daliedostapna",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "дали е достапна",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "new_question_per_m2": [
@@ -3388,6 +4962,46 @@
         },
         {
           "variant": "цена за м2",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cenata po kvadrat",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "CENATA PO KVADRAT",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cenata po kvadrat?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "cenatapokvadrat",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "цената по квадрат",
           "rules": [
             "latin_to_cyrillic"
           ],
@@ -3632,6 +5246,46 @@
         },
         {
           "variant": "назад кон листата",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vrati se na lista",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "VRATI SE NA LISTA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vrati se na lista?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vratisenalista",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "врати се на листа",
           "rules": [
             "latin_to_cyrillic"
           ],

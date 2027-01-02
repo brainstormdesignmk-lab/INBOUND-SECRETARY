@@ -16,7 +16,9 @@
         "дали се уште се продава станот 70",
         "може ли да се купи станот 70",
         "сакам да го купам 70",
-        "дали 70 е за продажба"
+        "дали 70 е за продажба",
+        "дали е уште на продажбата ев бр 70 ?",
+        "дали е уште на продажби ев бр 70 ?"
       ],
       "rent_ask_on_buy_eb": [
         "сакам да изнајмам 69",
@@ -24,7 +26,9 @@
         "може ли да се изнајми 69",
         "дали се издава 69",
         "сакам да го изнајмам станот 69",
-        "дали 69 е под кирија ?"
+        "дали 69 е под кирија ?",
+        "сакаш да изнајмам 69",
+        "сака да изнајмам 69"
       ],
       "sale_ask_current_rent": [
         "дали е уште на продажба ?",
@@ -32,7 +36,9 @@
         "дали е за продажба ?",
         "може ли да се купи ?",
         "дали е ова за продажба ?",
-        "уште ли е на продажба ?"
+        "уште ли е на продажба ?",
+        "дали е уште на продажбата ?",
+        "дали е уште на продажби ?"
       ],
       "rent_ask_current_buy": [
         "дали е за изнајмување ?",
@@ -40,7 +46,9 @@
         "може ли да се изнајми ?",
         "сакам да го изнајмам ?",
         "дали е ова за кирија ?",
-        "дали е под кирија ?"
+        "дали е под кирија ?",
+        "дали е за изнајмувам ?",
+        "дали е за изнајмуваш ?"
       ],
       "correction_to_rent": [
         "ова е за изнајмување не продажба",
@@ -48,7 +56,9 @@
         "не е за продажба туку за изнајмување",
         "ова е под кирија",
         "станот е за изнајмување",
-        "оваа е за изнајмување"
+        "оваа е за изнајмување",
+        "ова е за изнајмувам не продажба",
+        "ова е за изнајмуваш не продажба"
       ],
       "correction_to_buy": [
         "ова е за продажба не изнајмување",
@@ -56,7 +66,9 @@
         "не е за изнајмување туку за продажба",
         "станот е за продажба",
         "оваа е за продажба",
-        "ова е за купување"
+        "ова е за купување",
+        "ова е за продажбата не изнајмување",
+        "ова е за продажби не изнајмување"
       ]
     },
     "latin": {
@@ -66,7 +78,8 @@
         "dali se uste prodava stanot 70",
         "moze li da se kupi stanot 70",
         "sakam da go kupam 70",
-        "dali 70 e za prodazba"
+        "dali 70 e za prodazba",
+        "dali e uste na prodazhbata ev br 70 ?"
       ],
       "rent_ask_on_buy_eb": [
         "sakam da iznajmam 69",
@@ -74,7 +87,8 @@
         "moze li da se iznajmi 69",
         "dali se izdava 69",
         "sakam da go iznajmam stanot 69",
-        "dali 69 e pod kirija ?"
+        "dali 69 e pod kirija ?",
+        "sakash da iznajmam 69"
       ],
       "sale_ask_current_rent": [
         "dali e uste na prodazba ?",
@@ -82,7 +96,8 @@
         "dali e za prodazba ?",
         "moze li da se kupi ?",
         "dali e ova za prodazba ?",
-        "uste li e na prodazba ?"
+        "uste li e na prodazba ?",
+        "dali e uste na prodazhbata ?"
       ],
       "rent_ask_current_buy": [
         "dali e za iznajmuvanje ?",
@@ -90,7 +105,8 @@
         "moze li da se iznajmi ?",
         "sakam da go iznajmam ?",
         "dali e ova za kirija ?",
-        "dali e pod kirija ?"
+        "dali e pod kirija ?",
+        "dali e za iznajmuvam ?"
       ],
       "correction_to_rent": [
         "ova e za iznajmuvanje ne prodazba",
@@ -98,7 +114,8 @@
         "ne e za prodazba tuku za iznajmuvanje",
         "ova e pod kirija",
         "stanot e za iznajmuvanje",
-        "ovaa e za iznajmuvanje"
+        "ovaa e za iznajmuvanje",
+        "ova e za iznajmuvam ne prodazba"
       ],
       "correction_to_buy": [
         "ova e za prodazba ne iznajmuvanje",
@@ -106,7 +123,8 @@
         "ne e za iznajmuvanje tuku za prodazba",
         "stanot e za prodazba",
         "ovaa e za prodazba",
-        "ova e za kupuvanje"
+        "ova e za kupuvanje",
+        "ova e za prodazhbata ne iznajmuvanje"
       ]
     },
     "english": {
@@ -116,7 +134,8 @@
         "can I buy number 70",
         "is property 70 for sale",
         "I want to buy 70",
-        "is flat 70 still on sale"
+        "is flat 70 still on sale",
+        "is EB 70 still for sell ?"
       ],
       "rent_ask_on_buy_eb": [
         "I want to rent 69",
@@ -124,7 +143,8 @@
         "can I rent number 69",
         "is property 69 for rent",
         "I want to rent EB 69",
-        "is flat 69 for rent"
+        "is flat 69 for rent",
+        "I wants to rent 69"
       ],
       "sale_ask_current_rent": [
         "is it still for sale ?",
@@ -132,7 +152,8 @@
         "is this for sale ?",
         "can I buy it ?",
         "is the flat still for sale ?",
-        "is it for sale"
+        "is it for sale",
+        "is it still for sell ?"
       ],
       "rent_ask_current_buy": [
         "is it for rent ?",
@@ -140,7 +161,8 @@
         "can I rent it ?",
         "I want to rent it",
         "is this for rent",
-        "is it available for rent"
+        "is it available for rent",
+        "is it for rents ?"
       ],
       "correction_to_rent": [
         "this is for rent not sale",
@@ -148,7 +170,8 @@
         "it is for rent not for sale",
         "this is a rental not a sale",
         "this flat is for rent",
-        "it is under rent"
+        "it is under rent",
+        "this is for rents not sale"
       ],
       "correction_to_buy": [
         "this is for sale not rent",
@@ -156,7 +179,8 @@
         "it is for sale not for rent",
         "this is a sale not a rental",
         "this flat is for sale",
-        "it is for sale"
+        "it is for sale",
+        "this is for sell not rent"
       ]
     }
   },
@@ -245,11 +269,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

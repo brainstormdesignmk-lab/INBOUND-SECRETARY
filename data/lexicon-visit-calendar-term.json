@@ -15,7 +15,11 @@
         "трети март",
         "четврти јануари",
         "петти февруари",
-        "осми март"
+        "осми март",
+        "населба јануари",
+        "населбата јануари",
+        "населби јануари",
+        "населбите јануари"
       ],
       "digit_day_month": [
         "2 јануари",
@@ -44,7 +48,11 @@
         "vtori januar",
         "prvi januari",
         "treti mart",
-        "cetvrti januar"
+        "cetvrti januar",
+        "naselba januar",
+        "naselbata januar",
+        "naselbi januar",
+        "naselbite januar"
       ],
       "digit_day_month": [
         "2 januar",
@@ -78,7 +86,9 @@
         "2 january",
         "4 january",
         "15 february",
-        "25 may"
+        "25 may",
+        "25 can",
+        "25 could"
       ],
       "month_day": [
         "january 2",
@@ -189,11 +199,11 @@
     "january"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

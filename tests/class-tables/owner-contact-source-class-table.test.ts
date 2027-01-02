@@ -62,13 +62,16 @@ test('owner-contact-source class table: every generated row is answered with the
         assert.equal(res.effect, 'answered', `${label}: owner message must be answered: ${JSON.stringify(res)}`);
         assert.equal(h.sent.join('\n').trim(), '', `${label}: the client hears nothing`);
         if (row.form === 'system_entry') {
-          assert.equal(reply.trim(), SYSTEM_ENTRY_ANSWER, `${label}: exact system-entry sentence: ${reply.slice(0, 320)}`);
+          // OPERATOR RULE (live [20:01]): the fact sentence stays exact, and the
+          // pending visit-term question follows it on the same turn so the
+          // owner never forgets the reason of the contact.
+          assert.ok(reply.trim().startsWith(SYSTEM_ENTRY_ANSWER), `${label}: exact system-entry sentence opens the reply: ${reply.slice(0, 320)}`);
         } else if (row.form === 'communication_date') {
           assert.match(reply, DATE_RE, `${label}: date answer with recorded entry date: ${reply.slice(0, 320)}`);
         } else {
           assert.match(reply, CONTACT_RE, `${label}: agency-system contact answer with EB 78: ${reply.slice(0, 320)}`);
         }
-        assert.doesNotMatch(reply, /Прашав дали Ви одговара посета/u, `${label}: never the fallback ask: ${reply.slice(0, 320)}`);
+        assert.match(reply, /Прашав дали Ви одговара посета во/u, `${label}: pending visit-term ask stays attached: ${reply.slice(0, 320)}`);
         assert.equal(h.sessions.get(chatId)?.state, 'owner_checking', `${label}: owner check state unchanged`);
       } catch (e) {
         failures.push(`${label}: ${(e as Error).message.split('\n')[0]}`);

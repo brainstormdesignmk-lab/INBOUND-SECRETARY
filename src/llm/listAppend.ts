@@ -17,6 +17,25 @@
  * diacritic omission, ambiguous transliteration, spacing all meet one key).
  */
 import { canonicalFold } from './variants';
+import { CLASS_DEFS } from './variantGrammar';
+
+/** The class lexicons are the single source for the set-marker and additive-
+ *  lead phrases: a word-family expansion (row 526) added «оние»/«ониеве» to the
+ *  set markers and the additive leads, and the handler reads the same list. */
+function classPhrases(cls: string, form: string): string[] {
+  const def = CLASS_DEFS[cls];
+  if (!def) return [];
+  const out: string[] = [];
+  for (const bucket of ['cyrillic', 'latin', 'english'] as const) {
+    for (const v of def.lexical[bucket][form] ?? []) {
+      const t = v.trim();
+      if (t && !out.includes(t)) out.push(t);
+    }
+  }
+  return out;
+}
+const SET_MARKER_CLASS_PHRASES = classPhrases('set-reference-plus-place', 'set_marker');
+const ADDITIVE_LEAD_CLASS_PHRASES = classPhrases('list-append', 'additive_lead');
 
 export interface SetPlaceReference {
   marker: string;
@@ -101,7 +120,8 @@ function hasPluralPronoun(keys: string[]): boolean {
 export function hasAdditiveSetLead(text: string): boolean {
   const { keys } = splitWords(text);
   const c = compactOf(text);
-  for (const p of ['и тие', 'и овие', 'и нив', 'плус тие', 'исто така тие', 'and those', 'and these', 'and them', 'also those', 'plus those', 'plus them']) {
+  const leads = [...new Set(['и тие', 'и овие', 'и нив', 'плус тие', 'исто така тие', 'and those', 'and these', 'and them', 'also those', 'plus those', 'plus them', ...ADDITIVE_LEAD_CLASS_PHRASES])];
+  for (const p of leads) {
     if (hasPhrase(keys, phraseKeys(p))) return true;
     const cp = compactOf(p);
     if (cp && c.includes(cp)) return true;
@@ -121,10 +141,23 @@ export function detectListAppendAction(text: string): boolean {
     const c = compactOf(text);
     if (!verb) verb = APPEND_VERB_STEMS.some(w => {
       const cs = compactOf(w);
-      return cs.length >= 3 && c.includes(cs);
+      // Short Latin stems fold to three letters (add → адд, put → пут); as bare
+      // substrings they fire inside ordinary words («address» contains адд,
+      // «output» contains пут). A fused command opens with its verb («addthem»,
+      // «puttheminthelist»), so short stems are accepted only at the START;
+      // longer stems may appear anywhere in the fused run.
+      if (cs.length < 4) return c.startsWith(cs);
+      return c.includes(cs);
     });
     if (!list) list = compactHasListNoun(text);
-    if (!pron) pron = c.includes(compactOf('ги')) || c.includes(compactOf('them'));
+    if (!pron) {
+      // «them»/«those»/«these» are long enough to survive the compact fold; the
+      // two-letter «ги» matches inside «give» (гие), so the short Cyrillic
+      // pronouns are read only beside a real fused append verb («ставиги»).
+      pron = c.includes(compactOf('them')) || c.includes(compactOf('those'))
+        || c.includes(compactOf('these'))
+        || (verb && (c.includes(compactOf('ги')) || c.includes(compactOf('тие')) || c.includes(compactOf('овие'))));
+    }
   }
   if (verb && (list || pron)) return true;
   if (hasAdditiveSetLead(text) && (list || verb)) return true;
@@ -205,8 +238,7 @@ function hasSetQuantity(text: string): boolean {
 
 /** Set-marker words that open a set reference (Class 6). */
 const SET_MARKER_PHRASES = [
-  'тие', 'овие', 'тиеве', 'овиеве',
-  'those', 'these',
+  ...new Set(['тие', 'овие', 'тиеве', 'овиеве', 'those', 'these', ...SET_MARKER_CLASS_PHRASES]),
 ];
 
 /** Place prepositions of the place criterion (Class 6). */

@@ -16,7 +16,11 @@
         "да ги видам двата во живо",
         "сакам да ги видам и двата во живо",
         "сакам да ги видам и двете во живо",
-        "сакаме да ги видам во живо"
+        "сакаме да ги видам во живо",
+        "сакаш да ги видам во живо",
+        "сака да ги видам во живо",
+        "сакате да ги видам во живо",
+        "сакаат да ги видам во живо"
       ],
       "want_to_see_pair": [
         "сакам да ги видам",
@@ -29,7 +33,11 @@
         "сакам да ги посетам двете",
         "сакам да ги посетам двата",
         "сакам да ги видам и двата",
-        "сакам да ги видам и двете"
+        "сакам да ги видам и двете",
+        "сакаш да ги видам",
+        "сака да ги видам",
+        "сакаме да ги видам",
+        "сакате да ги видам"
       ]
     },
     "latin": {
@@ -43,7 +51,11 @@
         "da gi vidam dvata vo zivo",
         "sakam da gi vidam i dvata vo zivo",
         "sakam da gi vidam i dvete vo zivo",
-        "sakame da gi vidam vo zivo"
+        "sakame da gi vidam vo zivo",
+        "sakash da gi vidam vo zivo",
+        "saka da gi vidam vo zivo",
+        "sakate da gi vidam vo zivo",
+        "sakaat da gi vidam vo zivo"
       ],
       "want_to_see_pair": [
         "sakam da gi vidam",
@@ -56,7 +68,11 @@
         "sakam da gi posetam dvete",
         "sakam da gi posetam dvata",
         "sakam da gi vidam i dvata",
-        "sakam da gi vidam i dvete"
+        "sakam da gi vidam i dvete",
+        "sakash da gi vidam",
+        "saka da gi vidam",
+        "sakame da gi vidam",
+        "sakate da gi vidam"
       ]
     },
     "english": {
@@ -70,7 +86,11 @@
         "i want to see the two in person",
         "i want to see the pair in person",
         "let me see them in person",
-        "let me see both in person"
+        "let me see both in person",
+        "i wants to see them in person",
+        "i wish to see them in person",
+        "i want to saw them in person",
+        "i want to seen them in person"
       ],
       "want_to_see_pair": [
         "i want to see them",
@@ -82,7 +102,11 @@
         "let me see them",
         "i want to visit both",
         "i want to visit them",
-        "i would like to see both"
+        "i would like to see both",
+        "i wants to see them",
+        "i wish to see them",
+        "i want to saw them",
+        "i want to seen them"
       ]
     }
   },
@@ -171,11 +195,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -24,7 +24,9 @@
         "плаќам милиони",
         "треба ли да платам милиони",
         "морам да платам милиони",
-        "милиони"
+        "милиони",
+        "па така требам да платам милиони додека да си најдам стан за мене",
+        "па така требаше да платам милиони додека да си најдам стан за мене"
       ],
       "pay_every_flat": [
         "плаќам за секој стан",
@@ -38,7 +40,9 @@
         "секоја посета се плаќа",
         "плаќам за секое гледање",
         "за секој стан што ќе го видам плаќам",
-        "плаќам додека не најдам стан"
+        "плаќам додека не најдам стан",
+        "плаќаш за секој стан",
+        "плаќа за секој стан"
       ],
       "fee_too_much": [
         "премногу пари",
@@ -55,7 +59,9 @@
         "превише е",
         "висока е таксата",
         "висока е таксата?",
-        "висока е цената за посета"
+        "висока е цената за посета",
+        "500 денар е премногу",
+        "500 ден е премногу"
       ],
       "pay_to_view": [
         "треба да плаќам за да видам стан",
@@ -72,7 +78,9 @@
         "зошто да плаќам за разгледување",
         "наплаќате за посета",
         "наплаќате за посета?",
-        "наплаќате за посетата"
+        "наплаќате за посетата",
+        "требам да плаќам за да видам стан",
+        "требаше да плаќам за да видам стан"
       ],
       "strange_stance": [
         "држи тој став, ама чудно ми е",
@@ -83,7 +91,8 @@
         "чудно ми е ова",
         "ова ми е чудно",
         "држи тој став, но чудно ми е",
-        "чудно ми е за посетата"
+        "чудно ми е за посетата",
+        "чудно ми е за посета"
       ],
       "universal_only_you": [
         "никој не наплаќа освен вие",
@@ -91,7 +100,8 @@
         "никој освен вие не наплаќа",
         "само вие наплаќате",
         "само вие наплаќате за посета",
-        "само вие земате пари за посета"
+        "само вие земате пари за посета",
+        "само вие наплаќате за посетата"
       ],
       "hedged_yes_nag": [
         "многу ви е ова ама ајде",
@@ -124,7 +134,8 @@
         "голема е таксата ама ајде",
         "многу ви е ова но добро",
         "многу ви е ова али добро",
-        "многу ви е ова ама добро е"
+        "многу ви е ова ама добро е",
+        "многу ви е ова ама можам"
       ]
     },
     "latin": {
@@ -142,7 +153,8 @@
         "plakjam milioni",
         "treba li da platam milioni",
         "moram da platam milioni",
-        "milioni"
+        "milioni",
+        "pa taka treb da plakjash milioni dodeka da si najdam stan za mene"
       ],
       "pay_every_flat": [
         "plakjam za sekoj stan",
@@ -156,7 +168,8 @@
         "sekoja poseta se plakja",
         "plakjam za sekoe gledanje",
         "za sekoj stan sto ke go vidam plakjam",
-        "plakjam dodeka ne najdam stan"
+        "plakjam dodeka ne najdam stan",
+        "plakjash za sekoj stan"
       ],
       "fee_too_much": [
         "premnogu pari",
@@ -173,7 +186,8 @@
         "previshe e",
         "visoka e taksata",
         "visoka e taksata?",
-        "visoka e cenata za poseta"
+        "visoka e cenata za poseta",
+        "500 denar e premnogu"
       ],
       "pay_to_view": [
         "treba da plakjam za da vidam stan",
@@ -190,7 +204,8 @@
         "zosto da plakjam za razgleduvanje",
         "naplakjate za poseta",
         "naplakjate za poseta?",
-        "naplakjate za posetata"
+        "naplakjate za posetata",
+        "trebam da plakjam za da vidam stan"
       ],
       "strange_stance": [
         "drzi toj stav, ama cudno mi e",
@@ -201,7 +216,8 @@
         "cudno mi e ova",
         "ova mi e cudno",
         "drzi toj stav, no cudno mi e",
-        "cudno mi e za posetata"
+        "cudno mi e za posetata",
+        "cudno mi e za poseta"
       ],
       "universal_only_you": [
         "nikoj ne naplakja osven vie",
@@ -209,7 +225,8 @@
         "nikoj osven vie ne naplakja",
         "samo vie naplakjate",
         "samo vie naplakjate za poseta",
-        "samo vie zemate pari za poseta"
+        "samo vie zemate pari za poseta",
+        "samo vie naplakjate za posetata"
       ],
       "hedged_yes_nag": [
         "mnogu vi e ova ama ajde",
@@ -242,7 +259,8 @@
         "golema e taksata ama ajde",
         "mnogu vi e ova no dobro",
         "mnogu vi e ova ali dobro",
-        "mnogu vi e ova ama dobro e"
+        "mnogu vi e ova ama dobro e",
+        "mnogu vi e ova ama mozham"
       ]
     },
     "english": {
@@ -258,7 +276,8 @@
         "so i have to pay millions",
         "do i have to pay millions",
         "i have to pay millions",
-        "millions"
+        "millions",
+        "need i pay millions until i find a flat"
       ],
       "pay_every_flat": [
         "i pay for every flat",
@@ -271,7 +290,8 @@
         "every flat costs me 500",
         "every viewing costs 500",
         "i pay every time i see a flat",
-        "i pay until i find a flat"
+        "i pay until i find a flat",
+        "i pays for every flat"
       ],
       "fee_too_much": [
         "the fee is too much",
@@ -287,7 +307,8 @@
         "this is too expensive",
         "this is too much",
         "the visit fee is high",
-        "the visit fee is too high"
+        "the visit fee is too high",
+        "the fees is too much"
       ],
       "pay_to_view": [
         "i have to pay to see a flat",
@@ -305,7 +326,8 @@
         "you charge for a visit",
         "do you charge for a visit",
         "you charge for a viewing",
-        "why do i pay for a visit"
+        "why do i pay for a visit",
+        "i has to pay to see a flat"
       ],
       "strange_stance": [
         "it's strange to me",
@@ -322,7 +344,8 @@
         "no one charges except you",
         "only you charge",
         "only you charge for a visit",
-        "everyone else is free"
+        "everyone else is free",
+        "nobody fee except you"
       ],
       "hedged_yes_nag": [
         "this is too much for you but okay",
@@ -346,7 +369,8 @@
         "that is too much but okay",
         "this is expensive but okay",
         "too much money but okay",
-        "too much money but fine"
+        "too much money but fine",
+        "a land for you but okay"
       ]
     }
   },
@@ -435,11 +459,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15656,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 471,
-    "drift_lines": 191006,
-    "chat_rows": 1060,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

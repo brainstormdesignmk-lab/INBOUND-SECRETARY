@@ -142,9 +142,17 @@ test('[route ask] a second question to the same owner is the one-fact follow-up'
   assert.equal(followup.eb, 84, `the same owner is asked again: ${JSON.stringify(followup)}`);
   assert.match(followup.text, /19:00/u, `the connecting hour, not the taken one: ${followup.text}`);
   assert.doesNotMatch(followup.text, /во 17:00/u, `a taken hour is never proposed: ${followup.text}`);
-  assert.doesNotMatch(followup.text, ROUTE_REASON,
+  // The first-time three-sentence intro is not repeated. (The route-connection
+  // reason phrase itself is expected in the operator-mandated route-shift
+  // copy below, so this asserts the intro markers, not the shared reasoning.)
+  assert.doesNotMatch(followup.text, /Ве контактирам во врска|Дали .*сè уште достап/u,
     `the three-sentence intro is not repeated: ${followup.text}`);
-  assert.match(followup.text, /Клиентот/u, `it is the owner follow-up: ${followup.text}`);
+  // OPERATOR RULE (live [20:09]): when the owner gave his OWN counter hour and
+  // the route needs a connecting hour, the re-ask names his offer — it never
+  // claims the client cannot do the hour the client actually proposed.
+  assert.match(followup.text, /Вашиот предлог/u, `it names the owner's own offer: ${followup.text}`);
+  assert.match(followup.text, /За да бидат посетите поврзани/u, `it states the route-connection reason: ${followup.text}`);
+  assert.doesNotMatch(followup.text, /Клиентот не е во можност/u, `never blames the client: ${followup.text}`);
 });
 
 test('[route ask] the bank pool keeps the contract every variant must satisfy', () => {

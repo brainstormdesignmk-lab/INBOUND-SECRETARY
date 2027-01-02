@@ -16,7 +16,11 @@
         "сакам да ги видам 84 и 74",
         "да ги посетам 84 и 74",
         "да ги видам 84 и 74",
-        "сакам посета за 84 74"
+        "сакам посета за 84 74",
+        "сакаш посета за 84 и 74",
+        "сака посета за 84 и 74",
+        "сакаме посета за 84 и 74",
+        "сакате посета за 84 и 74"
       ],
       "set_visit_wish_numbers": [
         "посета за 84 и 74",
@@ -26,7 +30,11 @@
         "посета за 84 и за 74",
         "посета 84 и 74",
         "посета за 84 74",
-        "посета на 84 74"
+        "посета на 84 74",
+        "посетата за 84 и 74",
+        "посетите за 84 и 74",
+        "разгледување за 84 и 74",
+        "разгледувањето за 84 и 74"
       ]
     },
     "latin": {
@@ -40,7 +48,11 @@
         "sakam da gi vidam 84 i 74",
         "da gi posetam 84 i 74",
         "da gi vidam 84 i 74",
-        "sakam poseta za 84 74"
+        "sakam poseta za 84 74",
+        "sakash poseta za 84 i 74",
+        "saka poseta za 84 i 74",
+        "sakame poseta za 84 i 74",
+        "sakate poseta za 84 i 74"
       ],
       "set_visit_wish_numbers": [
         "poseta za 84 i 74",
@@ -50,7 +62,11 @@
         "poseta za 84 i za 74",
         "poseta 84 i 74",
         "poseta za 84 74",
-        "poseta na 84 74"
+        "poseta na 84 74",
+        "posetata za 84 i 74",
+        "posetite za 84 i 74",
+        "razgleduvanje za 84 i 74",
+        "razgleduvanjeto za 84 i 74"
       ]
     },
     "english": {
@@ -62,7 +78,11 @@
         "can i visit 84 and 74",
         "i want a viewing for 84 and 74",
         "i want a visit for 84 and for 74",
-        "i want to visit 84 74"
+        "i want to visit 84 74",
+        "i wants a visit for 84 and 74",
+        "i wish a visit for 84 and 74",
+        "i want a view for 84 and 74",
+        "i want a look at for 84 and 74"
       ],
       "set_visit_wish_numbers": [
         "visit for 84 and 74",
@@ -70,7 +90,11 @@
         "viewing for 84 and 74",
         "a visit for 84 and 74",
         "visit 84 and 74",
-        "visit for 84 74"
+        "visit for 84 74",
+        "view for 84 and 74",
+        "look at for 84 and 74",
+        "a view for 84 and 74",
+        "a look at for 84 and 74"
       ]
     }
   },
@@ -159,11 +183,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

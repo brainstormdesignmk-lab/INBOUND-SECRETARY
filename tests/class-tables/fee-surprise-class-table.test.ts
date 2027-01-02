@@ -55,6 +55,8 @@ test('fee-surprise class table: every generated variant takes the fee.why explan
         // rationale marker is the real contract — not one remembered sentence.
         assert.ok(FEE_WHY.includes(reply) || RATIONALE_RE.test(reply),
           `${label}: fee.why rationale served: ${reply.slice(0, 260)}`);
+        // fee.why rationale never re-states the fee figures (its instruction
+        // says БЕЗ износи); a second disclosure would carry the amount.
         assert.ok(!reply.includes('500 денари') && !reply.includes('10 евра'),
           `${label}: never a second fee disclosure: ${reply.slice(0, 260)}`);
         assert.doesNotMatch(reply, /Евидентен број/u, `${label}: never a property listing: ${reply.slice(0, 260)}`);
@@ -94,5 +96,35 @@ test('fee-surprise reported replay: after fee disclosure «OVA NESTO NOVO ?» ge
     assert.ok(FEE_WHY.some(v => RATIONALE_RE.test(v)), 'fee.why pool has rationale variants');
   } finally {
     console.log = origLog;
+  }
+});
+
+test('fee-surprise “what is this now” family (live [19:57]): every phrasing takes fee.why, no rung', async () => {
+  const h = makeClassHandler('ct-fee-surprise-what-now');
+  const rows = [
+    'ШТО Е СЕГА ПА ОВА ?',
+    'ШТО Е ОВА ПА СЕГА ?',
+    'ШТО Е СЕГА ОВА ?',
+    'ШТО Е ОВА СЕГА ?',
+    'што е па ова?',
+    'што е тоа сега',
+    'STO E SEGA PA OVA ?',
+    'STO E OVA PA SEGA ?',
+    'sto e sega ova',
+    'what is this now?',
+    'what is that now',
+    'what is this again?',
+  ];
+  for (const message of rows) {
+    assert.equal(detectFeeSurprise(message), true, `${message}: detected as fee surprise`);
+    assert.equal(detectFeeNag(message), false, `${message}: never a fee nag`);
+    const { reply, s } = await h.run(seedFeeDisclosed, message);
+    assert.ok(FEE_WHY.includes(reply) || RATIONALE_RE.test(reply),
+      `${message}: fee.why rationale served: ${reply.slice(0, 260)}`);
+    assert.ok(!reply.includes('500 денари') && !reply.includes('10 евра'),
+      `${message}: never a second fee disclosure: ${reply.slice(0, 260)}`);
+    assert.doesNotMatch(reply, /Евидентен број/u, `${message}: never a property listing: ${reply.slice(0, 260)}`);
+    assert.equal(s.slots.feeRejections, undefined, `${message}: no fee rung is burned`);
+    assert.equal(s.state, 'closing', `${message}: the funnel stays on the fee question`);
   }
 });

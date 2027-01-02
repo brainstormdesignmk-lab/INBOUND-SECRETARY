@@ -564,7 +564,9 @@ test('legacy owner lanes stay untouched: agency identity, contact source, and th
   const contact = await ask('legacy-contact', 'OD KADE VI E MOJOT BROJ ?');
   assert.equal(contact.res.effect, 'answered');
   assert.match(contact.res.replyText ?? '', /Вашите податоци се во системот на агенцијата/u);
-  assert.doesNotMatch(contact.res.replyText ?? '', /Прашав дали/u, 'question answered, not fallback');
+  // OPERATOR RULE (live [20:01]): the fact answer keeps the pending visit-term
+  // question attached — the owner must not forget the reason of the contact.
+  assert.match(contact.res.replyText ?? '', /Прашав дали/u, 'fact answer carries the pending ask');
   assert.equal(contact.sent, '', 'client hears nothing');
 
   const unknown = await ask('legacy-unknown', 'ШТО Е ОВА ?');

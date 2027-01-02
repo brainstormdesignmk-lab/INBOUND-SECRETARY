@@ -68,21 +68,26 @@ interface CategoryWords {
 
 export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
   house: {
-    stems: ['куќ', 'куч', 'kukj', 'kuka', 'kukata', 'kukuca', 'kuc', 'хоусе', 'vila', 'вила'],
+    stems: ['куќ', 'куч', 'kukj', 'kuka', 'kukata', 'kukuca', 'kuc', 'хоусе', 'vila', 'вила', 'куќич', 'kukjich'],
     // «куч» rides with «ќ» — the [02:00] capture itself typed «КУчА».
+    // Diminutives are real property words: a «куќичка/куќиче» IS a house, not
+    // a word the funnel should ask the client to re-classify (AGENTS §4r).
     forms: [
       'куќа', 'куќата', 'куќи', 'куќите', 'куќичка', 'куќичката',
+      'куќиче', 'куќичето', 'куќичиња', 'куќичињата',
+      'kukjichka', 'kukjichkata', 'kukjiche', 'kukjicheto', 'kukjichinja', 'kukjichinjata',
       'кука', 'куката', 'кукја', 'кукји', 'кукјата', 'кукуца', 'куча', 'кучата',
       'kukja', 'kukjata', 'kukji', 'kukjite', 'kuka', 'kukata', 'kukuca', 'kuca', 'kucata',
-      'house', 'хоусе', 'вила', 'вилата', 'вили', 'vila', 'vilata', 'vili',
+      'house', 'home', 'homes', 'хоусе', 'вила', 'вилата', 'вили', 'vila', 'vilata', 'vili',
     ],
     singularForms: [
-      'куќа', 'куќата', 'куќичка', 'куќичката',
+      'куќа', 'куќата', 'куќичка', 'куќичката', 'куќиче', 'куќичето',
+      'kukjichka', 'kukjichkata', 'kukjiche', 'kukjicheto',
       'кука', 'куката', 'кукја', 'кукјата', 'кукуца', 'куча', 'кучата',
       'kukja', 'kukjata', 'kuka', 'kukata', 'kukuca', 'kuca', 'kucata',
-      'house', 'хоусе', 'вила', 'вилата', 'vila', 'vilata',
+      'house', 'home', 'хоусе', 'вила', 'вилата', 'vila', 'vilata',
     ],
-    pluralForms: ['куќи', 'куќите', 'кукји', 'kukji', 'kukjite', 'вили', 'vili'],
+    pluralForms: ['куќи', 'куќите', 'куќичиња', 'куќичињата', 'кукји', 'kukji', 'kukjite', 'kukjichinja', 'kukjichinjata', 'homes', 'вили', 'vili'],
     formStems: ['куќ', 'kukj', 'куч', 'kuc'],
     label: 'куќа',
   },
@@ -94,6 +99,7 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     forms: [
       'стан', 'стана', 'стани', 'станот', 'станов', 'станови', 'становите',
       'станче', 'станчето', 'станце', 'станцеви', 'станцевите',
+      'станчиња', 'станчињата', 'stanchinja', 'stanchinjata',
       'stan', 'stana', 'stani', 'stanot', 'stanov', 'stanovi', 'stanovite',
       'stance', 'stancevi', 'stancevite', 'stnovi', 'stnovite',
       'stn', 'stna', 'stni', 'stno', 'stnot',
@@ -107,6 +113,7 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     pluralForms: [
       'flats', 'apartments',
       'стани', 'станови', 'становите', 'станцеви', 'станцевите',
+      'станчиња', 'станчињата', 'stanchinja', 'stanchinjata',
       'stani', 'stanovi', 'stanovite', 'stancevi', 'stancevite',
       'stnovi', 'stnovite',
     ],
@@ -119,6 +126,8 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     stems: ['гарсоњер', 'garsonjer', 'garsoњer', 'garson'],
     forms: [
       'гарсоњера', 'гарсоњерата', 'гарсоњери', 'гарсоњерита', 'гарсоњерка',
+      'гарсоњерче', 'гарсоњерчето', 'гарсоњерчиња', 'гарсоњерчињата',
+      'garsonjerche', 'garsonjercheto', 'garsonjerchinja', 'garsonjerchinjata',
       'garsonjera', 'garsonjerata', 'garsonjeri', 'garsonjerka',
       // A STUDIO IS THIS CATEGORY (AGENTS.md §4b-1: it carries no room count),
       // and the mention binder already read «студио» as one while the funnel
@@ -127,10 +136,11 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     ],
     singularForms: [
       'гарсоњера', 'гарсоњерата', 'гарсоњерка',
+      'гарсоњерче', 'гарсоњерчето', 'garsonjerche', 'garsonjercheto',
       'garsonjera', 'garsonjerata', 'garsonjerka',
       'студио', 'студиото', 'studio', 'studioto',
     ],
-    pluralForms: ['гарсоњери', 'гарсоњерита', 'garsonjeri'],
+    pluralForms: ['гарсоњери', 'гарсоњерита', 'гарсоњерчиња', 'гарсоњерчињата', 'garsonjeri', 'garsonjerchinja', 'garsonjerchinjata'],
     formStems: ['гарсоњер', 'garsonjer'],
     label: 'гарсоњера',
     subNouns: [
@@ -138,32 +148,54 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     ],
   },
   apartment: {
-    stems: ['апартман', 'apartman', 'апартмент', 'apartment', 'дуплекс', 'duplex'],
+    stems: ['апартман', 'апартманч', 'apartman', 'apartmanch', 'apartmanc', 'апартмент', 'apartment', 'дуплекс', 'duplex', 'dupleks'],
+    // The 12:51 capture «САКАМ ДА КУПАМ АПАРТМАНЧЕ …» was answered with the
+    // type question because «апартманче» was not a surface form at all — the
+    // apartment family listed only «апартман/апартмент/дуплекс». Every
+    // diminutive/definite/plural/Latin spelling is listed here so every reader
+    // (exact form, loose mention, mention binder, typo fallback) agrees.
     forms: [
       'апартман', 'апартманот', 'апартмани', 'апартманите',
+      'апартманче', 'апартманчето', 'апартманчиња', 'апартманчињата',
+      'apartmanche', 'apartmancheto', 'apartmanchinja', 'apartmanchinjata',
+      'apartmance', 'apartmanceto', 'apartmancinja', 'apartmancinjata',
       'apartman', 'apartmanot', 'apartmani', 'apartmanite',
-      'апартмент', 'apartment', 'дуплекс', 'duplex',
+      'апартмент', 'apartment', 'condo', 'condos', 'дуплекс', 'дуплексот', 'дуплекси', 'дуплексите',
+      'duplex', 'duplexes', 'dupleks', 'dupleksot', 'dupleksi', 'dupleksite',
     ],
     singularForms: [
-      'апартман', 'апартманот', 'apartman', 'apartmanot',
-      'апартмент', 'apartment', 'дуплекс', 'duplex',
+      'апартман', 'апартманот', 'апартманче', 'апартманчето',
+      'apartmanche', 'apartmancheto', 'apartmance', 'apartmanceto',
+      'apartman', 'apartmanot', 'апартмент', 'apartment', 'condo',
+      'дуплекс', 'дуплексот', 'duplex', 'dupleks', 'dupleksot',
     ],
-    pluralForms: ['апартмани', 'апартманите', 'apartmani', 'apartmanite'],
+    pluralForms: [
+      'апартмани', 'апартманите', 'апартманчиња', 'апартманчињата',
+      'apartmanchinja', 'apartmanchinjata', 'apartmancinja', 'apartmancinjata',
+      'apartmani', 'apartmanite', 'condos', 'дуплекси', 'дуплексите',
+      'duplexes', 'dupleksi', 'dupleksite',
+    ],
     label: 'апартман',
   },
   land: {
-    stems: ['плац', 'plac', 'ploc', 'плоц', 'земјишт', 'zemjist'],
+    stems: ['плац', 'плацч', 'plac', 'placch', 'ploc', 'плоц', 'земјишт', 'zemjist'],
     forms: [
       'плац', 'плацот', 'плацови', 'плацовите', 'plac', 'placot', 'placovi',
+      'плацче', 'плацчето', 'плацчиња', 'плацчињата',
+      'placche', 'placcheto', 'placchinja', 'placchinjata',
       'ploc', 'plocot', 'земјиште', 'земјиштето', 'zemjiste', 'zemjisteto',
+      'land', 'lands', 'plot', 'plots',
       'плацеви', 'плацевите', 'placevi',
     ],
     singularForms: [
-      'плац', 'плацот', 'plac', 'placot', 'ploc', 'plocot',
+      'плац', 'плацот', 'плацче', 'плацчето', 'placche', 'placcheto',
+      'plac', 'placot', 'ploc', 'plocot',
       'земјиште', 'земјиштето', 'zemjiste', 'zemjisteto',
+      'land', 'plot',
     ],
     pluralForms: [
-      'плацови', 'плацовите', 'placovi', 'плацеви', 'плацевите', 'placevi',
+      'плацови', 'плацовите', 'плацчиња', 'плацчињата', 'placovi', 'placchinja', 'placchinjata',
+      'плацеви', 'плацевите', 'placevi', 'lands', 'plots',
     ],
     formStems: ['плац', 'plac'],
     label: 'плац',
@@ -181,41 +213,57 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
       'канцелари', 'kancelari', 'магацин', 'magacin', 'продавниц', 'prodavnic',
       'бизнис', 'biznis', 'офис', 'ofis', 'склад', 'sklad', 'хала', 'hala',
       'ателје', 'atelje', 'пословен', 'posloven',
+      'локалч', 'lokalch', 'дуќанч', 'dukjanch', 'бутик', 'butik',
       // English business/commercial nouns (the rent-discovery class table):
       // «business space», «commercial space», «office», «shop», «store».
       'business', 'commercial', 'office', 'shop', 'store', 'warehouse',
     ],
     forms: [
       'локал', 'локалот', 'локали', 'локалите', 'lokal', 'lokalot', 'lokali',
+      'локалче', 'локалчето', 'локалчиња', 'локалчињата',
+      'lokalche', 'lokalcheto', 'lokalchinja', 'lokalchinjata',
       'деловен простор', 'деловниот простор', 'деловни простори',
       'deloven prostor', 'delovniot prostor', 'dukjan', 'dukjanot', 'dukan', 'dukanot',
       'дуќан', 'дуќанот', 'дукан', 'дуканот', 'дуњан', 'дуњанот',
+      'дуќанче', 'дуќанчето', 'дуќанчиња', 'дуќанчињата',
+      'dukjanche', 'dukjancheto', 'dukjanchinja', 'dukjanchinjata',
+      'dukjance', 'dukjanceto', 'dukjancinja', 'dukjancinjata',
       'dunjan', 'dunjanot', 'ducan', 'ducanot',
       'бутка', 'бутката', 'butka', 'butkata', 'канцеларија', 'канцеларијата', 'kancelarija',
       'магацин', 'магацинот', 'magacin', 'склад', 'sklad', 'хала', 'hala',
       'продавница', 'продавницата', 'prodavnica', 'ателје', 'atelje',
+      'бутик', 'бутикот', 'бутици', 'бутиците', 'butik', 'butikot', 'butici', 'buticite',
+      'boutique', 'boutiques',
       'бизнис простор', 'biznis prostor',
       'business space', 'commercial space', 'office space', 'office', 'shop', 'store', 'warehouse',
     ],
     singularForms: [
-      'локал', 'локалот', 'lokal', 'lokalot', 'деловен простор', 'деловниот простор',
-      'deloven prostor', 'delovniot prostor', 'дуќан', 'дуќанот', 'dukjan', 'dukjanot',
+      'локал', 'локалот', 'локалче', 'локалчето', 'lokal', 'lokalot', 'lokalche', 'lokalcheto',
+      'деловен простор', 'деловниот простор',
+      'deloven prostor', 'delovniot prostor', 'дуќан', 'дуќанот', 'дуќанче', 'дуќанчето',
+      'dukjan', 'dukjanot', 'dukjanche', 'dukjancheto', 'dukjance', 'dukjanceto',
       'dukan', 'dukanot', 'дукан', 'дуканот', 'дуњан', 'дуњанот',
       'dunjan', 'dunjanot', 'ducan', 'ducanot', 'бутка', 'бутката', 'butka', 'butkata',
       'канцеларија', 'канцеларијата', 'kancelarija', 'магацин',
       'магацинот', 'magacin', 'склад', 'sklad', 'хала', 'hala',
       'продавница', 'продавницата', 'prodavnica', 'ателје', 'atelje',
+      'бутик', 'бутикот', 'butik', 'butikot', 'boutique',
       'бизнис простор', 'biznis prostor',
       'business space', 'commercial space', 'office space', 'office', 'shop', 'store', 'warehouse',
     ],
-    pluralForms: ['локали', 'локалите', 'lokali', 'деловни простори'],
+    pluralForms: [
+      'локали', 'локалите', 'lokali', 'локалчиња', 'локалчињата', 'lokalchinja', 'lokalchinjata',
+      'дуќанчиња', 'дуќанчињата', 'dukjanchinja', 'dukjanchinjata', 'dukjancinja', 'dukjancinjata',
+      'бутици', 'бутиците', 'butici', 'buticite', 'boutiques', 'деловни простори',
+    ],
     formStems: ['локал', 'lokal', 'канцелари', 'kancelari', 'магацин', 'magacin'],
     label: 'деловен простор',
     subNouns: [
-      { forms: ['локал', 'локалот', 'локали', 'локалите', 'lokal', 'lokalot', 'lokali'], label: 'локал' },
+      { forms: ['локал', 'локалот', 'локали', 'локалите', 'lokal', 'lokalot', 'lokali', 'локалче', 'локалчето', 'lokalche', 'lokalcheto'], label: 'локал' },
       {
         forms: [
           'дуќан', 'дуќанот', 'dukjan', 'dukjanot', 'dukan', 'dukanot',
+          'дуќанче', 'дуќанчето', 'dukjanche', 'dukjancheto', 'dukjance', 'dukjanceto',
           'дукан', 'дуканот', 'дуњан', 'дуњанот', 'dunjan', 'dunjanot',
           'ducan', 'ducanot', 'бутка', 'бутката', 'butka', 'butkata',
         ],
@@ -229,10 +277,15 @@ export const PROPERTY_WORDS: Record<PropertyCategory, CategoryWords> = {
     ],
   },
   garage: {
-    stems: ['гараж', 'garaz'],
-    forms: ['гаража', 'гаражата', 'гаражи', 'гаражите', 'garaza', 'garazha', 'garazhi'],
-    singularForms: ['гаража', 'гаражата', 'garaza', 'garazha'],
-    pluralForms: ['гаражи', 'гаражите', 'garazhi'],
+    stems: ['гараж', 'гаражч', 'garaz', 'garazhch'],
+    forms: [
+      'гаража', 'гаражата', 'гаражи', 'гаражите',
+      'гаражче', 'гаражчето', 'гаражчиња', 'гаражчињата',
+      'garazhche', 'garazhcheto', 'garazhchinja', 'garazhchinjata',
+      'garaza', 'garazha', 'garazhi',
+    ],
+    singularForms: ['гаража', 'гаражата', 'гаражче', 'гаражчето', 'garaza', 'garazha', 'garazhche', 'garazhcheto'],
+    pluralForms: ['гаражи', 'гаражите', 'гаражчиња', 'гаражчињата', 'garazhi', 'garazhchinja', 'garazhchinjata'],
     formStems: ['гараж', 'garaz'],
     label: 'гаража',
   },

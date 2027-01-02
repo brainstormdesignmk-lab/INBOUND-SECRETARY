@@ -17,18 +17,27 @@
         "кој е тој стан на 490 м од Ленинова",
         "кој е тој стан на 490 метри од Ленинова",
         "кој е тој стан на 80 м од Рузвелтова",
+        "кој е тој стана на 490 м од Ленинова",
+        "кој е тој станот на 490 м од Ленинова",
+        "кој е тој станови на 490 м од Ленинова",
         "КОЈ Е ТОЈ НА 50М ОД ПАРТИЗАНСКА",
         "КОЈ ТИ Е ТОЈ НА 490М ОД ЛЕНИНОВА"
       ],
       "deictic_distance": [
         "тој на 490 м од Ленинова",
         "тоа на 490 метри од Ленинова",
-        "тој стан на 490 м од Ленинова"
+        "тој стан на 490 м од Ленинова",
+        "тој стана на 490 м од Ленинова",
+        "тој станот на 490 м од Ленинова",
+        "тој станови на 490 м од Ленинова"
       ],
       "anchor_distance": [
         "кој е тој од Ленинова",
         "кој е тој стан од Ленинова",
-        "што е тоа од Ленинова"
+        "што е тоа од Ленинова",
+        "кој е тој стана од Ленинова",
+        "кој е тој станот од Ленинова",
+        "кој е тој станови од Ленинова"
       ]
     },
     "latin": {
@@ -41,39 +50,54 @@
         "koj e toj stan na 490 m od Leninova",
         "koj e toj stan na 490 metri od Leninova",
         "koj e toj stan na 80 m od Ruzveltova",
+        "koj e toj stana na 490 m od Leninova",
+        "koj e toj stanot na 490 m od Leninova",
+        "koj e toj stanovi na 490 m od Leninova",
         "KOJ E TOJ NA 490M OD LENINOVA"
       ],
       "deictic_distance": [
         "toj na 490 m od Leninova",
         "toa na 490 metri od Leninova",
-        "toj stan na 490 m od Leninova"
+        "toj stan na 490 m od Leninova",
+        "toj stana na 490 m od Leninova",
+        "toj stanot na 490 m od Leninova"
       ],
       "anchor_distance": [
         "koj e toj od Leninova",
         "koj e toj stan od Leninova",
-        "sto e toa od Leninova"
+        "sto e toa od Leninova",
+        "koj e toj stana od Leninova",
+        "koj e toj stanot od Leninova"
       ]
     },
     "english": {
       "distance_question": [
         "what is that one at 490 m from Leninova",
         "what is that flat at 490 m from Leninova",
-        "what is that one at 80 m from Ruzveltova"
+        "what is that one at 80 m from Ruzveltova",
+        "what is that apartment at 490 m from Leninova",
+        "what is that apartments at 490 m from Leninova"
       ],
       "which_distance": [
         "which flat is at 490 m from Leninova",
         "which one is at 490 m from Leninova",
-        "which flat is at 80 m from Ruzveltova"
+        "which flat is at 80 m from Ruzveltova",
+        "which apartment is at 490 m from Leninova",
+        "which apartments is at 490 m from Leninova"
       ],
       "deictic_distance": [
         "that one at 490 m from Leninova",
         "the one at 490 m from Leninova",
-        "that flat at 490 m from Leninova"
+        "that flat at 490 m from Leninova",
+        "that apartment at 490 m from Leninova",
+        "that apartments at 490 m from Leninova"
       ],
       "anchor_distance": [
         "which one from Leninova",
         "which flat from Leninova",
-        "what is that one from Leninova"
+        "what is that one from Leninova",
+        "which apartment from Leninova",
+        "which apartments from Leninova"
       ]
     }
   },
@@ -167,11 +191,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

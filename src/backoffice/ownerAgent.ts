@@ -138,6 +138,90 @@ function pendingKey(chatId: string, eb: number): string {
  *  copies would drift on the one rule that matters: `ok` names the term it is
  *  agreeing to, so a shortcut without a time inherits `proposed` (the term the
  *  owner was actually asked about) instead of travelling bare. */
+function ownerVerdictHasPrice(v: OwnerVerdict): boolean {
+  return v.answerType === 'price_changed' || v.answerType === 'price_same' || v.price !== undefined;
+}
+
+function ownerVerdictTermAnswered(v: OwnerVerdict): boolean {
+  return v.status === 'counter' || v.status === 'gone'
+    || v.answerType === 'time_accepted' || v.answerType === 'time_changed' || v.answerType === 'time_not_accepted'
+    || (v.termDecision !== undefined && v.termDecision !== 'unaddressed')
+    || (v.status === 'ok' && !!v.ownerTime);
+}
+
+/** MERGE TWO OWNER LINES FROM ONE TYPING WINDOW — independent facts survive.
+ *
+ *  The TUI's owner window used to replace the whole verdict object when a
+ *  second line arrived, so «ЦЕНАТА Е ПРОМЕНЕТА … 180 000» followed by «АКО
+ *  САКАТЕ НАКАЈ 7 ПОСЕТА» dropped the price drop entirely (live [20:08]–
+ *  [20:09] capture): no price_changes row, no client notice, no price in the
+ *  final route. The newer line wins per field it actually answers; a price
+ *  fact and a term fact from separate lines combine into the one combined
+ *  verdict the handler already understands (price_change_with_term). */
+export function mergeOwnerWindowVerdict(prev: OwnerVerdict, next: OwnerVerdict): OwnerVerdict {
+  if (!prev) return next;
+  if (!next) return prev;
+  const prevPrice = ownerVerdictHasPrice(prev);
+  const nextPrice = ownerVerdictHasPrice(next);
+  const combinedText = [prev.answerText, next.answerText].filter(Boolean).join(' ');
+  const combinedConditions = [...(prev.conditions ?? []), ...(next.conditions ?? [])];
+  if (prevPrice && nextPrice) {
+    // Two price statements: the latest figure supersedes the older one.
+    return {
+      ...prev, ...next,
+      ...(combinedConditions.length ? { conditions: combinedConditions } : {}),
+      ...(combinedText ? { answerText: combinedText } : {}),
+    };
+  }
+  if (prevPrice && !nextPrice) {
+    if (next.status === 'gone' || next.answerType === 'sold' || next.answerType === 'not_available') return next;
+    const termDecision = next.termDecision && next.termDecision !== 'unaddressed'
+      ? next.termDecision
+      : next.status === 'counter' ? 'counter'
+        : next.answerType === 'time_not_accepted' ? 'negated'
+          : next.status === 'ok' && (ownerVerdictTermAnswered(next) || next.answerType === 'time_accepted') ? 'confirmed'
+            : prev.termDecision;
+    return {
+      ...next,
+      ...(prev.price !== undefined ? { price: prev.price } : {}),
+      answerType: prev.answerType === 'price_same' ? 'price_same' : 'price_changed',
+      answerForm: prev.answerType === 'price_same' ? 'price_same'
+        : (ownerVerdictTermAnswered(next) ? 'price_change_with_term' : 'price_changed_generic'),
+      ...(termDecision ? { termDecision } : {}),
+      ...(combinedConditions.length ? { conditions: combinedConditions } : {}),
+      ...(combinedText ? { answerText: combinedText } : {}),
+    };
+  }
+  if (!prevPrice && nextPrice) {
+    // Price arrived first, term second (or the reverse): keep the term answer
+    // on the price verdict when the earlier line answered one.
+    if (prev.status === 'gone') return next;
+    const term = ownerVerdictTermAnswered(prev);
+    return {
+      ...next,
+      ...(term ? { status: prev.status } : {}),
+      ...(term && prev.ownerTime ? { ownerTime: prev.ownerTime } : {}),
+      ...(term && prev.canAcceptWholeDay ? { canAcceptWholeDay: true } : {}),
+      answerType: next.answerType ?? 'price_changed',
+      answerForm: next.answerType === 'price_same' ? next.answerForm : 'price_change_with_term',
+      ...(term ? {
+        termDecision: prev.termDecision && prev.termDecision !== 'unaddressed'
+          ? prev.termDecision
+          : prev.status === 'counter' ? 'counter'
+            : prev.answerType === 'time_not_accepted' ? 'negated'
+              : prev.status === 'ok' ? 'confirmed' : 'unaddressed',
+      } : {}),
+      ...(combinedConditions.length ? { conditions: combinedConditions } : {}),
+      ...(combinedText ? { answerText: combinedText } : {}),
+    };
+  }
+  return {
+    ...prev, ...next,
+    ...(combinedConditions.length ? { conditions: combinedConditions } : {}),
+    ...(combinedText ? { answerText: combinedText } : {}),
+  };
+}
+
 export function verdictForAction(
   action: 'ok' | 'available' | 'sold' | 'rented' | 'counter' | 'price',
   ownerTime?: string,

@@ -30,7 +30,10 @@
       "all": [
         "сите",
         "сите нив",
-        "целата листа"
+        "целата листа",
+        "целата листата",
+        "целата листи",
+        "целата листите"
       ]
     },
     "latin": {
@@ -55,7 +58,10 @@
       "all": [
         "site",
         "site niv",
-        "celata lista"
+        "celata lista",
+        "celata listata",
+        "celata listi",
+        "celata listite"
       ]
     },
     "english": {
@@ -63,12 +69,19 @@
         "give me the last one",
         "show me the last one",
         "give me the last property",
-        "show the last one"
+        "show the last one",
+        "give me the last properties",
+        "give me the last estate",
+        "give me the last estates"
       ],
       "last_one_bare": [
         "the last one",
         "the last flat",
-        "the last property"
+        "the last property",
+        "the last apartment",
+        "the last apartments",
+        "the last flats",
+        "the last properties"
       ],
       "rest": [
         "the rest",
@@ -78,7 +91,11 @@
       "all": [
         "all of them",
         "all of the flats",
-        "all the flats"
+        "all the flats",
+        "all of the apartment",
+        "all of the apartments",
+        "all of the flat",
+        "all the apartment"
       ]
     }
   },
@@ -176,11 +193,11 @@
     "последните"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

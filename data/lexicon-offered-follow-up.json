@@ -18,7 +18,9 @@
         "сакам",
         "да",
         "може",
-        "во ред"
+        "во ред",
+        "сакаш",
+        "сака"
       ],
       "named_rate": [
         "цена за м2",
@@ -26,17 +28,23 @@
         "цена по квадрат",
         "цените по квадрат",
         "дај ми ги цените по квадрат",
-        "сакам ги цените по м2"
+        "сакам ги цените по м2",
+        "цената за м2",
+        "цени за м2"
       ],
       "named_comparison": [
         "компарација",
         "споредба",
-        "компарација сакам"
+        "компарација сакам",
+        "компарација сакаш",
+        "компарација сака"
       ],
       "named_list": [
         "листа",
         "листата",
-        "цени"
+        "цени",
+        "листи",
+        "листите"
       ],
       "named_details": [
         "детали",
@@ -45,10 +53,14 @@
       ],
       "named_last_one": [
         "последниот",
-        "последниот стан"
+        "последниот стан",
+        "последниот стана",
+        "последниот станот"
       ],
       "named_saw_one": [
-        "тој што го видов"
+        "тој што го видов",
+        "тој што го видам",
+        "тој што го видиш"
       ],
       "named_this_one": [
         "овој",
@@ -70,7 +82,9 @@
         "sakam",
         "da",
         "moze",
-        "vo red"
+        "vo red",
+        "sakash",
+        "saka"
       ],
       "named_rate": [
         "cena za m2",
@@ -78,16 +92,20 @@
         "cena po kvadrat",
         "cenite po kvadrat",
         "daj mi gi cenite po kvadrat",
-        "sakam gi cenite po m2"
+        "sakam gi cenite po m2",
+        "cenata za m2",
+        "ceni za m2"
       ],
       "named_comparison": [
         "komparacija",
         "sporedba",
-        "komparacija sakam"
+        "komparacija sakam",
+        "komparacija sakash"
       ],
       "named_list": [
         "lista",
-        "listata"
+        "listata",
+        "listi"
       ],
       "named_details": [
         "detali",
@@ -96,10 +114,12 @@
       ],
       "named_last_one": [
         "posledniot",
-        "posledniot stan"
+        "posledniot stan",
+        "posledniot stana"
       ],
       "named_saw_one": [
-        "toj sto go vidov"
+        "toj sto go vidov",
+        "toj sto go vidam"
       ],
       "named_this_one": [
         "ovoj",
@@ -128,7 +148,8 @@
         "price per m2",
         "price per square metre",
         "price per m²",
-        "give me the prices per square metre"
+        "give me the prices per square metre",
+        "prices per m2"
       ],
       "named_comparison": [
         "comparison",
@@ -137,7 +158,8 @@
       ],
       "named_list": [
         "list",
-        "the list"
+        "the list",
+        "lists"
       ],
       "named_details": [
         "details",
@@ -146,10 +168,12 @@
       ],
       "named_last_one": [
         "the last one",
-        "the last flat"
+        "the last flat",
+        "the last apartment"
       ],
       "named_saw_one": [
-        "the one i saw"
+        "the one i saw",
+        "the one i see"
       ],
       "named_this_one": [
         "this one"
@@ -255,11 +279,11 @@
     "-от/-иот/-ата"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

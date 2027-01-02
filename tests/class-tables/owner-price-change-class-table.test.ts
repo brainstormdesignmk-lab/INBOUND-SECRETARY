@@ -290,7 +290,9 @@ test('owner-price-change class table: a stated new price imports clean 182000, s
           assert.match(clientReply, /Евидентен број 78 е достапен и возможна е посета во/u,
             `${label}: the client hears availability and term: ${clientReply.slice(0, 260)}`);
           assert.match(clientReply, /Петок, 01\.01\.2027 во 17:00/u, `${label}: the term is named`);
-          assert.match(clientReply, /137,700 евра/u, `${label}: the client hears agency 137,700`);
+          // The client sentence uses the Macedonian price format (137.700);
+          // the operator log/route summary keeps its separate en-US style.
+          assert.match(clientReply, /137\.700 евра/u, `${label}: the client hears agency 137,700`);
           assert.doesNotMatch(clientReply, /135[.,\s]?000/u, `${label}: clean 135,000 never reaches the client`);
           assert.equal(h.sessions.get(chatId)?.slots.priceChangePending, true, `${label}: the price decision is pending`);
           assert.equal(h.sessions.get(chatId)?.slots.ownerPriceNoticeAwaiting?.[78], undefined,
@@ -385,7 +387,7 @@ test('owner-price-change class table: a stated new price imports clean 182000, s
             assert.equal(rec!.answerType, 'price_changed', `${label}: answerType price_changed recorded`);
             assert.match(clientReply, /Евидентен број 78 е достапен и возможна е посета во/u,
               `${label}: the client hears availability and term: ${clientReply.slice(0, 280)}`);
-            assert.match(clientReply, /137,700 евра/u, `${label}: the client hears agency 137,700`);
+            assert.match(clientReply, /137\.700 евра/u, `${label}: the client hears agency 137,700`);
             assert.doesNotMatch(clientReply, /135[.,\s]?000/u, `${label}: clean 135,000 never reaches the client`);
             assert.equal(h.sessions.get(chatId)?.slots.priceChangePending, true, `${label}: the price decision is pending`);
             assert.equal(h.sessions.get(chatId)?.slots.ownerPriceNoticeAwaiting?.[78], undefined,

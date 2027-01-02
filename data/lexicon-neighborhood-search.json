@@ -13,12 +13,20 @@
         "во визбегово има ли нешто",
         "нешто во визбегово имате",
         "да не имате нешто во визбегово",
-        "во визбегово има нешто"
+        "во визбегово има нешто",
+        "во визбегово имам нешто",
+        "во визбегово имаш нешто",
+        "во визбегово имаме нешто",
+        "во визбегово имаат нешто"
       ],
       "something_in_place": [
         "нешто во визбегово",
         "нешто за визбегово",
-        "нешто има во визбегово"
+        "нешто има во визбегово",
+        "нешто имам во визбегово",
+        "нешто имаш во визбегово",
+        "нешто имаме во визбегово",
+        "нешто имате во визбегово"
       ]
     },
     "latin": {
@@ -29,19 +37,31 @@
         "vo vizbegovo ima li nesto",
         "nesto vo vizbegovo imate",
         "da ne imate nesto vo vizbegovo",
-        "vo vizbegovo ima nesto"
+        "vo vizbegovo ima nesto",
+        "vo vizbegovo imam nesto",
+        "vo vizbegovo imash nesto",
+        "vo vizbegovo imame nesto",
+        "vo vizbegovo imaat nesto"
       ],
       "something_in_place": [
         "nesto vo vizbegovo",
         "nesto za vizbegovo",
-        "nesto ima vo vizbegovo"
+        "nesto ima vo vizbegovo",
+        "nesto imam vo vizbegovo",
+        "nesto imash vo vizbegovo",
+        "nesto imame vo vizbegovo",
+        "nesto imate vo vizbegovo"
       ]
     },
     "english": {
       "have_something_in_place": [
         "do you have something in vizbegovo",
         "is there anything in vizbegovo",
-        "do you have anything in vizbegovo"
+        "do you have anything in vizbegovo",
+        "do you has something in vizbegovo",
+        "do you had something in vizbegovo",
+        "do you has anything in vizbegovo",
+        "do you had anything in vizbegovo"
       ],
       "something_in_place": [
         "something in vizbegovo",
@@ -139,11 +159,11 @@
     "-а/-и"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

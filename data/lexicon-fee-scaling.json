@@ -22,6 +22,7 @@
         "ако разгледам 10 стана",
         "ако посетам 20 стана",
         "ако посетам десет стана",
+        "ако разгледаш 2 стана",
         "акоразгледамдесетстана"
       ],
       "n_flats_total": [
@@ -32,6 +33,7 @@
         "5 стана 2500",
         "20 стана 10000",
         "АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 ?",
+        "10 стан 5000",
         "АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 "
       ],
       "how_much_for_n_flats": [
@@ -41,7 +43,8 @@
         "колку за 5 станови",
         "колку за 10 станови",
         "колку за 20 станови",
-        "колку за десет станови"
+        "колку за десет станови",
+        "колку за 2 стан"
       ],
       "n_times_fee": [
         "10 × 500",
@@ -58,7 +61,8 @@
         "за 4 стана колку",
         "за 5 станови колку",
         "за 10 станови колку",
-        "за 20 станови колку"
+        "за 20 станови колку",
+        "за 2 стан колку"
       ],
       "each_flat": [
         "за секој стан 500",
@@ -66,6 +70,7 @@
         "по 500 за секој стан",
         "за секоја недвижност 500",
         "за секој стан што ќе го видам 500",
+        "за секој стана 500",
         "по секој стан што ќе го видам 500"
       ],
       "per_flat": [
@@ -74,13 +79,15 @@
         "500 ден по недвижност",
         "500 по недвижност",
         "500 за секој стан",
-        "500 по недвижностите"
+        "500 по недвижностите",
+        "500 по стана"
       ],
       "per_visit": [
         "500 по посета",
         "500 за секоја посета",
         "500 денари по посета",
         "500 за секое разгледување",
+        "500 по посетата",
         "за секоја посета 500"
       ],
       "for_the_visit": [
@@ -88,6 +95,7 @@
         "дали 500 е за посетата?",
         "500 за посетата или по стан?",
         "500 за разгледување",
+        "500 за посета",
         "300 денари за разгледување"
       ],
       "n_visits": [
@@ -97,6 +105,7 @@
         "5 посети 2500",
         "20 посети 10000",
         "4 посети 2000",
+        "10 посета 5000",
         "10 посети, тоа се 3000 ден"
       ]
     },
@@ -108,7 +117,8 @@
         "ako gledam 5 stana",
         "ako razgledam 10 stana",
         "ako posetam 20 stana",
-        "ako posetam deset stana"
+        "ako posetam deset stana",
+        "ako razgledash 2 stana"
       ],
       "n_flats_total": [
         "10 stana 5000",
@@ -118,6 +128,7 @@
         "5 stana 2500",
         "20 stana 10000",
         "ako razgledam 10 stana ? 5000 ?",
+        "10 stan 5000",
         "ako posetam 10 stana toa se 3000den",
         "AKO GLEDAM 5 STANA TOA SE 1500 DEN"
       ],
@@ -128,7 +139,9 @@
         "kolku za 5 stanovi",
         "kolku za 10 stanovi",
         "kolku za 20 stanovi",
-        "kolku za deset stanovi"
+        "kolku za deset stanovi",
+        "kolku za 2 stan",
+        "KOLKU BI TREBALO DA PLATAM ZA 5 STANA"
       ],
       "n_times_fee": [
         "10 x 500",
@@ -145,7 +158,8 @@
         "za 4 stana kolku",
         "za 5 stanovi kolku",
         "za 10 stanovi kolku",
-        "za 20 stanovi kolku"
+        "za 20 stanovi kolku",
+        "za 2 stan kolku"
       ],
       "each_flat": [
         "za sekoj stan 500",
@@ -153,6 +167,7 @@
         "po 500 za sekoj stan",
         "za sekoja nedviznost 500",
         "za sekoj stan sto kje go vidam 500",
+        "za sekoj stana 500",
         "300 denari za sekoj stan",
         "po sekoj stan sto ke go vidam 500",
         "ZA SEKOJ STAN PO 300DEN"
@@ -164,6 +179,7 @@
         "500 po nedvizhnost",
         "500 za sekoj stan",
         "500 po nedviznostite",
+        "500 po stana",
         "500 DEN PO STAN",
         "500 po stan za gledanje"
       ],
@@ -172,13 +188,15 @@
         "500 za sekoja poseta",
         "500 denari po poseta",
         "500 za sekoe razgleduvanje",
+        "500 po posetata",
         "za sekoja poseta 500"
       ],
       "for_the_visit": [
         "500 za posetata",
         "dali 500 e za posetata?",
         "500 za posetata ili po stan?",
-        "500 za razgleduvanje"
+        "500 za razgleduvanje",
+        "500 za poseta"
       ],
       "n_visits": [
         "10 poseti 5000",
@@ -187,6 +205,7 @@
         "5 poseti 2500",
         "20 poseti 10000",
         "4 poseti 2000",
+        "10 poseta 5000",
         "10 poseti toa se 3000 den"
       ]
     },
@@ -198,7 +217,8 @@
         "if i look at 5 flats",
         "if i look at 10 flats",
         "if i see 20 flats",
-        "if i look at ten flats"
+        "if i look at ten flats",
+        "if i see at 2 flats"
       ],
       "n_flats_total": [
         "10 flats 5000",
@@ -206,7 +226,8 @@
         "3 flats 1500",
         "4 flats 2000",
         "5 flats 2500",
-        "20 flats 10000"
+        "20 flats 10000",
+        "10 apartment 5000"
       ],
       "how_much_for_n_flats": [
         "how much for 2 flats",
@@ -214,7 +235,8 @@
         "how much for 4 flats",
         "how much for 5 flats",
         "how much for 10 flats",
-        "how much for 20 flats"
+        "how much for 20 flats",
+        "how much for 2 apartment"
       ],
       "n_times_fee": [
         "10 x 500",
@@ -231,19 +253,22 @@
         "for 4 flats how much",
         "for 5 flats how much",
         "for 10 flats how much",
-        "for 20 flats how much"
+        "for 20 flats how much",
+        "for 2 apartment how much"
       ],
       "each_flat": [
         "each flat 500",
         "500 each flat",
         "500 for each flat",
         "each property 500",
-        "500 for each property"
+        "500 for each property",
+        "each apartment 500"
       ],
       "per_flat": [
         "500 per flat",
         "500 per property",
-        "500 per apartment"
+        "500 per apartment",
+        "500 per apartments"
       ],
       "per_visit": [
         "500 per visit",
@@ -357,11 +382,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },
@@ -380,6 +405,13 @@
         "variant": "АКО РАЗГЛЕДАМ 10 СТАНА ? 5000 ",
         "form": "n_flats_total",
         "script": "Cyrillic",
+        "language": "Macedonian",
+        "source": "chat_log"
+      },
+      {
+        "variant": "KOLKU BI TREBALO DA PLATAM ZA 5 STANA",
+        "form": "how_much_for_n_flats",
+        "script": "Latin",
         "language": "Macedonian",
         "source": "chat_log"
       }

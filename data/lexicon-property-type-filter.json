@@ -14,7 +14,9 @@
         "до 500 евра кирија",
         "кирија 500 евра",
         "500 евра месечна кирија",
-        "500 евра за кирија"
+        "500 евра за кирија",
+        "500 евро кирија",
+        "500 еур кирија"
       ],
       "house_search_budget": [
         "куќа до 500 евра",
@@ -22,7 +24,9 @@
         "сакам куќа до 500 евра",
         "куќа под 500 евра месечно",
         "бар куќа до 500 евра",
-        "покажи куќа до 500 евра"
+        "покажи куќа до 500 евра",
+        "куќата до 500 евра",
+        "куќи до 500 евра"
       ],
       "house_search_show": [
         "покажи ми ги куќите",
@@ -30,7 +34,9 @@
         "сакам да видам куќи",
         "дај ми ги куќите",
         "прикажи ги куќите",
-        "кои куќи се достапни"
+        "кои куќи се достапни",
+        "покажи ми ги куќа",
+        "покажи ми ги куќата"
       ],
       "business_search_show": [
         "покажи ми ги деловните простори",
@@ -38,7 +44,9 @@
         "сакам да видам деловен простор",
         "деловен простор за изнајмување",
         "дај ми деловни простори",
-        "деловни простори до 500 евра"
+        "деловни простори до 500 евра",
+        "покажи ми ги деловните простор",
+        "покажи ми ги деловните просторот"
       ]
     },
     "latin": {
@@ -48,7 +56,9 @@
         "500 evra mesecno",
         "do 500 evra kirija",
         "kirija 500 evra",
-        "500 evra mesecna kirija"
+        "500 evra mesecna kirija",
+        "500e kirijata",
+        "500e kirii"
       ],
       "house_search_budget": [
         "kukja do 500 evra",
@@ -56,7 +66,9 @@
         "sakam kukja do 500 evra",
         "kukja pod 500 evra mesecno",
         "bar kukja do 500 evra",
-        "pokazi kukja do 500 evra"
+        "pokazi kukja do 500 evra",
+        "kukjata do 500 evra",
+        "kukji do 500 evra"
       ],
       "house_search_show": [
         "pokazi mi gi kukjite",
@@ -64,7 +76,9 @@
         "sakam da vidam kukji",
         "daj mi gi kukjite",
         "prikazi gi kukjite",
-        "koi kukji se dostapni"
+        "koi kukji se dostapni",
+        "pokazi mi gi kukja",
+        "pokazi mi gi kukjata"
       ],
       "business_search_show": [
         "pokazi mi gi delovnite prostori",
@@ -72,7 +86,9 @@
         "sakam da vidam deloven prostor",
         "deloven prostor za iznajmuvanje",
         "daj mi delovni prostori",
-        "delovni prostori do 500 evra"
+        "delovni prostori do 500 evra",
+        "pokazi mi gi delovnite prostor",
+        "pokazi mi gi delovnite prostorot"
       ]
     },
     "english": {
@@ -82,7 +98,9 @@
         "500 euros monthly rent",
         "rent 500 euros",
         "500 euros a month",
-        "up to 500 euros rent"
+        "up to 500 euros rent",
+        "500 EUR rents",
+        "500 EUR lease"
       ],
       "house_search_budget": [
         "house up to 500 euros",
@@ -90,7 +108,9 @@
         "I want a house up to 500 euros",
         "house under 500 euros a month",
         "show a house up to 500 euros",
-        "house rental up to 500 euros"
+        "house rental up to 500 euros",
+        "houses up to 500 euros",
+        "home up to 500 euros"
       ],
       "house_search_show": [
         "show me the houses",
@@ -98,7 +118,9 @@
         "I want to see houses",
         "give me the houses",
         "show the houses",
-        "which houses are available"
+        "which houses are available",
+        "show me the house",
+        "show me the home"
       ],
       "business_search_show": [
         "show me the business premises",
@@ -106,7 +128,9 @@
         "I want to see business premises",
         "business premises for rent",
         "give me business premises",
-        "business premises up to 500 euros"
+        "business premises up to 500 euros",
+        "show me the shop premises",
+        "show me the store premises"
       ]
     }
   },
@@ -195,11 +219,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

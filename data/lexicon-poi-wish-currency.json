@@ -11,59 +11,82 @@
     "cyrillic": {
       "do_n_evra": [
         "до 250 евра",
-        "до 200 000 евра"
+        "до 200 000 евра",
+        "до 250 евро",
+        "до 250 еур"
       ],
       "around_n_evra": [
         "околу 250 евра",
-        "околу 100 000 евра"
+        "околу 100 000 евра",
+        "околу 250 евро",
+        "околу 250 еур"
       ],
       "do_n_denari": [
         "до 50000 денари",
-        "до 25000 денари"
+        "до 25000 денари",
+        "до 50000 денар",
+        "до 50000 ден"
       ],
       "do_n_square": [
         "до 60 квадрати",
-        "до 45 квадрати"
+        "до 45 квадрати",
+        "до 60 квадратура",
+        "до 60 квадратурата"
       ],
       "do_n_evra_q": [
         "до 250 евра?",
-        "дали е до 250 евра?"
+        "дали е до 250 евра?",
+        "до 250 евро?",
+        "до 250 еур?"
       ]
     },
     "latin": {
       "do_n_evra": [
         "do 250 evra",
-        "do 200 000 evra"
+        "do 200 000 evra",
+        "do 250 evro",
+        "do 250 eur"
       ],
       "around_n_evra": [
         "okolu 250 evra",
-        "okolu 100 000 evra"
+        "okolu 100 000 evra",
+        "okolu 250 evro",
+        "okolu 250 eur"
       ],
       "do_n_denari": [
         "do 50000 denari",
-        "do 25000 denari"
+        "do 25000 denari",
+        "do 50000 denar",
+        "do 50000 den"
       ],
       "do_n_square": [
         "do 60 kvadrati",
-        "do 45 kvadrati"
+        "do 45 kvadrati",
+        "do 60 kvadratura",
+        "do 60 kvadraturata"
       ],
       "do_n_evra_q": [
         "do 250 evra?",
-        "dali e do 250 evra?"
+        "dali e do 250 evra?",
+        "do 250 evro?",
+        "do 250 eur?"
       ]
     },
     "english": {
       "do_n_evra": [
         "up to 250 euros",
-        "up to 200000 euros"
+        "up to 200000 euros",
+        "up to 250 euro"
       ],
       "around_n_evra": [
         "around 250 euros",
-        "around 100000 euros"
+        "around 100000 euros",
+        "around 250 euro"
       ],
       "do_n_denari": [
         "up to 50000 denars",
-        "up to 25000 denars"
+        "up to 25000 denars",
+        "up to 50000 denar"
       ],
       "do_n_square": [
         "up to 60 square meters",
@@ -71,7 +94,8 @@
       ],
       "do_n_evra_q": [
         "up to 250 euros?",
-        "is it up to 250 euros?"
+        "is it up to 250 euros?",
+        "up to 250 euro?"
       ]
     }
   },
@@ -164,11 +188,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

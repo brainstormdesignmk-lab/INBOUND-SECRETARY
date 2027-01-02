@@ -13,14 +13,22 @@
         "во која населба имате куќи",
         "каде имате куќи на продажба",
         "каде има куќи на продажба",
-        "куќи на продажба во која населба имате"
+        "куќи на продажба во која населба имате",
+        "во која населбата имате добри куќи на продажба",
+        "во која населби имате добри куќи на продажба",
+        "во која населбите имате добри куќи на продажба",
+        "во која маало имате добри куќи на продажба"
       ],
       "which_areas_have_type": [
         "во кои населби имате куќи на продажба",
         "во кои населби има куќи на продажба",
         "во кои населби имате куќи",
         "во кои населби има куќи",
-        "во кои населби има куќи за продажба"
+        "во кои населби има куќи за продажба",
+        "во кои населба имате куќи на продажба",
+        "во кои населбата имате куќи на продажба",
+        "во кои населбите имате куќи на продажба",
+        "во кои маало имате куќи на продажба"
       ]
     },
     "latin": {
@@ -30,13 +38,21 @@
         "vo koja naselba ima kukji na prodazba",
         "vo koja naselba imate kukji",
         "kade imate kukji na prodazba",
-        "kukji na prodazba vo koja naselba imate"
+        "kukji na prodazba vo koja naselba imate",
+        "vo koja naselbata imate dobri kukji na prodazba",
+        "vo koja naselbi imate dobri kukji na prodazba",
+        "vo koja naselbite imate dobri kukji na prodazba",
+        "vo koja maalo imate dobri kukji na prodazba"
       ],
       "which_areas_have_type": [
         "vo koi naselbi imate kukji na prodazba",
         "vo koi naselbi ima kukji na prodazba",
         "vo koi naselbi imate kukji",
-        "vo koi naselbi ima kukji za prodazba"
+        "vo koi naselbi ima kukji za prodazba",
+        "vo koi naselba imate kukji na prodazba",
+        "vo koi naselbata imate kukji na prodazba",
+        "vo koi naselbite imate kukji na prodazba",
+        "vo koi maalo imate kukji na prodazba"
       ]
     },
     "english": {
@@ -45,13 +61,21 @@
         "in which neighborhood do you have houses for sale",
         "where do you have houses for sale",
         "which neighborhood has houses",
-        "houses for sale in which neighborhood do you have"
+        "houses for sale in which neighborhood do you have",
+        "which neighborhoods has houses for sale",
+        "which neighbourhood has houses for sale",
+        "which neighbourhoods has houses for sale",
+        "which area has houses for sale"
       ],
       "which_areas_have_type": [
         "which neighborhoods have houses for sale",
         "in which neighborhoods do you have houses for sale",
         "where do you have houses",
-        "houses for sale in which neighborhoods do you have"
+        "houses for sale in which neighborhoods do you have",
+        "which neighborhood have houses for sale",
+        "which neighbourhood have houses for sale",
+        "which neighbourhoods have houses for sale",
+        "which area have houses for sale"
       ]
     }
   },
@@ -145,11 +169,11 @@
     "-а/-и/-ите"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

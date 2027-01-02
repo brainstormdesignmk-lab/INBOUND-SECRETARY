@@ -15,7 +15,10 @@
         "сакам поскапо",
         "дај нешто поскапо",
         "поскапо нешто",
-        "поскапи опции"
+        "поскапи опции",
+        "скап",
+        "скапа",
+        "скапо"
       ],
       "more_expensive_with_places": [
         "може и поскапо нешто во бутел или визбегово",
@@ -25,14 +28,20 @@
         "во визбегово нешто поскапо",
         "во бутел нешто поскапо",
         "нешто поскапо во бутел",
-        "поскапо во бутел или визбегово може"
+        "поскапо во бутел или визбегово може",
+        "можам и поскапо нешто во бутел или визбегово",
+        "можеш и поскапо нешто во бутел или визбегово",
+        "можеме и поскапо нешто во бутел или визбегово"
       ],
       "more_expensive_told_you": [
         "поскапо ти реков",
         "поскапо ти кажав",
         "веќе ти реков поскапо",
         "поскапо ти напишав",
-        "поскапо реков"
+        "поскапо реков",
+        "скап ти реков",
+        "скапа ти реков",
+        "скапо ти реков"
       ]
     },
     "latin": {
@@ -43,7 +52,10 @@
         "moze poskapo",
         "sakam poskapo",
         "daj nesto poskapo",
-        "poskapo nesto"
+        "poskapo nesto",
+        "skap",
+        "skapa",
+        "skapo"
       ],
       "more_expensive_with_places": [
         "moze i poskapo nesto vo butel ili vizbegovo",
@@ -53,13 +65,19 @@
         "vo vizbegovo nesto poskapo",
         "vo butel nesto poskapo",
         "nesto poskapo vo butel",
-        "poskapo vo butel ili vizbegovo moze"
+        "poskapo vo butel ili vizbegovo moze",
+        "mozham i poskapo nesto vo butel ili vizbegovo",
+        "mozhesh i poskapo nesto vo butel ili vizbegovo",
+        "mozheme i poskapo nesto vo butel ili vizbegovo"
       ],
       "more_expensive_told_you": [
         "poskapo ti rekov",
         "poskapo ti kazav",
         "vekje ti rekov poskapo",
-        "poskapo ti napisav"
+        "poskapo ti napisav",
+        "skap ti rekov",
+        "skapa ti rekov",
+        "skapo ti rekov"
       ]
     },
     "english": {
@@ -68,18 +86,24 @@
         "something more expensive",
         "can it be more expensive",
         "more expensive please",
-        "something pricier"
+        "something pricier",
+        "more pricey",
+        "more costly"
       ],
       "more_expensive_with_places": [
         "something more expensive in butel or vizbegovo",
         "something pricier in butel or vizbegovo",
         "something more expensive in butel",
-        "i want something more expensive in butel"
+        "i want something more expensive in butel",
+        "something more pricey in butel or vizbegovo",
+        "something more costly in butel or vizbegovo"
       ],
       "more_expensive_told_you": [
         "i told you more expensive",
         "more expensive i told you",
-        "i already said more expensive"
+        "i already said more expensive",
+        "i told you more pricey",
+        "i told you more costly"
       ]
     }
   },
@@ -173,11 +197,11 @@
     "-о/-и"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

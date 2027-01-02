@@ -263,6 +263,150 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "во нов зграда",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ВО НОВ ЗГРАДА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во нов зграда?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "воновзграда",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo nov zgrada",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо нов зграда",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во ново зграда",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ВО НОВО ЗГРАДА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во ново зграда?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "воновозграда",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo novo zgrada",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо ноо зграда",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во нови зграда",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "ВО НОВИ ЗГРАДА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во нови зграда?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "воновизграда",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo novi zgrada",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "бо нои зграда",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "visit_conditions_ask": [
@@ -465,6 +609,150 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се условите за посетата",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КОИ ВИ СЕ УСЛОВИТЕ ЗА ПОСЕТАТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се условите за посетата?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "коиВисеусловитезапосетата",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi vi se uslovite za posetata",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се услоите за посетата",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се условите за посети",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КОИ ВИ СЕ УСЛОВИТЕ ЗА ПОСЕТИ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се условите за посети?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "коиВисеусловитезапосети",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi vi se uslovite za poseti",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се услоите за посети",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се условите за посетите",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КОИ ВИ СЕ УСЛОВИТЕ ЗА ПОСЕТИТЕ",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се условите за посетите?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "коиВисеусловитезапосетите",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi vi se uslovite za posetite",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои Ви се услоите за посетите",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "area_stock_with_building_and_visit": [
@@ -574,6 +862,174 @@
         },
         {
           "variant": "имавте стан бо Маџар Маало бо ноа зграда и кои се услоите за посета",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажам ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КАЖАМ МИ ЕДЕН СТАН ИМАВТЕ ВО МАЏАР МААЛО. ВО ПОНОВА ЗГРАДА БЕШЕ И КАЖИ МИ КОИ ВИ СЕ УСЛОВИТЕ ЗА ПОСЕТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажам ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажаммиеденстанимавтевоМаџарМаало.вопоновазградабешеикажимикоиВисеусловитезапосета",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazham mi eden stan imavte vo madzhar maalo. vo ponova zgrada beshe i kazhi mi koi vi se uslovite za poseta",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazam mi eden stan imavte vo madzar maalo. vo ponova zgrada bese i kazi mi koi vi se uslovite za poseta",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажам ми еден стан имавте бо Маџар Маало. бо поноа зграда беше и кажи ми кои Ви се услоите за посета",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажеш ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КАЖЕШ МИ ЕДЕН СТАН ИМАВТЕ ВО МАЏАР МААЛО. ВО ПОНОВА ЗГРАДА БЕШЕ И КАЖИ МИ КОИ ВИ СЕ УСЛОВИТЕ ЗА ПОСЕТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажеш ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажешмиеденстанимавтевоМаџарМаало.вопоновазградабешеикажимикоиВисеусловитезапосета",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhesh mi eden stan imavte vo madzhar maalo. vo ponova zgrada beshe i kazhi mi koi vi se uslovite za poseta",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazes mi eden stan imavte vo madzar maalo. vo ponova zgrada bese i kazi mi koi vi se uslovite za poseta",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажеш ми еден стан имавте бо Маџар Маало. бо поноа зграда беше и кажи ми кои Ви се услоите за посета",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "каже ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "КАЖЕ МИ ЕДЕН СТАН ИМАВТЕ ВО МАЏАР МААЛО. ВО ПОНОВА ЗГРАДА БЕШЕ И КАЖИ МИ КОИ ВИ СЕ УСЛОВИТЕ ЗА ПОСЕТА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "каже ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажемиеденстанимавтевоМаџарМаало.вопоновазградабешеикажимикоиВисеусловитезапосета",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhe mi eden stan imavte vo madzhar maalo. vo ponova zgrada beshe i kazhi mi koi vi se uslovite za poseta",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kaze mi eden stan imavte vo madzar maalo. vo ponova zgrada bese i kazi mi koi vi se uslovite za poseta",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "каже ми еден стан имавте бо Маџар Маало. бо поноа зграда беше и кажи ми кои Ви се услоите за посета",
           "rules": [
             "misspelling"
           ],
@@ -815,6 +1271,150 @@
           ],
           "script": "Latin",
           "language": "Macedonian"
+        },
+        {
+          "variant": "vo nov zgrada",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "VO NOV ZGRADA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo nov zgrada?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vonovzgrada",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во нов зграда",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo nov zgrada",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo novo zgrada",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "VO NOVO ZGRADA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo novo zgrada?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vonovozgrada",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во ново зграда",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo novo zgrada",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo novi zgrada",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "VO NOVI ZGRADA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vo novi zgrada?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "vonovizgrada",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "во нови зграда",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "bo novi zgrada",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "visit_conditions_ask": [
@@ -977,6 +1577,126 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "koi Vi se uslovite za posetata",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KOI VI SE USLOVITE ZA POSETATA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi Vi se uslovite za posetata?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koiViseuslovitezaposetata",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои ви се условите за посетата",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi Vi se uslovite za poseti",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KOI VI SE USLOVITE ZA POSETI",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi Vi se uslovite za poseti?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koiViseuslovitezaposeti",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои ви се условите за посети",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi Vi se uslovite za posetite",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KOI VI SE USLOVITE ZA POSETITE",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koi Vi se uslovite za posetite?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "koiViseuslovitezaposetite",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кои ви се условите за посетите",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "area_stock_with_building_and_visit": [
@@ -1070,6 +1790,150 @@
         },
         {
           "variant": "imavte stan bo Madjar Maalo bo nova zgrada i koi se uslovite za poseta",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazham mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KAZHAM MI EDEN STAN IMAVTE VO MADJAR MAALO. VO PONOVA ZGRADA BESE I KAZI MI KOI VI SE USLOVITE ZA POSETA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazham mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhammiedenstanimavtevoMadjarMaalo.voponovazgradabeseikazimikoiViseuslovitezaposeta",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажам ми еден стан имавте во маѓар маало. во понова зграда бесе и кази ми кои ви се условите за посета",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazham mi eden stan imavte bo Madjar Maalo. bo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhesh mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KAZHESH MI EDEN STAN IMAVTE VO MADJAR MAALO. VO PONOVA ZGRADA BESE I KAZI MI KOI VI SE USLOVITE ZA POSETA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhesh mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazheshmiedenstanimavtevoMadjarMaalo.voponovazgradabeseikazimikoiViseuslovitezaposeta",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "кажеш ми еден стан имавте во маѓар маало. во понова зграда бесе и кази ми кои ви се условите за посета",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhesh mi eden stan imavte bo Madjar Maalo. bo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhe mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "KAZHE MI EDEN STAN IMAVTE VO MADJAR MAALO. VO PONOVA ZGRADA BESE I KAZI MI KOI VI SE USLOVITE ZA POSETA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhe mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhemiedenstanimavtevoMadjarMaalo.voponovazgradabeseikazimikoiViseuslovitezaposeta",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "каже ми еден стан имавте во маѓар маало. во понова зграда бесе и кази ми кои ви се условите за посета",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "kazhe mi eden stan imavte bo Madjar Maalo. bo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
           "rules": [
             "misspelling"
           ],
@@ -1239,6 +2103,70 @@
           ],
           "script": "Latin",
           "language": "English"
+        },
+        {
+          "variant": "in a new buildings",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "IN A NEW BUILDINGS",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "in a new buildings?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "inanewbuildings",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "in a new new building",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "IN A NEW NEW BUILDING",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "in a new new building?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "inanewnewbuilding",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
         }
       ],
       "visit_conditions_ask": [
@@ -1369,6 +2297,70 @@
           ],
           "script": "Latin",
           "language": "English"
+        },
+        {
+          "variant": "what are the view conditions",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "WHAT ARE THE VIEW CONDITIONS",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "what are the view conditions?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "whataretheviewconditions",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "what are the look at conditions",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "WHAT ARE THE LOOK AT CONDITIONS",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "what are the look at conditions?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "whatarethelookatconditions",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
         }
       ],
       "area_stock_with_building_and_visit": [
@@ -1430,6 +2422,70 @@
         },
         {
           "variant": "tellmeaflatyouhadinMadjarMaalo.itwasinanewerbuildingandtellmethevisitconditions",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "do you has a flat in Madjar Maalo in a new building and what are the visit conditions",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "DO YOU HAS A FLAT IN MADJAR MAALO IN A NEW BUILDING AND WHAT ARE THE VISIT CONDITIONS",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "do you has a flat in Madjar Maalo in a new building and what are the visit conditions?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "doyouhasaflatinMadjarMaaloinanewbuildingandwhatarethevisitconditions",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "do you had a flat in Madjar Maalo in a new building and what are the visit conditions",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "DO YOU HAD A FLAT IN MADJAR MAALO IN A NEW BUILDING AND WHAT ARE THE VISIT CONDITIONS",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "do you had a flat in Madjar Maalo in a new building and what are the visit conditions?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "doyouhadaflatinMadjarMaaloinanewbuildingandwhatarethevisitconditions",
           "rules": [
             "spacing"
           ],

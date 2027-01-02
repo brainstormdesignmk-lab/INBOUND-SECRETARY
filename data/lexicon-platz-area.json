@@ -17,13 +17,21 @@
         "купете ми плац во центар",
         "ми треба плац во центар за купување",
         "плац во центар барам да купувам",
-        "во центар сакам да купувам плац"
+        "во центар сакам да купувам плац",
+        "плацот сакам да купам во центар",
+        "плацови сакам да купам во центар",
+        "плацовите сакам да купам во центар",
+        "плацче сакам да купам во центар"
       ],
       "plac_price_given": [
         "до 500000",
         "до 500.000 евра",
         "буџет до 500000",
-        "до 300000 евра"
+        "до 300000 евра",
+        "до 500.000 евро",
+        "до 500.000 еур",
+        "до 300000 евро",
+        "до 300000 еур"
       ]
     },
     "latin": {
@@ -36,13 +44,21 @@
         "mi treba plac za kupuvanje",
         "mi treba plac vo centar za kupuvanje",
         "plac vo centar baram da kupuvam",
-        "vo centar sakam da kupuvam plac"
+        "vo centar sakam da kupuvam plac",
+        "placot sakam da kupam vo centar",
+        "placovi sakam da kupam vo centar",
+        "placovite sakam da kupam vo centar",
+        "placche sakam da kupam vo centar"
       ],
       "plac_price_given": [
         "do 500000",
         "do 500.000 evra",
         "budzet do 500000",
-        "do 300000 evra"
+        "do 300000 evra",
+        "do 500.000 evro",
+        "do 500.000 eur",
+        "do 300000 evro",
+        "do 300000 eur"
       ]
     },
     "english": {
@@ -53,12 +69,17 @@
         "looking for a land plot for sale in centar",
         "i need a plot in centar",
         "i need a plot for sale",
-        "i need a plot in centar to buy"
+        "i need a plot in centar to buy",
+        "i wants to buy a plot in centar",
+        "i wish to buy a plot in centar",
+        "i want to buys a plot in centar",
+        "i want to purchase a plot in centar"
       ],
       "plac_price_given": [
         "up to 500000",
         "budget up to 500000",
-        "up to 500,000 euros"
+        "up to 500,000 euros",
+        "up to 500,000 euro"
       ]
     }
   },
@@ -152,11 +173,11 @@
     "-от/-та/-и"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

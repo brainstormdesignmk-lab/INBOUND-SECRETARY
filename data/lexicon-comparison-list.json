@@ -11,23 +11,39 @@
         "дај ми листа",
         "овие три по м²",
         "сите по м²",
-        "на сите по м²"
+        "на сите по м²",
+        "дај ми цената по м2",
+        "дај ми цени по м2",
+        "дај ми цените по м2",
+        "дај ми листата"
       ],
       "list_reference": [
         "листата",
         "што има во листата",
-        "покажи ми ја листата"
+        "покажи ми ја листата",
+        "листа",
+        "листи",
+        "листите",
+        "што имам во листата"
       ]
     },
     "latin": {
       "list_request": [
         "daj mi cena po m2",
         "daj mi lista",
-        "ovie tri po m²"
+        "ovie tri po m²",
+        "daj mi cenata po m2",
+        "daj mi ceni po m2",
+        "daj mi cenite po m2",
+        "daj mi listata"
       ],
       "list_reference": [
         "listata",
-        "sto ima vo listata"
+        "sto ima vo listata",
+        "lista",
+        "listi",
+        "listite",
+        "sto imam vo listata"
       ]
     },
     "english": {
@@ -36,11 +52,17 @@
         "comparison of prices per square",
         "all of them",
         "price per m2 list",
-        "give me the list"
+        "give me the list",
+        "lists of flats with price per m²",
+        "list of apartment with price per m²",
+        "list of apartments with price per m²",
+        "list of flat with price per m²"
       ],
       "list_reference": [
         "the list",
-        "what is in the list"
+        "what is in the list",
+        "the lists",
+        "what is in the lists"
       ]
     }
   },
@@ -132,11 +154,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

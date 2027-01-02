@@ -16,7 +16,9 @@
         "куќа во близина на Универзална",
         "куќата кај Универзална",
         "ја видов куќата кај Универзална",
-        "кука кај Универзална"
+        "кука кај Универзална",
+        "куќи кај Универзална",
+        "куќите кај Универзална"
       ],
       "cheap_house_place": [
         "имавте една ефтина куќа кај Универзална",
@@ -24,7 +26,9 @@
         "имавте една ефтина кај Универзална",
         "ефтината куќа кај Универзална",
         "ефтина куќа кај Универзална",
-        "имаше една ефтина куќа кај Универзална"
+        "имаше една ефтина куќа кај Универзална",
+        "имавте една ефтина куќата кај Универзална",
+        "имавте една ефтина куќи кај Универзална"
       ],
       "cheap_house_area": [
         "куќа во центар ефтина",
@@ -32,7 +36,9 @@
         "ефтина куќа во центар",
         "ефтината куќа во центар",
         "сакам да изнајмам куќа во центар, имавте една ефтина кај Универзална",
-        "имавте една ефтина куќа во центар"
+        "имавте една ефтина куќа во центар",
+        "куќата во центар ефтина",
+        "куќи во центар ефтина"
       ],
       "site_listing": [
         "таа што ја видов кај вас на сајт",
@@ -42,13 +48,17 @@
         "таа што ја видов",
         "онаа што ја видов",
         "куќата од сајтот",
-        "таа од сајтот"
+        "таа од сајтот",
+        "таа што ја видам кај вас на сајт",
+        "таа што ја видиш кај вас на сајт"
       ],
       "site_listing_availability": [
         "а таа што ја видов кај вас на сајт дали е слободна сега",
         "таа што ја видов кај вас на сајт дали е слободна сега",
         "таа што ја видов кај вас на сајт дали е слободна",
-        "онаа што ја видов на сајтот дали е слободна"
+        "онаа што ја видов на сајтот дали е слободна",
+        "а таа што ја видам кај вас на сајт дали е слободна сега",
+        "а таа што ја видиш кај вас на сајт дали е слободна сега"
       ]
     },
     "latin": {
@@ -58,7 +68,9 @@
         "kukja blizu Univerzalna",
         "kukja kaj Univerzarna",
         "kukjata kaj Univerzalna",
-        "ja vidov kukjata kaj Univerzalna"
+        "ja vidov kukjata kaj Univerzalna",
+        "kukji kaj Univerzalna",
+        "kukjite kaj Univerzalna"
       ],
       "cheap_house_place": [
         "imavte edna eftina kukja kaj Univerzalna",
@@ -67,14 +79,18 @@
         "imavte edna eftina kaj Univerzarna",
         "eftinata kukja kaj Univerzalna",
         "eftina kukja kaj Univerzalna",
-        "imase edna eftina kukja kaj Univerzalna"
+        "imase edna eftina kukja kaj Univerzalna",
+        "imavte edna eftina kukjata kaj Univerzalna",
+        "imavte edna eftina kukji kaj Univerzalna"
       ],
       "cheap_house_area": [
         "kukja vo centar eftina",
         "kukja vo Centar eftina",
         "eftina kukja vo centar",
         "sakam da iznajmam kukja vo centar, imavte edna eftina kaj Univerzalna",
-        "imavte edna eftina kukja vo centar"
+        "imavte edna eftina kukja vo centar",
+        "kukjata vo centar eftina",
+        "kukji vo centar eftina"
       ],
       "site_listing": [
         "taa sto ja vidov kaj vas na sajt",
@@ -83,13 +99,16 @@
         "kukjata sto ja vidov",
         "taa sto ja vidov",
         "kukjata od sajtot",
-        "taa od sajtot"
+        "taa od sajtot",
+        "taa sto ja vidam kaj vas na sajt",
+        "taa sto ja vidish kaj vas na sajt"
       ],
       "site_listing_availability": [
         "a taa sto ja vidov kaj vas na sajt dali e slobodna sega",
         "taa sto ja vidov kaj vas na sajt dali e slobodna sega",
         "taa sto ja vidov kaj vas na sajt dali e slobodna",
-        "onaa sto ja vidov na sajtot dali e slobodna"
+        "onaa sto ja vidov na sajtot dali e slobodna",
+        "a taa sto ja vidam kaj vas na sajt dali e slobodna sega"
       ]
     },
     "english": {
@@ -97,20 +116,23 @@
         "the house near Universal Hall",
         "house near Universal Hall",
         "the house near the Universal Hall",
-        "the house by Universal Hall"
+        "the house by Universal Hall",
+        "the houses near Universal Hall"
       ],
       "cheap_house_place": [
         "the cheap house near Universal Hall",
         "cheap house near Universal Hall",
         "you had a cheap house near Universal Hall",
-        "you had a cheap one near Universal Hall"
+        "you had a cheap one near Universal Hall",
+        "the cheaper house near Universal Hall"
       ],
       "cheap_house_area": [
         "the house in the center, cheap",
         "cheap house in the center",
         "house in the center, cheap",
         "a cheap house in the center",
-        "i want to rent a house in the center, you had a cheap one near Universal Hall"
+        "i want to rent a house in the center, you had a cheap one near Universal Hall",
+        "the houses in the center, cheap"
       ],
       "site_listing": [
         "the one I saw on your site",
@@ -119,13 +141,15 @@
         "the house I saw",
         "the one I saw",
         "the listing I saw on your site",
-        "the house from your site"
+        "the house from your site",
+        "the one I see on your site"
       ],
       "site_listing_availability": [
         "the one I saw on your site, is it available now",
         "the one I saw on the site, is it available",
         "is the one I saw on your site available now",
-        "the house I saw on your site, is it still available"
+        "the house I saw on your site, is it still available",
+        "the one I see on your site, is it available now"
       ]
     }
   },
@@ -223,11 +247,11 @@
     "kukji"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

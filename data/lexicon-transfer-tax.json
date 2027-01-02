@@ -11,7 +11,11 @@
       "who_pays_tax": [
         "кој плаќа данок",
         "кој го плаќа данокот",
-        "дали јас плаќам данок"
+        "дали јас плаќам данок",
+        "кој платам данок",
+        "кој плаќаш данок",
+        "кој плаќаме данок",
+        "кој плаќате данок"
       ],
       "tax_inflection": [
         "даноци",
@@ -30,14 +34,22 @@
         "данок при купување",
         "данок за пренос на сопственост",
         "transfer tax",
-        "property tax"
+        "property tax",
+        "данок при купувам",
+        "данок при купуваш",
+        "данок при купува",
+        "данок при купуваме"
       ]
     },
     "latin": {
       "who_pays_tax": [
         "koj plakja danok",
         "koj go plakja danokot",
-        "dali jas plakjam danok"
+        "dali jas plakjam danok",
+        "koj platam danok",
+        "koj plakjash danok",
+        "koj plakjame danok",
+        "koj plakjate danok"
       ],
       "tax_inflection": [
         "danoci",
@@ -56,14 +68,22 @@
         "danok pri kupuvanje",
         "danok za prenos na sopstvenost",
         "transfer tax",
-        "property tax"
+        "property tax",
+        "danok pri kupuvam",
+        "danok pri kupuvash",
+        "danok pri kupuva",
+        "danok pri kupuvame"
       ]
     },
     "english": {
       "who_pays_tax": [
         "who pays the tax",
         "who pays the transfer tax",
-        "do i pay the tax"
+        "do i pay the tax",
+        "who pay the tax",
+        "who payment the tax",
+        "who payments the tax",
+        "who pay the transfer tax"
       ],
       "tax_inflection": [
         "taxes",
@@ -80,7 +100,11 @@
         "tax on purchase",
         "property transfer tax",
         "transfer tax",
-        "property tax"
+        "property tax",
+        "tax on buy",
+        "tax on buys",
+        "tax on purchases",
+        "properties transfer tax"
       ]
     }
   },
@@ -177,11 +201,11 @@
     "-и/-те/-ве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

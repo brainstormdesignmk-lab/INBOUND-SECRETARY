@@ -17,7 +17,10 @@
         "можам во 19:15",
         "во 19:15",
         "можам во 7 и 30",
-        "во 7 и 30"
+        "во 7 и 30",
+        "можеш во 7 и пол",
+        "може во 7 и пол",
+        "можеме во 7 и пол"
       ],
       "owner_off_hour_after_window": [
         "можам во 21:03",
@@ -27,7 +30,10 @@
         "во 21:45",
         "само во 21:15",
         "можам во 21:30",
-        "во 21:30"
+        "во 21:30",
+        "можеш во 21:03",
+        "може во 21:03",
+        "можеме во 21:03"
       ],
       "client_confirm_yes": [
         "да",
@@ -39,7 +45,10 @@
         "добро, потврди",
         "закажи ги",
         "потврди ги посетите",
-        "да, закажи ги посетите"
+        "да, закажи ги посетите",
+        "потврдиш",
+        "потврди",
+        "потврдиме"
       ]
     },
     "latin": {
@@ -53,7 +62,10 @@
         "mozam vo 19:15",
         "vo 19:15",
         "mozam vo 7 i 30",
-        "vo 7 i 30"
+        "vo 7 i 30",
+        "mozhesh vo 7 i pol",
+        "mozhe vo 7 i pol",
+        "mozheme vo 7 i pol"
       ],
       "owner_off_hour_after_window": [
         "mozam vo 21:03",
@@ -63,7 +75,10 @@
         "vo 21:45",
         "samo vo 21:15",
         "mozam vo 21:30",
-        "vo 21:30"
+        "vo 21:30",
+        "mozhesh vo 21:03",
+        "mozhe vo 21:03",
+        "mozheme vo 21:03"
       ],
       "client_confirm_yes": [
         "da",
@@ -75,7 +90,10 @@
         "dobro, potvrdi",
         "zakazi gi",
         "potvrdi gi posetite",
-        "da, zakazi gi posetite"
+        "da, zakazi gi posetite",
+        "potvrdish",
+        "potvrdi",
+        "potvrdime"
       ]
     },
     "english": {
@@ -87,7 +105,9 @@
         "i can at 19:30",
         "can at 7:30",
         "at 19:15",
-        "i can at 19:15"
+        "i can at 19:15",
+        "i could at 7:30",
+        "i may at 7:30"
       ],
       "owner_off_hour_after_window": [
         "at 21:03",
@@ -97,7 +117,9 @@
         "i can at 21:45",
         "at 21:15",
         "at 21:30",
-        "i can at 21:30"
+        "i can at 21:30",
+        "i could at 21:03",
+        "i may at 21:03"
       ],
       "client_confirm_yes": [
         "yes",
@@ -109,7 +131,9 @@
         "book the visits",
         "yes, book them",
         "confirm the visits",
-        "go ahead and book them"
+        "go ahead and book them",
+        "confirms",
+        "confirmation"
       ]
     }
   },
@@ -198,11 +222,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

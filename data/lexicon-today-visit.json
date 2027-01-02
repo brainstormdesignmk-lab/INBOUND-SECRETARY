@@ -19,13 +19,21 @@
         "денес во 7",
         "денес во 5 и 30",
         "денеска во 7",
-        "денеска во 17:30"
+        "денеска во 17:30",
+        "денес во 5 и пол",
+        "днес во 5 и пол",
+        "днеска во 5 и пол",
+        "днес во 5 и 30"
       ],
       "today_period": [
         "денес попладне",
         "денес навечер",
         "денес напладне",
-        "денеска попладне"
+        "денеска попладне",
+        "днес попладне",
+        "днеска попладне",
+        "денеска навечер",
+        "днес навечер"
       ]
     },
     "latin": {
@@ -41,13 +49,21 @@
         "denes vo 7",
         "denes vo 5 i 30",
         "deneska vo 7",
-        "deneska vo 17:30"
+        "deneska vo 17:30",
+        "denes vo 5 i pol",
+        "dnes vo 5 i pol",
+        "dneska vo 5 i pol",
+        "dnes vo 5 i 30"
       ],
       "today_period": [
         "denes popladne",
         "denes navecer",
         "denes napladne",
-        "deneska popladne"
+        "deneska popladne",
+        "dnes popladne",
+        "dneska popladne",
+        "deneska navecer",
+        "dnes navecer"
       ]
     },
     "english": {
@@ -158,11 +174,11 @@
     "deneska"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

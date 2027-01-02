@@ -9,32 +9,56 @@
       "screen_echo_gutter": [
         "│ [17:35] ЛИНА [без LLM]: Да, имаме делови простори во близина   │",
         "│ > Да    │",
-        "│ [02:50] КЛИЕНТ: здраво   │"
+        "│ [02:50] КЛИЕНТ: здраво   │",
+        "│ [17:35] ЛИНА [без LLM]: Да, имам делови простори во близина   │",
+        "│ [17:35] ЛИНА [без LLM]: Да, имаш делови простори во близина   │",
+        "│ [17:35] ЛИНА [без LLM]: Да, има делови простори во близина   │",
+        "│ [17:35] ЛИНА [без LLM]: Да, имате делови простори во близина   │"
       ],
       "screen_echo_header": [
         "[17:35] ЛИНА [без LLM]: Да, имаме делови простори во близина",
-        "[02:50] КЛИЕНТ: здраво"
+        "[02:50] КЛИЕНТ: здраво",
+        "[17:35] ЛИНА [без LLM]: Да, имам делови простори во близина",
+        "[17:35] ЛИНА [без LLM]: Да, имаш делови простори во близина",
+        "[17:35] ЛИНА [без LLM]: Да, има делови простори во близина",
+        "[17:35] ЛИНА [без LLM]: Да, имате делови простори во близина"
       ]
     },
     "latin": {
       "screen_echo_gutter": [
         "│ [17:35] LINA [no LLM]: Da, imame delovni prostori vo blizina   │",
         "│ > Da    │",
-        "│ [02:50] CLIENT: zdravo   │"
+        "│ [02:50] CLIENT: zdravo   │",
+        "│ [17:35] LINA [no LLM]: Da, imam delovni prostori vo blizina   │",
+        "│ [17:35] LINA [no LLM]: Da, imash delovni prostori vo blizina   │",
+        "│ [17:35] LINA [no LLM]: Da, ima delovni prostori vo blizina   │",
+        "│ [17:35] LINA [no LLM]: Da, imate delovni prostori vo blizina   │"
       ],
       "screen_echo_header": [
         "[17:35] LINA [no LLM]: Da, imame delovni prostori vo blizina",
-        "[02:50] CLIENT: zdravo"
+        "[02:50] CLIENT: zdravo",
+        "[17:35] LINA [no LLM]: Da, imam delovni prostori vo blizina",
+        "[17:35] LINA [no LLM]: Da, imash delovni prostori vo blizina",
+        "[17:35] LINA [no LLM]: Da, ima delovni prostori vo blizina",
+        "[17:35] LINA [no LLM]: Da, imate delovni prostori vo blizina"
       ]
     },
     "english": {
       "screen_echo_gutter": [
         "│ [17:35] LINA [no LLM]: Yes, we have properties nearby   │",
-        "│ > Yes    │"
+        "│ > Yes    │",
+        "│ [17:35] LINA [not have LLM]: Yes, we have properties nearby   │",
+        "│ [17:35] LINA [without LLM]: Yes, we have properties nearby   │",
+        "│ [17:35] LINA [no LLM]: Yes, we has properties nearby   │",
+        "│ [17:35] LINA [no LLM]: Yes, we had properties nearby   │"
       ],
       "screen_echo_header": [
         "[17:35] LINA [no LLM]: Yes, we have properties nearby",
-        "[02:50] CLIENT: hello"
+        "[02:50] CLIENT: hello",
+        "[17:35] LINA [not have LLM]: Yes, we have properties nearby",
+        "[17:35] LINA [without LLM]: Yes, we have properties nearby",
+        "[17:35] LINA [no LLM]: Yes, we has properties nearby",
+        "[17:35] LINA [no LLM]: Yes, we had properties nearby"
       ]
     }
   },
@@ -125,11 +149,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -30,7 +30,11 @@
         "кој од становиве има паркинг и лифт",
         "кое од становиве има паркинг или гаража",
         "кој од становиве има клима",
-        "кој од становиве е реновиран"
+        "кој од становиве е реновиран",
+        "кој од становиве имам лифт",
+        "кој од становиве имаш лифт",
+        "кој од становиве имаме лифт",
+        "кој од становиве имате лифт"
       ]
     },
     "latin": {
@@ -59,7 +63,11 @@
         "koj od stanovive ima parking i lift",
         "koe od stanovive ima parking ili garaza",
         "koj od stanovive ima klima",
-        "koj od stanovive e renoviran"
+        "koj od stanovive e renoviran",
+        "koj od stanovive imam lift",
+        "koj od stanovive imash lift",
+        "koj od stanovive imame lift",
+        "koj od stanovive imate lift"
       ]
     },
     "english": {
@@ -82,7 +90,11 @@
         "which of them has a basement",
         "which of the flats is furnished",
         "which of these has air conditioning",
-        "which of them is renovated"
+        "which of them is renovated",
+        "which of the apartment has a lift",
+        "which of the apartments has a lift",
+        "which of the flat has a lift",
+        "which of the flats have a lift"
       ]
     }
   },
@@ -171,11 +183,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -89,9 +89,12 @@ export function canonicalFold(text: string): string {
   return ambiguousFold(diacriticFold(vDrop));
 }
 
-/** Split a folded text into word tokens (letters/digits only). */
+/** Split a folded text into word tokens (letters/digits only). The observed
+ *  field-typo fold runs for EVERY class: «дбе»→«две», «бо»→«во», «cate»→«kade»,
+ *  «процизиј»→«провизиј» reach all 94 class grammars, not only hand-written
+ *  detectors. */
 export function tokensOf(text: string): string[] {
-  return canonicalFold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return canonicalFold(foldKnownTypos(String(text ?? ''))).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
 
 /** The compact key: folded text with all separators removed. Used for the
@@ -142,9 +145,41 @@ function sameDigitRuns(a: string, b: string): boolean {
   return da.length === db.length && da.every((d, i) => d === db[i]);
 }
 
+/** Common Macedonian definite/plural/case endings stripped for the shared
+ *  word-family fallback. Only long stems (≥5 letters after stripping) join, so
+ *  short function words never merge. */
+const FAMILY_SUFFIXES = ['ите', 'ата', 'ето', 'ото', 'ава', 'ова', 'иве', 'ови', 'еви', 'иот', 'та', 'те', 'от', 'то', 'ва', 'во', 'и', 'а', 'е', 'о', 'у'];
+function familyForms(token: string): string[] {
+  const out = [token];
+  if (token.length >= 6) {
+    for (const suffix of FAMILY_SUFFIXES) {
+      if (token.endsWith(suffix) && token.length - suffix.length >= 5) {
+        const stem = token.slice(0, -suffix.length);
+        if (!out.includes(stem)) out.push(stem);
+      }
+    }
+  }
+  return out;
+}
+
+/** Same word family: one token is an inflected form of the other
+ *  (адреса ↔ адресата, посета ↔ посетата, улица ↔ улицата). */
+export function sameWordFamily(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length < 5 || b.length < 5) return false;
+  const fa = familyForms(a);
+  const fb = familyForms(b);
+  return fa.some(x => fb.includes(x));
+}
+
 export function tokenMatches(typed: string, expectedKey: string): boolean {
   if (!typed || !expectedKey) return false;
   if (typed === expectedKey) return true;
+  // THE WORD-FAMILY FALLBACK (all 102 classes): the class lexicons list one
+  // surface form; a client inflecting the same noun/adjective reaches it too
+  // (адреса/адресата, улица/улицата, посета/посетата). Digit runs still must
+  // agree first so a price cannot morph into another price.
+  if (sameDigitRuns(typed, expectedKey) && sameWordFamily(typed, expectedKey)) return true;
   // A DIFFERENT NUMBER IS NEVER A ONE-CHARACTER TYPO: «500e» must not match
   // «300e» and «70» must not match «69». When the digit runs agree, a fused
   // typo row such as «91нееземенбопредвид» still needs its one-slip letter
@@ -153,10 +188,12 @@ export function tokenMatches(typed: string, expectedKey: string): boolean {
   // A dropped letter on a 4-letter marker ("оие" for "овие") is still a
   // slip; short function words (да, не, all) stay exact.
   if (expectedKey.length < 4 || typed.length < 3) return false;
-  // The leading letter must agree: a fuzzy match across the whole word would
-  // turn unrelated short words into each other ("усте" → "суре"). A typo
-  // inside the word still matches (станоиве, недвижнсти, католицка).
-  if (typed[0] !== expectedKey[0]) return false;
+  // Short words stay first-letter exact: a fuzzy match across the whole word
+  // would turn unrelated short words into each other ("усте" → "суре").
+  // On long tokens (≥6 letters) a first-letter slip is still one edit — this
+  // is the SAME typo family the shared fuzzy reader allows for every class:
+  // «адресата» ↔ «адресата» with the opening letter mistyped still matches.
+  if (typed[0] !== expectedKey[0] && (typed.length < 6 || expectedKey.length < 6)) return false;
   // A short word is not a dropped-letter typo of its plural/extension
   // ("flat" is not "flats", "the flat" is not "the flats").
   if (Math.abs(typed.length - expectedKey.length) === 1) {

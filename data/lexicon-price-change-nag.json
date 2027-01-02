@@ -24,7 +24,9 @@
         "на оглас пишуваше по цена од 131000",
         "на огласот стоеше цена од 131000",
         "на оглас е 131000 евра",
-        "во огласот беше 131000"
+        "во огласот беше 131000",
+        "па кај вас е по цената од 131000",
+        "па кај вас е по цени од 131000"
       ],
       "two_prices": [
         "како може да го продавате по една цена и сега одеднаш по друга",
@@ -35,7 +37,9 @@
         "како може по една цена а сега по друга",
         "продавате по една цена и сега одеднаш по друга",
         "по една цена сега одеднаш по друга",
-        "како може да го нудите по една цена и сега по друга"
+        "како може да го нудите по една цена и сега по друга",
+        "како можам да го продавате по една цена и сега одеднаш по друга",
+        "како можеш да го продавате по една цена и сега одеднаш по друга"
       ],
       "why_different": [
         "како до вчера беше по друга цена",
@@ -52,7 +56,9 @@
         "зошто е различна цената",
         "зошто е различна цена",
         "зошто цената е различна",
-        "како е различна цената"
+        "како е различна цената",
+        "како до вчера беше по друга цената",
+        "како до вчера беше по друга цени"
       ],
       "saw_other_price": [
         "на оглас е друга цена",
@@ -74,7 +80,9 @@
         "не го видов по таа цена",
         "јас не го видов по таа цена",
         "не видов по таа цена",
-        "не го видов станот по таа цена"
+        "не го видов станот по таа цена",
+        "на оглас е друга цената",
+        "на оглас е друга цени"
       ],
       "price_changed_complaint": [
         "зошто ја сменивте цената",
@@ -90,7 +98,9 @@
         "не е истата цена како на оглас",
         "цената не е истата како на оглас",
         "на оглас беше поевтина",
-        "на огласот беше поевтина цена"
+        "на огласот беше поевтина цена",
+        "зошто ја сменивте цена",
+        "зошто ја сменивте цени"
       ]
     },
     "latin": {
@@ -109,7 +119,9 @@
         "na oglas pishuvashe po cena od 131000",
         "na oglasot stoeshe cena od 131000",
         "na oglas e 131000 evra",
-        "vo oglasot beshe 131000"
+        "vo oglasot beshe 131000",
+        "pa kaj vas e po cenata od 131000",
+        "pa kaj vas e po ceni od 131000"
       ],
       "two_prices": [
         "kako moze da go prodavate po edna cena i sega odednas po druga",
@@ -120,7 +132,9 @@
         "kako moze po edna cena a sega po druga",
         "prodavate po edna cena i sega odednas po druga",
         "po edna cena sega odednas po druga",
-        "kako moze da go nudite po edna cena i sega po druga"
+        "kako moze da go nudite po edna cena i sega po druga",
+        "kako mozham da go prodavate po edna cena i sega odednas po druga",
+        "kako mozhesh da go prodavate po edna cena i sega odednas po druga"
       ],
       "why_different": [
         "kako do vcera bese po druga cena",
@@ -137,7 +151,9 @@
         "zosto e razlicna cenata",
         "zosto e razlicna cena",
         "zosto cenata e razlicna",
-        "kako e razlicna cenata"
+        "kako e razlicna cenata",
+        "kako do vcera bese po druga cenata",
+        "kako do vcera bese po druga ceni"
       ],
       "saw_other_price": [
         "na oglas e druga cena",
@@ -159,7 +175,9 @@
         "ne go vidov po taa cena",
         "jas ne go vidov po taa cena",
         "ne vidov po taa cena",
-        "ne go vidov stanot po taa cena"
+        "ne go vidov stanot po taa cena",
+        "na oglas e druga cenata",
+        "na oglas e druga ceni"
       ],
       "price_changed_complaint": [
         "zosto ja smenivte cenata",
@@ -175,7 +193,8 @@
         "ne e istata cena kako na oglas",
         "cenata ne e istata kako na oglas",
         "na oglas beshe poevtina",
-        "na oglasot beshe poevtina cena"
+        "na oglasot beshe poevtina cena",
+        "zosto ja smenivte cena"
       ]
     },
     "english": {
@@ -187,7 +206,8 @@
         "on the ad it was 131000",
         "in the ad the price was 131000",
         "the ad says 131000",
-        "it was priced at 131000 on the ad"
+        "it was priced at 131000 on the ad",
+        "at your places it is priced at 131000"
       ],
       "two_prices": [
         "how can you sell it at one price and now suddenly at another",
@@ -195,7 +215,8 @@
         "how can you offer it at one price and now suddenly at another price",
         "you sell it at one price and now suddenly at another price",
         "one price before and now suddenly another price",
-        "one price then and now a different price"
+        "one price then and now a different price",
+        "how could you sell it at one price and now suddenly at another"
       ],
       "why_different": [
         "why was it a different price until yesterday",
@@ -206,7 +227,8 @@
         "how is the price different now",
         "why is the price different",
         "why is there a different price",
-        "why a different price"
+        "why a different price",
+        "why was it a different prices until yesterday"
       ],
       "saw_other_price": [
         "on the ad it is a different price",
@@ -222,7 +244,8 @@
         "i did not see it at that price",
         "i did not see it for that price",
         "i never saw it at that price",
-        "did not see it at that price"
+        "did not see it at that price",
+        "on the ad it is a different prices"
       ],
       "price_changed_complaint": [
         "why did you change the price",
@@ -236,7 +259,8 @@
         "how can the price change",
         "the price is not the same as on the ad",
         "it was cheaper on the ad",
-        "the ad had a cheaper price"
+        "the ad had a cheaper price",
+        "why did you change the prices"
       ]
     }
   },
@@ -325,11 +349,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

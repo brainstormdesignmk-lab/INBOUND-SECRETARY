@@ -21,6 +21,7 @@ import assert from 'node:assert/strict';
 import type { ChatSession } from '../../src/fsm/session';
 import type { Property } from '../../src/data/properties';
 import { loadTypoFile, tableRows, detectScriptOf, makeClassHandler, ebsIn } from '../class-table-harness';
+import { parseDiscoveryAnswerClass } from '../../src/llm/v1Classes';
 
 const rows = tableRows(loadTypoFile('discovery-answer-understanding'));
 
@@ -43,6 +44,18 @@ function seedDiscovery(s: ChatSession, opts: { budget?: string; bedrooms?: numbe
   if (opts.bedrooms !== undefined) s.slots.bedrooms = opts.bedrooms;
 }
 
+test('discovery room-count vs bedroom-count grammar: «DVE SOBI» / «две соба» mean 2 rooms, not 3', () => {
+  for (const text of ['DVE SOBI', 'две соби', 'две соба', '2 sobi', 'two room']) {
+    assert.equal(parseDiscoveryAnswerClass(text)?.bedrooms, 2, `${text}: two rooms is the room count 2`);
+  }
+  for (const text of ['DVE SPALNI', 'две спални', '2 bedrooms', 'две спални соби']) {
+    assert.equal(parseDiscoveryAnswerClass(text)?.bedrooms, 3, `${text}: two bedrooms is the 3-room convention`);
+  }
+  for (const text of ['две или повеќе собата', 'dve ili povekje sobata', 'две или повеќе соби', 'two or more rooms']) {
+    assert.equal(parseDiscoveryAnswerClass(text)?.bedroomsPlus, 2, `${text}: two or more rooms is min 2 rooms`);
+  }
+});
+
 test('discovery-answer-understanding class table: combined, bedrooms-only and rent-only answers land and never re-ask', async () => {
   assert.ok(rows.length > 0, 'the generated class table has rows');
   const h = makeClassHandler('ct-discovery-answer', ROWS);
@@ -62,19 +75,38 @@ test('discovery-answer-understanding class table: combined, bedrooms-only and re
             : (s: ChatSession) => seedDiscovery(s, { bedrooms: 3 });
         const { reply, s } = await h.run(seed, row.variant);
         const ebs = ebsIn(reply);
+        // A room-count phrasing («две соба»/«two room»/«две или повеќе соба»)
+        // is already the feed's room count; a BEDROOM phrasing («две спални»)
+        // uses the feed convention two bedrooms = 3 rooms. Expectation is
+        // derived from the variant's own words, never one fixed number.
+        const variantLower = row.variant.toLowerCase();
+        const roomCountPhrasing = /(?:соб|soba|sobi|sobe|room)/u.test(variantLower)
+          && !/(?:спалн|spaln|bedroom)/u.test(variantLower);
+        const plusRooms = roomCountPhrasing ? 2 : 3;
+        const exactRooms = roomCountPhrasing ? 2 : 3;
         if (row.form === 'combined_bedrooms_plus_rent' || row.form === 'bedrooms_plus_only') {
-          assert.equal(s.slots.bedroomsMin, 3, `2+ bedrooms is min 3 rooms for ${label}: ${JSON.stringify(s.slots)}`);
+          assert.equal(s.slots.bedroomsMin, plusRooms, `2+ ${roomCountPhrasing ? 'rooms' : 'bedrooms'} is min ${plusRooms} rooms for ${label}: ${JSON.stringify(s.slots)}`);
           assert.equal(s.slots.bedroomsPlus, true, `bedroomsPlus is recorded for ${label}`);
           assert.equal(s.slots.bedrooms, undefined, `no exact room count for a 2+ answer for ${label}`);
           assert.ok(ebs.includes(50) && ebs.includes(62),
             `houses EB 50 and EB 62 (3 and 4 rooms) are served for ${label}: ${reply.slice(0, 300)}`);
-          assert.ok(!ebs.includes(48), `the 2-room house EB 48 is excluded for ${label}: ${JSON.stringify(ebs)}`);
+          if (plusRooms === 3) {
+            assert.ok(!ebs.includes(48), `the 2-room house EB 48 is excluded for ${label}: ${JSON.stringify(ebs)}`);
+          } else {
+            assert.ok(ebs.every(eb => [48, 50, 62].includes(eb)),
+              `a 2-room minimum serves only houses (EB 48/50/62) for ${label}: ${JSON.stringify(ebs)}`);
+          }
         } else if (row.form === 'combined_bedrooms_exact_rent' || row.form === 'bedrooms_exact_only') {
-          assert.equal(s.slots.bedrooms, 3, `two bedrooms is recorded as 3 rooms for ${label}: ${JSON.stringify(s.slots)}`);
-          assert.equal(s.slots.bedroomsPlus, undefined, `no plus flag for exact two bedrooms for ${label}`);
-          assert.ok(ebs.includes(50), `house EB 50 (3 rooms) is served for ${label}: ${reply.slice(0, 300)}`);
-          assert.ok(!ebs.includes(62), `the 4-room house EB 62 is excluded for an exact 3-room ask for ${label}: ${JSON.stringify(ebs)}`);
-          assert.ok(!ebs.includes(48), `the 2-room house EB 48 is excluded for ${label}: ${JSON.stringify(ebs)}`);
+          assert.equal(s.slots.bedrooms, exactRooms, `two ${roomCountPhrasing ? 'rooms' : 'bedrooms'} is recorded as ${exactRooms} rooms for ${label}: ${JSON.stringify(s.slots)}`);
+          assert.equal(s.slots.bedroomsPlus, undefined, `no plus flag for exact two ${roomCountPhrasing ? 'rooms' : 'bedrooms'} for ${label}`);
+          if (exactRooms === 3) {
+            assert.ok(ebs.includes(50), `house EB 50 (3 rooms) is served for ${label}: ${reply.slice(0, 300)}`);
+            assert.ok(!ebs.includes(62), `the 4-room house EB 62 is excluded for an exact 3-room ask for ${label}: ${JSON.stringify(ebs)}`);
+            assert.ok(!ebs.includes(48), `the 2-room house EB 48 is excluded for ${label}: ${JSON.stringify(ebs)}`);
+          } else {
+            assert.ok(ebs.includes(48), `the 2-room house EB 48 is served for a two-room ask for ${label}: ${reply.slice(0, 300)}`);
+            assert.ok(!ebs.includes(50) && !ebs.includes(62), `3 and 4-room houses are excluded for an exact 2-room ask for ${label}: ${JSON.stringify(ebs)}`);
+          }
         } else if (row.form === 'rent_only') {
           assert.equal(s.slots.bedrooms, 3, `the known bedrooms slot survives the rent answer for ${label}`);
           assert.ok(ebs.includes(50), `house EB 50 is served for ${label}: ${reply.slice(0, 300)}`);

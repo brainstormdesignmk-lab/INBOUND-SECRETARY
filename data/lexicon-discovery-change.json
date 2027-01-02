@@ -14,7 +14,11 @@
         "понуди ми гарсоњера во Аеродром",
         "понуди ми куќа во Дебар Маало",
         "понуди ми трособен стан во Дебар Маало",
-        "понуди ми двособен стан во Центар"
+        "понуди ми двособен стан во Центар",
+        "понуди ми трособен во Дебар Населба",
+        "понуди ми трособен во Дебар Населбата",
+        "понуди ми трособен во Дебар Населби",
+        "понуди ми трособен во Дебар Населбите"
       ],
       "sakam_type_location": [
         "сакам трособен во Дебар Маало",
@@ -22,7 +26,11 @@
         "сакам гарсоњера во Аеродром",
         "сакам куќа во Дебар Маало",
         "сакам трособен стан во Дебар Маало",
-        "сакам двособен стан во Центар"
+        "сакам двособен стан во Центар",
+        "сакаш трособен во Дебар Маало",
+        "сака трособен во Дебар Маало",
+        "сакаме трособен во Дебар Маало",
+        "сакате трособен во Дебар Маало"
       ],
       "offer_type_location": [],
       "want_type_location": []
@@ -33,14 +41,22 @@
         "ponudi mi dvosoben vo Centar",
         "ponudi mi garsonjera vo Aerodrom",
         "ponudi mi kukja vo Debar Maalo",
-        "ponudi mi trosoben stan vo Debar Maalo"
+        "ponudi mi trosoben stan vo Debar Maalo",
+        "ponudi mi trosoben vo Debar Naselba",
+        "ponudi mi trosoben vo Debar Naselbata",
+        "ponudi mi trosoben vo Debar Naselbi",
+        "ponudi mi trosoben vo Debar Naselbite"
       ],
       "sakam_type_location": [
         "sakam trosoben vo Debar Maalo",
         "sakam dvosoben vo Centar",
         "sakam garsonjera vo Aerodrom",
         "sakam kukja vo Debar Maalo",
-        "sakam trosoben stan vo Debar Maalo"
+        "sakam trosoben stan vo Debar Maalo",
+        "sakash trosoben vo Debar Maalo",
+        "saka trosoben vo Debar Maalo",
+        "sakame trosoben vo Debar Maalo",
+        "sakate trosoben vo Debar Maalo"
       ],
       "offer_type_location": [],
       "want_type_location": []
@@ -53,13 +69,21 @@
         "offer me a two-bedroom in Centar",
         "offer me a studio in Aerodrom",
         "offer me a house in Debar Maalo",
-        "offer me a three-bedroom apartment in Debar Maalo"
+        "offer me a three-bedroom apartment in Debar Maalo",
+        "offer me a three-room in Debar Maalo",
+        "offer me a three-rooms in Debar Maalo",
+        "offer me a three-bedrooms in Debar Maalo",
+        "offer me a two-room in Centar"
       ],
       "want_type_location": [
         "i want a three-bedroom in Debar Maalo",
         "i want a two-bedroom in Centar",
         "i want a studio in Aerodrom",
-        "i want a house in Debar Maalo"
+        "i want a house in Debar Maalo",
+        "i wants a three-bedroom in Debar Maalo",
+        "i wish a three-bedroom in Debar Maalo",
+        "i want a three-room in Debar Maalo",
+        "i want a three-rooms in Debar Maalo"
       ]
     }
   },
@@ -160,11 +184,11 @@
     "kukja"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

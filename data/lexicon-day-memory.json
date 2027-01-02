@@ -13,7 +13,9 @@
         "денес",
         "денеска",
         "утре",
-        "петок"
+        "петок",
+        "днес",
+        "днеска"
       ],
       "clock_followup": [
         "во 5",
@@ -24,7 +26,9 @@
       ],
       "day_confirmation": [
         "денес",
-        "денеска"
+        "денеска",
+        "днес",
+        "днеска"
       ],
       "owner_day_only": [
         "понеделник",
@@ -36,7 +40,11 @@
         "може во 6",
         "може во 6 часот",
         "може во 18:00",
-        "во 6 може"
+        "во 6 може",
+        "можам во 6",
+        "можеш во 6",
+        "можеме во 6",
+        "можете во 6"
       ]
     },
     "latin": {
@@ -44,7 +52,9 @@
         "denes",
         "deneska",
         "utre",
-        "petok"
+        "petok",
+        "dnes",
+        "dneska"
       ],
       "clock_followup": [
         "vo 5",
@@ -55,7 +65,9 @@
       ],
       "day_confirmation": [
         "denes",
-        "deneska"
+        "deneska",
+        "dnes",
+        "dneska"
       ],
       "owner_day_only": [
         "ponedelnik",
@@ -67,7 +79,11 @@
         "moze vo 6",
         "moze vo 6 casot",
         "moze vo 18:00",
-        "vo 6 moze"
+        "vo 6 moze",
+        "mozham vo 6",
+        "mozhesh vo 6",
+        "mozheme vo 6",
+        "mozhete vo 6"
       ]
     },
     "english": {
@@ -94,7 +110,9 @@
         "at 6 works",
         "can we do 6 pm",
         "at 18:00 works",
-        "maybe at 6"
+        "maybe at 6",
+        "could we do 6 pm",
+        "may we do 6 pm"
       ]
     }
   },
@@ -190,11 +208,11 @@
     "утре"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

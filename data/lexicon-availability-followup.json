@@ -17,7 +17,8 @@
         "провери како е",
         "провери што се случува",
         "провери што има ново",
-        "провери што е со тоа"
+        "провери што е со тоа",
+        "провери што имам ново"
       ],
       "verify_availability": [
         "провери достапност па кажи ми",
@@ -26,7 +27,8 @@
         "провери дали е достапна",
         "провери уште ли е достапен",
         "провери дали сè уште се продава",
-        "провери дали е уште на продажба"
+        "провери дали е уште на продажба",
+        "провери достапност па кажам ми"
       ],
       "check_and_report": [
         "провери молим те па кажи",
@@ -35,7 +37,8 @@
         "провери и кажи ми",
         "провери па кажи ми",
         "провери го и извести ме",
-        "провери и јави ми"
+        "провери и јави ми",
+        "провери молим те па кажам"
       ],
       "see_whats_up": [
         "па види како стојат стварите па кажи ми",
@@ -45,7 +48,8 @@
         "види што е со нејзе",
         "да да , види што е со нејзе",
         "да да види што е со неа",
-        "види што е како е"
+        "види што е како е",
+        "па видам како стојат стварите па кажи ми"
       ],
       "contact_general": [
         "контактирај го, прашај како стојат работите",
@@ -58,14 +62,16 @@
         "прашај за него",
         "прашај го за него",
         "прашај за неа",
-        "прашај го за неа"
+        "прашај го за неа",
+        "контактирај го, прашам како стојат работите"
       ],
       "contact_price": [
         "контактирај го сопственикот, прашај за цената",
         "прашај го сопственикот за цената",
         "контактирај го и прашај за цената",
         "прашај за цената кај сопственикот",
-        "прашај го сопственикот колку е цената"
+        "прашај го сопственикот колку е цената",
+        "контактирај го сопственик, прашај за цената"
       ],
       "contact_wait": [
         "контактирај го и извести ме",
@@ -73,14 +79,16 @@
         "прашај го и кажи ми",
         "прашај го сопственикот и кажи ми",
         "контактирај го па кажи ми",
-        "контактирај го и јави ми"
+        "контактирај го и јави ми",
+        "контактирај го сопственик и извести ме"
       ],
       "contact_imperative": [
         "контактирај го обавезно",
         "контактирај го веднаш",
         "контактирај го сопственикот веднаш",
         "контактирај го итно",
-        "веднаш контактирај го сопственикот"
+        "веднаш контактирај го сопственикот",
+        "контактирај го сопственик веднаш"
       ]
     },
     "latin": {
@@ -89,7 +97,8 @@
         "proveri kako e",
         "proveri sto se slucuva",
         "proveri sto ima novo",
-        "proveri sto e so toa"
+        "proveri sto e so toa",
+        "proveri sto imam novo"
       ],
       "verify_availability": [
         "proveri dostapnost pa kazi mi",
@@ -98,7 +107,8 @@
         "proveri dali e dostapna",
         "proveri uste li e dostapen",
         "proveri dali se uste prodava",
-        "proveri dali e uste na prodazba"
+        "proveri dali e uste na prodazba",
+        "proveri dostapnost pa kazham mi"
       ],
       "check_and_report": [
         "proveri molim te pa kazi",
@@ -107,7 +117,8 @@
         "proveri i kazi mi",
         "proveri pa kazi mi",
         "proveri go i izvesti me",
-        "proveri i javi mi"
+        "proveri i javi mi",
+        "proveri molim te pa kazham"
       ],
       "see_whats_up": [
         "pa vidi kako stojat stvarite pa kazi mi",
@@ -117,7 +128,8 @@
         "vidi sto e so nejze",
         "da da, vidi sto e so nejze",
         "da da vidi sto e so nea",
-        "vidi sto e kako e"
+        "vidi sto e kako e",
+        "pa vidam kako stojat stvarite pa kazi mi"
       ],
       "contact_general": [
         "kontaktiraj go, prasaj kako stojat rabotite",
@@ -130,14 +142,16 @@
         "prasaj za nego",
         "prasaj go za nego",
         "prasaj za nea",
-        "prasaj go za nea"
+        "prasaj go za nea",
+        "kontaktiraj go, prasham kako stojat rabotite"
       ],
       "contact_price": [
         "kontaktiraj go sopstvenikot, prasaj za cenata",
         "prasaj go sopstvenikot za cenata",
         "kontaktiraj go i prasaj za cenata",
         "prasaj za cenata kaj sopstvenikot",
-        "prasaj go sopstvenikot kolku e cenata"
+        "prasaj go sopstvenikot kolku e cenata",
+        "kontaktiraj go sopstvenik, prasaj za cenata"
       ],
       "contact_wait": [
         "kontaktiraj go i izvesti me",
@@ -145,14 +159,16 @@
         "prasaj go i kazi mi",
         "prasaj go sopstvenikot i kazi mi",
         "kontaktiraj go pa kazi mi",
-        "kontaktiraj go i javi mi"
+        "kontaktiraj go i javi mi",
+        "kontaktiraj go sopstvenik i izvesti me"
       ],
       "contact_imperative": [
         "kontaktiraj go obavezno",
         "kontaktiraj go vednas",
         "kontaktiraj go sopstvenikot vednas",
         "kontaktiraj go itno",
-        "vednas kontaktiraj go sopstvenikot"
+        "vednas kontaktiraj go sopstvenikot",
+        "kontaktiraj go sopstvenik vednas"
       ]
     },
     "english": {
@@ -160,26 +176,30 @@
         "check what is going on",
         "check how it is",
         "check what is happening",
-        "check what is new"
+        "check what is new",
+        "check what is newer"
       ],
       "verify_availability": [
         "check if it is still available",
         "check availability and tell me",
         "check if it is still for sale",
-        "check whether it is still available"
+        "check whether it is still available",
+        "check if it is still active"
       ],
       "check_and_report": [
         "check please and tell me",
         "check it and tell me",
         "please check and tell me",
-        "check and let me know"
+        "check and let me know",
+        "check please and say me"
       ],
       "see_whats_up": [
         "see how things stand and tell me",
         "see what is up with it and tell me",
         "see what is going on with it",
         "yes yes, see what is up with it",
-        "yes, check what is going on"
+        "yes, check what is going on",
+        "saw how things stand and tell me"
       ],
       "contact_general": [
         "contact the owner and ask how things stand",
@@ -187,25 +207,29 @@
         "ask the owner how things stand",
         "ask how things stand",
         "ask him about it",
-        "ask about it"
+        "ask about it",
+        "contacts the owner and ask how things stand"
       ],
       "contact_price": [
         "contact the owner and ask about the price",
         "ask the owner about the price",
         "ask about the price",
-        "contact him and ask for the price"
+        "contact him and ask for the price",
+        "contacts the owner and ask about the price"
       ],
       "contact_wait": [
         "contact him and let me know",
         "contact the owner and let me know",
         "ask him and tell me",
-        "ask the owner and tell me"
+        "ask the owner and tell me",
+        "contacts him and let me know"
       ],
       "contact_imperative": [
         "contact him immediately",
         "contact him right away",
         "contact the owner right away",
-        "contact him now"
+        "contact him now",
+        "contacts him immediately"
       ]
     }
   },
@@ -301,11 +325,11 @@
     "провери/проверете"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -10,7 +10,11 @@
         "во Маџар Маало",
         "во Центар",
         "во Капиштец",
-        "во Дебар Маало"
+        "во Дебар Маало",
+        "во Маџар Населба",
+        "во Маџар Населбата",
+        "во Маџар Населби",
+        "во Маџар Населбите"
       ],
       "landmark_anchor": [
         "кај Католичка",
@@ -26,7 +30,11 @@
         "vo Madzir Maalo",
         "vo Centar",
         "vo Kapishtec",
-        "vo Debar Maalo"
+        "vo Debar Maalo",
+        "vo Madzhar Naselba",
+        "vo Madzhar Naselbata",
+        "vo Madzhar Naselbi",
+        "vo Madzhar Naselbite"
       ],
       "landmark_anchor": [
         "kaj Katolichka",
@@ -141,11 +149,11 @@
     "-те/-ве/-не"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

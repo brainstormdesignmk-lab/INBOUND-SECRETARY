@@ -22,7 +22,10 @@
         "достапен е станот во 6",
         "станот е достапен во 6",
         "уште го имам станот во 6",
-        "уште го имам апартманот во 6"
+        "уште го имам апартманот во 6",
+        "достапни е во 6",
+        "достапноста е во 6",
+        "достапниот е во 6"
       ],
       "available_with_same_time": [
         "достапен е во 7",
@@ -39,7 +42,10 @@
         "достапен е станот во 7",
         "станот е достапен во 7",
         "уште го имам станот во 7",
-        "уште го имам станот во 19:00"
+        "уште го имам станот во 19:00",
+        "достапни е во 7",
+        "достапноста е во 7",
+        "достапниот е во 7"
       ],
       "available_only": [
         "достапен е",
@@ -53,7 +59,10 @@
         "уште е достапен",
         "достапен",
         "слободен",
-        "слободна"
+        "слободна",
+        "достапни е",
+        "достапноста е",
+        "достапниот е"
       ]
     },
     "latin": {
@@ -72,7 +81,10 @@
         "dostapen e stanot vo 6",
         "stanot e dostapen vo 6",
         "uste go imam stanot vo 6",
-        "uste go imam apartmanot vo 6"
+        "uste go imam apartmanot vo 6",
+        "dostapni e vo 6",
+        "dostapnosta e vo 6",
+        "dostapniot e vo 6"
       ],
       "available_with_same_time": [
         "dostapen e vo 7",
@@ -89,7 +101,10 @@
         "dostapen e stanot vo 7",
         "stanot e dostapen vo 7",
         "uste go imam stanot vo 7",
-        "uste go imam stanot vo 19:00"
+        "uste go imam stanot vo 19:00",
+        "dostapni e vo 7",
+        "dostapnosta e vo 7",
+        "dostapniot e vo 7"
       ],
       "available_only": [
         "dostapen e",
@@ -102,7 +117,10 @@
         "uste e dostapen",
         "dostapen",
         "sloboden",
-        "slobodna"
+        "slobodna",
+        "dostapni e",
+        "dostapnosta e",
+        "dostapniot e"
       ]
     },
     "english": {
@@ -118,7 +136,9 @@
         "available, i can at 6",
         "it is free at 6",
         "the flat is still available at 6",
-        "the apartment is still available at 6"
+        "the apartment is still available at 6",
+        "it is active at 6",
+        "it is active at 6 pm"
       ],
       "available_with_same_time": [
         "it is available at 7",
@@ -132,7 +152,9 @@
         "available, i can at 7",
         "it is free at 7",
         "the flat is still available at 7",
-        "the apartment is still available at 7"
+        "the apartment is still available at 7",
+        "it is active at 7",
+        "it is active at 7 pm"
       ],
       "available_only": [
         "the flat is available",
@@ -145,7 +167,9 @@
         "the flat is available for viewing",
         "available now",
         "it is available now",
-        "the flat is available now"
+        "the flat is available now",
+        "the apartments is available",
+        "the flats is available"
       ]
     }
   },
@@ -234,11 +258,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15641,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 470,
-    "drift_lines": 191005,
-    "chat_rows": 1049,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

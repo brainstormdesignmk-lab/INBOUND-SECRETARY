@@ -10,13 +10,21 @@
         "дали се продава уште тоа",
         "дали се продава уште",
         "се продава ли уште",
-        "уште ли се продава"
+        "уште ли се продава",
+        "дали се продавам уште тоа",
+        "дали се продаваш уште тоа",
+        "дали се продаваме уште тоа",
+        "дали се продавате уште тоа"
       ],
       "location_question": [
         "каде е",
         "каде се наоѓа",
         "каде е тоа",
-        "каде се наоѓа станот"
+        "каде се наоѓа станот",
+        "каде се наоѓам",
+        "каде се наоѓаш",
+        "каде се наоѓаме",
+        "каде се наоѓате"
       ]
     },
     "latin": {
@@ -24,25 +32,41 @@
         "dali se prodava uste toa",
         "dali se prodava uste",
         "se prodava li uste",
-        "uste li se prodava"
+        "uste li se prodava",
+        "dali se prodavam uste toa",
+        "dali se prodavash uste toa",
+        "dali se prodavame uste toa",
+        "dali se prodavate uste toa"
       ],
       "location_question": [
         "kade e",
         "kade se naogja",
         "kade e toa",
-        "kade se naogja stanot"
+        "kade se naogja stanot",
+        "kade se naogjam",
+        "kade se naogjash",
+        "kade se naogjame",
+        "kade se naogjate"
       ]
     },
     "english": {
       "availability_question": [
         "is it still for sale",
         "is it still available for sale",
-        "is that still for sale"
+        "is that still for sale",
+        "is it still for sell",
+        "is it still for sells",
+        "is it still for sales",
+        "is it still active for sale"
       ],
       "location_question": [
         "where is it",
         "where is the flat",
-        "where is the property"
+        "where is the property",
+        "where is the apartment",
+        "where is the apartments",
+        "where is the flats",
+        "where is the properties"
       ]
     }
   },
@@ -136,11 +160,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

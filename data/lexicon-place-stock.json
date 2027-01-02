@@ -11,14 +11,22 @@
         "дали уште се издава",
         "дали е достапна",
         "дали е слободна куќата",
-        "дали уште се издава куќата"
+        "дали уште се издава куќата",
+        "дали е слободен",
+        "дали е слободно",
+        "дали е слободни",
+        "дали е слободноста"
       ],
       "info": [
         "информации за куќата",
         "информации за куќиве",
         "информации за куќата кај Католичка",
         "кажи ми повеќе за куќата",
-        "што има за куќата"
+        "што има за куќата",
+        "информации за куќа",
+        "информации за куќи",
+        "информации за куќите",
+        "информации за куќичка"
       ]
     },
     "latin": {
@@ -27,14 +35,22 @@
         "dali uste se izdava",
         "dali e dostapna",
         "dali e slobodna kukjata",
-        "dali uste se izdava kukjata"
+        "dali uste se izdava kukjata",
+        "dali e sloboden",
+        "dali e slobodno",
+        "dali e slobodni",
+        "dali e slobodnosta"
       ],
       "info": [
         "informacii za kukjata",
         "informacii za kukjive",
         "informacii za kukjata kaj Katolichka",
         "kazi mi poveke za kukjata",
-        "sto ima za kukjata"
+        "sto ima za kukjata",
+        "informacii za kukja",
+        "informacii za kukji",
+        "informacii za kukjite",
+        "informacii za kukjichka"
       ]
     },
     "english": {
@@ -43,14 +59,22 @@
         "is it free",
         "is it still for rent",
         "is it still available",
-        "is the house still available"
+        "is the house still available",
+        "is it active",
+        "is it vacant",
+        "is it still for rents",
+        "is it still for lease"
       ],
       "info": [
         "information about the house",
         "information for the house",
         "information for the houses",
         "tell me more about the house",
-        "details about the house"
+        "details about the house",
+        "information about the houses",
+        "information about the home",
+        "information about the homes",
+        "information about the villa"
       ]
     }
   },
@@ -148,11 +172,11 @@
     "куќиве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

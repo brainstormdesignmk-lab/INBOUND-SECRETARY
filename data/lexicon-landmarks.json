@@ -18,6 +18,9 @@
         "кај Сити Мол",
         "кај Партизанска",
         "кај Ленинова",
+        "кај Железничка станицата",
+        "кај Железничка станици",
+        "кај Железничка станиците",
         "КАЈ ЦРНОГОРСКА АМБАСАДА",
         "КАЈ РАМПА",
         "КАЈ БРОЗ",
@@ -30,6 +33,9 @@
         "до Сити Мол",
         "до Партизанска",
         "до Ленинова",
+        "до Железничка станицата",
+        "до Железничка станици",
+        "до Железничка станиците",
         "ДО РУЗВЕЛТОВА",
         "ДО БЕВЕРЛИ",
         "ДО ЛИСКА"
@@ -40,7 +46,10 @@
         "близу Универзална",
         "близу Сити Мол",
         "близу Партизанска",
-        "близу Ленинова"
+        "близу Ленинова",
+        "близу Железничка станицата",
+        "близу Железничка станици",
+        "близу Железничка станиците"
       ],
       "pokraj+landmark": [
         "покрај Католичка",
@@ -48,7 +57,10 @@
         "покрај Универзална",
         "покрај Сити Мол",
         "покрај Партизанска",
-        "покрај Ленинова"
+        "покрај Ленинова",
+        "покрај Железничка станицата",
+        "покрај Железничка станици",
+        "покрај Железничка станиците"
       ],
       "near+landmark": [],
       "close_to+landmark": []
@@ -62,6 +74,8 @@
         "kaj City Mall",
         "kaj Partizanska",
         "kaj Leninova",
+        "kaj Zeleznicka stanicata",
+        "kaj Zeleznicka stanici",
         "KAJ DIMITAR",
         "KAJ CRNOGORSKA AMBASADA",
         "kaj kam market",
@@ -74,6 +88,8 @@
         "do City Mall",
         "do Partizanska",
         "do Leninova",
+        "do Zeleznicka stanicata",
+        "do Zeleznicka stanici",
         "DO BROZ",
         "DO ZELEZNICKA",
         "DO RAMPA",
@@ -85,7 +101,9 @@
         "blizu Univerzalna",
         "blizu City Mall",
         "blizu Partizanska",
-        "blizu Leninova"
+        "blizu Leninova",
+        "blizu Zeleznicka stanicata",
+        "blizu Zeleznicka stanici"
       ],
       "pokraj+landmark": [
         "pokraj Katolichka",
@@ -93,7 +111,9 @@
         "pokraj Univerzalna",
         "pokraj City Mall",
         "pokraj Partizanska",
-        "pokraj Leninova"
+        "pokraj Leninova",
+        "pokraj Zeleznicka stanicata",
+        "pokraj Zeleznicka stanici"
       ],
       "near+landmark": [],
       "close_to+landmark": []
@@ -109,13 +129,17 @@
         "near the Universal Hall",
         "near the City Mall",
         "near Partizanska",
-        "near Leninova"
+        "near Leninova",
+        "near the railway stations",
+        "near the Cities Mall"
       ],
       "close_to+landmark": [
         "close to the Catholic church",
         "close to the railway station",
         "close to the City Mall",
-        "close to Partizanska"
+        "close to Partizanska",
+        "close to the railway stations",
+        "close to the Cities Mall"
       ]
     }
   },
@@ -211,11 +235,11 @@
     "-и/-те/-ве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

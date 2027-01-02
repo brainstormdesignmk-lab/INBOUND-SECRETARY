@@ -149,7 +149,9 @@ test('[deferral] the flat that cannot share the day gets its OWN term next', asy
   await h.answer(84, 'MOZE', `${titleDay(DAY1)} во 18:00`);
   const probe = await h.answer(88, 'SAMO VO 12:00', `${titleDay(DAY1)} во 19:00`);
   assert.equal(probe, '', 'the route is not offered while a fitting hour exists');
-  assert.match(h.asks.at(-1) ?? '', /Клиентот не е во можност/u, `the follow-up shape for EB 88: ${h.asks.at(-1)}`);
+  // OPERATOR RULE (live [20:09]): the owner gave his OWN counter (12:00), so the
+  // connecting re-ask names his offer — never «Клиентот не е во можност».
+  assert.match(h.asks.at(-1) ?? '', /Вашиот предлог е .*12:00/u, `the follow-up names the owner's own offer for EB 88: ${h.asks.at(-1)}`);
   assert.match(h.asks.at(-1) ?? '', /20:00/u, h.asks.at(-1) ?? '');
 
   const second = await h.answer(88, 'SAMO VO 12:00', `${titleDay(DAY1)} во 20:00`);

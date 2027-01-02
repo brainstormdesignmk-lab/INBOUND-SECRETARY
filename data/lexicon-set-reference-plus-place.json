@@ -11,7 +11,9 @@
         "тие",
         "овие",
         "тиеве",
-        "овиеве"
+        "овиеве",
+        "оние",
+        "ониеве"
       ],
       "place_criterion": [
         "кај Прашка",
@@ -27,7 +29,11 @@
         "овие кај Прашка",
         "тие на Прашка",
         "тие до Прашка",
-        "тие кај Гологанов"
+        "тие кај Гологанов",
+        "тиеве кај Прашка",
+        "овиеве кај Прашка",
+        "оние кај Прашка",
+        "ониеве кај Прашка"
       ]
     },
     "latin": {
@@ -35,7 +41,9 @@
         "tie",
         "ovie",
         "tieve",
-        "ovieve"
+        "ovieve",
+        "onie",
+        "onieve"
       ],
       "place_criterion": [
         "kaj Prashka",
@@ -49,7 +57,11 @@
         "tie kaj Prashka",
         "ovie kaj Prashka",
         "tie na Prashka",
-        "tie kaj Gologanov"
+        "tie kaj Gologanov",
+        "tieve kaj Prashka",
+        "ovieve kaj Prashka",
+        "onie kaj Prashka",
+        "onieve kaj Prashka"
       ]
     },
     "english": {
@@ -69,7 +81,10 @@
         "these near Prashka",
         "those on Prashka",
         "those by Prashka",
-        "those near Gologanov"
+        "those near Gologanov",
+        "these on Prashka",
+        "these by Prashka",
+        "these near Gologanov"
       ]
     }
   },
@@ -161,11 +176,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

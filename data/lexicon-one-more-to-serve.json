@@ -11,7 +11,11 @@
         "покажи ми го и третиот",
         "дај ми го третиот",
         "сакам да го видам и третиот",
-        "прикажи ми го третиот"
+        "прикажи ми го третиот",
+        "дај да го видиш и третиот",
+        "дај да го види и третиот",
+        "дај да го видиме и третиот",
+        "дај да го видите и третиот"
       ],
       "one_more_show": [
         "покажи ми го уште едниот",
@@ -19,7 +23,11 @@
         "дај да го видам и останатиот",
         "покажи го преостанатиот",
         "сакам да го видам уште едниот",
-        "отвори го останатиот"
+        "отвори го останатиот",
+        "дај да го видиш и останатиот",
+        "дај да го види и останатиот",
+        "дај да го видиме и останатиот",
+        "дај да го видите и останатиот"
       ]
     },
     "latin": {
@@ -28,7 +36,11 @@
         "pokazi mi go i tretiot",
         "daj mi go tretiot",
         "sakam da go vidam i tretiot",
-        "prikazi mi go tretiot"
+        "prikazi mi go tretiot",
+        "daj da go vidish i tretiot",
+        "daj da go vidi i tretiot",
+        "daj da go vidime i tretiot",
+        "daj da go vidite i tretiot"
       ],
       "one_more_show": [
         "pokazi mi go uste edniot",
@@ -36,7 +48,11 @@
         "daj da go vidam i ostanatiot",
         "pokazi go preostanatiot",
         "sakam da go vidam uste edniot",
-        "otvori go ostanatiot"
+        "otvori go ostanatiot",
+        "daj da go vidish i ostanatiot",
+        "daj da go vidi i ostanatiot",
+        "daj da go vidime i ostanatiot",
+        "daj da go vidite i ostanatiot"
       ]
     },
     "english": {
@@ -45,14 +61,21 @@
         "show me the third one",
         "give me the third one too",
         "i want to see the third one",
-        "show the third one"
+        "show the third one",
+        "let me saw the third one too",
+        "let me seen the third one too",
+        "let me view the third one too",
+        "i wants to see the third one"
       ],
       "one_more_show": [
         "show me the one more",
         "show me the remaining one",
         "let me see the remaining one",
         "show the last remaining one",
-        "give me the remaining one"
+        "give me the remaining one",
+        "let me saw the remaining one",
+        "let me seen the remaining one",
+        "let me view the remaining one"
       ]
     }
   },
@@ -141,11 +164,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -14,25 +14,35 @@
         "колку е збирот на цените и 10% од цената",
         "пресметај ми збир на цените и 10% од цената",
         "збир на цените и 2% од цената",
-        "пресметај ми збир на цените плус 2% од цената"
+        "пресметај ми збир на цените плус 2% од цената",
+        "пресметај ми збир на цена и 2% од цената",
+        "пресметај ми збир на цената и 2% од цената"
       ],
       "sum_and_subtract": [
         "пресметај ми збир на цените и цената минус 10000",
         "збир на цените и цената минус 10000",
-        "пресметај ми збир на цените плус цената минус 10000"
+        "пресметај ми збир на цените плус цената минус 10000",
+        "пресметај ми збир на цена и цената минус 10000",
+        "пресметај ми збир на цената и цената минус 10000"
       ],
       "sum_and_multiply": [
         "пресметај ми збир на цените и цената помножена со 2",
         "збир на цените и цената помножена со 2",
-        "пресметај ми збир на цените и 2 пати цената"
+        "пресметај ми збир на цените и 2 пати цената",
+        "пресметај ми збир на цена и цената помножена со 2",
+        "пресметај ми збир на цената и цената помножена со 2"
       ],
       "sum_and_divide": [
         "пресметај ми збир на цените и цената поделена на 2",
-        "збир на цените и цената поделена на 2"
+        "збир на цените и цената поделена на 2",
+        "пресметај ми збир на цена и цената поделена на 2",
+        "пресметај ми збир на цената и цената поделена на 2"
       ],
       "sum_and_root": [
         "пресметај ми збир на цените и корен од 9",
-        "збир на цените и корен од 9"
+        "збир на цените и корен од 9",
+        "пресметај ми збир на цена и корен од 9",
+        "пресметај ми збир на цената и корен од 9"
       ]
     },
     "latin": {
@@ -41,21 +51,30 @@
         "kolku e zbirot na cenata i 10% od cenata",
         "zbir na cenite i 2% od cenata",
         "zbir na cenite plus 10% od cenata",
-        "suma na cenite i 2% od cenata"
+        "suma na cenite i 2% od cenata",
+        "presmetaj mi zbir na cena i 2% od cenata",
+        "presmetaj mi zbir na cenata i 2% od cenata"
       ],
       "sum_and_subtract": [
         "zbir na cenite i cenata minus 10000",
-        "suma na cenite i cenata minus 10000"
+        "suma na cenite i cenata minus 10000",
+        "zbir na cena i cenata minus 10000",
+        "zbir na cenata i cenata minus 10000"
       ],
       "sum_and_multiply": [
         "zbir na cenite i cenata pomnozena so 2",
-        "zbir na cenite i 2 pati cenata"
+        "zbir na cenite i 2 pati cenata",
+        "zbir na cena i cenata pomnozena so 2",
+        "zbir na cenata i cenata pomnozena so 2"
       ],
       "sum_and_divide": [
-        "zbir na cenite i cenata podelena na 2"
+        "zbir na cenite i cenata podelena na 2",
+        "zbir na cena i cenata podelena na 2",
+        "zbir na cenata i cenata podelena na 2"
       ],
       "sum_and_root": [
-        "zbir na cenite i koren od 9"
+        "zbir na cenite i koren od 9",
+        "zbir na cena i koren od 9"
       ]
     },
     "english": {
@@ -65,22 +84,27 @@
         "summ and 2%",
         "sum and 2%",
         "sum of the prices plus 2% of the price",
-        "sum and 10%"
+        "sum and 10%",
+        "sum of the price and 2% of the price"
       ],
       "sum_and_subtract": [
         "sum of the prices and price minus 10000",
-        "compute the sum of the prices and price minus 10000"
+        "compute the sum of the prices and price minus 10000",
+        "sum of the price and price minus 10000"
       ],
       "sum_and_multiply": [
         "sum of the prices and price times 2",
-        "sum of the prices and price multiplied by 2"
+        "sum of the prices and price multiplied by 2",
+        "sum of the price and price times 2"
       ],
       "sum_and_divide": [
-        "sum of the prices and price divided by 2"
+        "sum of the prices and price divided by 2",
+        "sum of the price and price divided by 2"
       ],
       "sum_and_root": [
         "sum of the prices and square root of 9",
-        "sum of the prices and root of 9"
+        "sum of the prices and root of 9",
+        "sum of the price and square root of 9"
       ]
     }
   },
@@ -172,11 +196,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

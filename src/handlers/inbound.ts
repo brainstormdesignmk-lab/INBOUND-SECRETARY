@@ -106,7 +106,7 @@ import {
   serviceLabel,  VISIT_TIME_QUESTION, VISIT_DAY_CHOICE_ASK, VISIT_SPLIT_ASK, visitDayAsk, OWNER_CHECK_ACK, PATIENCE_LINE,
   mergeOwnerTerm,
   FEE_GRACEFUL_CLOSE, SEE_YOU_THERE_ANSWER, QUEUED_CONFIRM, buildVisitConfirmation, buildContactAsk,
-  buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck, buildOwnerContactSourceAnswer, buildOwnerCommunicationDateAnswer, buildOwnerSystemEntryAnswer, buildOwnerQaAnswer, formatOwnerEnteredDate,
+  buildOwnerAsk, buildOwnerRouteAsk, buildOwnerFollowupAsk, buildOwnerRouteShiftAsk, buildOwnerAcceptFollowupAsk, buildOwnerCounterRelay, buildOwnerWholeDayRelay, buildOwnerAvailabilityAck, buildOwnerContactSourceAnswer, buildOwnerCommunicationDateAnswer, buildOwnerSystemEntryAnswer, buildOwnerQaAnswer, formatOwnerEnteredDate,
   buildOwnerAlternativeTimeAsk, buildOwnerAlternativeTimeHold,
   ownerPropertyLabels, buildWhereIsAnswer, feeLadder, buildFeeRule, buildFeeDecision, FALLBACKS, NO_MATCH_LINE, normalizeOwnerTime, renderVisitTerm,
   buildBusinessOfferLine, buildBusinessNearIntro, buildBusinessNoneNear,
@@ -879,7 +879,23 @@ const PLACE_CLASS_FAMILY_BY_KEY = ((): Map<string, Set<string>> => {
  *  is a name. Used by the coverage guard (may the tail be dropped?) and by
  *  `resolvePlace` (ask the map for the name without it). */
 export function placeClassFamily(word: string): Set<string> | undefined {
-  return PLACE_CLASS_FAMILY_BY_KEY.get(canonicalWordKey(toLatin(word)));
+  const direct = PLACE_CLASS_FAMILY_BY_KEY.get(canonicalWordKey(toLatin(word)));
+  if (direct) return direct;
+  // A DEFINITE CLASS WORD IS THE SAME CLASS (live [19:53] capture): the client
+  // said «БУЊАКОВЕЦ ТРГОВСКИОТ» — the map row is «Трговски Центар Буњаковец»,
+  // and the definite adjective «трговскиот» was not in the family, so the
+  // coverage guard refused the row the map lookup had already found. The
+  // definite endings are grammar, not identity: strip them from every class
+  // word (both scripts/mk endings) before the family lookup, so the whole
+  // class family (трговски/трговскиот, центар/центарот, мол/молот, …) works.
+  const latin = toLatin(word).toLowerCase().replace(/[^a-z0-9]/gu, '');
+  for (const suffix of ['iot', 'ata', 'eto', 'oto', 'ite', 'ot', 'ta', 'to', 'te']) {
+    if (latin.length <= suffix.length + 2 || !latin.endsWith(suffix)) continue;
+    const base = latin.slice(0, -suffix.length);
+    const hit = PLACE_CLASS_FAMILY_BY_KEY.get(canonicalWordKey(base));
+    if (hit) return hit;
+  }
+  return undefined;
 }
 
 /** Is this word a CLASS noun as a client would TYPE it (plain spelling, not the
@@ -891,6 +907,9 @@ export function isPlaceClassWord(word: string): boolean {
   const w = toLatin(String(word ?? '')).trim().toLowerCase();
   if (!w) return false;
   if (PLACE_CLASS_PLAIN.has(w)) return true;
+  for (const suffix of ['iot', 'ata', 'eto', 'oto', 'ite', 'ot', 'ta', 'to', 'te']) {
+    if (w.length > suffix.length + 2 && w.endsWith(suffix) && PLACE_CLASS_PLAIN.has(w.slice(0, -suffix.length))) return true;
+  }
   // A CLASS WORD IS STILL THE CLASS WORD WITH A SLIP («хоттел» for «хотел») —
   // the guard accepts it through the same one-slip budget, so the report must
   // count it too or a closable shape silently drops out of the sweep.
@@ -4560,6 +4579,12 @@ export class InboundHandler {
     // BLIXINA capture: the typo fell into helpful type_area_ref before the
     // nearby grammar could answer it).
     if (detectNearbyAsk(text)) return undefined;
+    // A DISTANCE / ADDRESS / WHERE-IS ASK IS NOT A HELPFUL PROPERTY-MATCH: the
+    // measurement lane owns it. «NA KOLKAVO RASTOJANIE E STANOT OD LJUBEN
+    // LAPE ?» matched type_area_ref with the area «колкаво растојание» and
+    // answered «Моментално немам стан во колкаво растојание…» instead of the
+    // measured distance.
+    if (isDistanceQuestion(text) || detectExactAddressAsk(text) || detectWhereIs(text)) return undefined;
     const s = session.slots;
     // CLASS H — a plot REQUEST phrase locks plac before any type question (the
     // English «plot» rows are not in the Cyrillic detectPlac family). Only the
@@ -5600,6 +5625,11 @@ export class InboundHandler {
     rawText: string,
   ): Promise<boolean> {
     if (isFeeTraffic(text) || detectFeeNag(text) || detectVisitCancellation(text)) return false;
+    // AN ADDRESS / LOCATION QUESTION IS NOT A NEW SEARCH REFERENCE: the
+    // interrupted-serve helpful lane parsed «ADRESATA NA NEDVIZNOSTA» as the
+    // area criterion «new_criterion_area» and answered «немам опција» instead
+    // of the exact-address privacy ladder. The location lanes own it.
+    if (detectExactAddressAsk(text) || detectWhereIs(text)) return false;
     // A live visit booking owns its calendar date and visit-order turns: the
     // interrupted helpful lane must not read «NA VTORI JANUAR» as a place or
     // «VRATI SE NA POSETATA NA 66 I 69» as a no-option search miss.
@@ -7276,6 +7306,15 @@ export class InboundHandler {
     // CLASS single-property-visit-ask: a WHEN question about one flat belongs
     // to the visit-timing lane, never to the property-match/info resolver.
     if (detectSinglePropertyVisitAsk(text)) return undefined;
+    // ADDRESS / LOCATION DEMANDS keep their own ladder (and typo variants
+    // like «ADRESATA NA NEDVIZNOSTA» must never become an area criterion).
+    if (detectExactAddressAsk(text) || detectWhereIs(text)) return undefined;
+    // AN AREA CONFIRMATION / LOCATION ASK IS THE POI-CONFIRM LANE'S TURN, never
+    // a helpful-property recall: «во Маџар Маало ли е станот? покажи ми
+    // локација» matched type_area_ref and served EB 91's card (with an
+    // availability question) instead of confirming the area + nearby rotation.
+    if (isPoiConfirmQuestion(text)
+      && (detectLocationConfirm(text) || /(?:локаци|адрес|lokaci|adres|location|address)/iu.test(text))) return undefined;
     // A LIVE VISIT BOOKING OWNS ITS DATE/ORDER TURNS: «NA VTORI JANUAR VO 6»
     // and «VRATI SE NA POSETATA NA 66 I 69» must never be read as a place or a
     // property-match search miss (the 2026-12-29 capture).
@@ -8483,7 +8522,7 @@ export class InboundHandler {
       }
       void this.finishChain(session); return;
     }
-    const asked: Array<{ eb: number; hour: number; priorTerm?: string }> = [];
+    const asked: Array<{ eb: number; hour: number; priorTerm?: string; priorCounterTerm?: string }> = [];
     // THE FIRST OWNER ASKED IS THE FIRST FLAT HE NAMED (the [14:36] capture):
     // the route solver's order is the solver's, and a client who said «76 и 50»
     // heard the owner of 50 answer while 76 — the flat the conversation was
@@ -8505,6 +8544,10 @@ export class InboundHandler {
       const priorTerm = (stop.asks ?? 0) > 0 && stop.askedHour !== undefined
         ? this.chainTermFor(plan, stop.askedHour)
         : undefined;
+      // THE OWNER'S OWN LAST COUNTER survives the solver re-ask so the
+      // connecting question names HIS offer, never a fabricated client refusal
+      // of the client's original proposed hour (live [20:09] capture).
+      const priorCounterTerm = (stop.asks ?? 0) > 0 ? stop.counteredTerm : undefined;
       stop.status = 'asked';
       stop.availabilityOnly = undefined;
       stop.asks = (stop.asks ?? 0) + 1;
@@ -8512,7 +8555,7 @@ export class InboundHandler {
       stop.askedHour = ask.hour;
       stop.askedHours = [...(stop.askedHours ?? []), ask.hour];
       stop.pendingHour = undefined;
-      asked.push({ eb: ask.eb, hour: ask.hour, priorTerm });
+      asked.push({ eb: ask.eb, hour: ask.hour, priorTerm, ...(priorCounterTerm ? { priorCounterTerm } : {}) });
       // ONE OWNER AT A TIME (the owner's 2026-12-07 protocol: «FIRST SHE ASKS
       // THE FIRST OWNER AND CHATS WITH HIM … OK HE ASKS THE SECOND ONE»). The
       // whole round used to go out in one burst, which put two owners on the
@@ -8551,6 +8594,7 @@ export class InboundHandler {
       const stop = plan.stops.find(s => s.eb === ask.eb);
       void this.runOwnerCheck(session, ask.eb, this.chainTermFor(plan, ask.hour), {
         firstAsk: stop?.asks === 1, route: true, priorTerm: ask.priorTerm,
+        ...(ask.priorCounterTerm ? { priorCounterTerm: ask.priorCounterTerm } : {}),
       });
     }
     this.armChainWatchdog(session.chatId);
@@ -8582,6 +8626,7 @@ export class InboundHandler {
     if (verdict.status === 'ok') {
       stop.status = 'ok';
       stop.availabilityOnly = undefined;
+      stop.counteredTerm = undefined;
       stop.hours = consentHours && consentHours.length > 0 ? consentHours : [stop.askedHour ?? plan.targetHour];
       console.log(`[slot-offer] owner ${eb} consent=${explicitConsent ? (explicitConsent.allDay ? 'all-day' : `${explicitConsent.from}-${explicitConsent.to}`) : 'single-hour'} hours=${(stop.hours ?? []).join(',')}`);
     } else if (verdict.status === 'available') {
@@ -8636,6 +8681,7 @@ export class InboundHandler {
           // owner is re-asked; 21:03 has no full hour left in the 09–21 window
           // and the stop is dropped. No unconfirmed hour is ever marked ok.
           const laterHour = when.getHours() + 1;
+          stop.counteredTerm = phrase;
           stop.hours = [];
           if (laterHour <= 21) {
             stop.status = 'pending';
@@ -8648,6 +8694,7 @@ export class InboundHandler {
           }
         } else {
           stop.status = 'counter';
+          stop.counteredTerm = phrase;
           stop.hours = consentHours && consentHours.length > 0 ? consentHours : [when.getHours()];
         }
       } else {
@@ -10899,6 +10946,12 @@ export class InboundHandler {
     // question with the old viewing/remainder pair. The timing lane owns it and
     // clears the stale records.
     if (detectSinglePropertyVisitAsk(text)) return false;
+    // AN ADDRESS / LOCATION QUESTION IS NOT AN ANSWER TO THE PENDING PAIR:
+    // the [11:57] capture «ТОЧНАТА АДРЕСА АКО МОЖЕ» after a served pair was
+    // swallowed by the two-target clarification (the «може» in «ако може»
+    // read as agreement) instead of reaching the EXACT_ADDRESS ladder. The
+    // location/address lane keeps its own turn; pending questions stay intact.
+    if (detectExactAddressAsk(text) || detectWhereIs(text)) return false;
     // A fee / contact / visit-time question keeps its existing lane contract.
     if (pending.every(q => q.kind === 'fee_agreement' || q.kind === 'contact_owner' || q.kind === 'visit_time')) {
       session.pendingQuestions = undefined;
@@ -30660,6 +30713,18 @@ ${contactReminder}`;
     // several owners, and the chat's live eb is whichever was asked LAST — the
     // answer to «is it today?» must quote THIS owner's term, not another flat's.
     const liveEb = subjectEb ?? session.slots.propertyId ?? session.slots.interestedPropertyId;
+    // THE PENDING VISIT-TERM QUESTION (computed before every owner-fact branch:
+    // pure contact/date/system-entry answers must end with the same pending ask
+    // as every other owner answer — live [20:01]/[20:04] captures).
+    const ownerEb = liveEb;
+    const term = (ownerEb !== undefined ? this.routeTermFor(session, ownerEb) : undefined)
+      ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
+    const shownTerm = term ? normalizeOwnerTime(term) : '';
+    const eb = ownerEb;
+    const prop = eb !== undefined ? ` (Евидентен број ${eb})` : '';
+    const askAgain = !shownTerm
+      ? `Прашав дали е достапна недвижноста${prop} за посета. Дали е слободна, и кој термин Ви одговара?`
+      : `Прашав дали Ви одговара посета во ${shownTerm}${prop}. Дали е слободен тој термин?`;
     // THE OWNER'S OWN CONTACT-SOURCE / ENTRY-DATE QUESTIONS (18:01 capture):
     // answered from the agency system for THIS owner's EB before any state gate
     // (the question is not a verdict and the client hears nothing).
@@ -30706,8 +30771,14 @@ ${contactReminder}`;
             ? `Забележав дека недвижноста (Евидентен број ${liveEb}) е продадена.`
             : `Забележав дека недвижноста (Евидентен број ${liveEb}) повеќе не е достапна.`);
         }
+        return parts.join(' ');
       }
-      return parts.join(' ');
+      // THE REASON OF THE CONTACT STAYS ON THE SAME TURN (live [20:01]): a
+      // pure contact-source / date / system-entry answer must not close the
+      // sentence without the pending visit-term question — the owner must not
+      // forget why the agency contacted him. Same askAgain every other owner
+      // answer carries.
+      return `${parts.join(' ')} ${askAgain}`.trim();
     }
     // THE OWNER ASKS WHO WILL RENT IT (the #4 field request, 2026-11-12).
     //
@@ -30781,15 +30852,6 @@ ${contactReminder}`;
     // evening hour; the check stays open.
     const workReason = !isOwnerQuestion(text) && isOwnerWorkReason(text) && !detectOwnerVerdict(text, session.slots.visitTime ?? '');
     if (!isOwnerQuestion(text) && !greetingOnly && !availabilityOnly && !workReason) return undefined;
-    const ownerEb = liveEb;
-    const term = (ownerEb !== undefined ? this.routeTermFor(session, ownerEb) : undefined)
-      ?? session.slots.ownerAskTime ?? session.slots.visitTime ?? '';
-    const shownTerm = term ? normalizeOwnerTime(term) : '';
-    const eb = ownerEb;
-    const prop = eb !== undefined ? ` (Евидентен број ${eb})` : '';
-    const askAgain = !shownTerm
-      ? `Прашав дали е достапна недвижноста${prop} за посета. Дали е слободна, и кој термин Ви одговара?`
-      : `Прашав дали Ви одговара посета во ${shownTerm}${prop}. Дали е слободен тој термин?`;
     // THE OWNER'S INFORMATIONAL FOLLOW-UP (ANA protocol reuse): answer the
     // question from the approved owner-Q&A pools, then repeat the pending
     // availability/term ask. State, the pending check and the client all stay
@@ -31248,7 +31310,7 @@ ${contactReminder}`;
     return ack;
   }
 
-  private async runOwnerCheck(session: ChatSession, eb: number, proposedTime: string, opts: { firstAsk?: boolean; route?: boolean; priorTerm?: string } = {}): Promise<void> {
+  private async runOwnerCheck(session: ChatSession, eb: number, proposedTime: string, opts: { firstAsk?: boolean; route?: boolean; priorTerm?: string; priorCounterTerm?: string } = {}): Promise<void> {
     try {
       // NOTHING INCOMPLETE REACHES THE OWNER (the [10:06] capture, last line of
       // defence): every caller is meant to gate on isCompleteVisitTerm, but this
@@ -31339,9 +31401,10 @@ ${contactReminder}`;
       // asked last comes from the stop itself. Without it a SECOND question to
       // the same owner re-read as a first ask — the three-sentence intro again.
       const priorAsk = opts.route
-        ? opts.priorTerm
+        ? (opts.priorCounterTerm ?? opts.priorTerm)
         : opts.firstAsk ? undefined : (session.slots.ownerCounterTime ?? session.slots.ownerAskTime);
       const isFollowup = !!priorAsk && !!askTime && priorAsk !== askTime;
+      const routeShiftFromOwner = opts.route === true && !!opts.priorCounterTerm;
       // ACCEPTANCE follow-up (the [01:07] capture): an OPEN whole-day counter
       // means the client's completed term accepts the owner's own proposal —
       // the refusal-shaped follow-up asserted a refusal that never happened.
@@ -31381,7 +31444,12 @@ ${contactReminder}`;
         // read «Клиентот не е во можност за посета во Среда во 6» — the raw
         // counter with a naked 6 where 18:00 belongs. Both halves of the
         // sentence go through the ONE renderer (see renderVisitTerm).
-        ? buildOwnerFollowupAsk(renderVisitTerm(priorAsk), renderVisitTerm(askTime))
+        // A ROUTE-SHIFT AFTER THE OWNER'S OWN COUNTER is an acceptance/connect
+        // question (live [20:09]): never blame the client for the hour HE
+        // proposed and the owner refused.
+        ? (routeShiftFromOwner
+          ? buildOwnerRouteShiftAsk(renderVisitTerm(opts.priorCounterTerm!), renderVisitTerm(askTime))
+          : buildOwnerFollowupAsk(renderVisitTerm(priorAsk), renderVisitTerm(askTime)))
         : routeAsk
           ? ownerLabels
             ? buildOwnerRouteAsk(eb, askTime, { eb, proposedTime: askTime, propertyType: ownerLabels.type, propertyTypeDef: ownerLabels.def, possessive: ownerLabels.possessive, dostapen: ownerLabels.dostapen, relative: ownerLabels.relative, entered: ownerLabels.entered })
@@ -31757,6 +31825,9 @@ ${contactReminder}`;
       const termText = rawTerm ? normalizeOwnerTime(rawTerm) : '';
       const cleanFmt = cleanNew.toLocaleString('en-US');
       const agencyFmt = newFinal.toLocaleString('en-US');
+      // Owner/client copy uses the Macedonian price format (204.000), the same
+      // as every other client sentence; the operator log keeps en-US commas.
+      const cleanMk = cleanNew.toLocaleString('mk-MK');
       const awaiting = { ...(session.slots.ownerPriceNoticeAwaiting ?? {}) };
       delete awaiting[eb];
       session.slots.ownerPriceNoticeAwaiting = Object.keys(awaiting).length > 0 ? awaiting : undefined;
@@ -31772,8 +31843,8 @@ ${contactReminder}`;
       session.state = 'owner_checking';
       const clientMsg = `Евидентен број ${eb} е сè уште достапен. ${buildPriceChangeNotice(eb, oldFinal ?? undefined, newFinal)}`;
       const ask = rawTerm
-        ? `Забележав новата чиста цена ${cleanFmt} евра и дека станот е сè уште достапен. Предложениот термин за посета е ${termText}. Дали Ви одговара тој термин, или имате друг предлог?`
-        : `Забележав новата чиста цена ${cleanFmt} евра и дека станот е сè уште достапен. Кој ден и час Ви одговараат за посета на Евидентен број ${eb}?`;
+        ? `Забележав новата чиста цена ${cleanMk} евра и дека станот е сè уште достапен. Предложениот термин за посета е ${termText}. Дали Ви одговара тој термин, или имате друг предлог?`
+        : `Забележав новата чиста цена ${cleanMk} евра и дека станот е сè уште достапен. Кој ден и час Ви одговараат за посета на Евидентен број ${eb}?`;
       this.logOwnerExchange(session, eb, { ...verdict, status: 'available', ownerTime: rawTerm || undefined }, clientMsg);
       pushHistory(session, { role: 'assistant', text: clientMsg }, this.cfg.maxHistory);
       this.onOwnerAsk?.(chatId, eb, ask);
@@ -31789,6 +31860,8 @@ ${contactReminder}`;
     const termText = rawTerm ? normalizeOwnerTime(rawTerm) : '';
     const cleanFmt = cleanNew.toLocaleString('en-US');
     const agencyFmt = newFinal.toLocaleString('en-US');
+    const cleanMk = cleanNew.toLocaleString('mk-MK');
+    const agencyMk = newFinal.toLocaleString('mk-MK');
     const decision = verdict.termDecision ?? classifyOwnerPriceTermDecision(raw, rawTerm);
     const awaiting = { ...(session.slots.ownerPriceNoticeAwaiting ?? {}) };
     if (decision === 'unaddressed') {
@@ -31805,8 +31878,8 @@ ${contactReminder}`;
       session.slots.priceChangePending = undefined;
       session.state = 'owner_checking';
       const ask = rawTerm
-        ? `Забележав новата чиста цена ${cleanFmt} евра. Предложениот термин за посета е ${termText}. Дали Ви одговара тој термин, или имате друг предлог?`
-        : `Забележав новата чиста цена ${cleanFmt} евра. Кој ден и час Ви одговараат за посета на Евидентен број ${eb}?`;
+        ? `Забележав новата чиста цена ${cleanMk} евра. Предложениот термин за посета е ${termText}. Дали Ви одговара тој термин, или имате друг предлог?`
+        : `Забележав новата чиста цена ${cleanMk} евра. Кој ден и час Ви одговараат за посета на Евидентен број ${eb}?`;
       this.onOwnerAsk?.(chatId, eb, ask);
       this.rememberOwnerLine(chatId, ask);
       this.logOwnerAskLine(session, eb, { ...verdict, status: 'counter', ownerTime: rawTerm || undefined }, ask);
@@ -31830,7 +31903,7 @@ ${contactReminder}`;
       pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
       this.deps.sessions.set(session);
       await this.sendRaw(session, reply);
-      return `Забележав новата чиста цена ${cleanFmt} евра (агенциска ${agencyFmt} евра) и термин ${verdict.ownerTime} за Евидентен број ${eb}. Клиентот е информиран за корекцијата и за предлогот.`;
+      return `Забележав новата чиста цена ${cleanMk} евра (агенциска ${agencyMk} евра) и термин ${verdict.ownerTime} за Евидентен број ${eb}. Клиентот е информиран за корекцијата и за предлогот.`;
     }
     if (decision === 'negated' || decision === 'counter') {
       const refusedTime = renderVisitTerm(rawTerm);
@@ -31860,19 +31933,19 @@ ${contactReminder}`;
       pushHistory(session, { role: 'assistant', text: reply }, this.cfg.maxHistory);
       this.deps.sessions.set(session);
       await this.sendRaw(session, reply);
-      return `Забележав новата чиста цена ${cleanFmt} евра (агенциска ${agencyFmt} евра). Сопственикот не е слободен за предложениот термин; клиентот е информиран.`;
+      return `Забележав новата чиста цена ${cleanMk} евра (агенциска ${agencyMk} евра). Сопственикот не е слободен за предложениот термин; клиентот е информиран.`;
     }
     session.slots.priceChangePending = true;
     if (rawTerm) session.slots.ownerTime = rawTerm;
     session.state = 'time_confirm';
-    const clientMsg = `Евидентен број ${eb} е достапен и возможна е посета${termText ? ` во ${termText}` : ''}. Морам да ве информирам дека сопственикот има корекција на цената која сега изнесува ${agencyFmt} евра. Дали сте сеуште заинтересирани за посета?`;
+    const clientMsg = `Евидентен број ${eb} е достапен и возможна е посета${termText ? ` во ${termText}` : ''}. Морам да ве информирам дека сопственикот има корекција на цената која сега изнесува ${agencyMk} евра. Дали сте сеуште заинтересирани за посета?`;
     this.logOwnerExchange(session, eb, { ...verdict, status: 'ok', ownerTime: rawTerm || verdict.ownerTime }, clientMsg);
     pushHistory(session, { role: 'assistant', text: clientMsg }, this.cfg.maxHistory);
     this.deps.sessions.set(session);
     this.settleOwnerBus(chatId, eb);
     await this.sendRaw(session, clientMsg);
     console.log(`[owner-price-change] owner price change caught: the new clean price ${cleanFmt}; the agency price ${agencyFmt} (clean + 2%); the client informed; the visit offered; eb=${eb}; control=${localControlDate()}; form=${verdict.answerForm ?? ''}`);
-    return `Забележав новата чиста цена ${cleanFmt} евра. Агенциската цена е ${agencyFmt} евра. Клиентот е информиран за корекцијата и е прашан дали е заинтересиран за посета.`;
+    return `Забележав новата чиста цена ${cleanMk} евра. Агенциската цена е ${agencyMk} евра. Клиентот е информиран за корекцијата и е прашан дали е заинтересиран за посета.`;
   }
 
   /** CLASS owner-price-change COMBINED form on a live route: the owner gave a

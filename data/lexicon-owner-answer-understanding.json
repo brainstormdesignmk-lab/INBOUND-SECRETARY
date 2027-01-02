@@ -25,7 +25,9 @@
         "во ред, во 7",
         "во 7, може",
         "во 7 ми одговара",
-        "во 7 сум слободен"
+        "во 7 сум слободен",
+        "во 7 час",
+        "во 7 часови"
       ],
       "different_clock_counter": [
         "во 6",
@@ -39,7 +41,9 @@
         "не можам, во 6",
         "во 6, не во 7",
         "во 6 ми одговара",
-        "во 18 часот"
+        "во 18 часот",
+        "во 6 час",
+        "во 6 часови"
       ],
       "earlier_clock_counter": [
         "не можам во 6 малце порано 5 би ми одговарало",
@@ -50,7 +54,9 @@
         "не можам во 18:00 малце порано 17:00",
         "не можам во 18:00, порано во 17:00",
         "не можам во 6, 5 ми одговара",
-        "во 6 не можам, порано во 5"
+        "во 6 не можам, порано во 5",
+        "не можеш во 6 малце порано 5 би ми одговарало",
+        "не може во 6 малце порано 5 би ми одговарало"
       ],
       "agreement_yes": [
         "да",
@@ -65,7 +71,9 @@
         "да, може",
         "во ред, може",
         "секако",
-        "океј"
+        "океј",
+        "можеш",
+        "можеме"
       ],
       "refusal_counter": [
         "не можам",
@@ -74,7 +82,8 @@
         "не ми одговара терминот",
         "не",
         "невозможно",
-        "не тој термин"
+        "не тој термин",
+        "не можеш"
       ],
       "agreement_that_time": [
         "може тоа време",
@@ -83,7 +92,8 @@
         "да, тоа време",
         "во ред тоа време",
         "може тоа времето",
-        "тоа време е во ред"
+        "тоа време е во ред",
+        "можам тоа време"
       ],
       "refusal_question_counter": [
         "не можам тогаш, дали ви одговара 5",
@@ -95,7 +105,8 @@
         "не можам тогаш, дали може во 5",
         "не можам, дали ви одговара 5 часот",
         "не можам тогаш, би ви одговарало 5",
-        "не можам тогаш, дали ви пасува 5"
+        "не можам тогаш, дали ви пасува 5",
+        "не можеш тогаш, дали ви одговара 5"
       ]
     },
     "latin": {
@@ -113,7 +124,8 @@
         "vo red, vo 7",
         "vo 7, moze",
         "vo 7 mi odgovara",
-        "vo 7 sum sloboden"
+        "vo 7 sum sloboden",
+        "vo 7 chas"
       ],
       "different_clock_counter": [
         "vo 6",
@@ -127,7 +139,8 @@
         "ne mozam, vo 6",
         "vo 6, ne vo 7",
         "vo 6 mi odgovara",
-        "vo 18 casot"
+        "vo 18 casot",
+        "vo 6 chas"
       ],
       "earlier_clock_counter": [
         "nemozam vo 6 malce porano 5 bi mi odgovaralo",
@@ -138,7 +151,8 @@
         "ne mozam vo 18:00 malce porano 17:00",
         "ne mozam vo 18:00, porano vo 17:00",
         "ne mozam vo 6, 5 mi odgovara",
-        "vo 6 ne mozam, porano vo 5"
+        "vo 6 ne mozam, porano vo 5",
+        "ne mozhesh vo 6 malku porano 5 bi mi odgovaralo"
       ],
       "agreement_yes": [
         "da",
@@ -153,7 +167,8 @@
         "da, moze",
         "vo red, moze",
         "sekako",
-        "okej"
+        "okej",
+        "mozham"
       ],
       "refusal_counter": [
         "ne mozam",
@@ -162,7 +177,8 @@
         "ne mi odgovara terminot",
         "ne",
         "nemozno",
-        "ne toj termin"
+        "ne toj termin",
+        "ne mozhesh"
       ],
       "agreement_that_time": [
         "moze toa vreme",
@@ -171,7 +187,8 @@
         "da, toa vreme",
         "vo red toa vreme",
         "moze toa vremeto",
-        "toa vreme e vo red"
+        "toa vreme e vo red",
+        "mozham toa vreme"
       ],
       "refusal_question_counter": [
         "ne mozam togas, dali vi odgovara 5",
@@ -183,7 +200,8 @@
         "ne mozam togas, dali moze vo 5",
         "ne mozam, dali vi odgovara 5 casot",
         "ne mozam togas, bi vi odgovaralo 5",
-        "ne mozam togas, dali vi pasuva 5"
+        "ne mozam togas, dali vi pasuva 5",
+        "ne mozhesh togas, dali vi odgovara 5"
       ]
     },
     "english": {
@@ -200,7 +218,8 @@
         "yes, at 7",
         "ok, at 7",
         "at 7 works",
-        "7 o clock"
+        "7 o clock",
+        "at 7 the hours"
       ],
       "different_clock_counter": [
         "at 6",
@@ -213,7 +232,8 @@
         "i cannot at 7, i can at 6",
         "not at 7, at 6",
         "at 6 instead",
-        "6 o clock"
+        "6 o clock",
+        "i could at 6"
       ],
       "earlier_clock_counter": [
         "i cannot at 6, earlier at 5",
@@ -221,7 +241,8 @@
         "cannot at 6, a little earlier at 5",
         "not at 6, earlier at 5 works for me",
         "i can not at 6, earlier at 5",
-        "cannot do 6, 5 earlier works for me"
+        "cannot do 6, 5 earlier works for me",
+        "cannot at 6, a small earlier at 5"
       ],
       "agreement_yes": [
         "yes",
@@ -243,7 +264,8 @@
         "cannot",
         "that does not work",
         "i cannot do that time",
-        "no, that time does not work"
+        "no, that time does not work",
+        "not have"
       ],
       "agreement_that_time": [
         "yes, that time",
@@ -251,7 +273,8 @@
         "that time is fine",
         "that time is ok",
         "yes that time is fine",
-        "that time works for me too"
+        "that time works for me too",
+        "yes, that hour"
       ],
       "refusal_question_counter": [
         "i cannot then, does 5 work for you",
@@ -263,7 +286,8 @@
         "i cannot then, is 5 ok",
         "i cant then, does 5 work",
         "not possible then, does 5 work for you",
-        "i cannot then, would 5 suit you"
+        "i cannot then, would 5 suit you",
+        "i cannot do that hour, does 5 work for you"
       ]
     }
   },
@@ -352,11 +376,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15629,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 469,
-    "drift_lines": 191003,
-    "chat_rows": 1043,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -11,10 +11,29 @@
     "cyrillic": {
       "type": [
         "куќа",
+        "куќичка",
+        "куќиче",
+        "вила",
         "стан",
+        "станче",
+        "станчиња",
+        "апартман",
+        "апартманче",
+        "апартманчето",
+        "апартманчиња",
+        "дуплекс",
         "гарсоњера",
+        "гарсоњерче",
+        "студио",
         "деловен простор",
-        "плац"
+        "локал",
+        "локалче",
+        "дуќан",
+        "дуќанче",
+        "бутик",
+        "плац",
+        "плацче",
+        "земјиште"
       ],
       "type_region": [
         "куќа кај Католичка",
@@ -46,10 +65,29 @@
     "latin": {
       "type": [
         "kukja",
+        "kukjichka",
+        "kukjiche",
+        "vila",
         "stan",
+        "stanche",
+        "stanchinja",
+        "apartman",
+        "apartmanche",
+        "apartmance",
+        "apartmancheto",
+        "duplex",
         "garsonjera",
+        "garsonjerche",
+        "studio",
         "deloven prostor",
-        "plac"
+        "lokal",
+        "lokalche",
+        "dukjan",
+        "dukjanche",
+        "butik",
+        "plac",
+        "placche",
+        "zemjiste"
       ],
       "type_region": [
         "kukja kaj Katolichka",
@@ -81,11 +119,23 @@
     "english": {
       "type": [
         "house",
+        "houses",
+        "home",
+        "villa",
         "apartment",
+        "apartments",
         "flat",
+        "flats",
         "studio",
+        "duplex",
+        "condo",
         "business premises",
-        "land"
+        "office",
+        "shop",
+        "store",
+        "warehouse",
+        "land",
+        "plot"
       ],
       "type_region": [
         "house near the Catholic church",
@@ -207,11 +257,11 @@
     "kukjive"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

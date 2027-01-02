@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { canonicalFold } from '../src/llm/variants';
 import { loadTypoFile, tableRows, detectScriptOf, ebsIn } from './class-table-harness';
 import { makeSixHandler, seedSix } from './six-fixture';
+import { detectListAppendAction } from '../src/llm/listAppend';
 
 const file = loadTypoFile('list-append');
 const rows = tableRows(file);
@@ -54,6 +55,23 @@ test('class 5: an empty set X acknowledges the list is unchanged and offers the 
     assert.ok(out.includes(cf('листата останува иста')), `${msg} → acknowledges unchanged list: ${reply}`);
     assert.ok(out.includes(cf('прошириме пребарувањето')), `${msg} → offers search expansion: ${reply}`);
     assert.deepEqual(s.slots.comparisonList?.ids, [95, 77], `${msg} → record unchanged`);
+  }
+});
+
+test('class 5: ordinary English address asks are never a list-append action', () => {
+  // «add» folds into адд and is a substring of address (аддресс), «give» folds
+  // into гие and contains ги — the old compact fallback read both as an append
+  // verb + plural pronoun and served the comparison table instead of the
+  // address privacy protocol.
+  for (const t of [
+    'give me the address', 'GIVE ME THE ADDRESS', 'give me the address?',
+    'can you give me the exact address', 'givemetheaddress', 'canyougivemetheexactaddress',
+    'what is the address of the flat', 'address please',
+  ]) {
+    assert.equal(detectListAppendAction(t), false, `address ask is not list-append: ${t}`);
+  }
+  for (const t of ['стави ги во листата', 'додај ги', 'add them', 'put them in the list', 'ставигиволистата']) {
+    assert.equal(detectListAppendAction(t), true, `real append action still detected: ${t}`);
   }
 });
 

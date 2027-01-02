@@ -46,7 +46,11 @@
         "каков е статусот",
         "дали е слободен",
         "дали е слободна",
-        "достапен ли е уште"
+        "достапен ли е уште",
+        "што е со него . продадена или ?",
+        "што е со него . продадено или ?",
+        "што е со него . продадени или ?",
+        "продадена или"
       ],
       "release_date_question": [
         "кога ќе биде слободен",
@@ -62,7 +66,11 @@
         "од кога е слободен",
         "од кога ќе биде слободен",
         "кога повторно ќе биде достапен",
-        "кога излегува од оглас"
+        "кога излегува од оглас",
+        "кога ќе биде слободно",
+        "кога ќе биде слободни",
+        "кога ќе биде слободноста",
+        "кога ќе биде достапно"
       ]
     },
     "latin": {
@@ -107,7 +115,11 @@
         "kakov e statusot",
         "dali e sloboden",
         "dali e slobodna",
-        "dostapen li e uste"
+        "dostapen li e uste",
+        "sto e so nego . prodadena ili ?",
+        "sto e so nego . prodadeno ili ?",
+        "sto e so nego . prodadeni ili ?",
+        "shto e so nego . prodadena ili ?"
       ],
       "release_date_question": [
         "koga kje bide sloboden",
@@ -123,7 +135,11 @@
         "od koga e sloboden",
         "od koga kje bide sloboden",
         "koga povtorno kje bide dostapen",
-        "koga izleguva od oglas"
+        "koga izleguva od oglas",
+        "koga kje bide slobodno",
+        "koga kje bide slobodni",
+        "koga kje bide slobodnosta",
+        "koga kje bide dostapno"
       ]
     },
     "english": {
@@ -151,7 +167,11 @@
         "i saw it on the listing",
         "i saw it on the website",
         "i saw it in the ad",
-        "i saw it on your site"
+        "i saw it on your site",
+        "what about the apartment",
+        "what about the apartments",
+        "what about the flats",
+        "sold or withdrawn at owners's request"
       ],
       "release_date_question": [
         "when will it be free",
@@ -162,7 +182,11 @@
         "from what date will it be free",
         "what date will it be free",
         "is it free",
-        "when is it free again"
+        "when is it free again",
+        "when will it be available",
+        "when will it be vacant",
+        "when will it be active again",
+        "when does it become active"
       ]
     }
   },
@@ -261,11 +285,11 @@
     "-от/-та"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

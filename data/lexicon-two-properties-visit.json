@@ -15,7 +15,11 @@
         "прашај за овие 82 и 84",
         "прашај за овие два 82 и 84",
         "прашај за 82 и за 84",
-        "кажи ми за 82 и 84"
+        "кажи ми за 82 и 84",
+        "тогаш прашам за овој 82 и за 84",
+        "тогаш прашаш за овој 82 и за 84",
+        "тогаш праша за овој 82 и за 84",
+        "тогаш прашаме за овој 82 и за 84"
       ],
       "pair_numbers": [
         "82 и 84",
@@ -34,7 +38,11 @@
         "закажи посета за двата",
         "организирај ги",
         "организирај посета за двете",
-        "договори посета за двете"
+        "договори посета за двете",
+        "договор ги",
+        "договорот ги",
+        "договорите ги",
+        "договор ги двете"
       ],
       "both_marker": [
         "двете",
@@ -55,7 +63,11 @@
         "prashaj za ovie 82 i 84",
         "prashaj za ovie dva 82 i 84",
         "prashaj za 82 i za 84",
-        "kazi mi za 82 i 84"
+        "kazi mi za 82 i 84",
+        "togash prasham za ovoj 82 i za 84",
+        "togash prashash za ovoj 82 i za 84",
+        "togash prasha za ovoj 82 i za 84",
+        "togash prashame za ovoj 82 i za 84"
       ],
       "pair_numbers": [
         "82 i 84",
@@ -74,7 +86,11 @@
         "zakazi poseta za dvata",
         "organiziraj gi",
         "organiziraj poseta za dvete",
-        "dogovori poseta za dvete"
+        "dogovori poseta za dvete",
+        "dogovor gi",
+        "dogovorot gi",
+        "dogovorite gi",
+        "dogovor gi dvete"
       ],
       "both_marker": [
         "dvete",
@@ -92,7 +108,11 @@
         "ask about 82 and 84",
         "ask for this 82 and 84",
         "ask for both 82 and 84",
-        "tell me about 82 and 84"
+        "tell me about 82 and 84",
+        "asks for 82 and 84",
+        "question for 82 and 84",
+        "asks for this 82 and for 84",
+        "question for this 82 and for 84"
       ],
       "pair_numbers": [
         "82 and 84",
@@ -111,7 +131,10 @@
         "book both visits",
         "book the visit for both",
         "organize them",
-        "schedule them"
+        "schedule them",
+        "arrange the view for both",
+        "arrange the look at for both",
+        "arrange the viewing for both"
       ],
       "both_marker": [
         "both",
@@ -119,7 +142,8 @@
         "the two",
         "these two",
         "the pair",
-        "both together"
+        "both together",
+        "those two"
       ]
     }
   },
@@ -208,11 +232,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

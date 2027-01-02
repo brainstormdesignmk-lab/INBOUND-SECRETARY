@@ -148,7 +148,10 @@ test('owner asks OD KADE VI E MOJOT BROJ ? → agency-system answer with the sub
   const res = await h.handler.ownerMessage(chatId, 'OD KADE VI E MOJOT BROJ ?', { eb: 69 });
   assert.equal(res.effect, 'answered', `owner answered: ${JSON.stringify(res)}`);
   assert.match(res.replyText ?? '', CONTACT_RE, `the agency-system fact with EB 69: ${res.replyText}`);
-  assert.doesNotMatch(res.replyText ?? '', /Прашав дали Ви одговара посета/u, `not the fallback ask: ${res.replyText}`);
+  // OPERATOR RULE (live [20:01]): a pure fact answer NEVER closes without the
+  // pending visit-term question — the owner must not forget the reason of the
+  // contact. (This expectation was reversed from “not the fallback ask”.)
+  assert.match(res.replyText ?? '', /Прашав дали Ви одговара посета/u, `the pending term ask stays on the fact answer: ${res.replyText}`);
   assert.equal(h.sent.join('\n').trim(), '', 'the client hears nothing');
   assert.equal(h.sessions.get(chatId)?.state, 'owner_checking', 'the owner check stays open');
 });
@@ -166,7 +169,8 @@ test('two-turn owner conversation: contact source then when did we communicate a
   const follow = await h.handler.ownerMessage(chatId, 'KOGA SME KOMUNICIRALE ZA STANOT ?', { eb: 69 });
   assert.equal(follow.effect, 'answered', `follow-up answered: ${JSON.stringify(follow)}`);
   assert.match(follow.replyText ?? '', DATE_RE, `turn 2 entry date: ${follow.replyText}`);
-  assert.doesNotMatch(follow.replyText ?? '', /Прашав дали Ви одговара посета/u, `not the fallback ask: ${follow.replyText}`);
+  // Same operator rule on the date answer — the pending ask stays attached.
+  assert.match(follow.replyText ?? '', /Прашав дали Ви одговара посета/u, `the pending term ask stays on the date answer: ${follow.replyText}`);
   assert.equal(h.sent.join('\n').trim(), '', 'the client hears nothing on either owner question');
 });
 

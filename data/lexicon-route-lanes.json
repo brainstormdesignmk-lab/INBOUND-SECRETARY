@@ -13,11 +13,19 @@
       ],
       "sort_filter": [
         "подреди по цена",
-        "подреди по квадратура"
+        "подреди по квадратура",
+        "подреди по цената",
+        "подреди по цени",
+        "подреди по цените",
+        "подреди по квадратурата"
       ],
       "property_match_class": [
         "куќа кај Католичка",
-        "куќа во Центар"
+        "куќа во Центар",
+        "куќата кај Католичка",
+        "куќи кај Католичка",
+        "куќите кај Католичка",
+        "куќичка кај Католичка"
       ]
     },
     "latin": {
@@ -27,11 +35,19 @@
       ],
       "sort_filter": [
         "podredi po cena",
-        "podredi po kvadratura"
+        "podredi po kvadratura",
+        "podredi po cenata",
+        "podredi po ceni",
+        "podredi po cenite",
+        "podredi po kvadraturata"
       ],
       "property_match_class": [
         "kukja kaj Katolichka",
-        "kukja vo Centar"
+        "kukja vo Centar",
+        "kukjata kaj Katolichka",
+        "kukji kaj Katolichka",
+        "kukjite kaj Katolichka",
+        "kukjichka kaj Katolichka"
       ]
     },
     "english": {
@@ -41,11 +57,19 @@
       ],
       "sort_filter": [
         "sort by price",
-        "sort by size"
+        "sort by size",
+        "sort by prices",
+        "sort by cost",
+        "sort by costs",
+        "sort by rate"
       ],
       "property_match_class": [
         "house near the Catholic church",
-        "house in Centar"
+        "house in Centar",
+        "houses near the Catholic church",
+        "home near the Catholic church",
+        "homes near the Catholic church",
+        "villa near the Catholic church"
       ]
     }
   },
@@ -138,11 +162,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

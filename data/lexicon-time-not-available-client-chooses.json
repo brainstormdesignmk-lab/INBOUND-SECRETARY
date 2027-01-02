@@ -18,7 +18,10 @@
         "за петок во 6",
         "за петок во 18:00",
         "петок во 6 часот",
-        "петок навечер во 6"
+        "петок навечер во 6",
+        "петок во 6 час",
+        "петок во 6 часови",
+        "петок во 6 часовите"
       ],
       "ack_and_choose": [
         "да, петок во 6",
@@ -28,7 +31,10 @@
         "ок, петок во 6",
         "може, петок во 6",
         "да, во петок во 6",
-        "добро, во петок во 18:00"
+        "добро, во петок во 18:00",
+        "можам, петок во 6",
+        "можеш, петок во 6",
+        "можеме, петок во 6"
       ],
       "new_day_only": [
         "петок",
@@ -38,7 +44,10 @@
         "петок може",
         "може петок",
         "петок нека биде",
-        "нека биде петок"
+        "нека биде петок",
+        "петок можам",
+        "петок можеш",
+        "петок можеме"
       ],
       "availability_statement": [
         "достапен е",
@@ -48,7 +57,10 @@
         "слободна е",
         "слободно е",
         "сè уште е достапен",
-        "се уште е достапен"
+        "се уште е достапен",
+        "достапни е",
+        "достапноста е",
+        "достапниот е"
       ]
     },
     "latin": {
@@ -62,7 +74,9 @@
         "za petok vo 6",
         "za petok vo 18:00",
         "petok vo 6 casot",
-        "petok navecer vo 6"
+        "petok navecer vo 6",
+        "petok vo 6 chas",
+        "petok vo 6 chasovi"
       ],
       "ack_and_choose": [
         "da, petok vo 6",
@@ -72,7 +86,9 @@
         "ok, petok vo 6",
         "moze, petok vo 6",
         "da, vo petok vo 6",
-        "dobro, vo petok vo 18:00"
+        "dobro, vo petok vo 18:00",
+        "mozham, petok vo 6",
+        "mozhesh, petok vo 6"
       ],
       "new_day_only": [
         "petok",
@@ -82,7 +98,9 @@
         "petok moze",
         "moze petok",
         "petok neka bide",
-        "neka bide petok"
+        "neka bide petok",
+        "petok mozham",
+        "petok mozhesh"
       ],
       "availability_statement": [
         "dostapen e",
@@ -92,7 +110,9 @@
         "slobodna e",
         "slobodno e",
         "se uste e dostapen",
-        "uste e dostapen"
+        "uste e dostapen",
+        "dostapni e",
+        "dostapnosta e"
       ]
     },
     "english": {
@@ -104,7 +124,9 @@
         "friday 6 pm",
         "friday at 6 pm",
         "for friday at 6",
-        "friday at 6 the hour"
+        "friday at 6 the hour",
+        "friday at 6 the hours",
+        "friday at 6 the time"
       ],
       "ack_and_choose": [
         "yes, friday at 6",
@@ -137,7 +159,9 @@
         "the apartment is still available",
         "it is free",
         "still free",
-        "the flat is free"
+        "the flat is free",
+        "active",
+        "it is active"
       ]
     }
   },
@@ -226,11 +250,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15641,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 470,
-    "drift_lines": 191005,
-    "chat_rows": 1049,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

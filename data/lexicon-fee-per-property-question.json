@@ -13,24 +13,32 @@
         "дали за секој стан треба да се платат 500 денари за посета",
         "дали 500 денари се плаќаат за секој стан",
         "за секој имот ли треба 500 денари за разгледување",
-        "дали 500 денари се за секој стан или за посета"
+        "дали 500 денари се за секој стан или за посета",
+        "дали за секој стана треба 500 ден за посета",
+        "дали за секој станот треба 500 ден за посета"
       ],
       "rent_per_flat_question": [
         "дали за секој стан треба 300 ден за посета",
         "дали за секој стан треба да се платат 300 денари за посета",
         "дали 300 денари се плаќаат за секој стан",
-        "за секој имот ли треба 300 денари за разгледување"
+        "за секој имот ли треба 300 денари за разгледување",
+        "дали за секој стана треба 300 ден за посета",
+        "дали за секој станот треба 300 ден за посета"
       ],
       "per_property_question": [
         "дали надоместот е за секој стан одделно",
         "дали се плаќа надомест за секоја недвижност",
         "гледањето се плаќа за секој стан одделно ли",
-        "дали надоместот е по недвижност"
+        "дали надоместот е по недвижност",
+        "дали надоместот е за секој стана одделно",
+        "дали надоместот е за секој станот одделно"
       ],
       "per_visit_or_flat": [
         "дали надоместот е за посета или за секој стан",
         "дали се плаќа по стан или по посета",
-        "надоместот е за секој стан или за сите заедно"
+        "надоместот е за секој стан или за сите заедно",
+        "дали надоместот е за посетата или за секој стан",
+        "дали надоместот е за посети или за секој стан"
       ]
     },
     "latin": {
@@ -39,24 +47,32 @@
         "dali za sekoj stan treba da se platat 500 denari za poseta",
         "dali 500 denari se plakjaat za sekoj stan",
         "za sekoj imot li treba 500 denari za razgleduvanje",
-        "dali 500 denari se za sekoj stan ili za poseta"
+        "dali 500 denari se za sekoj stan ili za poseta",
+        "dali za sekoj stana treba 500 den za poseta",
+        "dali za sekoj stanot treba 500 den za poseta"
       ],
       "rent_per_flat_question": [
         "dali za sekoj stan treba 300 den za poseta",
         "dali za sekoj stan treba da se platat 300 denari za poseta",
         "dali 300 denari se plakjaat za sekoj stan",
-        "za sekoj imot li treba 300 denari za razgleduvanje"
+        "za sekoj imot li treba 300 denari za razgleduvanje",
+        "dali za sekoj stana treba 300 den za poseta",
+        "dali za sekoj stanot treba 300 den za poseta"
       ],
       "per_property_question": [
         "dali nadomestot e za sekoj stan oddelno",
         "dali se plakja nadomest za sekoja nedviznost",
         "gledanjeto se plakja za sekoj stan oddelno li",
-        "dali nadomestot e po nedviznost"
+        "dali nadomestot e po nedviznost",
+        "dali nadomestot e za sekoj stana oddelno",
+        "dali nadomestot e za sekoj stanot oddelno"
       ],
       "per_visit_or_flat": [
         "dali nadomestot e za poseta ili za sekoj stan",
         "dali se plakja po stan ili po poseta",
-        "nadomestot e za sekoj stan ili za site zaedno"
+        "nadomestot e za sekoj stan ili za site zaedno",
+        "dali nadomestot e za posetata ili za sekoj stan",
+        "dali nadomestot e za poseti ili za sekoj stan"
       ]
     },
     "english": {
@@ -64,22 +80,30 @@
         "do i pay 500 denars for each flat for a viewing",
         "is 500 denars per flat for a viewing",
         "is the viewing fee 500 denars per property",
-        "do i pay 500 denars for every property i view"
+        "do i pay 500 denars for every property i view",
+        "do i pays 500 denars for each flat for a viewing",
+        "do i payment 500 denars for each flat for a viewing"
       ],
       "rent_per_flat_question": [
         "do i pay 300 denars for each flat for a viewing",
         "is 300 denars per flat for a viewing",
-        "is the viewing fee 300 denars per property"
+        "is the viewing fee 300 denars per property",
+        "do i pays 300 denars for each flat for a viewing",
+        "do i payment 300 denars for each flat for a viewing"
       ],
       "per_property_question": [
         "is the viewing fee charged per property",
         "is the fee for each flat separately",
-        "is the viewing fee per flat"
+        "is the viewing fee per flat",
+        "is the visit fee charged per property",
+        "is the visits fee charged per property"
       ],
       "per_visit_or_flat": [
         "is the viewing fee per flat or per visit",
         "is the fee per property or for all together",
-        "do i pay per flat or per visit"
+        "do i pay per flat or per visit",
+        "is the visit fee per flat or per visit",
+        "is the visits fee per flat or per visit"
       ]
     }
   },
@@ -168,11 +192,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

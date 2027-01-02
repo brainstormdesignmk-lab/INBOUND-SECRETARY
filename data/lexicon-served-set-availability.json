@@ -23,7 +23,9 @@
         "дали овие станови се слободни",
         "дали овие станови се уште достапни",
         "овие станови дали се слободни",
-        "овие станови дали се достапни"
+        "овие станови дали се достапни",
+        "дали се тие станови слободни",
+        "дали се тиеве станови слободни"
       ],
       "definite_availability": [
         "дали се становиве слободни",
@@ -35,7 +37,9 @@
         "дали се становите издадени",
         "становиве дали се слободни",
         "становите дали се достапни",
-        "становиве се уште слободни"
+        "становиве се уште слободни",
+        "дали се становиве слободен",
+        "дали се становиве слободна"
       ],
       "quantifier_availability": [
         "дали се сите станови слободни",
@@ -45,7 +49,9 @@
         "дали се сите овие достапни",
         "сите станови дали се слободни",
         "дали се сите куќи слободни",
-        "дали се сите на продажба"
+        "дали се сите на продажба",
+        "дали се сите стан слободни",
+        "дали се сите стана слободни"
       ],
       "short_marker_availability": [
         "дали се овие слободни",
@@ -54,7 +60,9 @@
         "дали се тие достапни",
         "дали се тие уште на продажба",
         "овие слободни",
-        "тие слободни"
+        "тие слободни",
+        "дали се тиеве слободни",
+        "дали се овиеве слободни"
       ],
       "bare_plural_availability": [
         "дали се слободни",
@@ -64,7 +72,9 @@
         "дали се уште достапни",
         "дали се сеуште достапни",
         "дали се слободни уште",
-        "дали се достапни уште"
+        "дали се достапни уште",
+        "дали се слободен",
+        "дали се слободна"
       ],
       "state_question": [
         "каква е состојбата на овие станови",
@@ -72,7 +82,9 @@
         "каква е состојбата на становиве",
         "каква е состојбата на сите станови",
         "дали се сите овие станови во понуда",
-        "дали се овие станови во понуда"
+        "дали се овие станови во понуда",
+        "каква е состојбата на тие станови",
+        "каква е состојбата на тиеве станови"
       ],
       "english_availability": []
     },
@@ -89,7 +101,9 @@
         "dali ovie stanovi se slobodni",
         "dali ovie stanovi se uste dostapni",
         "ovie stanovi dali se slobodni",
-        "ovie stanovi dali se dostapni"
+        "ovie stanovi dali se dostapni",
+        "dali se tie stanovi slobodni",
+        "dali se tieve stanovi slobodni"
       ],
       "definite_availability": [
         "dali se stanovive slobodni",
@@ -101,7 +115,9 @@
         "dali se stanovite izdadeni",
         "stanovive dali se slobodni",
         "stanovite dali se dostapni",
-        "stanovive se uste slobodni"
+        "stanovive se uste slobodni",
+        "dali se stanovive sloboden",
+        "dali se stanovive slobodna"
       ],
       "quantifier_availability": [
         "dali se site stanovi slobodni",
@@ -111,7 +127,9 @@
         "dali se site ovie dostapni",
         "site stanovi dali se slobodni",
         "dali se site kuki slobodni",
-        "dali se site na prodazba"
+        "dali se site na prodazba",
+        "dali se site stan slobodni",
+        "dali se site stana slobodni"
       ],
       "short_marker_availability": [
         "dali se ovie slobodni",
@@ -120,7 +138,9 @@
         "dali se tie dostapni",
         "dali se tie uste na prodazba",
         "ovie slobodni",
-        "tie slobodni"
+        "tie slobodni",
+        "dali se tieve slobodni",
+        "dali se ovieve slobodni"
       ],
       "bare_plural_availability": [
         "dali se slobodni",
@@ -130,7 +150,8 @@
         "dali se uste dostapni",
         "dali se seuste dostapni",
         "dali se slobodni uste",
-        "dali se dostapni uste"
+        "dali se dostapni uste",
+        "dali se sloboden"
       ],
       "state_question": [
         "kakva e sostojbata na ovie stanovi",
@@ -138,7 +159,8 @@
         "kakva e sostojbata na stanovive",
         "kakva e sostojbata na site stanovi",
         "dali se site ovie stanovi vo ponuda",
-        "dali se ovie stanovi vo ponuda"
+        "dali se ovie stanovi vo ponuda",
+        "kakva e sostojbata na tie stanovi"
       ],
       "english_availability": []
     },
@@ -152,7 +174,8 @@
         "what is the status of these flats",
         "what is the status of the flats",
         "what is the status of these properties",
-        "tell me the status of these flats"
+        "tell me the status of these flats",
+        "what is the status of those flats"
       ],
       "english_availability": [
         "are these flats available",
@@ -166,7 +189,8 @@
         "are the flats still available",
         "are they available",
         "are they still available",
-        "are they all free"
+        "are they all free",
+        "are those flats available"
       ]
     }
   },
@@ -255,11 +279,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

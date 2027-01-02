@@ -24,7 +24,8 @@ import {
   selectionPattern, negatedSelectionPattern, questionedSelectionPattern,
   NB, NA,
 } from './lexicon';
-import { PLACE_ASK_WORDS, isPlaceAskGrammarNeedle } from './lexicon/place';
+import { PLACE_ASK_WORDS, AREA_PREPS, isPlaceAskGrammarNeedle } from './lexicon/place';
+import { isAddressFamilyDemand, isAreaConfirmationAsk, hasAddressNoun } from './lexicon/address';
 import { extFires as extFiresRaw } from './detectorExt';
 const EXT_CACHE = new Map<string, Map<string, boolean>>();
 const EXT_CACHE_MAX = 4096;
@@ -549,8 +550,26 @@ export function extractPoiListCandidates(text: string): string[] {
       out.push(own[0]);
       continue;
     }
-    // THE NAME MAY LEAD THE MEMBER (the [22:14] capture — see LIST_CRITERIA_HEAD_RE).
+    // A LIST MEMBER BEHIND A PLAIN LOCATIVE (live [19:53] capture): «… СТАНЧЕ
+    // ВО ДЕБАР МААЛО И БУЊАКОВЕЦ ТРГОВСКИОТ» — the first place is introduced
+    // by «во» (AREA_PREPS), not by the proximity opener (кај/околу/близу/до),
+    // so extractPoiWishCandidates saw nothing and the member was dropped. A
+    // list reads the name AFTER the area preposition (locative tail), in both
+    // scripts, before the criteria-cut/bare-name paths.
     const words = stripListHead(cleaned[pi] ?? []);
+    let locativeTail: string[] | undefined;
+    for (let i = words.length - 1; i >= 0; i--) {
+      if (!AREA_PREPS.includes(words[i]!.toLowerCase())) continue;
+      const after = words.slice(i + 1);
+      const locCut = after.findIndex(w => LIST_CRITERIA_HEAD_RE.test(w));
+      const tail = locCut >= 0 ? after.slice(0, locCut) : after;
+      if (tail.length > 0 && nameShaped(tail)) { locativeTail = tail; break; }
+    }
+    if (locativeTail && (pi > 0 || pieces.length > 1)) {
+      out.push(locativeTail.join(' '));
+      continue;
+    }
+    // THE NAME MAY LEAD THE MEMBER (the [22:14] capture — see LIST_CRITERIA_HEAD_RE).
     const cut = words.findIndex(w => LIST_CRITERIA_HEAD_RE.test(w));
     if (cut > 0) {
       const head = words.slice(0, cut).join(' ');
@@ -1128,8 +1147,13 @@ export function detectFlat(text: string): boolean {
   // only as the thing being REFUSED (the [19:07] capture).
   const clean = stripNegatedCategoryWords(text);
   const norm = normalizeMc(clean);
-  return FLAT_WORD_RE.test(clean) || FLAT_WORD_RE.test(norm)
-    || FLAT_WORD_LATIN_RE.test(clean) || FLAT_WORD_LATIN_RE.test(norm);
+  if (FLAT_WORD_RE.test(clean) || FLAT_WORD_RE.test(norm)
+    || FLAT_WORD_LATIN_RE.test(clean) || FLAT_WORD_LATIN_RE.test(norm)) return true;
+  // ONE-LETTER TYPO FALLBACK (same shared reader as house/business):
+  // «АПАРТМАНЧ», «STANCCE», «GARSONJERAA» are the flat family, not unknown
+  // words. detectCategoryTypo refuses ambiguous/2-category collisions.
+  const typo = detectCategoryTypo(clean);
+  return typo === 'flat' || typo === 'garsonjera' || typo === 'apartment';
 }
 
 // ── EITHER RESIDENTIAL TYPE ──────────────────────────────────────────────────
@@ -1217,7 +1241,11 @@ export function stripTrailingPropertySpec(text: string): string | undefined {
 
 /** True when the message NAMES a property type (any of the feed's categories). */
 export function detectPropertyTypeWord(text: string): boolean {
-  return PROPERTY_TYPE_WORD_RE.test(text) || PROPERTY_TYPE_WORD_RE.test(normalizeMc(text));
+  const clean = stripNegatedCategoryWords(text);
+  if (PROPERTY_TYPE_WORD_RE.test(clean) || PROPERTY_TYPE_WORD_RE.test(normalizeMc(clean))) return true;
+  // Every category word has a one-edit typo fallback through the shared
+  // lexicon; a typo of a diminutive/synonym must still count as the type named.
+  return detectCategoryTypo(clean) !== undefined;
 }
 
 /** True when the client asks to see current offers mid-collection. */
@@ -3480,7 +3508,7 @@ export function detectLocatePick(text: string): number | undefined {
 // asked — instead of dead-ending in idle as STAY. Negated forms ("не сакам
 // стан") are NOT a need.
 const NEED_STAN_RE =
-  /(ми\s+треба|треба\s+ми|mi\s+treba|treba\s+mi|барам|baram|сакам|sakam|имаш\s+ли|imas\s+li|требаат|trebaat|need)[^.!?\n]{0,30}(стан|станче|стани|stan|stance|stani|куќа|кука|kukja|kuka|апартман|apartment)/i;
+  /(ми\s+треба|треба\s+ми|mi\s+treba|treba\s+mi|барам|baram|сакам|sakam|имаш\s+ли|imas\s+li|требаат|trebaat|need)[^.!?\n]{0,30}(стан|станче|стани|stan|stance|stani|куќа|кука|kukja|kuka|апартман\p{L}*|apartman\p{L}*|дуплекс\p{L}*|duplex\p{L}*|apartment)/iu;
 const NEED_NEGATION_RE = /(не|не)\s+(ми\s+треба|треба\s+ми|барам|барам|сакам|сакам|имаш\s+ли|имас\s+ли)/i;
 
 // PURE GREETING whitelist — shared source of truth for "only a hello"
@@ -3570,7 +3598,7 @@ export function isBareMarketEcho(text: string, service: Service | undefined): bo
 // "мало станче" / "гарсоњера" / "студио" is a 1-bedroom request — only when
 // no explicit bedroom was mentioned (explicit numbers/words win). Latin and
 // Cyrillic variants (clients type "MALO STANCE" more often than "мало станче").
-const SMALL_STAN_RE = /(мал[оаи]?\s+(стан|станче|стани)|мал[оа]?\s+(стан|станце|стани)|гарсоњера|гарсоњера|студио|студио)/i;
+const SMALL_STAN_RE = /(мал[оаи]?\s+(стан|станче|стани|апартман\p{L}*|apartman\p{L}*)|мал[оа]?\s+(стан|станце|стани)|гарсоњера|гарсоњера|гарсоњерче|студио|студио)/iu;
 
 // Distance-1 check for the number-word typo floor ("edn", "edm", "dvie") —
 // a local copy of the normalize.ts edit-distance rule (fuzzyHasToken's
@@ -3993,7 +4021,7 @@ function detectBedroomsImpl(text: string): number | undefined {
 // "small apartment" size heuristic (bedrooms=1, the GORAN transcripts rely
 // on it), not an unambiguous studio category like garsonjera/studio.
 const GARSONJERA_RE =
-  /(гарсоњер|garsonjer|студио|\bstudio\b)/iu;
+  /(гарсоњер\p{L}*|garsonjer\p{L}*|студио\p{L}*|studio(?:to)?)/iu;
 
 /**
  * True when the client explicitly named the studio/garsonjera category
@@ -4004,7 +4032,8 @@ function detectGarsonjeraImpl(text: string): boolean {
   if (matchesBoth(GARSONJERA_RE, text)) return true;
   // Typo fallback: "garsonera mi treba" — the category word is long and
   // unambiguous (distance-1 collisions are unlikely).
-  return fuzzyHasToken(text, ['гарсоњера', 'студио']) || extFires('garsonjera', text);
+  return detectCategoryTypo(text) === 'garsonjera'
+    || fuzzyHasToken(text, ['гарсоњера', 'студио']) || extFires('garsonjera', text);
 }
 
 // ── REQUIREMENTS STATEMENT vs FEATURE QUESTION (the [14:47] capture) ────
@@ -4022,8 +4051,14 @@ const CRITERIA_WISH_RE =
 // statement about a деловен простор, but the list knew only the formal
 // «деловн»/«delovn» — so the wish read as something else entirely and the
 // anchored-entry serve answered it as a property he had SEEN.
-const TYPE_WORD_RE =
-  /(?:стан|stan|куќ|kukj|дом(?!\p{L})|dom\b|гарсоњер|garsonjer|студио|studio|деловн|delovn|дукјан|dukjan|дуќан|lokal|локал|плац|plac)(?![\p{L}\p{N}])/iu;
+// Built from the SHARED property lexicon (not a local list): every type word,
+// synonym and diminutive — including «апартманче» — is a type word here by
+// construction, and a one-letter typo is caught by the fuzzy fallback below.
+const TYPE_WORD_RE = new RegExp(
+  `${looseTypePattern(['house', 'flat', 'garsonjera', 'apartment', 'business', 'land'])}`
+  + `|(?<![\\p{L}\\p{N}])(?:дом|dom)(?![\\p{L}\\p{N}])`,
+  'iu',
+);
 
 /** True when the client's message is about a LISTING HE ALREADY KNOWS — one we
  *  published («имате објавено една куќа … кај Олимпико», «на вашиот сајт»,
@@ -4100,6 +4135,9 @@ function detectNegatedGarsonjeraImpl(text: string): boolean {
  *  ("земииштето", "zemiiste") must still fire. */
 const PLAC_RE =
   /(?<![\p{L}\p{N}])(?:плац|placc?|пллац|плача?|zemi[ji]шт|zemi[ji]?s[sz]?t|zemi[ji]st|земјишт|place za|placod)/iu;
+// The shared land lexicon (surface forms + diminutives) so every reader agrees;
+// the local typo pattern above stays for the doubled-letter slips.
+const LAND_FORM_RE = new RegExp(typeFormPattern(['land']), 'iu');
 
 /** A build intent — "за градење", "za gradenje" + common typos. */
 const BUILD_FOR_RE =
@@ -4114,7 +4152,10 @@ const YARD_RE =
  *  gradenje", "земјиште"). Build-intent context is accepted but NOT required —
   * the noun alone is unambiguous. */
 function detectPlacImpl(text: string): boolean {
-  return matchesBoth(PLAC_RE, text) || extFires('plac', text);
+  return matchesBoth(LAND_FORM_RE, text)
+    || matchesBoth(PLAC_RE, text)
+    || detectCategoryTypo(text) === 'land'
+    || extFires('plac', text);
 }
 
 /** True when the client needs OUTDOOR SPACE: "со двор/дворче/градина". In a
@@ -5808,6 +5849,11 @@ export function detectRecallCategory(text: string): { house?: boolean; garsonjer
   if (named.length === 0) {
     const folded = text.replace(/([\p{L}])\1+/gu, '$1').replace(/\s+/g, ' ');
     if (folded !== text.replace(/\s+/g, ' ')) named = propertyCategoriesIn(folded);
+  }
+  // One-letter typo of a category noun is still the recall's category.
+  if (named.length === 0) {
+    const typo = detectCategoryTypo(text);
+    if (typo) named = [typo];
   }
   const out: { house?: boolean; garsonjera?: boolean; plac?: boolean; business?: boolean } = {};
   if (named.includes('house')) out.house = true;
@@ -8824,8 +8870,22 @@ export function detectWhereIs(text: string): WhereIsQuestion | undefined {
   // "каде точно се наоѓа?" / "where exactly is it?" — a generic where-is
   // that should get a nearby landmark, not the privacy protocol.
   if (isKadeTocno(text)) return { place: '', generic: true };
+  // THE ENGLISH WHERE-IS WORD FAMILY (the landmark-protocol class):
+  // «can you tell me where the flat is», «where exactly is the flat», and
+  // their fused spellings. The object must be a generic property/deictic, so
+  // a named-place question («where is Katolichka») keeps its place extraction.
+  {
+    const englishWhere = /(?:^|[^a-z])where(?:\s+exactly)?\s+(?:is|are)\s+(?:it|the\s+(?:flat|apartment|property|unit|house|place|location))(?=[^a-z]|$)|(?:^|[^a-z])where(?:\s+exactly)?\s+the\s+(?:flat|apartment|property|unit|house|place|location)\s+is(?=[^a-z]|$)/iu;
+    const englishWhereCompact = /where(?:exactly)?(?:is|are)(?:it|the(?:flat|apartment|property|unit|house|place|location))|where(?:exactly)?the(?:flat|apartment|property|unit|house|place|location)is/u;
+    if (englishWhere.test(text) || englishWhereCompact.test(compactEng)) return { place: '', generic: true };
+  }
 
   // ===== GRAMMAR RULE: the whole "каде … адресата/локацијата" family =======
+  // One-letter typo fallback for the address noun in the same grammar:
+  // «каде е адрсата», «kade e lokacjata» still route to the landmark lane.
+  if (hasAddressNoun(text) && /(?<![\p{L}\p{N}])(?:каде|kade|кај|kaj|где|gde)(?![\p{L}\p{N}])/iu.test(normalizeMc(text))) {
+    return { place: '', generic: true };
+  }
   // Macedonian location questions are combinatorial:
   //   каде × [точно|поточно] × [ми|му|и] × [е|би|ке|се наоѓа] × [адресата|локацијата]
   // Enumerating phrases always lags real speech — this filler-token loop
@@ -10180,6 +10240,11 @@ const ADDRESS_HAVE_RE =
 
 export const detectExactAddressAsk = memoByText(detectExactAddressAskImpl);
 function detectExactAddressAskImpl(text: string): boolean {
+  // THE AREA-CONFIRM LANE WINS: an area question + location request («во
+  // Маџар Маало ли е? ќе може ли локација») is not an exact-address demand;
+  // the POI-confirm lane serves «Точно.» + the nearby rotation. Exactness
+  // wording (точната адреса) still overrides the guard (isAreaConfirmationAsk).
+  if (isAreaConfirmationAsk(text)) return false;
   // FUSED ADDRESS ASKS: «којамуеадресата» / «tochnataadresa» — the address
   // demand grammar read without spaces (the where-word gate still keeps
   // genuine каде questions in WHERE_IS).
@@ -10255,6 +10320,12 @@ function detectExactAddressAskImpl(text: string): boolean {
   const hasAddressToken = /(?:адрес|адес|adres|ades)/i.test(text) || /(?:адрес|адес|adres|ades)/i.test(normalizeMc(text));
   const hasExactToken = /(?:точн|поточн|tocn|potocn)/i.test(text) || /(?:точн|поточн|tocn|potocn)/i.test(normalizeMc(text));
   if (hasAddressToken && hasExactToken) return true;
+
+  // THE WHOLE ADDRESS WORD FAMILY (the 11:57 capture «ТОЧНАТА АДРЕСА АКО
+  // МОЖЕ»): noun + exactness or request cue, in any word order, both scripts,
+  // English, and one-letter typos. This replaces the phrase-by-phrase gaps
+  // around адреса/улица/локација and polite «ако може» tails.
+  if (isAddressFamilyDemand(text)) return true;
 
   // BARE insistence (12:08): "ama tocno, tocno" — refusal opener + exactness,
   // no address noun. Same ladder as the noun forms (turn 2 = the protocol).
@@ -11205,6 +11276,12 @@ export function detectFeeNag(text: string, opts: FeeNagOptions = {}): boolean {
 function detectFeeNagImpl(text: string, opts: FeeNagOptions = {}): boolean {
   const feeContext = opts.feeContext !== false;
   const flat = text.replace(/\n/g, ' ');
+  // THE SURPRISE REACTION IS NOT RESISTANCE (AGENTS §2; live [19:57]): the
+  // first-time reaction family («што е (сега) па ова», «што е ова сега», «what
+  // is this now», «ова е нешто ново») is explanation traffic — it must never
+  // burn a fee rung even when an older fee-nag lexicon row also carries the
+  // phrase. Checked before the class/structural nag readers.
+  if (detectFeeSurprise(flat)) return false;
   // CLASS fee-per-property-question is a neutral arithmetic question, not
   // resistance: the universal arm read «секој/сите» as a charge complaint and
   // burned another rung instead of answering the per-property rule.
@@ -13022,7 +13099,9 @@ export function isLocationConfirmMarker(text: string): boolean {
 // no map hit → this detector abstains (neighborhood confirms keep using
 // detectLocationConfirm, so today's behavior is untouched).
 const POI_CONFIRM_PREP_RE = new RegExp(
-  B + '(?:vo|во|na|на|kaj|кај|in)' + E + '\\s*'
+  // «бо» is the observed one-letter typo for «во» (foldKnownTypos maps it); the
+  // confirm extractor must read the candidate from the raw message too.
+  B + '(?:vo|во|бо|bo|na|на|kaj|кај|in)' + E + '\\s*'
   + "([\\p{L}\\p{N}][\\p{L}\\p{N}'\\- ]{1,60})",
   'iu',
 );
@@ -13130,6 +13209,14 @@ function isPoiConfirmQuestionImpl(text: string): boolean {
   // protocol (fee → contact → term), exactly like the availability and describe
   // asks above own their own turns.
   if (detectVisitInterest(text)) return false;
+  // AN EMBEDDED AREA QUESTION + LOCATION ASK (the area-confirm class rows):
+  // «во Маџар Маало е? кажи ми ја локацијата» carries its «?» mid-message and
+  // closes on the location demand without a trailing «?»; the wh-openers/trailing
+  // arms missed it, and the locate funnel answered «Разбрав — Маџар Маало…»
+  // with a criteria grill instead of the area confirmation + nearby rotation.
+  if (/(?:^|[\s,;.!])(?:во|vo|бо|bo|на|na|кај|kaj)\s*[\p{L}][\p{L}\p{N}'’\- ]{1,40}?\s*(?:ли\s+|li\s+)?(?:е|e|се\s*наоѓа|se\s*naogja|se\s*naoga)\s*\?([^.?!\n]*)/iu.test(text)
+    && /(?:локаци|адрес|lokaci|adres|кажи|kazi|дај|daj|покажи|pokazi)/iu.test(text)) return true;
+  if (/(?:^|[^a-z])(?:is|are)\s+(?:it|this|that|the\s+(?:flat|property|apartment|house))\s+(?:located\s+)?in\s+[\p{L}][\p{L}\- ]{1,40}\?[^.?!\n]*(?:location|address)/iu.test(text)) return true;
   // A DISTANCE QUESTION IS A MEASUREMENT, NOT A CONFIRM (the [12:28] capture):
   // «НА КОЛКАВО РАСТОЈАНИЕ Е ОД ГРАДИНКАВА ?» ends with «?» and carries a
   // place word, so this lane claimed it — and since the destination («од
@@ -13173,7 +13260,7 @@ function isPoiConfirmQuestionImpl(text: string): boolean {
   const compactRaw = normalizeMc(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   if (/ли(?:е|може|локаци)/u.test(compactRaw)) return true;
   const compactEngQ = text.toLowerCase().replace(/[^a-z0-9]+/gu, '');
-  if (/(?:isitin|isitat|aretheyin|aretheyat|isthe(?:flat|property|apartment|house)in)/u.test(compactEngQ)) return true;
+  if (/(?:isitin|isitat|aretheyin|aretheyat|isthe(?:flat|property|apartment|house)(?:located)?in|isitlocatedin)/u.test(compactEngQ)) return true;
   if (/(?:caniget|canihave|canisee|canyougiveme)(?:the)?(?:location|address)/u.test(compactEngQ)) return true;
   // Leading "da" + copula/negation scaffold ("da ne e vo …", "da e kaj …").
   // The copula/negation must be its OWN TOKEN in both scripts: the bare
@@ -13456,10 +13543,22 @@ export function isDistanceQuestion(text: string): boolean {
   // enough; otherwise the boundary-bound word arms below miss fused messages.
   const compactEng = text.toLowerCase().replace(/[^a-z]+/gu, '');
   if (/(?:^|[^a-z])(?:how\s*far|what\s+is\s+the\s+distance|distance\s+(?:from|to))(?=[^a-z]|$)|^howfar|^whatisthedistance|distancefrom/iu.test(text)
-    || /(?:howfar|whatisthedistance|distancefrom)/u.test(compactEng)) return true;
+    || /(?:howfar|whatisthedistance|distancefrom)/u.test(compactEng)
+    // THE ENGLISH FAR FAMILY (the landmark-protocol class): «is Vip Posta far
+    // from the property», «how many meters is Vip Posta from the flat».
+    // Question-shaped only — a bare «it is not far» stays out.
+    || /(?:^|[^a-z])(?:is|are)\s+(?!not(?![a-z]))[^?.!\n]{0,50}\bfar(?:\s+(?:from|away))?(?=[^a-z]|$)/iu.test(text)
+    || /(?:how\s+many\s+(?:meters?|metres?|minutes?|kilomet(?:er|re)s?|km))(?=[^a-z]|$)/iu.test(text)
+    // FUSED SPACING (the class-table typo grid): «isVipPostafarfromtheproperty»,
+    // «howmanymetersisVipPostafromtheflat» — the spaced arms above need air.
+    || /^is[a-z]{1,60}far(?:from|away)/u.test(compactEng)
+    || /(?:howmanymet(?:er|re)s?|howmanykm)/u.test(compactEng)) return true;
   const compactD = compactFold(text);
   if (/расто[јj]ание/u.test(compactD)
-    || /(?:колку|колкаво|како).{0,4}(?:е)?далеку/u.test(compactD)
+    || /(?:колку|колкаво|како).{0,4}(?:е)?(?:далеку|оддалеч|оддалец)/u.test(compactD)
+    || /(?:kolkue?|kolkavo|kako.{0,3})(?:e)?(?:daleku|oddalec|razdalec)/u.test(compactD)
+    || /(?:оддалеченост|оддалеченоста|оддалеценост|оддалеценоста|oddalecenost|oddalecenosta)/u.test(compactD)
+    || /(?:далие?|dali.?)(?:далеку|daleku|оддалеч|oddalec|оддалец)/u.test(compactD)
     || /(?:далиеблиск|еблизу|еблиско)/u.test(compactD)) return true;
   // NOTE: `\b` is ASCII-word-based in Node 18 and never matches around a
   // Cyrillic letter — every boundary below is therefore written as an explicit
@@ -13512,7 +13611,7 @@ export function isDistanceQuestion(text: string): boolean {
   // Closeness is a measurement only beside an asking word («дали е блиску»,
   // «колку е близу до X»).
   const closenessWord = matchesBoth(new RegExp(`${W}(?![nн][aа][jј])(?:bli[sz]\\p{L}*|бли[сз]\\p{L}*)`, 'iu'), text);
-  const explicitDistance = matchesBoth(new RegExp(`${W}(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|dalecina|далечина|rastojan\\p{L}*|растојан\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text)
+  const explicitDistance = matchesBoth(new RegExp(`${W}(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|dalecina|далечина|rastojan\\p{L}*|расто[јj]ан\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text)
     || (closenessWord && matchesBoth(new RegExp(`${W}(?:kolku|колку|kolkavo|колкаво|kako|како|dali|дали)${E}`, 'iu'), text));
   if (!explicitDistance && (detectPriceAsk(text) || detectBudget(text))) return false;
   // A DISTANCE NOUN IS THE ONLY CUE THAT MAKES «… ДО X» A MEASUREMENT BY
@@ -13524,7 +13623,7 @@ export function isDistanceQuestion(text: string): boolean {
   // reply instead of the funnel. Only the literal distance nouns qualify;
   // «дали е блиску/далеку до X?» still returns true through the question arm
   // above, so the measurement lane loses no genuine ask.
-  const distanceNoun = matchesBoth(new RegExp(`${W}(?:rastojan\\p{L}*|растојан\\p{L}*|dalecin\\p{L}*|далечин\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*)`, 'iu'), text);
+  const distanceNoun = matchesBoth(new RegExp(`${W}(?:rastojan\\p{L}*|расто[јj]ан\\p{L}*|dalecin\\p{L}*|далечин\\p{L}*|distanc\\p{L}*|дистанц\\p{L}*|oddalec\\p{L}*|оддалеч\\p{L}*)`, 'iu'), text);
   if (explicitDistance) {
     // …but only as a QUESTION. A bare „da ne e daleku“ („it isn't far, is
     // it?“) is a statement and keeps its own lane — so the cue is a question
@@ -13535,7 +13634,7 @@ export function isDistanceQuestion(text: string): boolean {
     // answered as an AVAILABILITY question («Би требало да е сеуште
     // достапен») — a non-answer to a measurement he was asking for.
     if (text.includes('?')
-      || matchesBoth(new RegExp(`${W}(?:kolku|колку|kolkavo|колкаво|dali|дали|prasam|prasav|прашам|прашав|прашање|pitanje|ask)${E}`, 'iu'), text)) return true;
+      || matchesBoth(new RegExp(`${W}(?:kolku|колку|kolkavo|колкаво|dali|дали|prasam|prasav|прашам|прашав|прашање|pitanje|ask|koj|koja|koe|koi|кој|која|кое|кои)${E}`, 'iu'), text)) return true;
     // A DISTANCE NOUN BOUND TO A PLACE is a request even with the verb dropped
     // («RASTOJANIE NA 75 DO ZELEZNICKA STANICA»): a mere remark about distance
     // carries no place to measure to, so the place phrase is the discriminator
@@ -13608,27 +13707,114 @@ function readDistancePlace(text: string): string | undefined {
   // Young» and the client was told a consultancy was 980 m from the flat. With
   // the stop list on the destination arm too, the rejected tail falls through
   // to the FROM arm, which holds the only real place in the sentence.
+  const raw = String(text);
+  const cleanEnglishPlace = (rawPlace: string | undefined): string | undefined => {
+    let s = (rawPlace ?? '').trim().replace(/[.?!,:;]+$/u, '').trim();
+    if (!s) return undefined;
+    // THE PROPERTY SCAFFOLD IS NEVER PART OF THE PLACE: «how far is Vip Posta
+    // from the flat», «how far is the property from Vip Posta».
+    s = s.replace(/^(?:the\s+)?(?:flat|apartment|property|house|unit|place|home)\s+from\s+/iu, '')
+      .replace(/\s+from\s+(?:the\s+)?(?:flat|apartment|property|house|unit|place|home|it|me|us)\s*$/iu, '')
+      .replace(/^(?:the)?(?:flat|apartment|property|house|unit|place|home)from/iu, '')
+      .replace(/from(?:the)?(?:flat|apartment|property|house|unit|place|home|it|me|us)$/iu, '')
+      .trim();
+    if (!s || /^(?:the\s+)?(?:flat|apartment|property|house|unit|place|home)$/iu.test(s)) return undefined;
+    if (DISTANCE_SUBJECT_WORDS.has(s.toLowerCase())) return undefined;
+    return trimAsk(s);
+  };
   const dest = trimAsk(scanDistanceTail(text, PLACE_TO_RE, DISTANCE_SUBJECT_WORDS));
   if (dest !== undefined) return dest;
   // FROM-form ([16:11]): the property is the SUBJECT, the landmark follows
   // „од“. A property noun there („od stanot“) is the subject, not a place.
   const from = trimAsk(scanDistanceTail(text, PLACE_FROM_RE, DISTANCE_SUBJECT_WORDS));
   if (from !== undefined) return from;
+  // REVERSED MACEDONIAN WORD ORDER: «колку е далеку Вип пошта од станот?» /
+  // «колкуедалекуВиппоштаодстанот» — the place leads and the property noun is
+  // the FROM anchor. The FROM arm rejected «од станот» as the flat and returned
+  // nothing, so a perfectly clear measurement ask got the no-place reply.
+  const PROP_NOUN_MK = '(?:stan\\p{L}*|стан\\p{L}*|kukj\\p{L}*|куќ\\p{L}*|nedvizh?\\p{L}*|недвиж\\p{L}*|imov\\p{L}*|имот\\p{L}*|objekt\\p{L}*|објект\\p{L}*|zgrad\\p{L}*|зград\\p{L}*)';
+  const revMk = raw.match(new RegExp(
+    `(?:^|[^\\p{L}])(?:kolku|колку|kako|како)\\s*(?:e|е)?\\s*(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|оддалец\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*|dalecn\\p{L}*|далечн\\p{L}*|rastojan\\p{L}*|расто[јj]ан\\p{L}*)\\s+([\\p{L}][\\p{L}\\p{N}'’\\- ]{1,60}?)\\s+(?:od|од)\\s+${PROP_NOUN_MK}(?![\\p{L}])`,
+    'iu',
+  ));
+  if (revMk?.[1]) return trimAsk(revMk[1].trim());
+  const revMkFused = raw.match(new RegExp(
+    `(?:^|[^\\p{L}])(?:kolku|колку)(?:e|е)?(?:daleku|далеку|oddalec\\p{L}*|оддалеч\\p{L}*|оддалец\\p{L}*|razdalec\\p{L}*|раздалеч\\p{L}*)([\\p{L}][\\p{L}\\p{N}'’\\-]+?)(?:od|од)${PROP_NOUN_MK}[?.!]*$`,
+    'iu',
+  ));
+  if (revMkFused?.[1]) return trimAsk(revMkFused[1].trim());
+  // ENGLISH STRUCTURAL ARMS: «is Vip Posta far from the property», «how many
+  // meters is Vip Posta from the flat», «how far is the property from Vip
+  // Posta» — each names the landmark with the property as the other end.
+  const engRevProp = raw.match(/(?:^|[^a-z])how\s+far(?:\s+away)?\s+is\s+(?:the\s+)?(?:flat|apartment|property|house|unit|place|home)\s+from\s+([\p{L}][\p{L}\p{N}'’\- ]{1,60}?)\s*[?.!]*$/iu);
+  if (engRevProp?.[1]) {
+    const p = cleanEnglishPlace(engRevProp[1]);
+    if (p) return p;
+  }
+  const engIsFar = raw.match(/(?:^|[^a-z])(?:is|are)\s+([\p{L}][\p{L}\p{N}'’\- ]{1,60}?)\s+far(?:\s+away)?\s+from\s+(?:the\s+)?(?:flat|apartment|property|house|unit|place|home|it|me|us)(?![a-z])/iu);
+  if (engIsFar?.[1]) {
+    const p = cleanEnglishPlace(engIsFar[1]);
+    if (p) return p;
+  }
+  const engMeters = raw.match(/(?:^|[^a-z])how\s+many\s+(?:meters?|metres?|kilomet(?:er|re)s?|km|minutes?)\s+is\s+([\p{L}][\p{L}\p{N}'’\- ]{1,60}?)\s+from\s+(?:the\s+)?(?:flat|apartment|property|house|unit|place|home|it)(?![a-z])/iu);
+  if (engMeters?.[1]) {
+    const p = cleanEnglishPlace(engMeters[1]);
+    if (p) return p;
+  }
+  const engMetersRev = raw.match(/(?:^|[^a-z])how\s+many\s+(?:meters?|metres?|kilomet(?:er|re)s?|km|minutes?)\s+is\s+(?:the\s+)?(?:flat|apartment|property|house|unit|place|home)\s+from\s+([\p{L}][\p{L}\p{N}'’\- ]{1,60}?)\s*[?.!]*$/iu);
+  if (engMetersRev?.[1]) {
+    const p = cleanEnglishPlace(engMetersRev[1]);
+    if (p) return p;
+  }
+  // FUSED ENGLISH STRUCTURAL ARMS (the class typo grid).
+  const fusedRevProp = raw.match(/(?:^|[^a-z])howfar(?:away)?isthe(?:flat|apartment|property|house|unit|place|home)from([A-Za-z][A-Za-z\-]{1,60})\s*[?.!]*$/iu);
+  if (fusedRevProp?.[1]) {
+    const p = cleanEnglishPlace(fusedRevProp[1]);
+    if (p) return p;
+  }
+  const fusedIsFar = raw.match(/(?:^|[^a-z])is([A-Za-z][A-Za-z\-]{1,60}?)far(?:away)?from(?:the)?(?:flat|apartment|property|house|unit|place|home|it)(?![a-z])/iu);
+  if (fusedIsFar?.[1]) {
+    const p = cleanEnglishPlace(fusedIsFar[1]);
+    if (p) return p;
+  }
+  const fusedMeters = raw.match(/(?:^|[^a-z])howmanymet(?:er|re)s?(?:is)?([A-Za-z][A-Za-z\-]{1,60}?)from(?:the)?(?:flat|apartment|property|house|unit|place|home|it)(?![a-z])/iu);
+  if (fusedMeters?.[1]) {
+    const p = cleanEnglishPlace(fusedMeters[1]);
+    if (p) return p;
+  }
   // ENGLISH / FUSED STRUCTURAL FALLBACK: «how far is Vip Posta», «what is the
   // distance from Vip Posta», «howfarisVipPosta», «колкуедалекуодВиппошта»,
   // «наколкаворастојаниееодВиппошта». The destination tail is returned as the
   // client wrote it (the map handles script/spacing through its compact pass).
   // FUSED FIRST: the spaced arm's `distance` alternative otherwise matches
   // INSIDE «whatisthedistancefromVipPosta» and returns the leftover glue.
-  const fusedEng = String(text).match(/(?:howfaris(?:it)?(?:from)?|whatisthedistance(?:is)?(?:it)?(?:from)?|distance(?:from)?)([A-Za-z][A-Za-z\-]{1,60})\s*[?.!]*$/u);
-  if (fusedEng?.[1]) return trimAsk(fusedEng[1].replace(/[.?!,:;]+$/u, ''));
-  const eng = String(text)
-    .match(/(?<![A-Za-z])(?:how\s*far(?:\s+is)?(?![A-Za-z])|what\s+is\s+the\s+distance(?![A-Za-z])|distance(?![A-Za-z]))\s*(?:is\s+)?(?:it\s+)?(?:from\s+|to\s+)?([\p{L}][\p{L}\p{N}'’\- ]{1,60})\s*[?.!]*$/iu);
+  const fusedEng = raw.match(/(?:howfaris(?:it)?(?:from)?|howfarawayis|whatisthedistance(?:is)?(?:it)?(?:from|to)?|distance(?:from|to)?)([A-Za-z][A-Za-z\-]{1,60})\s*[?.!]*$/u);
+  if (fusedEng?.[1]) {
+    const p = cleanEnglishPlace(fusedEng[1]);
+    if (p) return p;
+  }
+  const eng = raw
+    .match(/(?:^|[^a-z])(?:how\s*far(?:\s+away)?(?:\s+is)?(?![a-z])|what\s+is\s+the\s+distance(?:\s+(?:from|to))?(?![a-z])|distance(?:\s+(?:from|to))?(?![a-z]))\s*(?:is\s+)?(?:it\s+)?(?:from\s+|to\s+)?([\p{L}][\p{L}\p{N}'’\- ]{1,60}?)\s*[?.!]*$/iu);
   if (eng?.[1]) {
-    const p = eng[1].trim().replace(/[.?!,:;]+$/u, '').trim();
+    const p = cleanEnglishPlace(eng[1]);
+    if (p) return p;
+  }
+  // FUSED CYRILLIC DISTANCE NOUN + PREPOSITION: «растојаниеодВиппошта»,
+  // «оддалеченостодВиппошта», «којаеоддалеченостаодВиппошта». The noun stem
+  // backtracks to the separator «од» that leaves the place intact.
+  const fusedMk = raw.match(/(?:расто[јj]ан\p{L}*|оддалеченост\p{L}*|оддалечено\p{L}*|оддалеценост\p{L}*|оддалецено\p{L}*|oddalecenost\p{L}*|oddaleceno\p{L}*|rastojan\p{L}*|далеку|daleku)(?:од|od)([\p{L}][\p{L}\p{N}'’\-]+)\s*[?.!]*$/iu);
+  if (fusedMk?.[1]) {
+    const p = fusedMk[1].trim();
+    if (p && !DISTANCE_SUBJECT_WORDS.has(p.toLowerCase()) && !/^(?:od|од|do|до)/iu.test(p)) return trimAsk(p);
+  }
+  // «НА КОЕ РАСТОЈАНИЕ СЕ НАОЃА ВИП ПОШТА» — the distance noun frames the ask
+  // and the landmark is the subject after the locative verb (no «од/до»).
+  const locMk = raw.match(/(?:расто[јj]ан\p{L}*|оддалеченост\p{L}*|оддалеценост\p{L}*|rastojan\p{L}*|oddalecenost\p{L}*|distance)\s*(?:se|се)?\s*(?:naogja|наоѓа|naoga|наога|naodzja|наодзја|e|е|is)?\s*([\p{L}][\p{L}\p{N}'’\- ]{1,60}?)\s*[?.!]*$/iu);
+  if (locMk?.[1]) {
+    const p = locMk[1].trim().replace(/^(?:od|од|do|до|from|to)\s+/iu, '').trim();
     if (p && !DISTANCE_SUBJECT_WORDS.has(p.toLowerCase())) return trimAsk(p);
   }
-  const fusedCyr = String(text).match(/(?:од|od)([\p{L}][\p{L}\p{N}'’\-]{1,60})\s*[?.!]*$/iu);
+  const fusedCyr = raw.match(/(?:од|od)([\p{L}][\p{L}\p{N}'’\-]{1,60})\s*[?.!]*$/iu);
   if (fusedCyr?.[1]) {
     const p = fusedCyr[1].trim().replace(/[.?!,:;]+$/u, '').trim();
     if (p && !DISTANCE_SUBJECT_WORDS.has(p.toLowerCase()) && !/^\d/u.test(p)) return trimAsk(p);

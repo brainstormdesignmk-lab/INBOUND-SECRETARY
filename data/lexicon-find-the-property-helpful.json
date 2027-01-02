@@ -17,7 +17,9 @@
         "имавте трособен стан во маџар маало",
         "во маџар маало имавте еден трособен стан",
         "во маџар маало имавте трособен стан",
-        "трособен стан во маџар маало имавте"
+        "трособен стан во маџар маало имавте",
+        "имавте еден трособен стана во маџар маало",
+        "имавте еден трособен станот во маџар маало"
       ],
       "forgot_number": [
         "евидентниот број не го запишав",
@@ -29,7 +31,9 @@
         "за продажба беше овој",
         "за продажба беше",
         "беше за продажба",
-        "овој беше за продажба"
+        "овој беше за продажба",
+        "за продажбата беше овој",
+        "за продажби беше овој"
       ],
       "seen_property_area": [
         "станот што го видов во маџар маало",
@@ -37,7 +41,9 @@
         "станот во маџар маало што го видов",
         "го видов станот во маџар маало",
         "во маџар маало го видов станот",
-        "станот во маџар маало го видов"
+        "станот во маџар маало го видов",
+        "стан што го видов во маџар маало",
+        "стана што го видов во маџар маало"
       ],
       "type_area_ref": [
         "станот во маџар маало",
@@ -45,12 +51,16 @@
         "трособниот стан во маџар маало",
         "двособниот стан во маџар маало",
         "еден трособен стан во маџар маало",
-        "трособен стан во маџар маало"
+        "трособен стан во маџар маало",
+        "стан во маџар маало",
+        "стана во маџар маало"
       ],
       "one_in_area": [
         "тој во маџар маало",
         "оној во маџар маало",
-        "едниот во маџар маало"
+        "едниот во маџар маало",
+        "тој во маџар населба",
+        "тој во маџар населбата"
       ]
     },
     "latin": {
@@ -61,7 +71,9 @@
         "imavte trosoben stan vo Madzhar Maalo",
         "vo Madzhar Maalo imavte eden trosoben stan",
         "vo Madzhar Maalo imavte trosoben stan",
-        "trosoben stan vo Madzhar Maalo imavte"
+        "trosoben stan vo Madzhar Maalo imavte",
+        "imavte eden trosoben stana vo Madzhar Maalo",
+        "imavte eden trosoben stanot vo Madzhar Maalo"
       ],
       "forgot_number": [
         "evidentskiot broj ne go zapisav",
@@ -73,7 +85,9 @@
         "za prodazba bese ovoj",
         "za prodazba bese",
         "bese za prodazba",
-        "ovoj bese za prodazba"
+        "ovoj bese za prodazba",
+        "za prodazhbata bese ovoj",
+        "za prodazhbi bese ovoj"
       ],
       "seen_property_area": [
         "stanot sto go vidov vo Madzhar Maalo",
@@ -81,7 +95,9 @@
         "stanot vo Madzhar Maalo sto go vidov",
         "go vidov stanot vo Madzhar Maalo",
         "vo Madzhar Maalo go vidov stanot",
-        "stanot vo Madzhar Maalo go vidov"
+        "stanot vo Madzhar Maalo go vidov",
+        "stan sto go vidov vo Madzhar Maalo",
+        "stana sto go vidov vo Madzhar Maalo"
       ],
       "type_area_ref": [
         "stanot vo Madzhar Maalo",
@@ -89,12 +105,16 @@
         "trisobniot stan vo Madzhar Maalo",
         "dvosobniot stan vo Madzhar Maalo",
         "eden trosoben stan vo Madzhar Maalo",
-        "trosoben stan vo Madzhar Maalo"
+        "trosoben stan vo Madzhar Maalo",
+        "stan vo Madzhar Maalo",
+        "stana vo Madzhar Maalo"
       ],
       "one_in_area": [
         "toj vo Madzhar Maalo",
         "onoj vo Madzhar Maalo",
-        "edniot vo Madzhar Maalo"
+        "edniot vo Madzhar Maalo",
+        "toj vo Madzhar Naselba",
+        "toj vo Madzhar Naselbata"
       ]
     },
     "english": {
@@ -103,7 +123,8 @@
         "you had a three-bedroom apartment in Madzhar Maalo",
         "you had a two-bedroom flat in Madzhar Maalo",
         "you had a three-bedroom flat in Madjar Maalo",
-        "in Madzhar Maalo you had a three-bedroom flat"
+        "in Madzhar Maalo you had a three-bedroom flat",
+        "you have a three-bedroom flat in Madzhar Maalo"
       ],
       "forgot_number": [
         "i did not write down the reference number",
@@ -115,20 +136,23 @@
         "it was for sale",
         "this one was for sale",
         "it was for sale, this one",
-        "that one was for sale"
+        "that one was for sale",
+        "it was for sell"
       ],
       "seen_property_area": [
         "the flat i saw in Madzhar Maalo",
         "the flat that i saw in Madzhar Maalo",
         "the three-bedroom flat i saw in Madzhar Maalo",
         "the flat in Madzhar Maalo that i saw",
-        "i saw the flat in Madzhar Maalo"
+        "i saw the flat in Madzhar Maalo",
+        "the apartment i saw in Madzhar Maalo"
       ],
       "type_area_ref": [
         "the flat in Madzhar Maalo",
         "the three-bedroom flat in Madzhar Maalo",
         "the two-bedroom flat in Madzhar Maalo",
-        "a three-bedroom flat in Madzhar Maalo"
+        "a three-bedroom flat in Madzhar Maalo",
+        "the apartment in Madzhar Maalo"
       ],
       "one_in_area": [
         "the one in Madzhar Maalo",
@@ -227,11 +251,11 @@
     "стан/станот/станoви"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

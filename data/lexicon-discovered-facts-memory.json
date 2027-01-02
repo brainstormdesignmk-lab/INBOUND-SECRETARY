@@ -20,7 +20,9 @@
         "барам стан под кирија во ѓорче",
         "изнајмувам стан во ѓорче",
         "сакам стан во ѓорче",
-        "сакам да купам стан во ѓорче"
+        "сакам да купам стан во ѓорче",
+        "сакаш да изнајмам стан во ѓорче",
+        "сака да изнајмам стан во ѓорче"
       ],
       "region_only": [
         "ѓорче",
@@ -39,7 +41,9 @@
         "изнајмувам стан",
         "сакам стан",
         "сакам да купам стан",
-        "барам стан за купување"
+        "барам стан за купување",
+        "сакаш да изнајмам стан",
+        "сака да изнајмам стан"
       ],
       "bedrooms_rent_bare": [
         "двособен 300",
@@ -51,7 +55,9 @@
         "трособен 300",
         "еднособен 300",
         "двособен 300 евра месечно",
-        "двособен за 300 евра"
+        "двособен за 300 евра",
+        "двособен 300 евро",
+        "двособен 300 еур"
       ],
       "rent_only": [
         "300",
@@ -62,7 +68,9 @@
         "300 европски евра",
         "300 евра за кирија",
         "300 евра рента",
-        "месечна кирија 300 евра"
+        "месечна кирија 300 евра",
+        "300 евро",
+        "300 еур"
       ],
       "bedrooms_only": [
         "двособен",
@@ -73,7 +81,9 @@
         "трособен стан",
         "еднособен",
         "еднособен стан",
-        "гарсоњера"
+        "гарсоњера",
+        "двособен стана",
+        "двособен станот"
       ]
     },
     "latin": {
@@ -85,7 +95,9 @@
         "baram stan pod kirija vo gjorce",
         "iznajmuvam stan vo gjorce",
         "sakam stan vo gjorce",
-        "sakam da kupam stan vo gjorce"
+        "sakam da kupam stan vo gjorce",
+        "sakash da iznajmam stan vo gjorce",
+        "saka da iznajmam stan vo gjorce"
       ],
       "region_only": [
         "gjorce",
@@ -101,7 +113,9 @@
         "iznajmuvam stan",
         "sakam stan",
         "sakam da kupam stan",
-        "baram stan za kupuvanje"
+        "baram stan za kupuvanje",
+        "sakash da iznajmam stan",
+        "saka da iznajmam stan"
       ],
       "bedrooms_rent_bare": [
         "dvosoben 300",
@@ -113,7 +127,9 @@
         "trosoben 300",
         "ednosoben 300",
         "dvosoben 300 evra mesecno",
-        "dvosoben za 300 evra"
+        "dvosoben za 300 evra",
+        "dvosoben 300 evro",
+        "dvosoben 300 eur"
       ],
       "rent_only": [
         "300",
@@ -127,7 +143,9 @@
         "300 evra rent",
         "300 evra za kirija",
         "mesecna kirija 300 evra",
-        "300 evra renta"
+        "300 evra renta",
+        "300 evro",
+        "300 evro mesecno"
       ],
       "bedrooms_only": [
         "dvosoben",
@@ -138,7 +156,8 @@
         "trosoben stan",
         "ednosoben",
         "ednosoben stan",
-        "garsonjera"
+        "garsonjera",
+        "dvosoben stana"
       ]
     },
     "english": {
@@ -148,7 +167,8 @@
         "i want to rent in gjorce",
         "looking for a flat to rent in gjorce",
         "rent a flat in gjorce",
-        "i want to buy a flat in gjorce"
+        "i want to buy a flat in gjorce",
+        "i wants to rent a flat in gjorce"
       ],
       "region_only": [
         "gjorce",
@@ -159,7 +179,8 @@
         "i want to rent a flat",
         "rent a flat",
         "i want to rent",
-        "looking for a flat to rent"
+        "looking for a flat to rent",
+        "i wants to rent a flat"
       ],
       "bedrooms_rent_bare": [
         "two-bedroom 300",
@@ -168,7 +189,8 @@
         "2 bedroom 300",
         "2 bedrooms 300",
         "two-bedroom 300 eur",
-        "two-bedroom 300 euros"
+        "two-bedroom 300 euros",
+        "two-room 300"
       ],
       "rent_only": [
         "300 eur",
@@ -176,7 +198,8 @@
         "300 euros",
         "300 euros rent",
         "rent 300 eur",
-        "monthly rent 300 eur"
+        "monthly rent 300 eur",
+        "300 eur rents"
       ],
       "bedrooms_only": [
         "two-bedroom",
@@ -184,7 +207,8 @@
         "2 bedroom",
         "2 bedrooms",
         "three-bedroom",
-        "studio"
+        "studio",
+        "two-room"
       ]
     }
   },
@@ -273,11 +297,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

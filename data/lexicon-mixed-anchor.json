@@ -30,7 +30,11 @@
         "во близина на Гологанов 63"
       ],
       "reply_template": [
-        "Се наоѓа на 740 m од Прашка 24а тука некаде."
+        "Се наоѓа на 740 m од Прашка 24а тука некаде.",
+        "Се наоѓам на 740 m од Прашка 24а тука некаде.",
+        "Се наоѓаш на 740 m од Прашка 24а тука некаде.",
+        "Се наоѓаме на 740 m од Прашка 24а тука некаде.",
+        "Се наоѓате на 740 m од Прашка 24а тука некаде."
       ]
     },
     "latin": {
@@ -54,7 +58,11 @@
         "near Gologanov 63"
       ],
       "reply_template": [
-        "Се наоѓа на 740 m од Prashka 24a tuka nekade."
+        "Се наоѓа на 740 m од Prashka 24a tuka nekade.",
+        "Се naogjam на 740 m од Prashka 24a tuka nekade.",
+        "Се naogjash на 740 m од Prashka 24a tuka nekade.",
+        "Се naogjame на 740 m од Prashka 24a tuka nekade.",
+        "Се naogjate на 740 m од Prashka 24a tuka nekade."
       ]
     },
     "english": {
@@ -77,7 +85,8 @@
         "near Gologanov 63"
       ],
       "reply_template": [
-        "Distance 740 m from Prashka 24a tuka nekade."
+        "Distance 740 m from Prashka 24a tuka nekade.",
+        "Distances 740 m from Prashka 24a tuka nekade."
       ]
     }
   },
@@ -169,11 +178,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

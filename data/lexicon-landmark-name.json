@@ -13,20 +13,32 @@
         "кај е Католичка",
         "кај е Беверли Хилс",
         "кај е Непозната Локација",
-        "кај е Агротехна"
+        "кај е Агротехна",
+        "кај е Непозната Адреса",
+        "кај е Непозната Адресата",
+        "кај е Непозната Адреси",
+        "кај е Непозната Адресите"
       ],
       "kade_e": [
         "каде е Дени Маркет",
         "каде е Католичка",
         "каде е Беверли Хилс",
         "каде е Непозната Локација",
-        "каде е Агротехна"
+        "каде е Агротехна",
+        "каде е Непозната Адреса",
+        "каде е Непозната Адресата",
+        "каде е Непозната Адреси",
+        "каде е Непозната Адресите"
       ],
       "kade_se_naogja": [
         "каде се наоѓа Дени Маркет",
         "каде се наоѓа Католичка",
         "каде се наоѓа Беверли Хилс",
-        "каде се наоѓа Непозната Локација"
+        "каде се наоѓа Непозната Локација",
+        "каде се наоѓам Дени Маркет",
+        "каде се наоѓаш Дени Маркет",
+        "каде се наоѓаме Дени Маркет",
+        "каде се наоѓате Дени Маркет"
       ],
       "where_is": []
     },
@@ -36,20 +48,32 @@
         "kaj e Katolichka",
         "kaj e Beverli Hils",
         "kaj e Nepoznata Lokacija",
-        "kaj e Agrotehna"
+        "kaj e Agrotehna",
+        "kaj e Nepoznata Adresa",
+        "kaj e Nepoznata Adresata",
+        "kaj e Nepoznata Adresi",
+        "kaj e Nepoznata Adresite"
       ],
       "kade_e": [
         "kade e Deni Market",
         "kade e Katolichka",
         "kade e Beverli Hils",
         "kade e Nepoznata Lokacija",
-        "kade e Agrotehna"
+        "kade e Agrotehna",
+        "kade e Nepoznata Adresa",
+        "kade e Nepoznata Adresata",
+        "kade e Nepoznata Adresi",
+        "kade e Nepoznata Adresite"
       ],
       "kade_se_naogja": [
         "kade se naogja Deni Market",
         "kade se naogja Katolichka",
         "kade se naogja Beverli Hils",
-        "kade se naogja Nepoznata Lokacija"
+        "kade se naogja Nepoznata Lokacija",
+        "kade se naogjam Deni Market",
+        "kade se naogjash Deni Market",
+        "kade se naogjame Deni Market",
+        "kade se naogjate Deni Market"
       ],
       "where_is": []
     },
@@ -160,11 +184,11 @@
     "kaj"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

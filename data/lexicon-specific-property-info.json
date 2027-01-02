@@ -15,21 +15,29 @@
         "дај ми инфо за станот во ѓорче",
         "дај ми информации за двособниот во ѓорче",
         "инфо за двособниот во ѓорче",
-        "информирај ме за двособниот во ѓорче"
+        "информирај ме за двособниот во ѓорче",
+        "дај ми инфо за стан во ѓорче",
+        "дај ми инфо за стана во ѓорче"
       ],
       "type_area_ref": [
         "двособниот во ѓорче",
         "двособниот во ѓорче петров",
         "двособниот стан во ѓорче",
-        "двособниот стан во ѓорче петров"
+        "двособниот стан во ѓорче петров",
+        "двособниот стана во ѓорче",
+        "двособниот станот во ѓорче"
       ],
       "flat_area_ref": [
         "станот во ѓорче",
-        "станот во ѓорче петров"
+        "станот во ѓорче петров",
+        "стан во ѓорче",
+        "стана во ѓорче"
       ],
       "info_about_flat_area": [
         "инфото за станот во ѓорче",
-        "информациите за станот во ѓорче"
+        "информациите за станот во ѓорче",
+        "инфото за стан во ѓорче",
+        "инфото за стана во ѓорче"
       ],
       "what_about_type_area": [
         "што е со двособниот во ѓорче",
@@ -44,7 +52,9 @@
         "daj mi info za dvosobniot vo Gjorce Petrov",
         "daj mi info za stanot vo Gjorche",
         "daj mi informacii za dvosobniot vo Gjorche",
-        "info za dvosobniot vo Gjorche"
+        "info za dvosobniot vo Gjorche",
+        "daj mi info za stan vo Gjorche",
+        "daj mi info za stana vo Gjorche"
       ],
       "type_area_ref": [
         "dvosobniot vo Gjorche",
@@ -52,16 +62,22 @@
         "dvosobniot vo Gjorce",
         "dvosobniot vo Gjorce Petrov",
         "dvosobniot stan vo Gjorche",
-        "dvosobniot stan vo Gjorche Petrov"
+        "dvosobniot stan vo Gjorche Petrov",
+        "dvosobniot stana vo Gjorche",
+        "dvosobniot stanot vo Gjorche"
       ],
       "flat_area_ref": [
         "stanot vo Gjorche",
         "stanot vo Gjorche Petrov",
-        "stanot vo Gjorce"
+        "stanot vo Gjorce",
+        "stan vo Gjorche",
+        "stana vo Gjorche"
       ],
       "info_about_flat_area": [
         "infoto za stanot vo Gjorche",
-        "informaciite za stanot vo Gjorche"
+        "informaciite za stanot vo Gjorche",
+        "infoto za stan vo Gjorche",
+        "infoto za stana vo Gjorche"
       ],
       "what_about_type_area": [
         "sto e so dvosobniot vo Gjorche",
@@ -74,27 +90,35 @@
         "give me info about the two-bedroom flat in Gjorche Petrov",
         "give me information about the two-bedroom flat in Gjorche",
         "info about the two-bedroom flat in Gjorche",
-        "show me info about the two-bedroom flat in Gjorche"
+        "show me info about the two-bedroom flat in Gjorche",
+        "give me info about the two-room flat in Gjorche",
+        "give me info about the two-rooms flat in Gjorche"
       ],
       "type_area_ref": [
         "the two-bedroom flat in Gjorche",
         "the two-bedroom flat in Gjorche Petrov",
-        "the flat with two bedrooms in Gjorche"
+        "the flat with two bedrooms in Gjorche",
+        "the two-room flat in Gjorche",
+        "the two-rooms flat in Gjorche"
       ],
       "flat_area_ref": [
         "the flat in Gjorche",
         "the flat in Gjorche Petrov",
-        "the apartment in Gjorche"
+        "the apartment in Gjorche",
+        "the apartments in Gjorche",
+        "the flats in Gjorche"
       ],
       "info_about_flat_area": [
         "the info about the flat in Gjorche",
         "the information about the flat in Gjorche",
-        "info about the flat in Gjorche Petrov"
+        "info about the flat in Gjorche Petrov",
+        "the info about the apartment in Gjorche"
       ],
       "what_about_type_area": [
         "what about the two-bedroom flat in Gjorche",
         "what about the two-bedroom flat in Gjorche Petrov",
-        "what about the flat in Gjorche"
+        "what about the flat in Gjorche",
+        "what about the two-room flat in Gjorche"
       ]
     }
   },
@@ -189,11 +213,11 @@
     "двособен/двособниот"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -9,43 +9,67 @@
     "cyrillic": {
       "business_rent": [
         "сакам да изнајмам деловен простор во Центар",
-        "барам деловен простор под кирија во Центар"
+        "барам деловен простор под кирија во Центар",
+        "сакаш да изнајмам деловен простор во Центар",
+        "сака да изнајмам деловен простор во Центар",
+        "сакаме да изнајмам деловен простор во Центар"
       ],
       "house_rent": [
         "сакам да изнајмам куќа во Центар",
-        "барам куќа под кирија во Центар"
+        "барам куќа под кирија во Центар",
+        "сакаш да изнајмам куќа во Центар",
+        "сака да изнајмам куќа во Центар",
+        "сакаме да изнајмам куќа во Центар"
       ],
       "flat_rent": [
         "сакам да изнајмам стан во Центар",
-        "барам стан под кирија во Центар"
+        "барам стан под кирија во Центар",
+        "сакаш да изнајмам стан во Центар",
+        "сака да изнајмам стан во Центар",
+        "сакаме да изнајмам стан во Центар"
       ]
     },
     "latin": {
       "business_rent": [
         "sakam da iznajmam deloven prostor vo Centar",
-        "baram deloven prostor pod kirija vo Centar"
+        "baram deloven prostor pod kirija vo Centar",
+        "sakash da iznajmam deloven prostor vo Centar",
+        "saka da iznajmam deloven prostor vo Centar",
+        "sakame da iznajmam deloven prostor vo Centar"
       ],
       "house_rent": [
         "sakam da iznajmam kukja vo Centar",
-        "baram kukja pod kirija vo Centar"
+        "baram kukja pod kirija vo Centar",
+        "sakash da iznajmam kukja vo Centar",
+        "saka da iznajmam kukja vo Centar",
+        "sakame da iznajmam kukja vo Centar"
       ],
       "flat_rent": [
         "sakam da iznajmam stan vo Centar",
-        "baram stan pod kirija vo Centar"
+        "baram stan pod kirija vo Centar",
+        "sakash da iznajmam stan vo Centar",
+        "saka da iznajmam stan vo Centar",
+        "sakame da iznajmam stan vo Centar"
       ]
     },
     "english": {
       "business_rent": [
         "i want to rent a business space in Centar",
-        "looking for a commercial space for rent in Centar"
+        "looking for a commercial space for rent in Centar",
+        "i wants to rent a business space in Centar",
+        "i wish to rent a business space in Centar"
       ],
       "house_rent": [
         "i want to rent a house in Centar",
-        "looking for a house for rent in Centar"
+        "looking for a house for rent in Centar",
+        "i wants to rent a house in Centar",
+        "i wish to rent a house in Centar"
       ],
       "flat_rent": [
         "i want to rent a flat in Centar",
-        "looking for an apartment for rent in Centar"
+        "looking for an apartment for rent in Centar",
+        "i wants to rent a flat in Centar",
+        "i wish to rent a flat in Centar"
       ]
     }
   },
@@ -141,11 +165,11 @@
     "-и/-те/-ве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

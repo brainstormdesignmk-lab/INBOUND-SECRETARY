@@ -51,6 +51,10 @@ export interface VisitPlanStop {
   askedAt?: number;
   /** Hours the owner can do that day (his answer). Absent while unasked. */
   hours?: number[];
+  /** THE OWNER'S OWN LAST COUNTER TERM (the [20:09] capture): the route
+   *  solver's connecting re-ask must name HIS offer, never claim the client
+   *  cannot do a term the owner himself countered. Cleared when he accepts. */
+  counteredTerm?: string;
   /** THE HOURS HE GAVE ON AN EARLIER DAY (never an answer for THIS day): a
    *  flat deferred once was already asked, and the hour he named then is the
    *  only honest first question now. It aims the ask — it never places him

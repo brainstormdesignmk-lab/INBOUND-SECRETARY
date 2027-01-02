@@ -18,7 +18,11 @@
         "продолжи со листата",
         "дај ги",
         "дај ги тие",
-        "може"
+        "може",
+        "продолжи со листа",
+        "продолжи со листи",
+        "продолжи со листите",
+        "дај ги овие"
       ],
       "show_next_pair_answer": [
         "покажи ги следните две",
@@ -32,7 +36,11 @@
         "каде е",
         "сакам да ја видам",
         "не фала",
-        "колку е цената"
+        "колку е цената",
+        "сакаш да ја видам",
+        "сака да ја видам",
+        "сакаме да ја видам",
+        "сакате да ја видам"
       ]
     },
     "latin": {
@@ -47,7 +55,11 @@
         "prodolzi so listata",
         "daj gi",
         "daj gi tie",
-        "moze"
+        "moze",
+        "prodolzi so lista",
+        "prodolzi so listi",
+        "prodolzi so listite",
+        "daj gi ovie"
       ],
       "show_next_pair_answer": [
         "pokazi gi slednite dve",
@@ -61,7 +73,11 @@
         "kade e",
         "sakam da ja vidam",
         "ne fala",
-        "kolku e cenata"
+        "kolku e cenata",
+        "sakash da ja vidam",
+        "saka da ja vidam",
+        "sakame da ja vidam",
+        "sakate da ja vidam"
       ]
     },
     "english": {
@@ -81,14 +97,21 @@
         "show next pair",
         "just the next two",
         "next two",
-        "show me the next two flats"
+        "show me the next two flats",
+        "show me the next two apartment",
+        "show me the next two apartments",
+        "show me the next two flat"
       ],
       "unrelated_answer": [
         "how much is it",
         "where is it",
         "i want to see it",
         "no thanks",
-        "what is the price"
+        "what is the price",
+        "i wants to see it",
+        "i wish to see it",
+        "i want to saw it",
+        "i want to seen it"
       ]
     }
   },
@@ -186,11 +209,11 @@
     "-те/-ве/-не"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

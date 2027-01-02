@@ -21,12 +21,14 @@
         "аман бе , сега пари и за разгледување",
         "пари за разгледување",
         "пари за гледање",
-        "пари за отворање стан"
+        "пари за отворање стан",
+        "аман бе , сега пари и за посета"
       ],
       "charge_accusation": [
         "пари за разгледување барате",
         "земате пари за разгледување",
-        "наплаќате за разгледување"
+        "наплаќате за разгледување",
+        "пари за посета барате"
       ],
       "charge_question": [
         "наплатувате",
@@ -35,22 +37,26 @@
       ],
       "trailing_why_accusation": [
         "пари за разгледување земате зошто",
-        "пари за разгледување барате зошто"
+        "пари за разгледување барате зошто",
+        "пари за посета земате зошто"
       ],
       "refusal_viewing": [
         "не сакам да платам за разгледување",
         "не платам за разгледување",
-        "не прифаќам надомест за разгледување"
+        "не прифаќам надомест за разгледување",
+        "не сакаш да платам за разгледување"
       ],
       "universal_claim": [
         "никој не наплатува за разгледување",
         "само вие земате пари за разгледување",
-        "сите други не наплатуваат за разгледување"
+        "сите други не наплатуваат за разгледување",
+        "никој не наплатува за посета"
       ],
       "value_complaint": [
         "300 денари за разгледување е скапо",
         "многу е скапо за разгледување",
-        "превисоко е за разгледување"
+        "превисоко е за разгледување",
+        "300 денар за разгледување е скапо"
       ],
       "practice_disapproval": [
         "не ми се допаѓа ваков принцип на работа",
@@ -66,7 +72,8 @@
         "не сум видел вакво нешто до сега",
         "не сум чул вакво нешто досега",
         "не сме виделе вакво нешто",
-        "вакво нешто не се гледа"
+        "вакво нешто не се гледа",
+        "не сме видам вакво нешто"
       ],
       "negated_evaluation": [
         "ова не ви е добро уопште",
@@ -90,12 +97,14 @@
       "rhetorical_challenge": [
         "каде се видело пари за разгледување",
         "од каде пари за разгледување",
-        "каде пишува дека се плаќа за разгледување"
+        "каде пишува дека се плаќа за разгледување",
+        "каде се видело пари за посета"
       ],
       "fee_existence_refusal": [
         "не треба такса за разгледување",
         "нема пари за разгледување",
-        "нема наплата за разгледување"
+        "нема наплата за разгледување",
+        "не требам такса за разгледување"
       ]
     },
     "latin": {
@@ -103,12 +112,14 @@
         "aman be , sega pari i za razgleduvanje",
         "pari za razgleduvanje",
         "pari za gledanje",
-        "pari za otvaranje stan"
+        "pari za otvaranje stan",
+        "aman be , sega pari i za poseta"
       ],
       "charge_accusation": [
         "pari za razgleduvanje barate",
         "zemate pari za razgleduvanje",
-        "naplakjate za razgleduvanje"
+        "naplakjate za razgleduvanje",
+        "pari za poseta barate"
       ],
       "charge_question": [
         "naplatuvate",
@@ -117,22 +128,26 @@
       ],
       "trailing_why_accusation": [
         "pari za razgleduvanje zemate zosto",
-        "pari za razgleduvanje barate zosto"
+        "pari za razgleduvanje barate zosto",
+        "pari za poseta zemate zosto"
       ],
       "refusal_viewing": [
         "ne sakam da platam za razgleduvanje",
         "ne platam za razgleduvanje",
-        "ne prifakjam nadomest za razgleduvanje"
+        "ne prifakjam nadomest za razgleduvanje",
+        "ne sakash da platam za razgleduvanje"
       ],
       "universal_claim": [
         "nikoj ne naplatuva za razgleduvanje",
         "samo vie zemate pari za razgleduvanje",
-        "site drugi ne naplatuvaat za razgleduvanje"
+        "site drugi ne naplatuvaat za razgleduvanje",
+        "nikoj ne naplatuva za poseta"
       ],
       "value_complaint": [
         "300 denari za razgleduvanje e skapo",
         "mnogu e skapo za razgleduvanje",
-        "previsoko e za razgleduvanje"
+        "previsoko e za razgleduvanje",
+        "300 denar za razgleduvanje e skapo"
       ],
       "practice_disapproval": [
         "ne mi se dopagja vakov princip na rabota",
@@ -148,7 +163,8 @@
         "ne sum videl vakvo neshto do sega",
         "ne sum chul vakvo neshto dosega",
         "ne sme videle vakvo neshto",
-        "vakvo neshto ne se gleda"
+        "vakvo neshto ne se gleda",
+        "ne sme vidam vakvo neshto"
       ],
       "negated_evaluation": [
         "ne , ova ne vi e dobro uopste",
@@ -172,43 +188,51 @@
       "rhetorical_challenge": [
         "kade se videlo pari za razgleduvanje",
         "od kade pari za razgleduvanje",
-        "kade pisuva deka se plakja za razgleduvanje"
+        "kade pisuva deka se plakja za razgleduvanje",
+        "kade se videlo pari za poseta"
       ],
       "fee_existence_refusal": [
         "ne treba taksa za razgleduvanje",
         "nema pari za razgleduvanje",
-        "nema naplata za razgleduvanje"
+        "nema naplata za razgleduvanje",
+        "ne trebam taksa za razgleduvanje"
       ]
     },
     "english": {
       "charge_money_viewing": [
         "money for viewing",
         "money for the viewing",
-        "money for visit"
+        "money for visit",
+        "money for visits"
       ],
       "charge_accusation": [
         "you charge money for viewing",
         "you charge for the viewing",
-        "you ask money for viewing"
+        "you ask money for viewing",
+        "you fee money for viewing"
       ],
       "charge_question": [
         "do you charge",
         "do you charge a fee",
-        "are you charging"
+        "are you charging",
+        "do you fee"
       ],
       "trailing_why_accusation": [
         "you charge money for viewing, why",
-        "money for viewing, why"
+        "money for viewing, why",
+        "you fee money for viewing, why"
       ],
       "refusal_viewing": [
         "i will not pay for the viewing",
         "i refuse to pay for the viewing",
-        "i do not want to pay for the viewing"
+        "i do not want to pay for the viewing",
+        "i will not pays for the viewing"
       ],
       "universal_claim": [
         "nobody charges for viewing",
         "other agencies do not charge for viewing",
-        "only you charge for viewing"
+        "only you charge for viewing",
+        "nobody fee for viewing"
       ],
       "value_complaint": [
         "the viewing fee is too expensive",
@@ -348,11 +372,11 @@
     "-а/-ата/-и/-ите"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

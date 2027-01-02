@@ -23,50 +23,61 @@
   "variants": {
     "cyrillic": {
       "property_ref_rooms_area": [
-        "имавте еден стан со две спални во маџар маало"
+        "имавте еден стан со две спални во маџар маало",
+        "имавте еден стана со две спални во маџар маало"
       ],
       "property_ref_area_rooms": [
-        "имавте еден стан во маџар маало со две спални"
+        "имавте еден стан во маџар маало со две спални",
+        "имавте еден стана во маџар маало со две спални"
       ],
       "property_ref_area": [
-        "станот во маџар маало"
+        "станот во маџар маало",
+        "стан во маџар маало"
       ],
       "property_ref_seen": [
-        "станот што го видов во маџар маало"
+        "станот што го видов во маџар маало",
+        "стан што го видов во маџар маало"
       ],
       "property_ref_rooms": [
         "станот со две спални во маџар маало",
-        "две спални во маџар маало"
+        "две спални во маџар маало",
+        "стан со две спални во маџар маало"
       ],
       "property_ref_eb": [
         "евидентен број 91"
       ],
       "property_ref_feature": [
         "оној со паркинг",
-        "станот со паркинг"
+        "станот со паркинг",
+        "оној со паркингот"
       ],
       "new_criterion_area": [
         "во аеродром"
       ],
       "new_criterion_cheaper": [
-        "поевтино"
+        "поевтино",
+        "евтин"
       ],
       "new_criterion_feature": [
-        "со паркинг"
+        "со паркинг",
+        "со паркингот"
       ],
       "new_question_price": [
         "колку чини станот во маџар маало",
-        "колку чини евидентен број 91"
+        "колку чини евидентен број 91",
+        "колку чини стан во маџар маало"
       ],
       "new_question_availability": [
         "дали е достапен",
         "дали е станот во маџар маало достапен",
-        "дали е достапен евидентен број 91"
+        "дали е достапен евидентен број 91",
+        "дали е достапна"
       ],
       "new_question_per_m2": [
         "цена по квадрат",
         "колку е цената по м²",
-        "цена за м²"
+        "цена за м²",
+        "цената по квадрат"
       ],
       "resume_continue": [
         "продолжи"
@@ -79,7 +90,8 @@
       ],
       "resume_back_to_list": [
         "врати се на листата",
-        "назад кон листата"
+        "назад кон листата",
+        "врати се на листа"
       ],
       "resume_others": [
         "другите"
@@ -88,21 +100,26 @@
     "latin": {
       "property_ref_rooms_area": [
         "imavte eden stan so dve spalni vo Madzhar Maalo",
-        "imavte eden stan so dve spalni vo Madjar Maalo"
+        "imavte eden stan so dve spalni vo Madjar Maalo",
+        "imavte eden stana so dve spalni vo Madzhar Maalo"
       ],
       "property_ref_area_rooms": [
         "imavte eden stan vo Madzhar Maalo so dve spalni",
-        "imavte eden stan vo Madjar Maalo so dve spalni"
+        "imavte eden stan vo Madjar Maalo so dve spalni",
+        "imavte eden stana vo Madzhar Maalo so dve spalni"
       ],
       "property_ref_area": [
-        "stanot vo Madzhar Maalo"
+        "stanot vo Madzhar Maalo",
+        "stan vo Madzhar Maalo"
       ],
       "property_ref_seen": [
-        "stanot sto go vidov vo Madzhar Maalo"
+        "stanot sto go vidov vo Madzhar Maalo",
+        "stan sto go vidov vo Madzhar Maalo"
       ],
       "property_ref_rooms": [
         "stanot so dve spalni vo Madzhar Maalo",
-        "dve spalni vo Madzhar Maalo"
+        "dve spalni vo Madzhar Maalo",
+        "stan so dve spalni vo Madzhar Maalo"
       ],
       "property_ref_eb": [
         "EB 91",
@@ -110,30 +127,36 @@
       ],
       "property_ref_feature": [
         "onoj so parking",
-        "stanot so parking"
+        "stanot so parking",
+        "onoj so parkingot"
       ],
       "new_criterion_area": [
         "vo Aerodrom"
       ],
       "new_criterion_cheaper": [
-        "poevtino"
+        "poevtino",
+        "evtin"
       ],
       "new_criterion_feature": [
-        "so parking"
+        "so parking",
+        "so parkingot"
       ],
       "new_question_price": [
         "kolku cini stanot vo Madzhar Maalo",
-        "kolku cini EB 91"
+        "kolku cini EB 91",
+        "kolku cini stan vo Madzhar Maalo"
       ],
       "new_question_availability": [
         "dali e dostapen",
         "dali e stanot vo Madzhar Maalo dostapen",
-        "dali e dostapen EB 91"
+        "dali e dostapen EB 91",
+        "dali e dostapna"
       ],
       "new_question_per_m2": [
         "cena po kvadrat",
         "kolku e cenata po m2",
-        "cena za m2"
+        "cena za m2",
+        "cenata po kvadrat"
       ],
       "resume_continue": [
         "prodolzi"
@@ -146,7 +169,8 @@
       ],
       "resume_back_to_list": [
         "vrati se na listata",
-        "nazad kon listata"
+        "nazad kon listata",
+        "vrati se na lista"
       ],
       "resume_others": [
         "drugite"
@@ -314,11 +338,11 @@
     "-ен/-на"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

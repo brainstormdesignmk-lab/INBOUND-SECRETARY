@@ -19,7 +19,11 @@
         "ок, се гледаме таму",
         "се гледаме таму кај станот",
         "во ред, се гледаме таму",
-        "супер, се гледаме таму"
+        "супер, се гледаме таму",
+        "се гледам таму",
+        "се гледаш таму",
+        "се гледа таму",
+        "се гледате таму"
       ],
       "see_you_generic": [
         "се гледаме",
@@ -38,7 +42,11 @@
         "чао, се гледаме",
         "во ред, се видиме",
         "пријатно, се видиме",
-        "поздрав, се гледаме"
+        "поздрав, се гледаме",
+        "се гледам",
+        "се гледаш",
+        "се гледа",
+        "се гледате"
       ]
     },
     "latin": {
@@ -55,7 +63,11 @@
         "ok, se gledame tamu",
         "se gledame tamu kaj stanot",
         "vo red, se gledame tamu",
-        "super, se gledame tamu"
+        "super, se gledame tamu",
+        "se gledam tamu",
+        "se gledash tamu",
+        "se gleda tamu",
+        "se gledate tamu"
       ],
       "see_you_generic": [
         "se gledame",
@@ -74,7 +86,11 @@
         "cao, se gledame",
         "vo red, se vidime",
         "prijatno, se vidime",
-        "pozdrav, se gledame"
+        "pozdrav, se gledame",
+        "se gledam",
+        "se gledash",
+        "se gleda",
+        "se gledate"
       ]
     },
     "english": {
@@ -90,7 +106,11 @@
         "great, see you there",
         "all right, see you there",
         "sounds good, see you there",
-        "see you at the property"
+        "see you at the property",
+        "saw you there",
+        "seen you there",
+        "view you there",
+        "saw you there at the visit"
       ],
       "see_you_generic": [
         "see you",
@@ -107,7 +127,11 @@
         "see you around",
         "alright, see you",
         "see you later",
-        "take care, see you"
+        "take care, see you",
+        "saw you",
+        "seen you",
+        "view you",
+        "saw you soon"
       ]
     }
   },
@@ -196,11 +220,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15656,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 472,
-    "drift_lines": 191006,
-    "chat_rows": 1060,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

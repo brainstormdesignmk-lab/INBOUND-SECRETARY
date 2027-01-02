@@ -151,6 +151,206 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имам делови простори во близина   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [БЕЗ LLM]: ДА, ИМАМ ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имам делови простори во близина   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]ЛИНА[безLLM]:Да,имамделовипросторивоблизина│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] lina [bez llm]: da, imam delovi prostori vo blizina   │",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имам делои простори бо близина   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имаш делови простори во близина   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [БЕЗ LLM]: ДА, ИМАШ ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имаш делови простори во близина   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]ЛИНА[безLLM]:Да,имашделовипросторивоблизина│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] lina [bez llm]: da, imash delovi prostori vo blizina   │",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] lina [bez llm]: da, imas delovi prostori vo blizina   │",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имаш делои простори бо близина   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, има делови простори во близина   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [БЕЗ LLM]: ДА, ИМА ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, има делови простори во близина   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]ЛИНА[безLLM]:Да,имаделовипросторивоблизина│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] lina [bez llm]: da, ima delovi prostori vo blizina   │",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, има делои простори бо близина   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имате делови простори во близина   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [БЕЗ LLM]: ДА, ИМАТЕ ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имате делови простори во близина   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]ЛИНА[безLLM]:Да,иматеделовипросторивоблизина│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] lina [bez llm]: da, imate delovi prostori vo blizina   │",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] ЛИНА [без LLM]: Да, имате делои простори бо близина   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
         }
       ],
       "screen_echo_header": [
@@ -244,6 +444,206 @@
         },
         {
           "variant": "[02:50] КЛИЕНТ: здрао",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имам делови простори во близина",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [БЕЗ LLM]: ДА, ИМАМ ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имам делови простори во близина?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]ЛИНА[безLLM]:Да,имамделовипросторивоблизина",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] lina [bez llm]: da, imam delovi prostori vo blizina",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имам делои простори бо близина",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имаш делови простори во близина",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [БЕЗ LLM]: ДА, ИМАШ ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имаш делови простори во близина?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]ЛИНА[безLLM]:Да,имашделовипросторивоблизина",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] lina [bez llm]: da, imash delovi prostori vo blizina",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] lina [bez llm]: da, imas delovi prostori vo blizina",
+          "rules": [
+            "translit_ambiguous"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имаш делои простори бо близина",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, има делови простори во близина",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [БЕЗ LLM]: ДА, ИМА ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, има делови простори во близина?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]ЛИНА[безLLM]:Да,имаделовипросторивоблизина",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] lina [bez llm]: da, ima delovi prostori vo blizina",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, има делои простори бо близина",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имате делови простори во близина",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [БЕЗ LLM]: ДА, ИМАТЕ ДЕЛОВИ ПРОСТОРИ ВО БЛИЗИНА",
+          "rules": [
+            "case"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имате делови простори во близина?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]ЛИНА[безLLM]:Да,иматеделовипросторивоблизина",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] lina [bez llm]: da, imate delovi prostori vo blizina",
+          "rules": [
+            "translit_standard"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] ЛИНА [без LLM]: Да, имате делои простори бо близина",
           "rules": [
             "misspelling"
           ],
@@ -381,6 +781,198 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imam delovni prostori vo blizina   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [NO LLM]: DA, IMAM DELOVNI PROSTORI VO BLIZINA   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imam delovni prostori vo blizina   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]LINA[noLLM]:Da,imamdelovniprostorivoblizina│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] лина [но ллм]: да, имам деловни простори во близина   │",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imam delovni prostori bo blizina   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imash delovni prostori vo blizina   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [NO LLM]: DA, IMASH DELOVNI PROSTORI VO BLIZINA   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imash delovni prostori vo blizina   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]LINA[noLLM]:Da,imashdelovniprostorivoblizina│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] лина [но ллм]: да, имаш деловни простори во близина   │",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imash delovni prostori bo blizina   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, ima delovni prostori vo blizina   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [NO LLM]: DA, IMA DELOVNI PROSTORI VO BLIZINA   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, ima delovni prostori vo blizina   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]LINA[noLLM]:Da,imadelovniprostorivoblizina│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] лина [но ллм]: да, има деловни простори во близина   │",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, ima delovni prostori bo blizina   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imate delovni prostori vo blizina   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [NO LLM]: DA, IMATE DELOVNI PROSTORI VO BLIZINA   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imate delovni prostori vo blizina   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│[17:35]LINA[noLLM]:Da,imatedelovniprostorivoblizina│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] лина [но ллм]: да, имате деловни простори во близина   │",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Da, imate delovni prostori bo blizina   │",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ],
       "screen_echo_header": [
@@ -471,6 +1063,198 @@
           ],
           "script": "Cyrillic",
           "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imam delovni prostori vo blizina",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [NO LLM]: DA, IMAM DELOVNI PROSTORI VO BLIZINA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imam delovni prostori vo blizina?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]LINA[noLLM]:Da,imamdelovniprostorivoblizina",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] лина [но ллм]: да, имам деловни простори во близина",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imam delovni prostori bo blizina",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imash delovni prostori vo blizina",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [NO LLM]: DA, IMASH DELOVNI PROSTORI VO BLIZINA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imash delovni prostori vo blizina?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]LINA[noLLM]:Da,imashdelovniprostorivoblizina",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] лина [но ллм]: да, имаш деловни простори во близина",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imash delovni prostori bo blizina",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, ima delovni prostori vo blizina",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [NO LLM]: DA, IMA DELOVNI PROSTORI VO BLIZINA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, ima delovni prostori vo blizina?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]LINA[noLLM]:Da,imadelovniprostorivoblizina",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] лина [но ллм]: да, има деловни простори во близина",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, ima delovni prostori bo blizina",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imate delovni prostori vo blizina",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [NO LLM]: DA, IMATE DELOVNI PROSTORI VO BLIZINA",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imate delovni prostori vo blizina?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35]LINA[noLLM]:Da,imatedelovniprostorivoblizina",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] лина [но ллм]: да, имате деловни простори во близина",
+          "rules": [
+            "latin_to_cyrillic"
+          ],
+          "script": "Cyrillic",
+          "language": "Macedonian"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Da, imate delovni prostori bo blizina",
+          "rules": [
+            "misspelling"
+          ],
+          "script": "Latin",
+          "language": "Macedonian"
         }
       ]
     },
@@ -539,6 +1323,134 @@
           ],
           "script": "Latin",
           "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [not have LLM]: Yes, we have properties nearby   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [NOT HAVE LLM]: YES, WE HAVE PROPERTIES NEARBY   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [not have LLM]: Yes, we have properties nearby   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│[17:35]LINA[nothaveLLM]:Yes,wehavepropertiesnearby│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [without LLM]: Yes, we have properties nearby   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [WITHOUT LLM]: YES, WE HAVE PROPERTIES NEARBY   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [without LLM]: Yes, we have properties nearby   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│[17:35]LINA[withoutLLM]:Yes,wehavepropertiesnearby│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Yes, we has properties nearby   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [NO LLM]: YES, WE HAS PROPERTIES NEARBY   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Yes, we has properties nearby   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│[17:35]LINA[noLLM]:Yes,wehaspropertiesnearby│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Yes, we had properties nearby   │",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [NO LLM]: YES, WE HAD PROPERTIES NEARBY   │",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│ [17:35] LINA [no LLM]: Yes, we had properties nearby   │?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "│[17:35]LINA[noLLM]:Yes,wehadpropertiesnearby│",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
         }
       ],
       "screen_echo_header": [
@@ -600,6 +1512,134 @@
         },
         {
           "variant": "[02:50]CLIENT:hello",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [not have LLM]: Yes, we have properties nearby",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [NOT HAVE LLM]: YES, WE HAVE PROPERTIES NEARBY",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [not have LLM]: Yes, we have properties nearby?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35]LINA[nothaveLLM]:Yes,wehavepropertiesnearby",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [without LLM]: Yes, we have properties nearby",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [WITHOUT LLM]: YES, WE HAVE PROPERTIES NEARBY",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [without LLM]: Yes, we have properties nearby?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35]LINA[withoutLLM]:Yes,wehavepropertiesnearby",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Yes, we has properties nearby",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [NO LLM]: YES, WE HAS PROPERTIES NEARBY",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Yes, we has properties nearby?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35]LINA[noLLM]:Yes,wehaspropertiesnearby",
+          "rules": [
+            "spacing"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Yes, we had properties nearby",
+          "rules": [
+            "canonical"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [NO LLM]: YES, WE HAD PROPERTIES NEARBY",
+          "rules": [
+            "case"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35] LINA [no LLM]: Yes, we had properties nearby?",
+          "rules": [
+            "punctuation"
+          ],
+          "script": "Latin",
+          "language": "English"
+        },
+        {
+          "variant": "[17:35]LINA[noLLM]:Yes,wehadpropertiesnearby",
           "rules": [
             "spacing"
           ],

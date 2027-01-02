@@ -13,16 +13,25 @@
         "скапи се цениве",
         "цените се скапи",
         "цените се многу скапи",
-        "многу скапи цени"
+        "многу скапи цени",
+        "скап се цениве",
+        "скапа се цениве",
+        "скапо се цениве"
       ],
       "singular_price_expensive": [
         "цената е скапа",
         "цената е многу скапа",
-        "скапа е цената"
+        "скапа е цената",
+        "цена е скапа",
+        "цени е скапа",
+        "цените е скапа"
       ],
       "bare_expensive": [
         "скапо е",
-        "скапи"
+        "скапи",
+        "скап е",
+        "скапа е",
+        "скапи е"
       ],
       "english_prices_expensive": [],
       "english_bare_expensive": []
@@ -32,16 +41,25 @@
         "skapi se cenive",
         "cenite se skapi",
         "cenite se mnogu skapi",
-        "mnogu skapi ceni"
+        "mnogu skapi ceni",
+        "skap se cenive",
+        "skapa se cenive",
+        "skapo se cenive"
       ],
       "singular_price_expensive": [
         "cenata e skapa",
         "cenata e mnogu skapa",
-        "skapa e cenata"
+        "skapa e cenata",
+        "cena e skapa",
+        "ceni e skapa",
+        "cenite e skapa"
       ],
       "bare_expensive": [
         "skapo e",
-        "skapi"
+        "skapi",
+        "skap e",
+        "skapa e",
+        "skapi e"
       ],
       "english_prices_expensive": [],
       "english_bare_expensive": []
@@ -57,11 +75,17 @@
         "the prices are high",
         "the prices are too high",
         "prices are high",
-        "the price is too high"
+        "the price is too high",
+        "the price are expensive",
+        "the cost are expensive",
+        "the costs are expensive"
       ],
       "english_bare_expensive": [
         "too expensive",
-        "expensive"
+        "expensive",
+        "too pricey",
+        "too costly",
+        "pricey"
       ]
     }
   },
@@ -155,11 +179,11 @@
     "-и/-а/-ата"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -13,7 +13,11 @@
         "куќа близу влае",
         "сакам куќа накај влае",
         "во близина на влае сакам да купам куќа",
-        "близу влае барам куќа"
+        "близу влае барам куќа",
+        "сакаш да купам куќа во близина на влае",
+        "сака да купам куќа во близина на влае",
+        "сакаме да купам куќа во близина на влае",
+        "сакате да купам куќа во близина на влае"
       ],
       "house_area_search": [
         "куќа сакам да купам во влае",
@@ -21,7 +25,11 @@
         "куќа во влае",
         "барам куќа во влае",
         "куќа накај влае",
-        "во влае сакам куќа"
+        "во влае сакам куќа",
+        "куќата сакам да купам во влае",
+        "куќи сакам да купам во влае",
+        "куќите сакам да купам во влае",
+        "куќичка сакам да купам во влае"
       ]
     },
     "latin": {
@@ -32,7 +40,11 @@
         "kukja blizu vlae",
         "sakam kukja nakaj vlae",
         "vo blizina na vlae sakam da kupam kukja",
-        "blizu vlae baram kukja"
+        "blizu vlae baram kukja",
+        "sakash da kupam kukja vo blizina na vlae",
+        "saka da kupam kukja vo blizina na vlae",
+        "sakame da kupam kukja vo blizina na vlae",
+        "sakate da kupam kukja vo blizina na vlae"
       ],
       "house_area_search": [
         "kukja sakam da kupam vo vlae",
@@ -40,7 +52,11 @@
         "kukja vo vlae",
         "baram kukja vo vlae",
         "kukja nakaj vlae",
-        "vo vlae sakam kukja"
+        "vo vlae sakam kukja",
+        "kukjata sakam da kupam vo vlae",
+        "kukji sakam da kupam vo vlae",
+        "kukjite sakam da kupam vo vlae",
+        "kukjichka sakam da kupam vo vlae"
       ]
     },
     "english": {
@@ -49,13 +65,21 @@
         "house near vlae",
         "house close to vlae",
         "looking for a house near vlae",
-        "a house near vlae i want to buy"
+        "a house near vlae i want to buy",
+        "i wants to buy a house near vlae",
+        "i wish to buy a house near vlae",
+        "i want to buys a house near vlae",
+        "i want to purchase a house near vlae"
       ],
       "house_area_search": [
         "i want to buy a house in vlae",
         "house for sale in vlae",
         "house in vlae",
-        "looking for a house in vlae"
+        "looking for a house in vlae",
+        "i wants to buy a house in vlae",
+        "i wish to buy a house in vlae",
+        "i want to buys a house in vlae",
+        "i want to purchase a house in vlae"
       ]
     }
   },
@@ -149,11 +173,11 @@
     "-а/-и/-ата"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

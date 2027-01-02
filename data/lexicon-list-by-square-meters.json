@@ -24,7 +24,9 @@
         "дај ми список по квадратура",
         "дај ми листа по квадратура",
         "дај ми список по м2",
-        "прикажи листа по квадратура"
+        "прикажи листа по квадратура",
+        "дај ми листата на м2",
+        "дај ми листи на м2"
       ],
       "sqm_criterion": [
         "листа по квадратура како критериум",
@@ -35,7 +37,9 @@
         "подреди по квадратура",
         "подреди по м2",
         "прикажи по квадратура",
-        "прикажи по м2"
+        "прикажи по м2",
+        "листата по квадратура како критериум",
+        "листи по квадратура како критериум"
       ],
       "sqm_asc": [
         "направи листа по квадратура од најмала до најголема",
@@ -54,7 +58,9 @@
         "по квадратура од најмал до најголем",
         "од најмала до најголема квадратура",
         "најмала квадратура прво",
-        "растечки по квадратура"
+        "растечки по квадратура",
+        "направи листата по квадратура од најмала до најголема",
+        "направи листи по квадратура од најмала до најголема"
       ],
       "sqm_desc": [
         "направи листа по квадратура од најголема до најмала",
@@ -73,7 +79,9 @@
         "по квадратура од најголем до најмал",
         "од најголема до најмала квадратура",
         "најголема квадратура прво",
-        "опаѓачки по квадратура"
+        "опаѓачки по квадратура",
+        "направи листата по квадратура од најголема до најмала",
+        "направи листи по квадратура од најголема до најмала"
       ]
     },
     "latin": {
@@ -93,7 +101,9 @@
         "daj mi spisok po kvadratura",
         "daj mi lista po kvadratura",
         "daj mi spisok po m2",
-        "prikazi lista po kvadratura"
+        "prikazi lista po kvadratura",
+        "daj mi listata na m2",
+        "daj mi listi na m2"
       ],
       "sqm_criterion": [
         "lista po kvadratura kako kriterium",
@@ -104,7 +114,9 @@
         "podredi po kvadratura",
         "podredi po m2",
         "prikazi po kvadratura",
-        "prikazi po m2"
+        "prikazi po m2",
+        "listata po kvadratura kako kriterium",
+        "listi po kvadratura kako kriterium"
       ],
       "sqm_asc": [
         "napravi lista po kvadratura od najmala do najgolema",
@@ -123,7 +135,9 @@
         "po kvadratura od najmal do najgolem",
         "od najmala do najgolema kvadratura",
         "najmala kvadratura prvo",
-        "rastecki po kvadratura"
+        "rastecki po kvadratura",
+        "napravi listata po kvadratura od najmala do najgolema",
+        "napravi listi po kvadratura od najmala do najgolema"
       ],
       "sqm_desc": [
         "napravi lista po kvadratura od najgolema do najmala",
@@ -142,7 +156,9 @@
         "po kvadratura od najgolem do najmal",
         "od najgolema do najmala kvadratura",
         "najgolema kvadratura prvo",
-        "opagjacki po kvadratura"
+        "opagjacki po kvadratura",
+        "napravi listata po kvadratura od najgolema do najmala",
+        "napravi listi po kvadratura od najgolema do najmala"
       ]
     },
     "english": {
@@ -157,7 +173,9 @@
         "list by area",
         "list by m2",
         "list by m²",
-        "make a list by square meters"
+        "make a list by square meters",
+        "give me a lists by square meters",
+        "give me a lists by square metres"
       ],
       "sqm_criterion": [
         "list by square meters as criterion",
@@ -170,7 +188,9 @@
         "order by area",
         "order by square meters",
         "show them by square meters",
-        "sort by size"
+        "sort by size",
+        "lists by square meters as criterion",
+        "sort the apartment by square meters"
       ],
       "sqm_asc": [
         "list by square meters from smallest to largest",
@@ -182,7 +202,9 @@
         "sort by square meters ascending",
         "smallest to largest square meters",
         "smallest area first",
-        "ascending by area"
+        "ascending by area",
+        "lists by square meters from smallest to largest",
+        "lists by square meters, smallest to largest"
       ],
       "sqm_desc": [
         "list by square meters from largest to smallest",
@@ -195,7 +217,9 @@
         "largest to smallest square meters",
         "list from biggest to smallest square meters",
         "largest area first",
-        "descending by area"
+        "descending by area",
+        "lists by square meters from largest to smallest",
+        "lists by square meters, largest to smallest"
       ]
     }
   },
@@ -284,11 +308,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

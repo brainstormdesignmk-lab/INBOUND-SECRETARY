@@ -15,34 +15,46 @@
         "од најевтино до најскупо",
         "дај ми листа од најефтино до најскапо",
         "направи ми листа од најевтино до најскупо",
-        "најевтино прво"
+        "најевтино прво",
+        "дај ми листата од најефтино до најскапо",
+        "дај ми листи од најефтино до најскапо"
       ],
       "price_desc": [
         "од најскапо до најефтино",
         "од најскупо до најевтино",
         "направи ми листа од најскапо до најефтино",
         "дај ми листа од најскупо до најевтино",
-        "најскапо прво"
+        "најскапо прво",
+        "направи ми листата од најскапо до најефтино",
+        "направи ми листи од најскапо до најефтино"
       ],
       "sqm_asc": [
         "од најмал до најголем",
         "од најмала до најголема",
         "подреди по квадратура растечки",
-        "од најмалку квадрати до најмногу квадрати"
+        "од најмалку квадрати до најмногу квадрати",
+        "подреди по квадратурата растечки",
+        "подреди по квадратури растечки"
       ],
       "sqm_desc": [
         "од најголем до најмал",
         "од најголема до најмала",
         "подреди по квадратура опаѓачки",
-        "од најмногу квадрати до најмалку квадрати"
+        "од најмногу квадрати до најмалку квадрати",
+        "подреди по квадратурата опаѓачки",
+        "подреди по квадратури опаѓачки"
       ],
       "rate_asc": [
         "по цена за квадрат растечки",
-        "од најефтин квадрат до најскап квадрат"
+        "од најефтин квадрат до најскап квадрат",
+        "по цената за квадрат растечки",
+        "по цени за квадрат растечки"
       ],
       "rate_desc": [
         "по цена за квадрат опаѓачки",
-        "од најскап квадрат до најефтин квадрат"
+        "од најскап квадрат до најефтин квадрат",
+        "по цената за квадрат опаѓачки",
+        "по цени за квадрат опаѓачки"
       ]
     },
     "latin": {
@@ -51,34 +63,40 @@
         "od najevtino do najskupo",
         "daj mi lista od najeftino do najskapo",
         "napravi mi lista od najevtino do najskupo",
-        "najevtino prvo"
+        "najevtino prvo",
+        "daj mi listata od najeftino do najskapo"
       ],
       "price_desc": [
         "od najskapo do najeftino",
         "od najskupo do najevtino",
         "napravi mi lista od najskapo do najeftino",
         "daj mi lista od najskupo do najevtino",
-        "najskapo prvo"
+        "najskapo prvo",
+        "napravi mi listata od najskapo do najeftino"
       ],
       "sqm_asc": [
         "od najmal do najgolem",
         "od najmala do najgolema",
         "podredi po kvadratura rastecki",
-        "od najmalku kvadrati do najmnogu kvadrati"
+        "od najmalku kvadrati do najmnogu kvadrati",
+        "podredi po kvadraturata rastecki"
       ],
       "sqm_desc": [
         "od najgolem do najmal",
         "od najgolema do najmala",
         "podredi po kvadratura opagjacki",
-        "od najmnogu kvadrati do najmalku kvadrati"
+        "od najmnogu kvadrati do najmalku kvadrati",
+        "podredi po kvadraturata opagjacki"
       ],
       "rate_asc": [
         "po cena za kvadrat rastecki",
-        "od najeftin kvadrat do najskap kvadrat"
+        "od najeftin kvadrat do najskap kvadrat",
+        "po cenata za kvadrat rastecki"
       ],
       "rate_desc": [
         "po cena za kvadrat opagjacki",
-        "od najskap kvadrat do najeftin kvadrat"
+        "od najskap kvadrat do najeftin kvadrat",
+        "po cenata za kvadrat opagjacki"
       ]
     },
     "english": {
@@ -88,7 +106,8 @@
         "cheapest first",
         "ascending",
         "ascending order",
-        "sort by price ascending"
+        "sort by price ascending",
+        "cheapest to most pricey"
       ],
       "price_desc": [
         "most expensive to cheapest",
@@ -96,25 +115,30 @@
         "most expensive first",
         "descending",
         "descending order",
-        "sort by price descending"
+        "sort by price descending",
+        "most pricey to cheapest"
       ],
       "sqm_asc": [
         "smallest to largest",
         "sort by size ascending",
-        "ascending by size"
+        "ascending by size",
+        "sort by area ascending"
       ],
       "sqm_desc": [
         "largest to smallest",
         "sort by size descending",
-        "descending by size"
+        "descending by size",
+        "sort by area descending"
       ],
       "rate_asc": [
         "cheapest per square metre to most expensive",
-        "sort by price per square metre ascending"
+        "sort by price per square metre ascending",
+        "cheapest per square metre to most pricey"
       ],
       "rate_desc": [
         "most expensive per square metre to cheapest",
-        "sort by price per square metre descending"
+        "sort by price per square metre descending",
+        "most pricey per square metre to cheapest"
       ]
     }
   },
@@ -208,11 +232,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

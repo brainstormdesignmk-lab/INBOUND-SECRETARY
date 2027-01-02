@@ -20,7 +20,11 @@
         "како се вика агенцијата",
         "кое е името на агенцијата",
         "кое е името на вашата агенција",
-        "кој сте вие"
+        "кој сте вие",
+        "која агенцијата сте вие",
+        "која агенции сте вие",
+        "која агенциите сте вие",
+        "која агенцијата сте"
       ]
     },
     "latin": {
@@ -39,7 +43,11 @@
         "kako se vika agencijata",
         "koe e imeto na agencijata",
         "koe e imeto na vashata agencija",
-        "koj ste vie"
+        "koj ste vie",
+        "koja agencijata ste vie",
+        "koja agencii ste vie",
+        "koja agenciite ste vie",
+        "koja agencijata ste"
       ]
     },
     "english": {
@@ -53,7 +61,11 @@
         "what is the name of the agency",
         "what is the name of your agency",
         "what is your agency name",
-        "which real estate agency are you"
+        "which real estate agency are you",
+        "which agencies are you",
+        "which agencies are you from",
+        "what agencies are you",
+        "what agencies are you from"
       ]
     }
   },
@@ -142,11 +154,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15641,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 470,
-    "drift_lines": 191005,
-    "chat_rows": 1049,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

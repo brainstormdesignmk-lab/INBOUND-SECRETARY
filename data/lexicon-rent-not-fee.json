@@ -14,28 +14,38 @@
         "киријата беше 300 евра",
         "беше 300 евра месечно",
         "киријата беше 300 евра месечно",
-        "беше 300 евра кирија месечно"
+        "беше 300 евра кирија месечно",
+        "беше 300 евро кирија",
+        "беше 300 еур кирија"
       ],
       "rent_is": [
         "киријата е 300 евра",
         "кирија е 300 евра",
         "киријата изнесува 300 евра",
-        "киријата е 300 евра месечно"
+        "киријата е 300 евра месечно",
+        "кирии е 300 евра",
+        "кириите е 300 евра"
       ],
       "rent_amount_noun": [
         "300 евра кирија",
         "300 евра кирија месечно",
-        "300 евра за кирија"
+        "300 евра за кирија",
+        "300 евро кирија",
+        "300 еур кирија"
       ],
       "rent_monthly": [
         "300 евра месечно",
         "кирија 300 евра месечно",
-        "300 евра месечна кирија"
+        "300 евра месечна кирија",
+        "300 евро месечно",
+        "300 еур месечно"
       ],
       "full_replay": [
         "незнам колку спални имаше оваа, ама беше 300 евра кирија",
         "не знам колку спални имаше оваа, ама беше 300 евра кирија",
-        "незнам колку спални имаше, ама киријата беше 300 евра"
+        "незнам колку спални имаше, ама киријата беше 300 евра",
+        "незнам колку соба имаше оваа, ама беше 300 евра кирија",
+        "незнам колку собата имаше оваа, ама беше 300 евра кирија"
       ]
     },
     "latin": {
@@ -44,28 +54,37 @@
         "kirijata bese 300 evra",
         "bese 300 evra mesecno",
         "kirijata bese 300 evra mesecno",
-        "bese 300 evra kirija"
+        "bese 300 evra kirija",
+        "bese 300e kirijata",
+        "bese 300e kirii"
       ],
       "rent_is": [
         "kirijata e 300 evra",
         "kirija e 300 evra",
         "kirijata iznesuva 300 evra",
-        "kirijata e 300 evra mesecno"
+        "kirijata e 300 evra mesecno",
+        "kirii e 300 evra",
+        "kiriite e 300 evra"
       ],
       "rent_amount_noun": [
         "300e kirija",
         "300 evra kirija",
-        "300 evra mesecno kirija"
+        "300 evra mesecno kirija",
+        "300e kirijata",
+        "300e kirii"
       ],
       "rent_monthly": [
         "300 evra mesecno",
         "kirija 300 evra mesecno",
-        "300 evra mesecna kirija"
+        "300 evra mesecna kirija",
+        "300 evro mesecno",
+        "300 eur mesecno"
       ],
       "full_replay": [
         "NEZNAM KOLKU SPALNI IMASE OVAA, AMA BESE 300E KIRIJA",
         "neznam kolku spalni imase ovaa, ama bese 300e kirija",
-        "ne znam kolku spalni imase ovaa, ama kirijata bese 300 evra"
+        "ne znam kolku spalni imase ovaa, ama kirijata bese 300 evra",
+        "NEZNAM KOLKU SOBA IMASE OVAA, AMA BESE 300E KIRIJA"
       ]
     },
     "english": {
@@ -73,28 +92,33 @@
         "the rent was 300 EUR",
         "the rent was 300 euros",
         "it was 300 EUR rent",
-        "the monthly rent was 300 EUR"
+        "the monthly rent was 300 EUR",
+        "the rents was 300 EUR"
       ],
       "rent_is": [
         "the rent is 300 EUR",
         "the rent is 300 euros",
-        "the monthly rent is 300 EUR"
+        "the monthly rent is 300 EUR",
+        "the rents is 300 EUR"
       ],
       "rent_amount_noun": [
         "300 EUR rent",
         "300 euros rent",
-        "300 EUR monthly rent"
+        "300 EUR monthly rent",
+        "300 EUR rents"
       ],
       "rent_monthly": [
         "300 EUR monthly",
         "300 euros a month",
         "300 EUR per month",
-        "300 euros monthly"
+        "300 euros monthly",
+        "300 EUR month"
       ],
       "full_replay": [
         "i don't know how many bedrooms it had, but the rent was 300 EUR",
         "i do not know how many bedrooms it had, but it was 300 EUR rent",
-        "no idea how many bedrooms, but the rent was 300 EUR"
+        "no idea how many bedrooms, but the rent was 300 EUR",
+        "i don't know how many room it had, but the rent was 300 EUR"
       ]
     }
   },
@@ -190,11 +214,11 @@
     "kirijata"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

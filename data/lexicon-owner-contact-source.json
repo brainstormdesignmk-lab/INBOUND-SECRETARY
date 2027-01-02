@@ -54,9 +54,23 @@
         "да ли некој ви кажа за мене",
         "кој ве запозна со мене",
         "од како ви е бројот",
-        "како сте се запознале со мене"
+        "како сте се запознале со мене",
+        "од каде ви е контактирам",
+        "од каде ви е контактираш",
+        "од каде ви е контактира",
+        "од каде ви е контактираме"
       ],
       "communication_date": [
+        "кога било тоа",
+        "кога било тоа ?",
+        "кога беше тоа",
+        "кога беше тоа ?",
+        "кога е тоа",
+        "кога е тоа ?",
+        "од кога е тоа",
+        "кога тоа",
+        "кога се случи тоа",
+        "кога се случило тоа",
         "кога сме комуницирале за станот",
         "кога сме комуницирале за куќата",
         "кога сме комуницирале за деловниот простор",
@@ -88,7 +102,11 @@
         "кога го внесовте станот во системот",
         "кога сте ја внеле недвижноста во системот",
         "откако сме во соработка",
-        "кога сме почнале да соработуваме"
+        "кога сме почнале да соработуваме",
+        "кога сме комуницирале за стан",
+        "кога сме комуницирале за стана",
+        "кога сме комуницирале за станови",
+        "кога сме комуницирале за становите"
       ],
       "system_entry": [
         "како сте ме внесле во системот",
@@ -156,9 +174,23 @@
         "da li nekoj vi go dade mojot broj",
         "koj ve zapozna so mene",
         "od kako vi e brojot",
-        "kako ste se zapoznale so mene"
+        "kako ste se zapoznale so mene",
+        "od kade vi e kontaktiram",
+        "od kade vi e kontaktirash",
+        "od kade vi e kontaktira",
+        "od kade vi e kontaktirame"
       ],
       "communication_date": [
+        "koga bilo toa",
+        "koga bilo toa ?",
+        "koga beshe toa",
+        "koga beshe toa ?",
+        "koga e toa",
+        "koga e toa ?",
+        "od koga e toa",
+        "koga toa",
+        "koga se sluci toa",
+        "koga se slucilo toa",
         "koga sme komunicirale za stanot",
         "koga sme komunicirale za kukjata",
         "koga sme komunicirale za delovniot prostor",
@@ -189,7 +221,11 @@
         "koga e vnesena nedviznosta vo sistemot",
         "koga go vnesovte stanot vo sistemot",
         "otkako sme vo sorabotka",
-        "koga sme pocnale da sorabotuvame"
+        "koga sme pocnale da sorabotuvame",
+        "koga sme komunicirale za stan",
+        "koga sme komunicirale za stana",
+        "koga sme komunicirale za stanovi",
+        "koga sme komunicirale za stanovite"
       ],
       "system_entry": [
         "kako ste me vnesle vo sistemot",
@@ -244,7 +280,11 @@
         "did someone tell you about me",
         "who passed my number to you",
         "who introduced you to me",
-        "where did you get my data"
+        "where did you get my data",
+        "how did you finds me",
+        "how did you located me",
+        "how did you finds my number",
+        "how did you located my number"
       ],
       "communication_date": [
         "when did we communicate",
@@ -283,7 +323,11 @@
         "when was the property entered in the agency system",
         "when did you enter my flat in the system",
         "when did i give you consent",
-        "when were we in touch"
+        "when were we in touch",
+        "when did we communicate about the apartment",
+        "when did we communicate about the apartments",
+        "when did we communicate about the flats",
+        "when did we communicate about the houses"
       ],
       "system_entry": [
         "how did you enter me in the system",
@@ -388,11 +432,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15629,
+    "detectors_lines": 15850,
     "agents_md_lines": 4231,
-    "tests_files": 469,
-    "drift_lines": 191003,
-    "chat_rows": 1043,
+    "tests_files": 481,
+    "drift_lines": 191016,
+    "chat_rows": 1087,
     "bank_rows": 231,
     "feed_names": 5873
   },

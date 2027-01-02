@@ -11,7 +11,11 @@
         "две спални",
         "дбе спална",
         "две спални соби",
-        "две соби"
+        "две соби",
+        "дбе соба",
+        "дбе собата",
+        "дбе соби",
+        "дбе собите"
       ],
       "dbe_told_you": [
         "дбе спални ти кажав",
@@ -20,7 +24,11 @@
         "две спални веќе ти реков",
         "две спални ти напишав",
         "две спални веќе ти кажав",
-        "две спални соби ти реков"
+        "две спални соби ти реков",
+        "дбе соба ти кажав",
+        "дбе собата ти кажав",
+        "дбе соби ти кажав",
+        "дбе собите ти кажав"
       ]
     },
     "latin": {
@@ -28,7 +36,11 @@
         "dbe spalni",
         "dve spalni",
         "dbe spalna",
-        "dve spalni sobi"
+        "dve spalni sobi",
+        "dbe soba",
+        "dbe sobata",
+        "dbe sobi",
+        "dbe sobite"
       ],
       "dbe_told_you": [
         "dbe spalni ti kazav",
@@ -37,18 +49,30 @@
         "dve spalni vekje ti rekov",
         "dve spalni ti napisav",
         "dve spalni vekje ti kazav",
-        "dve spalni sobi ti rekov"
+        "dve spalni sobi ti rekov",
+        "dbe soba ti kazav",
+        "dbe sobata ti kazav",
+        "dbe sobi ti kazav",
+        "dbe sobite ti kazav"
       ]
     },
     "english": {
       "dbe_bedrooms": [
         "2 bedrooms",
-        "two bedrooms"
+        "two bedrooms",
+        "2 room",
+        "2 rooms",
+        "2 bedroom",
+        "two room"
       ],
       "dbe_told_you": [
         "i told you 2 bedrooms",
         "i already told you two bedrooms",
-        "two bedrooms i told you"
+        "two bedrooms i told you",
+        "i told you 2 room",
+        "i told you 2 rooms",
+        "i told you 2 bedroom",
+        "i already told you two room"
       ]
     }
   },
@@ -142,11 +166,11 @@
     "-а/-и"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

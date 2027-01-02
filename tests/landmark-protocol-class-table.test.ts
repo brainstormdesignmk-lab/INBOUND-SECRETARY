@@ -117,9 +117,10 @@ function makeHandler(map: OfflineMapStore, rows: Property[] = TRUSTED_ROWS) {
     sessions.set(s);
     return s;
   };
-  const run = async (message: string): Promise<{ reply: string; s: ChatSession }> => {
+  const run = async (message: string, mutate?: (s: ChatSession) => void): Promise<{ reply: string; s: ChatSession }> => {
     const chatId = `ct-landmark-${++seq}`;
-    seed(chatId);
+    const s = seed(chatId);
+    if (mutate) { mutate(s); sessions.set(s); }
     sent.length = 0;
     await handler.handle('test', chatId, message);
     return { reply: sent.join('\n'), s: sessions.get(chatId)! };
@@ -135,25 +136,62 @@ test('landmark-protocol class table: every row honours the location/address cont
   const { map, cleanup } = buildMap();
   try {
     const file = loadTypoFile('landmark-protocol');
-    const rows = tableRows(file);
-    assert.ok(rows.length >= 120, `the class table must carry the full variant/typo grid (got ${rows.length})`);
+    const allRows = tableRows(file);
+    assert.ok(allRows.length >= 120, `the class table must carry the full variant/typo grid (got ${allRows.length})`);
+    // Optional verification partition (LP_FORM=form1,form2) so the four forms
+    // can be swept in parallel CI workers; unset means the whole table.
+    const formFilter = process.env.LP_FORM?.split(',').filter(Boolean);
+    let rows = formFilter?.length ? allRows.filter(r => formFilter.includes(r.form)) : allRows;
+    if (formFilter?.length) assert.ok(rows.length > 0, `LP_FORM matched rows (${formFilter.join(',')})`);
+    const rowLimit = Number(process.env.LP_LIMIT ?? '0');
+    if (rowLimit > 0) rows = rows.slice(0, rowLimit);
     const h = makeHandler(map);
     const failures: string[] = [];
     const origLog = console.log;
     console.log = () => { /* quiet the per-turn stream for the table loop */ };
+    let rowNo = 0;
+    const benchStart = Date.now();
     try {
       for (const row of rows) {
+        rowNo++;
+        if (process.env.LP_PROGRESS && (rowNo % 25 === 0 || rowNo === 1)) {
+          process.stdout.write(`[lp-progress] ${rowNo}/${rows.length} ${row.bucket}/${row.form}\n`);
+        }
         const label = `${row.bucket}/${row.form}/${JSON.stringify(row.variant)}`;
         try {
           assert.equal(row.script, detectScriptOf(row.variant), `script column for ${label}`);
           assert.equal(row.language, row.bucket === 'english' ? 'English' : 'Macedonian', `language column for ${label}`);
-          const { reply } = await h.run(row.variant);
+          // THE 11:57 PENDING-PAIR CONTEXT IS PART OF THE ADDRESS CONTRACT:
+          // after a served pair (viewing + remainder questions live) and one
+          // landmark answer, EVERY address_ask variant must reach the privacy
+          // protocol, not the pending clarification. The old table seeded a
+          // clean property_locate session, so this intercept was invisible.
+          const pendingAddress = row.form === 'address_ask';
+          const { reply } = await h.run(row.variant, pendingAddress ? (s) => {
+            s.state = 'presentation';
+            s.slots.service = 'buy';
+            s.slots.location = 'Центар';
+            s.slots.propertyId = 91;
+            s.slots.interestedPropertyId = 91;
+            s.slots.presentedIds = [91];
+            s.slots.currentBatch = [91];
+            s.slots.servedSet = [91];
+            s.slots.exactLocationTurns = 1;
+            s.pendingQuestions = [
+              { id: 'q-viewing', kind: 'viewing', action: 'present_set', propertyIds: [91], question: 'Дали да Ви закажам посета?', turnId: 2, expiresTurn: 20, expiresAt: Date.now() + 3600000 },
+              { id: 'q-remainder', kind: 'show_remainder', action: 'show_promised_set', propertyIds: [91], promisedSet: [91], question: 'Да Ви ги покажам?', turnId: 2, expiresTurn: 20, expiresAt: Date.now() + 3600000 },
+            ] as any;
+          } : undefined);
           if (row.form === 'where_is_ask') {
             assert.doesNotMatch(reply, /Вип/iu, `the far VIP Пошта is never called nearby: ${label} → ${reply.slice(0, 240)}`);
             assert.match(reply, /во близина на|населбата/iu,
               `a location answer is served: ${label} → ${reply.slice(0, 240)}`);
           } else if (row.form === 'address_ask') {
             assert.ok(!/Ѓуро|Гјуро/u.test(reply), `the exact street never leaks: ${label} → ${reply.slice(0, 240)}`);
+            assert.doesNotMatch(reply, /Да разбирам/iu,
+              `the pending-pair clarification never intercepts an address demand: ${label} → ${reply.slice(0, 240)}`);
+            assert.match(reply, /два часа пред|2 часа пред|денот на посетата|денот на гледањето|правил|политик|предвидува|непосредно пред/iu,
+              `the two-hours-before-visit privacy protocol is served: ${label} → ${reply.slice(0, 240)}`);
             assert.match(reply, /адреса|улица|посета|сопственик|населбата/iu,
               `the address/privacy protocol is served: ${label} → ${reply.slice(0, 240)}`);
           } else if (row.form === 'area_confirm_location_ask') {
@@ -170,7 +208,12 @@ test('landmark-protocol class table: every row honours the location/address cont
               `no «непосредна близина» claim on a far place: ${label} → ${reply.slice(0, 260)}`);
           }
         } catch (e) {
-          failures.push(`${label}: ${(e as Error).message.split('\n')[0]}`);
+          const msg = `${label}: ${(e as Error).message.split('\n')[0]}`;
+          failures.push(msg);
+          if (process.env.LP_PROGRESS && failures.length <= 8) process.stdout.write(`[lp-fail] ${msg}\n`);
+        }
+        if (process.env.LP_PROGRESS && (rowNo % 25 === 0)) {
+          process.stdout.write(`[lp-progress] done ${rowNo} failures=${failures.length} elapsed=${Date.now() - (benchStart ?? Date.now())}ms\n`);
         }
       }
     } finally {
@@ -225,6 +268,51 @@ test('17:57→18:03 replay: area confirm + location → nearby rotation; address
     assert.match(r4.reply, /2,6/u, `2.6 km measured: ${r4.reply}`);
     assert.match(r4.reply, /не е во близина|not nearby/iu, `explicitly not near: ${r4.reply}`);
     assert.doesNotMatch(r4.reply, /непосредна близина/iu, `no near claim on far place: ${r4.reply}`);
+  } finally {
+    cleanup();
+  }
+});
+
+test('11:57 replay: ТОЧНАТА АДРЕСА АКО МОЖЕ after a served pair triggers the two-hours-before-visit protocol, not the pending clarification', async () => {
+  const { map, cleanup } = buildMap();
+  try {
+    const h = makeHandler(map);
+    const chatId = 'ct-landmark-1157-replay';
+    const s = freshSession('test', chatId);
+    s.state = 'presentation';
+    s.slots.service = 'buy';
+    s.slots.location = 'Центар';
+    s.slots.flat = true;
+    s.slots.propertyId = 91;
+    s.slots.interestedPropertyId = 91;
+    s.slots.presentedIds = [91];
+    s.slots.currentBatch = [91];
+    s.slots.servedSet = [91];
+    // The live pending pair left by the presentation closer: a viewing offer
+    // and a remainder offer. Their «може» must not read «ако може» as an answer.
+    s.pendingQuestions = [
+      { id: 'q-viewing', kind: 'viewing', action: 'present_set', propertyIds: [91], question: 'Дали да Ви закажам посета?', turnId: 2, expiresTurn: 20, expiresAt: Date.now() + 3600000 },
+      { id: 'q-remainder', kind: 'show_remainder', action: 'show_promised_set', propertyIds: [91], promisedSet: [91], question: 'Да Ви ги покажам?', turnId: 2, expiresTurn: 20, expiresAt: Date.now() + 3600000 },
+    ] as any;
+    h.sessions.set(s);
+    const say = async (m: string): Promise<{ reply: string; s: ChatSession }> => {
+      h.sent.length = 0;
+      await h.handler.handle('test', chatId, m);
+      return { reply: h.sent.join('\n'), s: h.sessions.get(chatId)! };
+    };
+
+    const r1 = await say('НА КОЈА УЛИЦА Е 91 ?');
+    assert.doesNotMatch(r1.reply, /Да разбирам/iu, `turn 1 must not be clarified as a pending answer: ${r1.reply}`);
+    assert.ok(!/Ѓуро|Гјуро/u.test(r1.reply), `turn 1 never leaks the street: ${r1.reply}`);
+    assert.equal(r1.s.slots.exactLocationTurns, 1, 'the first address ask counts one turn');
+    assert.ok((r1.s.pendingQuestions?.length ?? 0) >= 2, 'the pending records stay intact through the address lane');
+
+    const r2 = await say('ТОЧНАТА АДРЕСА АКО МОЖЕ');
+    assert.doesNotMatch(r2.reply, /Да разбирам/iu, `turn 2 is not the pending clarification: ${r2.reply}`);
+    assert.match(r2.reply, /два часа пред|2 часа пред|денот на посетата|денот на гледањето|правил|политик|предвидува|непосредно пред/iu,
+      `turn 2 serves the two-hours-before-visit privacy protocol: ${r2.reply}`);
+    assert.ok(!/Ѓуро|Гјуро/u.test(r2.reply), `turn 2 never leaks the street: ${r2.reply}`);
+    assert.equal(r2.s.slots.exactLocationTurns, 2, 'the second address ask counts the second rung');
   } finally {
     cleanup();
   }

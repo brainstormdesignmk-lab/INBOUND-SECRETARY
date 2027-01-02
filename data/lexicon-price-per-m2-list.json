@@ -15,30 +15,40 @@
         "направи ми листа на становиве со цена за м2",
         "дај ми листа со цена за м2 на становиве",
         "направи ми листа со цени по м2",
-        "направи ми листа со цена по квадрат на становите"
+        "направи ми листа со цена по квадрат на становите",
+        "направи ми листата со цена за м2 на становиве",
+        "направи ми листи со цена за м2 на становиве"
       ],
       "rate_for_flats": [
         "цена за м2 на становиве",
         "цена за м2 на сите станови",
         "цени по м2 на становиве",
         "цена по квадрат на становиве",
-        "цени по квадрат на сите станови"
+        "цени по квадрат на сите станови",
+        "цената за м2 на становиве",
+        "цени за м2 на становиве"
       ],
       "list_rate": [
         "листа со цена за м2",
         "листа со цени по м2",
         "листа со цена по квадрат",
-        "листа на цени по м2"
+        "листа на цени по м2",
+        "листата со цена за м2",
+        "листи со цена за м2"
       ],
       "comparison_rate": [
         "споредба на цени по квадрат",
         "споредба на цените по м2",
-        "споредба на цени по м2"
+        "споредба на цени по м2",
+        "споредба на цена по квадрат",
+        "споредба на цената по квадрат"
       ],
       "comparison_command": [
         "направи ми компарација",
         "направи ми споредба",
-        "направи ми табела со цени по м2"
+        "направи ми табела со цени по м2",
+        "направи ми табела со цена по м2",
+        "направи ми табела со цената по м2"
       ]
     },
     "latin": {
@@ -48,30 +58,39 @@
         "napravi mi lista na stanovive so cena za m2",
         "daj mi lista so cena za m2 na stanovive",
         "napravi mi lista so ceni po m2",
-        "napravi mi lista so cena po kvadrat na stanovite"
+        "napravi mi lista so cena po kvadrat na stanovite",
+        "napravi mi listata so cena za m2 na stanovive",
+        "napravi mi listi so cena za m2 na stanovive"
       ],
       "rate_for_flats": [
         "cena za m2 na stanovive",
         "cena za m2 na site stanovi",
         "ceni po m2 na stanovive",
         "cena po kvadrat na stanovive",
-        "ceni po kvadrat na site stanovi"
+        "ceni po kvadrat na site stanovi",
+        "cenata za m2 na stanovive",
+        "ceni za m2 na stanovive"
       ],
       "list_rate": [
         "lista so cena za m2",
         "lista so ceni po m2",
         "lista so cena po kvadrat",
-        "lista na ceni po m2"
+        "lista na ceni po m2",
+        "listata so cena za m2",
+        "listi so cena za m2"
       ],
       "comparison_rate": [
         "sporedba na ceni po kvadrat",
         "sporedba na cenite po m2",
-        "sporedba na ceni po m2"
+        "sporedba na ceni po m2",
+        "sporedba na cena po kvadrat",
+        "sporedba na cenata po kvadrat"
       ],
       "comparison_command": [
         "napravi mi komparacija",
         "napravi mi sporedba",
-        "napravi mi tabela so ceni po m2"
+        "napravi mi tabela so ceni po m2",
+        "napravi mi tabela so cena po m2"
       ]
     },
     "english": {
@@ -79,30 +98,35 @@
         "make me a list with the price per m² for the flats",
         "make me a list with price per m² for the flats",
         "make a list of flats with price per square metre",
-        "list with the price per m2 for the flats"
+        "list with the price per m2 for the flats",
+        "make me a lists with the price per m² for the flats"
       ],
       "rate_for_flats": [
         "the price per m² for the flats",
         "price per m² for the flats",
         "the price per m² for all the flats",
-        "price per square for all flats"
+        "price per square for all flats",
+        "the prices per m² for the flats"
       ],
       "list_rate": [
         "price per square list",
         "price per m² list",
         "price per m2 list",
-        "list of prices per square"
+        "list of prices per square",
+        "prices per square list"
       ],
       "comparison_rate": [
         "comparison of prices per square",
         "comparison of prices per m²",
-        "comparison of price per square metre"
+        "comparison of price per square metre",
+        "comparison of price per square"
       ],
       "comparison_command": [
         "make me a comparison",
         "make a comparison",
         "compare the flats",
-        "make me a comparison table"
+        "make me a comparison table",
+        "compare the apartment"
       ]
     }
   },
@@ -199,11 +223,11 @@
     "stanovite"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

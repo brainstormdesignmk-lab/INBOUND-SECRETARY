@@ -121,7 +121,11 @@
         "станот е во моја сопственост",
         "станот е во наша сопственост",
         "куќата е моја сопственост",
-        "во моја сопственост е куќата"
+        "во моја сопственост е куќата",
+        "уште не е продадени",
+        "уште го имаш",
+        "уште го има",
+        "уште го имаме"
       ],
       "not_available_or_sold": [
         "продадено",
@@ -176,7 +180,11 @@
         "станот е резервиран",
         "резервиран е станот",
         "станот е под опција",
-        "под опција е станот"
+        "под опција е станот",
+        "продадени",
+        "продадени е",
+        "стан е продаден",
+        "стана е продаден"
       ]
     },
     "latin": {
@@ -291,7 +299,11 @@
         "stanot e vo moja sopstvenost",
         "stanot e vo nasa sopstvenost",
         "kukjata e moja sopstvenost",
-        "vo moja sopstvenost e kukjata"
+        "vo moja sopstvenost e kukjata",
+        "uste ne e prodadeni",
+        "uste go imash",
+        "uste go ima",
+        "uste go imame"
       ],
       "not_available_or_sold": [
         "prodadeno",
@@ -346,7 +358,11 @@
         "stanot e rezerviran",
         "rezerviran e stanot",
         "stanot e pod opcija",
-        "pod opcija e stanot"
+        "pod opcija e stanot",
+        "prodadeni",
+        "prodadeni e",
+        "stan e prodaden",
+        "stana e prodaden"
       ]
     },
     "english": {
@@ -423,7 +439,11 @@
         "my apartment is not sold",
         "my property is not sold",
         "my flat is still available",
-        "my apartment is still available"
+        "my apartment is still available",
+        "i has not sold it yet",
+        "i had not sold it yet",
+        "i has not sold it",
+        "i had not sold it"
       ],
       "not_available_or_sold": [
         "sold",
@@ -458,7 +478,11 @@
         "we no longer have the apartment",
         "the apartment is rented",
         "the house is rented",
-        "the house is not available"
+        "the house is not available",
+        "the apartments is sold",
+        "the flats is sold",
+        "the apartment has been sold",
+        "the apartments has been sold"
       ]
     }
   },
@@ -547,11 +571,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15656,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 472,
-    "drift_lines": 191006,
-    "chat_rows": 1060,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

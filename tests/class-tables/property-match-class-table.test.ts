@@ -15,10 +15,13 @@ const rows = tableRows(loadTypoFile('property-match'));
 function expectedType(variant: string): 'house' | 'flat' | 'studio' | 'business' | 'plac' | undefined {
   const l = variant.toLowerCase();
   if (/гарсоњер|студио|garsonjer|studio/u.test(l)) return 'studio';
-  if (/деловен|дуќан|dukjan|business|office/u.test(l)) return 'business';
-  if (/плац|plac|land/u.test(l)) return 'plac';
-  if (/куќ|кука|kukj|kuka|house|home/u.test(l)) return 'house';
-  if (/стан|stan|apartment|flat/u.test(l)) return 'flat';
+  // The shared type lexicon now carries the colloquial/diminutive nouns
+  // (локалче, дуќанче, бутик, плацче, апартманче, куќиче, вила) — the class
+  // table's expectation follows the SAME families, not only the formal words.
+  if (/деловен|дуќан|dukjan|локал|lokal|бутик|butik|business|office|shop|store|warehouse/u.test(l)) return 'business';
+  if (/плац|plac|земјиш|zemjis|land|plot/u.test(l)) return 'plac';
+  if (/куќ|кука|kukj|kuka|вила|vila|house|home/u.test(l)) return 'house';
+  if (/стан|stan|апартман|apartman|дуплекс|duplex|dupleks|condo|apartment|flat/u.test(l)) return 'flat';
   return undefined;
 }
 

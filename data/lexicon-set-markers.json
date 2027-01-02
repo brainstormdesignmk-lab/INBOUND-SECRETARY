@@ -17,19 +17,25 @@
         "ова",
         "тоа",
         "овиеве",
-        "тиеве"
+        "тиеве",
+        "оние",
+        "ониеве"
       ],
       "definite": [
         "становите",
         "становиве",
         "недвижностите",
-        "недвижностиве"
+        "недвижностиве",
+        "стан",
+        "стана"
       ],
       "quantifier": [
         "сите",
         "сите овие",
         "сите станови",
-        "на сите"
+        "на сите",
+        "сите тие",
+        "сите тиеве"
       ],
       "numeral": [
         "два",
@@ -50,12 +56,16 @@
       "demonstrative+noun": [
         "овие станови",
         "тие станови",
-        "овие недвижности"
+        "овие недвижности",
+        "тиеве станови",
+        "овиеве станови"
       ],
       "quantifier+noun": [
         "сите станови",
         "на сите станови",
-        "сите недвижности"
+        "сите недвижности",
+        "сите стан",
+        "сите стана"
       ],
       "combination": [
         "овие три",
@@ -63,7 +73,9 @@
         "сите три",
         "овие два",
         "овие 3",
-        "сите овие"
+        "сите овие",
+        "тие три",
+        "тиеве три"
       ]
     },
     "latin": {
@@ -73,19 +85,23 @@
         "ova",
         "toa",
         "ovieve",
-        "tieve"
+        "tieve",
+        "onie",
+        "onieve"
       ],
       "definite": [
         "stanovite",
         "stanovive",
         "nedviznostite",
-        "nedviznostive"
+        "nedviznostive",
+        "stan"
       ],
       "quantifier": [
         "site",
         "site ovie",
         "site stanovi",
-        "na site"
+        "na site",
+        "site tie"
       ],
       "numeral": [
         "dva",
@@ -106,12 +122,14 @@
       "demonstrative+noun": [
         "ovie stanovi",
         "tie stanovi",
-        "ovie nedviznosti"
+        "ovie nedviznosti",
+        "tieve stanovi"
       ],
       "quantifier+noun": [
         "site stanovi",
         "na site stanovi",
-        "site nedviznosti"
+        "site nedviznosti",
+        "site stan"
       ],
       "combination": [
         "ovie tri",
@@ -119,7 +137,8 @@
         "site tri",
         "ovie dva",
         "ovie 3",
-        "site ovie"
+        "site ovie",
+        "tie tri"
       ]
     },
     "english": {
@@ -132,14 +151,16 @@
       "definite": [
         "the flats",
         "the properties",
-        "the listings"
+        "the listings",
+        "the apartment"
       ],
       "quantifier": [
         "all",
         "all of these",
         "all the flats",
         "all of them",
-        "for all of them"
+        "for all of them",
+        "all of those"
       ],
       "numeral": [
         "two",
@@ -156,19 +177,22 @@
         "these flats",
         "those flats",
         "these properties",
-        "those properties"
+        "those properties",
+        "these apartment"
       ],
       "quantifier+noun": [
         "all the flats",
         "all the properties",
-        "all these flats"
+        "all these flats",
+        "all the apartment"
       ],
       "combination": [
         "these three",
         "these three flats",
         "all three",
         "these two",
-        "all of these"
+        "all of these",
+        "those three"
       ]
     }
   },
@@ -275,11 +299,11 @@
     "-те/-ве/-не"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -13,7 +13,10 @@
       "percent_of": [
         "колку е 3% од 100000",
         "колку е 10% од 150000",
-        "3 проценти од 100000"
+        "3 проценти од 100000",
+        "3 процент од 100000",
+        "3 процентот од 100000",
+        "3 процентите од 100000"
       ],
       "percent_add": [
         "100000 плус 3%",
@@ -33,14 +36,20 @@
       ],
       "half_of": [
         "половина од 100000",
-        "пола од 100000"
+        "пола од 100000",
+        "половината од 100000",
+        "половини од 100000",
+        "половините од 100000"
       ]
     },
     "latin": {
       "percent_of": [
         "kolku e 3% od 100000",
         "kolku e 10% od 150000",
-        "3 procenti od 100000"
+        "3 procenti od 100000",
+        "3 procent od 100000",
+        "3 procentot od 100000",
+        "3 procentite od 100000"
       ],
       "percent_add": [
         "100000 plus 3%",
@@ -60,14 +69,18 @@
       ],
       "half_of": [
         "polovina od 100000",
-        "pola od 100000"
+        "pola od 100000",
+        "polovinata od 100000",
+        "polovini od 100000",
+        "polovinite od 100000"
       ]
     },
     "english": {
       "percent_of": [
         "how much is 3% of 100000",
         "what is 10% of 150000",
-        "3 percent of 100000"
+        "3 percent of 100000",
+        "3 percentage of 100000"
       ],
       "percent_add": [
         "100000 plus 3%",
@@ -180,11 +193,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

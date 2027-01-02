@@ -10,7 +10,11 @@
         "Дени Маркет",
         "мал локален дуќан",
         "малиот локален дуќан",
-        "непознат локален дуќан"
+        "непознат локален дуќан",
+        "мала локален дуќан",
+        "мало локален дуќан",
+        "мали локален дуќан",
+        "помал локален дуќан"
       ],
       "well_known_candidate": [
         "Бисер Шопинг Центар",
@@ -18,7 +22,9 @@
         "Бисер",
         "познатиот ориентир",
         "приоритетниот ориентир",
-        "добро познат ориентир"
+        "добро познат ориентир",
+        "Бисер Шопинг Центарот",
+        "Бисер Шопинг Центри"
       ]
     },
     "latin": {
@@ -26,7 +32,11 @@
         "Deni Market",
         "mal lokalen dukan",
         "mal lokalen dukjan",
-        "the small local shop"
+        "the small local shop",
+        "mala lokalen dukan",
+        "malo lokalen dukan",
+        "mali lokalen dukan",
+        "pomal lokalen dukan"
       ],
       "well_known_candidate": [
         "Biser Shopping Center",
@@ -42,14 +52,20 @@
         "Deni Market",
         "the small local shop",
         "the local shop",
-        "small local shop"
+        "small local shop",
+        "the little local shop",
+        "the smaller local shop",
+        "the small local boutique",
+        "the small local boutiques"
       ],
       "well_known_candidate": [
         "Biser Shopping Center",
         "the well-known landmark",
         "near the well-known landmark",
         "the priority landmark",
-        "well-known landmark"
+        "well-known landmark",
+        "Biser Shopping Centre",
+        "Biser Shopping Downtown"
       ]
     }
   },
@@ -138,11 +154,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

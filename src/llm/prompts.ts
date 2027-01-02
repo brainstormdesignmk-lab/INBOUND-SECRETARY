@@ -1011,6 +1011,16 @@ export function buildOwnerFollowupAsk(refusedTime: string, newTime: string): str
   return `Клиентот не е во можност за посета во ${refusedTime}. Има друг предлог: ${newTime}. Дали би Ви одговарал тој термин?`;
 }
 
+/** ROUTE-SHIFT FOLLOW-UP AFTER THE OWNER'S OWN COUNTER (live [20:09]): the
+ *  client proposed the first hour, the owner countered his own hour, and the
+ *  route solver now asks a connecting hour. The old follow-up said «Клиентот
+ *  не е во можност … 18:00» — blaming the client for the term HE proposed and
+ *  the owner refused. This copy states the owner's own offer and the route
+ *  connection reason, then asks for the connecting slot. */
+export function buildOwnerRouteShiftAsk(offeredTime: string, newTime: string): string {
+  return `Вашиот предлог е ${offeredTime}. За да бидат посетите поврзани една по друга, предложениот термин е ${newTime}. Дали Ви одговара тој термин?`;
+}
+
 /**
  * ACCEPTANCE follow-up (the [01:07] capture). When the owner countered with a
  * WHOLE DAY ("ke mora vo ponedelnik, bilo koe vreme") and the client completed

@@ -19,7 +19,7 @@ import { TuiChannel } from './channel';
 import { QUICK_INTROS } from './intros';
 import { buildLayout, esc, guardGlyphs, hhmm, wrapMarked, paneTextWidth, visibleWidth, CHAT_PANE_FRACTION } from './layout';
 import { FramePainter, paneAtBottom, setPaneScroll, owedHeal } from './paint';
-import type { OwnerVerdict } from '../backoffice/ownerAgent';
+import { mergeOwnerWindowVerdict, type OwnerVerdict } from '../backoffice/ownerAgent';
 import { detectOwnerVerdict, detectOwnerAddressReply } from '../llm/deterministic';
 import { EchoRecovery, stripEchoGlyphs } from './terminalEcho';
 import { namedOpenEb, ownerSentence } from './owner';
@@ -1271,18 +1271,24 @@ export class TuiApp {
     }
     // THE OWNER TYPES IN A WINDOW, exactly like the client: applying the first
     // message instantly relayed half a thought to the client and left the next
-    // sentence dead (the [20:27] capture). A follow-up inside the window
-    // REPLACES the verdict and resets the timer; Lina relays the final word
-    // once. [Enter] with an empty buffer flushes it immediately.
+    // sentence dead (the [20:27] capture). A follow-up inside the window MERGES
+    // its facts with the pending verdict (a price line + a term line are two
+    // independent facts — the [20:08]–[20:09] capture lost the price drop when
+    // the second line simply replaced the first verdict); Lina relays the
+    // merged word once. [Enter] with an empty buffer flushes it immediately.
     const ownerDelay = this.cfg.ownerTypingDelayMs;
     if (this.ownerTimer) { clearTimeout(this.ownerTimer); this.ownerTimer = null; }
+    const priorTyping = this.ownerTyping && this.ownerTyping.chatId === lead.chatId
+      && this.ownerTyping.eb === target && this.ownerTyping.verdict
+      ? this.ownerTyping.verdict : undefined;
+    const effectiveVerdict = priorTyping ? mergeOwnerWindowVerdict(priorTyping, verdict) : verdict;
     this.ownerTyping = {
       chatId: lead.chatId, until: Date.now() + ownerDelay,
       eb: target,
       // a parsed verdict speaks ok|counter|gone; the shortcut vocabulary says
       // sold/rented — 'gone' maps to the sold path (same owners-table write).
-      action: verdict.status === 'gone' ? 'sold' : verdict.status,
-      ownerTime: verdict.ownerTime, verdict,
+      action: effectiveVerdict.status === 'gone' ? 'sold' : effectiveVerdict.status,
+      ownerTime: effectiveVerdict.ownerTime, verdict: effectiveVerdict,
     };
     // PARSED, NOT RELAYED YET: the verdict is applied when this window closes,
     // and what the client actually hears arrives as its own «пренесено на
@@ -1292,7 +1298,7 @@ export class TuiApp {
       // THE FLAT IS NAMED because the target is now the newest ask when the
       // operator did not type a number: a wrong target must be visible in the
       // pane, not silent.
-      text: `одговор примен: ЕБ ${target} · ${verdict.status}${verdict.ownerTime ? ` (${verdict.ownerTime})` : ''} — се применува по крајот на пораката`,
+      text: `одговор примен: ЕБ ${target} · ${effectiveVerdict.status}${effectiveVerdict.ownerTime ? ` (${effectiveVerdict.ownerTime})` : ''} — се применува по крајот на пораката`,
       at: Date.now(),
     });
     this.renderStatus();

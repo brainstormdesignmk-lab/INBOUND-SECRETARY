@@ -21,6 +21,8 @@
         "да закажи",
         "секако",
         "важи",
+        "закажам",
+        "закажеш",
         "да да"
       ],
       "negative": [
@@ -28,7 +30,9 @@
         "не фала",
         "не закажувај",
         "откажи",
-        "не сакам"
+        "не сакам",
+        "откажам",
+        "откажеш"
       ],
       "correction": [
         "само 66",
@@ -43,6 +47,8 @@
         "и за 78",
         "него и 74 стана",
         "двата",
+        "него и 74 стан",
+        "него и 74 станот",
         "за двата",
         "задвата",
         "ЗА ДВЕТЕ"
@@ -51,7 +57,9 @@
         "која е површината на 66",
         "колку чини 66 по м2",
         "кој е тој стан",
-        "каде е станот"
+        "каде е станот",
+        "која е површина на 66",
+        "која е површини на 66"
       ],
       "promised_answer": [
         "покажи ги",
@@ -70,7 +78,9 @@
         "прашај го",
         "прашај ја",
         "прашај за него и провери",
-        "прашај за неа и провери"
+        "прашај за неа и провери",
+        "прашам за него",
+        "прашаш за него"
       ]
     },
     "latin": {
@@ -84,6 +94,8 @@
         "da zakazi",
         "sekako",
         "vazi",
+        "zakazham",
+        "zakazhesh",
         "da, se soglasuvam",
         "DA MOZE",
         "PA MOZE",
@@ -94,7 +106,9 @@
         "ne fala",
         "ne zakazuvaj",
         "otkazi",
-        "ne sakam"
+        "ne sakam",
+        "otkazham",
+        "otkazhesh"
       ],
       "correction": [
         "samo 66",
@@ -109,6 +123,8 @@
         "i za 78",
         "nego i 74 stana",
         "dvata",
+        "nego i 74 stan",
+        "nego i 74 stanot",
         "ZA DVATA",
         "ZADVATA"
       ],
@@ -116,7 +132,9 @@
         "koja e povrsinata na 66",
         "kolku cini 66 po m2",
         "koj e toj stan",
-        "kade e stanot"
+        "kade e stanot",
+        "koja e povrshina na 66",
+        "koja e povrshini na 66"
       ],
       "promised_answer": [
         "pokazi gi",
@@ -134,7 +152,9 @@
         "prasaj go",
         "prasaj ja",
         "prasaj za nego i proveri",
-        "prasaj za nea i proveri"
+        "prasaj za nea i proveri",
+        "prasham za nego",
+        "prashash za nego"
       ]
     },
     "english": {
@@ -148,7 +168,8 @@
         "book the visit",
         "go ahead",
         "do it",
-        "please do"
+        "please do",
+        "books it"
       ],
       "negative": [
         "no",
@@ -159,7 +180,8 @@
         "do not",
         "don't book",
         "cancel",
-        "not now"
+        "not now",
+        "not have"
       ],
       "correction": [
         "only 66",
@@ -181,7 +203,8 @@
         "what is the area of 66",
         "how much is 66 per m2",
         "which flat is that",
-        "where is the flat"
+        "where is the flat",
+        "what is the neighborhood of 66"
       ],
       "promised_answer": [
         "show them",
@@ -201,7 +224,8 @@
         "ask about her",
         "ask the owner",
         "ask the owner about it",
-        "ask the owner for me"
+        "ask the owner for me",
+        "asks about it"
       ]
     }
   },
@@ -296,11 +320,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

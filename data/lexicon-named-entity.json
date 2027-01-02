@@ -38,7 +38,11 @@
         "тој што го видов",
         "онаа што ја видов",
         "таа што ја видов",
-        "станов што го видов"
+        "станов што го видов",
+        "тој што го видам",
+        "тој што го видиш",
+        "тој што го види",
+        "тој што го видиме"
       ],
       "correction_reminder": [
         "91 не е земен во предвид",
@@ -50,7 +54,11 @@
         "па види да за него и за 91",
         "за него и за 91",
         "него и 91",
-        "за неа и за 91"
+        "за неа и за 91",
+        "па видам да за него и за 91",
+        "па видиш да за него и за 91",
+        "па видиме да за него и за 91",
+        "па видите да за него и за 91"
       ]
     },
     "latin": {
@@ -82,7 +90,11 @@
         "toj sto go vidov",
         "onaa sto ja vidov",
         "taa sto ja vidov",
-        "stanot sto go vidov"
+        "stanot sto go vidov",
+        "toj sto go vidam",
+        "toj sto go vidish",
+        "toj sto go vidi",
+        "toj sto go vidime"
       ],
       "correction_reminder": [
         "91 ne e zemen vo predvid",
@@ -94,7 +106,10 @@
         "pa vidi da za nego i za 91",
         "za nego i za 91",
         "nego i 91",
-        "za nea i za 91"
+        "za nea i za 91",
+        "pa vidam da za nego i za 91",
+        "pa vidish da za nego i za 91",
+        "pa vidime da za nego i za 91"
       ]
     },
     "english": {
@@ -107,13 +122,19 @@
         "number 91",
         "listing 91",
         "unit 91",
-        "property 91"
+        "property 91",
+        "flat 91",
+        "flats 91",
+        "apartment 91"
       ],
       "definite_eb": [
         "the 91",
         "the one 91",
         "that 91",
-        "flat 91"
+        "flat 91",
+        "apartment 91",
+        "apartments 91",
+        "flats 91"
       ],
       "pair_eb": [
         "91 and 66",
@@ -125,7 +146,10 @@
         "the one I saw",
         "the one i saw",
         "the flat I saw",
-        "that one I saw"
+        "that one I saw",
+        "the one I see",
+        "the one I seen",
+        "the one I view"
       ],
       "correction_reminder": [
         "91 not taken in consideration",
@@ -233,11 +257,11 @@
     "-ot/-ta"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

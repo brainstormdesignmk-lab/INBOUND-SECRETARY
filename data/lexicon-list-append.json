@@ -12,12 +12,19 @@
         "вклучи ги",
         "приклучи ги",
         "стави ги",
-        "додади ги"
+        "додади ги",
+        "стави ги во листа",
+        "стави ги во листи",
+        "стави ги во листите"
       ],
       "additive_lead": [
         "и тие",
         "и овие",
-        "плус тие"
+        "плус тие",
+        "и тиеве",
+        "и овиеве",
+        "и оние",
+        "и ониеве"
       ]
     },
     "latin": {
@@ -25,11 +32,18 @@
         "stavi gi vo listata",
         "dodaj gi",
         "vkluci gi",
-        "prikluci gi"
+        "prikluci gi",
+        "stavi gi vo lista",
+        "stavi gi vo listi",
+        "stavi gi vo listite"
       ],
       "additive_lead": [
         "i tie",
-        "i ovie"
+        "i ovie",
+        "i tieve",
+        "i ovieve",
+        "i onie",
+        "i onieve"
       ]
     },
     "english": {
@@ -38,13 +52,16 @@
         "put them in the list",
         "include them",
         "attach them",
-        "add those"
+        "add those",
+        "put them in the lists",
+        "add these"
       ],
       "additive_lead": [
         "and those",
         "and these",
         "and them",
-        "also those"
+        "also those",
+        "also these"
       ]
     }
   },
@@ -136,11 +153,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

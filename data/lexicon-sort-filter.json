@@ -15,22 +15,30 @@
         "подреди по цена",
         "сортирај по цена",
         "најевтино прво",
-        "подреди ги по цена растечки"
+        "подреди ги по цена растечки",
+        "подреди по цената",
+        "подреди по цени"
       ],
       "sort_price_desc": [
         "подреди по цена опаѓачки",
         "најскапо прво",
-        "сортирај од најскапо"
+        "сортирај од најскапо",
+        "подреди по цената опаѓачки",
+        "подреди по цени опаѓачки"
       ],
       "sort_sqm_asc": [
         "подреди по квадратура",
         "најмали прво",
-        "сортирај по м² растечки"
+        "сортирај по м² растечки",
+        "подреди по квадратурата",
+        "подреди по квадратури"
       ],
       "sort_sqm_desc": [
         "подреди по квадратура опаѓачки",
         "најголеми прво",
-        "сортирај по м² од најголеми"
+        "сортирај по м² од најголеми",
+        "подреди по квадратурата опаѓачки",
+        "подреди по квадратури опаѓачки"
       ],
       "filter_bedrooms": [
         "само двособни",
@@ -45,7 +53,9 @@
       "filter_feature": [
         "само со паркинг",
         "само со лифт",
-        "прикажи само со паркинг"
+        "прикажи само со паркинг",
+        "само со паркингот",
+        "само со паркинзи"
       ]
     },
     "latin": {
@@ -53,22 +63,29 @@
         "podredi po cena",
         "sortiraj po cena",
         "najevtino prvo",
-        "podredi gi po cena rastecki"
+        "podredi gi po cena rastecki",
+        "podredi po cenata",
+        "podredi po ceni"
       ],
       "sort_price_desc": [
         "podredi po cena opagjacki",
         "najskapo prvo",
-        "sortiraj od najskapo"
+        "sortiraj od najskapo",
+        "podredi po cenata opagjacki",
+        "podredi po ceni opagjacki"
       ],
       "sort_sqm_asc": [
         "podredi po kvadratura",
         "najmali prvo",
-        "sortiraj po m2 rastecki"
+        "sortiraj po m2 rastecki",
+        "podredi po kvadraturata",
+        "podredi po kvadraturi"
       ],
       "sort_sqm_desc": [
         "podredi po kvadratura opagjacki",
         "najgolemi prvo",
-        "sortiraj po m2 od najgolemi"
+        "sortiraj po m2 od najgolemi",
+        "podredi po kvadraturata opagjacki"
       ],
       "filter_bedrooms": [
         "samo dvosobni",
@@ -83,34 +100,40 @@
       "filter_feature": [
         "samo so parking",
         "samo so lift",
-        "prikazi samo so parking"
+        "prikazi samo so parking",
+        "samo so parkingot"
       ]
     },
     "english": {
       "sort_price_asc": [
         "sort by price",
         "cheapest first",
-        "sort by price ascending"
+        "sort by price ascending",
+        "sort by prices"
       ],
       "sort_price_desc": [
         "sort by price descending",
         "most expensive first",
-        "sort from highest price"
+        "sort from highest price",
+        "sort by prices descending"
       ],
       "sort_sqm_asc": [
         "sort by size",
         "smallest first",
-        "sort by square metres ascending"
+        "sort by square metres ascending",
+        "sort by area"
       ],
       "sort_sqm_desc": [
         "sort by size descending",
         "largest first",
-        "sort by square metres from largest"
+        "sort by square metres from largest",
+        "sort by area descending"
       ],
       "filter_bedrooms": [
         "only two bedroom",
         "show only two bedroom",
-        "filter only two bedroom"
+        "filter only two bedroom",
+        "only two room"
       ],
       "filter_price_max": [
         "only up to 150000",
@@ -120,7 +143,8 @@
       "filter_feature": [
         "only with parking",
         "only with lift",
-        "show only with parking"
+        "show only with parking",
+        "only with lifts"
       ]
     }
   },
@@ -217,11 +241,11 @@
     "-и/-те/-ве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

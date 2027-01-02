@@ -16,6 +16,8 @@
         "споредба на цени по м²",
         "споредба",
         "спореди ги овие станови",
+        "направи ми споредба на цена по квадрат",
+        "направи ми споредба на цената по квадрат",
         "СПОРЕДИ МИ ЦЕНА ПО КВАДРАТ НЕ СТАНОВИВЕ",
         "СПОРЕДИ МИ КОЛКУ СЕ ПО КВАДРАТ"
       ],
@@ -24,13 +26,17 @@
         "дај ми листа на станови со цени по м²",
         "листа на цени по квадрат",
         "излистај станови по м²",
-        "направи ми листа со цени"
+        "направи ми листа со цени",
+        "направи ми листата на становиве со цена за м²",
+        "направи ми листи на становиве со цена за м²"
       ],
       "set_2": [
         "овие два по м²",
         "двете по м²",
         "овие два по квадрат",
-        "колку е овие два по м²"
+        "колку е овие два по м²",
+        "тие два по м²",
+        "тиеве два по м²"
       ],
       "set_3": [
         "овие три по м²",
@@ -38,12 +44,16 @@
         "колку е овие три по м²",
         "сите три по м²",
         "КОЛКУ БИ ДОШЛЕ ОВИЕ ТРИ СТАНА ПО М2",
+        "тие три по м²",
+        "тиеве три по м²",
         "НПРАВИ СПОРЕДБА НА СИТЕ ТРИ"
       ],
       "set_4": [
         "овие четири по м²",
         "сите четири по квадрат",
-        "колку е овие четири по м²"
+        "колку е овие четири по м²",
+        "тие четири по м²",
+        "тиеве четири по м²"
       ]
     },
     "latin": {
@@ -54,6 +64,8 @@
         "sporedba na ceni po m2",
         "sporedi gi ovie stanovi",
         "SPOREDI GI PO CENA ZA KVADRAT",
+        "napravi mi sporedba na cena po kvadrat",
+        "napravi mi sporedba na cenata po kvadrat",
         "NAPRAJ MI SPOREDBA SO PONUDENITE PRETHODNO",
         "NAPRAVI MI SPOREDBA SO CENA PO M2",
         "SPOREDI MI KAKVA CENA IMAAT PO KVADRAT STANOVIVE"
@@ -63,25 +75,32 @@
         "daj mi lista na stanovi so ceni po m2",
         "lista na ceni po kvadrat",
         "izlistaj stanovi po m2",
-        "NAPRAVI MI LISTA NA STANOVIVE SO CENA ZA M2"
+        "NAPRAVI MI LISTA NA STANOVIVE SO CENA ZA M2",
+        "napravi mi listata na stanovive so cena za m2",
+        "napravi mi listi na stanovive so cena za m2"
       ],
       "set_2": [
         "ovie dva po m2",
         "dvete po m2",
         "ovie dva po kvadrat",
-        "kolku e ovie dva po m2"
+        "kolku e ovie dva po m2",
+        "tie dva po m2",
+        "tieve dva po m2"
       ],
       "set_3": [
         "ovie tri po m2",
         "ovie tri po kvadrat",
         "kolku e ovie tri po m2",
         "site tri po m2",
-        "OVIE TRI PO M2"
+        "OVIE TRI PO M2",
+        "tie tri po m2",
+        "tieve tri po m2"
       ],
       "set_4": [
         "ovie cetiri po m2",
         "site cetiri po kvadrat",
-        "kolku e ovie cetiri po m2"
+        "kolku e ovie cetiri po m2",
+        "tie cetiri po m2"
       ]
     },
     "english": {
@@ -90,28 +109,33 @@
         "compare these flats",
         "make a comparison",
         "comparison of prices per square metre",
-        "compare these three flats"
+        "compare these three flats",
+        "compare those flats"
       ],
       "list_ask": [
         "list of flats with price per m²",
         "make a list of flats with price per m²",
         "list of properties with price per m²",
-        "give me the list with prices per square metre"
+        "give me the list with prices per square metre",
+        "lists of flats with price per m²"
       ],
       "set_2": [
         "these two by price per m²",
         "both by price per m²",
-        "price per m² for these two"
+        "price per m² for these two",
+        "those two by price per m²"
       ],
       "set_3": [
         "these three by price per m²",
         "these three flats price per m²",
         "price per m² for these three",
-        "these three by square metre"
+        "these three by square metre",
+        "those three by price per m²"
       ],
       "set_4": [
         "these four by price per m²",
-        "price per m² for these four"
+        "price per m² for these four",
+        "those four by price per m²"
       ]
     }
   },
@@ -206,11 +230,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

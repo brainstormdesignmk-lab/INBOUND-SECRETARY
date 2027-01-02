@@ -16,7 +16,11 @@
         "покажи ми го овој на Водно",
         "покажи ми ја оваа во Центар",
         "информации за овој на Водно",
-        "повеќе за тој во Аеродром"
+        "повеќе за тој во Аеродром",
+        "дај ми информации за оваа во Центарот",
+        "дај ми информации за оваа во Центри",
+        "какви се оваа во Центарот",
+        "какви се оваа во Центри"
       ],
       "deictic_landmark": [
         "дај ми информации за овој кај Дени Маркет",
@@ -41,7 +45,9 @@
         "kakvi se ovoj na Vodno",
         "prikazi mi go ovoj na Vodno",
         "informacii za ovoj na Vodno",
-        "poveke za toj vo Aerodrom"
+        "poveke za toj vo Aerodrom",
+        "daj mi informacii za ovaa vo Centarot",
+        "daj mi informacii za ovaa vo Centri"
       ],
       "deictic_landmark": [
         "daj mi informacii za ovoj kaj Deni Market",
@@ -64,13 +70,19 @@
         "give me information about that one in Centar",
         "show me this one in Aerodrom",
         "show me that one in Aerodrom",
-        "tell me about this one in Vodno"
+        "tell me about this one in Vodno",
+        "say me about this one in Vodno",
+        "tell me me about this one in Vodno",
+        "explain me about this one in Vodno"
       ],
       "deictic_landmark": [
         "give me information about this one near Deni Market",
         "show me that one near Katolichka",
         "tell me about this one near Deni Market",
-        "show me this one near Katolichka"
+        "show me this one near Katolichka",
+        "say me about this one near Deni Market",
+        "tell me me about this one near Deni Market",
+        "explain me about this one near Deni Market"
       ],
       "deictic_alone": [
         "give me information about this one",
@@ -178,11 +190,11 @@
     "toj"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

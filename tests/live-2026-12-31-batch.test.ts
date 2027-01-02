@@ -159,7 +159,10 @@ test('[12:39] owner system-entry question answers the exact sentence and its sib
     h.sent.length = 0;
     const res = await h.handler.ownerMessage(chatId, message, { eb: 84 });
     assert.equal(res.effect, 'answered', `${message}: answered: ${JSON.stringify(res)}`);
-    assert.equal((res.replyText ?? '').trim(), SYSTEM_ENTRY_ANSWER, `${message}: exact answer`);
+    // OPERATOR RULE (live [20:01]): the exact fact sentence is followed by the
+    // pending visit-term ask, never closed without it.
+    assert.ok((res.replyText ?? '').trim().startsWith(SYSTEM_ENTRY_ANSWER), `${message}: exact fact opens the answer: ${res.replyText}`);
+    assert.match(res.replyText ?? '', /Прашав дали Ви одговара посета во/u, `${message}: pending term ask stays attached: ${res.replyText}`);
     assert.equal(h.sent.join('\n').trim(), '', `${message}: client hears nothing`);
     assert.equal(h.sessions.get(chatId)?.state, 'owner_checking', `${message}: owner check unchanged`);
   }

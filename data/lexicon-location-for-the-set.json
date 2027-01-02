@@ -12,13 +12,19 @@
         "каде точно се наоѓаат?",
         "каде точно се наоѓаат",
         "каде точно се наогаат?",
-        "каде точно се наоѓаат двете?"
+        "каде точно се наоѓаат двете?",
+        "каде точно се наоѓам?",
+        "каде точно се наоѓаш?",
+        "каде точно се наоѓа?"
       ],
       "where_located_plural": [
         "каде се наоѓаат?",
         "каде се наоѓаат",
         "каде се наогаат?",
-        "каде се наоѓаат становите?"
+        "каде се наоѓаат становите?",
+        "каде се наоѓам?",
+        "каде се наоѓаш?",
+        "каде се наоѓа?"
       ],
       "where_short_plural": [
         "каде се?",
@@ -30,7 +36,10 @@
         "локациите?",
         "каде се локациите?",
         "мапите?",
-        "пиновите?"
+        "пиновите?",
+        "адреса?",
+        "адресата?",
+        "адреси?"
       ]
     },
     "latin": {
@@ -38,13 +47,19 @@
         "kade tocno se naogjaat?",
         "kade tocno se naogjaat",
         "kade tocno se naogaat?",
-        "kade tochno se naogjaat?"
+        "kade tochno se naogjaat?",
+        "kade tocno se naogjam?",
+        "kade tocno se naogjash?",
+        "kade tocno se naogja?"
       ],
       "where_located_plural": [
         "kade se naogjaat?",
         "kade se naogjaat",
         "kade se naogaat?",
-        "kade se naogjaat stanovite?"
+        "kade se naogjaat stanovite?",
+        "kade se naogjam?",
+        "kade se naogjash?",
+        "kade se naogja?"
       ],
       "where_short_plural": [
         "kade se?",
@@ -56,19 +71,26 @@
         "lokaciite?",
         "kade se lokaciite?",
         "mapite?",
-        "pinovite?"
+        "pinovite?",
+        "adresa?",
+        "adresata?",
+        "adresi?"
       ]
     },
     "english": {
       "where_exactly_plural": [
         "where exactly are they located?",
         "where exactly are they?",
-        "where exactly are the locations?"
+        "where exactly are the locations?",
+        "where exactly are they find?",
+        "where exactly are they finds?"
       ],
       "where_located_plural": [
         "where are they located?",
         "where are they?",
-        "where are the locations?"
+        "where are the locations?",
+        "where are they find?",
+        "where are they finds?"
       ],
       "where_short_plural": [
         "where?",
@@ -81,7 +103,9 @@
         "the pins?",
         "locations?",
         "maps?",
-        "pins?"
+        "pins?",
+        "the place?",
+        "the places?"
       ]
     }
   },
@@ -170,11 +194,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

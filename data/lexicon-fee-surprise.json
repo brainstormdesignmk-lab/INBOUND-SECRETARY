@@ -6,6 +6,18 @@
   "variants": {
     "cyrillic": {
       "surprise_reaction": [
+        "што е сега па ова",
+        "што е сега па ова ?",
+        "што е ова па сега",
+        "што е ова па сега ?",
+        "што е сега ова",
+        "што е сега ова ?",
+        "што е ова сега",
+        "што е ова сега ?",
+        "што е па ова",
+        "што е па ова ?",
+        "што е тоа сега",
+        "што е тоа па сега",
         "ова е нешто ново",
         "ова е нешто ново ?",
         "ова нешто ново",
@@ -26,11 +38,27 @@
         "ова е сосема ново",
         "ова е новина за мене",
         "ова е нова појава",
-        "ова е нова процедура"
+        "ова е нова процедура",
+        "ова е нешто нов",
+        "ова е нешто нова",
+        "ова е нешто нови",
+        "ова е нешто понов"
       ]
     },
     "latin": {
       "surprise_reaction": [
+        "sto e sega pa ova",
+        "sto e sega pa ova ?",
+        "sto e ova pa sega",
+        "sto e ova pa sega ?",
+        "sto e sega ova",
+        "sto e sega ova ?",
+        "sto e ova sega",
+        "sto e ova sega ?",
+        "sto e pa ova",
+        "sto e pa ova ?",
+        "sto e toa sega",
+        "sto e toa pa sega",
         "ova e nesto novo",
         "ova e nesto novo ?",
         "ova nesto novo",
@@ -51,11 +79,25 @@
         "ova e sosema novo",
         "ova e novina za mene",
         "ova e nova pojava",
-        "ova e nova procedura"
+        "ova e nova procedura",
+        "ova e nesto nov",
+        "ova e nesto nova",
+        "ova e nesto novi",
+        "ova e nesto ponov"
       ]
     },
     "english": {
       "surprise_reaction": [
+        "what is this now",
+        "what is this now?",
+        "what is that now",
+        "what is that now?",
+        "what is this again",
+        "what is this again?",
+        "what's this now",
+        "whats this now",
+        "what is this then",
+        "what is all this now",
         "is this something new",
         "is this something new?",
         "this is something new",
@@ -72,7 +114,11 @@
         "this is something new to me",
         "first time i hear about this",
         "this is a new procedure",
-        "this is completely new"
+        "this is completely new",
+        "is this something newer",
+        "is this something newer?",
+        "this is something newer",
+        "is this newer"
       ]
     }
   },
@@ -161,11 +207,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15664,
+    "detectors_lines": 15850,
     "agents_md_lines": 4231,
-    "tests_files": 473,
-    "drift_lines": 191006,
-    "chat_rows": 1060,
+    "tests_files": 481,
+    "drift_lines": 191016,
+    "chat_rows": 1087,
     "bank_rows": 231,
     "feed_names": 5873
   },

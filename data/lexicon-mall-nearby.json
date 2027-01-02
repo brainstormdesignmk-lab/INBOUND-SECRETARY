@@ -11,11 +11,16 @@
       "blizu_mall": [
         "близу мол",
         "близу молот",
-        "во близина на мол"
+        "во близина на мол",
+        "близу молови",
+        "близу моловите",
+        "во близина на молот"
       ],
       "kaj_mall": [
         "кај мол",
-        "кај молот"
+        "кај молот",
+        "кај молови",
+        "кај моловите"
       ],
       "near_mall": [
         "near the mall",
@@ -24,18 +29,26 @@
       ],
       "blizu_center_mall": [
         "во Центар близу мол",
-        "во Аеродром близу мол"
+        "во Аеродром близу мол",
+        "во Центарот близу мол",
+        "во Центри близу мол",
+        "во Центар близу молот"
       ]
     },
     "latin": {
       "blizu_mall": [
         "blizu mol",
         "blizu molot",
-        "vo blizina na mol"
+        "vo blizina na mol",
+        "blizu molovi",
+        "blizu molovite",
+        "vo blizina na molot"
       ],
       "kaj_mall": [
         "kaj mol",
-        "kaj molot"
+        "kaj molot",
+        "kaj molovi",
+        "kaj molovite"
       ],
       "near_mall": [
         "near the mall",
@@ -44,27 +57,38 @@
       ],
       "blizu_center_mall": [
         "vo Centar blizu mol",
-        "vo Aerodrom blizu mol"
+        "vo Aerodrom blizu mol",
+        "vo Centarot blizu mol",
+        "vo Centri blizu mol",
+        "vo Centar blizu molot"
       ]
     },
     "english": {
       "blizu_mall": [
         "near the mall",
         "close to the mall",
-        "next to the mall"
+        "next to the mall",
+        "near the malls",
+        "close to the malls"
       ],
       "kaj_mall": [
         "by the mall",
-        "at the mall"
+        "at the mall",
+        "by the malls",
+        "at the malls"
       ],
       "near_mall": [
         "near the mall",
         "close to the mall",
-        "next to the mall"
+        "next to the mall",
+        "near the malls",
+        "close to the malls"
       ],
       "blizu_center_mall": [
         "in Centar near the mall",
-        "in Aerodrom near the mall"
+        "in Aerodrom near the mall",
+        "in Centar near the malls",
+        "in Aerodrom near the malls"
       ]
     }
   },
@@ -160,11 +184,11 @@
     "-и/-те/-ве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

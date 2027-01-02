@@ -11,66 +11,90 @@
       "area_and_landmark": [
         "во Дебар Маало и кај Капитол Мол",
         "во Центар и кај Католичка",
-        "во Аеродром и близу Три Бисери"
+        "во Аеродром и близу Три Бисери",
+        "во Дебар Населба и кај Капитол Мол",
+        "во Дебар Населбата и кај Капитол Мол",
+        "во Дебар Населби и кај Капитол Мол"
       ],
       "area_or_landmark": [
         "во Дебар Маало или кај Капитол Мол",
         "во Центар или кај Католичка",
-        "во Аеродром или близу Три Бисери"
+        "во Аеродром или близу Три Бисери",
+        "во Дебар Населба или кај Капитол Мол",
+        "во Дебар Населбата или кај Капитол Мол",
+        "во Дебар Населби или кај Капитол Мол"
       ],
       "landmark_and_area": [
         "кај Капитол Мол и во Дебар Маало",
         "близу Католичка и во Центар",
-        "кај Три Бисери и во Аеродром"
+        "кај Три Бисери и во Аеродром",
+        "кај Капитол Молот и во Дебар Маало",
+        "кај Капитол Молови и во Дебар Маало",
+        "кај Капитол Моловите и во Дебар Маало"
       ],
       "landmark_or_area": [
         "кај Капитол Мол или во Дебар Маало",
         "близу Католичка или во Центар",
-        "кај Три Бисери или во Аеродром"
+        "кај Три Бисери или во Аеродром",
+        "кај Капитол Молот или во Дебар Маало",
+        "кај Капитол Молови или во Дебар Маало",
+        "кај Капитол Моловите или во Дебар Маало"
       ]
     },
     "latin": {
       "area_and_landmark": [
         "vo Debar Maalo i kaj Kapitol Mol",
         "vo Centar i kaj Katolicka",
-        "vo Aerodrom i blizu Tri Biseri"
+        "vo Aerodrom i blizu Tri Biseri",
+        "vo Debar Naselba i kaj Kapitol Mol",
+        "vo Debar Naselbata i kaj Kapitol Mol"
       ],
       "area_or_landmark": [
         "vo Debar Maalo ili kaj Kapitol Mol",
         "vo Centar ili kaj Katolicka",
-        "vo Aerodrom ili blizu Tri Biseri"
+        "vo Aerodrom ili blizu Tri Biseri",
+        "vo Debar Naselba ili kaj Kapitol Mol",
+        "vo Debar Naselbata ili kaj Kapitol Mol"
       ],
       "landmark_and_area": [
         "kaj Kapitol Mol i vo Debar Maalo",
         "blizu Katolicka i vo Centar",
-        "kaj Tri Biseri i vo Aerodrom"
+        "kaj Tri Biseri i vo Aerodrom",
+        "kaj Kapitol Molot i vo Debar Maalo",
+        "kaj Kapitol Molovi i vo Debar Maalo"
       ],
       "landmark_or_area": [
         "kaj Kapitol Mol ili vo Debar Maalo",
         "blizu Katolicka ili vo Centar",
-        "kaj Tri Biseri ili vo Aerodrom"
+        "kaj Tri Biseri ili vo Aerodrom",
+        "kaj Kapitol Molot ili vo Debar Maalo",
+        "kaj Kapitol Molovi ili vo Debar Maalo"
       ]
     },
     "english": {
       "area_and_landmark": [
         "in Debar Maalo and near Capitol Mall",
         "in Centar and near the Catholic church",
-        "in Aerodrom and near Tri Biseri"
+        "in Aerodrom and near Tri Biseri",
+        "in Debar Maalo and near Capitol Malls"
       ],
       "area_or_landmark": [
         "in Debar Maalo or near Capitol Mall",
         "in Centar or near the Catholic church",
-        "in Aerodrom or near Tri Biseri"
+        "in Aerodrom or near Tri Biseri",
+        "in Debar Maalo or near Capitol Malls"
       ],
       "landmark_and_area": [
         "near Capitol Mall and in Debar Maalo",
         "near the Catholic church and in Centar",
-        "near Tri Biseri and in Aerodrom"
+        "near Tri Biseri and in Aerodrom",
+        "near Capitol Malls and in Debar Maalo"
       ],
       "landmark_or_area": [
         "near Capitol Mall or in Debar Maalo",
         "near the Catholic church or in Centar",
-        "near Tri Biseri or in Aerodrom"
+        "near Tri Biseri or in Aerodrom",
+        "near Capitol Malls or in Debar Maalo"
       ]
     }
   },
@@ -166,11 +190,11 @@
     "-и/-те/-ве"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

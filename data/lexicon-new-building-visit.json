@@ -12,17 +12,26 @@
         "нова зграда",
         "во понова зграда",
         "во новоградба",
-        "во нов објект"
+        "во нов објект",
+        "во нов зграда",
+        "во ново зграда",
+        "во нови зграда"
       ],
       "visit_conditions_ask": [
         "кои Ви се условите за посета",
         "условите за посета",
         "какви се условите за посета",
-        "што е потребно за посета"
+        "што е потребно за посета",
+        "кои Ви се условите за посетата",
+        "кои Ви се условите за посети",
+        "кои Ви се условите за посетите"
       ],
       "area_stock_with_building_and_visit": [
         "кажи ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета",
-        "имавте стан во Маџар Маало во нова зграда и кои се условите за посета"
+        "имавте стан во Маџар Маало во нова зграда и кои се условите за посета",
+        "кажам ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета",
+        "кажеш ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета",
+        "каже ми еден стан имавте во Маџар Маало. во понова зграда беше и кажи ми кои Ви се условите за посета"
       ]
     },
     "latin": {
@@ -31,17 +40,26 @@
         "nova zgrada",
         "vo ponova zgrada",
         "vo novogradba",
-        "vo nov objekt"
+        "vo nov objekt",
+        "vo nov zgrada",
+        "vo novo zgrada",
+        "vo novi zgrada"
       ],
       "visit_conditions_ask": [
         "koi Vi se uslovite za poseta",
         "uslovite za poseta",
         "kakvi se uslovite za poseta",
-        "sto e potrebno za poseta"
+        "sto e potrebno za poseta",
+        "koi Vi se uslovite za posetata",
+        "koi Vi se uslovite za poseti",
+        "koi Vi se uslovite za posetite"
       ],
       "area_stock_with_building_and_visit": [
         "kazi mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
-        "imavte stan vo Madjar Maalo vo nova zgrada i koi se uslovite za poseta"
+        "imavte stan vo Madjar Maalo vo nova zgrada i koi se uslovite za poseta",
+        "kazham mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+        "kazhesh mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta",
+        "kazhe mi eden stan imavte vo Madjar Maalo. vo ponova zgrada bese i kazi mi koi Vi se uslovite za poseta"
       ]
     },
     "english": {
@@ -50,17 +68,23 @@
         "new building",
         "in a newer building",
         "new construction",
-        "in a new build"
+        "in a new build",
+        "in a new buildings",
+        "in a new new building"
       ],
       "visit_conditions_ask": [
         "what are the visit conditions",
         "visit conditions",
         "what are your terms for a visit",
-        "what is needed for a visit"
+        "what is needed for a visit",
+        "what are the view conditions",
+        "what are the look at conditions"
       ],
       "area_stock_with_building_and_visit": [
         "do you have a flat in Madjar Maalo in a new building and what are the visit conditions",
-        "tell me a flat you had in Madjar Maalo. it was in a newer building and tell me the visit conditions"
+        "tell me a flat you had in Madjar Maalo. it was in a newer building and tell me the visit conditions",
+        "do you has a flat in Madjar Maalo in a new building and what are the visit conditions",
+        "do you had a flat in Madjar Maalo in a new building and what are the visit conditions"
       ]
     }
   },
@@ -156,11 +180,11 @@
     "-а/-ата/-и/-ите"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

@@ -11,7 +11,11 @@
         "кога може да се погледнат",
         "кога може да се видат",
         "кога би можеле да се видат",
-        "кога може да се посетат сите"
+        "кога може да се посетат сите",
+        "кога би можам да се погледнат",
+        "кога би можеш да се погледнат",
+        "кога би може да се погледнат",
+        "кога би можеме да се погледнат"
       ]
     },
     "latin": {
@@ -21,7 +25,11 @@
         "koga moze da se poglednat",
         "koga moze da se vidat",
         "koga bi mozele da se vidat",
-        "koga moze da se posetat site"
+        "koga moze da se posetat site",
+        "koga bi mozham da se poglednat",
+        "koga bi mozhesh da se poglednat",
+        "koga bi mozhe da se poglednat",
+        "koga bi mozheme da se poglednat"
       ]
     },
     "english": {
@@ -31,7 +39,11 @@
         "when can the flats be viewed",
         "when can the properties be visited",
         "when can they all be viewed",
-        "when could the flats be seen"
+        "when could the flats be seen",
+        "when could they be viewed",
+        "when may they be viewed",
+        "when can they be visited",
+        "when may they be visited"
       ]
     }
   },
@@ -120,11 +132,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

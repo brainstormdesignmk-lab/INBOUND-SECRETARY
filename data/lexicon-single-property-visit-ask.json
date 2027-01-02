@@ -17,48 +17,57 @@
         "кога може да се посети 66",
         "кога ќе може да се посети 66",
         "кога може да се посетат 66",
-        "кога може да се посети 82"
+        "кога може да се посети 82",
+        "кога можам да се посети 66"
       ],
       "eb_visit_seen": [
         "кога може да се види 66",
         "кога ќе може да се види 66",
-        "кога може да се погледне 66"
+        "кога може да се погледне 66",
+        "кога можам да се види 66"
       ],
       "the_eb_visit": [
         "кога може да се посети 66-от",
         "кога може да се види 66-от",
-        "кога може да се посети станот 66"
+        "кога може да се посети станот 66",
+        "кога можам да се посети 66-от"
       ],
       "the_one_eb_visit": [
         "кога може да се посети едниот 66",
         "кога може да се посети тој 66",
-        "кога може да се посети оној 66"
+        "кога може да се посети оној 66",
+        "кога можам да се посети едниот 66"
       ],
       "the_one_i_saw_visit": [
         "кога може да се посети тој што го видов",
         "кога може да се посети тоа што го видов",
-        "кога може да се посети оној што го видов"
+        "кога може да се посети оној што го видов",
+        "кога можам да се посети тој што го видов"
       ],
       "it_visit": [
         "кога може да се посети тоа",
         "кога може да се посети него",
-        "кога може да се види тоа"
+        "кога може да се види тоа",
+        "кога можам да се посети тоа"
       ],
       "this_one_visit": [
         "кога може да се посети овој",
         "кога може да се посети оваа",
-        "кога може да се посети ова"
+        "кога може да се посети ова",
+        "кога можам да се посети овој"
       ],
       "he_visit": [
         "кога може да се посети тој",
         "кога може да се посети него",
-        "кога може да се посети станот"
+        "кога може да се посети станот",
+        "кога можам да се посети тој"
       ],
       "explicit_pair_visit": [
         "кога може да се посети 66 и 82",
         "кога може да се посети 66 и 82-от",
         "кога ќе може да се посетат 66 и 82",
-        "кога може да се видат 66 и 82"
+        "кога може да се видат 66 и 82",
+        "кога можам да се посети 66 и 82"
       ]
     },
     "latin": {
@@ -66,79 +75,94 @@
         "koga moze da se poseti 66",
         "koga kje moze da se poseti 66",
         "koga moze da se posetat 66",
-        "koga moze da se poseti 82"
+        "koga moze da se poseti 82",
+        "koga mozham da se poseti 66"
       ],
       "eb_visit_seen": [
         "koga moze da se vidi 66",
         "koga kje moze da se vidi 66",
-        "koga moze da se pogledne 66"
+        "koga moze da se pogledne 66",
+        "koga mozham da se vidi 66"
       ],
       "the_eb_visit": [
         "koga moze da se poseti 66-ot",
         "koga moze da se vidi 66-ot",
-        "koga moze da se poseti stanot 66"
+        "koga moze da se poseti stanot 66",
+        "koga mozham da se poseti 66-ot"
       ],
       "the_one_eb_visit": [
         "koga moze da se poseti edniot 66",
         "koga moze da se poseti toj 66",
-        "koga moze da se poseti onoj 66"
+        "koga moze da se poseti onoj 66",
+        "koga mozham da se poseti edniot 66"
       ],
       "the_one_i_saw_visit": [
         "koga moze da se poseti toj sto go vidov",
         "koga moze da se poseti toa sto go vidov",
-        "koga moze da se poseti onoj sto go vidov"
+        "koga moze da se poseti onoj sto go vidov",
+        "koga mozham da se poseti toj sto go vidov"
       ],
       "it_visit": [
         "koga moze da se poseti toa",
         "koga moze da se poseti nego",
-        "koga moze da se vidi toa"
+        "koga moze da se vidi toa",
+        "koga mozham da se poseti toa"
       ],
       "this_one_visit": [
         "koga moze da se poseti ovoj",
         "koga moze da se poseti ovaa",
-        "koga moze da se poseti ova"
+        "koga moze da se poseti ova",
+        "koga mozham da se poseti ovoj"
       ],
       "he_visit": [
         "koga moze da se poseti toj",
         "koga moze da se poseti nego",
-        "koga moze da se poseti stanot"
+        "koga moze da se poseti stanot",
+        "koga mozham da se poseti toj"
       ],
       "explicit_pair_visit": [
         "koga moze da se poseti 66 i 82",
         "koga moze da se poseti 66 i 82-ot",
         "koga kje moze da se posetat 66 i 82",
-        "koga moze da se vidat 66 i 82"
+        "koga moze da se vidat 66 i 82",
+        "koga mozham da se poseti 66 i 82"
       ]
     },
     "english": {
       "eb_visit_time": [
         "when can 66 be visited",
         "when can 66 be shown",
-        "when could 66 be visited"
+        "when could 66 be visited",
+        "when may 66 be visited"
       ],
       "eb_visit_seen": [
         "when can 66 be seen",
         "when can 66 be viewed",
-        "when could 66 be seen"
+        "when could 66 be seen",
+        "when may 66 be seen"
       ],
       "the_eb_visit": [
         "when can the 66 be visited",
         "when can the 66 be seen",
-        "when can flat 66 be visited"
+        "when can flat 66 be visited",
+        "when could the 66 be visited"
       ],
       "the_one_eb_visit": [
         "when can the one 66 be visited",
-        "when can the one at 66 be visited"
+        "when can the one at 66 be visited",
+        "when could the one 66 be visited"
       ],
       "the_one_i_saw_visit": [
         "when can the one i saw be visited",
         "when can the one i saw be seen",
-        "when can that one i saw be visited"
+        "when can that one i saw be visited",
+        "when could the one i saw be visited"
       ],
       "it_visit": [
         "when can it be visited",
         "when can it be seen",
-        "when could it be visited"
+        "when could it be visited",
+        "when may it be visited"
       ],
       "this_one_visit": [
         "when can this one be visited",
@@ -248,11 +272,11 @@
     "-от/-иот/-ата/-ите"
   ],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

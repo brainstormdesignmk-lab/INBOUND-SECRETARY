@@ -20,7 +20,11 @@
       ],
       "region_around": [
         "реонот околу Буњаковец",
-        "реонот околу Рузвелтова"
+        "реонот околу Рузвелтова",
+        "населба околу Буњаковец",
+        "населбата околу Буњаковец",
+        "населби околу Буњаковец",
+        "населбите околу Буњаковец"
       ],
       "near_region_or_street": [
         "близу Буњаковец или Рузвелтова",
@@ -31,7 +35,11 @@
         "на Рузвелтова или Ленинова"
       ],
       "reported_phrase": [
-        "околу Буњаковец реонот ми е интересен или на Рузвелтова"
+        "околу Буњаковец реонот ми е интересен или на Рузвелтова",
+        "околу Буњаковец населба ми е интересен или на Рузвелтова",
+        "околу Буњаковец населбата ми е интересен или на Рузвелтова",
+        "околу Буњаковец населби ми е интересен или на Рузвелтова",
+        "околу Буњаковец населбите ми е интересен или на Рузвелтова"
       ]
     },
     "latin": {
@@ -49,7 +57,11 @@
       "region_around": [
         "reonot okolu Bunjakovec",
         "reonot okolu Bunyakovets",
-        "reonot okolu Ruzveltova"
+        "reonot okolu Ruzveltova",
+        "naselba okolu Bunjakovec",
+        "naselbata okolu Bunjakovec",
+        "naselbi okolu Bunjakovec",
+        "naselbite okolu Bunjakovec"
       ],
       "near_region_or_street": [
         "near Bunjakovec or Roosevelt",
@@ -63,7 +75,11 @@
       ],
       "reported_phrase": [
         "okolu Bunyakovets reonot mi e interesen ili na Ruzveltova",
-        "okolu Bunjakovec reonot mi e interesen ili na Ruzveltova"
+        "okolu Bunjakovec reonot mi e interesen ili na Ruzveltova",
+        "okolu Bunyakovets naselba mi e interesen ili na Ruzveltova",
+        "okolu Bunyakovets naselbata mi e interesen ili na Ruzveltova",
+        "okolu Bunyakovets naselbi mi e interesen ili na Ruzveltova",
+        "okolu Bunyakovets naselbite mi e interesen ili na Ruzveltova"
       ]
     },
     "english": {
@@ -184,11 +200,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

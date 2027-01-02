@@ -13,7 +13,7 @@
 import { CLASS_DEFS, numeralSize, type ClassDef } from './variantGrammar';
 import { canonicalFold, compactFold, fusedFold, matchVariantPhrase, tokensOf, tokenMatches, editDistanceAtMost1 } from './variants';
 import { normalizeMc, foldKnownTypos } from './normalize';
-import { stripNegatedCategoryWords } from './lexicon/property';
+import { stripNegatedCategoryWords, propertyCategoriesIn, detectCategoryTypo } from './lexicon/property';
 import {
   parseVisitDateTime, formatTimeOnly, extractDayWord, formatVisitDate, formatDateOnly,
   weekdayName, hasClockHint, calendarDateMatch, resolveCalendarDateMatch, visitClockHour,
@@ -371,28 +371,55 @@ function foldBoth(text: string): string {
   return `${normalizeMc(text).toLowerCase()} ${canonicalFold(text)}`;
 }
 
+function categoryKey(cat: ReturnType<typeof propertyCategoriesIn>[number]): PropertyTypeKey | undefined {
+  if (cat === 'garsonjera') return 'studio';
+  if (cat === 'business') return 'business';
+  if (cat === 'land') return 'plac';
+  if (cat === 'house') return 'house';
+  if (cat === 'flat' || cat === 'apartment') return 'flat';
+  return undefined;
+}
+
+function categoryKeyFromCats(cats: ReturnType<typeof propertyCategoriesIn>): PropertyTypeKey | undefined {
+  // Same precedence the detector family uses: a studio word wins over the
+  // generic flat reading, business/land over house.
+  for (const cat of ['garsonjera', 'business', 'land', 'house', 'flat', 'apartment'] as const) {
+    if (cats.includes(cat)) return categoryKey(cat);
+  }
+  return undefined;
+}
+
 function typeFromVariant(variant: string): PropertyTypeKey | undefined {
-  const raw = variant.toLowerCase();
-  const folded = canonicalFold(variant);
-  const both = `${raw} ${folded}`;
+  const raw = stripNegatedCategoryWords(variant);
+  const lexical = categoryKeyFromCats(propertyCategoriesIn(raw));
+  if (lexical) return lexical;
+  const folded = canonicalFold(raw);
+  const both = `${raw.toLowerCase()} ${folded}`;
+  // Fused/English class variants (and any word the exact reader did not see)
+  // fall through to the same family regex; apostrophes/diminutives included.
   if (/гарсоњер|студио|garsonjer|studio/.test(both)) return 'studio';
-  if (/деловен|дуќан|dukjan|business|office|local/.test(both)) return 'business';
-  if (/плац|plac|land/.test(both)) return 'plac';
-  if (/куќ|кука|kukj|house|home/.test(both)) return 'house';
-  if (/стан|stan|apartment|flat/.test(both)) return 'flat';
+  if (/деловен|дуќан|дукан|дуњан|локал|бутик|дуќан|dukjan|dukan|dunjan|butik|lokal|бутка|канцелари|магацин|продавниц|бизнис|ателје|business|office|shop|store|warehouse/.test(both)) return 'business';
+  if (/плац|plac|земјиш|zemjis|land|plot/.test(both)) return 'plac';
+  if (/куќ|кука|кукј|kukj|kuka|house|home/.test(both)) return 'house';
+  if (/апартман|apartman|апартмент|дуплекс|duplex|dupleks|стан|stan|apartment|flat/.test(both)) return 'flat';
   return undefined;
 }
 
 function typeFromText(text: string): PropertyTypeKey | undefined {
-  const raw = normalizeMc(text).toLowerCase();
-  const folded = canonicalFold(text);
-  const latin = text.toLowerCase();
+  const clean = stripNegatedCategoryWords(text);
+  const lexical = categoryKeyFromCats(propertyCategoriesIn(clean));
+  if (lexical) return lexical;
+  const typo = detectCategoryTypo(clean);
+  if (typo) return categoryKey(typo);
+  const raw = normalizeMc(clean).toLowerCase();
+  const folded = canonicalFold(clean);
+  const latin = clean.toLowerCase();
   const has = (re: RegExp): boolean => re.test(raw) || re.test(folded) || re.test(latin);
   const house = has(/(?:^|\s)(?:куќ\p{L}*|кука\p{L}*|kukj\p{L}*|kuka\p{L}*|house|houses|home)(?:\s|$)/u);
-  const flat = has(/(?:^|\s)(?:стан\p{L}*|stan\p{L}*|apartment\p{L}*|flat\p{L}*)(?:\s|$)/u);
+  const flat = has(/(?:^|\s)(?:стан\p{L}*|stan\p{L}*|апартман\p{L}*|apartman\p{L}*|дуплекс\p{L}*|duplex\p{L}*|apartment\p{L}*|flat\p{L}*)(?:\s|$)/u);
   const studio = has(/(?:^|\s)(?:гарсоњер\p{L}*|garsonjer\p{L}*|studio)(?:\s|$)/u);
-  const business = has(/(?:^|\s)(?:деловен|деловно|дуќан\p{L}*|dukjan\p{L}*|business|office)(?:\s|$)/u);
-  const plac = has(/(?:^|\s)(?:плац\p{L}*|plac\p{L}*|land)(?:\s|$)/u);
+  const business = has(/(?:^|\s)(?:деловен|деловно|дуќан\p{L}*|dukjan\p{L}*|бизнис|канцелари\p{L}*|магацин\p{L}*|продавниц\p{L}*|бутик\p{L}*|business|office|shop|store|warehouse)(?:\s|$)/u);
+  const plac = has(/(?:^|\s)(?:плац\p{L}*|plac\p{L}*|земјиш\p{L}*|zemjis\p{L}*|land|lands|plot|plots)(?:\s|$)/u);
   if (studio) return 'studio';
   if (business) return 'business';
   if (plac) return 'plac';
@@ -2388,9 +2415,15 @@ export function parseDiscoveryAnswerClass(text: string): DiscoveryAnswerResoluti
     const n = discoveryBedroomCount(canonical);
     if (n === undefined) return undefined;
     // Bedroom nouns use the feed's ROOMS convention (two bedrooms = 3 rooms).
-    // «соби»/rooms without the bedroom word is already a room count.
-    const roomsNoun = /(?:\b(?:соби|sobi|room|rooms)\b)/iu.test(canonical)
-      && !/(?:спалн|spaln|bedroom)/iu.test(canonical);
+    // A ROOM noun (соби/соба/soba/sobi/room/rooms) without the bedroom word is
+    // already a room count. The old regex matched only the exact spelling
+    // «соби» with an ASCII \b (which does not bound Cyrillic words), so the
+    // family/typo forms «две соба», «две соби» and «two room» were read as
+    // BEDROOMS and became 3 rooms — «DVE SOBI» then missed every 2-room home.
+    // Match the whole room-noun family with Unicode letter boundaries and let
+    // the BEDROOM family (спални/spalni/bedroom) keep the +1 convention.
+    const roomsNoun = /(?<![\p{L}])(?:соб\p{L}*|sob\p{L}*|room\p{L}*)(?![\p{L}])/iu.test(canonical)
+      && !/(?<![\p{L}])(?:спалн\p{L}*|spaln\p{L}*|bedroom\p{L}*)(?![\p{L}])/iu.test(canonical);
     const rooms = roomsNoun ? n : n + 1;
     if (hit.form.includes('plus')) out.bedroomsPlus = rooms;
     else out.bedrooms = rooms;
@@ -2567,9 +2600,14 @@ export function parseFeeSurpriseClass(text: string): ClassVariantHit | undefined
     'за', 'мене', 'ми', 'практика', 'практиката', 'пракса', 'праксата',
     'појава', 'појавата', 'процедура', 'процедурата', 'церемонија',
     'прв', 'пат', 'слушам', 'слушнав', 'гледам', 'видов', 'ваков', 'ваква',
-    'вакво', 'ваква', 'надоместок', 'надоместокот', 'такса', 'таксата',
-    'посета', 'посетата', 'плаќање', 'плаќањето', 'не', 'сум', 'за', 'ова',
+    'вакво', 'надоместок', 'надоместокот', 'такса', 'таксата',
+    'посета', 'посетата', 'плаќање', 'плаќањето', 'не', 'сум',
     'навистина', 'стварно', 'баш', 'сосема', 'потполно', 'тотално', 'целосно',
+    // THE «WHAT IS THIS NOW» SURPRISE (live [19:57]): the client reacts to the
+    // fee disclosure with «ШТО Е СЕГА ПА ОВА ?» / «ШТО Е ОВА ПА СЕГА ?» — a
+    // question-word + copula + demonstrative + discourse particle family, in
+    // any order, both scripts through normalizeMc.
+    'што', 'сега', 'па', 'пак', 'значи',
   ]);
   if (cyrToks.length > 0 && cyrToks.length <= 12 && allTokensIn(cyrToks, cyrAllowed)) {
     const novelty = hasAnyToken(cyrToks, ['ново', 'нова', 'новата', 'новина']);
@@ -2579,6 +2617,11 @@ export function parseFeeSurpriseClass(text: string): ClassVariantHit | undefined
     if (novelty && (practice || demonstrative || firstTime)) {
       return structuralHit(raw, 'surprise_reaction', false);
     }
+    const whatNow = hasAnyToken(cyrToks, ['што']) && hasAnyToken(cyrToks, ['е']) && demonstrative
+      && hasAnyToken(cyrToks, ['сега', 'па', 'пак', 'значи']);
+    if (whatNow && !hasAnyToken(cyrToks, ['не', 'скапо', 'плаќам', 'одбивам'])) {
+      return structuralHit(raw, 'surprise_reaction', false);
+    }
   }
   const engAllowed = new Set([
     'this', 'that', 'it', 'is', 'something', 'new', 'to', 'for', 'me', 'you',
@@ -2586,6 +2629,7 @@ export function parseFeeSurpriseClass(text: string): ClassVariantHit | undefined
     'of', 'before', 'first', 'time', 'hearing', 'hear', 'about',
     'viewing', 'fee', 'charge', 'isnt', 'that\'s', 'thats', 'to', 'me',
     'completely', 'totally', 'quite', 'really', 'the', 'this', 'it', 'i', 'am', 'im',
+    'what', 'whats', 'now', 'again', 'then', 'all', 'about', 'heck', 'going', 'on', 'here',
   ]);
   if (lat && /^[a-z0-9 ]+$/u.test(lat) && latToks.length <= 12 && allTokensIn(latToks, engAllowed)) {
     // «NEVER HEARD OF IT» is fee resistance in the legacy English detector
@@ -2594,6 +2638,11 @@ export function parseFeeSurpriseClass(text: string): ClassVariantHit | undefined
       || (hasAnyToken(latToks, ['first']) && hasAnyToken(latToks, ['time']));
     const frame = hasAnyToken(latToks, ['this', 'that', 'something', 'practice', 'procedure', 'first']);
     if (novelty && frame && !hasAnyToken(latToks, ['too', 'expensive', 'high', 'pay', 'paying', 'refuse', 'not', 'never', 'dont', 'wont'])) {
+      return structuralHit(raw, 'surprise_reaction', true);
+    }
+    const whatNowEn = hasAnyToken(latToks, ['what', 'whats']) && hasAnyToken(latToks, ['is'])
+      && hasAnyToken(latToks, ['this', 'that', 'it']) && hasAnyToken(latToks, ['now', 'again', 'then']);
+    if (whatNowEn && !hasAnyToken(latToks, ['pay', 'refuse', 'dont', 'wont', 'never', 'expensive'])) {
       return structuralHit(raw, 'surprise_reaction', true);
     }
   }
@@ -2647,6 +2696,12 @@ function parseFeeHedgedYesNag(text: string): ClassVariantHit | undefined {
 }
 
 export function parseFeeNagClass(text: string): FeeNagClassResolution | undefined {
+  // A SURPRISE REACTION IS NEVER A FEE NAG (AGENTS §2; live [19:57]): the
+  // class parsers are also called by the route lane, so the stand-down belongs
+  // here as well as in detectFeeNag. «ШТО Е СЕГА ОВА ?» / «ШТО Е ОВА СЕГА ?»
+  // were in the fee-nag-deterministic lexicon and burned rung 1; the surprise
+  // family is explanation traffic (fee.why), never resistance.
+  if (parseFeeSurpriseClass(text)) return undefined;
   const folded = foldClassTypos(String(text ?? ''));
   for (const cls of ['fee-nag-not-caught', 'fee-nag-deterministic'] as const) {
     const hit = bestWholeClassHit(folded, cls);
@@ -2901,7 +2956,14 @@ export function parseOwnerPriceChangeClass(
     };
   }
   if (hit.form === 'new_price_number_only' && amount === undefined) return undefined;
-  return amount !== undefined ? { ...hit, amount } : { ...hit };
+  // A GENERIC PHRASE BESIDE A FIGURE IS A STATED NEW PRICE (live [20:08]):
+  // «ЦЕНАТА Е ПРОМЕНЕТА . ГО НАМАЛИВ НА 180 000» matched the generic lexicon
+  // phrase and kept the generic form even though the figure was extracted;
+  // the class contract is that a stated figure is new_price_stated.
+  const resolvedHit = amount !== undefined && hit.form === 'price_changed_generic'
+    ? { ...hit, form: 'new_price_stated' }
+    : hit;
+  return amount !== undefined ? { ...resolvedHit, amount } : { ...resolvedHit };
 }
 
 // ── CLASS price-change-nag (2026-12-29 capture): the client pushes back on
@@ -3064,7 +3126,7 @@ function ownerAvailIsOwnership(w: string): boolean {
 /** Property nouns are an open family (стан, апартман, куќа, недвижност, простор,
  *  имот, плац, објект, земјиште) with their inflections/definite forms. */
 function ownerAvailIsPropertyNoun(w: string): boolean {
-  return /^(?:стан(?:от|ов|ови|овите)|апартман(?:от|ов|и|ите|ски|ска|ско)|куќ(?:а|ата|и|ите|ичка|ичката|ички)|кукј(?:а|ата|и|ите)|недвижност(?:а|ата|и|ите)?|простор(?:от|и|ите)?|имот(?:от|и|ите)?|плац(?:от|и|ите)?|објект(?:от|и|ите)?|земјиште(?:то)?|станче(?:то)?)$/u.test(w);
+  return /^(?:стан(?:от|ов|ови|овите|че|чето|чиња|чињата|це|цеви|цевите)?|апартман(?:от|ов|и|ите|ски|ска|ско|че|чето|чиња|чињата)?|куќ(?:а|ата|и|ите|ичка|ичката|ички|иче|ичето|ичиња|ичињата)|кукј(?:а|ата|и|ите)|недвижност(?:а|ата|и|ите)?|простор(?:от|и|ите)?|имот(?:от|и|ите)?|плац(?:от|и|ите|че|чето|чиња|чињата)?|објект(?:от|и|ите)?|земјиште(?:то)?|гарсоњер(?:а|ата|и|ите|че|чето|чиња|чињата)?|локал(?:от|и|ите|че|чето|чиња|чињата)?|дуќан(?:от|и|ите|че|чето|чиња|чињата)?|станче(?:то)?)$/u.test(w);
 }
 function ownerAvailIsVocab(w: string): boolean {
   return ownerAvailIsPropertyNoun(w) || ownerAvailIsStill(w) || ownerAvailIsHave(w)
@@ -3257,6 +3319,14 @@ function ownerContactSourceStructure(text: string): { contactSource: boolean; co
   const folded = foldClassTypos(text);
   const raw = folded.toLowerCase();
   const cyr = normalizeMc(folded);
+  // ANAPHORIC «WHEN WAS THAT?» (live [20:04]): the owner follows the agency-
+  // data answer with a short when-question that names no object — «КОГА БИЛО
+  // ТОА ?» / «КОГА БЕШЕ ТОА?» / «when was that?». Whole-message token grammar
+  // (optional о/од + кога + copula/past/verb + demonstrative in any order), so
+  // explicit communication-date questions stay the same family and unrelated
+  // visit-time questions («кога може да се види станот») stay out.
+  const cyrAnaphoricWhen = /^(?:(?:од|от)\s+)?кога(?:\s+(?:тоа|ова|то|пак|било|беше|е|се|случи|случило|деси|десило))+\s*[?!.,\s]*$/u.test(cyr.trim());
+  const enAnaphoricWhen = /^(?:since\s+)?when\s+(?:was|is|did|does)\s+(?:that|this|it)(?:\s+(?:happen|occur)(?:\s+(?:exactly|again))?|\s+(?:again|exactly))?\s*[?.!,\s]*$/u.test(raw.trim());
   const cyrTarget = /(?<![\p{L}])(?:мене|ме|ми|ни|нас|ве|вас|ви|ти|те|мој(?:от|ата|и|ите)?|моето|мое|број(?:от|ов|ови|еви)?|телефон(?:от|ов)?|контакт(?:от|ов)?|податоц\p{L}*|информациј\p{L}*|адрес\p{L}*|име(?:то)?|продава\p{L}*|издава\p{L}*|изнајмува\p{L}*|огласува\p{L}*|оглас\p{L}*|недвижност\p{L}*)/u.test(cyr);
   const cyrFrom = /(?<![\p{L}])(?:од\s+каде|од\s+кај|од\s+како|откаде|откај)(?![\p{L}])/u.test(cyr);
   const cyrHow = /(?<![\p{L}])како(?![\p{L}])/u.test(cyr);
@@ -3309,7 +3379,7 @@ function ownerContactSourceStructure(text: string): { contactSource: boolean; co
   const enDate = enWhen && enAux && enComm;
 
   const systemEntry = cyrSystemEntry || enSystemEntry;
-  return { contactSource: contactSource || enContact, communicationDate: communicationDate || enDate, systemEntry };
+  return { contactSource: contactSource || enContact, communicationDate: communicationDate || enDate || cyrAnaphoricWhen || enAnaphoricWhen, systemEntry };
 }
 
 export function ownerContactSourceQuestionFlags(text: string): OwnerContactSourceQuestionFlags {
@@ -3320,7 +3390,7 @@ export function ownerContactSourceQuestionFlags(text: string): OwnerContactSourc
   const systemEntry = structural.systemEntry || hit?.form === 'system_entry';
   return {
     contactSource: !systemEntry && (structural.contactSource || hit?.form === 'contact_source'),
-    communicationDate: structural.communicationDate || hit?.form === 'communication_date',
+    communicationDate: structural.communicationDate || hit?.form === 'communication_date' || hit?.form === 'anaphoric_date_followup',
     systemEntry,
     ...(hit ? { hit } : {}),
   };
@@ -3335,7 +3405,7 @@ export function parseOwnerContactSourceClass(text: string): OwnerContactSourceRe
   if (flags.systemEntry) questions.push('system_entry');
   const raw = String(text ?? '');
   if (flags.hit) {
-    const hitQuestion: OwnerContactSourceQuestion = flags.hit.form === 'communication_date'
+    const hitQuestion: OwnerContactSourceQuestion = flags.hit.form === 'communication_date' || flags.hit.form === 'anaphoric_date_followup'
       ? 'communication_date'
       : flags.hit.form === 'system_entry' ? 'system_entry' : 'contact_source';
     return { ...flags.hit, question: hitQuestion, questions };
@@ -3927,7 +3997,7 @@ export function parseDiscoveredFactsClass(text: string): DiscoveredFactsResoluti
   const rentBudget = ['bedrooms_rent_bare', 'rent_only'].includes(hit.form)
     ? (rentFigureIn(hit.variant) ?? rentFigureIn(folded))
     : undefined;
-  const type = /(?:стан|апартман|\bstan\b|\bflat\b|\bapartment\b)/iu.test(foldedProbe) ? 'стан' : undefined;
+  const type = /(?:стан\p{L}*|апартман\p{L}*|\bstan\p{L}*|\bflat\b|\bapartment\b|\bapartman\p{L}*|дуплекс\p{L}*|duplex)/iu.test(foldedProbe) ? 'стан' : undefined;
   return {
     ...hit,
     ...(location ? { location } : {}),

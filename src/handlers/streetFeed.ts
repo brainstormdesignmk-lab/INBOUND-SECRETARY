@@ -14,7 +14,7 @@
  * punctuation, script, diacritic omission and ambiguous transliteration all
  * meet the same key.
  */
-import { canonicalFold } from '../llm/variants';
+import { canonicalFold, tokenMatches, tokensOf } from '../llm/variants';
 
 export interface StreetFeedEntry {
   /** The official name the map's address table files the street under. */
@@ -100,6 +100,10 @@ export function streetFeedMatchesInText(text: string): StreetFeedEntry[] {
   const raw = rawKey(text);
   if (!compact && !raw) return [];
   const hits: Array<{ at: number; entry: StreetFeedEntry }> = [];
+  const haveTokens = tokensOf(text);
+  const tokenOffsets: number[] = [];
+  let off = 0;
+  for (const t of haveTokens) { tokenOffsets.push(off); off += t.length; }
   for (const entry of STREET_FEED) {
     const canonKeys = [...new Set([entry.canonical, ...entry.aliases].map(feedKey).filter(Boolean))]
       .sort((a, b) => b.length - a.length);
@@ -113,6 +117,23 @@ export function streetFeedMatchesInText(text: string): StreetFeedEntry[] {
     for (const k of rawKeys) {
       const pos = raw.indexOf(k);
       if (pos >= 0 && (at < 0 || pos < at)) at = pos;
+    }
+    // One-letter / word-family typo of a street alias («Гологнов» for
+    // «Гологанов»): the same shared token fold the class grammars use.
+    if (at < 0) {
+      const aliasKeys = [...new Set([entry.canonical, ...entry.aliases].map(feedKey).filter(Boolean))];
+      for (const alias of aliasKeys) {
+        const want = tokensOf(alias);
+        if (want.length === 0 || want.length > haveTokens.length) continue;
+        for (let i = 0; i + want.length <= haveTokens.length && at < 0; i++) {
+          let ok = true;
+          for (let j = 0; j < want.length; j++) {
+            if (!tokenMatches(haveTokens[i + j]!, want[j]!)) { ok = false; break; }
+          }
+          if (ok) at = tokenOffsets[i] ?? i;
+        }
+        if (at >= 0) break;
+      }
     }
     if (at >= 0) hits.push({ at, entry });
   }

@@ -7,6 +7,7 @@
  * fix; the lexicon files are its variants.
  */
 import { canonicalFold, compactFold } from './variants';
+import { expandClassFamilyLexical } from './lexicon/families';
 
 export interface ClassDef {
   class: string;
@@ -491,22 +492,133 @@ const LANDMARK_PROTOCOL_CLASS: ClassDef = {
   structural_forms: ['where_is_ask', 'address_ask', 'area_confirm_location_ask', 'far_landmark_distance'],
   lexical: {
     cyrillic: {
-      where_is_ask: ['мора да знам кај се наоѓа за да знам дали е за мене', 'каде е', 'каде се наоѓа'],
-      address_ask: ['која му е адресата', 'точната адреса', 'на која улица е'],
-      area_confirm_location_ask: ['во Маџар Маало ли е\nќе може ли локација', 'во Маџар Маало ли е. ќе може ли локација'],
-      far_landmark_distance: ['на колкаво растојание е од Вип пошта', 'колку е далеку од Вип пошта', 'на кое растојание е од Вип пошта'],
+      where_is_ask: [
+        'мора да знам кај се наоѓа за да знам дали е за мене', 'каде е', 'каде се наоѓа',
+        'каде е станот', 'каде се наоѓа станот', 'каде се наоѓа недвижноста',
+        'каде е недвижноста', 'каде е адресата', 'каде се наоѓа адресата',
+        'каде е локацијата', 'каде се наоѓа локацијата', 'каде ви е станот',
+        'каде ви се наоѓа станот', 'каде е тој стан', 'каде се наоѓа тој стан',
+        'каде е оваа недвижност', 'каде се наоѓа оваа недвижност', 'каде е местото',
+        'каде се наоѓа местото', 'која му е локацијата', 'која му е адресата',
+        'која му е локацијата на станот', 'кажи ми каде е', 'кажи ми каде се наоѓа',
+        'сакам да знам каде е', 'морам да знам каде е', 'каде е станот што го видов',
+        'каде е станот што го покажавте',
+      ],
+      address_ask: [
+        'која му е адресата', 'точната адреса', 'на која улица е',
+        'која е точната адреса', 'која е адресата', 'точната адреса ако може',
+        'адресата ако може', 'улицата ако може', 'локацијата ако може',
+        'точната локација ако може', 'точно адресата', 'точната адреса ве молам',
+        'адресата ве молам', 'дај ми ја адресата', 'дај ми ја точната адреса',
+        'кажи ми ја точната адреса', 'кажи ми ја адресата', 'кажи ми точната локација',
+        'на која адреса е', 'на која адреса се наоѓа', 'која е улицата и бројот',
+        'улица и број', 'улицата и бројот', 'точната улица и број', 'адреса и број',
+        'прецизна адреса', 'прецизната локација', 'целосна адреса', 'целосната адреса',
+        'која е точната локација', 'која е улицата', 'точната адреса на станот',
+        'адресата на недвижноста',
+        'дај ми ја локацијата', 'прати ми ја адресата', 'испрати ми ја точната адреса',
+        'сакам да ја знам адресата', 'сакам да знам точната адреса',
+        'морам да ја знам адресата', 'треба да ја знам локацијата',
+        'точната адреса и број на станот', 'кој е точниот број и улица',
+        'точната улица и бројот на станот', 'адресата и бројот на станот',
+      ],
+      area_confirm_location_ask: [
+        'во Маџар Маало ли е\nќе може ли локација', 'во Маџар Маало ли е. ќе може ли локација',
+        'во Маџар Маало ли е? дај ми локација', 'во Маџар Маало ли е, може ли локација',
+        'во Маџар Маало ли се наоѓа? ќе може ли локација', 'во Маџар Маало е? кажи ми ја локацијата',
+        'во Маџар Маало ли е? сакам локација', 'во Маџар Маало ли е? може ли да ми кажете локација',
+        'дали е во Маџар Маало? дај ми ја локацијата', 'во Маџар Маало ли е станот? покажи ми локација',
+      ],
+      far_landmark_distance: [
+        'на колкаво растојание е од Вип пошта', 'колку е далеку од Вип пошта',
+        'на кое растојание е од Вип пошта', 'колку е оддалечено од Вип пошта',
+        'кое е растојанието од Вип пошта', 'која е оддалеченоста од Вип пошта',
+        'дали е далеку од Вип пошта', 'колку е далеку Вип пошта од станот',
+        'оддалеченост од Вип пошта', 'растојание од Вип пошта',
+        'на кое растојание се наоѓа Вип пошта',
+      ],
     },
     latin: {
-      where_is_ask: ['moram da znam kaj se naogja za da znam dali e za mene', 'kade e', 'kade se naogja'],
-      address_ask: ['koja mu e adresata', 'tocnata adresa', 'na koja ulica e'],
-      area_confirm_location_ask: ['vo Madjar Maalo li e\nke moze li lokacija', 'vo Madjar Maalo li e. ke moze li lokacija'],
-      far_landmark_distance: ['na kolkavo rastojanie e od Vip posta', 'kolku e daleku od Vip posta', 'na koe rastojanie e od Vip posta'],
+      where_is_ask: [
+        'moram da znam kaj se naogja za da znam dali e za mene', 'kade e', 'kade se naogja',
+        'kade e stanot', 'kade se naogja stanot', 'kade se naogja nedviznosta',
+        'kade e nedviznosta', 'kade e adresata', 'kade se naogja adresata',
+        'kade e lokacijata', 'kade se naogja lokacijata', 'kade vi e stanot',
+        'kade vi se naogja stanot', 'kade e toj stan', 'kade se naogja toj stan',
+        'kade e ovaa nedviznost', 'kade se naogja ovaa nedviznost', 'kade e mestoto',
+        'kade se naogja mestoto', 'koja mu e lokacijata', 'koja mu e adresata',
+        'koja mu e lokacijata na stanot', 'kazi mi kade e', 'kazi mi kade se naogja',
+        'sakam da znam kade e', 'moram da znam kade e', 'kade e stanot sto go vidov',
+        'kade e stanot sto go pokazavte',
+      ],
+      address_ask: [
+        'koja mu e adresata', 'tocnata adresa', 'na koja ulica e',
+        'koja e tocnata adresa', 'koja e adresata', 'tocnata adresa ako moze',
+        'adresata ako moze', 'ulicata ako moze', 'lokacijata ako moze',
+        'tocnata lokacija ako moze', 'tochnata adresa', 'tochnata adresa ako mozhe',
+        'tocno adresata', 'tocnata adresa ve molam', 'adresata ve molam',
+        'daj mi ja adresata', 'daj mi ja tocnata adresa', 'kazi mi ja tocnata adresa',
+        'kazi mi ja adresata', 'kazi mi tocnata lokacija', 'na koja adresa e',
+        'na koja adresa se naogja', 'koja e ulicata i brojot', 'ulica i broj',
+        'ulicata i brojot', 'tocnata ulica i broj', 'adresa i broj', 'precizna adresa',
+        'preciznata lokacija', 'celosna adresa', 'celosnata adresa',
+        'koja e tocnata lokacija', 'koja e ulicata', 'tocnata adresa na stanot',
+        'adresata na nedviznosta',
+        'daj mi ja lokacijata', 'prati mi ja adresata', 'isprati mi ja tocnata adresa',
+        'sakam da ja znam adresata', 'sakam da znam tocnata adresa',
+        'moram da ja znam adresata', 'treba da ja znam lokacijata',
+        'tocnata adresa i broj na stanot', 'koj e tochniot broj i ulica',
+        'tocnata ulica i brojot na stanot', 'adresata i brojot na stanot',
+      ],
+      area_confirm_location_ask: [
+        'vo Madjar Maalo li e\nke moze li lokacija', 'vo Madjar Maalo li e. ke moze li lokacija',
+        'vo Madjar Maalo li e? daj mi lokacija', 'vo Madjar Maalo li e, moze li lokacija',
+        'vo Madjar Maalo li se naogja? ke moze li lokacija', 'vo Madjar Maalo e? kazi mi ja lokacijata',
+        'vo Madjar Maalo li e? sakam lokacija', 'vo Madjar Maalo li e? moze li da mi kazhete lokacija',
+        'dali e vo Madjar Maalo? daj mi ja lokacijata', 'vo Madjar Maalo li e stanot? pokazi mi lokacija',
+      ],
+      far_landmark_distance: [
+        'na kolkavo rastojanie e od Vip posta', 'kolku e daleku od Vip posta',
+        'na koe rastojanie e od Vip posta', 'kolku e oddaleceno od Vip posta',
+        'koe e rastojanieto od Vip posta', 'koja e oddalecenosta od Vip posta',
+        'dali e daleku od Vip posta', 'kolku e daleku Vip posta od stanot',
+        'oddalecenost od Vip posta', 'rastojanie od Vip posta',
+        'na koe rastojanie se naogja Vip posta',
+      ],
     },
     english: {
-      where_is_ask: ['where is it', 'where is the flat', 'i need to know where it is'],
-      address_ask: ['what is the address', 'exact address', 'which street is it on'],
-      area_confirm_location_ask: ['is it in Madjar Maalo? can i get the location', 'is it in Madjar Maalo and can you give me the location'],
-      far_landmark_distance: ['how far is Vip Posta', 'what is the distance from Vip Posta', 'how far is it from Vip Posta'],
+      where_is_ask: [
+        'where is it', 'where is the flat', 'i need to know where it is',
+        'where is the apartment', 'where is the property', 'where is the unit',
+        'where is the house', 'where is it located', 'where is the flat located',
+        'where can i find it', 'can you tell me where it is', 'can you tell me where the flat is',
+        'i want to know where it is', 'where exactly is it', 'where exactly is the flat',
+        'where is that flat', 'where is this property', 'where is the place',
+      ],
+      address_ask: [
+        'what is the address', 'exact address', 'which street is it on',
+        'what is the exact address', 'what is the exact address please', 'exact address please',
+        'can i get the exact address', 'can you give me the exact address', 'what street is it on',
+        'what is the street and number', 'street and number', 'full address', 'full address please',
+        'complete address', 'precise address', 'precise location', 'exact location',
+        'what is the exact location', 'which street and number', 'address please',
+        'can you send me the address', 'tell me the exact address', 'give me the address',
+        'i need the exact address', 'i want to know the exact address',
+        'what is the address of the flat', 'what is the address of the property',
+      ],
+      area_confirm_location_ask: [
+        'is it in Madjar Maalo? can i get the location', 'is it in Madjar Maalo and can you give me the location',
+        'is it in Madjar Maalo? give me the location', 'is it in Madjar Maalo? can you tell me the location',
+        'is it in Madjar Maalo? please share the location', 'is the flat in Madjar Maalo? can i get the location',
+        'is the property in Madjar Maalo? send me the location', 'is it located in Madjar Maalo? show me the location',
+      ],
+      far_landmark_distance: [
+        'how far is Vip Posta', 'what is the distance from Vip Posta', 'how far is it from Vip Posta',
+        'how far away is Vip Posta', 'what is the distance to Vip Posta',
+        'how far is Vip Posta from the flat', 'distance from Vip Posta',
+        'is Vip Posta far from the property', 'how far is the property from Vip Posta',
+        'how many meters is Vip Posta from the flat',
+      ],
     },
   },
   colloquial: ['каде е', 'kade e', 'what is the address', 'how far is Vip Posta'],
@@ -915,21 +1027,35 @@ const PROPERTY_MATCH_CLASS: ClassDef = {
   structural_forms: ['type', 'type_region', 'previous_ref', 'availability', 'info'],
   lexical: {
     cyrillic: {
-      type: ['куќа', 'стан', 'гарсоњера', 'деловен простор', 'плац'],
+      type: [
+        'куќа', 'куќичка', 'куќиче', 'вила', 'стан', 'станче', 'станчиња',
+        'апартман', 'апартманче', 'апартманчето', 'апартманчиња', 'дуплекс',
+        'гарсоњера', 'гарсоњерче', 'студио', 'деловен простор', 'локал', 'локалче',
+        'дуќан', 'дуќанче', 'бутик', 'плац', 'плацче', 'земјиште',
+      ],
       type_region: ['куќа кај Католичка', 'куќа во Центар', 'куќа кај Католичка реонот'],
       previous_ref: ['имавте една куќа кај Католичка', 'имаше една куќа кај Католичка', 'имавте една куќа кај Католичка реонот', 'куќата што ја видов', 'една куќа кај Католичка'],
       availability: ['дали е слободна', 'дали уште се издава', 'дали е достапна', 'дали е слободна куќата', 'дали уште се издава куќата'],
       info: ['информации за куќата', 'информации за куќиве', 'информации за куќата кај Католичка', 'кажи ми повеќе за куќата', 'што има за куќата'],
     },
     latin: {
-      type: ['kukja', 'stan', 'garsonjera', 'deloven prostor', 'plac'],
+      type: [
+        'kukja', 'kukjichka', 'kukjiche', 'vila', 'stan', 'stanche', 'stanchinja',
+        'apartman', 'apartmanche', 'apartmance', 'apartmancheto', 'duplex',
+        'garsonjera', 'garsonjerche', 'studio', 'deloven prostor', 'lokal', 'lokalche',
+        'dukjan', 'dukjanche', 'butik', 'plac', 'placche', 'zemjiste',
+      ],
       type_region: ['kukja kaj Katolichka', 'kukja vo Centar', 'kukja kaj Katolichka reonot'],
       previous_ref: ['imavte edna kukja kaj Katolichka', 'imase edna kukja kaj Katolichka', 'imavte edna kukja kaj Katolichka reonot', 'kukjata sto ja vidov', 'edna kukja kaj Katolichka'],
       availability: ['dali e slobodna', 'dali uste se izdava', 'dali e dostapna', 'dali e slobodna kukjata', 'dali uste se izdava kukjata'],
       info: ['informacii za kukjata', 'informacii za kukjive', 'informacii za kukjata kaj Katolichka', 'kazi mi poveke za kukjata', 'sto ima za kukjata'],
     },
     english: {
-      type: ['house', 'apartment', 'flat', 'studio', 'business premises', 'land'],
+      type: [
+        'house', 'houses', 'home', 'villa', 'apartment', 'apartments', 'flat', 'flats',
+        'studio', 'duplex', 'condo', 'business premises', 'office', 'shop', 'store',
+        'warehouse', 'land', 'plot',
+      ],
       type_region: ['house near the Catholic church', 'house in Centar'],
       previous_ref: ['the house you had', 'the house I saw', 'the house you had near the Catholic church', 'you had a house near the Catholic church'],
       availability: ['is it available', 'is it free', 'is it still for rent', 'is it still available', 'is the house still available'],
@@ -4552,6 +4678,9 @@ export const FEE_SURPRISE_CLASS: ClassDef = {
   lexical: {
     cyrillic: {
       surprise_reaction: [
+        'што е сега па ова', 'што е сега па ова ?', 'што е ова па сега', 'што е ова па сега ?',
+        'што е сега ова', 'што е сега ова ?', 'што е ова сега', 'што е ова сега ?',
+        'што е па ова', 'што е па ова ?', 'што е тоа сега', 'што е тоа па сега',
         'ова е нешто ново', 'ова е нешто ново ?', 'ова нешто ново', 'ова нешто ново ?',
         'ова е нешто ново за мене', 'ова нешто ново за мене', 'нешто ново за мене',
         'ова е нова пракса', 'ова е нова практика', 'оваа пракса е нова',
@@ -4563,6 +4692,9 @@ export const FEE_SURPRISE_CLASS: ClassDef = {
     },
     latin: {
       surprise_reaction: [
+        'sto e sega pa ova', 'sto e sega pa ova ?', 'sto e ova pa sega', 'sto e ova pa sega ?',
+        'sto e sega ova', 'sto e sega ova ?', 'sto e ova sega', 'sto e ova sega ?',
+        'sto e pa ova', 'sto e pa ova ?', 'sto e toa sega', 'sto e toa pa sega',
         'ova e nesto novo', 'ova e nesto novo ?', 'ova nesto novo', 'ova nesto novo ?',
         'ova e nesto novo za mene', 'ova nesto novo za mene', 'nesto novo za mene',
         'ova e nova praksa', 'ova e nova praktika', 'ovaa praksa e nova',
@@ -4574,6 +4706,9 @@ export const FEE_SURPRISE_CLASS: ClassDef = {
     },
     english: {
       surprise_reaction: [
+        'what is this now', 'what is this now?', 'what is that now', 'what is that now?',
+        'what is this again', 'what is this again?', "what's this now", 'whats this now',
+        'what is this then', 'what is all this now',
         'is this something new', 'is this something new?', 'this is something new',
         'is this new', 'is this new?', 'something new for me',
         'this is new to me', 'is this new to you', 'this is a new practice',
@@ -5053,6 +5188,9 @@ export const OWNER_PRICE_CHANGE_CLASS: ClassDef = {
         'не е таа цена сега се продава за 180000',
       ],
       new_price_stated: [
+        'цената е променета. го намалив на 180000', 'цената е променета. ја намалив на 180000',
+        'цената е намалена на 180000', 'цената ја намалив на 180000',
+        'cena e promeneta. go namaliv na 180000', 'cena e promeneta. ja namaliv na 180000',
         'новата цена е 182000', 'нова цена е 182000', 'цената е сега 182000',
         'цената сега е 182000', 'цената сега изнесува 182000', 'сега цената е 182000',
         'станот се продава сега за 182000', 'станот сега се продава за 182000',
@@ -6340,6 +6478,9 @@ export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
         'од како ви е бројот', 'како сте се запознале со мене',
       ],
       communication_date: [
+        'кога било тоа', 'кога било тоа ?', 'кога беше тоа', 'кога беше тоа ?',
+        'кога е тоа', 'кога е тоа ?', 'од кога е тоа', 'кога тоа',
+        'кога се случи тоа', 'кога се случило тоа',
         'кога сме комуницирале за станот', 'кога сме комуницирале за куќата',
         'кога сме комуницирале за деловниот простор', 'кога сме комуницирале за плацот',
         'кога сме комуницирале за недвижноста', 'кога сме комуницирале',
@@ -6395,6 +6536,9 @@ export const OWNER_CONTACT_SOURCE_CLASS: ClassDef = {
         'kako ste se zapoznale so mene',
       ],
       communication_date: [
+        'koga bilo toa', 'koga bilo toa ?', 'koga beshe toa', 'koga beshe toa ?',
+        'koga e toa', 'koga e toa ?', 'od koga e toa', 'koga toa',
+        'koga se sluci toa', 'koga se slucilo toa',
         'koga sme komunicirale za stanot', 'koga sme komunicirale za kukjata',
         'koga sme komunicirale za delovniot prostor', 'koga sme komunicirale za placot',
         'koga sme komunicirale za nedviznosta', 'koga sme komunicirale',
@@ -6849,6 +6993,14 @@ export const CLASS_DEFS: Record<string, ClassDef> = {
   'time-not-available-client-chooses': TIME_NOT_AVAILABLE_CLIENT_CHOOSES_CLASS,
   'booking-without-confirmation': BOOKING_WITHOUT_CONFIRMATION_CLASS,
 };
+
+// ROW 526 — WORD-FAMILY EXPANSION FOR THE REMAINING 92 CLASSES.
+// property-match (row 524) and landmark-protocol (row 525) already received
+// their complete hand-expanded word families; the other 92 class definitions
+// expand through the shared family source in one deterministic pass so the
+// runtime class parser, the lexicon files, the typo tables, the class tables
+// and the training set all carry the same family forms.
+for (const def of Object.values(CLASS_DEFS)) expandClassFamilyLexical(def);
 
 /** THE GENERATED SPACING TYPO, MAPPED BACK TO ITS CANONICAL PHRASE.
  *

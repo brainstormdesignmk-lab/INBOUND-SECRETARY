@@ -32,7 +32,9 @@
         "од каде оваа глупост сега",
         "од каде оваа такса сега",
         "од каде 500 денари сега",
-        "од каде дојде таксата"
+        "од каде дојде таксата",
+        "од каде 500 денар",
+        "од каде 500 ден"
       ],
       "fee_question": [
         "што е овој надоместок",
@@ -50,7 +52,9 @@
         "што е тоа",
         "што е оваа цена сега",
         "каква е оваа такса",
-        "за што плаќам"
+        "за што плаќам",
+        "што е овој надоместокот",
+        "што е овој надоместоци"
       ],
       "fee_objection_high": [
         "надоместокот е висок",
@@ -65,7 +69,9 @@
         "надоместокот е висок?",
         "таксата е превисока",
         "500 денари е многу",
-        "многу е за посета"
+        "многу е за посета",
+        "надоместок е висок",
+        "надоместоци е висок"
       ],
       "fee_refusal": [
         "не плаќам",
@@ -85,7 +91,9 @@
         "нема шанси да платам",
         "не плаќам такса",
         "нема шанси да плаќам",
-        "не сакам да дадам пари"
+        "не сакам да дадам пари",
+        "не плаќаш",
+        "не плаќа"
       ],
       "fee_question_why_pay": [
         "зошто да платам за посета",
@@ -93,7 +101,9 @@
         "зошто плаќам за посета",
         "зошто се плаќа за посета",
         "зошто треба да платам за посета",
-        "зашто морам да плаќам за посета"
+        "зашто морам да плаќам за посета",
+        "зошто да плаќаш за посета",
+        "зошто да плаќа за посета"
       ]
     },
     "latin": {
@@ -120,7 +130,9 @@
         "od kade ovaa besmislica",
         "od kade ovaa taksa sega",
         "od kade 500 denari sega",
-        "od kade dojde taksata"
+        "od kade dojde taksata",
+        "od kade 500 denar",
+        "od kade 500 den"
       ],
       "fee_question": [
         "sto e ovoj nadomestok",
@@ -138,7 +150,9 @@
         "sto e toa",
         "sto e ovaa cena sega",
         "kakva e ovaa taksa",
-        "za sto plakjam"
+        "za sto plakjam",
+        "sto e ovoj nadomestokot",
+        "sto e ovoj nadomestoci"
       ],
       "fee_objection_high": [
         "nadomestokot e visok",
@@ -152,7 +166,9 @@
         "visok e nadomestokot",
         "taksata e previsoka",
         "500 denari e mnogu",
-        "mnogu e za poseta"
+        "mnogu e za poseta",
+        "nadomestok e visok",
+        "nadomestoci e visok"
       ],
       "fee_refusal": [
         "ne plakjam",
@@ -172,7 +188,9 @@
         "nema sansi da platam",
         "ne plakjam taksa",
         "nema sansi da plakjam",
-        "ne sakam da dadam pari"
+        "ne sakam da dadam pari",
+        "ne plakjash",
+        "ne plakja"
       ],
       "fee_question_why_pay": [
         "zosto da platam za poseta",
@@ -180,7 +198,8 @@
         "zosto plakjam za poseta",
         "zosto se plakja za poseta",
         "zosto treba da platam za poseta",
-        "zasto moram da plakjam za poseta"
+        "zasto moram da plakjam za poseta",
+        "zosto da plakjash za poseta"
       ]
     },
     "english": {
@@ -202,7 +221,8 @@
         "where does this rubbish come from",
         "from where is this nonsense",
         "where does this fee come from now",
-        "where did this charge come from"
+        "where did this charge come from",
+        "where is the fees from"
       ],
       "fee_question": [
         "what is this fee",
@@ -218,7 +238,8 @@
         "the fee",
         "the 500 denars",
         "what is this charge for",
-        "what is this price now"
+        "what is this price now",
+        "what is this fees"
       ],
       "fee_objection_high": [
         "the fee is too high",
@@ -231,7 +252,8 @@
         "500 denars is too high",
         "500 is too high",
         "this charge is too high",
-        "the viewing fee is really steep"
+        "the viewing fee is really steep",
+        "the fees is too high"
       ],
       "fee_refusal": [
         "i don't pay the fee",
@@ -250,7 +272,8 @@
         "i don't pay for a visit",
         "i won't pay for a viewing",
         "i will never pay the fee",
-        "i am not paying the charge"
+        "i am not paying the charge",
+        "i don't pays the fee"
       ],
       "fee_question_why_pay": [
         "why do i pay for a visit",
@@ -258,7 +281,8 @@
         "why do i have to pay for a visit",
         "why pay for a visit",
         "why must i pay for a viewing",
-        "why should i pay for the visit"
+        "why should i pay for the visit",
+        "why do i pays for a visit"
       ]
     }
   },
@@ -347,11 +371,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15656,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 472,
-    "drift_lines": 191006,
-    "chat_rows": 1060,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

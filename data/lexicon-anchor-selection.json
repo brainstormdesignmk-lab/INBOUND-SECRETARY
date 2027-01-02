@@ -22,11 +22,19 @@
       ],
       "primary_distance": [
         "Се наоѓа на 340 m од Прашка.",
-        "Се наоѓа на 10 m од Гологанов."
+        "Се наоѓа на 10 m од Гологанов.",
+        "Се наоѓам на 340 m од Прашка.",
+        "Се наоѓаш на 340 m од Прашка.",
+        "Се наоѓаме на 340 m од Прашка.",
+        "Се наоѓате на 340 m од Прашка."
       ],
       "secondary_reference": [
         "Се наоѓа во близина на Прашка 24а.",
-        "во близина на Гологанов 63"
+        "во близина на Гологанов 63",
+        "Се наоѓам во близина на Прашка 24а.",
+        "Се наоѓаш во близина на Прашка 24а.",
+        "Се наоѓаме во близина на Прашка 24а.",
+        "Се наоѓате во близина на Прашка 24а."
       ]
     },
     "latin": {
@@ -44,7 +52,11 @@
       ],
       "primary_distance": [
         "Се наоѓа на 340 m од Prashka.",
-        "Се наоѓа на 10 m од Gologanov."
+        "Се наоѓа на 10 m од Gologanov.",
+        "Се naogjam на 340 m од Prashka.",
+        "Се naogjash на 340 m од Prashka.",
+        "Се naogjame на 340 m од Prashka.",
+        "Се naogjate на 340 m од Prashka."
       ],
       "secondary_reference": [
         "near Prashka 24a",
@@ -65,7 +77,9 @@
       ],
       "primary_distance": [
         "Distance 340 m from Prashka.",
-        "Distance 10 m from Gologanov."
+        "Distance 10 m from Gologanov.",
+        "Distances 340 m from Prashka.",
+        "Distances 10 m from Gologanov."
       ],
       "secondary_reference": [
         "near Prashka 24a",
@@ -161,11 +175,11 @@
   ],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },

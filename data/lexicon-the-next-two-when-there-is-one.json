@@ -15,17 +15,26 @@
         "добро",
         "во ред",
         "секако",
-        "се согласувам"
+        "се согласувам",
+        "можам",
+        "можеш",
+        "можеме"
       ],
       "ambiguous_no": [
         "не",
         "не фала",
-        "не сакам"
+        "не сакам",
+        "не сакаш",
+        "не сака",
+        "не сакаме"
       ],
       "ambiguous_want": [
         "сакам",
         "сака",
-        "сакам да видам"
+        "сакам да видам",
+        "сакаш",
+        "сакаме",
+        "сакате"
       ]
     },
     "latin": {
@@ -37,17 +46,26 @@
         "dobro",
         "vo red",
         "sekako",
-        "se soglasuvam"
+        "se soglasuvam",
+        "mozham",
+        "mozhesh",
+        "mozheme"
       ],
       "ambiguous_no": [
         "ne",
         "ne fala",
-        "ne sakam"
+        "ne sakam",
+        "ne sakash",
+        "ne saka",
+        "ne sakame"
       ],
       "ambiguous_want": [
         "sakam",
         "saka",
-        "sakam da vidam"
+        "sakam da vidam",
+        "sakash",
+        "sakame",
+        "sakate"
       ]
     },
     "english": {
@@ -63,12 +81,18 @@
       "ambiguous_no": [
         "no",
         "no thanks",
-        "not now"
+        "not now",
+        "not have",
+        "without",
+        "not have thanks"
       ],
       "ambiguous_want": [
         "i want",
         "i want to see",
-        "i want them"
+        "i want them",
+        "i wants",
+        "i wish",
+        "i wants to see"
       ]
     }
   },
@@ -157,11 +181,11 @@
   "colloquial": [],
   "inflections": [],
   "sources": {
-    "detectors_lines": 15513,
+    "detectors_lines": 15826,
     "agents_md_lines": 4231,
-    "tests_files": 466,
-    "drift_lines": 190987,
-    "chat_rows": 1005,
+    "tests_files": 476,
+    "drift_lines": 191015,
+    "chat_rows": 1066,
     "bank_rows": 231,
     "feed_names": 5873
   },
